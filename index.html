@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mark · markart.dev</title>
-  <meta name="description" content="Mark's projects: Linux, software and electronics.">
+  <meta name="description" content="mark's projects: Linux, software and electronics.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -101,6 +101,24 @@
     .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
     .tags { margin-top: 0.75rem !important; font-family: var(--font-mono); font-size: 0.8rem !important; }
 
+    /* ---------- Tech stack ---------- */
+    .stack { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+    .stack li {
+      display: flex;
+      align-items: center;
+      gap: 0.45em;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 0.3em 0.75em;
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .stack li img { width: 1.1em; height: 1.1em; }
+
     /* ---------- Footer ---------- */
     .site-footer {
       margin-top: 5rem;
@@ -109,6 +127,8 @@
       color: var(--muted);
       font-size: 0.9rem;
     }
+
+    .currently { font-size: 0.9rem; color: var(--muted); }
 
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
@@ -120,6 +140,8 @@
       <a class="logo" href="/">markart.dev</a>
       <nav aria-label="Main">
         <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#stack">Tech</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -130,8 +152,39 @@
   <main class="wrap">
 
     <section class="hero">
-      <h1>Hi, I'm Mark.</h1>
+      <h1>hi, i'm mark.</h1>
       <p>I build things with Linux, code and electronics. Here are some of them.</p>
+    </section>
+
+    <section id="about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About</h2>
+      <p>
+        I'm a GCSE student in the UK, taking maths, CS, DT, triple science, geography, French
+        and English. The plan is A-level double maths, physics and CS — then something in that
+        direction.
+      </p>
+      <p>
+        I fly FPV drones on the side — currently on an Air65 Champion with a Radiomaster Pocket.
+        My daily driver is Arch Linux with Hyprland; the
+        <a href="markdots.html">dotfiles are here</a>.
+        When I'm not writing code I'm usually playing something — Ultrakill and Haste are at
+        the top right now.
+      </p>
+      <p class="currently">
+        Currently reading: <em>The Rust Programming Language</em> (3rd ed.) · <em>Chainsaw Man</em>
+      </p>
+    </section>
+
+    <section id="stack" aria-labelledby="stack-heading">
+      <h2 id="stack-heading">Tech</h2>
+      <ul class="stack">
+        <li><img src="icons/python.svg" alt="">Python</li>
+        <li><img src="icons/rust.svg" alt="">Rust</li>
+        <li><img src="icons/cplusplus.svg" alt="">C++</li>
+        <li><img src="icons/gnubash.svg" alt="">Bash</li>
+        <li><img src="icons/git.svg" alt="">Git</li>
+        <li><img src="icons/linux.svg" alt="">Linux</li>
+      </ul>
     </section>
 
     <section id="projects" aria-labelledby="projects-heading">
@@ -163,14 +216,30 @@
           </a>
         </li>
 
+        <li>
+          <a class="card" href="homeserver.html">
+            <h3>home server</h3>
+            <p>A self-hosted home lab running my sites, Nextcloud and more — all in Docker behind Cloudflare.</p>
+            <p class="tags">Docker · Linux · Self-hosted</p>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="blackjack-rust.html">
+            <h3>blackjack-rust</h3>
+            <p>A realistic terminal blackjack game with full casino rules: split, double down, dealer peek and a 4-deck shoe.</p>
+            <p class="tags">Rust · Terminal</p>
+          </a>
+        </li>
+
       </ul>
     </section>
 
     <section id="contact" aria-labelledby="contact-heading">
       <h2 id="contact-heading">Contact</h2>
       <p>
-        <a href="https://github.com/markart25">GitHub</a>
-        <!-- add YouTube / TikTok / email links here -->
+        <a href="https://github.com/markart25">GitHub</a> ·
+        Discord: <span style="font-family: var(--font-mono);">markart25</span>
       </p>
     </section>
 

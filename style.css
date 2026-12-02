@@ -142,6 +142,8 @@ nav a:hover { color: var(--text); }
 .back { display: inline-block; margin: 2rem 0 0; font-size: 0.95rem; }
 .meta { color: var(--muted); font-family: var(--font-mono); font-size: 0.9rem; }
 
+.pre-wrap { position: relative; }
+
 pre {
   overflow-x: auto;
   padding: var(--space);
@@ -151,6 +153,24 @@ pre {
   font-family: var(--font-mono);
   font-size: 0.9rem;
 }
+
+.copy-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2em 0.55em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+.pre-wrap:hover .copy-btn { opacity: 1; }
+.copy-btn.copied { color: var(--accent); }
 
 img { max-width: 100%; height: auto; border-radius: var(--radius); }
 

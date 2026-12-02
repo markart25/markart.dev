@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>blackjack-rust · markart.dev</title>
+  <meta name="description" content="A realistic terminal blackjack game written in Rust with full casino rules.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="index.html#projects">← All projects</a>
+
+    <article>
+      <h1>blackjack-rust</h1>
+      <p class="meta">Rust · Terminal · MIT</p>
+
+      <p>
+        This project did NOT use ai.
+        A fully realistic blackjack game that runs in the terminal, written in Rust.
+        The goal was to get the casino rules right — not just hit/stand, but the full set
+        of mechanics you'd find at a real table.
+      </p>
+
+      <h2>Features</h2>
+      <ul>
+        <li>Double down and split</li>
+        <li>Natural blackjack pays 3:2, with separate handling for blackjack after a hit</li>
+        <li>Dealer peek for blackjack</li>
+        <li>4-deck shoe that reshuffles when fewer than 14 cards remain</li>
+        <li>Chip tracking across hands</li>
+      </ul>
+
+      <h2>How to run</h2>
+<pre><code>git clone https://github.com/markart25/blackjack-rust.git
+cd blackjack-rust
+cargo run</code></pre>
+      <p>
+        Requires Rust and Cargo. Install via your package manager or
+        <a href="https://rustup.rs/">rustup.rs</a>.
+        The only dependency is <code>rand</code>, which Cargo fetches automatically.
+      </p>
+
+      <p><a href="https://github.com/markart25/blackjack-rust">View on GitHub →</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Mark</div>
+  </footer>
+
+  <script src="copy.js"></script>
+</body>
+</html>

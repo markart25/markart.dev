@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>home server · markart.dev</title>
+  <meta name="description" content="My self-hosted home lab running Docker, Nextcloud, and my personal sites.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="index.html#projects">← All projects</a>
+
+    <article>
+      <h1>home server</h1>
+      <p class="meta">Docker · Linux · Self-hosted</p>
+
+      <p>
+        A home lab I use as a self-hosted alternative to cloud services — file storage,
+        a password manager, and hosting for my personal sites. Everything runs in Docker,
+        managed through Portainer stacks.
+      </p>
+
+      <h2>What runs on it</h2>
+      <ul>
+        <li><strong>markart.dev</strong> — this site, served from an nginx container</li>
+        <li><strong>artyukhov.co.uk</strong> — a second domain I own, also hosted here</li>
+        <li><strong>Nextcloud</strong> — self-hosted file sync and storage at <a href="https://cloud.artyukhov.co.uk">cloud.artyukhov.co.uk</a></li>
+        <li><strong>dice-bot</strong> — my Discord dice-rolling bot, running 24/7</li>
+        <li><strong>Nginx Proxy Manager</strong> — reverse proxy routing traffic to each container</li>
+        <li><strong>Cloudflare DDNS</strong> — keeps DNS records pointing at my home IP as it changes</li>
+      </ul>
+
+      <h2>Setup</h2>
+      <p>
+        DNS is handled by Cloudflare, proxied for DDoS protection. A <code>cloudflare-ddns</code>
+        container updates the A records automatically whenever my home IP changes. Nginx Proxy Manager
+        sits in front of everything and handles TLS termination and routing by hostname.
+      </p>
+      <p>
+        The server started life as an old laptop running Debian. I've since moved to a Lenovo ThinkCentre
+        as the main machine. Future plans include a 3D-printed 10-inch rack with proper cable management
+        and Noctua fans — eventually a row of Lenovo Tiny PCs in printed mounts.
+      </p>
+
+      <h2>What I've learned</h2>
+      <p>
+        Running services yourself means you deal with the things managed platforms hide — certificate
+        renewal, container restarts on failure, DNS propagation, reverse proxy config. Portainer stacks
+        keep it manageable; each service lives in its own compose file and can be updated or rolled back
+        independently.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Mark</div>
+  </footer>
+
+</body>
+</html>
