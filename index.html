@@ -130,6 +130,77 @@
 
     .currently { font-size: 0.9rem; color: var(--muted); }
 
+    /* ---------- Contribution graph ---------- */
+    .contrib-wrapper { overflow-x: auto; padding-bottom: 0.25rem; }
+    .contrib-months {
+      display: flex;
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .contrib-months span { flex: 0 0 15px; overflow: visible; white-space: nowrap; }
+    .contrib-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 12px);
+      grid-auto-flow: column;
+      grid-auto-columns: 12px;
+      gap: 3px;
+    }
+    .contrib-cell { border-radius: 2px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+    .contrib-cell[data-level="1"] { background: rgba(157,176,255,0.25); border-color: rgba(157,176,255,0.35); }
+    .contrib-cell[data-level="2"] { background: rgba(157,176,255,0.55); border-color: rgba(157,176,255,0.65); }
+    .contrib-cell[data-level="3"] { background: rgba(157,176,255,0.9);  border-color: rgba(157,176,255,1);    }
+
+    /* ---------- Activity feed ---------- */
+    .activity-feed { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+    .activity-item {
+      padding: 0.65rem 0.9rem;
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .activity-item.hidden { display: none; }
+    .activity-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .activity-header a { color: var(--accent); text-decoration: none; }
+    .activity-header a:hover { text-decoration: underline; }
+    .activity-body { font-size: 0.875rem; color: var(--muted); }
+    .activity-title { color: var(--text); }
+    .activity-toggle {
+      width: 100%;
+      padding: 0.5rem;
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .activity-toggle:hover { color: var(--text); border-color: var(--accent); }
+
+    /* ---------- Badges ---------- */
+    .badge-strip-wrap { overflow: hidden; cursor: grab; margin-top: var(--space); }
+    .badge-strip-wrap:active { cursor: grabbing; }
+    .badge-strip { display: flex; gap: 6px; width: max-content; align-items: center; will-change: transform; }
+    .badge-strip img { display: block; image-rendering: pixelated; height: 31px; width: 88px; border-radius: 2px; }
+    .badges-note { color: var(--muted); font-size: 0.85rem; margin-top: 0.75rem; }
+
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
@@ -142,6 +213,7 @@
         <ul>
           <li><a href="#about">About</a></li>
           <li><a href="#stack">Tech</a></li>
+          <li><a href="#activity">Activity</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -184,7 +256,16 @@
         <li><img src="icons/gnubash.svg" alt="">Bash</li>
         <li><img src="icons/git.svg" alt="">Git</li>
         <li><img src="icons/linux.svg" alt="">Linux</li>
+        <li><img src="icons/espressif.svg" alt="">ESP32</li>
+        <li><img src="icons/raspberrypi.svg" alt="">RP Pico 2</li>
+        <li><img src="icons/raspberrypi.svg" alt="">Raspberry Pi</li>
       </ul>
+    </section>
+
+    <section id="activity" aria-labelledby="activity-heading">
+      <h2 id="activity-heading">Activity</h2>
+      <div id="contrib-wrapper" class="contrib-wrapper"></div>
+      <div id="activity-feed" class="activity-feed"></div>
     </section>
 
     <section id="projects" aria-labelledby="projects-heading">
@@ -239,8 +320,26 @@
       <h2 id="contact-heading">Contact</h2>
       <p>
         <a href="https://github.com/markart25">GitHub</a> ·
+        <a href="mailto:mark@artyukhov.co.uk">mark@artyukhov.co.uk</a> ·
         Discord: <span style="font-family: var(--font-mono);">markart25</span>
       </p>
+    </section>
+
+    <section id="badges" aria-labelledby="badges-heading">
+      <h2 id="badges-heading">Badges</h2>
+      <div class="badge-strip-wrap" id="badge-strip-wrap">
+        <div class="badge-strip" id="badge-strip">
+          <img src="badges/archlinux.gif" alt="Arch Linux" width="88" height="31">
+          <img src="badges/linux.gif" alt="Linux" width="88" height="31">
+          <img src="badges/neovim.gif" alt="Neovim" width="88" height="31">
+          <img src="badges/vim.gif" alt="Vim" width="88" height="31">
+          <img src="badges/github.gif" alt="GitHub" width="88" height="31">
+          <img src="badges/discord.gif" alt="Discord" width="88" height="31">
+          <img src="badges/firefox.gif" alt="Firefox" width="88" height="31">
+          <img src="badges/fedora.gif" alt="Fedora" width="88" height="31">
+          <img src="badges/debian.gif" alt="Debian" width="88" height="31">
+        </div>
+      </div>
     </section>
 
   </main>
@@ -249,5 +348,7 @@
     <div class="wrap">© 2026 Mark</div>
   </footer>
 
+  <script src="github.js"></script>
+  <script src="badges.js"></script>
 </body>
 </html>
