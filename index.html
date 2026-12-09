@@ -424,6 +424,14 @@
       font-family: var(--font-mono);
       font-size: 0.7rem;
       color: var(--muted);
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+    }
+    .last-push:hover {
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
+      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+      color: var(--text);
+      transform: translateY(-1px);
     }
     .last-push .lp-dot {
       width: 6px; height: 6px;
@@ -1273,7 +1281,7 @@
 
       <div class="sidebar-bio">
         <p>GCSE student in the UK. I build things with Linux, code and electronics — and fly FPV drones on the side.</p>
-        <p class="last-push" id="last-push" hidden><span class="lp-dot" aria-hidden="true"></span><span class="lp-label">last pushed</span> <span id="last-push-when">—</span></p>
+        <a class="last-push" id="last-push" href="https://github.com/markart25?tab=overview" target="_blank" rel="noopener" hidden><span class="lp-dot" aria-hidden="true"></span><span class="lp-label">last pushed</span> <span id="last-push-when">—</span></a>
       </div>
 
       <div class="sidebar-actions">

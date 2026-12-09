@@ -510,6 +510,24 @@ img.loaded, img[src].loaded { opacity: 1; }
 }
 .kbd-hint { margin: 0; color: var(--muted-soft); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.05em; text-align: center; }
 
+/* ---------- Custom scrollbar (Firefox + Chromium) ---------- */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+  background-clip: content-box;
+}
+
 /* ---------- Wallpaper swap transition ---------- */
 body { transition: filter 0.22s ease, background-image 0s; }
 body.bg-swapping { filter: brightness(0.55) blur(2px); }
