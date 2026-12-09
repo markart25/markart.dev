@@ -550,7 +550,13 @@
     /* ---------- Activity / contribution graph ---------- */
     .contrib-layout { display: flex; gap: 1.25rem; align-items: flex-start; flex-wrap: wrap; }
     .contrib-main { flex: 1 1 400px; min-width: 0; }
-    .contrib-wrapper { overflow-x: auto; padding-bottom: 0.25rem; }
+    .contrib-wrapper { padding-bottom: 0.25rem; }
+    .contrib-row { display: flex; flex-direction: column; }
+    .contrib-row-divider {
+      height: 1px;
+      margin: 0.9rem 0;
+      background: linear-gradient(to right, transparent, var(--border-strong) 15%, var(--border-strong) 85%, transparent);
+    }
     .contrib-months-wrap { display: flex; margin-bottom: 6px; }
     .contrib-side-spacer { width: 30px; flex-shrink: 0; }
     .contrib-months { display: flex; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
@@ -934,7 +940,7 @@
 
   <script src="/theme.js?v=2"></script>
   <script src="/transition.js?v=1"></script>
-  <script src="/github.js?v=6"></script>
+  <script src="/github.js?v=10"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
   <script>

@@ -1,11 +1,11 @@
 (async () => {
   const user = 'markart25';
 
-  // Pull both in parallel:
-  // - jogruber API gives the full year's real contribution counts (GitHub's own numbers)
-  // - events API gives recent activity details for the feed + top repo
+  // Contributions come from /contributions.json (same-origin, never blocked).
+  // The file is refreshed on each deploy. Events come from GitHub's public API
+  // for the activity feed and top-repo stat.
   const [contribsRes, eventsRes] = await Promise.allSettled([
-    fetch(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`),
+    fetch('/contributions.json', { cache: 'no-cache' }),
     fetch(`https://api.github.com/users/${user}/events/public`),
   ]);
 
@@ -41,7 +41,6 @@
 function buildGraph(days) {
   const wrapper = document.getElementById('contrib-wrapper');
   if (!wrapper) return;
-  wrapper.innerHTML = '';
 
   // Align first entry to its Sunday column by padding
   const firstDow = new Date(days[0].date).getDay();
@@ -51,6 +50,52 @@ function buildGraph(days) {
 
   // Pad to a whole number of weeks with "future" placeholders
   while (cells.length % 7 !== 0) cells.push({ future: true });
+
+  const render = () => {
+    wrapper.innerHTML = '';
+
+    // Cell pitch: 12px cell + 3px gap. Day-label column eats ~30px.
+    const CELL_PITCH = 15;
+    const DAY_COL = 34;
+    const available = Math.max(wrapper.clientWidth, 280) - DAY_COL;
+    const weeksPerRow = Math.max(8, Math.floor(available / CELL_PITCH));
+
+    const totalWeeks = cells.length / 7;
+    const rowCount = Math.ceil(totalWeeks / weeksPerRow);
+    // If it fits in one row, just render it — no divider.
+    // Otherwise, balance the rows so they're roughly equal width.
+    const weeksEach = Math.ceil(totalWeeks / rowCount);
+
+    let lastMonth = -1;
+    for (let r = 0; r < rowCount; r++) {
+      const start = r * weeksEach;
+      const end = Math.min(start + weeksEach, totalWeeks);
+      const chunk = cells.slice(start * 7, end * 7);
+      if (r > 0) {
+        const divider = document.createElement('div');
+        divider.className = 'contrib-row-divider';
+        wrapper.appendChild(divider);
+      }
+      const built = renderRow(chunk, lastMonth);
+      wrapper.appendChild(built.row);
+      lastMonth = built.lastMonth;
+    }
+  };
+
+  render();
+
+  // Re-render on resize so the row count adapts (debounced)
+  let timer;
+  window.addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(render, 120);
+  });
+}
+
+function renderRow(cells, startingLastMonth = -1) {
+  const row = document.createElement('div');
+  row.className = 'contrib-row';
+
   const weeks = cells.length / 7;
 
   // Month label row, offset by the day-label column
@@ -62,7 +107,7 @@ function buildGraph(days) {
 
   const monthsRow = document.createElement('div');
   monthsRow.className = 'contrib-months';
-  let lastMonth = -1;
+  let lastMonth = startingLastMonth;
   for (let w = 0; w < weeks; w++) {
     const firstOfWeek = cells[w * 7];
     const span = document.createElement('span');
@@ -107,7 +152,8 @@ function buildGraph(days) {
   }
 
   content.append(daysCol, grid);
-  wrapper.append(monthsWrap, content);
+  row.append(monthsWrap, content);
+  return { row, lastMonth };
 }
 
 function buildStats(contribs, events) {

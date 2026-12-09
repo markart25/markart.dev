@@ -2,6 +2,10 @@ name: Build image
 on:
   push:
     branches: [main]
+  schedule:
+    # Refresh the contribution graph daily even without a code push
+    - cron: '17 4 * * *'
+  workflow_dispatch:
 permissions:
   contents: read
   packages: write
@@ -10,6 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Refresh contributions.json
+        run: |
+          curl -fsSL "https://github-contributions-api.jogruber.de/v4/markart25?y=last" \
+            -o contributions.json
+          echo "Saved $(wc -c < contributions.json) bytes"
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
