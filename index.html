@@ -751,18 +751,54 @@
     .contrib-stats .sparkline .bar { fill: var(--accent); }
     .contrib-stats .sparkline .bar-empty { fill: rgba(255, 255, 255, 0.06); }
 
-    /* Activity feed */
-    .activity-feed { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1.5rem; }
+    /* Activity feed — timeline treatment */
+    .activity-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      position: relative;
+      padding-left: 1.5rem;
+    }
+    .activity-feed::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 3rem;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--border-strong), transparent);
+    }
     .activity-item {
+      position: relative;
       padding: 0.8rem 1.1rem;
       background: var(--surface);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, transform 0.15s;
     }
-    .activity-item:hover { border-color: var(--border-strong); }
+    .activity-item::before {
+      content: "";
+      position: absolute;
+      left: -1.17rem;
+      top: 1.1rem;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .activity-item:hover {
+      border-color: var(--border-strong);
+      transform: translateX(2px);
+    }
+    .activity-item:hover::before {
+      box-shadow: 0 0 0 5px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+      transform: scale(1.15);
+    }
     .activity-item.hidden { display: none; }
     .activity-header {
       display: flex;
@@ -854,10 +890,20 @@
       .topbar nav ul { gap: 1rem; }
       .intro h1 { font-size: clamp(2rem, 8vw, 3rem); }
       .content { gap: 3.5rem; }
+      .projects { grid-template-columns: 1fr; }
+      .contrib-layout { flex-direction: column; }
+      .contrib-stats { min-width: 0; width: 100%; }
     }
 
     @media (max-width: 560px) {
       .topbar nav { display: none; }
+      .profile { padding: 1.5rem 1rem 1.25rem; }
+      .section-label { font-size: 0.65rem; gap: 0.5rem; }
+      .intro .eyebrow { font-size: 0.65rem; padding: 0.3rem 0.75rem; }
+      .to-top { right: 1rem; bottom: 1rem; width: 38px; height: 38px; }
+      .intro::before { width: 160px; height: 160px; }
+      .intro::after { width: 120px; height: 120px; right: 60px; }
+      .activity-feed { padding-left: 1.2rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1060,9 +1106,9 @@
     © 2026 Mark · built with plain HTML, CSS and a little JS
   </footer>
 
-  <script src="/theme.js?v=2"></script>
+  <script src="/theme.js?v=3"></script>
   <script src="/transition.js?v=1"></script>
-  <script src="/github.js?v=11"></script>
+  <script src="/github.js?v=12"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
   <script src="/effects.js?v=1"></script>

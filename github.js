@@ -179,12 +179,54 @@ function buildStats(contribs, events) {
   stats.forEach(({ num, label, trail }) => {
     const wrap = document.createElement('div');
     wrap.className = 'stat';
-    const n = document.createElement('span'); n.className = 'stat-num'; n.textContent = num;
+    const n = document.createElement('span');
+    n.className = 'stat-num';
+    // If the target is numeric, mark for count-up; otherwise just set it.
+    const asNum = Number(num);
+    if (Number.isFinite(asNum) && /^\d+$/.test(num)) {
+      n.textContent = '0';
+      n.dataset.countTo = String(asNum);
+    } else {
+      n.textContent = num;
+    }
     const l = document.createElement('span'); l.className = 'stat-label'; l.textContent = label;
     wrap.append(n, l);
     if (trail) wrap.appendChild(trail);
     statsEl.appendChild(wrap);
   });
+
+  // Start count-up when stats scroll into view
+  observeCountUp(statsEl);
+}
+
+function observeCountUp(root) {
+  const targets = root.querySelectorAll('[data-count-to]');
+  if (!targets.length) return;
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    targets.forEach(el => { el.textContent = el.dataset.countTo; });
+    return;
+  }
+  const io = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      obs.unobserve(entry.target);
+      countUp(entry.target, Number(entry.target.dataset.countTo));
+    });
+  }, { threshold: 0.4 });
+  targets.forEach(el => io.observe(el));
+}
+
+function countUp(el, target) {
+  const duration = 900;
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    // easeOutCubic
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(target * eased);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 function buildSparkline(days) {

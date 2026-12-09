@@ -24,6 +24,7 @@
 
   // Apply wallpaper immediately so the user never sees a flash
   setBackground(url);
+  addCredit(url);
 
   // Reuse the accent we extracted earlier this session, so navigating between
   // pages doesn't cause a colour flicker while the image reloads.
@@ -44,6 +45,25 @@
     };
     img.onerror = () => {};
     img.src = url;
+  }
+
+  function addCredit(url) {
+    const name = url.split('/').pop().replace(/\.(jpg|png|jpeg|webp)$/i, '').replace(/[-_]/g, ' ');
+    const add = () => {
+      if (document.getElementById('wallpaper-credit')) return;
+      const el = document.createElement('div');
+      el.id = 'wallpaper-credit';
+      el.className = 'wallpaper-credit';
+      el.innerHTML = `<span class="wc-label">wallpaper</span> <span class="wc-name">${name}</span>`;
+      el.title = 'Click to roll a new wallpaper';
+      el.addEventListener('click', () => {
+        sessionStorage.removeItem('wallpaper');
+        sessionStorage.removeItem('accent');
+        location.reload();
+      });
+      document.body.appendChild(el);
+    };
+    if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
   }
 
   function setBackground(url) {
