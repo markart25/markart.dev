@@ -171,19 +171,43 @@ function buildStats(contribs, events) {
   const topRepoName = topRepoEntry ? topRepoEntry[0].split('/').pop() : '—';
 
   const stats = [
-    { num: String(total),        label: 'contributions' },
+    { num: String(total),        label: 'contributions', trail: buildSparkline(contribs.contributions.slice(-30)) },
     { num: String(activeDays),   label: 'active days'   },
     { num: topRepoName,          label: 'top repo'      },
   ];
 
-  stats.forEach(({ num, label }) => {
+  stats.forEach(({ num, label, trail }) => {
     const wrap = document.createElement('div');
     wrap.className = 'stat';
     const n = document.createElement('span'); n.className = 'stat-num'; n.textContent = num;
     const l = document.createElement('span'); l.className = 'stat-label'; l.textContent = label;
     wrap.append(n, l);
+    if (trail) wrap.appendChild(trail);
     statsEl.appendChild(wrap);
   });
+}
+
+function buildSparkline(days) {
+  if (!days?.length) return null;
+  const max = Math.max(1, ...days.map(d => d.count));
+  const w = 120, h = 24, barW = w / days.length;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('class', 'sparkline');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  days.forEach((d, i) => {
+    const barH = Math.max(1, (d.count / max) * (h - 2));
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', i * barW);
+    rect.setAttribute('y', h - barH);
+    rect.setAttribute('width', Math.max(1, barW - 1));
+    rect.setAttribute('height', barH);
+    rect.setAttribute('rx', 0.5);
+    rect.setAttribute('class', d.count ? 'bar' : 'bar bar-empty');
+    svg.appendChild(rect);
+  });
+  svg.setAttribute('aria-label', 'Last 30 days of contributions');
+  return svg;
 }
 
 /* ---------- Fallback: events-only graph/stats if the contributions API is down ---------- */

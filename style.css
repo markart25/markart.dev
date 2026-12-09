@@ -204,36 +204,102 @@ article p strong { color: var(--text); }
 article ul { padding-left: 1.5rem; margin: 0 0 1rem; }
 article li { margin-bottom: 0.5rem; color: var(--muted); line-height: 1.6; }
 article li strong { color: var(--text); font-weight: 600; }
-article a { font-weight: 500; }
+article a {
+  font-weight: 500;
+  position: relative;
+  text-decoration: none;
+  color: var(--accent);
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-position: 0 100%;
+  background-size: 0 1px;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s ease, color 0.2s;
+  padding-bottom: 1px;
+}
+article a:hover {
+  background-size: 100% 1px;
+  color: var(--accent-2);
+}
 
 /* ---------- Code blocks ---------- */
 .pre-wrap { position: relative; margin: 1.25rem 0; }
 
 pre {
   overflow-x: auto;
-  padding: 1rem 1.25rem;
+  padding: 2rem 1.25rem 1rem;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-size: 0.88rem;
   line-height: 1.6;
+  position: relative;
+}
+/* Terminal-window chrome: 3 traffic lights in top-left */
+pre::before {
+  content: "";
+  position: absolute;
+  top: 0.65rem;
+  left: 0.85rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow:
+    16px 0 0 #febc2e,
+    32px 0 0 #28c840;
+}
+/* Header strip across the top */
+pre::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  pointer-events: none;
+}
+/* Optional language label — set data-lang on <pre> to show */
+pre[data-lang] {
+  padding-top: 2.1rem;
+}
+pre[data-lang]::after {
+  content: attr(data-lang);
+  color: var(--muted-soft);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  padding: 0.3rem 1rem;
+  text-align: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 1.7rem;
 }
 
 .copy-btn {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  padding: 0.25em 0.65em;
+  top: 0.3rem;
+  right: 0.4rem;
+  padding: 0.15em 0.55em;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  background: var(--bg-elev);
-  color: var(--muted);
-  border: 1px solid var(--border-strong);
+  font-size: 0.68rem;
+  background: transparent;
+  color: var(--muted-soft);
+  border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s, color 0.15s;
+  z-index: 2;
+  transition: opacity 0.15s, color 0.15s, border-color 0.15s, background 0.15s;
+}
+.copy-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-strong);
 }
 .pre-wrap:hover .copy-btn { opacity: 1; }
 .copy-btn.copied { color: var(--accent); }

@@ -1,0 +1,131 @@
+// Visual effects: mouse-tilt cards, scroll parallax, back-to-top FAB.
+// All opt-in via class/data attributes, all disabled under prefers-reduced-motion.
+
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  initTiltCards();
+  initParallax();
+  initBackToTop();
+  initKonami();
+})();
+
+/* ---------- Mouse-tilt project cards ---------- */
+
+function initTiltCards() {
+  const cards = document.querySelectorAll('[data-tilt]');
+  if (!cards.length) return;
+
+  cards.forEach(card => {
+    card.style.transformStyle = 'preserve-3d';
+    card.style.willChange = 'transform';
+
+    let rafId = null;
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;  // 0..1
+      const y = (e.clientY - rect.top) / rect.height;  // 0..1
+
+      // Spotlight follows the cursor
+      card.style.setProperty('--mx', `${x * 100}%`);
+      card.style.setProperty('--my', `${y * 100}%`);
+
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const rx = (y - 0.5) * -6; // rotateX in deg
+        const ry = (x - 0.5) * 8;  // rotateY in deg
+        card.style.transform =
+          `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+      });
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+      card.style.setProperty('--mx', '50%');
+      card.style.setProperty('--my', '50%');
+    });
+  });
+}
+
+/* ---------- Subtle wallpaper parallax ---------- */
+
+function initParallax() {
+  let ticking = false;
+  const update = () => {
+    const y = window.scrollY;
+    // Move background up at 20% of scroll speed
+    document.body.style.backgroundPosition =
+      `top, top, top, center calc(50% + ${y * 0.15}px)`;
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(update); ticking = true; }
+  }, { passive: true });
+}
+
+/* ---------- Floating back-to-top FAB ---------- */
+
+function initBackToTop() {
+  const btn = document.createElement('button');
+  btn.className = 'to-top';
+  btn.setAttribute('aria-label', 'Back to top');
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.body.appendChild(btn);
+
+  let ticking = false;
+  const update = () => {
+    const show = window.scrollY > 500;
+    btn.classList.toggle('visible', show);
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(update); ticking = true; }
+  }, { passive: true });
+}
+
+/* ---------- Konami code easter egg ---------- */
+
+function initKonami() {
+  const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let i = 0;
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === seq[i]) {
+      i++;
+      if (i === seq.length) { triggerKonami(); i = 0; }
+    } else {
+      i = (k === seq[0]) ? 1 : 0;
+    }
+  });
+}
+
+function triggerKonami() {
+  // Confetti burst using existing accent colours
+  const colours = [
+    'rgb(var(--accent-r), var(--accent-g), var(--accent-b))',
+    'rgb(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b))',
+    '#fff', '#ffd166', '#06d6a0',
+  ];
+  const overlay = document.createElement('div');
+  overlay.className = 'konami-overlay';
+  document.body.appendChild(overlay);
+
+  for (let n = 0; n < 120; n++) {
+    const p = document.createElement('span');
+    p.className = 'konami-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colours[n % colours.length];
+    p.style.animationDelay = (Math.random() * 0.3) + 's';
+    p.style.animationDuration = (2 + Math.random() * 1.2) + 's';
+    p.style.transform = `rotate(${Math.random() * 360}deg)`;
+    overlay.appendChild(p);
+  }
+
+  setTimeout(() => overlay.remove(), 3500);
+}
