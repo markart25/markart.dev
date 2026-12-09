@@ -417,6 +417,10 @@ img.loaded, img[src].loaded { opacity: 1; }
 }
 .site-footer .wrap { padding: 0; }
 
+/* ---------- Wallpaper swap transition ---------- */
+body { transition: filter 0.22s ease, background-image 0s; }
+body.bg-swapping { filter: brightness(0.55) blur(2px); }
+
 /* ---------- Cursor spotlight ---------- */
 .cursor-spot {
   position: fixed;

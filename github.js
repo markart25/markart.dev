@@ -36,6 +36,9 @@
   if (events.length) {
     buildFeed(events);
     buildLastPush(events);
+  } else {
+    // No events — hide the loading skeleton so it doesn't spin forever
+    document.querySelector('.feed-skeleton')?.remove();
   }
 })();
 

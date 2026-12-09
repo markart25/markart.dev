@@ -47,8 +47,44 @@
     img.src = url;
   }
 
+  function nameFromUrl(u) {
+    return u.split('/').pop().replace(/\.(jpg|png|jpeg|webp)$/i, '').replace(/[-_]/g, ' ');
+  }
+
+  function reroll() {
+    // Pick a different wallpaper than the current one
+    let next;
+    do {
+      next = WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
+    } while (next === sessionStorage.getItem('wallpaper') && WALLPAPERS.length > 1);
+
+    sessionStorage.setItem('wallpaper', next);
+    sessionStorage.removeItem('accent');
+
+    // Flash + crossfade — briefly dim everything so the colour swap feels intentional
+    document.body.classList.add('bg-swapping');
+    setTimeout(() => {
+      setBackground(next);
+      const credit = document.getElementById('wallpaper-credit');
+      if (credit) credit.querySelector('.wc-name').textContent = nameFromUrl(next);
+      // Extract fresh accent
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const colour = extractAccent(img);
+        if (colour) {
+          applyAccent(colour);
+          sessionStorage.setItem('accent', JSON.stringify(colour));
+        }
+        document.body.classList.remove('bg-swapping');
+      };
+      img.onerror = () => document.body.classList.remove('bg-swapping');
+      img.src = next;
+    }, 220);
+  }
+
   function addCredit(url) {
-    const name = url.split('/').pop().replace(/\.(jpg|png|jpeg|webp)$/i, '').replace(/[-_]/g, ' ');
+    const name = nameFromUrl(url);
     const add = () => {
       if (document.getElementById('wallpaper-credit')) return;
       const el = document.createElement('div');
@@ -56,11 +92,7 @@
       el.className = 'wallpaper-credit';
       el.innerHTML = `<span class="wc-label">wallpaper</span> <span class="wc-name">${name}</span>`;
       el.title = 'Click to roll a new wallpaper';
-      el.addEventListener('click', () => {
-        sessionStorage.removeItem('wallpaper');
-        sessionStorage.removeItem('accent');
-        location.reload();
-      });
+      el.addEventListener('click', reroll);
       document.body.appendChild(el);
     };
     if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
