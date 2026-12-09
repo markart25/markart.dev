@@ -567,9 +567,10 @@
     }
     .contrib-cell { border-radius: 2px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
     .contrib-cell[data-future="1"] { background: transparent; border-color: transparent; }
-    .contrib-cell[data-level="1"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35); }
-    .contrib-cell[data-level="2"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.65); }
-    .contrib-cell[data-level="3"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.9);  border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1); }
+    .contrib-cell[data-level="1"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.32); }
+    .contrib-cell[data-level="2"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
+    .contrib-cell[data-level="3"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.75); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.85); }
+    .contrib-cell[data-level="4"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1);    border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1); }
     .contrib-legend {
       display: flex; align-items: center; gap: 0.35rem; margin-top: 0.85rem;
       font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted-soft);
@@ -578,9 +579,10 @@
       display: inline-block; width: 10px; height: 10px; border-radius: 2px;
       background: rgba(255,255,255,0.05); border: 1px solid var(--border);
     }
-    .contrib-legend .cell[data-level="1"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35); }
-    .contrib-legend .cell[data-level="2"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.65); }
-    .contrib-legend .cell[data-level="3"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.9);  border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1); }
+    .contrib-legend .cell[data-level="1"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.32); }
+    .contrib-legend .cell[data-level="2"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
+    .contrib-legend .cell[data-level="3"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.75); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.85); }
+    .contrib-legend .cell[data-level="4"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1);    border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1); }
     .contrib-stats {
       display: flex; flex-direction: column; gap: 1rem;
       padding: 1.1rem 1.25rem;
@@ -880,6 +882,7 @@
               <span class="cell" data-level="1"></span>
               <span class="cell" data-level="2"></span>
               <span class="cell" data-level="3"></span>
+              <span class="cell" data-level="4"></span>
               <span>more</span>
             </div>
           </div>
@@ -931,7 +934,7 @@
 
   <script src="/theme.js?v=2"></script>
   <script src="/transition.js?v=1"></script>
-  <script src="/github.js?v=4"></script>
+  <script src="/github.js?v=6"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
   <script>
