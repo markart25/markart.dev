@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mark · markart.dev</title>
   <meta name="description" content="Mark's projects: Linux, software and electronics.">
+  <meta name="theme-color" content="#0a0b10">
+  <link rel="canonical" href="https://markart.dev/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://markart.dev/">
+  <meta property="og:title" content="Mark · markart.dev">
+  <meta property="og:description" content="GCSE student from the UK building small, useful things with Linux, code and electronics.">
+  <meta property="og:image" content="https://markart.dev/avatar.jpg">
+  <meta property="og:site_name" content="markart.dev">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mark · markart.dev">
+  <meta name="twitter:description" content="GCSE student from the UK building small, useful things with Linux, code and electronics.">
+  <meta name="twitter:image" content="https://markart.dev/avatar.jpg">
+
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1001,7 +1018,18 @@
     .contact-chip .value { font-family: var(--font-mono); }
 
     /* Badges */
-    .badge-strip-wrap { overflow: hidden; cursor: grab; margin-top: 0.5rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .badge-strip-wrap {
+      overflow: hidden;
+      cursor: grab;
+      margin-top: 0.5rem;
+      padding: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      position: relative;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+    }
     .badge-strip-wrap:active { cursor: grabbing; }
     .badge-strip { display: flex; gap: 6px; width: max-content; align-items: center; will-change: transform; }
     .badge-strip img { display: block; image-rendering: pixelated; height: 31px; width: 88px; border-radius: 2px; }
@@ -1256,7 +1284,7 @@
   </main>
 
   <footer class="site-footer">
-    © 2026 Mark · built with plain HTML, CSS and a little JS
+    © <span id="footer-year">2026</span> Mark · built with plain HTML, CSS and a little JS · <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
   </footer>
 
   <script src="/theme.js?v=3"></script>
@@ -1301,6 +1329,10 @@
         }, { passive: true });
         update();
       }
+
+      // Dynamic footer year
+      const yearEl = document.getElementById('footer-year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
 
       // Sidebar section indicator — highlight the current section
       const navLinks = document.querySelectorAll('.sidebar-nav a[data-target]');
