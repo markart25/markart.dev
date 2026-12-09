@@ -348,14 +348,35 @@
       margin-top: 0.75rem;
     }
     .status-dot {
+      position: relative;
       width: 7px; height: 7px; border-radius: 50%;
       background: #6ee7b7;
       box-shadow: 0 0 10px #6ee7b7;
       transition: background 0.3s, box-shadow 0.3s;
     }
+    .status-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid #6ee7b7;
+      animation: status-ripple 2s ease-out infinite;
+      pointer-events: none;
+    }
     .status-dot.sleeping {
       background: #f87171;
       box-shadow: 0 0 10px #f87171;
+    }
+    .status-dot.sleeping::after {
+      border-color: #f87171;
+      animation-duration: 3.5s;
+    }
+    @keyframes status-ripple {
+      0%   { transform: scale(1);   opacity: 0.8; }
+      100% { transform: scale(2.4); opacity: 0;   }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .status-dot::after { animation: none; }
     }
     .profile-tags {
       display: flex;
@@ -372,6 +393,14 @@
       font-family: var(--font-mono);
       font-size: 0.68rem;
       color: var(--muted);
+      transition: color 0.2s, border-color 0.2s, transform 0.2s, background 0.2s;
+      cursor: default;
+    }
+    .profile-tags span:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
+      transform: translateY(-2px);
     }
 
     /* Sidebar bio + actions */
@@ -651,9 +680,11 @@
       display: inline-block;
       width: 0.5ch;
       color: var(--accent);
-      animation: blink 1.1s step-end infinite;
+      /* Blink a few times then fade away so it doesn't flicker forever */
+      animation: blink 1.1s step-end 5, cursor-fade 1s ease-out 6s forwards;
     }
     @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+    @keyframes cursor-fade { to { opacity: 0; width: 0; } }
 
     /* Section labels & titles */
     .section-label {
