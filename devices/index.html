@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>devices · markart.dev</title>
+  <meta name="description" content="The machines I use and what runs on them.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/">← Home</a>
+
+    <article>
+      <h1>devices</h1>
+      <p class="meta">What I run on</p>
+
+      <p>
+        A quick tour of the machines I use day to day and what's on each of them.
+      </p>
+
+      <h2>HP Envy — main laptop</h2>
+      <ul>
+        <li><strong>CPU:</strong> Intel Core Ultra 7 155U</li>
+        <li><strong>OS:</strong> Arch Linux</li>
+        <li><strong>WM:</strong> Hyprland (Lua config), plus vxwm and a bspwm setup in progress</li>
+        <li><strong>Terminal:</strong> kitty with zsh and fish</li>
+        <li><strong>Bar / launcher / notifications:</strong> waybar, wofi, mako</li>
+        <li><strong>Theming:</strong> pywal16, amber/dark aesthetic</li>
+        <li><strong>Dotfiles:</strong> <a href="/markdots/">markdots</a></li>
+      </ul>
+
+      <h2>MacBook Air A1465</h2>
+      <ul>
+        <li><strong>OS:</strong> Gentoo Linux (systemd), replacing an earlier OpenBSD install</li>
+        <li><strong>DE / WM:</strong> KDE Plasma and vxwm (dwm fork)</li>
+        <li><strong>Privilege escalation:</strong> doas instead of sudo</li>
+        <li><strong>Install:</strong> took about 3 hours end to end</li>
+      </ul>
+
+      <h2>Gaming PC</h2>
+      <ul>
+        <li><strong>OS:</strong> Windows — kept around for games and anti-cheat that won't run on Linux</li>
+      </ul>
+
+      <h2>HP Omen — home server</h2>
+      <ul>
+        <li><strong>OS:</strong> Debian</li>
+        <li><strong>Services:</strong> Docker managed with Portainer — Nextcloud, Vaultwarden, nginx-proxy-manager, Cloudflare DDNS, a mail server, the dice bot and markart.dev</li>
+        <li><strong>Note:</strong> a Lenovo ThinkCentre is replacing it, with the Docker stacks moving over</li>
+      </ul>
+      <p>
+        More on the <a href="/homeserver/">home server page</a>.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© 2026 Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=2"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+</body>
+</html>

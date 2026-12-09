@@ -5,31 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>mste · markart.dev</title>
   <meta name="description" content="mste is a small nano-style terminal text editor written in Python with curses.">
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="index.html">markart.dev</a>
+      <a class="logo" href="/">markart.dev</a>
       <nav aria-label="Main">
         <ul>
-          <li><a href="index.html#projects">Projects</a></li>
-          <li><a href="index.html#contact">Contact</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <a class="back" href="index.html#projects">← All projects</a>
+    <a class="back" href="/#projects">← All projects</a>
 
     <article>
       <h1>mste</h1>
       <p class="meta">Python · curses · Terminal · MIT</p>
+
+      <figure class="screenshot">
+        <img src="/projects/mste.png?v=2" alt="mste editing a Rust source file in the terminal, with a title bar showing the filename and a status line at the bottom with keybinding hints.">
+        <figcaption>mste editing main.rs — title bar, status line, help bar</figcaption>
+      </figure>
 
       <p>
         mste (Mark's simple text editor) is a small terminal text editor with nano-style keybindings.
@@ -75,6 +83,9 @@ mste notes.txt</code></pre>
     <div class="wrap">© 2026 Mark</div>
   </footer>
 
-  <script src="copy.js"></script>
+  <script src="/theme.js?v=2"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/copy.js"></script>
+  <script src="/reveal.js?v=1"></script>
 </body>
 </html>

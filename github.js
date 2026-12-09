@@ -12,8 +12,44 @@
   }
 
   buildGraph(events);
+  buildStats(events);
   buildFeed(events);
 })();
+
+function buildStats(events) {
+  const statsEl = document.getElementById('contrib-stats');
+  if (!statsEl) return;
+
+  const dayCounts = {};
+  const repoCounts = {};
+  events.forEach(e => {
+    const day = e.created_at.slice(0, 10);
+    dayCounts[day] = (dayCounts[day] || 0) + 1;
+    repoCounts[e.repo.name] = (repoCounts[e.repo.name] || 0) + 1;
+  });
+
+  const topRepoEntry = Object.entries(repoCounts).sort((a, b) => b[1] - a[1])[0];
+  const topRepoName = topRepoEntry ? topRepoEntry[0].split('/').pop() : '—';
+
+  const stats = [
+    { num: String(events.length),             label: 'events'      },
+    { num: String(Object.keys(dayCounts).length), label: 'active days' },
+    { num: topRepoName,                       label: 'top repo'    },
+  ];
+
+  stats.forEach(({ num, label }) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'stat';
+    const n = document.createElement('span');
+    n.className = 'stat-num';
+    n.textContent = num;
+    const l = document.createElement('span');
+    l.className = 'stat-label';
+    l.textContent = label;
+    wrap.append(n, l);
+    statsEl.appendChild(wrap);
+  });
+}
 
 function buildGraph(events) {
   const wrapper = document.getElementById('contrib-wrapper');
@@ -28,19 +64,31 @@ function buildGraph(events) {
   const WEEKS = 26;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const todayDow = today.getDay();
+
+  // Start on the Sunday that begins the week WEEKS-1 ago, so rows always align to weekdays
+  const start = new Date(today);
+  start.setDate(start.getDate() - todayDow - (WEEKS - 1) * 7);
 
   const days = [];
-  for (let i = WEEKS * 7 - 1; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
+  for (let i = 0; i < WEEKS * 7; i++) {
+    const d = new Date(start);
+    d.setDate(d.getDate() + i);
     days.push({
       date: d.toISOString().slice(0, 10),
       month: d.getMonth(),
       label: d.toLocaleString('en', { month: 'short' }),
+      future: d > today,
     });
   }
 
-  // Month labels — one span per week column (15px each)
+  // Month label row, offset by the day-label column width
+  const monthsWrap = document.createElement('div');
+  monthsWrap.className = 'contrib-months-wrap';
+  const monthSpacer = document.createElement('div');
+  monthSpacer.className = 'contrib-side-spacer';
+  monthsWrap.appendChild(monthSpacer);
+
   const monthsRow = document.createElement('div');
   monthsRow.className = 'contrib-months';
   let lastMonth = -1;
@@ -53,21 +101,39 @@ function buildGraph(events) {
     }
     monthsRow.appendChild(span);
   }
+  monthsWrap.appendChild(monthsRow);
+
+  // Day labels + grid
+  const content = document.createElement('div');
+  content.className = 'contrib-content';
+
+  const daysCol = document.createElement('div');
+  daysCol.className = 'contrib-days';
+  ['', 'Mon', '', 'Wed', '', 'Fri', ''].forEach(label => {
+    const span = document.createElement('span');
+    span.textContent = label;
+    daysCol.appendChild(span);
+  });
 
   const grid = document.createElement('div');
   grid.className = 'contrib-grid';
-  days.forEach(({ date }) => {
-    const count = counts[date] || 0;
-    const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 4 ? 2 : 3;
+  days.forEach(({ date, future }) => {
     const cell = document.createElement('div');
     cell.className = 'contrib-cell';
-    cell.dataset.level = level;
-    cell.title = `${date} · ${count} event${count !== 1 ? 's' : ''}`;
+    if (future) {
+      cell.dataset.future = '1';
+    } else {
+      const count = counts[date] || 0;
+      const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 4 ? 2 : 3;
+      cell.dataset.level = level;
+      cell.title = `${date} · ${count} event${count !== 1 ? 's' : ''}`;
+    }
     grid.appendChild(cell);
   });
 
-  wrapper.appendChild(monthsRow);
-  wrapper.appendChild(grid);
+  content.append(daysCol, grid);
+
+  wrapper.append(monthsWrap, content);
 }
 
 function buildFeed(events) {
