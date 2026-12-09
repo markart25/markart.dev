@@ -663,10 +663,26 @@
       margin: 0;
     }
     .intro h1 .grad {
-      background: linear-gradient(120deg, var(--accent) 10%, var(--accent-2) 90%);
+      background: linear-gradient(
+        120deg,
+        var(--accent) 10%,
+        rgb(255, 255, 255) 48%,
+        var(--accent-2) 90%
+      );
+      background-size: 220% 100%;
+      background-position: 100% 0;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      animation: grad-shine 8s ease-in-out 2s infinite;
+    }
+    @keyframes grad-shine {
+      0%, 85%  { background-position: 100% 0; }
+      92%      { background-position: 0% 0; }
+      100%     { background-position: -100% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro h1 .grad { animation: none; background-position: 50% 0; }
     }
     .intro .lede {
       font-size: 1.2rem;
