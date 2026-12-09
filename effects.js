@@ -13,7 +13,71 @@
   initBackToTop();
   initCursorSpotlight();
   initKonami();
+  initShortcuts();
 })();
+
+/* ---------- Keyboard shortcuts overlay (press ?) ---------- */
+
+function initShortcuts() {
+  let overlay = null;
+
+  const build = () => {
+    overlay = document.createElement('div');
+    overlay.className = 'kbd-overlay';
+    overlay.innerHTML = `
+      <div class="kbd-panel" role="dialog" aria-label="Keyboard shortcuts">
+        <div class="kbd-head">
+          <h3>Shortcuts</h3>
+          <button class="kbd-close" aria-label="Close">✕</button>
+        </div>
+        <ul>
+          <li><kbd>?</kbd><span>Toggle this panel</span></li>
+          <li><kbd>g</kbd> <kbd>h</kbd><span>Go home</span></li>
+          <li><kbd>g</kbd> <kbd>p</kbd><span>Projects</span></li>
+          <li><kbd>g</kbd> <kbd>c</kbd><span>Contact</span></li>
+          <li><kbd>Esc</kbd><span>Close</span></li>
+        </ul>
+        <p class="kbd-hint">also try ↑↑↓↓←→←→BA</p>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay || e.target.classList.contains('kbd-close')) close();
+    });
+  };
+
+  const open = () => {
+    if (!overlay) build();
+    overlay.classList.add('visible');
+  };
+  const close = () => overlay?.classList.remove('visible');
+
+  let gMode = false, gTimer = null;
+  document.addEventListener('keydown', e => {
+    // Ignore when typing in inputs
+    if (e.target.matches('input, textarea, [contenteditable]')) return;
+
+    if (e.key === '?' && e.shiftKey) {
+      e.preventDefault();
+      overlay?.classList.contains('visible') ? close() : open();
+      return;
+    }
+    if (e.key === 'Escape') { close(); return; }
+
+    if (e.key === 'g' && !gMode) {
+      gMode = true;
+      clearTimeout(gTimer);
+      gTimer = setTimeout(() => (gMode = false), 1000);
+      return;
+    }
+    if (gMode) {
+      gMode = false;
+      clearTimeout(gTimer);
+      const nav = { h: '/', p: '/#projects', c: '/#contact' };
+      if (nav[e.key]) location.href = nav[e.key];
+    }
+  });
+}
 
 /* ---------- Image fade-in once loaded ---------- */
 
