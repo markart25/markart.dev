@@ -2,14 +2,68 @@
 // All opt-in via class/data attributes, all disabled under prefers-reduced-motion.
 
 (() => {
+  // Image fade-in runs even under reduced motion (so images still appear)
+  initImageFades();
+
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
 
   initTiltCards();
   initParallax();
   initBackToTop();
+  initCursorSpotlight();
   initKonami();
 })();
+
+/* ---------- Image fade-in once loaded ---------- */
+
+function initImageFades() {
+  document.querySelectorAll('img').forEach(img => {
+    if (img.complete && img.naturalWidth) {
+      img.classList.add('loaded');
+    } else {
+      img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+      img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
+    }
+  });
+}
+
+/* ---------- Subtle cursor spotlight ---------- */
+
+function initCursorSpotlight() {
+  // Skip on touch-only devices
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+
+  const spot = document.createElement('div');
+  spot.className = 'cursor-spot';
+  document.body.appendChild(spot);
+
+  let x = window.innerWidth / 2;
+  let y = window.innerHeight / 2;
+  let tx = x, ty = y;
+  let visible = false;
+
+  document.addEventListener('mousemove', (e) => {
+    tx = e.clientX;
+    ty = e.clientY;
+    if (!visible) {
+      spot.classList.add('visible');
+      visible = true;
+    }
+  });
+  document.addEventListener('mouseleave', () => {
+    spot.classList.remove('visible');
+    visible = false;
+  });
+
+  const tick = () => {
+    x += (tx - x) * 0.18;
+    y += (ty - y) * 0.18;
+    spot.style.transform = `translate(${x}px, ${y}px)`;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 
 /* ---------- Mouse-tilt project cards ---------- */
 

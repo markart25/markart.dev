@@ -254,6 +254,42 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      position: relative;
+      z-index: 0;
+      isolation: isolate;
+    }
+    /* Slow rotating conic-gradient glow behind the profile card (requires @property).
+       Firefox falls back to a static gradient, which still looks fine. */
+    @property --profile-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+    .profile::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      padding: 1px;
+      border-radius: inherit;
+      background: conic-gradient(
+        from var(--profile-angle, 0deg),
+        transparent 0deg,
+        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.7) 60deg,
+        transparent 160deg,
+        transparent 240deg,
+        rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.55) 320deg,
+        transparent 360deg
+      );
+      -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+      mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.7;
+      pointer-events: none;
+      animation: profile-rotate 12s linear infinite;
+    }
+    @keyframes profile-rotate {
+      to { --profile-angle: 360deg; }
     }
     .avatar {
       width: 96px;
@@ -583,10 +619,14 @@
       background: linear-gradient(to right, var(--border-strong), transparent);
     }
     .content section h2 {
-      font-size: clamp(1.75rem, 2.8vw, 2.2rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: clamp(1.9rem, 3vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.028em;
       margin: 0 0 1.25rem;
+      background: linear-gradient(135deg, var(--text) 0%, var(--text) 60%, var(--accent) 110%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     /* About */
@@ -656,6 +696,15 @@
       list-style: none;
       padding: 0;
       margin: 0;
+    }
+    .projects li {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: card-in 0.55s cubic-bezier(0.22, 0.95, 0.4, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 80ms + 60ms);
+    }
+    @keyframes card-in {
+      to { opacity: 1; transform: translateY(0); }
     }
     .card {
       display: flex;
@@ -922,18 +971,33 @@
       list-style: none; padding: 0; margin: 0;
     }
     .contact-chip {
+      position: relative;
       display: inline-flex; align-items: center; gap: 0.5rem;
-      padding: 0.6rem 1rem;
+      padding: 0.7rem 1.15rem 0.7rem 1rem;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--text);
       font-size: 0.9rem;
       text-decoration: none;
-      transition: border-color 0.15s, color 0.15s, transform 0.15s;
+      overflow: hidden;
+      transition: border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s, background 0.2s;
     }
-    .contact-chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
-    .contact-chip .label { color: var(--muted-soft); font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    .contact-chip::after {
+      content: "→";
+      margin-left: 0.35rem;
+      color: var(--muted-soft);
+      transition: transform 0.2s, color 0.2s;
+    }
+    .contact-chip:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+    }
+    .contact-chip:hover::after { transform: translateX(3px); color: var(--accent); }
+    .contact-chip .label { color: var(--muted-soft); font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
     .contact-chip .value { font-family: var(--font-mono); }
 
     /* Badges */
@@ -1095,35 +1159,35 @@
         <div class="section-label"><span class="num">03</span><span>Projects</span></div>
         <h2 id="projects-heading">Things I've built</h2>
         <ul class="projects">
-          <li>
+          <li style="--i:0">
             <a class="card has-shot" data-tilt href="/mste/" style="--shot: url('/projects/mste.png')">
               <h3>mste</h3>
               <p>A small nano-style terminal text editor in Python, themed by your terminal colours.</p>
               <p class="tags">Python · curses · AUR</p>
             </a>
           </li>
-          <li>
+          <li style="--i:1">
             <a class="card has-shot" data-tilt href="/markdots/" style="--shot: url('/projects/markdots.png')">
               <h3>markdots</h3>
               <p>My Hyprland dotfiles for Arch Linux, themed from the wallpaper with pywal.</p>
               <p class="tags">Hyprland · Arch · pywal16</p>
             </a>
           </li>
-          <li>
+          <li style="--i:2">
             <a class="card" data-tilt href="/dice-bot/">
               <h3>dice-bot</h3>
               <p>A Discord dice-rolling bot, self-hosted in Docker on my home server.</p>
               <p class="tags">Python · Discord · Docker</p>
             </a>
           </li>
-          <li>
+          <li style="--i:3">
             <a class="card" data-tilt href="/homeserver/">
               <h3>home server</h3>
               <p>A self-hosted home lab running my sites, Nextcloud and more — all in Docker behind Cloudflare.</p>
               <p class="tags">Docker · Linux · Self-hosted</p>
             </a>
           </li>
-          <li>
+          <li style="--i:4">
             <a class="card has-shot" data-tilt href="/blackjack-rust/" style="--shot: url('/projects/blackjack.png')">
               <h3>blackjack-rust</h3>
               <p>A realistic terminal blackjack game with full casino rules: split, double down, dealer peek and a 4-deck shoe.</p>
@@ -1200,7 +1264,7 @@
   <script src="/github.js?v=12"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
-  <script src="/effects.js?v=1"></script>
+  <script src="/effects.js?v=2"></script>
   <script>
     (() => {
       const el = document.getElementById('profile-time');

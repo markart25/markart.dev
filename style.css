@@ -349,6 +349,13 @@ pre code { padding: 0; border: 0; background: none; }
 
 img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
 
+/* Fade images in once loaded (prevents pop-in on slow connections) */
+img[loading="lazy"], .screenshot img, .avatar {
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+img.loaded, img[src].loaded { opacity: 1; }
+
 /* ---------- Project screenshot ---------- */
 .screenshot {
   margin: 2rem 0 2.5rem;
@@ -381,6 +388,28 @@ img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
   text-align: center;
 }
 .site-footer .wrap { padding: 0; }
+
+/* ---------- Cursor spotlight ---------- */
+.cursor-spot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.07) 0%,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03) 30%,
+    transparent 60%);
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+.cursor-spot.visible { opacity: 1; }
 
 /* ---------- Wallpaper credit pill ---------- */
 .wallpaper-credit {
