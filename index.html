@@ -1036,6 +1036,13 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       transition: border-color 0.15s, transform 0.15s;
+      opacity: 0;
+      transform: translateX(-6px);
+      animation: ai-in 0.4s cubic-bezier(0.22, 0.95, 0.4, 1) forwards;
+      animation-delay: calc(var(--ai, 0) * 60ms + 50ms);
+    }
+    @keyframes ai-in {
+      to { opacity: 1; transform: translateX(0); }
     }
     .activity-item::before {
       content: "";
@@ -1461,7 +1468,7 @@
 
   <script src="/theme.js?v=4"></script>
   <script src="/transition.js?v=1"></script>
-  <script src="/github.js?v=14"></script>
+  <script src="/github.js?v=15"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
   <script src="/effects.js?v=3"></script>

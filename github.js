@@ -371,13 +371,14 @@ function buildFeed(events) {
     e.payload.pull_request?.title ||
     e.payload.issue?.title || '';
 
-  events.slice(0, 15).forEach(e => {
+  events.slice(0, 15).forEach((e, i) => {
     const when = new Date(e.created_at).toLocaleDateString('en-GB', {
       day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
     });
 
     const item = document.createElement('div');
     item.className = 'activity-item';
+    item.style.setProperty('--ai', i);
 
     const header = document.createElement('div');
     header.className = 'activity-header';
