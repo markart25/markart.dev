@@ -14,7 +14,45 @@
   initCursorSpotlight();
   initKonami();
   initShortcuts();
+  initLightbox();
 })();
+
+/* ---------- Image lightbox for project screenshots ---------- */
+
+function initLightbox() {
+  const imgs = document.querySelectorAll('.screenshot img, article figure img');
+  if (!imgs.length) return;
+
+  let box = null;
+  const open = (src, alt) => {
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'lightbox';
+      box.innerHTML = '<img alt="" /><button class="lb-close" aria-label="Close">✕</button>';
+      document.body.appendChild(box);
+      box.addEventListener('click', e => {
+        if (e.target === box || e.target.classList.contains('lb-close')) close();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') close();
+      });
+    }
+    const img = box.querySelector('img');
+    img.src = src;
+    img.alt = alt;
+    box.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+  };
+  const close = () => {
+    box?.classList.remove('visible');
+    document.body.style.overflow = '';
+  };
+
+  imgs.forEach(img => {
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', () => open(img.currentSrc || img.src, img.alt || ''));
+  });
+}
 
 /* ---------- Keyboard shortcuts overlay (press ?) ---------- */
 
