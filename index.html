@@ -578,6 +578,41 @@
       70%  { box-shadow: 0 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0); }
       100% { box-shadow: 0 0 0 0 rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0); }
     }
+    .scroll-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      opacity: 0;
+      animation: hero-in 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 540ms forwards;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .scroll-hint:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+    }
+    .scroll-hint .sh-arrow {
+      display: inline-block;
+      animation: sh-bounce 1.6s ease-in-out infinite;
+    }
+    @keyframes sh-bounce {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(3px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-hint .sh-arrow { animation: none; }
+    }
     .intro .eyebrow,
     .intro h1,
     .intro .lede {
@@ -1211,6 +1246,10 @@
           Linux, code and electronics. This is where I keep track of what I've shipped —
           terminal editors, Discord bots, a self-hosted home lab and more.
         </p>
+        <a href="#about" class="scroll-hint" aria-label="Scroll to content">
+          <span class="sh-label">scroll</span>
+          <span class="sh-arrow" aria-hidden="true">↓</span>
+        </a>
       </section>
 
       <section id="about" aria-labelledby="about-heading" class="about">
