@@ -433,6 +433,17 @@
       color: var(--text);
       transform: translateY(-1px);
     }
+    .last-push.is-hot {
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.14);
+      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
+      color: var(--text);
+    }
+    .last-push.is-hot .lp-label { color: var(--accent); }
+    .last-push.is-hot .lp-dot { animation: lp-pulse 1.5s ease-in-out infinite; }
+    @keyframes lp-pulse {
+      0%, 100% { box-shadow: 0 0 6px var(--accent); }
+      50%      { box-shadow: 0 0 14px var(--accent); transform: scale(1.1); }
+    }
     .last-push .lp-dot {
       width: 6px; height: 6px;
       border-radius: 50%;
@@ -1476,7 +1487,7 @@
 
   <script src="/theme.js?v=4"></script>
   <script src="/transition.js?v=1"></script>
-  <script src="/github.js?v=15"></script>
+  <script src="/github.js?v=16"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
   <script src="/effects.js?v=4"></script>

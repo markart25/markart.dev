@@ -48,7 +48,16 @@ function buildLastPush(events) {
   if (!el || !when) return;
   const push = events.find(e => e.type === 'PushEvent');
   if (!push) return;
-  when.textContent = timeAgo(new Date(push.created_at));
+  const ago = (Date.now() - new Date(push.created_at).getTime()) / 1000;
+  const label = el.querySelector('.lp-label');
+  if (ago < 3600) {
+    // Within the last hour — hot signal
+    if (label) label.textContent = 'coding now';
+    when.textContent = timeAgo(new Date(push.created_at));
+    el.classList.add('is-hot');
+  } else {
+    when.textContent = timeAgo(new Date(push.created_at));
+  }
   el.hidden = false;
 }
 
