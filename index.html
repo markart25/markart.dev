@@ -643,8 +643,9 @@
       text-decoration: none;
       opacity: 0;
       animation: hero-in 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 540ms forwards;
-      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      transition: border-color 0.2s, color 0.2s, background 0.2s, opacity 0.4s;
     }
+    body.scrolled .scroll-hint { opacity: 0; pointer-events: none; }
     .scroll-hint:hover {
       border-color: var(--accent);
       color: var(--accent);
@@ -1511,6 +1512,18 @@
         tick();
         setInterval(tick, 30_000);
       }
+
+      // Hide scroll-hint once user has scrolled past the hero
+      let scrolledFlag = false;
+      const scrollHintUpdate = () => {
+        const past = window.scrollY > 100;
+        if (past !== scrolledFlag) {
+          scrolledFlag = past;
+          document.body.classList.toggle('scrolled', past);
+        }
+      };
+      window.addEventListener('scroll', scrollHintUpdate, { passive: true });
+      scrollHintUpdate();
 
       // Scroll progress bar
       const bar = document.getElementById('scroll-progress');
