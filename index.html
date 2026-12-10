@@ -1725,10 +1725,28 @@
 
     /* Footer */
     .site-footer {
+      position: relative;
       padding: 2rem;
       border-top: 1px solid var(--border);
       color: var(--muted-soft);
       font-size: 0.85rem;
+    }
+    /* Thin gradient highlight sitting on top of the border */
+    .site-footer::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 20%;
+      right: 20%;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55),
+        rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.45),
+        transparent
+      );
+      pointer-events: none;
     }
     .footer-inner {
       max-width: 78rem;
