@@ -670,11 +670,12 @@ body.bg-swapping { filter: brightness(0.55) blur(2px); }
     rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04) 50%,
     transparent 72%);
   pointer-events: none;
-  /* High z-index so it paints above every section's stacking context.
-     No mix-blend-mode — it was silently failing inside the <main>'s
-     stacking context, which is why the glow wasn't visible on the
-     home page even though it worked on project pages. */
-  z-index: 200;
+  /* Must sit above the film-grain pseudo-element (body::after at
+     z-index: 200), which was fully covering the spot before. No
+     mix-blend-mode — it was silently failing inside nested stacking
+     contexts (that's why the glow worked on project pages but not
+     the home page). */
+  z-index: 250;
   opacity: 0;
   transition: opacity 0.3s;
   will-change: transform;
