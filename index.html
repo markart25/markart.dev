@@ -975,6 +975,48 @@
       padding: 0 0.1em;
     }
 
+    /* Hero at-a-glance stats strip */
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+      margin: 1.75rem 0 0;
+      padding: 0;
+      list-style: none;
+      font-family: var(--font-mono);
+      opacity: 0;
+      animation: hero-in 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 520ms forwards;
+    }
+    .hero-stats li { display: inline-flex; align-items: baseline; gap: 0.4rem; }
+    .hero-stats a { text-decoration: none; color: inherit; display: inline-flex; gap: 0.4rem; align-items: baseline; }
+    .hero-stats a:hover .hs-num { color: var(--accent); }
+    .hero-stats a:hover .hs-lbl { color: var(--text); }
+    .hs-num {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .hs-lbl {
+      font-size: 0.72rem;
+      color: var(--muted-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: color 0.2s;
+    }
+    .hs-sep {
+      width: 1px;
+      height: 1.5rem;
+      background: var(--border-strong);
+    }
+    @media (max-width: 560px) {
+      .hero-stats { gap: 0.9rem; }
+      .hs-sep { display: none; }
+      .hs-num { font-size: 1.15rem; }
+    }
+
     /* Rotating role line — a thin strip showing a rolodex of labels */
     .role-rotator {
       display: inline-flex;
@@ -1858,6 +1900,16 @@
           Linux, code and electronics. This is where I keep track of what I've shipped —
           terminal editors, Discord bots, a self-hosted home lab and more.
         </p>
+        <ul class="hero-stats" aria-label="At a glance">
+          <li><span class="hs-num">5</span><span class="hs-lbl">projects</span></li>
+          <li class="hs-sep" aria-hidden="true"></li>
+          <li><span class="hs-num">6</span><span class="hs-lbl">research</span></li>
+          <li class="hs-sep" aria-hidden="true"></li>
+          <li><span class="hs-num">UK</span><span class="hs-lbl">based</span></li>
+          <li class="hs-sep" aria-hidden="true"></li>
+          <li><a href="https://github.com/markart25" target="_blank" rel="noopener"><span class="hs-num">GH</span><span class="hs-lbl">markart25</span></a></li>
+        </ul>
+
         <a href="#about" class="scroll-hint" aria-label="Scroll to content">
           <span class="sh-label">scroll</span>
           <span class="sh-arrow" aria-hidden="true">↓</span>
