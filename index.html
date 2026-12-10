@@ -854,6 +854,20 @@
       background-clip: text;
       color: transparent;
       animation: grad-shine 8s ease-in-out 2s infinite;
+      cursor: pointer;
+      user-select: none;
+    }
+    .intro h1 .grad.glitching {
+      animation: grad-glitch 0.6s steps(6, end) 1;
+    }
+    @keyframes grad-glitch {
+      0%   { transform: translate(0, 0);  filter: none; }
+      15%  { transform: translate(-2px, 1px);  filter: hue-rotate(40deg); }
+      30%  { transform: translate(2px, -1px);  filter: hue-rotate(-30deg) saturate(1.5); }
+      45%  { transform: translate(-1px, 2px);  filter: hue-rotate(80deg) saturate(2); }
+      60%  { transform: translate(1px, -2px);  filter: hue-rotate(-60deg); }
+      80%  { transform: translate(0, 1px);     filter: saturate(1.3); }
+      100% { transform: translate(0, 0);       filter: none; }
     }
     @keyframes grad-shine {
       0%, 85%  { background-position: 100% 0; }
@@ -1716,7 +1730,7 @@
 
       <section class="intro" id="intro">
         <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Portfolio · v2026</div>
-        <h1>hi, i'm <span class="grad">mark</span>.<span class="cursor" aria-hidden="true">▍</span></h1>
+        <h1>hi, i'm <span class="grad" id="hero-name" tabindex="0" role="button" aria-label="Flash the gradient">mark</span>.<span class="cursor" aria-hidden="true">▍</span></h1>
         <p class="role-rotator" aria-label="roles">
           <span class="rr-prefix">i'm a</span>
           <span class="rr-track" aria-hidden="true">
@@ -2020,6 +2034,20 @@
           if (!ticking) { requestAnimationFrame(update); ticking = true; }
         }, { passive: true });
         update();
+      }
+
+      // Hero name click/key → brief glitch effect
+      const heroName = document.getElementById('hero-name');
+      if (heroName) {
+        const flash = () => {
+          heroName.classList.remove('glitching');
+          void heroName.offsetWidth;
+          heroName.classList.add('glitching');
+        };
+        heroName.addEventListener('click', flash);
+        heroName.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flash(); }
+        });
       }
 
       // Dynamic footer year
