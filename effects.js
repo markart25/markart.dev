@@ -15,7 +15,35 @@
   initKonami();
   initShortcuts();
   initLightbox();
+  initHeroParticles();
 })();
+
+/* ---------- Floating hero particles ---------- */
+
+function initHeroParticles() {
+  const hero = document.querySelector('.intro');
+  if (!hero) return;
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+
+  const layer = document.createElement('div');
+  layer.className = 'hero-particles';
+  layer.setAttribute('aria-hidden', 'true');
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = 'hp-dot';
+    p.style.setProperty('--x',   Math.random() * 100 + '%');
+    p.style.setProperty('--y',   Math.random() * 100 + '%');
+    p.style.setProperty('--dx',  (Math.random() - 0.5) * 40 + 'px');
+    p.style.setProperty('--dy',  -(20 + Math.random() * 40) + 'px');
+    p.style.setProperty('--dur', (10 + Math.random() * 14) + 's');
+    p.style.setProperty('--dly', (Math.random() * -14) + 's');
+    p.style.setProperty('--sz',  (1 + Math.random() * 2) + 'px');
+    p.style.setProperty('--o',   (0.2 + Math.random() * 0.4));
+    layer.appendChild(p);
+  }
+  hero.insertBefore(layer, hero.firstChild);
+}
 
 /* ---------- Image lightbox for project screenshots ---------- */
 
