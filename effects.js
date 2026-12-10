@@ -4,6 +4,7 @@
 (() => {
   // Image fade-in runs even under reduced motion (so images still appear)
   initImageFades();
+  initScrolledClass();
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
@@ -143,6 +144,21 @@ function initShortcuts() {
       if (nav[e.key]) location.href = nav[e.key];
     }
   });
+}
+
+/* ---------- Toggle body.scrolled when user scrolls past the top ---------- */
+
+function initScrolledClass() {
+  let flag = false;
+  const update = () => {
+    const past = window.scrollY > 100;
+    if (past !== flag) {
+      flag = past;
+      document.body.classList.toggle('scrolled', past);
+    }
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 }
 
 /* ---------- Image fade-in once loaded ---------- */

@@ -1872,7 +1872,7 @@
   <script src="/github.js?v=17"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
-  <script src="/effects.js?v=5"></script>
+  <script src="/effects.js?v=6"></script>
   <script>
     (() => {
       const el = document.getElementById('profile-time');
@@ -1893,18 +1893,6 @@
         tick();
         setInterval(tick, 30_000);
       }
-
-      // Hide scroll-hint once user has scrolled past the hero
-      let scrolledFlag = false;
-      const scrollHintUpdate = () => {
-        const past = window.scrollY > 100;
-        if (past !== scrolledFlag) {
-          scrolledFlag = past;
-          document.body.classList.toggle('scrolled', past);
-        }
-      };
-      window.addEventListener('scroll', scrollHintUpdate, { passive: true });
-      scrollHintUpdate();
 
       // Scroll progress bar
       const bar = document.getElementById('scroll-progress');

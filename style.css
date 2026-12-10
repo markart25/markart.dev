@@ -115,6 +115,13 @@ h1, h2, h3 {
   -webkit-backdrop-filter: saturate(140%) blur(14px);
   backdrop-filter: saturate(140%) blur(14px);
   border-bottom: 1px solid var(--border);
+  transition: padding 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+body.scrolled .site-header {
+  padding: 0.55rem 2rem;
+  background: rgba(10, 11, 16, 0.85);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border-bottom-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
 }
 .site-header .wrap {
   max-width: none;
