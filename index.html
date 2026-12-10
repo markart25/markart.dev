@@ -1210,7 +1210,13 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--text);
-      transition: border-color 0.15s, transform 0.15s;
+      transition: border-color 0.2s, transform 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .stack li:hover {
+      transform: translateY(-2px);
+      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06);
+      box-shadow: 0 6px 18px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
     }
     .stack li {
       opacity: 0;
@@ -2161,10 +2167,10 @@
           <li><a class="contact-chip" href="https://github.com/markart25" target="_blank" rel="noopener">
             <span class="label">GitHub</span><span class="value">markart25</span>
           </a></li>
-          <li><a class="contact-chip" href="mailto:mark@artyukhov.co.uk">
+          <li><a class="contact-chip js-copy" href="mailto:mark@artyukhov.co.uk" data-copy="mark@artyukhov.co.uk">
             <span class="label">Email</span><span class="value">mark@artyukhov.co.uk</span>
           </a></li>
-          <li><span class="contact-chip">
+          <li><span class="contact-chip js-copy" tabindex="0" role="button" data-copy="markart25">
             <span class="label">Discord</span><span class="value">markart25</span>
           </span></li>
         </ul>
@@ -2219,7 +2225,7 @@
   <script src="/github.js?v=17"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
-  <script src="/effects.js?v=7"></script>
+  <script src="/effects.js?v=8"></script>
   <script>
     (() => {
       const el = document.getElementById('profile-time');

@@ -5,6 +5,7 @@
   // Image fade-in runs even under reduced motion (so images still appear)
   initImageFades();
   initScrolledClass();
+  initCopyToClipboard();
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
@@ -19,6 +20,49 @@
   initHeroParticles();
   initCardSweep();
 })();
+
+/* ---------- Copy-to-clipboard micro-interaction with toast ---------- */
+
+function initCopyToClipboard() {
+  const items = document.querySelectorAll('.js-copy[data-copy]');
+  if (!items.length || !navigator.clipboard) return;
+
+  let toast = null;
+  const showToast = (msg) => {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'copy-toast';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add('visible');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('visible'), 1600);
+  };
+
+  const copyFrom = async (el, e) => {
+    const text = el.dataset.copy;
+    if (!text) return;
+    // Prevent the mailto: navigation when clicking the email chip
+    if (e) e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('copied · ' + text);
+    } catch {
+      showToast('copy failed');
+    }
+  };
+
+  items.forEach(el => {
+    el.addEventListener('click', (e) => copyFrom(el, e));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        copyFrom(el, null);
+      }
+    });
+  });
+}
 
 /* ---------- Light bar that sweeps across each card's top edge ---------- */
 
