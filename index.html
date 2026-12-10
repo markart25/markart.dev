@@ -849,6 +849,45 @@
       line-height: 1.6;
     }
     .intro .lede strong { color: var(--text); font-weight: 600; }
+
+    /* Rotating role line — a thin strip showing a rolodex of labels */
+    .role-rotator {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5ch;
+      margin: 1.2rem 0 0;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--muted);
+      overflow: hidden;
+      line-height: 1.4;
+      height: 1.4em;
+      opacity: 0;
+      animation: hero-in 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 460ms forwards;
+    }
+    .rr-prefix { color: var(--muted-soft); }
+    .rr-track {
+      display: flex;
+      flex-direction: column;
+      animation: rr-scroll 12s cubic-bezier(0.8, 0, 0.2, 1) infinite;
+    }
+    .rr-item {
+      height: 1.4em;
+      line-height: 1.4;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    @keyframes rr-scroll {
+      0%,  16% { transform: translateY(0); }
+      20%, 36% { transform: translateY(-1.4em); }
+      40%, 56% { transform: translateY(-2.8em); }
+      60%, 76% { transform: translateY(-4.2em); }
+      80%, 96% { transform: translateY(-5.6em); }
+      100%     { transform: translateY(-7em); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rr-track { animation: none; }
+    }
     .cursor {
       display: inline-block;
       width: 0.5ch;
@@ -1624,6 +1663,17 @@
       <section class="intro" id="intro">
         <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Portfolio · v2026</div>
         <h1>hi, i'm <span class="grad">mark</span>.<span class="cursor" aria-hidden="true">▍</span></h1>
+        <p class="role-rotator" aria-label="roles">
+          <span class="rr-prefix">i'm a</span>
+          <span class="rr-track" aria-hidden="true">
+            <span class="rr-item">builder.</span>
+            <span class="rr-item">student.</span>
+            <span class="rr-item">tinkerer.</span>
+            <span class="rr-item">researcher.</span>
+            <span class="rr-item">linux nerd.</span>
+            <span class="rr-item">builder.</span>
+          </span>
+        </p>
         <p class="lede">
           A GCSE student from the UK who builds <strong>small, useful things</strong> with
           Linux, code and electronics. This is where I keep track of what I've shipped —
