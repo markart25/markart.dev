@@ -256,22 +256,6 @@
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
-      /* Let the sidebar scroll internally when it's taller than the viewport,
-         otherwise bottom items (Get in touch, GitHub, section nav) get cut off. */
-      max-height: calc(100vh - 6rem);
-      overflow-y: auto;
-      overflow-x: hidden;
-      /* Reserve space for the scrollbar so the content doesn't jump. */
-      padding-right: 2px;
-      /* Fade the top/bottom edges so clipped content looks intentional */
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2%, #000 98%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0, #000 2%, #000 98%, transparent 100%);
-    }
-    .sidebar::-webkit-scrollbar { width: 4px; }
-    .sidebar::-webkit-scrollbar-track { background: transparent; }
-    .sidebar::-webkit-scrollbar-thumb {
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25);
-      border-radius: 4px;
     }
 
     /* Profile card */
@@ -494,6 +478,18 @@
       border-radius: var(--radius-sm);
       font-family: var(--font-mono);
     }
+    /* In-flow variant lives in the main content with a 3-column grid */
+    .focus-inline {
+      margin-top: 1.5rem;
+      padding: 1.1rem 1.25rem 1.25rem;
+    }
+    .focus-inline .fb-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      margin-top: 0.4rem;
+    }
+    .focus-inline .fb-item { margin-top: 0; }
     .fb-head {
       display: flex;
       justify-content: space-between;
@@ -872,9 +868,12 @@
       margin: 0;
       position: relative;
       z-index: 1;
+      overflow: visible;
     }
     .intro h1 .grad {
       display: inline-block;
+      position: relative;
+      z-index: 5;
       background: linear-gradient(
         120deg,
         var(--accent) 10%,
@@ -890,16 +889,17 @@
       cursor: grab;
       user-select: none;
       touch-action: none;
+      overflow: visible;
       --dx: 0px;
       --dy: 0px;
       --s: 1;
-      transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(var(--rot, 0deg));
+      /* translate3d forces a GPU layer so the element isn't rasterized into
+         its parent's compositing bounds (which was clipping it when dragged
+         far from the h1) */
+      transform: translate3d(var(--dx), var(--dy), 0) scale(var(--s));
       transition: transform 0.2s ease, filter 0.2s ease;
-      will-change: transform;
     }
-    .intro h1 .grad:hover {
-      --s: 1.04;
-    }
+    .intro h1 .grad:hover { --s: 1.04; }
     .intro h1 .grad.dragging {
       cursor: grabbing;
       --s: 1.12;
@@ -1732,26 +1732,6 @@
         </dl>
       </div>
 
-      <!-- Current focus (progress bars) -->
-      <div class="focus-block" aria-label="Current focus">
-        <div class="fb-head">
-          <span class="fb-title">currently</span>
-          <span class="fb-sub">dec 2026</span>
-        </div>
-        <div class="fb-item">
-          <div class="fb-row"><span>Rust</span><span class="fb-pct">72%</span></div>
-          <div class="fb-bar"><div class="fb-fill" style="--v:72"></div></div>
-        </div>
-        <div class="fb-item">
-          <div class="fb-row"><span>Neural nets</span><span class="fb-pct">55%</span></div>
-          <div class="fb-bar"><div class="fb-fill" style="--v:55"></div></div>
-        </div>
-        <div class="fb-item">
-          <div class="fb-row"><span>ESP32 / electronics</span><span class="fb-pct">40%</span></div>
-          <div class="fb-bar"><div class="fb-fill" style="--v:40"></div></div>
-        </div>
-      </div>
-
       <div class="sidebar-actions">
         <a class="btn btn-primary" href="#contact">Get in touch</a>
         <a class="btn btn-ghost" href="https://github.com/markart25" target="_blank" rel="noopener">GitHub →</a>
@@ -1816,6 +1796,29 @@
           <li><span class="fk">Hardware</span><span class="fv">ESP32 · RP Pico 2</span></li>
           <li><span class="fk">Hobby</span><span class="fv">FPV drones</span></li>
         </ul>
+
+        <!-- Current-focus progress bars (moved out of the sidebar so they're
+             visible without scrolling) -->
+        <div class="focus-block focus-inline" aria-label="Current focus">
+          <div class="fb-head">
+            <span class="fb-title">currently learning</span>
+            <span class="fb-sub">dec 2026</span>
+          </div>
+          <div class="fb-grid">
+            <div class="fb-item">
+              <div class="fb-row"><span>Rust</span><span class="fb-pct">72%</span></div>
+              <div class="fb-bar"><div class="fb-fill" style="--v:72"></div></div>
+            </div>
+            <div class="fb-item">
+              <div class="fb-row"><span>Neural nets</span><span class="fb-pct">55%</span></div>
+              <div class="fb-bar"><div class="fb-fill" style="--v:55"></div></div>
+            </div>
+            <div class="fb-item">
+              <div class="fb-row"><span>ESP32 / electronics</span><span class="fb-pct">40%</span></div>
+              <div class="fb-bar"><div class="fb-fill" style="--v:40"></div></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="stack" aria-labelledby="stack-heading">
@@ -2086,16 +2089,14 @@
         let pointerId = null;
 
         const setDelta = (dx, dy) => {
-          // Mild resistance so huge drags don't fly off the page
+          // Mild rubber-band so huge drags don't fly off the screen
           const resist = (v) => {
             const sign = Math.sign(v);
             const a = Math.abs(v);
-            return sign * (a > 220 ? 220 + (a - 220) * 0.35 : a);
+            return sign * (a > 260 ? 260 + (a - 260) * 0.3 : a);
           };
           heroName.style.setProperty('--dx', resist(dx) + 'px');
           heroName.style.setProperty('--dy', resist(dy) + 'px');
-          // Slight tilt based on horizontal pull
-          heroName.style.setProperty('--rot', (resist(dx) * 0.05) + 'deg');
         };
 
         heroName.addEventListener('pointerdown', e => {
@@ -2125,7 +2126,6 @@
           heroName.classList.add('releasing');
           heroName.style.removeProperty('--dx');
           heroName.style.removeProperty('--dy');
-          heroName.style.removeProperty('--rot');
           setTimeout(() => heroName.classList.remove('releasing'), 820);
         };
 
