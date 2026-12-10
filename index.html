@@ -674,7 +674,28 @@
       gap: 5rem;
       min-width: 0;
     }
-    .content section { scroll-margin-top: 6rem; }
+    .content section { scroll-margin-top: 6rem; position: relative; }
+    /* Massive watermark number tracking the section label, pinned to the right */
+    .content section > .section-label .num::before {
+      content: attr(data-big);
+      position: absolute;
+      top: -2.5rem;
+      right: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(5rem, 11vw, 9rem);
+      font-weight: 800;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.07);
+      text-stroke: 1px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.07);
+      letter-spacing: -0.05em;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.5;
+    }
+    @media (max-width: 720px) {
+      .content section > .section-label .num::before { display: none; }
+    }
 
     /* Hero / intro */
     .intro {
@@ -1719,7 +1740,7 @@
       </section>
 
       <section id="about" aria-labelledby="about-heading" class="about">
-        <div class="section-label"><span class="num">01</span><span>About</span></div>
+        <div class="section-label"><span class="num" data-big="01">01</span><span>About</span></div>
         <h2 id="about-heading">A bit about me</h2>
         <p>
           I'm taking maths, CS, DT, triple science, geography, French and English. The plan
@@ -1742,7 +1763,7 @@
       </section>
 
       <section id="stack" aria-labelledby="stack-heading">
-        <div class="section-label"><span class="num">02</span><span>Tech</span></div>
+        <div class="section-label"><span class="num" data-big="02">02</span><span>Tech</span></div>
         <h2 id="stack-heading">Tools I reach for</h2>
         <ul class="stack">
           <li style="--i:0"><img src="/icons/python.svg" alt="">Python</li>
@@ -1758,7 +1779,7 @@
       </section>
 
       <section id="projects" aria-labelledby="projects-heading">
-        <div class="section-label"><span class="num">03</span><span>Projects</span></div>
+        <div class="section-label"><span class="num" data-big="03">03</span><span>Projects</span></div>
         <h2 id="projects-heading">Things I've built</h2>
         <ul class="projects">
           <li style="--i:0">
@@ -1800,7 +1821,7 @@
       </section>
 
       <section id="research" aria-labelledby="research-heading">
-        <div class="section-label"><span class="num">04</span><span>Research</span></div>
+        <div class="section-label"><span class="num" data-big="04">04</span><span>Research</span></div>
         <h2 id="research-heading">Research projects</h2>
         <p class="section-lede">
           Experiments and write-ups that grew out of questions I had. These lean
@@ -1872,7 +1893,7 @@
       </section>
 
       <section id="activity" aria-labelledby="activity-heading">
-        <div class="section-label"><span class="num">05</span><span>Activity</span></div>
+        <div class="section-label"><span class="num" data-big="05">05</span><span>Activity</span></div>
         <h2 id="activity-heading">Recent GitHub activity</h2>
         <div class="contrib-layout">
           <div class="contrib-main">
@@ -1899,7 +1920,7 @@
       </section>
 
       <section id="contact" aria-labelledby="contact-heading">
-        <div class="section-label"><span class="num">06</span><span>Contact</span></div>
+        <div class="section-label"><span class="num" data-big="06">06</span><span>Contact</span></div>
         <h2 id="contact-heading">Get in touch</h2>
         <ul class="contact-list">
           <li><a class="contact-chip" href="https://github.com/markart25" target="_blank" rel="noopener">
@@ -1915,7 +1936,7 @@
       </section>
 
       <section id="badges" aria-labelledby="badges-heading">
-        <div class="section-label"><span class="num">06</span><span>Badges</span></div>
+        <div class="section-label"><span class="num" data-big="06">06</span><span>Badges</span></div>
         <h2 id="badges-heading">Web buttons I like</h2>
         <div class="badge-strip-wrap" id="badge-strip-wrap">
           <div class="badge-strip" id="badge-strip">
