@@ -1258,17 +1258,21 @@
     .r-card:hover::after { transform: translate(4px, -50%); color: var(--accent); }
     .r-dot {
       position: absolute;
-      left: 7px;
-      top: 1.35rem;
-      width: 11px;
-      height: 11px;
+      left: 6px;
+      top: 1.3rem;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background: var(--bg-elev);
       border: 2px solid var(--accent);
-      box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45);
-      transition: background 0.2s;
+      box-shadow: 0 0 12px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
+      transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
     }
-    .r-card:hover .r-dot { background: var(--accent); }
+    .r-card:hover .r-dot {
+      background: var(--accent);
+      transform: scale(1.25);
+      box-shadow: 0 0 18px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.85);
+    }
     .r-body { flex: 1; min-width: 0; }
     .r-body h3 {
       font-family: var(--font-mono);
