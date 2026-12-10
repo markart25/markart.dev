@@ -547,6 +547,38 @@ article[data-research] blockquote.research-q::before {
   letter-spacing: 0.1em;
 }
 
+/* ---------- Ambient aurora (very faint drifting gradient) ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 20% 30%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08), transparent 70%),
+    radial-gradient(35% 45% at 80% 70%, rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.07), transparent 70%);
+  filter: blur(60px);
+  opacity: 0.9;
+  animation: aurora-drift 32s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(5%, -3%); }
+  100% { transform: translate(-4%, 4%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}
+/* Keep real content above the aurora */
+.site-header, main, .site-footer, .scroll-progress, .cursor-spot, .to-top, .wallpaper-credit {
+  position: relative;
+  z-index: 1;
+}
+.site-header { z-index: 50; }
+.scroll-progress { z-index: 100; }
+.kbd-overlay { z-index: 110; }
+.lightbox { z-index: 120; }
+
 /* ---------- Image lightbox ---------- */
 .lightbox {
   position: fixed;
