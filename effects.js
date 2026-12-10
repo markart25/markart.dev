@@ -17,7 +17,19 @@
   initShortcuts();
   initLightbox();
   initHeroParticles();
+  initCardSweep();
 })();
+
+/* ---------- Light bar that sweeps across each card's top edge ---------- */
+
+function initCardSweep() {
+  document.querySelectorAll('.card').forEach(card => {
+    if (card.querySelector('.card-sweep')) return;
+    const sweep = document.createElement('span');
+    sweep.className = 'card-sweep';
+    card.insertBefore(sweep, card.firstChild);
+  });
+}
 
 /* ---------- Floating hero particles ---------- */
 
