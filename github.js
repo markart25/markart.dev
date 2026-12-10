@@ -176,9 +176,10 @@ function renderRow(cells, startingLastMonth = -1) {
   const grid = document.createElement('div');
   grid.className = 'contrib-grid';
 
-  for (const cell of cells) {
+  cells.forEach((cell, i) => {
     const el = document.createElement('div');
     el.className = 'contrib-cell';
+    el.style.setProperty('--ci', i);
     if (!cell) {
       el.dataset.level = 0;
     } else if (cell.future) {
@@ -188,7 +189,7 @@ function renderRow(cells, startingLastMonth = -1) {
       el.title = `${cell.date} · ${cell.count} contribution${cell.count !== 1 ? 's' : ''}`;
     }
     grid.appendChild(el);
-  }
+  });
 
   content.append(daysCol, grid);
   row.append(monthsWrap, content);

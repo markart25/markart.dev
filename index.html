@@ -412,6 +412,117 @@
     }
     .sidebar-bio p { margin: 0 0 0.75rem; }
     .sidebar-bio p:last-child { margin: 0; }
+
+    /* ---------- Neofetch-style system block ---------- */
+    .sys-block {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.4;
+      position: relative;
+    }
+    .sys-block::before {
+      /* Terminal window dots */
+      content: "";
+      position: absolute;
+      top: 0.55rem; left: 0.75rem;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #ff5f56;
+      box-shadow: 11px 0 0 #ffbd2e, 22px 0 0 #27c93f;
+    }
+    .sys-head {
+      padding-left: 2.6rem;
+      padding-bottom: 0.5rem;
+      color: var(--muted-soft);
+      font-size: 0.7rem;
+    }
+    .sys-user { color: var(--accent); }
+    .sys-at   { color: var(--muted-soft); }
+    .sys-host { color: var(--accent-2); }
+    .sys-rule {
+      height: 1px;
+      margin: 0 -1rem 0.5rem;
+      background: linear-gradient(to right, transparent, var(--border-strong), transparent);
+    }
+    .sys-list {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      row-gap: 0.15rem;
+    }
+    .sys-list > div {
+      display: grid;
+      grid-template-columns: 4.5rem 1fr;
+      align-items: baseline;
+    }
+    .sys-list dt {
+      color: var(--accent);
+      text-transform: lowercase;
+    }
+    .sys-list dd {
+      margin: 0;
+      color: var(--text);
+    }
+
+    /* ---------- Focus progress bars ---------- */
+    .focus-block {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+    }
+    .fb-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.65rem;
+    }
+    .fb-title {
+      color: var(--muted-soft);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .fb-sub {
+      color: var(--muted-soft);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+    }
+    .fb-item { margin-top: 0.55rem; }
+    .fb-item:first-of-type { margin-top: 0; }
+    .fb-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .fb-pct { color: var(--muted); font-size: 0.68rem; }
+    .fb-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fb-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+      animation: fb-grow 1.2s cubic-bezier(0.22, 0.95, 0.4, 1) 0.3s forwards;
+    }
+    @keyframes fb-grow { to { width: calc(var(--v, 0) * 1%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .fb-fill { animation: none; width: calc(var(--v, 0) * 1%); }
+    }
     .last-push {
       display: inline-flex !important;
       align-items: center;
@@ -1050,7 +1161,26 @@
       display: grid; grid-template-rows: repeat(7, 12px);
       grid-auto-flow: column; grid-auto-columns: 12px; gap: 3px;
     }
-    .contrib-cell { border-radius: 2px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+    .contrib-cell {
+      border-radius: 2px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: scale(0.6);
+      animation: cell-in 0.35s cubic-bezier(0.22, 0.95, 0.4, 1) forwards;
+      animation-delay: calc(var(--ci, 0) * 2ms + 100ms);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .contrib-cell:hover {
+      transform: scale(1.4);
+      box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.7);
+      z-index: 1;
+    }
+    @keyframes cell-in { to { opacity: 1; transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .contrib-cell { animation: none; opacity: 1; transform: none; }
+      .contrib-cell:hover { transform: none; }
+    }
     .contrib-cell[data-future="1"] { background: transparent; border-color: transparent; }
     .contrib-cell[data-level="1"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.32); }
     .contrib-cell[data-level="2"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
@@ -1406,6 +1536,42 @@
         <a class="last-push" id="last-push" href="https://github.com/markart25?tab=overview" target="_blank" rel="noopener" hidden><span class="lp-dot" aria-hidden="true"></span><span class="lp-label">last pushed</span> <span id="last-push-when">—</span></a>
       </div>
 
+      <!-- Neofetch-style system block -->
+      <div class="sys-block" aria-label="System">
+        <div class="sys-head">
+          <span class="sys-user">mark</span><span class="sys-at">@</span><span class="sys-host">portfolio</span>
+        </div>
+        <div class="sys-rule"></div>
+        <dl class="sys-list">
+          <div><dt>OS</dt><dd>Arch Linux</dd></div>
+          <div><dt>WM</dt><dd>Hyprland</dd></div>
+          <div><dt>Shell</dt><dd>zsh</dd></div>
+          <div><dt>Editor</dt><dd>neovim</dd></div>
+          <div><dt>Terminal</dt><dd>kitty</dd></div>
+          <div><dt>Uptime</dt><dd><span id="sys-uptime">—</span></dd></div>
+        </dl>
+      </div>
+
+      <!-- Current focus (progress bars) -->
+      <div class="focus-block" aria-label="Current focus">
+        <div class="fb-head">
+          <span class="fb-title">currently</span>
+          <span class="fb-sub">dec 2026</span>
+        </div>
+        <div class="fb-item">
+          <div class="fb-row"><span>Rust</span><span class="fb-pct">72%</span></div>
+          <div class="fb-bar"><div class="fb-fill" style="--v:72"></div></div>
+        </div>
+        <div class="fb-item">
+          <div class="fb-row"><span>Neural nets</span><span class="fb-pct">55%</span></div>
+          <div class="fb-bar"><div class="fb-fill" style="--v:55"></div></div>
+        </div>
+        <div class="fb-item">
+          <div class="fb-row"><span>ESP32 / electronics</span><span class="fb-pct">40%</span></div>
+          <div class="fb-bar"><div class="fb-fill" style="--v:40"></div></div>
+        </div>
+      </div>
+
       <div class="sidebar-actions">
         <a class="btn btn-primary" href="#contact">Get in touch</a>
         <a class="btn btn-ghost" href="https://github.com/markart25" target="_blank" rel="noopener">GitHub →</a>
@@ -1671,7 +1837,7 @@
 
   <script src="/theme.js?v=4"></script>
   <script src="/transition.js?v=1"></script>
-  <script src="/github.js?v=16"></script>
+  <script src="/github.js?v=17"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
   <script src="/effects.js?v=4"></script>
@@ -1727,6 +1893,21 @@
       // Dynamic footer year
       const yearEl = document.getElementById('footer-year');
       if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Neofetch-style uptime — time since site went live
+      const upEl = document.getElementById('sys-uptime');
+      if (upEl) {
+        const SITE_START = new Date('2026-11-01T00:00:00Z');
+        const tickUp = () => {
+          const diff = Date.now() - SITE_START.getTime();
+          const days = Math.floor(diff / 86_400_000);
+          const hours = Math.floor((diff % 86_400_000) / 3_600_000);
+          const mins  = Math.floor((diff % 3_600_000) / 60_000);
+          upEl.textContent = `${days}d ${hours}h ${mins}m`;
+        };
+        tickUp();
+        setInterval(tickUp, 60_000);
+      }
 
       // Sidebar section indicator — highlight the current section
       const navLinks = Array.from(document.querySelectorAll('.sidebar-nav a[data-target]'));
