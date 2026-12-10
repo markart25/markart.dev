@@ -911,6 +911,36 @@
       transition: transform 0.2s ease, filter 0.2s ease;
     }
     .intro h1 .grad:hover { --s: 1.04; }
+    /* Tiny 'drag' hint that appears beside the name on hover */
+    .intro h1 .grad::after {
+      content: "⌁ drag";
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      margin-left: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      transform: translateY(-50%);
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
+      border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+      border-radius: 999px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+    }
+    .intro h1 .grad:hover::after,
+    .intro h1 .grad.dragging::after {
+      opacity: 1;
+      transform: translate(0.25rem, -50%);
+    }
     .intro h1 .grad.dragging {
       cursor: grabbing;
       --s: 1.12;
@@ -934,9 +964,16 @@
       color: var(--muted);
       max-width: 42rem;
       margin: 1.5rem 0 0;
+      padding-left: 1rem;
       line-height: 1.6;
+      border-left: 2px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
     }
-    .intro .lede strong { color: var(--text); font-weight: 600; }
+    .intro .lede strong {
+      color: var(--text);
+      font-weight: 600;
+      background: linear-gradient(transparent 60%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18) 60%);
+      padding: 0 0.1em;
+    }
 
     /* Rotating role line — a thin strip showing a rolodex of labels */
     .role-rotator {
