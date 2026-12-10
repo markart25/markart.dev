@@ -251,11 +251,27 @@
 
     .sidebar {
       position: sticky;
-      top: 6rem;
+      top: 5rem;
       align-self: start;
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
+      /* Let the sidebar scroll internally when it's taller than the viewport,
+         otherwise bottom items (Get in touch, GitHub, section nav) get cut off. */
+      max-height: calc(100vh - 6rem);
+      overflow-y: auto;
+      overflow-x: hidden;
+      /* Reserve space for the scrollbar so the content doesn't jump. */
+      padding-right: 2px;
+      /* Fade the top/bottom edges so clipped content looks intentional */
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2%, #000 98%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 2%, #000 98%, transparent 100%);
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25);
+      border-radius: 4px;
     }
 
     /* Profile card */

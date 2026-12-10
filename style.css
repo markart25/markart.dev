@@ -584,12 +584,14 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none; }
 }
-/* Keep real content above the aurora */
-.site-header, main, .site-footer, .scroll-progress, .cursor-spot, .to-top, .wallpaper-credit {
-  position: relative;
-  z-index: 1;
-}
+/* Keep real content above the aurora — but don't touch position on
+   elements that must stay fixed (cursor-spot, scroll-progress, to-top,
+   wallpaper-credit): just make sure their z-index is above 0. */
+main, .site-footer { position: relative; z-index: 1; }
 .site-header { z-index: 50; }
+.cursor-spot { z-index: 1; }
+.wallpaper-credit { z-index: 90; }
+.to-top { z-index: 95; }
 .scroll-progress { z-index: 100; }
 .kbd-overlay { z-index: 110; }
 .lightbox { z-index: 120; }
