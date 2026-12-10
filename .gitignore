@@ -1,0 +1,19 @@
+# Design-audit artefacts — screenshots, reports, working files
+/design-audit/
+
+# Playwright output
+/.playwright-cli/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Hallmark / impeccable / taste-skill working & report files
+/.hallmark/
+/.impeccable/
+/.taste-skill/
+/.design-taste-frontend/
+*.sloplint.json
+*.sloplint.md
+
+# Local server scratch
+/.cache/
