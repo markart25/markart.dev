@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimised n-body simulation · markart.dev</title>
+  <meta name="description" content="A gravitational n-body simulator prototyped in Python and rewritten in Rust to measure the raw language speedup.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#research">← All research</a>
+
+    <article data-research>
+      <h1>Optimised n-body simulation</h1>
+      <p class="meta">Physics · Numerical methods · Python → Rust</p>
+
+      <p>
+        A gravitational n-body simulator, first prototyped in Python and then rewritten
+        in Rust for speed. Each mass pulls on every other one, every step; the number
+        of interactions grows as O(n²), so the implementation language matters a lot.
+      </p>
+
+      <h2>Key question</h2>
+      <blockquote class="research-q">
+        How much faster can a naive O(n²) simulation get from a systems-language rewrite
+        alone, before changing the algorithm?
+      </blockquote>
+
+      <h2>What I did</h2>
+      <ul>
+        <li>Built it in stages: one stationary body → one moving body → n stationary → n moving → n moving with full physics.</li>
+        <li>Visualisation came <em>first</em> and the physics afterwards, so every stage could be checked by eye.</li>
+        <li>Rewrote the whole thing in Rust once Python ran out of budget — this doubled as how I learned Rust.</li>
+      </ul>
+
+      <h2>What it taught me</h2>
+      <p>
+        Most of the speedup comes before you touch the algorithm: tight loops, stack
+        allocation, and no Python interpreter overhead per step. The next big jump
+        would be swapping O(n²) for Barnes-Hut — a fair follow-up project.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=4"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/research-nav.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>

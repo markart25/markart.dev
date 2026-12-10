@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How compressible is English? · markart.dev</title>
+  <meta name="description" content="Testing Shannon's compression limit with a character-level language model and an arithmetic coder.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#research">← All research</a>
+
+    <article data-research>
+      <h1>How compressible is English?</h1>
+      <p class="meta">Information theory · Neural networks · Python</p>
+
+      <p>
+        Shannon's 1948 paper <em>A Mathematical Theory of Communication</em> puts a limit
+        on how far English text can be compressed. I wanted to test that limit in
+        practice instead of just reading about it.
+      </p>
+
+      <h2>Key question</h2>
+      <blockquote class="research-q">
+        Is the real limit of English compression nearer 40% or 90%, and does the answer
+        change once the decoder's own knowledge counts as part of the message?
+      </blockquote>
+
+      <h2>What I did</h2>
+      <ul>
+        <li>Built a character-level language model and connected it to an <strong>arithmetic coder</strong>, so the model's next-character predictions <em>are</em> the compression scheme.</li>
+        <li>Wrote a loopback demo: text is compressed, sent over localhost, and decoded at the other end by the same model.</li>
+        <li>Chased the follow-up my teacher set: can a message encode itself, and should the model (code + weights) count towards the entropy budget?</li>
+        <li>Presented the results to my class as <em>"A Mathematical Theory of Communication"</em>.</li>
+      </ul>
+
+      <h2>What it taught me</h2>
+      <p>
+        The compressed size you measure depends entirely on what the decoder is allowed
+        to know for free. A tiny shared model lets you get much closer to Shannon's
+        theoretical limit — but only if you don't count the model itself. Once you do,
+        there's a trade-off between model size and compression gain that looks a lot
+        like the <a href="/research/scaling-laws/">scaling laws</a> I played with later.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=4"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/research-nav.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P vs NP through SAT solvers · markart.dev</title>
+  <meta name="description" content="Understanding P vs NP by writing a SAT solver and measuring how solve time blows up on hard random 3-SAT instances.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#research">← All research</a>
+
+    <article data-research>
+      <h1>P vs NP through SAT solvers</h1>
+      <p class="meta">Theoretical computer science · Complexity</p>
+
+      <p>
+        P vs NP asks whether every problem whose answer can be checked quickly can also
+        be <em>solved</em> quickly. It's unsolved. I set out to understand it through
+        experiments rather than just reading about it.
+      </p>
+
+      <h2>Key question</h2>
+      <blockquote class="research-q">
+        Why do some instances of an NP-complete problem take far longer to solve than
+        others, and what does that suggest about whether P = NP?
+      </blockquote>
+
+      <h2>What I did</h2>
+      <ul>
+        <li>Studied how SAT solvers work (DPLL and modern CDCL) and wrote my own simple solver to feel the shape of the search.</li>
+        <li>Generated random 3-SAT instances across a range of clause-to-variable ratios.</li>
+        <li>Measured solve time as the ratio changed; hard instances are known to cluster around a ratio of about <strong>4.26</strong>.</li>
+      </ul>
+
+      <h2>What it taught me</h2>
+      <p>
+        Hardness isn't a property of the problem class, it's a property of the instance.
+        The phase-transition near 4.26 is visible with a solver small enough that I
+        wrote it — which makes P vs NP feel much less abstract.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=4"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/research-nav.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>

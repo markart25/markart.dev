@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What do tiny language models learn? · markart.dev</title>
+  <meta name="description" content="Probing a character-level language model's hidden states to see what it has silently learned about language.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#research">← All research</a>
+
+    <article data-research>
+      <h1>What do tiny language models actually learn?</h1>
+      <p class="meta">LLMs · Interpretability</p>
+
+      <p>
+        Built on the <a href="/research/shannon-entropy/">Shannon project's</a>
+        character-level model. I probed its hidden states to see whether it had learned
+        to encode word boundaries, vowels versus consonants, and position in a sentence.
+        Nobody told it about any of these.
+      </p>
+
+      <h2>Key question</h2>
+      <blockquote class="research-q">
+        Does a small model trained only to predict the next character learn the structure
+        of language as a side effect?
+      </blockquote>
+
+      <h2>What I did</h2>
+      <ul>
+        <li>Extracted hidden-state activations from the trained model as it read text.</li>
+        <li>Trained <strong>linear probes</strong> on top of those activations, one per hypothesis (is this a space? is this a vowel? how far into the sentence are we?).</li>
+        <li>Compared probe accuracy at different layers to see where each concept "lives".</li>
+      </ul>
+
+      <h2>What it taught me</h2>
+      <p>
+        Even a very small model that has only ever seen next-character prediction learns
+        intermediate features that look suspiciously like concepts humans use — not
+        because it was told to, but because they make the loss lower. The method
+        generalises: anything you can label, you can probe for.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=4"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/research-nav.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>

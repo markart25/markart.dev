@@ -33,4 +33,28 @@
     <loc>https://markart.dev/uses/</loc>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://markart.dev/research/shannon-entropy/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/research/nbody/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/research/anti-fingerprinting/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/research/tiny-lm/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/research/scaling-laws/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/research/p-vs-np/</loc>
+    <priority>0.7</priority>
+  </url>
 </urlset>

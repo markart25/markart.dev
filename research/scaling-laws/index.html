@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scaling laws on a laptop · markart.dev</title>
+  <meta name="description" content="Do the scaling trends seen in large language models still show up at tiny laptop-sized scales? I trained a series to find out.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#research">← All research</a>
+
+    <article data-research>
+      <h1>Scaling laws on a laptop</h1>
+      <p class="meta">Neural networks · AI · Compression</p>
+
+      <p>
+        Larger language models predict text better, and better prediction means better
+        compression. I trained a series of small models of increasing size on the same
+        data and plotted compressed size against parameter count.
+      </p>
+
+      <h2>Key question</h2>
+      <blockquote class="research-q">
+        Does the scaling trend seen in large language models still show up at tiny,
+        laptop-sized scale?
+      </blockquote>
+
+      <h2>What I did</h2>
+      <ul>
+        <li>Reused the <a href="/research/shannon-entropy/">Shannon project's</a> arithmetic coder to turn each model's predictions into a hard compressed-bytes number.</li>
+        <li>Kept the training data, tokenisation and training setup fixed — so <em>only</em> model size changed.</li>
+        <li>Plotted bytes-of-compressed-output against parameter count on a log-log scale.</li>
+      </ul>
+
+      <h2>What it taught me</h2>
+      <p>
+        The trend holds, even down here: doubling the parameters shaves a steady slice
+        off the compressed size. The slope on my laptop plot isn't the same as the one
+        in the Chinchilla paper, but the shape of the curve is recognisably the same —
+        which is a surprisingly nice thing to see without a GPU cluster.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=4"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/research-nav.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>

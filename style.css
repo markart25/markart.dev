@@ -510,6 +510,36 @@ img.loaded, img[src].loaded { opacity: 1; }
 }
 .kbd-hint { margin: 0; color: var(--muted-soft); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.05em; text-align: center; }
 
+/* ---------- Research article extras ---------- */
+article[data-research] blockquote.research-q {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+  border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  font-style: italic;
+  position: relative;
+}
+article[data-research] blockquote.research-q::before {
+  content: "Q";
+  position: absolute;
+  top: -0.65rem;
+  left: 0.9rem;
+  padding: 0.1em 0.45em;
+  background: var(--bg-elev);
+  border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-style: normal;
+  letter-spacing: 0.1em;
+}
+
 /* ---------- Image lightbox ---------- */
 .lightbox {
   position: fixed;

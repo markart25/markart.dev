@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anti-fingerprinting browser · markart.dev</title>
+  <meta name="description" content="Researching how browsers get fingerprinted — and how far a Firefox fork can go to resist it.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#research">← All research</a>
+
+    <article data-research>
+      <h1>Anti-fingerprinting browser (Firefox fork)</h1>
+      <p class="meta">Browser privacy · Security</p>
+
+      <p>
+        Research into how websites fingerprint browsers, and how far a Firefox fork can
+        go in resisting that — without breaking the web for the person using it.
+      </p>
+
+      <h2>Key question</h2>
+      <blockquote class="research-q">
+        Which fingerprinting surfaces can be made uniform across users without breaking
+        ordinary sites?
+      </blockquote>
+
+      <h2>What I did</h2>
+      <ul>
+        <li>Worked through Firefox's <code>toolkit/components/resistfingerprinting/</code> source.</li>
+        <li>Compared the practical approaches of <strong>LibreWolf</strong> and <strong>Mullvad Browser</strong> — two existing forks that make different trade-offs.</li>
+        <li>Catalogued the surfaces: canvas, WebGL, fonts, screen metrics, timezone, language, media capabilities, performance timers.</li>
+      </ul>
+
+      <h2>What it taught me</h2>
+      <p>
+        Full uniformity is possible for some surfaces (canvas noise, screen size, timers)
+        but costs features that real users rely on. The practical goal isn't invisibility —
+        it's being part of a large enough crowd that an individual probe can't single you
+        out.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=4"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/research-nav.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>
