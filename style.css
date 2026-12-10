@@ -479,7 +479,7 @@ img.loaded, img[src].loaded { opacity: 1; }
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
-  z-index: 110;
+  z-index: 280;
 }
 .kbd-overlay.visible { opacity: 1; pointer-events: auto; }
 .kbd-panel {
@@ -584,17 +584,14 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none; }
 }
-/* Keep real content above the aurora — but don't touch position on
-   elements that must stay fixed (cursor-spot, scroll-progress, to-top,
-   wallpaper-credit): just make sure their z-index is above 0. */
+/* Keep real content above the aurora — the cursor-spot and lightbox
+   set their own z-index further down so they stay on top. */
 main, .site-footer { position: relative; z-index: 1; }
 .site-header { z-index: 50; }
-.cursor-spot { z-index: 1; }
 .wallpaper-credit { z-index: 90; }
 .to-top { z-index: 95; }
 .scroll-progress { z-index: 100; }
-.kbd-overlay { z-index: 110; }
-.lightbox { z-index: 120; }
+.kbd-overlay { z-index: 280; }
 
 /* ---------- Image lightbox ---------- */
 .lightbox {
@@ -610,7 +607,7 @@ main, .site-footer { position: relative; z-index: 1; }
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
-  z-index: 120;
+  z-index: 300;
 }
 .lightbox.visible { opacity: 1; pointer-events: auto; cursor: zoom-out; }
 .lightbox img {
@@ -663,18 +660,21 @@ body.bg-swapping { filter: brightness(0.55) blur(2px); }
   position: fixed;
   top: 0;
   left: 0;
-  width: 520px;
-  height: 520px;
-  margin: -260px 0 0 -260px;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
   border-radius: 50%;
   background: radial-gradient(circle,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.28) 0%,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.14) 22%,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05) 45%,
-    transparent 70%);
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22) 0%,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.10) 28%,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04) 50%,
+    transparent 72%);
   pointer-events: none;
-  z-index: 2;
-  mix-blend-mode: plus-lighter;
+  /* High z-index so it paints above every section's stacking context.
+     No mix-blend-mode — it was silently failing inside the <main>'s
+     stacking context, which is why the glow wasn't visible on the
+     home page even though it worked on project pages. */
+  z-index: 200;
   opacity: 0;
   transition: opacity 0.3s;
   will-change: transform;
