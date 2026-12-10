@@ -1112,15 +1112,32 @@
         transparent);
     }
     .content section h2 {
+      position: relative;
+      display: inline-block;
       font-size: clamp(1.9rem, 3vw, 2.5rem);
       font-weight: 800;
       letter-spacing: -0.028em;
       margin: 0 0 1.25rem;
+      padding-bottom: 0.25rem;
       background: linear-gradient(135deg, var(--text) 0%, var(--text) 60%, var(--accent) 110%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
+    /* Underline that grows left-to-right when the section scrolls in */
+    .content section h2::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 2px;
+      transition: width 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 0.2s;
+      box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+    }
+    .content section.is-visible h2::after { width: 100%; }
 
     /* About */
     .about p { color: var(--muted); font-size: 1rem; line-height: 1.7; margin: 0 0 1rem; }
