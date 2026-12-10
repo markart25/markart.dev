@@ -663,17 +663,18 @@ body.bg-swapping { filter: brightness(0.55) blur(2px); }
   position: fixed;
   top: 0;
   left: 0;
-  width: 380px;
-  height: 380px;
-  margin: -190px 0 0 -190px;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
   border-radius: 50%;
   background: radial-gradient(circle,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.07) 0%,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03) 30%,
-    transparent 60%);
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.28) 0%,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.14) 22%,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05) 45%,
+    transparent 70%);
   pointer-events: none;
-  z-index: 1;
-  mix-blend-mode: screen;
+  z-index: 2;
+  mix-blend-mode: plus-lighter;
   opacity: 0;
   transition: opacity 0.3s;
   will-change: transform;
