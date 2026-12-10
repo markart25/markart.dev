@@ -703,6 +703,20 @@
       overflow: visible;
       padding: 1rem 0 2rem;
     }
+    /* Faint grid pattern behind the hero, masked so it fades out at the edges */
+    .intro > .hero-grid {
+      position: absolute;
+      inset: -40px -30px;
+      z-index: 0;
+      pointer-events: none;
+      --grid-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+      background-image:
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+      background-size: 32px 32px;
+      -webkit-mask-image: radial-gradient(ellipse 70% 85% at 30% 50%, #000, transparent 85%);
+      mask-image: radial-gradient(ellipse 70% 85% at 30% 50%, #000, transparent 85%);
+    }
     .intro::before, .intro::after {
       content: "";
       position: absolute;
@@ -1729,6 +1743,7 @@
     <div class="content">
 
       <section class="intro" id="intro">
+        <div class="hero-grid" aria-hidden="true"></div>
         <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Portfolio · v2026</div>
         <h1>hi, i'm <span class="grad" id="hero-name" tabindex="0" role="button" aria-label="Flash the gradient">mark</span>.<span class="cursor" aria-hidden="true">▍</span></h1>
         <p class="role-rotator" aria-label="roles">
