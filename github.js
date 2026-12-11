@@ -4,9 +4,15 @@
   // Contributions come from /contributions.json (same-origin, never blocked).
   // The file is refreshed on each deploy. Events come from GitHub's public API
   // for the activity feed and top-repo stat.
+  //
+  // GitHub serves public events with Cache-Control: max-age=300 for both
+  // browsers and their own CDN, so there's an unavoidable ~5min lag between
+  // `git push` and this indicator catching up. The 'no-cache' here at least
+  // forces the browser to revalidate every load (sending If-None-Match)
+  // rather than serving its own old copy for the full 5 minutes.
   const [contribsRes, eventsRes] = await Promise.allSettled([
     fetch('/contributions.json', { cache: 'no-cache' }),
-    fetch(`https://api.github.com/users/${user}/events/public`),
+    fetch(`https://api.github.com/users/${user}/events/public`, { cache: 'no-cache' }),
   ]);
 
   let contribs = null;

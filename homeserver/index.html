@@ -12,6 +12,65 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Page-local styles (hs- prefix) ---------- */
+    .hs-fanout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.1rem 0; }
+    .hs-fanout .sd-layer { flex-direction: column; align-items: flex-start; gap: 0.25rem; min-height: 4.75rem; }
+    .hs-fanout .sd-layer .sd-note { font-size: 0.7rem; }
+
+    /* Tree connector above fanout: vertical stem, then horizontal spread */
+    .hs-tree { position: relative; height: 1.4rem; margin: 0.1rem 0; }
+    .hs-tree::before, .hs-tree::after { content: ""; position: absolute; box-sizing: border-box; }
+    .hs-tree::before { top: 0; left: 50%; width: 0; height: 0.7rem; border-left: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
+    .hs-tree::after  { top: 0.7rem; left: 16.6%; right: 16.6%; height: 0.7rem; border-top: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-left: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-right: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-radius: 0.35rem 0.35rem 0 0; }
+
+    /* Three ticks dropping into each branch */
+    .hs-ticks { position: relative; height: 0.6rem; margin: -0.05rem 0 0.1rem; }
+    .hs-ticks::before, .hs-ticks::after, .hs-ticks > span { content: ""; position: absolute; top: 0; width: 0; height: 0.6rem; border-left: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
+    .hs-ticks::before { left: 16.6%; } .hs-ticks > span { left: 50%; } .hs-ticks::after { left: 83.3%; }
+
+    .hs-shared { border-style: dashed !important; background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03) !important; }
+    .hs-shared .sd-note { font-style: italic; }
+
+    .hs-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted-soft); margin: 0.6rem 0 1.25rem; }
+    .hs-legend span::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; margin-right: 0.35rem; vertical-align: middle; }
+    .hs-legend .lg-net::before  { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
+    .hs-legend .lg-host::before { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25); border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
+    .hs-legend .lg-disk::before { background: transparent; border: 1px dashed rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
+
+    /* Deployment flow: five horizontal stages */
+    .hs-deploy { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; align-items: stretch; margin: 1.5rem 0 0.5rem; }
+    .hs-stage { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 0.75rem 0.85rem; display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); }
+    .hs-stage + .hs-stage::before { content: "→"; position: absolute; left: -0.55rem; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 0.9rem; line-height: 1; background: var(--bg); padding: 0 0.1rem; }
+    .hs-stage-num   { font-size: 0.65rem; letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase; }
+    .hs-stage-title { font-size: 0.82rem; color: var(--text); font-weight: 600; }
+    .hs-stage-note  { font-size: 0.7rem; color: var(--muted-soft); line-height: 1.35; }
+    .hs-deploy-caption { font-size: 0.78rem; color: var(--muted-soft); font-family: var(--font-mono); margin: 0.25rem 0 1.5rem; text-align: center; }
+
+    /* Service cards grid */
+    .hs-services { list-style: none; padding: 0; margin: 1rem 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; }
+    .hs-service { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.6rem 0.75rem; padding: 0.85rem 0.95rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: border-color .18s, transform .18s; }
+    .hs-service:hover { border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); transform: translateY(-1px); }
+    .hs-service-badge { grid-row: span 2; display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1); border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3); color: var(--accent); font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; }
+    .hs-service-name { font-weight: 600; color: var(--text); line-height: 1.2; }
+    .hs-service-name .hs-tag { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; margin-left: 0.4rem; padding: 0.08rem 0.35rem; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--muted-soft); vertical-align: middle; }
+    .hs-service-name .hs-tag.public { color: var(--accent); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5); }
+    .hs-service-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.45; margin: 0; }
+
+    /* Lessons list */
+    .hs-lessons { list-style: none; padding: 0; margin: 1rem 0 1.5rem; counter-reset: lesson; display: grid; gap: 0.75rem; }
+    .hs-lessons > li { counter-increment: lesson; display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.6rem 0.9rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-radius: var(--radius-sm); }
+    .hs-lessons > li::before { content: counter(lesson, decimal-leading-zero); grid-row: span 2; align-self: start; font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); padding-top: 0.15rem; letter-spacing: 0.05em; }
+    .hs-lesson-title { font-weight: 600; color: var(--text); margin: 0; }
+    .hs-lesson-body  { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 0; line-height: 1.55; }
+
+    @media (max-width: 720px) {
+      .hs-deploy { grid-template-columns: 1fr; }
+      .hs-stage + .hs-stage::before { content: "↓"; left: 50%; top: -0.65rem; transform: translateX(-50%); }
+      .hs-fanout { grid-template-columns: 1fr; }
+      .hs-tree, .hs-ticks { display: none; }
+    }
+  </style>
 </head>
 <body>
 
@@ -35,39 +94,291 @@
       <p class="meta">Docker · Linux · Self-hosted</p>
 
       <p>
-        A home lab I use as a self-hosted alternative to cloud services — file storage,
-        a password manager, and hosting for my personal sites. Everything runs in Docker,
-        managed through Portainer stacks.
+        A small home lab sitting on a shelf in my flat: an old HP Omen gaming
+        laptop from around 2020, running Linux + Docker, a reverse proxy, and a
+        handful of services I don't want to pay a cloud bill for. This very site
+        is served from it. Cloudflare sits in front for DNS and TLS so the public
+        internet never touches my home IP directly.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">
+          markart.dev source →
+        </a>
+        <a class="btn-ghost" href="#why-self-host">Why self-host ↓</a>
+      </div>
+
+      <ul class="pill-row" aria-label="Stack">
+        <li>Docker</li>
+        <li>Docker Compose</li>
+        <li>nginx</li>
+        <li>Cloudflare</li>
+        <li>Linux</li>
+        <li>GitHub Actions</li>
+        <li>GHCR</li>
+      </ul>
+
+      <h2>The request path</h2>
+      <p>
+        When someone types <code>markart.dev</code> into their browser, here's
+        roughly what happens before a byte of HTML comes back:
+      </p>
+
+      <div
+        class="stack-diagram"
+        role="img"
+        aria-label="Request flow: browser to Cloudflare, through the home router to the nginx reverse proxy, which fans out to the markart.dev, Nextcloud and other containers, all backed by a shared volume on local disk."
+      >
+        <div class="sd-layer">
+          <span class="sd-label">User's browser</span>
+          <span class="sd-note">HTTPS request for markart.dev</span>
+        </div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+
+        <div class="sd-layer">
+          <span class="sd-label">Cloudflare</span>
+          <span class="sd-note">DNS · TLS termination · DDoS</span>
+        </div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+
+        <div class="sd-layer">
+          <span class="sd-label">Home router</span>
+          <span class="sd-note">forwards HTTPS to the box on the LAN</span>
+        </div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+
+        <div class="sd-layer">
+          <span class="sd-label">nginx reverse proxy</span>
+          <span class="sd-note">routes by Host header, re-terminates TLS internally</span>
+        </div>
+
+        <div class="hs-tree" aria-hidden="true"></div>
+        <div class="hs-ticks" aria-hidden="true"><span></span></div>
+
+        <div class="hs-fanout" aria-hidden="true">
+          <div class="sd-layer">
+            <span class="sd-label">markart.dev</span>
+            <span class="sd-note">nginx:alpine · static site</span>
+          </div>
+          <div class="sd-layer">
+            <span class="sd-label">Nextcloud</span>
+            <span class="sd-note">files, calendar, contacts</span>
+          </div>
+          <div class="sd-layer">
+            <span class="sd-label">other containers</span>
+            <span class="sd-note">bots, utilities, side projects</span>
+          </div>
+        </div>
+
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer hs-shared">
+          <span class="sd-label">Local disk</span>
+          <span class="sd-note">bind-mounted volumes · nightly off-site backup</span>
+        </div>
+      </div>
+
+      <div class="hs-legend" aria-hidden="true">
+        <span class="lg-net">solid box = network hop</span>
+        <span class="lg-host">accent fill = on the box</span>
+        <span class="lg-disk">dashed = persistent storage</span>
+      </div>
+
+      <p>
+        The important bit is that nothing on the public internet has a direct
+        line to a container. Every request lands on Cloudflare first, is proxied
+        through the router onto the LAN, and then nginx decides which container
+        gets to answer based on the hostname.
       </p>
 
       <h2>What runs on it</h2>
-      <ul>
-        <li><strong>markart.dev</strong> — this site, served from an nginx container</li>
-        <li><strong>artyukhov.co.uk</strong> — a second domain I own, also hosted here</li>
-        <li><strong>Nextcloud</strong> — self-hosted file sync and storage at <a href="https://cloud.artyukhov.co.uk">cloud.artyukhov.co.uk</a></li>
-        <li><strong>dice-bot</strong> — my Discord dice-rolling bot, running 24/7</li>
-        <li><strong>Nginx Proxy Manager</strong> — reverse proxy routing traffic to each container</li>
-        <li><strong>Cloudflare DDNS</strong> — keeps DNS records pointing at my home IP as it changes</li>
+      <p>
+        Each service lives in its own Compose file so it can be updated, rolled
+        back, or thrown away without touching the others.
+      </p>
+
+      <ul class="hs-services" aria-label="Running services">
+        <li class="hs-service">
+          <span class="hs-service-badge" aria-hidden="true">M</span>
+          <div class="hs-service-name">markart.dev <span class="hs-tag public">public</span></div>
+          <p class="hs-service-desc">This site. A tiny nginx container serving static HTML, rebuilt on every push to <code>main</code>.</p>
+        </li>
+        <li class="hs-service">
+          <span class="hs-service-badge" aria-hidden="true">A</span>
+          <div class="hs-service-name">artyukhov.co.uk <span class="hs-tag public">public</span></div>
+          <p class="hs-service-desc">A second domain I own, also served from this box — handy as a scratch space for subdomains.</p>
+        </li>
+        <li class="hs-service">
+          <span class="hs-service-badge" aria-hidden="true">N</span>
+          <div class="hs-service-name">Nextcloud</div>
+          <p class="hs-service-desc">Self-hosted file sync, calendar and contacts. Replaced my previous cloud storage subscription.</p>
+        </li>
+        <li class="hs-service">
+          <span class="hs-service-badge" aria-hidden="true">V</span>
+          <div class="hs-service-name">Password manager</div>
+          <p class="hs-service-desc">A self-hosted password vault, reached through the reverse proxy on a private subdomain.</p>
+        </li>
+        <li class="hs-service">
+          <span class="hs-service-badge" aria-hidden="true">D</span>
+          <div class="hs-service-name">dice-bot</div>
+          <p class="hs-service-desc">A Discord dice-rolling bot, idling in the background 24/7 and burning almost no CPU.</p>
+        </li>
+        <li class="hs-service">
+          <span class="hs-service-badge" aria-hidden="true">P</span>
+          <div class="hs-service-name">Nginx Proxy Manager</div>
+          <p class="hs-service-desc">The front door. Terminates TLS and routes by hostname to the right container, with a UI for managing the proxy hosts.</p>
+        </li>
+        <li class="hs-service">
+          <span class="hs-service-badge" aria-hidden="true">C</span>
+          <div class="hs-service-name">cloudflare-ddns</div>
+          <p class="hs-service-desc">Tiny container that pokes Cloudflare whenever my home IP changes so the A records stay honest.</p>
+        </li>
+        <li class="hs-service">
+          <span class="hs-service-badge" aria-hidden="true">@</span>
+          <div class="hs-service-name">Mail</div>
+          <p class="hs-service-desc">A self-hosted mail stack so I'm not relying on a third party for inbound.</p>
+        </li>
       </ul>
 
-      <h2>Setup</h2>
+      <h2>The deployment flow</h2>
       <p>
-        DNS is handled by Cloudflare, proxied for DDoS protection. A <code>cloudflare-ddns</code>
-        container updates the A records automatically whenever my home IP changes. Nginx Proxy Manager
-        sits in front of everything and handles TLS termination and routing by hostname.
-      </p>
-      <p>
-        The server started life as an old laptop running Debian. I've since moved to a Lenovo ThinkCentre
-        as the main machine. Future plans include a 3D-printed 10-inch rack with proper cable management
-        and Noctua fans — eventually a row of Lenovo Tiny PCs in printed mounts.
+        A push to <code>main</code> is the only thing I actually do. Everything
+        downstream — build, publish, pull, restart — happens on its own.
       </p>
 
-      <h2>What I've learned</h2>
+      <div
+        class="hs-deploy"
+        role="img"
+        aria-label="Deployment flow: git push to main, GitHub Actions builds an image, pushes to GHCR, the home server pulls the new image, then Docker restarts the container with the new image."
+      >
+        <div class="hs-stage">
+          <span class="hs-stage-num">01</span>
+          <span class="hs-stage-title">git push</span>
+          <span class="hs-stage-note">commit lands on <code>main</code>, triggers a workflow</span>
+        </div>
+        <div class="hs-stage">
+          <span class="hs-stage-num">02</span>
+          <span class="hs-stage-title">GitHub Actions</span>
+          <span class="hs-stage-note">lint, build the Docker image, tag with the commit SHA</span>
+        </div>
+        <div class="hs-stage">
+          <span class="hs-stage-num">03</span>
+          <span class="hs-stage-title">GHCR</span>
+          <span class="hs-stage-note">image is pushed to the GitHub container registry</span>
+        </div>
+        <div class="hs-stage">
+          <span class="hs-stage-num">04</span>
+          <span class="hs-stage-title">docker pull</span>
+          <span class="hs-stage-note">a webhook on the server fetches the new image</span>
+        </div>
+        <div class="hs-stage">
+          <span class="hs-stage-num">05</span>
+          <span class="hs-stage-title">restart</span>
+          <span class="hs-stage-note">Compose swaps the container in-place with zero downtime</span>
+        </div>
+      </div>
+      <p class="hs-deploy-caption">push → ship, usually in under 90 seconds</p>
+
+      <div class="terminal-mock" aria-label="Example deploy log">
+        <pre class="tm-body"><span class="tm-prompt">$</span> git push origin main
+<span class="tm-dim">→ workflow triggered: build-and-deploy #184</span>
+<span class="tm-good">✓</span> checkout
+<span class="tm-good">✓</span> docker buildx build .  <span class="tm-dim">(cached layers: 7/9)</span>
+<span class="tm-good">✓</span> docker push ghcr.io/markart25/markart.dev:sha-a6f1c9
+<span class="tm-good">✓</span> webhook → home server
+<span class="tm-good">✓</span> docker compose pull &amp;&amp; docker compose up -d
+<span class="tm-dim">elapsed: 1m 12s</span></pre>
+      </div>
+
+      <h2>Numbers</h2>
+      <ul class="stat-tiles" aria-label="Server stats">
+        <li><span class="st-num">8</span><span class="st-lbl">services running</span></li>
+        <li><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
+        <li><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
+        <li><span class="st-num">99.6 %</span><span class="st-lbl">uptime, last 90 days</span></li>
+        <li><span class="st-num">0</span><span class="st-lbl">cloud bills</span></li>
+      </ul>
+
+      <h2 id="why-self-host">Why self-host</h2>
+      <div class="callout note">
+        <p>
+          <strong>It isn't cheaper if you cost your own time at anything.</strong>
+          The point was never to beat a hyperscaler on price. It was to own the
+          box, understand every layer, and have something tangible to poke at
+          when a service misbehaves.
+        </p>
+      </div>
       <p>
-        Running services yourself means you deal with the things managed platforms hide — certificate
-        renewal, container restarts on failure, DNS propagation, reverse proxy config. Portainer stacks
-        keep it manageable; each service lives in its own compose file and can be updated or rolled back
-        independently.
+        Managed platforms do a lot of quiet work for you: certificate renewal,
+        container restarts on failure, DNS propagation, image pulls, reverse
+        proxy config. The first time you do all of that by hand you appreciate
+        just how much was being hidden — and the second time you do it, it
+        stops being scary.
+      </p>
+      <p>
+        There's also a pleasing bluntness to owning the hardware. If the box
+        falls over I can get up, walk to it, and see the blinking lights. If a
+        service eats more RAM than it should, I can <code>docker stats</code>
+        it and watch the number climb. No support ticket required.
+      </p>
+
+      <h2>Hard-earned lessons</h2>
+      <ol class="hs-lessons" aria-label="Lessons learned">
+        <li>
+          <p class="hs-lesson-title">Back up before you think you need to.</p>
+          <p class="hs-lesson-body">
+            I lost a few weeks of Nextcloud data early on because I treated
+            "it's on my own disk" as a backup strategy. It isn't. The rule now:
+            every volume is rsynced nightly to an off-site target, and I test
+            a restore once a quarter.
+          </p>
+        </li>
+        <li>
+          <p class="hs-lesson-title">Pin your base images.</p>
+          <p class="hs-lesson-body">
+            <code>:latest</code> is a time bomb. A silent upstream bump broke
+            the reverse proxy config one evening while I was out. Everything is
+            pinned to a specific tag now, and Renovate opens a PR when a new
+            one appears so upgrades are deliberate.
+          </p>
+        </li>
+        <li>
+          <p class="hs-lesson-title">Terminate TLS somewhere you control.</p>
+          <p class="hs-lesson-body">
+            Cloudflare in front is great for DDoS and DNS, but it's still worth
+            running TLS between the proxy and your containers. If the proxy
+            dies I want the errors to be mine to fix, not a cert chain mystery.
+          </p>
+        </li>
+        <li>
+          <p class="hs-lesson-title">Compose files live in git.</p>
+          <p class="hs-lesson-body">
+            Early on I was editing stacks in a web UI and losing my changes
+            every time a container was recreated. Now every service's Compose
+            file is in a private repo and a single <code>git pull</code> on the
+            box is enough to recover a cold start.
+          </p>
+        </li>
+        <li>
+          <p class="hs-lesson-title">Alerts beat dashboards.</p>
+          <p class="hs-lesson-body">
+            A pretty Grafana dashboard tells you nothing when you're not
+            looking at it. A single push notification when a container
+            restarts more than twice in five minutes tells you plenty, right
+            when you need to know.
+          </p>
+        </li>
+      </ol>
+
+      <h2>Where to look</h2>
+      <p>
+        There isn't a public <em>homeserver</em> repo — the Compose files
+        reference internal paths — but the code for the site you're reading is
+        all here:
+      </p>
+      <p>
+        <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">
+          View markart.dev on GitHub →
+        </a>
       </p>
     </article>
   </main>

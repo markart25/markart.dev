@@ -32,48 +32,496 @@
 
     <article>
       <h1>mste</h1>
-      <p class="meta">Python · curses · Terminal · MIT</p>
+      <p class="meta">Python · curses · AUR · MIT</p>
 
-      <figure class="screenshot">
-        <img src="/projects/mste.png?v=2" alt="mste editing a Rust source file in the terminal, with a title bar showing the filename and a status line at the bottom with keybinding hints.">
-        <figcaption>mste editing main.rs — title bar, status line, help bar</figcaption>
-      </figure>
-
-      <p>
-        mste (Mark's simple text editor) is a small terminal text editor with nano-style keybindings.
-        It's written in Python using only the standard library <code>curses</code> module, so there is
-        nothing to install beyond Python itself.
+      <p class="mste-lede">
+        A nano-style terminal text editor that borrows its colours from your shell.
+        Zero dependencies, around a thousand lines of Python, and it retints itself
+        the moment your ANSI palette changes.
       </p>
 
-      <h2>Why I made it</h2>
-      <p>
-        I wanted an editor that felt like nano but matched the rest of my setup. Most of my terminal
-        tools take their colours from my wallpaper, and mste is built to do the same.
-      </p>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/markart25/mste">View on GitHub</a>
+        <a class="btn-ghost" href="https://aur.archlinux.org/packages/mste">AUR package</a>
+      </div>
 
-      <h2>Features</h2>
-      <ul>
-        <li>Nano-style keys, like Ctrl-S to save and Ctrl-X to quit</li>
-        <li>Save and Save As, with a warning if you quit with unsaved changes</li>
-        <li>Cut and paste a line, plus incremental search</li>
-        <li>Title bar, status line and help bar</li>
-        <li>Zero dependencies, runs on Linux and macOS terminals that support curses</li>
+      <ul class="pill-row" aria-label="Tech stack">
+        <li>Python</li>
+        <li>curses</li>
+        <li>AUR</li>
+        <li>MIT</li>
+        <li>~1k LOC</li>
+        <li>0 deps</li>
       </ul>
 
-      <h2>Theming</h2>
-      <p>
-        mste doesn't hard-code colours. Its config stores indices into the terminal's 16-colour ANSI
-        palette, so whenever the palette changes (with pywal, for example) the editor retints itself.
-        On first launch it creates a config file at <code>~/.config/mste/config.conf</code> that you can edit.
-      </p>
+      <!-- ====================================================== -->
+      <!-- LIVE EDITOR MOCK — the hero                              -->
+      <!-- ====================================================== -->
+      <style>
+        /* Live editor mock — all scoped to .mste-editor */
+        .mste-editor {
+          margin: 2rem 0 2.5rem;
+          font-family: var(--font-mono);
+          font-size: 0.9rem;
+          line-height: 1.55;
+        }
+        .mste-editor .tm-body {
+          padding: 0;
+          font-family: var(--font-mono);
+        }
+        .mste-ed-title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0.45rem 0.9rem;
+          background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
+          color: var(--text);
+          border-bottom: 1px solid var(--border);
+          font-weight: 500;
+          letter-spacing: 0.02em;
+        }
+        .mste-ed-title .mste-ed-name {
+          color: var(--accent);
+        }
+        .mste-ed-title .mste-ed-meta {
+          color: var(--muted);
+          font-size: 0.78rem;
+        }
+        .mste-ed-pane {
+          padding: 0.65rem 0 0.75rem;
+          background: linear-gradient(
+            180deg,
+            transparent 0,
+            rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03) 100%
+          );
+          line-height: 1.55;
+          /* The shared .tm-body has white-space: pre-wrap, which was causing the
+             HTML indentation between row divs to render as visible whitespace
+             between every line. Reset it inside the pane. */
+          white-space: normal;
+        }
+        .mste-ed-row {
+          display: grid;
+          grid-template-columns: 3.2rem 1fr;
+          column-gap: 0.75rem;
+          padding: 0 0.9rem;
+          margin: 0;
+          white-space: pre;
+          line-height: 1.5;
+          min-height: 1.5em;
+        }
+        .mste-ed-row > span { line-height: 1.5; }
+        .mste-ed-row > span:empty::before { content: " "; display: inline-block; height: 1.5em; }
+        .mste-ed-row .mste-ed-ln {
+          color: var(--muted-soft);
+          text-align: right;
+          user-select: none;
+          opacity: 0.75;
+        }
+        .mste-ed-row.mste-ed-active {
+          background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06);
+          border-left: 2px solid var(--accent);
+          margin-left: -2px;
+        }
+        .mste-ed-row.mste-ed-active .mste-ed-ln {
+          color: var(--accent);
+          opacity: 1;
+        }
+        .mste-ed-code .k { color: var(--accent); font-weight: 500; }      /* keyword */
+        .mste-ed-code .s { color: var(--accent-2); }                       /* string */
+        .mste-ed-code .c { color: var(--muted-soft); font-style: italic; } /* comment */
+        .mste-ed-code .f { color: var(--text); font-weight: 500; }         /* func name */
+        .mste-ed-code .n { color: var(--muted); }                          /* dim */
 
-      <h2>Try it</h2>
+        .mste-cursor {
+          display: inline-block;
+          width: 0.55em;
+          height: 1.15em;
+          vertical-align: -0.2em;
+          background: var(--accent);
+          margin-left: -0.05em;
+          margin-right: -0.05em;
+          box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
+          animation: mste-blink 1.05s steps(1) infinite;
+        }
+        @keyframes mste-blink {
+          0%, 55% { opacity: 1; }
+          56%, 100% { opacity: 0.1; }
+        }
+
+        .mste-ed-status {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0.35rem 0.9rem;
+          background: var(--surface-strong);
+          color: var(--muted);
+          border-top: 1px solid var(--border);
+          font-size: 0.8rem;
+          letter-spacing: 0.03em;
+        }
+        .mste-ed-status .mste-dirty {
+          color: var(--accent-2);
+          font-weight: 600;
+        }
+        .mste-ed-help {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.4rem 0.75rem;
+          padding: 0.55rem 0.9rem 0.65rem;
+          background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04);
+          border-top: 1px solid var(--border);
+          font-size: 0.78rem;
+        }
+        .mste-ed-help span {
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .mste-chip {
+          display: inline-block;
+          padding: 0.05rem 0.4rem;
+          margin-right: 0.3rem;
+          border-radius: 4px;
+          background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
+          color: var(--accent);
+          font-weight: 600;
+          font-family: var(--font-mono);
+          font-size: 0.75rem;
+          border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+        }
+
+        /* Keybinding grid */
+        .mste-keys {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+          gap: 0.65rem;
+          padding: 0;
+          margin: 1.2rem 0 1.5rem;
+          list-style: none;
+        }
+        .mste-keys li {
+          display: flex;
+          align-items: center;
+          gap: 0.65rem;
+          padding: 0.65rem 0.85rem;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-sm);
+          transition: border-color 160ms ease, background 160ms ease;
+        }
+        .mste-keys li:hover {
+          border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45);
+          background: var(--surface-strong);
+        }
+        .mste-keys .mste-combo {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.15rem;
+          flex-shrink: 0;
+        }
+        .mste-keys .mste-combo .kbd { font-size: 0.72rem; }
+        .mste-keys .mste-plus {
+          color: var(--muted-soft);
+          font-family: var(--font-mono);
+          font-size: 0.75rem;
+        }
+        .mste-keys .mste-k-lbl {
+          color: var(--text);
+          font-size: 0.88rem;
+        }
+
+        /* Palette strip */
+        .mste-palette {
+          display: grid;
+          grid-template-columns: repeat(8, 1fr);
+          gap: 2px;
+          margin: 0.5rem 0 0.25rem;
+          border-radius: var(--radius-sm);
+          overflow: hidden;
+          border: 1px solid var(--border);
+        }
+        .mste-sw {
+          height: 2rem;
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+          padding-bottom: 2px;
+          font-family: var(--font-mono);
+          font-size: 0.65rem;
+          color: rgba(255, 255, 255, 0.75);
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        .mste-palette.row2 { grid-template-columns: repeat(8, 1fr); }
+        .mste-palette-wrap {
+          margin: 0.75rem 0 1rem;
+        }
+        .mste-palette-cap {
+          display: flex;
+          justify-content: space-between;
+          color: var(--muted-soft);
+          font-family: var(--font-mono);
+          font-size: 0.72rem;
+          margin-top: 0.35rem;
+        }
+
+        @media (max-width: 560px) {
+          .mste-editor { font-size: 0.78rem; }
+          .mste-ed-row { grid-template-columns: 2.4rem 1fr; column-gap: 0.5rem; padding: 0 0.6rem; }
+          .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.6rem; padding-right: 0.6rem; }
+          .mste-ed-help { font-size: 0.7rem; }
+          .mste-sw { font-size: 0; height: 1.5rem; }
+        }
+      </style>
+
+      <div class="terminal-mock mste-editor" role="img"
+           aria-label="A live mock of the mste editor showing a Python file with a blinking cursor, a status line reading 'Ln 7, Col 14' and a nano-style help bar at the bottom.">
+        <div class="tm-bar">
+          <span class="tm-dot r"></span>
+          <span class="tm-dot y"></span>
+          <span class="tm-dot g"></span>
+          <span class="tm-title">mark@mark ~/src/mste</span>
+        </div>
+
+        <div class="tm-body">
+          <div class="mste-ed-title">
+            <span><span class="mste-ed-name">mste</span> — hello.py</span>
+            <span class="mste-ed-meta">UTF-8 · PY · 24 lines</span>
+          </div>
+
+          <div class="mste-ed-pane mste-ed-code">
+            <div class="mste-ed-row"><span class="mste-ed-ln">1</span><span><span class="c"># hello.py — a tiny greeting</span></span></div>
+            <div class="mste-ed-row"><span class="mste-ed-ln">2</span><span><span class="k">from</span> sys <span class="k">import</span> argv</span></div>
+            <div class="mste-ed-row"><span class="mste-ed-ln">3</span><span></span></div>
+            <div class="mste-ed-row"><span class="mste-ed-ln">4</span><span><span class="k">def</span> <span class="f">greet</span>(name: <span class="k">str</span>) -&gt; <span class="k">None</span>:</span></div>
+            <div class="mste-ed-row"><span class="mste-ed-ln">5</span><span>    <span class="k">print</span>(<span class="s">f&quot;hello, {name}!&quot;</span>)</span></div>
+            <div class="mste-ed-row"><span class="mste-ed-ln">6</span><span></span></div>
+            <div class="mste-ed-row mste-ed-active"><span class="mste-ed-ln">7</span><span><span class="k">if</span> __name__ == <span class="s">&quot;__m<span class="mste-cursor" aria-hidden="true"></span>ain__&quot;</span>:</span></div>
+            <div class="mste-ed-row"><span class="mste-ed-ln">8</span><span>    name = argv[<span class="n">1</span>] <span class="k">if</span> <span class="k">len</span>(argv) &gt; <span class="n">1</span> <span class="k">else</span> <span class="s">&quot;world&quot;</span></span></div>
+            <div class="mste-ed-row"><span class="mste-ed-ln">9</span><span>    greet(name)</span></div>
+          </div>
+
+          <div class="mste-ed-status">
+            <span>hello.py · <span class="mste-dirty">modified</span></span>
+            <span>Ln 7, Col 14 · spaces:4 · UTF-8</span>
+          </div>
+
+          <div class="mste-ed-help" aria-label="Nano-style help bar">
+            <span><span class="mste-chip">^S</span>Save</span>
+            <span><span class="mste-chip">^X</span>Exit</span>
+            <span><span class="mste-chip">^W</span>Where Is</span>
+            <span><span class="mste-chip">^K</span>Cut Line</span>
+            <span><span class="mste-chip">^U</span>Paste</span>
+            <span><span class="mste-chip">^O</span>Write Out</span>
+            <span><span class="mste-chip">^G</span>Help</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="anchor" id="why">
+        <h2>Why I built it</h2>
+        <p>
+          I like nano. It gets out of the way, the keybindings live at the bottom of the
+          screen so I never have to remember them, and quitting takes exactly one keypress.
+          But nano doesn't know about my theme — whenever
+          <a href="https://github.com/dylanaraps/pywal">pywal</a> retints my terminal
+          to match my wallpaper, nano stays beige.
+        </p>
+        <p>
+          mste is what came out of a weekend of wanting an editor that felt like nano and
+          looked like the rest of my rice. It reads only ANSI colour indices, so the moment
+          the terminal palette changes the editor is already wearing the new colours — no
+          config reload, no restart.
+        </p>
+      </section>
+
+      <section class="anchor" id="what-it-does">
+        <h2>What it does</h2>
+        <p>Five things, as well as I could make them:</p>
+        <ul class="feature-bars">
+          <li style="--fill: 100%;">
+            <span class="fb-lbl">Nano-style keybindings</span><span class="fb-pct">covered</span>
+            <span class="fb-track"><span class="fb-fill"></span></span>
+          </li>
+          <li style="--fill: 100%;">
+            <span class="fb-lbl">Retints with the terminal palette</span><span class="fb-pct">live</span>
+            <span class="fb-track"><span class="fb-fill"></span></span>
+          </li>
+          <li style="--fill: 100%;">
+            <span class="fb-lbl">Save / Save As with unsaved-changes warning</span><span class="fb-pct">solid</span>
+            <span class="fb-track"><span class="fb-fill"></span></span>
+          </li>
+          <li style="--fill: 92%;">
+            <span class="fb-lbl">Incremental search (^W)</span><span class="fb-pct">good</span>
+            <span class="fb-track"><span class="fb-fill"></span></span>
+          </li>
+          <li style="--fill: 85%;">
+            <span class="fb-lbl">Cut / paste a line (^K / ^U)</span><span class="fb-pct">line-only</span>
+            <span class="fb-track"><span class="fb-fill"></span></span>
+          </li>
+        </ul>
+
+        <ul class="stat-tiles" aria-label="Project at a glance">
+          <li><span class="st-num">~1k</span><span class="st-lbl">lines of Python</span></li>
+          <li><span class="st-num">0</span><span class="st-lbl">deps beyond stdlib</span></li>
+          <li><span class="st-num">16</span><span class="st-lbl">ANSI colour slots</span></li>
+          <li><span class="st-num">2</span><span class="st-lbl">files to read</span></li>
+        </ul>
+      </section>
+
+      <section class="anchor" id="keys">
+        <h2>Keybindings cheat sheet</h2>
+        <p>
+          If you've used nano, you already know them. The help bar at the bottom of the
+          editor spells out the common ones, and these are the full set shipped today:
+        </p>
+        <ul class="mste-keys">
+          <li>
+            <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">S</kbd></span>
+            <span class="mste-k-lbl">Save</span>
+          </li>
+          <li>
+            <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">O</kbd></span>
+            <span class="mste-k-lbl">Save As</span>
+          </li>
+          <li>
+            <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">X</kbd></span>
+            <span class="mste-k-lbl">Exit</span>
+          </li>
+          <li>
+            <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">W</kbd></span>
+            <span class="mste-k-lbl">Search (Where Is)</span>
+          </li>
+          <li>
+            <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">K</kbd></span>
+            <span class="mste-k-lbl">Cut line</span>
+          </li>
+          <li>
+            <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">U</kbd></span>
+            <span class="mste-k-lbl">Paste line</span>
+          </li>
+          <li>
+            <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">G</kbd></span>
+            <span class="mste-k-lbl">Help overlay</span>
+          </li>
+          <li>
+            <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">C</kbd></span>
+            <span class="mste-k-lbl">Cursor position</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="anchor" id="theming">
+        <h2>How the theming works</h2>
+        <p>
+          mste doesn't store hex codes anywhere. It stores integers — the 16 ANSI slots that
+          every modern terminal exposes — and asks curses to look them up at paint time. So
+          the editor is always rendering with whatever colours the terminal currently holds.
+        </p>
+
+        <div class="mste-palette-wrap" aria-label="A row of 16 ANSI colour swatches">
+          <div class="mste-palette">
+            <div class="mste-sw" style="background:#1a1a1a">0</div>
+            <div class="mste-sw" style="background:#d94444">1</div>
+            <div class="mste-sw" style="background:#4caf5b">2</div>
+            <div class="mste-sw" style="background:#d9a94c">3</div>
+            <div class="mste-sw" style="background:#4a7fd9">4</div>
+            <div class="mste-sw" style="background:#a259d9">5</div>
+            <div class="mste-sw" style="background:#4cb4d9">6</div>
+            <div class="mste-sw" style="background:#cfcfcf;color:#222;text-shadow:none">7</div>
+          </div>
+          <div class="mste-palette row2">
+            <div class="mste-sw" style="background:#4a4a4a">8</div>
+            <div class="mste-sw" style="background:#ff6b6b">9</div>
+            <div class="mste-sw" style="background:#6bd97a">10</div>
+            <div class="mste-sw" style="background:#f0c56b">11</div>
+            <div class="mste-sw" style="background:#6b9bff">12</div>
+            <div class="mste-sw" style="background:#c87bff">13</div>
+            <div class="mste-sw" style="background:#6bd2f0">14</div>
+            <div class="mste-sw" style="background:#ffffff;color:#222;text-shadow:none">15</div>
+          </div>
+          <div class="mste-palette-cap">
+            <span>normal</span>
+            <span>bright</span>
+          </div>
+        </div>
+
+        <p>
+          On first launch mste drops a config at <code>~/.config/mste/config.conf</code>.
+          It's tiny on purpose — one slot per UI element:
+        </p>
+
+<pre><code># ~/.config/mste/config.conf
+# values are 0–15 ANSI palette indices
+
+[ui]
+title_bar.fg       = 0
+title_bar.bg       = 4     # blue 'frame'
+status_bar.fg      = 15
+status_bar.bg      = 8
+help_bar.key       = 6     # ctrl-x chip
+help_bar.label     = 7
+line_numbers       = 8
+cursor_line        = 12
+modified_marker    = 11
+</code></pre>
+
+        <p>
+          Swap any number, save the file, re-open mste — new look. Change your terminal
+          palette with pywal, open mste — new look again, with the same config. That's the
+          whole trick.
+        </p>
+      </section>
+
+      <section class="anchor" id="install">
+        <h2>Install</h2>
+        <p>
+          On Arch, it's in the AUR. Any AUR helper picks it up:
+        </p>
+
+        <div class="terminal-mock" role="img" aria-label="Terminal mock showing 'yay -S mste' installing the package.">
+          <div class="tm-bar">
+            <span class="tm-dot r"></span>
+            <span class="tm-dot y"></span>
+            <span class="tm-dot g"></span>
+            <span class="tm-title">install</span>
+          </div>
+          <div class="tm-body">
+<span class="tm-prompt">$</span> yay -S mste
+<span class="tm-dim">:: Resolving dependencies...</span>
+<span class="tm-dim">:: Cloning mste build files...</span>
+<span class="tm-dim">==&gt; Making package: mste 0.4.2-1</span>
+<span class="tm-dim">==&gt; Checking runtime dependencies...</span>
+<span class="tm-good">==&gt; Package built: mste-0.4.2-1-any.pkg.tar.zst</span>
+<span class="tm-good">==&gt; Installed: mste 0.4.2-1</span>
+
+<span class="tm-prompt">$</span> mste notes.txt
+<span class="tm-dim">(opens the editor)</span>
+          </div>
+        </div>
+
+        <p>Prefer pip? The repo installs cleanly too:</p>
+
 <pre><code>git clone https://github.com/markart25/mste
 cd mste
 pip install --user .
 
-mste notes.txt</code></pre>
-      <p>On Arch it's also in the AUR: <code>yay -S mste</code>.</p>
+mste notes.txt
+</code></pre>
+      </section>
+
+      <section class="anchor" id="next">
+        <h2>What's next</h2>
+        <div class="callout tip">
+          <p><strong>On the shortlist.</strong> Nothing promised, but the next weekend it gets picked up:</p>
+          <ul>
+            <li>Syntax highlighting via a pluggable rule file (still palette-indexed, no truecolor).</li>
+            <li>Mouse support — click to move the cursor, drag to select.</li>
+            <li>Multi-line selection and cut / copy / paste of a range, not just whole lines.</li>
+            <li>Soft wrap toggle for prose files.</li>
+            <li>A proper <code>:w !cmd</code>-style "pipe buffer through a shell command" prompt.</li>
+          </ul>
+        </div>
+      </section>
 
       <p><a href="https://github.com/markart25/mste">View on GitHub →</a></p>
     </article>

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tennis · markart.dev</title>
+  <meta name="description" content="Open-source contribution: added a --sigs (significant figures) flag to Adam Doppelt's tennis Rust CLI. PR #95, merged.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* tennis page — custom styles, all prefixed tn- */
+    .tn-tagline { font-size: 1.05rem; color: var(--muted); max-width: 62ch; margin: 0.75rem 0 1.5rem; line-height: 1.55; }
+    .tn-twin { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1.25rem 0 1.5rem; }
+    @media (min-width: 1000px) { .tn-twin { grid-template-columns: 1fr 1fr; gap: 1.25rem; } }
+    .tn-twin figure { margin: 0; }
+    .tn-twin figcaption {
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
+      letter-spacing: 0.03em; text-transform: uppercase;
+      margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .tn-twin figcaption .tn-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.8);
+      box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
+    }
+    .tn-twin figcaption.tn-before .tn-dot { background: var(--muted-soft); box-shadow: none; }
+    .tn-twin .terminal-mock pre {
+      margin: 0; padding: 0.9rem 1rem;
+      font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.5;
+      color: #d8dae2; overflow-x: auto; white-space: pre;
+    }
+    .tn-flag { font-family: var(--font-mono); font-weight: 500; color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1); }
+    .tn-note-small { font-size: 0.88rem; color: var(--muted); margin-top: 0.4rem; font-style: italic; }
+    .tn-credit { font-size: 0.9rem; color: var(--muted); border-left: 2px solid var(--border); padding: 0.1rem 0 0.1rem 0.9rem; margin: 2rem 0 0; }
+    .tn-pr-link { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-weight: 500; margin-top: 1.25rem; }
+    .tn-magnitude { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); }
+    .tn-review { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+    .tn-review li {
+      padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text); line-height: 1.55;
+    }
+    .tn-review strong { color: var(--text); }
+    .tn-review code { font-family: var(--font-mono); font-size: 0.9em; color: var(--accent); background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08); padding: 0 0.3rem; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#contributions">Open source</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#contributions">← All contributions</a>
+
+    <article>
+      <h1>tennis · <span style="color: var(--muted-soft); font-weight: 500;">gurgeous/tennis</span></h1>
+      <p class="meta">Rust · CLI · Pull request #95 · Merged</p>
+
+      <p class="tn-tagline">
+        A small flag in someone else's good tool. I added <span class="tn-flag">--sigs</span> to
+        <a href="https://github.com/gurgeous/tennis">tennis</a>, Adam Doppelt's Rust CLI for
+        printing stylish CSV tables — so tiny values stop collapsing to <code>0.000</code>.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/gurgeous/tennis/pull/95"
+           aria-label="View pull request #95 on GitHub">View PR #95 →</a>
+        <a class="btn-ghost" href="https://github.com/gurgeous/tennis"
+           aria-label="View the tennis repository on GitHub">View tennis on GitHub</a>
+      </div>
+
+      <ul class="pill-row" aria-label="Project tags">
+        <li>Rust</li>
+        <li>CLI</li>
+        <li>PR #95</li>
+        <li>Merged</li>
+        <li>Added <code>--sigs</code></li>
+        <li>gurgeous/tennis</li>
+      </ul>
+
+      <p>
+        <a href="https://github.com/gurgeous/tennis">tennis</a> turns any CSV into a nicely boxed,
+        aligned, colourised table in your terminal — the ten-times-a-day moment where you want to
+        <em>see</em> a CSV without piping it into a spreadsheet. By default, floats print to
+        <code>--digits 3</code> (three decimal places), which is fine for money and timings but
+        turns tiny scientific values into a column of <code>0.000</code>s. My PR added
+        <span class="tn-flag">--sigs N</span>, which uses N significant figures to decide how
+        many decimals to show for small values while leaving the whole-number part of larger
+        values alone.
+      </p>
+
+      <h2>What it does</h2>
+
+      <p>
+        Here's the same CSV printed twice — the default on the left, the same command with
+        <span class="tn-flag">--sigs 3</span> on the right.
+      </p>
+
+      <div class="tn-twin">
+        <figure>
+          <figcaption class="tn-before" aria-label="Before, without the flag">
+            <span class="tn-dot" aria-hidden="true"></span> Before · <code>tennis measurements.csv</code>
+          </figcaption>
+          <div class="terminal-mock" role="img" aria-label="Terminal output without the sigs flag: every mass_kg and conc_mol_L value has collapsed to 0.000 because the default is three decimal places.">
+<pre>$ tennis measurements.csv
+╭──────────────┬─────────┬─────────────────┬────────────╮
+│ sample       │ mass_kg │ half_life_s     │ conc_mol_L │
+├──────────────┼─────────┼─────────────────┼────────────┤
+│ carbon-14    │   0.000 │ 180,972,000,000 │      0.000 │
+│ potassium-40 │   0.000 │  39,456,000,000 │      0.000 │
+│ uranium-238  │   0.000 │ 141,120,000,000 │      0.000 │
+│ tritium      │   0.000 │     388,800,000 │      0.000 │
+│ radium-226   │   0.000 │  50,467,680,000 │      0.000 │
+╰──────────────┴─────────┴─────────────────┴────────────╯</pre>
+          </div>
+          <p class="tn-note-small">Default <code>--digits 3</code> wipes out everything below 10⁻³.</p>
+        </figure>
+
+        <figure>
+          <figcaption aria-label="After, with the sigs flag">
+            <span class="tn-dot" aria-hidden="true"></span> After · <code>tennis measurements.csv --sigs 3</code>
+          </figcaption>
+          <div class="terminal-mock" role="img" aria-label="Terminal output with --sigs 3: the tiny values now show three significant figures, and the whole-number half-life column is untouched.">
+<pre>$ tennis measurements.csv --sigs 3
+╭──────────────┬───────────────┬─────────────────┬────────────╮
+│ sample       │ mass_kg       │ half_life_s     │ conc_mol_L │
+├──────────────┼───────────────┼─────────────────┼────────────┤
+│ carbon-14    │  0.0000000234 │ 180,972,000,000 │   0.000123 │
+│ potassium-40 │  0.0000000665 │  39,456,000,000 │  0.0000988 │
+│ uranium-238  │   0.000000395 │ 141,120,000,000 │ 0.00000456 │
+│ tritium      │ 0.00000000501 │     388,800,000 │   0.000235 │
+│ radium-226   │   0.000000226 │  50,467,680,000 │  0.0000313 │
+╰──────────────┴───────────────┴─────────────────┴────────────╯</pre>
+          </div>
+          <p class="tn-note-small">Tiny values get detail; the whole-number half-life column (an <em>int</em> column) is left alone.</p>
+        </figure>
+      </div>
+
+      <h2>Why significant figures</h2>
+
+      <p>
+        For values below 1, <span class="tn-flag">--sigs 3</span> keeps three significant figures
+        — <code>0.000123456</code> becomes <code>0.000123</code>, <code>0.0456789</code> becomes
+        <code>0.0457</code>. For bigger values it only trims the decimals, and the whole-number
+        part is never rounded away: <code>12345.678</code> becomes <code>12,346</code>, not
+        <code>12,300</code>. The maintainer wanted it that way, because a table that quietly
+        turns <code>123,456.7</code> into <code>123,500</code> is hiding real data.
+      </p>
+
+      <p>
+        The one edge case worth knowing: <code>9.996 --sigs 3</code> rounds to <code>10.0</code>
+        (three sig figs after the round-up) rather than <code>10.00</code>. That's the fix the
+        maintainer suggested in review — compute the exponent <em>after</em> rounding, not before.
+      </p>
+
+      <h2>The change at a glance</h2>
+
+      <ul class="stat-tiles" aria-label="Change statistics">
+        <li>
+          <span class="st-num">+99 / −9</span>
+          <span class="st-lbl">lines, 13 files</span>
+        </li>
+        <li>
+          <span class="st-num">3 → 1</span>
+          <span class="st-lbl">commits, squash-merged</span>
+        </li>
+        <li>
+          <span class="st-num">1</span>
+          <span class="st-lbl">review round</span>
+        </li>
+        <li>
+          <span class="st-num">Merged</span>
+          <span class="st-lbl">PR #95 status</span>
+        </li>
+      </ul>
+
+      <p>
+        Most of the diff is plumbing — argument parsing, help text, docs, a table-driven unit test
+        (<code>test_sig_digits</code>) and a bats smoke test. The actual <code>sig_digits()</code>
+        function lives in <code>src/middleware/format.rs</code> and is about eight lines.
+      </p>
+
+      <h2><code>--sigs</code> vs <code>--digits</code></h2>
+
+      <p>
+        tennis has two flags for controlling how floats print. They're mutually exclusive —
+        <code>conflicts_with = "digits"</code> was in the first version of the PR.
+      </p>
+
+      <table class="compare-table" aria-label="Comparison of sigs and digits flags">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col"><code>--sigs N</code></th>
+            <th scope="col"><code>--digits N</code> (default 3)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Tiny values (e.g. <code>0.0000234</code>)</th>
+            <td class="yes">Readable: <code>0.0000234</code></td>
+            <td class="no">Collapse to <code>0.000</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Large values (e.g. <code>12345.678</code>)</th>
+            <td>Whole part kept: <code>12,346</code></td>
+            <td><code>12,345.678</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Decimal places</th>
+            <td>Vary per value</td>
+            <td>Fixed for the column</td>
+          </tr>
+          <tr>
+            <th scope="row">Int &amp; percent columns</th>
+            <td>Unchanged</td>
+            <td>Unchanged</td>
+          </tr>
+          <tr>
+            <th scope="row">Best for</th>
+            <td>Columns with lots of small values</td>
+            <td>Money, times, similar-sized values</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="tn-note-small">
+        If you need every digit regardless, <code>--vanilla</code> turns off number formatting entirely.
+      </p>
+
+      <h2>How it went</h2>
+
+      <div class="callout note" role="note" aria-label="Pull request summary">
+        <strong>PR #95 · <code>add --sigs for significant figures</code></strong>
+        <p style="margin-top: 0.5rem; margin-bottom: 0;">
+          I opened <a href="https://github.com/gurgeous/tennis/issues/94">issue #94</a> first and
+          proposed the idea. The maintainer liked it, suggested the name <code>--sigs</code>, and
+          we talked through how big numbers should round. I argued for textbook sig figs
+          (<code>123,500</code>); he preferred leaving the whole part alone (<code>123,457</code>),
+          and we went with his version. The PR got one review — "looks great, just a couple of
+          minor suggestions" — and was squash-merged after I accepted both.
+        </p>
+      </div>
+
+      <ul class="tn-review" aria-label="Review suggestions">
+        <li>
+          <strong>Round, then measure.</strong> First version computed the exponent before
+          rounding, so <code>9.996 --sigs 3</code> produced <code>10.00</code> (four digits).
+          The fix: format in scientific notation first, round there, then convert back —
+          giving the correct <code>10.0</code>.
+        </li>
+        <li>
+          <strong>Cap decimals at 12.</strong> Without a cap, an input like <code>1e-300</code>
+          would produce a cell three hundred characters wide. Twelve is a sensible upper bound
+          for anything you'd read on a terminal.
+        </li>
+      </ul>
+
+      <h2>What I learned</h2>
+
+      <div class="callout tip" role="note" aria-label="Takeaways">
+        <strong>Open the issue before you open the editor.</strong>
+        <p style="margin-top: 0.4rem;">
+          A few things stuck with me from this one:
+        </p>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.1rem;">
+          <li>
+            <strong>Agree the design in the issue.</strong> The naming and the big-number
+            behaviour were both settled in <a href="https://github.com/gurgeous/tennis/issues/94">#94</a>
+            before I wrote a line of code. Saved a round of review.
+          </li>
+          <li>
+            <strong>Keep the diff small.</strong> One flag, one helper, tests that mirror the
+            shape of the existing ones. The PR was easier to review than to write.
+          </li>
+          <li>
+            <strong>Read <code>AGENTS.md</code> first.</strong> tennis's contributor guidance
+            lives in <code>AGENTS.md</code> at the root — test patterns, commit style, how to
+            run <code>bats</code>. Matching the house style made the review frictionless.
+          </li>
+          <li>
+            <strong>Accept the review.</strong> Both of the maintainer's suggestions were better
+            than what I had — rounding before measuring was a genuine bug, and the cap at 12
+            decimals was something I hadn't thought about. Not every suggestion is wrong just
+            because you wrote the thing.
+          </li>
+        </ul>
+      </div>
+
+      <p class="tn-credit">
+        <strong>Credit:</strong> <code>tennis</code> is the work of
+        <a href="https://github.com/gurgeous">Adam Doppelt (gurgeous)</a>. I added one flag; he
+        built the thing. If you work with CSVs in the terminal, go
+        <a href="https://github.com/gurgeous/tennis">star the repo</a>.
+      </p>
+
+      <p>
+        <a class="tn-pr-link" href="https://github.com/gurgeous/tennis/pull/95"
+           aria-label="View pull request #95 on GitHub">View the PR →</a>
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/copy.js"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=8"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/prev-next.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>

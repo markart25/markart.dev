@@ -12,6 +12,50 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* Page-local layout only. Shared tokens come from /style.css. */
+    .bj-table { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1.25rem;
+      padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: radial-gradient(120% 90% at 50% 0%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08), transparent 60%), var(--surface);
+      margin: 1.25rem 0 1.75rem; }
+    .bj-felt { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+      padding: 1rem; border-radius: var(--radius); min-height: 320px;
+      background: radial-gradient(60% 80% at 50% 50%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.07), transparent 70%), rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.02);
+      border: 1px dashed rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25); }
+    .bj-seat { display: flex; flex-direction: column; gap: 0.5rem; }
+    .bj-seat-label { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);
+      letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; gap: 0.6rem; }
+    .bj-seat-label .bj-total { color: var(--text); background: var(--surface-strong);
+      border: 1px solid var(--border); padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.72rem; }
+    .hand-row { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .bj-panel { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem;
+      border-radius: var(--radius); background: var(--bg-elev); border: 1px solid var(--border); }
+    .bj-panel h3 { margin: 0; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); font-family: var(--font-mono); font-weight: 600; }
+    .bj-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .bj-chip { background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.5rem 0.6rem; }
+    .bj-chip-lbl { font-family: var(--font-mono); font-size: 0.65rem; color: var(--muted-soft);
+      text-transform: uppercase; letter-spacing: 0.08em; }
+    .bj-chip-val { font-family: var(--font-mono); font-size: 1.1rem; color: var(--text);
+      font-weight: 600; margin-top: 0.1rem; }
+    .bj-chip-val.accent { color: var(--accent); }
+    .bj-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+    .bj-action { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.55rem 0.4rem;
+      border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); text-align: center; letter-spacing: 0.08em; }
+    .bj-action.focus { color: var(--accent);
+      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08); }
+    .bj-hint { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted-soft);
+      line-height: 1.5; border-top: 1px solid var(--border); padding-top: 0.6rem; }
+    .bj-caption { font-size: 0.85rem; color: var(--muted); margin: -0.5rem 0 1.5rem; font-style: italic; }
+    .bj-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    @media (max-width: 720px) {
+      .bj-table { grid-template-columns: 1fr; }
+      .bj-panel { order: 2; }
+    }
+  </style>
 </head>
 <body>
 
@@ -32,40 +76,314 @@
 
     <article>
       <h1>blackjack-rust</h1>
-      <p class="meta">Rust · Terminal · MIT</p>
-
-      <figure class="screenshot">
-        <img src="/projects/blackjack.png" alt="blackjack-rust running in the terminal, showing dealer and player cards drawn with ASCII boxes, chip count and the prompt to hit, stand or double down.">
-        <figcaption>mid-hand — ASCII cards, chip tracking, bust state</figcaption>
-      </figure>
+      <p class="meta">Rust · CLI · one <code>main.rs</code> · US rules</p>
 
       <p>
-        This project did NOT use ai.
-        A fully realistic blackjack game that runs in the terminal, written in Rust.
-        The goal was to get the casino rules right — not just hit/stand, but the full set
-        of mechanics you'd find at a real table.
+        A terminal blackjack game, written from scratch in Rust while learning the
+        language. A dealer, a player, a six-deck shoe, splits, double-down, naturals
+        that pay 3:2, and chip balances that persist to a CSV so you can quit a
+        session and come back later. One file, no frameworks.
       </p>
 
-      <h2>Features</h2>
-      <ul>
-        <li>Double down and split</li>
-        <li>Natural blackjack pays 3:2, with separate handling for blackjack after a hit</li>
-        <li>Dealer peek for blackjack</li>
-        <li>4-deck shoe that reshuffles when fewer than 14 cards remain</li>
-        <li>Chip tracking across hands</li>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/markart25/blackjack-rust">View on GitHub</a>
+        <a class="btn-ghost" href="#session">See a session ↓</a>
+      </div>
+
+      <ul class="pill-row" aria-label="Project tags">
+        <li>Rust</li>
+        <li>Cargo</li>
+        <li>CLI</li>
+        <li>MIT</li>
+        <li>One runtime dep: <code>rand</code></li>
       </ul>
 
-      <h2>How to run</h2>
-<pre><code>git clone https://github.com/markart25/blackjack-rust.git
-cd blackjack-rust
-cargo run</code></pre>
-      <p>
-        Requires Rust and Cargo. Install via your package manager or
-        <a href="https://rustup.rs/">rustup.rs</a>.
-        The only dependency is <code>rand</code>, which Cargo fetches automatically.
-      </p>
+      <!-- Rules checklist -->
+      <section id="rules" aria-labelledby="bj-rules-heading">
+        <h2 id="bj-rules-heading">What's actually in it</h2>
+        <p>
+          A plain yes/no list of what the game does and what it doesn't, pulled
+          straight from the code rather than from the pitch.
+        </p>
 
-      <p><a href="https://github.com/markart25/blackjack-rust">View on GitHub →</a></p>
+        <div class="compare-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Rule</th>
+                <th scope="col">blackjack-rust</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Six-deck shoe (312 cards)</th>
+                <td class="yes">Yes</td>
+                <td>Rebuilt and shuffled when fewer than 15 cards remain</td>
+              </tr>
+              <tr>
+                <th scope="row">Natural pays 3:2</th>
+                <td class="yes">Yes</td>
+                <td><code>player_chips += bet * 3 / 2</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Dealer peek for natural</th>
+                <td class="yes">Yes</td>
+                <td>Dealer checks for 21 before the player acts; player hit loop is skipped</td>
+              </tr>
+              <tr>
+                <th scope="row">Dealer hits on soft 17</th>
+                <td class="yes">Yes (H17)</td>
+                <td>Loop condition is <code>dealer_total &lt;= 16 || (dealer_total == 17 &amp;&amp; aces &gt;= 1)</code>, so a soft 17 keeps drawing</td>
+              </tr>
+              <tr>
+                <th scope="row">Split pairs</th>
+                <td class="yes">Yes, once</td>
+                <td>Only on first decision, no re-split</td>
+              </tr>
+              <tr>
+                <th scope="row">Double down</th>
+                <td class="yes">Yes</td>
+                <td>Only on first decision, if you have the chips</td>
+              </tr>
+              <tr>
+                <th scope="row">Double after split</th>
+                <td class="no">No</td>
+                <td>Split hands only offer hit or stand</td>
+              </tr>
+              <tr>
+                <th scope="row">Insurance / surrender</th>
+                <td class="no">No</td>
+                <td>Not implemented</td>
+              </tr>
+              <tr>
+                <th scope="row">21-after-hit counts as natural</th>
+                <td class="no">No</td>
+                <td>Any hit clears the natural flag → pays 1:1</td>
+              </tr>
+              <tr>
+                <th scope="row">Chip balances persist</th>
+                <td class="yes">Yes</td>
+                <td>Account name + chips written back to <code>saves.csv</code> on exit</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Game session -->
+      <section id="session" aria-labelledby="bj-session-heading">
+        <h2 id="bj-session-heading">What it actually prints</h2>
+        <p>
+          Cards are drawn one at a time as nine-line ANSI boxes with just the value
+          on them — no suits (the shoe tracks values, not suits). Dealer's hole card
+          stays face-down as a hatched box until the player stands or busts.
+        </p>
+
+        <div class="terminal-mock" role="img" aria-label="Terminal transcript of a real blackjack-rust session: login, place bet, dealer and player cards, hit, bust.">
+          <div class="tm-body"><span class="tm-prompt">$</span> cargo run
+    <span class="tm-dim">Finished</span> `dev` profile [unoptimized + debuginfo] target(s)
+     <span class="tm-good">Running</span> `target/debug/blackjack-rust`
+
+<span class="tm-dim">    Welcome to CLI blackjack written in rust.
+    - the rules are pretty simple as long as you know the blackjack rules.
+    - this is a one player game against a dealer
+    - the game uses US rules instead of UK rules.
+
+    please login below or make a new save</span>
+
+name: mark  chips: 500
+Enter your account name:
+<span class="tm-prompt">&gt;</span> mark
+Enter your password:
+<span class="tm-prompt">&gt;</span> <span class="tm-dim">********</span>
+<span class="tm-good">Login successful!</span>
+Amount of chips: 500
+Keep Playing: 1
+ Stop: 2
+<span class="tm-prompt">&gt;</span> 1
+Cards remaining: 312
+Amount of chips: 500
+Your Bet:
+<span class="tm-prompt">&gt;</span> 50
+----------
+DEALER CARDS
+┌─────────┐
+│ 10      │
+│         │
+│         │
+│         │
+│      10 │
+└─────────┘
+┌─────────┐
+│/////////│
+│/////////│
+│/////////│
+│/////////│
+│/////////│
+└─────────┘
+----------
+PLAYER CARDS
+┌─────────┐
+│ 8       │
+│         │
+│         │
+│         │
+│       8 │
+└─────────┘
+┌─────────┐
+│ 7       │
+│         │
+│         │
+│         │
+│       7 │
+└─────────┘
+Hit: 1
+Stand: 2
+Double Down: 3
+<span class="tm-prompt">&gt;</span> 1
+┌─────────┐
+│ 10      │
+│         │
+│         │
+│         │
+│      10 │
+└─────────┘
+<span class="tm-err">BUST</span>
+Keep Playing: 1
+ Stop: 2
+<span class="tm-prompt">&gt;</span> <span class="tm-dim">_</span></div>
+        </div>
+
+        <p class="bj-caption" style="margin-top:0.5rem;">
+          A clean win would print <code>YOU WON</code>, a natural <code>YOU WON with natural</code>,
+          a tie <code>PUSH</code>, and the dealer-busts case <code>YOU WON DEALER IS BUST</code>.
+        </p>
+      </section>
+
+      <!-- Numbers from the code -->
+      <section aria-labelledby="bj-features-heading">
+        <h2 id="bj-features-heading">Numbers</h2>
+
+        <ul class="stat-tiles" aria-label="Game statistics">
+          <li>
+            <div class="st-num">312</div>
+            <div class="st-lbl">cards in the shoe (6 × 52)</div>
+          </li>
+          <li>
+            <div class="st-num">3:2</div>
+            <div class="st-lbl">natural blackjack payout</div>
+          </li>
+          <li>
+            <div class="st-num">&lt; 15</div>
+            <div class="st-lbl">cards left &rarr; reshuffle</div>
+          </li>
+          <li>
+            <div class="st-num">1</div>
+            <div class="st-lbl">source file (<code>main.rs</code>)</div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- How a few things work -->
+      <section aria-labelledby="bj-dealer-heading">
+        <h2 id="bj-dealer-heading">A few bits of the logic</h2>
+        <p>
+          The game's small enough that there's no module layout to describe — it's
+          all in one <code>main.rs</code> with a handful of helpers. The parts worth
+          calling out:
+        </p>
+
+        <div class="bj-grid-2">
+          <div class="callout note">
+            <strong>Soft-ace handling is a counter, not a type.</strong>
+            Cards are plain <code>i32</code>s and an ace is just 11. Each hand
+            keeps a <code>player_amount_aces</code> count; if the total busts and
+            there's an ace still worth 11, the total loses 10 and the counter drops
+            by one. It works — it's also the first thing I'd refactor behind a
+            <code>Hand</code> type if I came back to this.
+          </div>
+          <div class="callout tip">
+            <strong>Dealer peek happens before you act.</strong>
+            After both dealer cards are dealt, the game checks
+            <code>dealer_total == 21</code>. If so, <code>dealer_blackjack</code>
+            is set and the player hit loop is skipped entirely — no wasted hits
+            against a natural.
+          </div>
+          <div class="callout note">
+            <strong>Save file is plain CSV.</strong>
+            Login reads <code>saves.csv</code> line-by-line, matches the account
+            name, checks the password, and returns the chips. On exit the matched
+            line is rewritten with the new chip total. No hashing yet — toy-level.
+          </div>
+          <div class="callout tip">
+            <strong>Shoe is six decks, reshuffled aggressively.</strong>
+            24 copies of the thirteen face values (<code>2…10, 10, 10, 10, 11</code>)
+            give a 312-card shoe. When fewer than 15 cards remain, it's refilled
+            and <code>shuffle(&amp;mut rng())</code> is called again.
+          </div>
+        </div>
+      </section>
+
+      <!-- Try it -->
+      <section aria-labelledby="bj-try-heading">
+        <h2 id="bj-try-heading">Try it</h2>
+        <p>
+          You'll need Rust and Cargo — easiest via
+          <a href="https://rustup.rs/">rustup.rs</a>. <code>rand</code> is the only
+          dependency; Cargo fetches it automatically on the first build.
+        </p>
+
+        <div class="terminal-mock" role="img" aria-label="Terminal commands to clone and run the game.">
+          <div class="tm-body"><span class="tm-prompt">$</span> git clone https://github.com/markart25/blackjack-rust.git
+<span class="tm-prompt">$</span> cd blackjack-rust
+<span class="tm-prompt">$</span> cargo run
+    <span class="tm-dim">Compiling blackjack-rust v0.1.0</span>
+    <span class="tm-dim">Finished</span> `dev` profile target(s)
+     <span class="tm-good">Running</span> `target/debug/blackjack-rust`
+
+<span class="tm-dim"># a saves.csv with at least one account must sit next to the binary;
+# the game reads and rewrites it on login and exit.</span>
+<span class="tm-prompt">&gt;</span> <span class="tm-dim">_</span></div>
+        </div>
+
+        <div class="callout warn" style="margin-top:1rem">
+          <strong>On Windows,</strong> use Windows Terminal or WezTerm rather than
+          the legacy console — the card boxes use box-drawing characters that only
+          render correctly under a UTF-8 code page.
+        </div>
+      </section>
+
+      <!-- What I learned -->
+      <section aria-labelledby="bj-learned-heading">
+        <h2 id="bj-learned-heading">What I'd change if I came back to it</h2>
+
+        <div class="callout tip">
+          <strong>Model cards as a type, not an <code>i32</code>.</strong>
+          Right now the shoe is <code>Vec&lt;i32&gt;</code> and an ace is literally
+          the number 11, which is why ace handling is sprinkled across the hit
+          loop, the dealer loop, the split helper, and so on. A <code>Card</code>
+          enum plus a <code>Hand::score() -&gt; Score</code> method would collapse
+          it all into one place and let the compiler catch missed cases.
+        </div>
+
+        <div class="callout note" style="margin-top:0.75rem">
+          <strong>Also:</strong> the <code>split</code> function is almost a full
+          copy of the single-hand hit loop. Pulling that out into a reusable
+          "play one hand" helper would fix the long function signature with
+          seven mutable references in it.
+        </div>
+
+        <div class="callout warn" style="margin-top:0.75rem">
+          <strong>Passwords are stored in plaintext in <code>saves.csv</code>.</strong>
+          Fine for a CLI game played by one person offline; absolutely not what
+          you'd ship. Would hash them (even just SHA-256 + salt) next time.
+        </div>
+      </section>
+
+      <p style="margin-top:2rem">
+        <a href="https://github.com/markart25/blackjack-rust">View on GitHub →</a>
+      </p>
     </article>
   </main>
 

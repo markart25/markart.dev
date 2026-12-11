@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>facial sentiment analysis · markart.dev</title>
+  <meta name="description" content="A real-time webcam emotion classifier — a custom PyTorch CNN labels faces happy or sad, with OpenCV Haar for face detection.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Pipeline strip — only remaining page-local styles */
+    .fs-pipeline { list-style: none; padding: 0; margin: 1.25rem 0 1.75rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; counter-reset: fs-step; }
+    @media (max-width: 720px) { .fs-pipeline { grid-template-columns: 1fr; } }
+    .fs-pipeline li { position: relative; padding: 0.9rem 0.75rem 0.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.85rem; color: var(--text); counter-increment: fs-step; }
+    .fs-pipeline li::before { content: counter(fs-step, decimal-leading-zero); display: block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.35rem; }
+    .fs-pipeline .fs-pl-note { display: block; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted-soft); margin-top: 0.25rem; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#projects">← All projects</a>
+
+    <article>
+      <h1>facial sentiment analysis</h1>
+      <p class="meta">Python · PyTorch · OpenCV · CNN · webcam</p>
+
+      <p>
+        A real-time emotion classifier for a laptop webcam. OpenCV's Haar cascades
+        spot a face in each frame; a small PyTorch CNN I trained from scratch then
+        labels the cropped face <strong>happy</strong> or <strong>sad</strong>,
+        and the prediction gets drawn back onto the video as a bounding box with
+        a confidence score.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/markart25/facial_sentiment_analisys" rel="noopener">
+          View on GitHub
+        </a>
+        <a class="btn-ghost" href="#training">How it was trained ↓</a>
+      </div>
+
+      <ul class="pill-row" aria-label="Tech stack">
+        <li>Python</li>
+        <li>PyTorch</li>
+        <li>OpenCV</li>
+        <li>CNN from scratch</li>
+        <li>Haar cascades</li>
+        <li>CPU-only</li>
+      </ul>
+
+      <h2>Pipeline</h2>
+      <p>
+        One frame in, one annotated frame out. Every stage is a few lines of
+        OpenCV or PyTorch — no pre-trained emotion backbones, no bells.
+      </p>
+      <ol class="fs-pipeline" aria-label="Processing pipeline">
+        <li>capture<span class="fs-pl-note"><code>cv2.VideoCapture(0)</code> reads a BGR frame from the webcam</span></li>
+        <li>detect<span class="fs-pl-note">Haar cascade on a grayscale copy returns face bounding boxes</span></li>
+        <li>preprocess<span class="fs-pl-note">crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std 0.5)</span></li>
+        <li>classify<span class="fs-pl-note">CNN forward pass → softmax over 2 classes (happy / sad)</span></li>
+        <li>overlay<span class="fs-pl-note">draw a green rectangle + label + confidence back onto the frame</span></li>
+      </ol>
+
+      <h2>Model architecture</h2>
+      <p>
+        The exact network from <code>main.py</code>'s <code>EmotionCNN</code>:
+        four Conv → ReLU → MaxPool blocks, then flatten, one dense layer with
+        dropout 0.5, and a final linear layer into two classes.
+      </p>
+      <div class="stack-diagram" aria-label="CNN architecture, input to output">
+        <div class="sd-layer"><span class="sd-label">input</span><span class="sd-note">3 × 128 × 128 RGB</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">conv2d 3→32 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">32 × 64 × 64</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">conv2d 32→64 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">64 × 32 × 32</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">conv2d 64→128 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">128 × 16 × 16</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">conv2d 128→256 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">256 × 8 × 8</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">flatten</span><span class="sd-note">16,384</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">dense · 512 · relu · dropout 0.5</span><span class="sd-note">512</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">dense · 2 → softmax</span><span class="sd-note">happy · sad</span></div>
+      </div>
+
+      <h2 id="training">Training</h2>
+      <p>
+        Images are loaded from a <code>data/</code> folder with one subdirectory
+        per class (<code>data/happy/</code>, <code>data/sad/</code>). The
+        training loop runs for <strong>15 epochs</strong> with
+        <strong>Adam</strong> at <code>lr=1e-3</code>, cross-entropy loss, a
+        batch size of 32, and no augmentation — just resize-to-128 and normalise.
+        Weights are saved out to <code>emotion_model.pth</code> at the end.
+      </p>
+
+      <h2>Numbers</h2>
+      <ul class="stat-tiles" aria-label="Facts about the project">
+        <li><span class="st-num">2</span><span class="st-lbl">classes (happy, sad)</span></li>
+        <li><span class="st-num">4</span><span class="st-lbl">conv blocks</span></li>
+        <li><span class="st-num">128²</span><span class="st-lbl">input size (RGB)</span></li>
+        <li><span class="st-num">15</span><span class="st-lbl">epochs</span></li>
+        <li><span class="st-num">32</span><span class="st-lbl">batch size</span></li>
+        <li><span class="st-num">1</span><span class="st-lbl">Python file (<code>main.py</code>)</span></li>
+      </ul>
+
+      <h2>Honest limits</h2>
+      <div class="callout warn" role="note">
+        <p>
+          <strong>This is a toy, not a product.</strong> It was a learning
+          project — from-scratch CNN, two classes, small dataset. Real faces
+          are messier than any of that:
+        </p>
+        <ul>
+          <li><strong>Two classes only.</strong> Neutral, angry, surprised, tired — all get flattened into "happy" or "sad", often with high confidence. The model has no way to say "I don't know".</li>
+          <li><strong>Lighting and occlusion.</strong> Haar cascades are brittle; a sidelit face, glasses glare or a hand near the chin can drop the detector before the CNN runs at all.</li>
+          <li><strong>Demographic bias.</strong> Public expression datasets are famously skewed toward lighter skin tones and certain age ranges. Accuracy outside that distribution will be worse — I didn't audit this, and I wouldn't deploy it anywhere it mattered.</li>
+          <li><strong>Emotion ≠ expression.</strong> Even a perfect classifier only reads the face. Inferring how someone <em>feels</em> from a smile is a much bigger claim than this model is making.</li>
+        </ul>
+      </div>
+
+      <h2>Install &amp; run</h2>
+      <p>
+        Full setup — cloning the repo, pip installing <code>torch</code>,
+        <code>torchvision</code>, <code>opencv-python</code>, <code>pillow</code>
+        and <code>numpy</code>, training on your own <code>data/happy</code> and
+        <code>data/sad</code> folders, and running the live webcam — lives in
+        the README on GitHub.
+      </p>
+      <p>
+        <a class="btn-primary" href="https://github.com/markart25/facial_sentiment_analisys" rel="noopener">Setup guide on GitHub →</a>
+      </p>
+
+      <p style="margin-top:2rem;">
+        <a href="https://github.com/markart25/facial_sentiment_analisys" rel="noopener">View on GitHub →</a>
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/copy.js"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=8"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/prev-next.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>

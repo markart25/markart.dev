@@ -26,6 +26,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://markart.dev/facial-sentiment/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/markart-dev/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/markfolio/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/tennis/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://markart.dev/devices/</loc>
     <priority>0.6</priority>
   </url>

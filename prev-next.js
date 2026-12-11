@@ -2,11 +2,15 @@
 // project page. The ordering matches the home-page projects list.
 (() => {
   const ORDER = [
-    { slug: 'mste',           title: 'mste',           tag: 'Terminal editor' },
-    { slug: 'markdots',       title: 'markdots',       tag: 'Dotfiles' },
-    { slug: 'dice-bot',       title: 'dice-bot',       tag: 'Discord bot' },
-    { slug: 'homeserver',     title: 'home server',    tag: 'Home lab' },
-    { slug: 'blackjack-rust', title: 'blackjack-rust', tag: 'Rust game' },
+    { slug: 'mste',             title: 'mste',             tag: 'Terminal editor' },
+    { slug: 'markdots',         title: 'markdots',         tag: 'Dotfiles' },
+    { slug: 'dice-bot',         title: 'dice-bot',         tag: 'Discord bot' },
+    { slug: 'homeserver',       title: 'home server',      tag: 'Home lab' },
+    { slug: 'blackjack-rust',   title: 'blackjack-rust',   tag: 'Rust game' },
+    { slug: 'facial-sentiment', title: 'facial sentiment', tag: 'CNN · webcam' },
+    { slug: 'markart-dev',      title: 'markart.dev',      tag: 'This site' },
+    { slug: 'markfolio',        title: 'markfolio',        tag: 'Earlier portfolio' },
+    { slug: 'tennis',           title: 'tennis',           tag: 'OSS contribution' },
   ];
 
   const path = location.pathname.replace(/\/+$/, '').split('/').pop();

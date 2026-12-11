@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>markfolio · markart.dev</title>
+  <meta name="description" content="My earlier portfolio — Astro + React on GitHub Pages, auto-themed from the wallpaper like pywal.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* markfolio page-local styles (mf- prefix) */
+    .mf-ba { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0 2rem; }
+    @media (max-width: 720px) { .mf-ba { grid-template-columns: 1fr; } }
+    .mf-ba figure { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .mf-ba .img-placeholder { aspect-ratio: 16 / 10; width: 100%; }
+    .mf-ba img { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: var(--radius); }
+    .mf-ba figcaption {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+      font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted);
+    }
+    .mf-ba-tag {
+      display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-weight: 600; color: var(--text);
+    }
+    .mf-ba-tag.now {
+      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+      color: var(--accent);
+      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
+    }
+    .mf-ba-arrow {
+      text-align: center; font-family: var(--font-mono); color: var(--muted);
+      margin: 0.25rem 0 1.25rem; font-size: 0.9rem;
+    }
+    .mf-ba-arrow::before, .mf-ba-arrow::after {
+      content: ""; display: inline-block; vertical-align: middle;
+      width: 20%; height: 1px; margin: 0 0.75rem;
+      background: linear-gradient(to right, transparent, var(--border-strong), transparent);
+    }
+    .mf-timeline { list-style: none; padding: 0; margin: 1.25rem 0 2rem; position: relative; }
+    .mf-timeline::before {
+      content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom,
+        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1),
+        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55),
+        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1));
+    }
+    .mf-timeline li { position: relative; padding: 0.35rem 0 1.1rem 1.75rem; }
+    .mf-timeline li::before {
+      content: ""; position: absolute; left: 0; top: 0.65rem;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--bg); border: 2px solid var(--accent);
+      box-shadow:
+        0 0 0 4px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12),
+        0 0 14px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
+    }
+    .mf-timeline li.mf-pivot::before {
+      background: var(--accent);
+      box-shadow:
+        0 0 0 4px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22),
+        0 0 18px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
+    }
+    .mf-tl-date {
+      display: inline-block; font-family: var(--font-mono); font-size: 0.78rem;
+      letter-spacing: 0.04em; color: var(--muted); padding: 0.1rem 0.5rem;
+      border: 1px solid var(--border); border-radius: 999px;
+      margin-bottom: 0.25rem; background: var(--surface);
+    }
+    .mf-tl-title { font-weight: 600; color: var(--text); margin: 0.1rem 0 0.15rem; }
+    .mf-tl-note { color: var(--muted); font-size: 0.95rem; margin: 0; line-height: 1.5; }
+    .mf-sub-h { font-size: 1rem; margin: 1.25rem 0 0.4rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#projects">← All projects</a>
+
+    <article>
+      <h1>markfolio</h1>
+      <p class="meta">Astro · React · TypeScript · GitHub Pages · <span aria-label="archived">archived Jun 2026</span></p>
+
+      <p>
+        My first portfolio. Built in a single June 2026 afternoon with Astro + React,
+        deployed on GitHub Pages, re-themed pywal-style from whichever wallpaper I
+        had up that week. It sat untouched through the summer while the home server
+        grew around it — and in October I started over with my own domain, my own
+        server, and a stack I could hold in my head without a build step. markart.dev
+        is where that landed.
+      </p>
+
+      <div class="cta-row" role="group" aria-label="Project links">
+        <a class="btn-primary" href="https://github.com/markart25/markart25.github.io" rel="noopener">View on GitHub</a>
+        <a class="btn-ghost" href="/">See markart.dev (the next one) →</a>
+      </div>
+
+      <ul class="pill-row" aria-label="Tech stack">
+        <li>Astro</li>
+        <li>React</li>
+        <li>TypeScript</li>
+        <li>GitHub Pages</li>
+        <li>pywal-style theming</li>
+        <li>Archive</li>
+      </ul>
+
+      <!-- ====================================================== -->
+      <!-- Before / After hero                                    -->
+      <!-- ====================================================== -->
+
+      <div class="mf-ba" aria-label="Before and after the move">
+        <figure>
+          <img src="/projects/markfolio-2025.png" alt="Screenshot of markfolio in June 2026 — a dusk-pink terminal-styled hero with 'mark@arch:~$ whoami' above a big 'student · arch user · builds terminal' line, tech-stack icons, and a ~/projects panel below with repo screenshots.">
+          <figcaption>
+            <span>markfolio home, Jun 2026</span>
+            <span class="mf-ba-tag">before</span>
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="/projects/markart-dev-now.png" alt="Screenshot of markart.dev — vanilla HTML/CSS/JS, own-server deploy, wallpaper theming at page load.">
+          <figcaption>
+            <span>markart.dev home, now</span>
+            <span class="mf-ba-tag now">after</span>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="mf-ba-arrow">about a year · a lot of opinions · no more build step</p>
+
+      <!-- ====================================================== -->
+      <!-- Why I built it                                         -->
+      <!-- ====================================================== -->
+
+      <h2>Why I built it</h2>
+      <p>
+        I wanted a portfolio that <em>wasn't</em> a static list of cards I'd forget
+        to update. The idea was simple: write a GitHub API call at build time, let
+        the site list every public repo I had, and re-skin the whole thing from the
+        wallpaper so it stayed aesthetically mine without me having to pick colors.
+        Astro was the fashionable choice for content sites, and I wanted an excuse
+        to learn it. React islands made the interactive bits feel familiar.
+      </p>
+      <p>
+        It worked — for a while. The build pipeline produced something I was proud
+        to link to. Then the friction started showing.
+      </p>
+
+      <!-- ====================================================== -->
+      <!-- Timeline                                               -->
+      <!-- ====================================================== -->
+
+      <h2>Timeline</h2>
+      <p>
+        The honest version: markfolio was basically a single afternoon in June,
+        plus a LICENSE commit later the same day. The "rewrite" happened months
+        later, after the home server was already up and running everything else.
+      </p>
+      <ol class="mf-timeline" aria-label="Real timeline of markfolio and the markart.dev rewrite">
+        <li>
+          <span class="mf-tl-date">10 Jun 2026 · 16:11</span>
+          <p class="mf-tl-title">markfolio, first and only real commit</p>
+          <p class="mf-tl-note">
+            Pushed to <code>markart25.github.io</code>: an Astro + React site that
+            syncs my public repos, picks its palette from the wallpaper, and
+            deploys straight to GitHub Pages. Single commit, no history before it.
+          </p>
+        </li>
+        <li>
+          <span class="mf-tl-date">10 Jun 2026 · 16:58</span>
+          <p class="mf-tl-title">Added a LICENSE</p>
+          <p class="mf-tl-note">
+            That's it. No further commits to the repo after this one.
+          </p>
+        </li>
+        <li>
+          <span class="mf-tl-date">Jul–Sep 2026</span>
+          <p class="mf-tl-title">Home server grows up alongside it</p>
+          <p class="mf-tl-note">
+            Omen laptop running Debian + Docker, dice-bot moves onto it, then
+            Nextcloud, Vaultwarden, mail, Nginx Proxy Manager and cloudflare-ddns
+            end up behind Cloudflare on <code>artyukhov.co.uk</code>. markfolio
+            keeps sitting on GitHub Pages, untouched.
+          </p>
+        </li>
+        <li>
+          <span class="mf-tl-date">14 Oct 2026 · 15:24</span>
+          <p class="mf-tl-title">markart.dev, first commit</p>
+          <p class="mf-tl-note">
+            New repo, plain HTML + CSS, five commits that day: initial commit,
+            favicon, README, bits of chrome. At this point it just mirrors
+            markfolio and isn't live yet.
+          </p>
+        </li>
+        <li>
+          <span class="mf-tl-date">26 Oct 2026</span>
+          <p class="mf-tl-title">Dockerfile + GHCR workflow</p>
+          <p class="mf-tl-note">
+            Added a Docker build and a GitHub Actions workflow that pushes an
+            image to GHCR — the hook that lets it ever run on the home server.
+          </p>
+        </li>
+        <li>
+          <span class="mf-tl-date">5 Dec 2026</span>
+          <p class="mf-tl-title">Served from GHCR via Portainer</p>
+          <p class="mf-tl-note">
+            markart.dev replaces the placeholder page on the server, pulled from
+            the GHCR image.
+          </p>
+        </li>
+        <li class="mf-pivot">
+          <span class="mf-tl-date">9–10 Dec 2026</span>
+          <p class="mf-tl-title">Full redesign, 51 commits in two days</p>
+          <p class="mf-tl-note">
+            Redesign at 16:36 on the 9th, then polish commits through the
+            evening, then 28 more on the morning of the 10th: research write-ups,
+            neofetch, hero rotator, aurora layer, draggable "mark", the works.
+            markfolio stays online, pinned in time, as its older sibling.
+          </p>
+        </li>
+      </ol>
+
+      <!-- ====================================================== -->
+      <!-- Comparison table                                       -->
+      <!-- ====================================================== -->
+
+      <h2>markfolio vs markart.dev</h2>
+      <p>
+        Honest ledger. markfolio did some things well — enough that I kept the
+        ideas. It also made some choices I wouldn't make again.
+      </p>
+
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Axis</th>
+              <th scope="col">markfolio</th>
+              <th scope="col">markart.dev</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Stack</th>
+              <td>Astro + React + TypeScript</td>
+              <td>Vanilla HTML / CSS / JS</td>
+            </tr>
+            <tr>
+              <th scope="row">Build step</th>
+              <td class="no">Yes — <code>astro build</code></td>
+              <td class="yes">None — F5 and it's live</td>
+            </tr>
+            <tr>
+              <th scope="row">Deploy target</th>
+              <td>GitHub Pages (<code>gh-pages</code> branch)</td>
+              <td>Own home server + domain</td>
+            </tr>
+            <tr>
+              <th scope="row">Domain</th>
+              <td><code>markart25.github.io</code></td>
+              <td class="yes"><code>markart.dev</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Repo list</th>
+              <td class="yes">Pulled at build time (fresh each deploy)</td>
+              <td class="yes">Pulled at page load (fresh every visit)</td>
+            </tr>
+            <tr>
+              <th scope="row">Theming</th>
+              <td>Wallpaper palette, baked in at build</td>
+              <td>Wallpaper palette, applied at load</td>
+            </tr>
+            <tr>
+              <th scope="row">Who owns the stack</th>
+              <td class="no">Framework does a lot</td>
+              <td class="yes">I own every line</td>
+            </tr>
+            <tr>
+              <th scope="row">Page weight</th>
+              <td>~310 KB JS (hydration)</td>
+              <td class="yes">~12 KB JS (hand-rolled)</td>
+            </tr>
+            <tr>
+              <th scope="row">Dark mode</th>
+              <td class="yes">Followed wallpaper</td>
+              <td class="yes">Explicit toggle + wallpaper</td>
+            </tr>
+            <tr>
+              <th scope="row">Still online?</th>
+              <td>Yes — archived snapshot</td>
+              <td>Yes — actively updated</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ====================================================== -->
+      <!-- Features worth keeping                                 -->
+      <!-- ====================================================== -->
+
+      <h2>Features worth keeping</h2>
+
+      <div class="callout tip" role="note">
+        <strong>Credit where it's due.</strong>
+        Two ideas from markfolio survived the rewrite and shipped here, basically
+        unchanged: pulling the repo list live from GitHub, and re-skinning the site
+        from whichever wallpaper I'm running. The new site renders them at page
+        load instead of build time, but the thinking is markfolio's.
+      </div>
+
+
+      <!-- ====================================================== -->
+      <!-- Why I moved on                                         -->
+      <!-- ====================================================== -->
+
+      <h2>Why I moved on</h2>
+      <p>
+        The honest answer is <em>ownership</em>. Every change had to go through a
+        build pipeline I didn't entirely trust, a framework whose release notes I
+        was reading more than my own code, and a deploy target I didn't control. I
+        liked Astro, and I'd pick it again for a content-heavy marketing site. For
+        a personal portfolio, though, it was a layer of abstraction between me and
+        the browser that I didn't actually need.
+      </p>
+      <p>
+        The second answer is <em>fundamentals</em>. Writing markart.dev as plain
+        HTML/CSS/JS has taught me more about how pages actually work — CSS custom
+        properties, intersection observers, the cascade, when to reach for a
+        framework and when not to — than wiring Astro components ever did.
+      </p>
+
+      <!-- ====================================================== -->
+      <!-- Still live?                                            -->
+      <!-- ====================================================== -->
+
+      <h2>Still live?</h2>
+      <div class="callout note" role="note">
+        <strong>As of writing, yes.</strong>
+        <code>markart25.github.io</code> was last deployed in June 2026 and is
+        intentionally kept online as a snapshot. No new commits are planned, so
+        the GitHub section may drift out of date — treat it as a time capsule, not
+        a mirror. If GitHub Pages ever takes it down, the
+        <a href="https://github.com/markart25/markart25.github.io" rel="noopener">repo</a>
+        is the archive.
+      </div>
+
+      <!-- ====================================================== -->
+      <!-- Footer link                                            -->
+      <!-- ====================================================== -->
+
+      <p style="margin-top:2rem;">
+        <a href="https://github.com/markart25/markart25.github.io" rel="noopener">View on GitHub →</a>
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/copy.js"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=8"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/prev-next.js?v=1"></script>
+  <script src="/reading.js?v=1"></script>
+</body>
+</html>
