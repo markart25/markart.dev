@@ -232,16 +232,6 @@
         Arduino IDE. Serial access is granted through the <code>uucp</code> group
         and boards show up with <code>arduino-cli board list</code>.
       </p>
-      <div class="callout" role="note">
-        <p>
-          <strong>Network workaround.</strong> The school Wi-Fi's filter blocked
-          <code>raw.githubusercontent.com</code>, so the ESP32 core and toolchains
-          wouldn't download. Cloudflare WARP fixed small index fetches but not the
-          big binaries, so I installed everything over a phone hotspot. It's cached
-          in <code>~/.arduino15</code> now, and builds / flashes work fully offline.
-        </p>
-      </div>
-
       <h2>Planned next</h2>
       <ul>
         <li>
