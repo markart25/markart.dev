@@ -244,7 +244,7 @@
     /* ---------- Page layout ---------- */
     .page {
       display: grid;
-      grid-template-columns: 19rem 1fr;
+      grid-template-columns: 19rem minmax(0, 1fr);
       gap: 4rem;
       max-width: 78rem;
       margin: 0 auto;
@@ -1826,7 +1826,7 @@
     /* Mobile */
     @media (max-width: 960px) {
       .page {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 2rem;
         padding: 2rem 1.25rem 4rem;
       }
