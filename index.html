@@ -168,13 +168,15 @@
       content: "";
       position: absolute;
       left: 0; bottom: 0;
-      width: 0; height: 1px;
+      width: 100%; height: 1px;
       background: var(--accent);
       box-shadow: 0 0 8px var(--accent);
-      transition: width 0.25s ease;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s ease;
     }
     .topbar nav a:hover { color: var(--text); }
-    .topbar nav a:hover::after { width: 100%; }
+    .topbar nav a:hover::after { transform: scaleX(1); }
 
     /* Back-to-top FAB */
     .to-top {
@@ -232,13 +234,16 @@
     .scroll-progress {
       position: fixed;
       top: 0; left: 0;
-      width: 0%;
+      width: 100%;
       height: 2px;
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       box-shadow: 0 0 10px var(--accent);
       z-index: 100;
       pointer-events: none;
-      transition: width 0.08s linear;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.08s linear;
+      will-change: transform;
     }
 
     /* ---------- Page layout ---------- */
@@ -529,15 +534,17 @@
     }
     .fb-fill {
       height: 100%;
-      width: 0;
+      width: 100%;
       border-radius: inherit;
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+      transform: scaleX(0);
+      transform-origin: left;
       animation: fb-grow 1.2s cubic-bezier(0.22, 0.95, 0.4, 1) 0.3s forwards;
     }
-    @keyframes fb-grow { to { width: calc(var(--v, 0) * 1%); } }
+    @keyframes fb-grow { to { transform: scaleX(calc(var(--v, 0) / 100)); } }
     @media (prefers-reduced-motion: reduce) {
-      .fb-fill { animation: none; width: calc(var(--v, 0) * 1%); }
+      .fb-fill { animation: none; transform: scaleX(calc(var(--v, 0) / 100)); }
     }
     .last-push {
       display: inline-flex !important;
@@ -1135,13 +1142,15 @@
       left: 0;
       bottom: 0;
       height: 2px;
-      width: 0;
+      width: 100%;
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       border-radius: 2px;
-      transition: width 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 0.2s;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 0.2s;
       box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
     }
-    .content section.is-visible h2::after { width: 100%; }
+    .content section.is-visible h2::after { transform: scaleX(1); }
 
     /* About */
     .about p { color: var(--muted); font-size: 1rem; line-height: 1.7; margin: 0 0 1rem; }
@@ -2310,8 +2319,8 @@
         let ticking = false;
         const update = () => {
           const h = document.documentElement;
-          const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
-          bar.style.width = pct + '%';
+          const pct = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+          bar.style.transform = 'scaleX(' + pct + ')';
           ticking = false;
         };
         window.addEventListener('scroll', () => {
