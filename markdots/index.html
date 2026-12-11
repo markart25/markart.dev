@@ -192,6 +192,32 @@
     }
     .md-keys td:first-child { white-space: nowrap; width: 1%; }
     .md-keys tr:last-child td { border-bottom: none; }
+
+    /* Figure-aware gallery tiles — caption lives below the crop */
+    .gallery-grid figure {
+      margin: 0;
+      aspect-ratio: auto;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      cursor: default;
+    }
+    .gallery-grid figure:hover { transform: none; }
+    .gallery-grid figure img {
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      cursor: zoom-in;
+    }
+    .gallery-grid figure figcaption {
+      padding: 0.55rem 0.75rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .gallery-grid figure:hover img {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
   </style>
 </head>
 <body>
