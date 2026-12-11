@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>handheld GPS · markart.dev</title>
+  <meta name="description" content="A pocket GPS unit I designed, soldered and programmed — Seeed XIAO ESP32-C3, Air530 GNSS receiver, RGB 16×2 LCD, one button for everything.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Page-local only — everything else comes from style.css */
+    .hg-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+    .hg-table th, .hg-table td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .hg-table th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 500; }
+    .hg-table tr:last-child td { border-bottom: none; }
+    .hg-table td code { font-size: 0.85em; }
+    .hg-table .hg-part { color: var(--text); font-weight: 500; }
+
+    .hg-pin { font-family: var(--font-mono); color: var(--accent); white-space: nowrap; }
+
+    .hg-modes { list-style: none; padding: 0; margin: 1rem 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.5rem; counter-reset: hg-mode; }
+    .hg-modes li { padding: 0.75rem 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.85rem; counter-increment: hg-mode; }
+    .hg-modes li::before { content: counter(hg-mode, decimal-leading-zero); display: block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.3rem; }
+    .hg-modes .hg-mode-note { display: block; color: var(--muted-soft); font-size: 0.75rem; margin-top: 0.2rem; }
+
+    .hg-status { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.65rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin-left: 0.5rem; vertical-align: middle; }
+    .hg-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #febc2e; box-shadow: 0 0 6px rgba(254, 188, 46, 0.6); }
+
+    .hg-debug { list-style: none; counter-reset: hg-dbg; padding: 0; margin: 1.25rem 0 2rem; display: grid; gap: 0.75rem; }
+    .hg-debug > li { position: relative; padding: 1rem 1.15rem 1rem 3.1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); counter-increment: hg-dbg; }
+    .hg-debug > li::before { content: counter(hg-dbg); position: absolute; left: 1rem; top: 0.9rem; font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+    .hg-debug h3 { margin: 0 0 0.3rem; font-size: 0.95rem; font-weight: 600; }
+    .hg-debug p { margin: 0.3rem 0; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
+    .hg-debug p + p { margin-top: 0.5rem; }
+    .hg-debug em.hg-fix { font-style: normal; color: var(--text); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/#projects">← All projects</a>
+
+    <article>
+      <h1>handheld GPS <span class="hg-status" aria-label="Project status">Prototype · battery &amp; case in progress</span></h1>
+      <p class="meta">ESP32-C3 · Arduino · C++ · GPS · I2C · UART</p>
+
+      <p>
+        A pocket GPS unit built around a Seeed Studio XIAO ESP32-C3. It parses live
+        NMEA sentences from an Air530 multi-GNSS module and shows location, speed,
+        altitude, satellite count and UTC time on an RGB backlit 16×2 LCD — all
+        controlled by one button. I designed it, soldered it and wrote the firmware
+        from scratch, flashing it from the terminal on Arch with <code>arduino-cli</code>.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-ghost" href="#debug">How I debugged it ↓</a>
+      </div>
+
+      <ul class="pill-row" aria-label="Tech stack">
+        <li>XIAO ESP32-C3</li>
+        <li>RISC-V</li>
+        <li>Arduino core</li>
+        <li>C++</li>
+        <li>GPS / NMEA</li>
+        <li>UART</li>
+        <li>I2C</li>
+        <li>Soldering</li>
+        <li>arduino-cli</li>
+        <li>Arch Linux</li>
+      </ul>
+
+      <h2>Hardware</h2>
+      <p>
+        One MCU, one GNSS receiver, one display, one button, and a protoboard that
+        holds it all. The original plan used the XIAO ESP32-C6, but it was out of
+        stock, so I switched to the C3 and re-checked the pinout against Seeed's
+        docs.
+      </p>
+      <table class="hg-table" aria-label="Bill of materials">
+        <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td class="hg-part">Seeed XIAO ESP32-C3</td><td>Single-core RISC-V @ 160 MHz, with u.FL external antenna.</td></tr>
+          <tr><td class="hg-part">Grove Air530 GNSS module</td><td>Multi-constellation: GPS, BeiDou, GLONASS, Galileo, QZSS. UART @ 9600 baud.</td></tr>
+          <tr><td class="hg-part">Waveshare LCD1602 RGB</td><td>16×2 character display over I2C with an RGB backlight.</td></tr>
+          <tr><td class="hg-part">ProtoMate for XIAO</td><td>Breadboard-style soldering protoboard everything sits on.</td></tr>
+          <tr><td class="hg-part">Momentary push button</td><td>Mode / backlight colour control.</td></tr>
+          <tr><td class="hg-part">On/off switch</td><td>Hard power cut when the battery pack is wired in.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Wiring</h2>
+      <p>
+        Final pinout, after a couple of false starts. The GPS runs RX-only on
+        <code>Serial1</code> because the module only needs to send data to the MCU.
+      </p>
+      <table class="hg-table" aria-label="Final wiring">
+        <thead><tr><th>Line</th><th>XIAO pin</th></tr></thead>
+        <tbody>
+          <tr><td>GPS TX → MCU RX</td><td><span class="hg-pin">D3</span> (RX-only <code>Serial1</code>)</td></tr>
+          <tr><td>GPS VCC</td><td><span class="hg-pin">3V3</span></td></tr>
+          <tr><td>LCD SDA</td><td><span class="hg-pin">D4</span></td></tr>
+          <tr><td>LCD SCL</td><td><span class="hg-pin">D5</span></td></tr>
+          <tr><td>LCD VCC</td><td><span class="hg-pin">5V</span></td></tr>
+          <tr><td>Button</td><td><span class="hg-pin">D1 → GND</span> (internal pull-up)</td></tr>
+          <tr><td>Grounds</td><td>Common GND rail</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Firmware</h2>
+      <p>
+        One Arduino sketch, non-blocking. The loop feeds every byte from the GPS
+        into <a href="https://github.com/mikalhart/TinyGPSPlus" rel="noopener">TinyGPS++</a>
+        and redraws the screen on a timer. Lines are padded to exactly 16 characters
+        with <code>snprintf("%-16s")</code> and overwritten in place — no
+        <code>clear()</code>, so there's no flicker or leftover characters.
+      </p>
+      <div class="stack-diagram" aria-label="Firmware layers">
+        <div class="sd-layer"><span class="sd-label">GPS bytes · 9600 baud</span><span class="sd-note">Air530 · NMEA sentences</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">Serial1 (RX on D3)</span><span class="sd-note">ESP32 hardware UART</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">TinyGPS++ parser</span><span class="sd-note">lat · long · alt · speed · fix · sat count</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">Mode state machine</span><span class="sd-note">short press cycles · long press ≈ 600 ms sets colour</span></div>
+        <div class="sd-arrow" aria-hidden="true">↓</div>
+        <div class="sd-layer"><span class="sd-label">Waveshare LCD1602RGB (I2C)</span><span class="sd-note">16×2 chars · snprintf padding, no flicker</span></div>
+      </div>
+
+      <h3>What the button does</h3>
+      <ul class="hg-modes" aria-label="Display modes cycled by short press">
+        <li>location<span class="hg-mode-note">lat / long</span></li>
+        <li>speed<span class="hg-mode-note">km/h from NMEA</span></li>
+        <li>altitude<span class="hg-mode-note">metres above sea level</span></li>
+        <li>satellites<span class="hg-mode-note">live count; works before a fix</span></li>
+        <li>UTC time<span class="hg-mode-note">hh:mm:ss</span></li>
+      </ul>
+      <p>
+        A long press (~600 ms) cycles the backlight — blue → amber → green →
+        magenta → white — the moment the hold threshold crosses, so releasing
+        doesn't also count as a short press. Before the GPS has a fix every mode
+        shows a clear status instead of garbage.
+      </p>
+
+      <h2 id="debug">Problems I debugged</h2>
+      <p>
+        The interesting parts of this project weren't the features — they were the
+        bugs. Four stand out.
+      </p>
+      <ol class="hg-debug" aria-label="Debug stories">
+        <li>
+          <h3>Dead board + an audible whine</h3>
+          <p>
+            Fresh XIAO wouldn't enumerate over USB at all. <code>dmesg</code> stayed
+            silent, which pointed at a power fault rather than a serial one.
+          </p>
+          <p>
+            <em class="hg-fix">Fix:</em> found a solder bridge shorting the 3V3 and
+            GND rails on the protoboard. Removed it, continuity-tested both rails
+            before putting USB power back in.
+          </p>
+        </li>
+        <li>
+          <h3>No GPS data because TX was wired to TX</h3>
+          <p>
+            The GPS module's transmit pin was connected to the XIAO's transmit pin
+            instead of crossing over to receive.
+          </p>
+          <p>
+            <em class="hg-fix">Fix:</em> rewired GPS TX → MCU RX. TX/TX is one of
+            those mistakes you stop making after exactly one evening.
+          </p>
+        </li>
+        <li>
+          <h3>GPS worked alone but died when the LCD started</h3>
+          <p>
+            Hardest one. GPS was fine in isolation, but the moment <code>Wire.begin()</code>
+            brought up the LCD the serial byte count dropped to zero. I wrote a
+            pin-scanner sketch that listened on every candidate pin and printed
+            byte counts — it confirmed GPS traffic on D6 until the I2C bus came up.
+          </p>
+          <p>
+            Root cause: <code>D6</code> on the ESP32-C3 is the hardware
+            <code>U0TXD</code> pin. The chip reclaims it at boot whatever the code
+            says. I tried a no-solder fix first — the <code>CDCOnBoot=cdc</code> FQBN
+            flag — but it didn't hold.
+          </p>
+          <p>
+            <em class="hg-fix">Fix:</em> moved the GPS line to <code>D3</code>, a
+            clean GPIO with no boot-strapping or UART baggage, and ran
+            <code>Serial1</code> RX-only on it. Everything held up with the LCD
+            running too.
+          </p>
+        </li>
+        <li>
+          <h3>Library API mismatch on the LCD</h3>
+          <p>
+            Older example sketches called <code>lcd.send_string()</code>, but the
+            current Waveshare library doesn't define it. Nothing printed, no
+            compiler error — because <code>LCD1602RGB</code> extends Arduino's
+            <code>Print</code> base class, so any unknown call just vanished into
+            overload resolution.
+          </p>
+          <p>
+            <em class="hg-fix">Fix:</em> use <code>lcd.print()</code>, which is the
+            method that actually exists.
+          </p>
+        </li>
+      </ol>
+
+      <h2>Dev setup</h2>
+      <p>
+        Built on my Arch Linux laptop in Code-OSS, flashed from the terminal with
+        <code>arduino-cli compile</code> and <code>arduino-cli upload</code> — no
+        Arduino IDE. Serial access is granted through the <code>uucp</code> group
+        and boards show up with <code>arduino-cli board list</code>.
+      </p>
+      <div class="callout" role="note">
+        <p>
+          <strong>Network workaround.</strong> The school Wi-Fi's filter blocked
+          <code>raw.githubusercontent.com</code>, so the ESP32 core and toolchains
+          wouldn't download. Cloudflare WARP fixed small index fetches but not the
+          big binaries, so I installed everything over a phone hotspot. It's cached
+          in <code>~/.arduino15</code> now, and builds / flashes work fully offline.
+        </p>
+      </div>
+
+      <h2>Planned next</h2>
+      <ul>
+        <li>
+          <strong>Portable power.</strong> 2×AA holder → on/off switch on the positive
+          line → <strong>MT3608</strong> boost converter tuned to 5.0 V with a
+          multimeter <em>before</em> wiring it to the board. AAs over a power bank
+          so one physical switch kills power.
+        </li>
+        <li>
+          <strong>Enclosure.</strong> 3D-printed case designed in
+          <strong>Onshape</strong>, sized around the protoboard, LCD (~80×36 mm PCB)
+          and GPS module.
+        </li>
+        <li>SD-card track logging, eventually.</li>
+      </ul>
+
+      <h2>Numbers</h2>
+      <ul class="stat-tiles" aria-label="At a glance">
+        <li><span class="st-num">5</span><span class="st-lbl">display modes</span></li>
+        <li><span class="st-num">1</span><span class="st-lbl">button controls everything</span></li>
+        <li><span class="st-num">4</span><span class="st-lbl">GNSS constellations supported</span></li>
+        <li><span class="st-num">9600</span><span class="st-lbl">baud, GPS UART</span></li>
+        <li><span class="st-num">160</span><span class="st-lbl">MHz RISC-V core</span></li>
+      </ul>
+
+      <p class="section-lede" style="margin-top:2rem;">
+        Repo and build photos are coming — this page updates once the battery pack
+        and 3D-printed case are both done.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=8"></script>
+  <script src="/footer-year.js?v=1"></script>
+  <script src="/prev-next.js?v=3"></script>
+  <script src="/reading.js?v=2"></script>
+</body>
+</html>

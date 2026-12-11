@@ -8,6 +8,7 @@
     { slug: 'homeserver',       title: 'home server',      tag: 'Home lab' },
     { slug: 'blackjack-rust',   title: 'blackjack-rust',   tag: 'Rust game' },
     { slug: 'facial-sentiment', title: 'facial sentiment', tag: 'CNN · webcam' },
+    { slug: 'handheld-gps',     title: 'handheld GPS',     tag: 'ESP32 · hardware' },
     { slug: 'markart-dev',      title: 'markart.dev',      tag: 'This site' },
     { slug: 'markfolio',        title: 'markfolio',        tag: 'Earlier portfolio' },
     { slug: 'tennis',           title: 'tennis',           tag: 'OSS contribution' },
