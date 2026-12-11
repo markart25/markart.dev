@@ -58,10 +58,7 @@
       color: var(--muted); font-weight: 500;
     }
 
-    .db-tier-list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.35rem; font-family: var(--font-mono); font-size: 0.85rem; }
-    .db-tier-list li { display: grid; grid-template-columns: 5rem 1fr; gap: 0.75rem; align-items: baseline; padding: 0.35rem 0.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    .db-tier-list .db-tier-range { color: var(--accent); }
-    .db-tier-list .db-tier-label { color: var(--text); }
+    .db-cmd-grid .db-syntax-more { color: var(--muted); }
   </style>
 </head>
 <body>
@@ -116,8 +113,8 @@
 
       <h2 id="in-action" class="anchor">In action</h2>
       <p>
-        A mocked-up slice of what it looks like in the server — a plain <code>!dice</code>, a
-        coinflip, a custom-sided roll, and the <code>!looksmax</code> easter egg doing its thing.
+        A mocked-up slice of what it looks like in the server — a plain <code>!dice</code>,
+        a coinflip and a custom-sided roll.
       </p>
 
       <div class="mock-chat" role="img" aria-label="Mocked Discord conversation showing dice-bot responding to its real commands">
@@ -187,26 +184,6 @@
           <div class="mc-msg">
             <div class="mc-avatar"></div>
             <div>
-              <span class="mc-name">elkin</span><span class="mc-time">Today at 20:18</span>
-              <div class="mc-content"><code>!looksmax</code></div>
-            </div>
-          </div>
-
-          <div class="mc-msg">
-            <div class="mc-avatar bot"></div>
-            <div>
-              <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:18</span>
-              <div class="mc-content">
-                @elkin chad
-              </div>
-            </div>
-          </div>
-
-          <div class="db-chat-divider"></div>
-
-          <div class="mc-msg">
-            <div class="mc-avatar"></div>
-            <div>
               <span class="mc-name">mark</span><span class="mc-time">Today at 20:22</span>
               <div class="mc-content"><code>!dicesides 0</code></div>
             </div>
@@ -254,41 +231,17 @@
           <span class="db-desc">Heads or tails. That's it.</span>
         </li>
         <li>
-          <span class="db-syntax">!looksmax</span>
-          <span class="db-desc">Rolls 1–100 and spits out a looksmaxxing tier. Pure inside joke.</span>
-        </li>
-        <li>
-          <span class="db-syntax">!goon</span>
-          <span class="db-desc">Tells the user to lock in. Does nothing else.</span>
-        </li>
-        <li>
           <span class="db-syntax">!job</span>
           <span class="db-desc">Posts two job-board links. For when someone needs a hint.</span>
-        </li>
-        <li>
-          <span class="db-syntax">!elkin</span>
-          <span class="db-desc">Pings a specific user, calls them a legend. Hard-coded to one Discord ID.</span>
         </li>
         <li>
           <span class="db-syntax">!mark</span>
           <span class="db-desc">Pings me, says the bot's creator is cool. I wrote the bot.</span>
         </li>
-      </ul>
-
-      <h2 id="looksmax" class="anchor">The <code>!looksmax</code> table</h2>
-      <p>
-        For the curious: the rolls map to tiers like this. Yes, it's silly on purpose.
-      </p>
-      <ul class="db-tier-list" aria-label="Looksmax tier ranges">
-        <li><span class="db-tier-range">95–100</span><span class="db-tier-label">true adam</span></li>
-        <li><span class="db-tier-range">90–94</span><span class="db-tier-label">chad</span></li>
-        <li><span class="db-tier-range">85–89</span><span class="db-tier-label">chad lite</span></li>
-        <li><span class="db-tier-range">75–84</span><span class="db-tier-label">htn</span></li>
-        <li><span class="db-tier-range">65–74</span><span class="db-tier-label">mtn</span></li>
-        <li><span class="db-tier-range">55–64</span><span class="db-tier-label">ltn</span></li>
-        <li><span class="db-tier-range">40–54</span><span class="db-tier-label">sub 5</span></li>
-        <li><span class="db-tier-range">20–39</span><span class="db-tier-label">sub 3</span></li>
-        <li><span class="db-tier-range">0–19</span><span class="db-tier-label">sub human</span></li>
+        <li>
+          <span class="db-syntax db-syntax-more">+ a few more</span>
+          <span class="db-desc">Private inside jokes between me and the regulars. Nothing shareable.</span>
+        </li>
       </ul>
 
       <h2 id="runs" class="anchor">Where it runs</h2>
@@ -350,8 +303,8 @@
         <p>
           Discord's <em>message content</em> and <em>server members</em> intents are privileged:
           they have to be enabled in the developer portal before the bot can see commands or look
-          up the member IDs that <code>!elkin</code> and <code>!mark</code> use. Easy to miss the
-          first time.
+          up the member IDs that <code>!mark</code> and the inside-joke pings use. Easy to miss
+          the first time.
         </p>
       </div>
 
