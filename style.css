@@ -864,6 +864,16 @@ article[data-research] blockquote.research-q::before {
   white-space: pre-wrap;
   overflow-x: auto;
 }
+/* Suppress the global pre::before/::after window chrome when a <pre>
+   is used inside a .terminal-mock (which already draws its own bar). */
+.terminal-mock pre {
+  background: none;
+  border: 0;
+  padding: 1rem 1.1rem;
+  position: static;
+}
+.terminal-mock pre::before,
+.terminal-mock pre::after { content: none; }
 .terminal-mock .tm-prompt { color: var(--accent); }
 .terminal-mock .tm-dim { color: var(--muted-soft); }
 .terminal-mock .tm-good { color: #6fd58e; }
