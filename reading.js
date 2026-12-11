@@ -5,7 +5,12 @@
   const article = document.querySelector('article');
   if (!meta || !article) return;
 
-  const text = (article.textContent || '').trim();
+  // Clone first so stripping <script>/<style> doesn't remove them from the page.
+  // textContent includes CSS/JS token streams, which inflate the word count
+  // by hundreds if a page keeps its <style> block inside <article>.
+  const clone = article.cloneNode(true);
+  clone.querySelectorAll('script, style').forEach((el) => el.remove());
+  const text = (clone.textContent || '').trim();
   const words = text.split(/\s+/).filter(Boolean).length;
   if (words < 40) return;
 
