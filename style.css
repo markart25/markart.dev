@@ -104,6 +104,9 @@ h1, h2, h3 {
   letter-spacing: -0.02em;
   line-height: 1.15;
   margin: 0;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 /* ---------- Top bar ---------- */
