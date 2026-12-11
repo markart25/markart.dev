@@ -7,12 +7,12 @@
   //
   // GitHub serves public events with Cache-Control: max-age=300 for both
   // browsers and their own CDN, so there's an unavoidable ~5min lag between
-  // `git push` and this indicator catching up. The 'no-cache' here at least
-  // forces the browser to revalidate every load (sending If-None-Match)
-  // rather than serving its own old copy for the full 5 minutes.
+  // `git push` and this indicator catching up. Let the browser honour that
+  // max-age for the events endpoint — unauthenticated GitHub is 60 req/hr/IP,
+  // and conditional requests still count against it without an auth header.
   const [contribsRes, eventsRes] = await Promise.allSettled([
     fetch('/contributions.json', { cache: 'no-cache' }),
-    fetch(`https://api.github.com/users/${user}/events/public`, { cache: 'no-cache' }),
+    fetch(`https://api.github.com/users/${user}/events/public`),
   ]);
 
   let contribs = null;
