@@ -3,7 +3,7 @@
 
   // Contributions come from /contributions.json (same-origin, never blocked).
   // The file is refreshed on each deploy. Events come from GitHub's public API
-  // for the activity feed and top-repo stat.
+  // for the activity feed.
   //
   // GitHub serves public events with Cache-Control: max-age=300 for both
   // browsers and their own CDN, so there's an unavoidable ~5min lag between
@@ -211,15 +211,9 @@ function buildStats(contribs, events) {
     ?? contribs.contributions.reduce((n, d) => n + d.count, 0);
   const activeDays = contribs.contributions.filter(d => d.count > 0).length;
 
-  const repoCounts = {};
-  events.forEach(e => { repoCounts[e.repo.name] = (repoCounts[e.repo.name] || 0) + 1; });
-  const topRepoEntry = Object.entries(repoCounts).sort((a, b) => b[1] - a[1])[0];
-  const topRepoName = topRepoEntry ? topRepoEntry[0].split('/').pop() : '—';
-
   const stats = [
-    { num: String(total),        label: 'contributions', trail: buildSparkline(contribs.contributions.slice(-30)) },
-    { num: String(activeDays),   label: 'active days'   },
-    { num: topRepoName,          label: 'top repo'      },
+    { num: String(total),      label: 'contributions', trail: buildSparkline(contribs.contributions.slice(-30)) },
+    { num: String(activeDays), label: 'active days'   },
   ];
 
   stats.forEach(({ num, label, trail }) => {
@@ -334,19 +328,14 @@ function buildStatsFromEvents(events) {
   if (!statsEl) return;
 
   const dayCounts = {};
-  const repoCounts = {};
   events.forEach(e => {
     const day = e.created_at.slice(0, 10);
     dayCounts[day] = (dayCounts[day] || 0) + 1;
-    repoCounts[e.repo.name] = (repoCounts[e.repo.name] || 0) + 1;
   });
-  const topRepoEntry = Object.entries(repoCounts).sort((a, b) => b[1] - a[1])[0];
-  const topRepoName = topRepoEntry ? topRepoEntry[0].split('/').pop() : '—';
 
   const stats = [
-    { num: String(events.length),                label: 'events'      },
+    { num: String(events.length),                 label: 'events'      },
     { num: String(Object.keys(dayCounts).length), label: 'active days' },
-    { num: topRepoName,                           label: 'top repo'    },
   ];
 
   stats.forEach(({ num, label }) => {
