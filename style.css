@@ -50,6 +50,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+html, body { overflow-x: clip; }
 html { scroll-behavior: smooth; }
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -562,6 +563,456 @@ article[data-research] blockquote.research-q::before {
   letter-spacing: 0.1em;
 }
 
+/* ===================================================================
+   Shared project-page components
+   -------------------------------------------------------------------
+   These are the design vocabulary shared across every project page.
+   Subagents working on individual project pages should prefer these
+   over inventing new class names, so the whole site feels unified.
+   =================================================================== */
+
+/* Image placeholders — for sections that need an image Mark hasn't
+   provided yet. The agent writes the aspect & description; Mark
+   drops in a real image later. */
+.img-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: var(--p-aspect, 16/9);
+  margin: 1rem 0 1.25rem;
+  padding: 1rem;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03) 0 10px,
+      rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06) 10px 20px
+    ),
+    var(--surface);
+  border: 1px dashed rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-align: center;
+  line-height: 1.5;
+}
+.img-placeholder .ph-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+  border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.img-placeholder .ph-note { max-width: 32rem; margin: 0; }
+
+/* Primary & ghost buttons — the shared CTA style */
+.btn-primary, .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s, background 0.18s, box-shadow 0.18s, color 0.18s;
+  border: 1px solid transparent;
+}
+.btn-primary {
+  background: linear-gradient(135deg,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22),
+    rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.18));
+  border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+  color: var(--text);
+  box-shadow: 0 6px 18px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 28px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.btn-ghost:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+}
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0 2rem;
+}
+
+/* Meta pill row — tech/stack tags at the top of a page or feature */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+.pill-row li {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.7rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+/* Big-number stat tiles — grid of headline metrics */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  list-style: none;
+  padding: 0;
+}
+.stat-tiles li {
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  position: relative;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.stat-tiles li::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  opacity: 0.45;
+}
+.stat-tiles .st-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  background: linear-gradient(135deg, var(--text) 0%, var(--accent) 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stat-tiles .st-lbl {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-soft);
+}
+
+/* Feature-progress bars — a horizontal bar with a label, a percentage,
+   and a filled portion. Set --fill: 72%; on the <li>. */
+.feature-bars {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.feature-bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "label pct" "bar bar";
+  column-gap: 0.75rem;
+  row-gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text);
+}
+.feature-bars .fb-lbl { grid-area: label; color: var(--text); }
+.feature-bars .fb-pct { grid-area: pct; color: var(--muted-soft); }
+.feature-bars .fb-track {
+  grid-area: bar;
+  height: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.feature-bars .fb-fill {
+  display: block;
+  height: 100%;
+  width: var(--fill, 0%);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+  border-radius: 999px;
+  transition: width 0.9s cubic-bezier(0.22, 0.95, 0.4, 1);
+}
+
+/* Callout boxes — generic highlighted paragraph. Use .callout, .callout.tip,
+   .callout.warn, .callout.note. */
+.callout {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem 1rem 3rem;
+  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+  border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  line-height: 1.6;
+  position: relative;
+}
+.callout::before {
+  content: attr(data-label, "note");
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  width: 1.5rem; height: 1.5rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+  border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
+  border-radius: 50%;
+}
+.callout.tip::before { content: "★"; }
+.callout.warn::before { content: "!"; }
+.callout.note::before { content: "i"; font-style: italic; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* Gallery grid — for the markdots page's wallpaper/screenshot grid.
+   Items link into the existing lightbox (.lightbox + .lightbox-img)
+   via data-lightbox on the parent or by clicking an inner <img>. */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+.gallery-grid > * {
+  aspect-ratio: 16/10;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: transform 0.25s cubic-bezier(0.22, 0.95, 0.4, 1), border-color 0.25s, box-shadow 0.25s;
+  cursor: zoom-in;
+  position: relative;
+}
+.gallery-grid > *:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+}
+.gallery-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Terminal mock — a static "screenshot" of a terminal rendered in DOM.
+   Use for showing CLI output / blackjack hands / mste editor view. */
+.terminal-mock {
+  background: #0d0f16;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  margin: 1.5rem 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.terminal-mock .tm-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted-soft);
+}
+.terminal-mock .tm-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+.terminal-mock .tm-dot.r { background: #ff5f57; }
+.terminal-mock .tm-dot.y { background: #febc2e; }
+.terminal-mock .tm-dot.g { background: #28c840; }
+.terminal-mock .tm-title { margin-left: 0.5rem; }
+.terminal-mock .tm-body {
+  padding: 1rem 1.1rem;
+  color: #d8dae2;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.terminal-mock .tm-prompt { color: var(--accent); }
+.terminal-mock .tm-dim { color: var(--muted-soft); }
+.terminal-mock .tm-good { color: #6fd58e; }
+.terminal-mock .tm-warn { color: #febc2e; }
+.terminal-mock .tm-err  { color: #ff6b6b; }
+
+/* Mock chat — Discord-style conversation screenshot */
+.mock-chat {
+  background: #2b2d31;
+  border: 1px solid #1e1f22;
+  border-radius: var(--radius);
+  margin: 1.5rem 0;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+}
+.mock-chat .mc-header {
+  padding: 0.75rem 1rem;
+  background: #313338;
+  border-bottom: 1px solid #1e1f22;
+  color: #dcdde0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.mock-chat .mc-header::before {
+  content: "#";
+  color: #6c6f75;
+  font-weight: 700;
+}
+.mock-chat .mc-body { padding: 1rem; color: #dcdde0; font-family: var(--font-body); font-size: 0.92rem; }
+.mock-chat .mc-msg { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.75rem; padding: 0.4rem 0; }
+.mock-chat .mc-avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.mock-chat .mc-avatar.bot { background: linear-gradient(135deg, #5865f2, #7983f5); }
+.mock-chat .mc-name { font-weight: 600; margin-right: 0.5rem; }
+.mock-chat .mc-name.bot { color: #a6b1ff; }
+.mock-chat .mc-badge { font-size: 0.65rem; padding: 0 0.3rem; background: #5865f2; border-radius: 3px; vertical-align: middle; color: white; letter-spacing: 0.05em; margin-left: 0.25rem; }
+.mock-chat .mc-time { font-size: 0.72rem; color: #949ba4; margin-left: 0.5rem; }
+.mock-chat .mc-content { color: #dcdde0; margin-top: 0.1rem; }
+.mock-chat .mc-content code { background: #1e1f22; padding: 0 0.3rem; border-radius: 3px; font-family: var(--font-mono); font-size: 0.85em; }
+
+/* Stack diagram — nested boxes with arrows between them */
+.stack-diagram {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.stack-diagram .sd-layer {
+  padding: 0.75rem 1rem;
+  background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06);
+  border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.stack-diagram .sd-arrow {
+  justify-self: center;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  line-height: 0.8;
+}
+.stack-diagram .sd-label { color: var(--text); font-weight: 600; }
+.stack-diagram .sd-note { color: var(--muted-soft); font-size: 0.75rem; }
+
+/* Playing card — rendered via CSS for the blackjack page */
+.playing-card {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 4.5rem;
+  height: 6.25rem;
+  padding: 0.4rem 0.5rem;
+  background: #faf7f0;
+  color: #1a1a1a;
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  position: relative;
+}
+.playing-card.red { color: #c02026; }
+.playing-card .pc-rank { font-size: 1.1rem; line-height: 1; }
+.playing-card .pc-suit { font-size: 2rem; text-align: center; margin: 0 auto; }
+.playing-card .pc-rank-b { align-self: flex-end; transform: rotate(180deg); }
+.playing-card.back {
+  background: repeating-linear-gradient(45deg, #1a2850 0 8px, #243260 8px 16px);
+  border: 2px solid #faf7f0;
+}
+.hand-row { display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; margin: 0.75rem 0; }
+.hand-row .playing-card:nth-child(even) { transform: translateY(-4px); }
+
+/* Comparison table — for before/after or feature comparisons */
+.compare-table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+}
+.compare-table th, .compare-table td {
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.compare-table th {
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table td { color: var(--muted); }
+.compare-table td.yes { color: #6fd58e; }
+.compare-table td.no  { color: #ff7b7b; }
+.compare-table .ct-highlight { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06); }
+
+/* Keyboard key chip */
+.kbd {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+/* Section anchor — invisible target for in-page nav */
+.anchor { scroll-margin-top: 6rem; }
+
 /* ---------- Ambient aurora (very faint drifting gradient) ---------- */
 body::before {
   content: "";
@@ -660,21 +1111,17 @@ body.bg-swapping { filter: brightness(0.55) blur(2px); }
   position: fixed;
   top: 0;
   left: 0;
-  width: 560px;
-  height: 560px;
-  margin: -280px 0 0 -280px;
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
   border-radius: 50%;
   background: radial-gradient(circle,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22) 0%,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.10) 28%,
-    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04) 50%,
-    transparent 72%);
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.11) 0%,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05) 32%,
+    rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.02) 55%,
+    transparent 75%);
   pointer-events: none;
-  /* Must sit above the film-grain pseudo-element (body::after at
-     z-index: 200), which was fully covering the spot before. No
-     mix-blend-mode — it was silently failing inside nested stacking
-     contexts (that's why the glow worked on project pages but not
-     the home page). */
+  /* Must sit above the film-grain body::after (z-index: 200). */
   z-index: 250;
   opacity: 0;
   transition: opacity 0.3s;
