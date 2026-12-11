@@ -852,6 +852,8 @@
       display: inline-block;
       animation: sh-bounce 1.6s ease-in-out infinite;
     }
+    .scroll-hint:hover .sh-arrow,
+    .scroll-hint:focus-visible .sh-arrow { animation-play-state: paused; }
     @keyframes sh-bounce {
       0%, 100% { transform: translateY(0); }
       50%      { transform: translateY(3px); }
