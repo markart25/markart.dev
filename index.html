@@ -1461,6 +1461,14 @@
       color: var(--text);
       padding-right: 1.5rem;
     }
+    .card h3 .card-sub {
+      display: block;
+      margin-top: 0.15rem;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--muted-soft);
+    }
     .card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
     .tags {
       margin-top: auto !important;
@@ -1910,12 +1918,13 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Sections">
-        <a href="#about"    data-target="about"><span class="sn-dot"></span><span class="sn-num">01</span><span class="sn-name">About</span></a>
-        <a href="#stack"    data-target="stack"><span class="sn-dot"></span><span class="sn-num">02</span><span class="sn-name">Tech</span></a>
-        <a href="#projects" data-target="projects"><span class="sn-dot"></span><span class="sn-num">03</span><span class="sn-name">Projects</span></a>
-        <a href="#research" data-target="research"><span class="sn-dot"></span><span class="sn-num">04</span><span class="sn-name">Research</span></a>
-        <a href="#activity" data-target="activity"><span class="sn-dot"></span><span class="sn-num">05</span><span class="sn-name">Activity</span></a>
-        <a href="#contact"  data-target="contact"><span class="sn-dot"></span><span class="sn-num">06</span><span class="sn-name">Contact</span></a>
+        <a href="#about"         data-target="about"><span class="sn-dot"></span><span class="sn-num">01</span><span class="sn-name">About</span></a>
+        <a href="#stack"         data-target="stack"><span class="sn-dot"></span><span class="sn-num">02</span><span class="sn-name">Tech</span></a>
+        <a href="#projects"      data-target="projects"><span class="sn-dot"></span><span class="sn-num">03</span><span class="sn-name">Projects</span></a>
+        <a href="#contributions" data-target="contributions"><span class="sn-dot"></span><span class="sn-num">04</span><span class="sn-name">Open source</span></a>
+        <a href="#research"      data-target="research"><span class="sn-dot"></span><span class="sn-num">05</span><span class="sn-name">Research</span></a>
+        <a href="#activity"      data-target="activity"><span class="sn-dot"></span><span class="sn-num">06</span><span class="sn-name">Activity</span></a>
+        <a href="#contact"       data-target="contact"><span class="sn-dot"></span><span class="sn-num">07</span><span class="sn-name">Contact</span></a>
       </nav>
     </aside>
 
@@ -1938,15 +1947,15 @@
         </p>
         <p class="lede">
           A GCSE student from the UK who builds <strong>small, useful things</strong> with
-          Linux, code and electronics. This is where I keep track of what I've shipped —
+          Linux, code and electronics. This is where I keep track of what I’ve shipped —
           terminal editors, Discord bots, a self-hosted home lab and more.
         </p>
         <ul class="hero-stats" aria-label="At a glance">
-          <li><span class="hs-num">5</span><span class="hs-lbl">projects</span></li>
+          <li><span class="hs-num">8</span><span class="hs-lbl">projects</span></li>
           <li class="hs-sep" aria-hidden="true"></li>
           <li><span class="hs-num">6</span><span class="hs-lbl">research</span></li>
           <li class="hs-sep" aria-hidden="true"></li>
-          <li><span class="hs-num">UK</span><span class="hs-lbl">based</span></li>
+          <li><span class="hs-num">1</span><span class="hs-lbl">PR merged</span></li>
           <li class="hs-sep" aria-hidden="true"></li>
           <li><a href="https://github.com/markart25" target="_blank" rel="noopener"><span class="hs-num">GH</span><span class="hs-lbl">markart25</span></a></li>
         </ul>
@@ -1961,12 +1970,12 @@
         <div class="section-label"><span class="num" data-big="01">01</span><span>About</span></div>
         <h2 id="about-heading">A bit about me</h2>
         <p>
-          I'm taking maths, CS, DT, triple science, geography, French and English. The plan
+          I’m taking maths, CS, DT, triple science, geography, French and English. The plan
           is A-level double maths, physics and CS — then something in that direction.
         </p>
         <p>
           My daily driver is Arch Linux with Hyprland; the <a href="/markdots/">dotfiles are here</a>.
-          When I'm not writing code I'm usually playing something — Ultrakill and Haste are at
+          When I’m not writing code I’m usually playing something — Ultrakill and Haste are at
           the top right now.
         </p>
         <span class="currently">Currently reading <em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></span>
@@ -2021,7 +2030,7 @@
 
       <section id="projects" aria-labelledby="projects-heading">
         <div class="section-label"><span class="num" data-big="03">03</span><span>Projects</span></div>
-        <h2 id="projects-heading">Things I've built</h2>
+        <h2 id="projects-heading">Things I’ve built</h2>
         <ul class="projects">
           <li style="--i:0">
             <a class="card" data-tilt href="/mste/">
@@ -2058,11 +2067,51 @@
               <p class="tags">Rust · Terminal</p>
             </a>
           </li>
+          <li style="--i:5">
+            <a class="card" data-tilt href="/facial-sentiment/">
+              <h3>facial sentiment</h3>
+              <p>A real-time webcam emotion classifier — a custom PyTorch CNN labels faces happy or sad, with OpenCV Haar for detection.</p>
+              <p class="tags">Python · PyTorch · OpenCV</p>
+            </a>
+          </li>
+          <li style="--i:6">
+            <a class="card" data-tilt href="/markart-dev/">
+              <h3>markart.dev</h3>
+              <p>This site — plain HTML, CSS and vanilla JS, no build step. Also at <strong>artyukhov.co.uk</strong>. Accent colour pulled from a random wallpaper, deployed via Actions to my own home server.</p>
+              <p class="tags">HTML · CSS · Docker · Actions</p>
+            </a>
+          </li>
+          <li style="--i:7">
+            <a class="card" data-tilt href="/markfolio/">
+              <h3>markfolio</h3>
+              <p>My earlier portfolio — Astro + React on GitHub Pages. Pulls every public repo at build time and re-themes itself pywal-style from the wallpaper.</p>
+              <p class="tags">Astro · React · TypeScript</p>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section id="contributions" aria-labelledby="contributions-heading">
+        <div class="section-label"><span class="num" data-big="04">04</span><span>Open source</span></div>
+        <h2 id="contributions-heading">Contributions to other projects</h2>
+        <p class="section-lede">
+          Patches I’ve landed in other people’s repos — small fixes and real features.
+          Writing against someone else’s codebase (and their standards for a review)
+          is a different muscle from building your own, and I like doing it.
+        </p>
+        <ul class="projects contrib-list">
+          <li style="--i:0">
+            <a class="card" data-tilt href="/tennis/">
+              <h3>tennis <span class="card-sub">gurgeous/tennis</span></h3>
+              <p>A Rust CLI for printing stylish CSV tables. I added the <code>--sigs</code> (significant figures) flag — PR #95 merged.</p>
+              <p class="tags">Rust · CLI · PR #95 merged</p>
+            </a>
+          </li>
         </ul>
       </section>
 
       <section id="research" aria-labelledby="research-heading">
-        <div class="section-label"><span class="num" data-big="04">04</span><span>Research</span></div>
+        <div class="section-label"><span class="num" data-big="05">05</span><span>Research</span></div>
         <h2 id="research-heading">Research projects</h2>
         <p class="section-lede">
           Experiments and write-ups that grew out of questions I had. These lean
@@ -2134,7 +2183,7 @@
       </section>
 
       <section id="activity" aria-labelledby="activity-heading">
-        <div class="section-label"><span class="num" data-big="05">05</span><span>Activity</span></div>
+        <div class="section-label"><span class="num" data-big="06">06</span><span>Activity</span></div>
         <h2 id="activity-heading">Recent GitHub activity</h2>
         <div class="contrib-layout">
           <div class="contrib-main">
@@ -2161,7 +2210,7 @@
       </section>
 
       <section id="contact" aria-labelledby="contact-heading">
-        <div class="section-label"><span class="num" data-big="06">06</span><span>Contact</span></div>
+        <div class="section-label"><span class="num" data-big="07">07</span><span>Contact</span></div>
         <h2 id="contact-heading">Get in touch</h2>
         <ul class="contact-list">
           <li><a class="contact-chip" href="https://github.com/markart25" target="_blank" rel="noopener">
@@ -2177,7 +2226,7 @@
       </section>
 
       <section id="badges" aria-labelledby="badges-heading">
-        <div class="section-label"><span class="num" data-big="06">06</span><span>Badges</span></div>
+        <div class="section-label"><span class="num" data-big="08">08</span><span>Badges</span></div>
         <h2 id="badges-heading">Web buttons I like</h2>
         <div class="badge-strip-wrap" id="badge-strip-wrap">
           <div class="badge-strip" id="badge-strip">
@@ -2222,7 +2271,7 @@
 
   <script src="/theme.js?v=4"></script>
   <script src="/transition.js?v=1"></script>
-  <script src="/github.js?v=17"></script>
+  <script src="/github.js?v=18"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/reveal.js?v=1"></script>
   <script src="/effects.js?v=8"></script>
