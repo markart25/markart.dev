@@ -8,12 +8,10 @@ Dockerfile
 .dockerignore
 README.md
 
-# nginx.conf is copied explicitly to /etc/nginx/conf.d/default.conf
-# — no need to also serve it as a webpage
-nginx.conf
-
-# Internal only — template used to scaffold new project pages
-project-template.html
+# Note: nginx.conf and project-template.html stay in the build context
+# — the first is copied explicitly to /etc/nginx/conf.d/default.conf by
+# the Dockerfile, and both are then removed from the html root by the
+# Dockerfile's RUN rm so neither is publicly served.
 
 # Claude Code / assistant settings (may contain preferences, hooks, local state)
 .claude
