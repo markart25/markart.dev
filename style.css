@@ -1144,6 +1144,10 @@ body.bg-swapping { filter: brightness(0.55) blur(2px); }
   position: fixed;
   left: 1rem;
   bottom: 1rem;
+  /* Only paint when we've scrolled past the hero — otherwise the chip
+     sits on top of the sidebar's fastfetch panel and the hero CTA. */
+  opacity: 0;
+  pointer-events: none;
   z-index: 60;
   display: inline-flex;
   align-items: center;
@@ -1162,22 +1166,16 @@ body.bg-swapping { filter: brightness(0.55) blur(2px); }
   transition: opacity 0.2s, border-color 0.2s, color 0.2s;
   user-select: none;
 }
-.wallpaper-credit:hover { opacity: 1; border-color: var(--accent); color: var(--text); }
+body.scrolled .wallpaper-credit { opacity: 0.55; pointer-events: auto; }
+body.scrolled .wallpaper-credit:hover { opacity: 1; border-color: var(--accent); color: var(--text); }
 .wallpaper-credit .wc-label { color: var(--muted-soft); text-transform: uppercase; letter-spacing: 0.08em; }
 .wallpaper-credit .wc-name { color: inherit; }
 
+/* Hidden on narrow viewports — it was colliding with the hero CTA
+   and the fastfetch panel, and "which wallpaper is this" is
+   nice-to-know, not need-to-know, on a phone. */
 @media (max-width: 600px) {
-  .wallpaper-credit {
-    font-size: 0.6rem;
-    padding: 0.25rem 0.55rem;
-    bottom: 0.65rem;
-    left: 0.65rem;
-    opacity: 0.4;
-    max-width: calc(100vw - 1.3rem);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .wallpaper-credit { display: none; }
 }
 
 /* ---------- Prev/next project navigation ---------- */
