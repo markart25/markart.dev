@@ -208,10 +208,7 @@ article h1 {
   letter-spacing: -0.03em;
   line-height: 1.05;
   margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, var(--text) 0%, var(--text) 50%, var(--accent) 110%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text);
 }
 
 article > header,

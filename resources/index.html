@@ -18,6 +18,22 @@
     .rs-item { padding: 1.5rem 1.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 1.25rem 0; }
     .rs-item h2 { margin: 0 0 0.35rem; font-size: 1.3rem; }
     .rs-item .rs-sub { margin: 0 0 0.9rem; color: var(--muted-soft); font-family: var(--font-mono); font-size: 0.78rem; }
+    /* Undo the global "paragraph containing a sole github.com link becomes a
+       button" treatment for the repo byline + the outro paragraph, both of
+       which want the link to read as an inline link, not a CTA. */
+    .rs-item .rs-sub,
+    .rs-item .rs-sub a,
+    article p:has(> .rs-outro-sibling) a {
+      display: inline !important;
+      padding: 0 !important;
+      background: none !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      font-weight: inherit !important;
+      color: var(--accent) !important;
+    }
+    .rs-item .rs-sub a { background-image: linear-gradient(var(--accent), var(--accent)) !important; background-position: 0 100% !important; background-size: 0 1px !important; background-repeat: no-repeat !important; padding-bottom: 1px !important; transition: background-size 0.3s ease, color 0.2s !important; }
+    .rs-item .rs-sub a:hover { background-size: 100% 1px !important; color: var(--accent-2) !important; }
     .rs-item p { margin: 0.6rem 0; color: var(--muted); line-height: 1.65; }
     .rs-item .rs-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
@@ -120,8 +136,7 @@
       </div>
 
       <p style="margin-top:2rem;">
-        More stuff lives on
-        <a href="https://github.com/markart25" rel="noopener">my GitHub profile</a>.
+        <span>More stuff lives on </span><a href="https://github.com/markart25" rel="noopener">my GitHub profile</a><span>, including repos I haven’t written up yet.</span>
       </p>
     </article>
   </main>
