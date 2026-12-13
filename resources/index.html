@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>resources · markart.dev</title>
+  <meta name="description" content="Things I've written for other people to use — a Claude skill for expanding prompts, and a hands-on Linux guide.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Page-local only */
+    .rs-item { padding: 1.5rem 1.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 1.25rem 0; }
+    .rs-item h2 { margin: 0 0 0.35rem; font-size: 1.3rem; }
+    .rs-item .rs-sub { margin: 0 0 0.9rem; color: var(--muted-soft); font-family: var(--font-mono); font-size: 0.78rem; }
+    .rs-item p { margin: 0.6rem 0; color: var(--muted); line-height: 1.65; }
+    .rs-item .rs-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    .rs-chapters { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.82rem; }
+    .rs-chapters li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.6rem; align-items: baseline; padding: 0.4rem 0.75rem; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .rs-chapters li a { color: var(--text); text-decoration: none; }
+    .rs-chapters li a:hover { color: var(--accent); }
+    .rs-chapters .rs-ch-num { color: var(--accent); }
+
+    .rs-install { margin: 1rem 0 0; }
+    .rs-install pre { margin: 0.5rem 0; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/">← Home</a>
+
+    <article>
+      <h1>resources</h1>
+      <p class="meta">Things I’ve written for other people to use</p>
+
+      <p>
+        A short list of things I’ve made that aren’t projects of mine so much as
+        tools or guides for anyone who wants them. Both are on my GitHub, both
+        are free to use, and both are things I use myself.
+      </p>
+
+      <div class="rs-item">
+        <h2>prompt-expander</h2>
+        <p class="rs-sub">Claude skill · <a href="https://github.com/markart25/prompt-expander" rel="noopener">markart25/prompt-expander</a></p>
+        <p>
+          A Claude skill that turns a short idea into a detailed 500–1,000 word
+          prompt. You review the expanded version, then a fresh agent runs it
+          with only the prompt as context — your original one-liner never leaks
+          in. It also saves your style preferences after each run, so future
+          expansions sound more like you.
+        </p>
+        <p>
+          The sections adapt to the kind of task — code, writing, research,
+          data, design, study, planning or creative work — so you don’t get a
+          “build requirements” list on a short-story prompt.
+        </p>
+        <div class="rs-install">
+          <p><strong>Install (Claude Code):</strong></p>
+<pre><code>git clone https://github.com/markart25/prompt-expander \
+  ~/.claude/skills/prompt-expander</code></pre>
+          <p>
+            For the Claude app, download <code>SKILL.md</code> from the repo and
+            add it as a custom skill. For any other AI, paste <code>SKILL.md</code>
+            into the chat.
+          </p>
+        </div>
+        <div class="rs-actions">
+          <a class="btn-primary" href="https://github.com/markart25/prompt-expander" rel="noopener">View on GitHub</a>
+        </div>
+      </div>
+
+      <div class="rs-item">
+        <h2>learn-linux</h2>
+        <p class="rs-sub">Guide · <a href="https://github.com/markart25/learn-linux" rel="noopener">markart25/learn-linux</a></p>
+        <p>
+          A hands-on guide to Linux from the command line up. No prior
+          experience assumed — by the end you’re comfortable navigating the
+          filesystem, managing files and processes, installing software,
+          working with the network, and writing your own shell scripts.
+        </p>
+        <p>
+          Ten Markdown chapters you can read in order, or jump straight into
+          whichever one covers what you need. Each one is meant to be typed, not
+          just read.
+        </p>
+        <ol class="rs-chapters" aria-label="Chapters">
+          <li><span class="rs-ch-num">01</span><a href="https://github.com/markart25/learn-linux/blob/main/01-getting-started.md" rel="noopener">Getting started — what Linux is, distros, the shell, and getting help</a></li>
+          <li><span class="rs-ch-num">02</span><a href="https://github.com/markart25/learn-linux/blob/main/02-filesystem-and-navigation.md" rel="noopener">The filesystem &amp; navigation</a></li>
+          <li><span class="rs-ch-num">03</span><a href="https://github.com/markart25/learn-linux/blob/main/03-file-management.md" rel="noopener">File management — create, copy, move, link, archive</a></li>
+          <li><span class="rs-ch-num">04</span><a href="https://github.com/markart25/learn-linux/blob/main/04-users-and-permissions.md" rel="noopener">Users &amp; permissions — chmod, chown, sudo</a></li>
+          <li><span class="rs-ch-num">05</span><a href="https://github.com/markart25/learn-linux/blob/main/05-the-shell-and-bash.md" rel="noopener">The shell &amp; Bash — variables, pipes, globbing, config</a></li>
+          <li><span class="rs-ch-num">06</span><a href="https://github.com/markart25/learn-linux/blob/main/06-text-processing.md" rel="noopener">Text processing — grep, sed, awk, cut, sort</a></li>
+          <li><span class="rs-ch-num">07</span><a href="https://github.com/markart25/learn-linux/blob/main/07-process-management.md" rel="noopener">Process management — ps, kill, systemd</a></li>
+          <li><span class="rs-ch-num">08</span><a href="https://github.com/markart25/learn-linux/blob/main/08-package-management.md" rel="noopener">Package management — Debian, Fedora, Arch and more</a></li>
+          <li><span class="rs-ch-num">09</span><a href="https://github.com/markart25/learn-linux/blob/main/09-networking.md" rel="noopener">Networking — IP, DNS, SSH, file transfer, firewalls</a></li>
+          <li><span class="rs-ch-num">10</span><a href="https://github.com/markart25/learn-linux/blob/main/10-shell-scripting.md" rel="noopener">Shell scripting — writing real Bash with logic and loops</a></li>
+        </ol>
+        <div class="rs-actions" style="margin-top:1.25rem;">
+          <a class="btn-primary" href="https://github.com/markart25/learn-linux" rel="noopener">View on GitHub</a>
+        </div>
+      </div>
+
+      <p style="margin-top:2rem;">
+        More stuff lives on
+        <a href="https://github.com/markart25" rel="noopener">my GitHub profile</a>.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/copy.js"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=8"></script>
+  <script src="/footer-year.js?v=1"></script>
+</body>
+</html>
