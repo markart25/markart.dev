@@ -1243,7 +1243,7 @@ body.scrolled .wallpaper-credit:hover { opacity: 1; border-color: var(--accent);
   article h1 { font-size: clamp(1.75rem, 7vw, 2.4rem); }
 }
 @media (max-width: 480px) {
-  nav { display: none; }
+  .site-header nav { display: none; }
 }
 
 /* Copy-to-clipboard toast — slides up from the bottom */
