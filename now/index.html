@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>now · markart.dev</title>
+  <meta name="description" content="What I'm working on right now — a short list updated every so often.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    .now-lane { margin: 1.25rem 0 2rem; display: grid; gap: 1rem; }
+    .now-item { padding: 1.1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .now-item h2 { margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 600; }
+    .now-item .now-tag { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); padding: 0.15rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 0.6rem; }
+    .now-item p { margin: 0.35rem 0; color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+    .now-stamp { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted-soft); margin-bottom: 1.5rem; display: inline-block; padding: 0.3rem 0.65rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/">markart.dev</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/#projects">Projects</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <a class="back" href="/">← Home</a>
+
+    <article>
+      <h1>now</h1>
+      <p class="meta">What I’m actually working on at the moment</p>
+
+      <p>
+        This is a <a href="https://nownownow.com/about" rel="noopener">/now page</a> —
+        a short, honest list of what I’m giving my attention to right now.
+        Updated when something real changes, not on a schedule.
+      </p>
+      <span class="now-stamp">updated Dec 2026</span>
+
+      <div class="now-lane">
+        <div class="now-item">
+          <span class="now-tag">Building</span>
+          <h2>Handheld GPS, battery + case pass</h2>
+          <p>
+            Firmware is done and the five display modes work. Next up is
+            portable power — 2×AA → switch → MT3608 boost at 5.0 V — and a
+            3D-printed Onshape case sized around the protoboard and LCD.
+            Write-up lives on the <a href="/handheld-gps/">handheld GPS page</a>.
+          </p>
+        </div>
+
+        <div class="now-item">
+          <span class="now-tag">Writing</span>
+          <h2>Keeping <code>learn-linux</code> alive</h2>
+          <p>
+            Ten-chapter hands-on Linux guide for people new to the terminal.
+            On <a href="https://github.com/markart25/learn-linux" rel="noopener">GitHub</a>,
+            linked from <a href="/resources/">resources</a>. Occasional edits
+            when I spot a thing I explained badly.
+          </p>
+        </div>
+
+        <div class="now-item">
+          <span class="now-tag">Studying</span>
+          <h2>Rust, properly this time</h2>
+          <p>
+            Working through <em>The Rust Programming Language</em> end-to-end
+            instead of bouncing between tutorials.
+            <a href="/blackjack-rust/">blackjack-rust</a> was my first bigger
+            Rust project; the next thing I write in it will be less panicky
+            with lifetimes.
+          </p>
+        </div>
+
+        <div class="now-item">
+          <span class="now-tag">School</span>
+          <h2>GCSE year — maths, CS, triple science, DT</h2>
+          <p>
+            In the middle of GCSEs. Plan is double maths, physics and CS at
+            A-level, then something in that direction after. More on the
+            <a href="/#about">about section</a>.
+          </p>
+        </div>
+
+        <div class="now-item">
+          <span class="now-tag">Reading</span>
+          <h2><em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></h2>
+          <p>
+            One is for the Rust push above. The other is because I like it.
+          </p>
+        </div>
+
+        <div class="now-item">
+          <span class="now-tag">Playing</span>
+          <h2>Ultrakill and Haste</h2>
+          <p>
+            Both fast, both honest about being fast. Haste has the most
+            satisfying running system I’ve ever felt in a game.
+          </p>
+        </div>
+      </div>
+
+      <p style="margin-top:2rem; color: var(--muted-soft); font-size: 0.85rem;">
+        Inspired by <a href="https://sive.rs/now" rel="noopener">Derek Sivers’
+        /now page</a>, and the hundreds of other people who’ve made one since.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
+  </footer>
+
+  <script src="/theme.js?v=4"></script>
+  <script src="/transition.js?v=1"></script>
+  <script src="/reveal.js?v=1"></script>
+  <script src="/effects.js?v=8"></script>
+  <script src="/footer-year.js?v=1"></script>
+</body>
+</html>

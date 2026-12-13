@@ -1169,7 +1169,19 @@ body.bg-swapping { filter: brightness(0.55) blur(2px); }
 .wallpaper-credit .wc-label { color: var(--muted-soft); text-transform: uppercase; letter-spacing: 0.08em; }
 .wallpaper-credit .wc-name { color: inherit; }
 
-@media (max-width: 600px) { .wallpaper-credit { font-size: 0.6rem; padding: 0.25rem 0.55rem; } }
+@media (max-width: 600px) {
+  .wallpaper-credit {
+    font-size: 0.6rem;
+    padding: 0.25rem 0.55rem;
+    bottom: 0.65rem;
+    left: 0.65rem;
+    opacity: 0.4;
+    max-width: calc(100vw - 1.3rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 
 /* ---------- Prev/next project navigation ---------- */
 .prev-next {

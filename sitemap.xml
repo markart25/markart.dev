@@ -58,6 +58,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://markart.dev/now/</loc>
+    <priority>0.6</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://markart.dev/research/shannon-entropy/</loc>
     <priority>0.7</priority>
   </url>
