@@ -1,5 +1,46 @@
+# Version control + tooling
 .git
+.gitignore
 .github
+
+# Docker + repo docs (not needed inside the image)
 Dockerfile
 .dockerignore
 README.md
+
+# nginx.conf is copied explicitly to /etc/nginx/conf.d/default.conf
+# — no need to also serve it as a webpage
+nginx.conf
+
+# Internal only — template used to scaffold new project pages
+project-template.html
+
+# Claude Code / assistant settings (may contain preferences, hooks, local state)
+.claude
+
+# Design-audit artefacts (screenshots, reports)
+design-audit
+
+# Playwright CLI state and outputs
+.playwright-cli
+test-results
+playwright-report
+playwright/.cache
+
+# Hallmark / impeccable / taste-skill working files
+.hallmark
+.impeccable
+.taste-skill
+.design-taste-frontend
+*.sloplint.json
+*.sloplint.md
+
+# Local server scratch
+.cache
+
+# Common junk
+node_modules
+.DS_Store
+*.bak
+*.swp
+*~
