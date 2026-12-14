@@ -89,7 +89,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 
 **A research write-up:** same idea, under `research/<slug>/`. Add an `<a class="win win-r" … data-open>` tile in the research workspace and an entry in `RESEARCH` in `desk.js`. The grid adds columns by itself (two rows up to eight write-ups, then three).
 
-The counts on the desktop ("10 items", fastfetch's Projects/Research lines, "6 write-ups") are worked out from the markup by `workspaces.js`, so there's nothing to update by hand.
+The counts on the desktop ("11 items", fastfetch's Projects/Research lines, "6 write-ups") are worked out from the markup by `workspaces.js`, so there's nothing to update by hand.
 
 **A resource:** copy one `<section class="win rs-win">` block in `resources/index.html`; the page's grid makes room for it.
 

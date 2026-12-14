@@ -31,6 +31,7 @@
   ];
   const PROJECTS = [
     ['/mste/', 'mste', 'nano-style terminal editor'],
+    ['/vibe/', 'vibe', 'keeps the machine awake for Claude Code'],
     ['/markdots/', 'markdots', 'Hyprland dotfiles'],
     ['/dice-bot/', 'dice-bot', 'Discord dice bot'],
     ['/homeserver/', 'home server', 'self-hosted home lab'],
@@ -137,21 +138,52 @@
      Navigation with a window transition
      ------------------------------------------------------------------ */
   let navigating = false;
+  let navGuard = null;
 
-  // Clear any names left over if we come back via bfcache
-  addEventListener('pageshow', (e) => {
+  // Undo everything a leave animation left behind: view-transition names, the
+  // ghost window, and the fill:'both' fades (only our own WAAPI animations;
+  // CSS animations like the focus border are left alone).
+  function resetNav() {
     navigating = false;
-    if (!e.persisted) return;
+    if (navGuard) { navGuard(); navGuard = null; }
     document.querySelectorAll('[style*="view-transition"]').forEach((el) => {
       el.style.viewTransitionName = '';
       el.style.viewTransitionClass = '';
     });
     document.querySelectorAll('.desk-ghost').forEach((g) => g.remove());
-    document.querySelectorAll('.win').forEach((w) => w.getAnimations?.().forEach((a) => a.cancel()));
+    document.getAnimations?.().forEach((a) => {
+      if (!(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)) a.cancel();
+    });
     root.style.opacity = '';
+  }
+
+  // Coming back via bfcache: the page is exactly as we left it, mid-fade
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) resetNav();
+    else navigating = false;
   });
 
-  function go(href) { location.href = href; }
+  // A navigation that never completes (Stop, Esc, a dead link) fires no
+  // pageshow. If the visitor is still interacting with this page a moment
+  // after leaving it, or 8s pass, put the page back and unlock navigation.
+  function guardNav() {
+    if (navGuard) navGuard();
+    const t0 = performance.now();
+    const onInput = () => { if (performance.now() - t0 > 1200) resetNav(); };
+    const timer = setTimeout(resetNav, 8000);
+    addEventListener('pointerdown', onInput, true);
+    addEventListener('keydown', onInput, true);
+    navGuard = () => {
+      clearTimeout(timer);
+      removeEventListener('pointerdown', onInput, true);
+      removeEventListener('keydown', onInput, true);
+    };
+  }
+
+  function go(href) {
+    guardNav();
+    location.href = href;
+  }
 
   // Open `href` out of the window element `win` (a tile on the home desktop).
   // `others` are the windows that should close around it.
@@ -643,6 +675,12 @@
      ------------------------------------------------------------------ */
   let gMode = false, gTimer = 0;
   document.addEventListener('keydown', (e) => {
+    const lb = document.querySelector('.lightbox.visible');
+    if (lb) {
+      // the lightbox handles Esc itself; q closes it too, nothing else gets through
+      if (e.key === 'q' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); lb.querySelector('.lb-close')?.click(); }
+      return;
+    }
     const ov = openOverlayEl();
     if (ov) {
       if (e.key === 'Escape') { e.preventDefault(); closeOverlay(ov); }

@@ -28,7 +28,9 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const windowsOf = (ws) => [...ws.querySelectorAll(':scope > .win')];
   const hashIndex = () => {
-    let h = decodeURIComponent(location.hash.slice(1));
+    // a bad escape (#%, a truncated share link) would throw and kill the desktop
+    let h = location.hash.slice(1);
+    try { h = decodeURIComponent(h); } catch {}
     h = ALIASES[h] || h;
     return ids.indexOf(h);
   };

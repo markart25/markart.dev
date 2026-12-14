@@ -80,7 +80,7 @@
   }
 
   addEventListener('keydown', (e) => {
-    if (!W.deskMode || overlayOpen() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.defaultPrevented || !W.deskMode || overlayOpen() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (inOverview()) { overviewKeys(e); return; }
     if (e.key === 'f') { e.preventDefault(); const w = focusedWin(); if (w) toggleFullscreen(w); }
     else if (e.key === 'Escape') { if (exitFullscreen(W.wss[W.cur])) e.preventDefault(); }

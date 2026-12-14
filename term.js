@@ -378,11 +378,18 @@
     const rgb = (n) => `rgb(${css.getPropertyValue(`--${n}-r`)}, ${css.getPropertyValue(`--${n}-g`)}, ${css.getPropertyValue(`--${n}-b`)})`;
     const C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--pal-4').trim() || '#ffd166', dot: 'rgba(255,255,255,0.06)' };
 
-    let best = Number(localStorage.getItem('snake-best') || 0);
+    let best = 0;
+    try { best = Number(localStorage.getItem('snake-best') || 0) || 0; } catch {}
     let body, dir, queue, food, score, timer, state; // state: ready | run | over | paused
+    // pick from the cells that are actually free; false when the snake fills the board
     const placeFood = () => {
-      do food = [Math.floor(Math.random() * cols), Math.floor(Math.random() * rows)];
-      while (body.some(([x, y]) => x === food[0] && y === food[1]));
+      const taken = new Set(body.map(([x, y]) => y * cols + x));
+      const free = [];
+      for (let i = 0; i < cols * rows; i++) if (!taken.has(i)) free.push(i);
+      if (!free.length) return false;
+      const c = free[Math.floor(Math.random() * free.length)];
+      food = [c % cols, Math.floor(c / cols)];
+      return true;
     };
     const reset = () => {
       const cy = Math.floor(rows / 2), cx = Math.floor(cols / 3);
@@ -418,7 +425,7 @@
       body.unshift([nx, ny]);
       if (nx === food[0] && ny === food[1]) {
         score++;
-        placeFood();
+        if (!placeFood()) { draw(); return over(true); }
         clearInterval(timer);
         timer = setInterval(step, Math.max(55, 115 - score * 3));
         status();
@@ -431,12 +438,13 @@
       clearInterval(timer);
       timer = setInterval(step, Math.max(55, 115 - score * 3));
     }
-    function over() {
+    function over(won = false) {
       clearInterval(timer);
       state = 'over';
+      if (won) Desk.notify?.({ app: 'snake', title: 'you filled the board', body: `${score}. that’s the whole game.`, timeout: 4000 });
       if (score > best) {
         best = score;
-        localStorage.setItem('snake-best', String(best));
+        try { localStorage.setItem('snake-best', String(best)); } catch {}
         if (score > 0) Desk.notify?.({ app: 'snake', title: 'new high score', body: `${score}. not bad.`, timeout: 3000 });
       }
       status();
@@ -573,10 +581,10 @@
   out.addEventListener('click', (e) => {
     const a = e.target.closest('a.term-link');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    if (a.dataset.cd) return Desk.goWorkspace?.(a.dataset.cd);
+    if (a.dataset.cd) { e.preventDefault(); return Desk.goWorkspace?.(a.dataset.cd); }
     const f = everything.find((x) => x.href === a.getAttribute('href'));
-    if (f) openPage(f);
+    // site pages open with the window transition; anything else (a ?wall= share link) is a plain link
+    if (f) { e.preventDefault(); openPage(f); }
   });
 
   function focusTerminal() {

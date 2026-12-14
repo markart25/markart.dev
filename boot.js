@@ -9,6 +9,8 @@
 (() => {
   const root = document.documentElement;
   if (!root.classList.contains('booting')) return;
+  // boot.js is running, so the <head> failsafe (for when it can't) can stand down
+  clearTimeout(window.__bootFailsafe);
 
   const n = (sel) => document.querySelectorAll(sel).length;
   const projects = n('.plist .prow');
@@ -61,7 +63,7 @@
   function skip(e) {
     if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
     e.preventDefault?.();
-    e.stopPropagation();
+    e.stopImmediatePropagation();
     finish();
   }
   addEventListener('keydown', skip, true);

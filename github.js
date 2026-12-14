@@ -36,6 +36,14 @@
       p.textContent = 'couldn’t reach GitHub just now. Try again in a bit.';
       feed.appendChild(p);
     }
+    const layout = document.querySelector('.win-graph .contrib-layout');
+    if (layout) {
+      layout.textContent = '';
+      const p = document.createElement('p');
+      p.className = 'activity-offline';
+      p.textContent = 'the contribution graph couldn’t load. It’ll be back on the next visit.';
+      layout.appendChild(p);
+    }
     return;
   }
 

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vibe · markart.dev</title>
+  <meta name="description" content="A terminal app for Linux and macOS that keeps your machine awake while Claude Code works, then lets it sleep again when the work is done.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/vibe/">
+  <meta property="og:title" content="vibe · markart.dev">
+  <meta property="og:description" content="A terminal app for Linux and macOS that keeps your machine awake while Claude Code works, then lets it sleep again when the work is done.">
+  <meta property="og:image" content="https://markart.dev/og/vibe.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/vibe.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <script src="/theme.js?v=9"></script>
+  <style>
+    /* short commands in the tables never break mid-flag */
+    #modes .compare-table code { white-space: nowrap; }
+  </style>
+</head>
+<body class="sub" data-ws="projects">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-title="~/projects/vibe/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/vibe/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+        <article>
+          <h1>vibe</h1>
+          <p class="meta">Python · curses · Linux · macOS</p>
+
+          <p>
+            Keeps your machine awake while Claude Code works. A terminal app that holds a
+            sleep lock for exactly as long as the work needs it: on a timer, until a time
+            of day, until Claude Code is done, until a process exits, or for as long as a
+            command runs. One Python file, no dependencies.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/vibe">View on GitHub</a>
+            <a class="btn-ghost" href="#lock">How the lock works ↓</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Project tags">
+            <li>Python</li>
+            <li>curses</li>
+            <li>Linux + macOS</li>
+            <li>standard library only</li>
+            <li>~3k LOC</li>
+            <li>54 tests</li>
+          </ul>
+
+          <figure class="screenshot">
+            <img src="/projects/vibe.png" alt="vibe's TUI in kitty: the VIBE logo, a green AWAKE badge, a large pixel-font countdown reading 01:29:58, rows of buttons, and a table listing one Claude Code session that is working." width="2400" height="1419">
+            <figcaption>A 1h 30m timer. The Claude Code session in the table is the one that was writing this page.</figcaption>
+          </figure>
+
+          <section class="anchor" id="problem">
+            <h2>The problem</h2>
+            <p>
+              You give Claude Code a long task and walk away. Twenty minutes later the
+              laptop’s idle timer suspends the machine, and the agent freezes mid-task. The
+              usual fixes are blunt: turn off sleep in your settings and forget to turn it
+              back on, or run <code>caffeinate</code> / <code>systemd-inhibit</code> by hand
+              and guess how long you need.
+            </p>
+            <p>
+              vibe holds the lock for exactly as long as the work needs it. When vibe stops,
+              the lock goes with it, however vibe stops.
+            </p>
+          </section>
+
+          <section class="anchor" id="modes">
+            <h2>Ways to stay awake</h2>
+            <div class="compare-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Mode</th>
+                    <th scope="col">Run vibe with</th>
+                    <th scope="col">Lets the machine sleep when</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Timer</th><td><code>2h</code>, <code>90m</code>, <code>1:30</code></td><td>the time’s up, with a notification 5 minutes before so you can add more</td></tr>
+                  <tr><th scope="row">Until a time</th><td><code>@18:30</code>, <code>6pm</code></td><td>that time of day comes round</td></tr>
+                  <tr><th scope="row">Infinite</th><td><code>inf</code></td><td>you stop it</td></tr>
+                  <tr><th scope="row">Claude</th><td><code>claude</code></td><td>Claude Code is done, or every session has been waiting for you for 10 minutes</td></tr>
+                  <tr><th scope="row">Process</th><td><code>--pid 4242</code>, <code>--pid cargo</code></td><td>that PID exits, or every process with that name</td></tr>
+                  <tr><th scope="row">Wrapped command</th><td><code>-- make build</code></td><td>the command finishes (vibe exits with its exit code)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Running <code>vibe</code> on its own opens the TUI: a pixel-font countdown, an
+              animated logo and buttons for all of the above, by keyboard or mouse. It adapts
+              to any terminal size, down to a tiny fallback view.
+            </p>
+          </section>
+
+          <section class="anchor" id="claude">
+            <h2>Claude mode</h2>
+            <p>
+              Without hooks, claude mode stays awake while any Claude Code CLI is running,
+              plus 2 minutes in case you start another. <code>vibe hooks install</code> adds
+              a <code>vibe hook</code> command to Claude Code’s settings for
+              <code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>Stop</code> and
+              <code>SessionEnd</code>. Each Claude process then writes one small JSON file
+              saying whether it’s working or waiting for you, so a session left at the prompt
+              overnight doesn’t keep the laptop awake.
+            </p>
+            <p>
+              If a session crashes without saying goodbye, vibe notices the process is gone
+              and drops its file. Detection matches the <code>claude</code> CLI and the npm
+              package, not the desktop app.
+            </p>
+
+            <div class="terminal-mock" role="img" aria-label="Terminal output of vibe hooks, vibe status and vibe statusline while vibe keeps the machine awake for a working Claude Code session.">
+              <div class="tm-bar"><span class="tm-title">~</span></div>
+              <div class="tm-body"><span class="tm-prompt">$</span> vibe hooks
+hooks: installed in ~/.claude/settings.json
+claude 378848   <span class="tm-good">● working</span>          for 4m 38s   ~/coding/markart.dev
+
+<span class="tm-prompt">$</span> vibe status
+vibe 378118   tui       awake · until Claude Code is done
+
+<span class="tm-prompt">$</span> vibe statusline
+<span class="tm-good">☕ awake · ◆ claude</span></div>
+            </div>
+            <p>
+              <code>vibe statusline install</code> puts that last line in Claude Code’s own
+              status line, refreshed every 5 seconds. If you already have a status line,
+              vibe leaves it alone and tells you to print <code>vibe statusline</code> from
+              yours.
+            </p>
+          </section>
+
+          <section class="anchor" id="lock">
+            <h2>How the lock works</h2>
+            <div class="compare-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col"></th>
+                    <th scope="col">Linux</th>
+                    <th scope="col">macOS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Sleep lock</th><td><code>systemd-inhibit --what=sleep:handle-lid-switch</code> (adds <code>idle</code> with the screen&nbsp;on)</td><td><code>caffeinate -i -s</code> (adds <code style="white-space:nowrap">-d</code> with the screen&nbsp;on)</td></tr>
+                  <tr><th scope="row">Why it can’t outlive vibe</th><td>the inhibitor’s child reads a pipe vibe holds open, so it exits as soon as vibe dies</td><td><code>caffeinate -w &lt;vibe’s pid&gt;</code> exits with vibe</td></tr>
+                  <tr><th scope="row">Battery</th><td><code>/sys/class/power_supply</code></td><td><code>pmset -g batt</code></td></tr>
+                  <tr><th scope="row">Sleep / lock at the end</th><td><code>systemctl suspend</code> / <code>loginctl lock-session</code></td><td><code>pmset sleepnow</code> / <code>pmset displaysleepnow</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>On Linux, the thing holding the lock is <code>cat</code>, reading from a pipe that vibe keeps open:</p>
+<pre><code>systemd-inhibit --what=sleep:handle-lid-switch --who=vibe \
+  --why="vibe: keeping Claude Code alive" --mode=block cat</code></pre>
+            <p>
+              If vibe dies in any way, even <code>kill -9</code>, the pipe closes,
+              <code>cat</code> exits, <code>systemd-inhibit</code> exits and the lock goes with
+              it. Nothing can be left behind keeping the machine awake.
+            </p>
+            <p>
+              Timers count on a clock that keeps going while the machine is asleep
+              (<code>CLOCK_BOOTTIME</code> on Linux), so a timer still ends on time if the
+              machine sleeps anyway.
+            </p>
+          </section>
+
+          <section class="anchor" id="safety">
+            <h2>Safety and alerts</h2>
+            <ul>
+              <li><strong>Battery guard:</strong> on battery power it stops below a limit (15% by default), so a long run can’t drain the laptop flat.</li>
+              <li><strong>At the end:</strong> optionally put the machine to sleep or lock the screen when a session ends by itself, after a 10-second countdown you can cancel.</li>
+              <li><strong>Alerts:</strong> desktop notifications when a session ends, and phone alerts through an <a href="https://ntfy.sh">ntfy</a> topic.</li>
+              <li><strong>Scripting:</strong> <code>--headless</code> prints one line per event, and <code>vibe status</code> / <code>vibe stop</code> find and control every running vibe.</li>
+            </ul>
+
+            <ul class="stat-tiles" aria-label="Project at a glance">
+              <li><span class="st-num">3,052</span><span class="st-lbl">lines of Python</span></li>
+              <li><span class="st-num">0</span><span class="st-lbl">deps beyond stdlib</span></li>
+              <li><span class="st-num">54</span><span class="st-lbl">unittest tests</span></li>
+              <li><span class="st-num">2</span><span class="st-lbl">platforms</span></li>
+            </ul>
+          </section>
+
+          <section class="anchor" id="tests">
+            <h2>Tests</h2>
+            <p>
+              They cover parsing, the config, the session logic, Claude detection and hooks,
+              editing Claude’s settings, phone alerts against a local server, and real
+              headless runs that take an actual sleep lock. Everything runs in temp dirs,
+              never your real config. Here’s vibe keeping the machine awake for its own test
+              suite:
+            </p>
+            <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 54 tests and passes.">
+              <div class="tm-bar"><span class="tm-title">~/coding/vibe</span></div>
+              <div class="tm-body"><span class="tm-prompt">$</span> vibe -- python3 -m unittest discover tests
+<span class="tm-dim">......................................................</span>
+----------------------------------------------------------------------
+Ran 54 tests in 8.374s
+
+<span class="tm-good">OK</span>
+<span class="tm-dim">vibe: `python3 -m unittest discover tests` finished — your machine can sleep again
+vibe: kept your machine awake for 9s. sleep is allowed again.</span></div>
+            </div>
+          </section>
+
+          <section class="anchor" id="install">
+            <h2>Install</h2>
+<pre><code>git clone https://github.com/markart25/vibe.git
+cd vibe
+./install.sh            # links vibe.py to ~/.local/bin/vibe
+
+vibe                    # open the TUI
+vibe claude             # stay awake until Claude Code is done
+vibe hooks install      # let it tell working from waiting
+vibe statusline install # show it in Claude Code's status line</code></pre>
+            <p>Python 3.9+ and nothing else. On macOS the built-in <code>python3</code> works.</p>
+          </section>
+
+          <section class="anchor" id="limits">
+            <h2>Limits</h2>
+            <div class="callout warn">
+              <ul>
+                <li>On macOS, closing the lid on battery always sleeps. <code>caffeinate</code> can’t stop that.</li>
+                <li>On Linux, keeping the <em>screen</em> on depends on the desktop honouring logind’s idle lock (hypridle and KDE do; GNOME gets <code>gnome-session-inhibit</code>).</li>
+                <li>The macOS paths are written to Apple’s documented flags but haven’t been run on a Mac yet.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="anchor" id="next">
+            <h2>What's next</h2>
+            <div class="callout tip">
+              <p><strong>Ideas for later.</strong> Nothing promised:</p>
+              <ul>
+                <li>Auto-start: let the hooks launch a background vibe whenever a Claude starts working.</li>
+                <li>Count a Claude stuck on a permission prompt as “waiting”.</li>
+                <li>Press enter on a row of the Claude table to jump to that session’s terminal window.</li>
+                <li>Phone remote control (<code>+1h</code>, <code>stop</code>) through ntfy.</li>
+                <li><code>vibe log</code>: a history of past sessions.</li>
+                <li>An AUR package / <code>pipx install</code>.</li>
+              </ul>
+            </div>
+          </section>
+
+          <p><a href="https://github.com/markart25/vibe">View on GitHub →</a></p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=7"></script>
+  <script src="/copy.js?v=2"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=5"></script>
+  <script src="/reading.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

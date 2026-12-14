@@ -3,6 +3,7 @@
 (() => {
   const ORDER = [
     { slug: 'mste',             title: 'mste',             tag: 'Terminal editor' },
+    { slug: 'vibe',             title: 'vibe',             tag: 'Sleep lock TUI' },
     { slug: 'markdots',         title: 'markdots',         tag: 'Dotfiles' },
     { slug: 'dice-bot',         title: 'dice-bot',         tag: 'Discord bot' },
     { slug: 'homeserver',       title: 'home server',      tag: 'Home lab' },

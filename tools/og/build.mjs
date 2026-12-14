@@ -45,6 +45,7 @@ if (only.length) pages = pages.filter((p) => only.includes(p.slug) || only.inclu
 // the home page's projects window is captured instead
 const SHOTS = {
   mste: 'projects/thumbs/mste.webp',
+  vibe: 'projects/thumbs/vibe.webp',
   'blackjack-rust': 'projects/thumbs/blackjack.webp',
   markdots: 'projects/thumbs/markdots.webp',
   markfolio: 'projects/thumbs/markfolio-2025.webp',
