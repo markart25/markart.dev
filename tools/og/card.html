@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>og card</title>
+<!-- Template for the 1200×630 link-preview images in /og/. Rendered by
+     tools/og/build.mjs; not part of the site. -->
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #07070b; }
+  body::before, body::after { display: none !important; }
+  .card { position: fixed; inset: 0; font-family: var(--font-body); color: #f2f3f7; }
+  .wall { position: absolute; inset: 0; background: var(--wallpaper) center / cover; }
+  .wall::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,7,11,.35), rgba(7,7,11,.55)); }
+  .bar {
+    position: absolute; left: 22px; right: 22px; top: 18px; height: 44px;
+    display: flex; align-items: center; gap: 14px; padding: 0 16px;
+    border-radius: 12px; background: rgba(12,12,17,.82); border: 1px solid rgba(255,255,255,.08);
+    font: 500 15px/1 var(--font-mono); color: #9a9db0;
+  }
+  .bar svg { width: 20px; height: 20px; color: rgb(var(--accent-r),var(--accent-g),var(--accent-b)); }
+  .ws { display: flex; gap: 4px; }
+  .ws span { padding: 6px 10px; border-radius: 7px; }
+  .ws span.on { background: rgb(var(--accent-r),var(--accent-g),var(--accent-b)); color: #0c0c11; font-weight: 700; }
+  .bar .t { margin-left: auto; color: #e9eaf0; }
+  .win {
+    position: absolute; left: 22px; right: 22px; top: 74px; bottom: 22px;
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 14px; background: rgba(13,13,19,.88);
+    box-shadow: 0 0 0 2px rgb(var(--accent-r),var(--accent-g),var(--accent-b)), 0 30px 60px -20px rgba(0,0,0,.8);
+  }
+  .head {
+    flex: none; display: flex; align-items: center; height: 46px; padding: 0 20px;
+    border-bottom: 1px solid rgba(255,255,255,.08); font: 500 16px/1 var(--font-mono); color: #8d90a3;
+  }
+  .head .k { margin-left: auto; color: rgb(var(--accent-r),var(--accent-g),var(--accent-b)); }
+  .body { flex: 1; min-height: 0; display: flex; gap: 40px; padding: 40px 48px 36px; }
+  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tags { font: 600 17px/1.4 var(--font-mono); color: rgb(var(--accent-r),var(--accent-g),var(--accent-b)); }
+  h1 {
+    margin: 14px 0 0; font-size: var(--ts, 78px); font-weight: 900; font-stretch: 125%;
+    letter-spacing: -0.035em; line-height: 0.95; color: #f4f5f9; text-wrap: balance;
+  }
+  p.desc {
+    margin: 22px 0 0; font-size: 25px; line-height: 1.42; color: #b4b7c6;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .url { margin-top: auto; font: 600 19px/1 var(--font-mono); color: #e9eaf0; }
+  .url b { color: rgb(var(--accent-r),var(--accent-g),var(--accent-b)); font-weight: 600; }
+  .shot {
+    flex: 0 0 47%; align-self: center; border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.14); box-shadow: 0 24px 50px -20px rgba(0,0,0,.9); background: #000;
+  }
+  .shot img { display: block; width: 100%; height: auto; max-height: 410px; object-fit: cover; object-position: top left; }
+  .has-shot h1 { --ts: 64px; }
+  .raw { position: absolute; inset: 0; background: center / cover no-repeat; }
+  /* text-only cards (pages, research): bigger type, centred in the window */
+  .body { position: relative; }
+  .win:not(.has-shot) .text { justify-content: center; padding-bottom: 44px; }
+  .win:not(.has-shot) h1 { --ts: 98px; }
+  .win:not(.has-shot) p.desc { font-size: 30px; max-width: 34em; -webkit-line-clamp: 3; }
+  .win:not(.has-shot) .tags { font-size: 19px; }
+  .win:not(.has-shot) .url { position: absolute; left: 48px; bottom: 36px; }
+  .nb { white-space: nowrap; }
+</style>
+</head>
+<body>
+<span id="wallpaper-credit" hidden><span class="wc-name"></span></span>
+<div class="card" id="card"></div>
+<script>
+  // build.mjs calls render() with the page's data
+  window.render = (d) => {
+    const c = document.getElementById('card');
+    if (d.raw) { c.innerHTML = `<div class="raw" style="background-image:url('${d.raw}')"></div>`; return; }
+    const esc = (s) => String(s || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const ws = ['~', 'about', 'projects', 'research', 'activity', 'contact'];
+    c.innerHTML = `
+      <div class="wall"></div>
+      <div class="bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg>
+        <div class="ws">${ws.map((w, i) => `<span class="${w === d.ws ? 'on' : ''}">${i + 1}${w === d.ws ? ' ' + w : ''}</span>`).join('')}</div>
+        <span class="t">markart.dev</span>
+      </div>
+      <div class="win ${d.img ? 'has-shot' : ''}">
+        <div class="head"><span>${esc(d.path)}</span><span class="k">${esc(d.kind)}</span></div>
+        <div class="body">
+          <div class="text">
+            <div class="tags">${esc(d.tags)}</div>
+            <h1>${esc(d.title).replace(/(\S+-\S+)/g, '<span class="nb">$1</span>')}</h1>
+            <p class="desc">${esc(d.desc)}</p>
+            <div class="url">markart.dev<b>${esc(d.url)}</b></div>
+          </div>
+          ${d.img ? `<div class="shot"><img src="${d.img}" alt=""></div>` : ''}
+        </div>
+      </div>`;
+    // shrink long titles until they fit in three lines
+    const h = c.querySelector('h1');
+    let size = parseFloat(getComputedStyle(h).fontSize);
+    while (h.scrollHeight > size * 0.95 * 3 + 4 && size > 40) { size -= 4; h.style.fontSize = size + 'px'; }
+  };
+</script>
+</body>
+</html>

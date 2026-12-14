@@ -1,411 +1,356 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>markart.dev · markart.dev</title>
-  <meta name="description" content="This site: plain HTML, CSS and vanilla JS, no build step. Themed from a random wallpaper, deployed via Actions to a home server.">
+  <meta name="description" content="This site: a Hyprland-style desktop in a browser tab. Plain HTML, CSS and vanilla JS, no build step, themed from a random wallpaper and deployed via Actions to a home server.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/markart-dev/">
+  <meta property="og:title" content="markart.dev · markart.dev">
+  <meta property="og:description" content="This site: a Hyprland-style desktop in a browser tab. Plain HTML, CSS and vanilla JS, no build step, themed from a random wallpaper and deployed via Actions to a home server.">
+  <meta property="og:image" content="https://markart.dev/og/markart-dev.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/markart-dev.jpg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <script src="/theme.js?v=9"></script>
 </head>
-<body>
+<body class="sub" data-ws="projects">
 
-  <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="/">markart.dev</a>
-      <nav aria-label="Main">
-        <ul>
-          <li><a href="/#projects">Projects</a></li>
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
       </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="wrap">
-    <a class="back" href="/#projects">← All projects</a>
+  <main class="win win-doc" id="main" data-app="glow" data-title="~/projects/markart-dev/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/markart-dev/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
 
-    <article>
-      <h1>markart.dev</h1>
-      <p class="meta">HTML · CSS · JavaScript · Docker · nginx · GH Actions</p>
 
-      <p>
-        You're already using it. This is the page about the page you're on — the fonts
-        you're reading, the accent colour pulled from a random wallpaper behind this
-        text, the little dot that followed your cursor a moment ago. The demo isn't
-        a screenshot further down. The demo is the browser tab.
-      </p>
+        <article>
+          <h1>markart.dev</h1>
+          <p class="meta">HTML · CSS · JavaScript · Docker · nginx · GH Actions</p>
 
-      <p>
-        Same site, two domains:
-        <a href="https://markart.dev">markart.dev</a> and
-        <a href="https://artyukhov.co.uk">artyukhov.co.uk</a>. Both point at the
-        same container on my home server through Cloudflare — the nicer-looking
-        one and the one with my actual name on it.
-      </p>
+          <p>
+            You’re already using it. The home page is a pretend Linux desktop: a
+            Hyprland-style tiling setup running in a browser tab, with workspaces, a
+            status bar, windows that open into pages and a terminal you can type into.
+            This page is one of those windows.
+          </p>
+          <p>
+            Same site, two domains:
+            <a href="https://markart.dev">markart.dev</a> and
+            <a href="https://artyukhov.co.uk">artyukhov.co.uk</a>. Both point at the
+            same container on my home server through Cloudflare: the nicer-looking
+            one and the one with my actual name on it.
+          </p>
 
-      <div class="cta-row">
-        <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">
-          View source on GitHub
-        </a>
-        <a class="btn-ghost" href="/">Back to the home page</a>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">View source on GitHub</a>
+            <a class="btn-ghost" href="/">Back to the desktop</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Stack">
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>JavaScript</li>
+            <li>View Transitions</li>
+            <li>Docker</li>
+            <li>nginx</li>
+            <li>GitHub Actions</li>
+            <li>GHCR</li>
+            <li>Cloudflare</li>
+            <li>0 build steps</li>
+          </ul>
+
+          <h2 id="desktop" class="anchor">The desktop</h2>
+          <p>
+            The idea is that the site should look like the computer it was made on. My
+            daily driver is Arch with Hyprland (<a href="/markdots/">dotfiles here</a>),
+            so the home page borrows its shape: a bar along the top, numbered
+            workspaces, and tiled windows with a spinning accent border on the one in
+            focus. On a phone it falls back to a normal scrolling page with the same
+            windows stacked.
+          </p>
+          <p>Everything you can do on it:</p>
+          <ul class="mad-egg-list" aria-label="Things the desktop does">
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Workspaces</span>
+                <span class="mad-egg-where">scroll · <span class="kbd">1</span>–<span class="kbd">6</span> · swipe on phones</span>
+              </div>
+              <p class="mad-egg-desc">The home page is six workspaces: hello, about, projects, research, activity, contact. One scroll flick is one workspace, and the windows close and reopen as you go, like switching desktops in Hyprland.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Windows that open into pages</span>
+                <span class="mad-egg-where">click any window that links somewhere</span>
+              </div>
+              <p class="mad-egg-desc">The tile you click grows into the full page, and the other windows on that workspace shrink away. Press <span class="kbd">q</span> and the page shrinks back into the tile it came from.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Project preview</span>
+                <span class="mad-egg-where">workspace 3</span>
+              </div>
+              <p class="mad-egg-desc">Moving down the project list scrolls a strip of previews alongside it. <span class="kbd">Enter</span> opens the selected one.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Overview</span>
+                <span class="mad-egg-where">press <span class="kbd">o</span> or the grid button in the bar</span>
+              </div>
+              <p class="mad-egg-desc">Zooms out to every workspace at once. Arrow keys or a click to pick one.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Fullscreen</span>
+                <span class="mad-egg-where"><span class="kbd">f</span> or double-click a title</span>
+              </div>
+              <p class="mad-egg-desc">Any window on the home page can take over its workspace. <span class="kbd">Esc</span> puts it back.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">A terminal that answers</span>
+                <span class="mad-egg-where">press <span class="kbd">t</span>, workspace 1</span>
+              </div>
+              <p class="mad-egg-desc">Type <code>help</code>. It knows <code>ls</code>, <code>cd</code>, <code>open</code>, <code>fastfetch</code>, <code>wal</code>, <code>hyprctl dispatch workspace</code> and a few jokes. Tab completes, arrow keys go through history.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Tools that point at projects</span>
+                <span class="mad-egg-where">workspace 2</span>
+              </div>
+              <p class="mad-egg-desc">Click a tool icon (Rust, Python, ESP32…) and it lists every project and write-up that uses it.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Search</span>
+                <span class="mad-egg-where"><span class="kbd">/</span> or <span class="kbd">Ctrl</span>+<span class="kbd">K</span>, on every page</span>
+              </div>
+              <p class="mad-egg-desc">A launcher over every project, write-up and page, plus a few actions.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Wallpaper theming</span>
+                <span class="mad-egg-where">every page load · <span class="kbd">w</span> for a new one</span>
+              </div>
+              <p class="mad-egg-desc"><code>theme.js</code> picks a random wallpaper, samples it on a canvas and sets the accent and an eight-colour palette on <code>:root</code>. Borders, links, the bar and the contribution graph all follow.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Notifications</span>
+                <span class="mad-egg-where">copy an address, change the wallpaper</span>
+              </div>
+              <p class="mad-egg-desc">Little mako-style popups instead of alerts. The contact window’s email and Discord rows copy on click.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Konami code</span>
+                <span class="mad-egg-where">anywhere · ↑ ↑ ↓ ↓ ← → ← → B A</span>
+              </div>
+              <p class="mad-egg-desc">Confetti in the palette colours and an achievement notification. That’s the whole payoff.</p>
+            </li>
+          </ul>
+
+          <h2 id="transition" class="anchor">How the window opening works</h2>
+          <p>
+            Every page is a separate HTML file, so “opening a window” is really a
+            normal page load. The trick is the browser’s cross-document
+            <code>@view-transition</code>. Before leaving the home page, the tile you
+            clicked gets <code>view-transition-name: win-main</code>, and the
+            document window on the next page has the same name. The browser sees one
+            element in two places and morphs it from the tile’s size to full screen.
+            The other windows get their own names and a class that shrinks them away.
+          </p>
+          <p>
+            The page you came from, and where its tile was, go into
+            <code>sessionStorage</code>. Closing a page reads that back, so the window
+            shrinks into the exact tile it came out of, on the right workspace.
+            Browsers without cross-document view transitions get a fallback: a
+            stand-in window animated with the Web Animations API.
+          </p>
+
+          <h2 id="pipeline" class="anchor">Pipeline</h2>
+          <p>
+            Every edit is one <code>git push</code> away from this tab. No preview
+            URLs, no staging, no Vercel dashboard.
+          </p>
+          <div class="stack-diagram" role="list" aria-label="Deployment pipeline">
+            <div class="sd-layer" role="listitem"><span class="sd-label">local edit</span><span class="sd-note">plain files, no build</span></div>
+            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-layer" role="listitem"><span class="sd-label">git push to main</span><span class="sd-note">triggers the workflow</span></div>
+            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-layer" role="listitem"><span class="sd-label">GitHub Actions</span><span class="sd-note">refreshes contributions.json · builds nginx:alpine + the files</span></div>
+            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-layer" role="listitem"><span class="sd-label">push to GHCR</span><span class="sd-note">ghcr.io/markart25/markart.dev:latest</span></div>
+            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-layer" role="listitem"><span class="sd-label">home server pulls the image</span><span class="sd-note">the container restarts on the new image</span></div>
+            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-layer mad-you-are-here" role="listitem"><span class="sd-label">you load the page</span><span class="sd-note">through Cloudflare · hi</span></div>
+          </div>
+          <p>
+            The workflow also runs once a day without a push, so the contribution
+            graph on the activity workspace stays current.
+          </p>
+          <p class="mad-fine-print">
+            The home server is an old HP Envy laptop from around 2020, behind a
+            Cloudflare tunnel, which is why there’s no public IP in your
+            <code>whois</code>. If the box is off, the site is off, a tradeoff I’m
+            fine with.
+          </p>
+
+          <h2 id="stack" class="anchor">Stack</h2>
+          <p>Measured from the repo, December 2026.</p>
+          <ul class="stat-tiles" aria-label="Stack at a glance">
+            <li><span class="st-num">0</span><span class="st-lbl">build steps</span></li>
+            <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
+            <li><span class="st-num">2</span><span class="st-lbl">stylesheets</span></li>
+            <li><span class="st-num">14</span><span class="st-lbl">small JS files</span></li>
+            <li><span class="st-num">~30 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
+            <li><span class="st-num">2</span><span class="st-lbl">self-hosted font families</span></li>
+          </ul>
+          <p>
+            <code>style.css</code> is shared by every page; <code>home.css</code> is
+            the desktop. Each JS file does one job: <code>desk.js</code> runs the
+            bar, search, notifications and the open/close transitions,
+            <code>workspaces.js</code> switches workspaces, <code>tiling.js</code> does
+            fullscreen and the overview, <code>term.js</code> is the terminal,
+            <code>stack.js</code> the tool filter, <code>github.js</code> the activity
+            workspace and <code>theme.js</code> the wallpaper colours. The rest are
+            small helpers for the project pages.
+          </p>
+          <p>
+            The heaviest thing by far is the wallpaper: full-size images, one per
+            load. The fonts (Mona Sans and JetBrains Mono) are self-hosted
+            <code>woff2</code> files, preloaded, with the Latin subset only.
+          </p>
+
+          <h2 id="design-decisions" class="anchor">Design decisions</h2>
+          <p>
+            Choices I made on purpose, next to the usual alternative. None of these
+            are objectively correct; they’re what fits a one-person portfolio I expect
+            to keep running for ten years.
+          </p>
+          <div class="mad-table-wrap">
+            <table class="compare-table" aria-label="Design decisions comparison">
+              <thead>
+                <tr><th scope="col">Decision</th><th scope="col">What people usually do</th><th scope="col">What markart.dev does</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Framework</th><td>React / Next / SvelteKit</td><td class="ct-highlight">None. Plain HTML.</td></tr>
+                <tr><th scope="row">Styling</th><td>Tailwind, utility classes</td><td class="ct-highlight">Two hand-written CSS files</td></tr>
+                <tr><th scope="row">Build step</th><td>Vite, webpack, esbuild</td><td class="ct-highlight">None. Files are the deployable.</td></tr>
+                <tr><th scope="row">Page transitions</th><td>A single-page-app router</td><td class="ct-highlight">Real pages + view transitions</td></tr>
+                <tr><th scope="row">Deploy</th><td>Vercel / Netlify push-on-commit</td><td class="ct-highlight">GH Actions → GHCR → home server</td></tr>
+                <tr><th scope="row">Colour</th><td>Fixed brand palette</td><td class="ct-highlight">Picked from a random wallpaper</td></tr>
+                <tr><th scope="row">Fonts</th><td>Google Fonts</td><td class="ct-highlight">Self-hosted, subset, preloaded</td></tr>
+                <tr><th scope="row">Analytics</th><td>GA, Plausible, Fathom…</td><td class="ct-highlight">None. I don’t need to know.</td></tr>
+                <tr><th scope="row">CMS</th><td>Markdown + static gen, headless CMS</td><td class="ct-highlight">One <code>.html</code> per project</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout note">
+            <p>
+              The “no analytics” line is a choice, not an accident. I’d rather have a
+              slow page than a page that quietly phones home. If someone wants to tell
+              me they liked a project, the contact workspace has my email.
+            </p>
+          </div>
+
+          <h2 id="why-vanilla" class="anchor">Why vanilla</h2>
+          <div class="callout tip">
+            <p>
+              <strong>Control, longevity, fundamentals, fun.</strong> I wanted a site
+              that still builds in ten years with nothing but a text editor, that
+              doesn’t inherit someone else’s framework upgrade schedule, and that
+              forces me to understand every selector that ships. The JS frameworks
+              I’d otherwise use are brilliant, but a one-person portfolio is exactly
+              the wrong place to carry their weight. No dependency churn, no lockfile,
+              no <code>pnpm install</code> breaking at 2am before a demo.
+            </p>
+          </div>
+          <p>
+            The reality check: writing it this way takes more time per feature than
+            reaching for a component library. That’s a feature, not a bug. The
+            constraint forces me to decide whether a feature actually earns its
+            place. Most don’t.
+          </p>
+
+          <h2 id="redo" class="anchor">What I’d do differently</h2>
+          <ul>
+            <li>
+              <strong>Component-ise the shared pieces earlier.</strong> I let the
+              stat tiles, pill rows and stack diagrams accrete across a few pages
+              before pulling them into <code>style.css</code> as a shared vocabulary.
+              The second half of the project pages moved much faster for it.
+            </li>
+            <li>
+              <strong>Give project pages a <code>&lt;template&gt;</code> skeleton.</strong>
+              Each page is a hand-crafted HTML file, bar and all. That’s fine at this
+              scale, but a small include step, even a tiny bash script that stamps the
+              bar into each file, would stop a stray typo propagating across every page.
+            </li>
+          </ul>
+
+          <h2 id="try-it" class="anchor">Try it</h2>
+          <ul class="mad-try-list">
+            <li>Press <span class="kbd">q</span> and watch this window shrink back into its tile.</li>
+            <li>On the home page, press <span class="kbd">o</span> for the overview.</li>
+            <li>Press <span class="kbd">t</span>, then type <code>fastfetch</code>.</li>
+            <li>Press <span class="kbd">w</span> a few times and watch the whole palette follow the wallpaper.</li>
+            <li>Press <span class="kbd">?</span> for every shortcut.</li>
+          </ul>
+
+          <p><a href="https://github.com/markart25/markart.dev">View on GitHub →</a></p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
       </div>
-
-      <ul class="pill-row" aria-label="Stack">
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>JavaScript</li>
-        <li>Docker</li>
-        <li>nginx</li>
-        <li>GitHub Actions</li>
-        <li>GHCR</li>
-        <li>Cloudflare</li>
-        <li>0 build steps</li>
-      </ul>
-
-      <p>
-        <strong>The site is the demo.</strong> So instead of embedding screenshots or
-        writing a tour, this page points at itself. If something below sounds
-        interesting, scroll back up, poke around the chrome, and you'll find it
-        running. Reload the page and the accent recolours; everything on this card
-        — the headings, the bars, the links, the focus rings — follows.
-      </p>
-
-      <p>
-        What follows is the honest shape of it: the pipeline that put these bytes
-        in front of you, the stack that keeps it tiny, the decisions I made on
-        purpose, the features hiding in plain sight, and a short list of things
-        I'd redo if I started over.
-      </p>
-
-      <h2 id="pipeline" class="anchor">Pipeline</h2>
-
-      <p>
-        Every edit to a project page is one <code>git push</code> away from this
-        browser tab. No preview URLs, no staging, no Vercel dashboard — just a
-        push, a GitHub Actions run, a fresh image in GHCR, and my home server
-        pulling it. Roughly two minutes end-to-end on a good day.
-      </p>
-
-      <div class="stack-diagram" role="list" aria-label="Deployment pipeline">
-        <div class="sd-layer" role="listitem"><span class="sd-label">local edit</span><span class="sd-note">seconds · vim / VS Code</span></div>
-        <div class="sd-arrow" aria-hidden="true">▼</div>
-        <div class="sd-layer" role="listitem"><span class="sd-label">git commit &amp; push</span><span class="sd-note">~2s · origin/main</span></div>
-        <div class="sd-arrow" aria-hidden="true">▼</div>
-        <div class="sd-layer" role="listitem"><span class="sd-label">GitHub Actions trigger</span><span class="sd-note">~25s · build.yml fires</span></div>
-        <div class="sd-arrow" aria-hidden="true">▼</div>
-        <div class="sd-layer" role="listitem"><span class="sd-label">docker build + push to GHCR</span><span class="sd-note">~55s · nginx:alpine + static files</span></div>
-        <div class="sd-arrow" aria-hidden="true">▼</div>
-        <div class="sd-layer" role="listitem"><span class="sd-label">home server pulls image</span><span class="sd-note">~20s · Portainer picks up the new tag</span></div>
-        <div class="sd-arrow" aria-hidden="true">▼</div>
-        <div class="sd-layer" role="listitem"><span class="sd-label">container swap + nginx reload</span><span class="sd-note">~3s · Cloudflare still fronting</span></div>
-        <div class="sd-arrow" aria-hidden="true">▼</div>
-        <div class="sd-layer mad-you-are-here" role="listitem"><span class="sd-label">you refresh and see this</span><span class="sd-note">~2 min total · hi</span></div>
-      </div>
-
-      <p class="mad-fine-print">
-        The home server is an old HP Envy laptop from around 2020, behind a Cloudflare tunnel,
-        which is why there's no public IP in your <code>whois</code>. If the box
-        is off, the site is off — a tradeoff I'm fine with.
-      </p>
-
-      <h2 id="stack" class="anchor">Stack</h2>
-
-      <p>
-        The round numbers of this site, measured honestly. The point isn't that
-        smaller is better everywhere — it's that these numbers earn their keep.
-      </p>
-
-      <ul class="stat-tiles" aria-label="Stack at a glance">
-        <li><span class="st-num">0</span><span class="st-lbl">build steps</span></li>
-        <li><span class="st-num">1</span><span class="st-lbl">shared stylesheet</span></li>
-        <li><span class="st-num">8</span><span class="st-lbl">tiny JS files</span></li>
-        <li><span class="st-num">&lt;40 KB</span><span class="st-lbl">CSS, uncompressed</span></li>
-        <li><span class="st-num">&lt;20 KB</span><span class="st-lbl">JS, gzipped</span></li>
-        <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
-        <li><span class="st-num">~2 min</span><span class="st-lbl">push → live</span></li>
-        <li><span class="st-num">100%</span><span class="st-lbl">works with JS off</span></li>
-      </ul>
-
-      <p>
-        Each JS file is one small job: theme, reveal, copy chips, effects, view
-        transition, prev/next nav, reading time, footer year. If you turn off
-        JavaScript, you lose the wallpaper tint and the fireworks — but the
-        words still read fine.
-      </p>
-
-      <h2 id="design-decisions" class="anchor">Design decisions</h2>
-
-      <p>
-        A short table of choices I made on purpose, and the usual-suspect
-        alternative. None of these are objectively correct — they're what fits
-        a one-person portfolio I expect to keep running for ten years.
-      </p>
-
-      <div class="mad-table-wrap">
-      <table class="compare-table" aria-label="Design decisions comparison">
-        <thead>
-          <tr>
-            <th scope="col">Decision</th>
-            <th scope="col">What people usually do</th>
-            <th scope="col">What markart.dev does</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Framework</th>
-            <td>React / Next / SvelteKit</td>
-            <td class="ct-highlight">None. Plain HTML.</td>
-          </tr>
-          <tr>
-            <th scope="row">Styling</th>
-            <td>Tailwind, utility classes</td>
-            <td class="ct-highlight">One hand-written CSS file</td>
-          </tr>
-          <tr>
-            <th scope="row">Build step</th>
-            <td>Vite, webpack, esbuild</td>
-            <td class="ct-highlight">None. Files are the deployable.</td>
-          </tr>
-          <tr>
-            <th scope="row">Deploy</th>
-            <td>Vercel / Netlify push-on-commit</td>
-            <td class="ct-highlight">GH Actions → GHCR → home server</td>
-          </tr>
-          <tr>
-            <th scope="row">Colour</th>
-            <td>Fixed brand palette</td>
-            <td class="ct-highlight">Picked from a random wallpaper</td>
-          </tr>
-          <tr>
-            <th scope="row">Fonts</th>
-            <td>Self-host, subset, preload</td>
-            <td class="ct-highlight">Google Fonts, two families</td>
-          </tr>
-          <tr>
-            <th scope="row">Analytics</th>
-            <td>GA, Plausible, Fathom…</td>
-            <td class="ct-highlight">None. I don't need to know.</td>
-          </tr>
-          <tr>
-            <th scope="row">CMS</th>
-            <td>Markdown + static gen, headless CMS</td>
-            <td class="ct-highlight">One <code>.html</code> per project</td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-
-      <div class="callout note">
-        <p>
-          The "no analytics" line is a choice, not an accident. I'd rather have
-          a slow page than a page that quietly phones home. If someone wants to
-          tell me they liked a project, there's an email chip on the homepage.
-        </p>
-      </div>
-
-      <h2 id="easter-eggs" class="anchor">Easter eggs</h2>
-
-      <p>
-        Things living on this page right now that you might not have noticed.
-        Each one is a tiny piece of JS, and none of them are load-bearing — if
-        you turn off JavaScript, the words still work.
-      </p>
-
-      <ul class="mad-egg-list" aria-label="Site features hiding in plain sight">
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">Cursor spotlight</span>
-            <span class="mad-egg-where">move the mouse</span>
-          </div>
-          <p class="mad-egg-desc">
-            A soft accent-tinted glow trails your cursor. Fades out when it leaves
-            the window. Off on touch devices.
-          </p>
-        </li>
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">Wallpaper-based theming</span>
-            <span class="mad-egg-where">every page load</span>
-          </div>
-          <p class="mad-egg-desc">
-            <code>theme.js</code> samples a pixel from a random image in
-            <code>/wallpapers/</code> and pushes the <code>--accent</code> and
-            <code>--accent-2</code> RGB channels onto <code>:root</code>. Every
-            gradient, focus ring and link colour on the site follows.
-          </p>
-        </li>
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">Drag the "mark"</span>
-            <span class="mad-egg-where">top-left logo, homepage</span>
-          </div>
-          <p class="mad-egg-desc">
-            The <code>mark</code> in the logo pops off its baseline and bounces
-            around the viewport. There's a reset in the <code>?</code> overlay.
-          </p>
-        </li>
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">Konami code</span>
-            <span class="mad-egg-where">anywhere · ↑ ↑ ↓ ↓ ← → ← → B A</span>
-          </div>
-          <p class="mad-egg-desc">
-            Triggers a short burst of accent-coloured confetti and prints a line
-            in the console. That's the entire payoff — no hidden level.
-          </p>
-        </li>
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">Shortcut overlay</span>
-            <span class="mad-egg-where">press <span class="kbd">?</span></span>
-          </div>
-          <p class="mad-egg-desc">
-            A small panel listing the keyboard shortcuts I actually use —
-            <span class="kbd">g</span> <span class="kbd">h</span> back home,
-            <span class="kbd">/</span> for search, <span class="kbd">esc</span>
-            closes overlays.
-          </p>
-        </li>
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">Image lightbox &amp; reading-time</span>
-            <span class="mad-egg-where">screenshots · long articles</span>
-          </div>
-          <p class="mad-egg-desc">
-            Click any <code>.screenshot</code> figure to open it full-bleed on a
-            blurred backdrop. Research pages get a "~N min read" pill above the
-            title, counted at 200 wpm.
-          </p>
-        </li>
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">Contribution graph</span>
-            <span class="mad-egg-where">homepage, below "Recent activity"</span>
-          </div>
-          <p class="mad-egg-desc">
-            A tiny GitHub-style grid built from <code>/contributions.json</code>,
-            which the deploy workflow refreshes nightly. Hover a cell for the count.
-          </p>
-        </li>
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">Click-to-copy chips</span>
-            <span class="mad-egg-where">homepage · contact section</span>
-          </div>
-          <p class="mad-egg-desc">
-            Click the email or Discord chip to copy it. A little toast slides
-            up from the bottom to confirm. No modal, no "mailto:".
-          </p>
-        </li>
-        <li class="mad-egg">
-          <div class="mad-egg-head">
-            <span class="mad-egg-name">View transitions</span>
-            <span class="mad-egg-where">any in-site link</span>
-          </div>
-          <p class="mad-egg-desc">
-            The browser's native <code>@view-transition</code> gives pages a
-            soft fade across navigation. A JS fallback handles browsers that
-            don't support it yet.
-          </p>
-        </li>
-      </ul>
-
-      <h2 id="budget" class="anchor">The weight budget</h2>
-
-      <p>
-        What gets shipped on a cold load. Fonts are the biggest single cost
-        and the only thing I'd call unfortunate — everything else sits near
-        the noise floor.
-      </p>
-
-      <ul class="feature-bars" aria-label="Approximate page weight by asset type">
-        <li style="--fill: 46%;"><span class="fb-lbl">Google Fonts (Inter + JetBrains Mono)</span><span class="fb-pct">~92 KB</span><span class="fb-track"><span class="fb-fill"></span></span></li>
-        <li style="--fill: 20%;"><span class="fb-lbl">Wallpaper image (one per load, cached)</span><span class="fb-pct">~40 KB</span><span class="fb-track"><span class="fb-fill"></span></span></li>
-        <li style="--fill: 18%;"><span class="fb-lbl">style.css</span><span class="fb-pct">~36 KB</span><span class="fb-track"><span class="fb-fill"></span></span></li>
-        <li style="--fill: 10%;"><span class="fb-lbl">All eight JS files (gzipped)</span><span class="fb-pct">~20 KB</span><span class="fb-track"><span class="fb-fill"></span></span></li>
-      </ul>
-
-      <h2 id="why-vanilla" class="anchor">Why vanilla</h2>
-
-      <div class="callout tip">
-        <p>
-          <strong>Control, longevity, fundamentals, fun.</strong> I wanted a site
-          that still builds in ten years with nothing but a text editor, that
-          doesn't inherit someone else's framework upgrade schedule, and that
-          forces me to understand every selector that ships. The JS frameworks
-          I'd otherwise use are brilliant — but a one-person portfolio is exactly
-          the wrong place to carry their weight. No dependency churn, no lockfile,
-          no <code>pnpm install</code> breaking at 2am before a demo.
-        </p>
-      </div>
-
-      <p>
-        The reality check: writing it this way takes more time per feature than
-        reaching for a component library. That's a feature, not a bug — the
-        constraint forces me to decide whether a feature actually earns its
-        place in the bundle. Most don't.
-      </p>
-
-      <h2 id="redo" class="anchor">What I'd do differently</h2>
-
-      <ul>
-        <li>
-          <strong>Self-host the fonts.</strong> Google Fonts is a rough chunk of
-          every cold load and adds a cross-origin handshake. Two <code>@font-face</code>
-          declarations with a subset would halve it.
-        </li>
-        <li>
-          <strong>Component-ise the shared pieces earlier.</strong> I let the
-          stat tiles, pill rows and stack diagrams accrete across a few pages
-          before pulling them into <code>style.css</code> as a shared vocabulary.
-          The second half of the project pages moved much faster for it.
-        </li>
-        <li>
-          <strong>Give project pages a <code>&lt;template&gt;</code> skeleton.</strong>
-          Right now each page is a hand-crafted HTML file. That's fine at this
-          scale, but a small include-step — even a tiny bash script that stamps
-          a header/footer into each file — would stop a stray typo in the nav
-          propagating across every page.
-        </li>
-      </ul>
-
-      <h2 id="try-it" class="anchor">Try it on this page</h2>
-
-      <p>
-        A short scavenger hunt. Everything here is live on this very tab:
-      </p>
-
-      <ul class="mad-try-list">
-        <li>Reload the page a few times — watch the accent colour drift.</li>
-        <li>Move your mouse slowly across this paragraph. Soft glow.</li>
-        <li>Press <span class="kbd">?</span> for the shortcut overlay.</li>
-        <li>Try the Konami sequence. There's no leaderboard.</li>
-        <li>Click the wallpaper credit pill in the bottom-left to swap the background.</li>
-        <li>Scroll up and back down — the h2 bars reveal in, section by section.</li>
-      </ul>
-
-      <p><a href="https://github.com/markart25/markart.dev">View on GitHub →</a></p>
-    </article>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
-  </footer>
-
-  <script src="/theme.js?v=4"></script>
-  <script src="/transition.js?v=1"></script>
-  <script src="/copy.js"></script>
-  <script src="/reveal.js?v=1"></script>
-  <script src="/effects.js?v=8"></script>
-  <script src="/footer-year.js?v=1"></script>
-  <script src="/prev-next.js?v=3"></script>
-  <script src="/reading.js?v=2"></script>
 
   <style>
     /* Page-local polish only — all shared vocabulary lives in /style.css.
@@ -488,5 +433,12 @@
     }
     .mad-try-list li:hover { color: var(--text); border-left-color: var(--accent); }
   </style>
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=6"></script>
+  <script src="/copy.js?v=2"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=4"></script>
+  <script src="/reading.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
 </body>
 </html>

@@ -1,0 +1,133 @@
+// tools/og/build.mjs — renders the 1200×630 link-preview images in /og/.
+//
+// Not part of the site and not shipped (tools/ is in .dockerignore). Run it
+// when a page's title, description or screenshot changes, or for a new page:
+//
+//   python3 -m http.server 4173            # from the repo root, in another shell
+//   npm i -g playwright && npx playwright install chromium   # once
+//   node tools/og/build.mjs                # all pages
+//   node tools/og/build.mjs mste tennis    # just these
+//
+// Env: BASE (default http://127.0.0.1:4173), PLAYWRIGHT_MODULE (path to
+// playwright or playwright-core if it isn't resolvable), CHROMIUM (binary).
+
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const BASE = process.env.BASE || 'http://127.0.0.1:4173';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const only = process.argv.slice(2);
+
+/* ---------- what each page says about itself ---------- */
+const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, '’').replace(/&middot;/g, '·');
+const text = (s) => unesc(s.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+function readPage(rel) {
+  const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8');
+  const title = text(html.match(/<title>(.*?)<\/title>/s)[1]).replace(/ · markart\.dev$/, '');
+  const desc = unesc(html.match(/<meta name="description" content="([^"]*)"/)[1]);
+  const meta = html.match(/<p class="meta">(.*?)<\/p>/s);
+  const ws = html.match(/<body[^>]*data-ws="([^"]+)"/)?.[1] || 'projects';
+  const path = html.match(/<main[^>]*data-title="([^"]+)"/)?.[1] || `~/${rel}`;
+  const slug = rel.replace(/\//g, '-');
+  const kind = rel.startsWith('research/') ? 'research' : rel === 'tennis' ? 'open source' : ws === 'projects' ? 'project' : 'page';
+  return { rel, slug, url: `/${rel}/`, title, desc, tags: meta ? text(meta[1]) : '', ws, path, kind };
+}
+const dirs = readdirSync(ROOT, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(ROOT, d.name, 'index.html')) && d.name !== 'research')
+  .map((d) => d.name);
+const research = readdirSync(join(ROOT, 'research')).filter((d) => existsSync(join(ROOT, 'research', d, 'index.html'))).map((d) => `research/${d}`);
+let pages = [...dirs, ...research].map(readPage);
+if (only.length) pages = pages.filter((p) => only.includes(p.slug) || only.includes(p.rel));
+
+// real screenshots where a project has one; otherwise the preview art from
+// the home page's projects window is captured instead
+const SHOTS = {
+  mste: 'projects/thumbs/mste.webp',
+  'blackjack-rust': 'projects/thumbs/blackjack.webp',
+  markdots: 'projects/thumbs/markdots.webp',
+  markfolio: 'projects/thumbs/markfolio-2025.webp',
+};
+const PREVIEW_ART = ['dice-bot', 'homeserver', 'facial-sentiment', 'handheld-gps', 'tennis'];
+const WALLS = JSON.parse(readFileSync(join(ROOT, 'theme.js'), 'utf8').match(/WALLPAPERS = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
+const HOME_WALL = '/wallpapers/bluelake.jpg';
+
+const dataUrl = (buf, type) => `data:${type};base64,${buf.toString('base64')}`;
+const fileUrl = (rel) => dataUrl(readFileSync(join(ROOT, rel)), rel.endsWith('.webp') ? 'image/webp' : 'image/png');
+
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+
+/* ---------- the live desktop: home card, markart.dev's shot, preview art ---------- */
+const desk = await browser.newContext({ viewport: { width: 1600, height: 840 }, deviceScaleFactor: 2 });
+await desk.addInitScript((w) => {
+  sessionStorage.setItem('booted', '1');
+  localStorage.setItem('desk-welcomed', '1');
+  if (!sessionStorage.getItem('wallpaper')) sessionStorage.setItem('wallpaper', w);
+}, HOME_WALL);
+const dp = await desk.newPage();
+await dp.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+await dp.waitForFunction(() => sessionStorage.getItem('accent'), null, { timeout: 8000 }).catch(() => {});
+await dp.waitForTimeout(1500);
+const homeShot = await dp.screenshot({ type: 'png', scale: 'css' });
+const art = {};
+for (const slug of PREVIEW_ART) {
+  await dp.goto(`${BASE}/#projects`, { waitUntil: 'networkidle' });
+  await dp.waitForTimeout(500);
+  await dp.evaluate((s) => document.querySelector(`.prow[data-slug="${s}"]`)?.focus(), slug);
+  await dp.waitForTimeout(900);
+  // crop tight around the art itself (plus a margin), not the whole panel
+  const clip = await dp.evaluate(() => {
+    const media = document.querySelector('.pv.is-shown .pv-media');
+    const m = media.getBoundingClientRect();
+    // the tight box around what's actually drawn: text, plus empty leaf
+    // elements like avatars (the stamp is positioned off in a corner, skip it)
+    const kids = [];
+    const walker = document.createTreeWalker(media, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.nodeType === 1 && (n.closest('.stamp') || n.children.length || n.textContent.trim())) continue;
+      if (n.nodeType === 3 && (!n.textContent.trim() || n.parentElement.closest('.stamp'))) continue;
+      if (n.nodeType === 3) { const r = document.createRange(); r.selectNodeContents(n); kids.push(...r.getClientRects()); }
+      else kids.push(n.getBoundingClientRect());
+    }
+    kids.splice(0, kids.length, ...kids.filter((r) => r.width && r.height));
+    const pad = 30;
+    const x0 = Math.max(m.left, Math.min(...kids.map((r) => r.left)) - pad);
+    const y0 = Math.max(m.top, Math.min(...kids.map((r) => r.top)) - pad);
+    const x1 = Math.min(m.right, Math.max(...kids.map((r) => r.right)) + pad);
+    const y1 = Math.min(m.bottom, Math.max(...kids.map((r) => r.bottom)) + pad);
+    return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+  });
+  art[slug] = await dp.screenshot({ type: 'png', clip });
+}
+await desk.close();
+
+/* ---------- render the cards ---------- */
+mkdirSync(join(ROOT, 'og'), { recursive: true });
+async function card(name, data, wall) {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 } });
+  await ctx.addInitScript((w) => {
+    sessionStorage.setItem('wallpaper', w);
+    sessionStorage.removeItem('accent');
+    sessionStorage.removeItem('palette');
+  }, wall);
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/tools/og/card.html`, { waitUntil: 'networkidle' });
+  await p.waitForFunction(() => sessionStorage.getItem('accent'), null, { timeout: 8000 }).catch(() => {});
+  await p.evaluate((d) => window.render(d), data);
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(250);
+  writeFileSync(join(ROOT, 'og', `${name}.jpg`), await p.screenshot({ type: 'jpeg', quality: 86 }));
+  await ctx.close();
+  console.log(`og/${name}.jpg`);
+}
+
+if (!only.length || only.includes('home')) await card('home', { raw: dataUrl(homeShot, 'image/png') }, HOME_WALL);
+for (const [i, pg] of pages.entries()) {
+  let img = null;
+  if (SHOTS[pg.slug]) img = fileUrl(SHOTS[pg.slug]);
+  else if (art[pg.slug]) img = dataUrl(art[pg.slug], 'image/png');
+  else if (pg.slug === 'markart-dev') img = dataUrl(homeShot, 'image/png');
+  await card(pg.slug, { ...pg, img }, WALLS[(i * 4) % WALLS.length]);
+}
+await browser.close();

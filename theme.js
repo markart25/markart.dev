@@ -17,8 +17,35 @@
     '/wallpapers/trees.png',
   ];
 
+  // A wallpaper's short name, as used in share links: /?wall=bluelake
+  const slugOf = (u) => u.split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-');
+  function findWall(q) {
+    const n = String(q || '').trim().toLowerCase().replace(/\.[a-z]+$/, '').replace(/[\s_]+/g, '-');
+    if (!n) return null;
+    return WALLPAPERS.find((u) => slugOf(u) === n) || WALLPAPERS.find((u) => slugOf(u).includes(n)) || null;
+  }
+
+  // Shared link: ?wall=<name> picks the wallpaper (and so the accent, which is
+  // worked out from it the same way every time). The parameter is then taken
+  // out of the address bar so it doesn't override later rerolls on reload.
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.has('wall')) {
+      const shared = findWall(params.get('wall'));
+      if (shared && shared !== sessionStorage.getItem('wallpaper')) {
+        sessionStorage.setItem('wallpaper', shared);
+        sessionStorage.removeItem('accent');
+        sessionStorage.removeItem('palette');
+      }
+      params.delete('wall');
+      const qs = params.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+    }
+  } catch {}
+
   const storedUrl = sessionStorage.getItem('wallpaper');
   const storedAccent = sessionStorage.getItem('accent');
+  const storedPalette = sessionStorage.getItem('palette');
   const url = storedUrl || WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
   if (!storedUrl) sessionStorage.setItem('wallpaper', url);
 
@@ -31,84 +58,112 @@
   if (storedAccent) {
     try { applyAccent(JSON.parse(storedAccent)); } catch {}
   }
+  if (storedPalette) {
+    try { applyPalette(JSON.parse(storedPalette)); } catch {}
+  }
 
   // Extract accent colour from the image if we haven't already this session
-  if (!storedAccent) {
+  if (!storedAccent || !storedPalette) extractFrom(url);
+
+  function extractFrom(src, done) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const colour = extractAccent(img);
-      if (colour) {
-        applyAccent(colour);
-        sessionStorage.setItem('accent', JSON.stringify(colour));
+      const result = extractAccent(img);
+      if (result) {
+        applyAccent(result.accent);
+        applyPalette(result.palette);
+        sessionStorage.setItem('accent', JSON.stringify(result.accent));
+        sessionStorage.setItem('palette', JSON.stringify(result.palette));
       }
+      done && done();
     };
-    img.onerror = () => {};
-    img.src = url;
+    img.onerror = () => done && done();
+    img.src = src;
   }
 
   function nameFromUrl(u) {
     return u.split('/').pop().replace(/\.(jpg|png|jpeg|webp)$/i, '').replace(/[-_]/g, ' ');
   }
 
-  function reroll() {
-    // Pick a different wallpaper than the current one
-    let next;
-    do {
-      next = WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
-    } while (next === sessionStorage.getItem('wallpaper') && WALLPAPERS.length > 1);
-
+  let swapping = false;
+  // Swap to a specific wallpaper: dim + blur, swap once loaded, re-theme
+  function setWallpaper(next, { announce = true, done } = {}) {
+    if (swapping || !next || next === sessionStorage.getItem('wallpaper')) { done && done(); return; }
+    swapping = true;
     sessionStorage.setItem('wallpaper', next);
     sessionStorage.removeItem('accent');
+    sessionStorage.removeItem('palette');
 
-    // Flash + crossfade — briefly dim everything so the colour swap feels intentional
     document.body.classList.add('bg-swapping');
-    setTimeout(() => {
+    const pre = new Image();
+    pre.onload = pre.onerror = () => {
       setBackground(next);
       const credit = document.getElementById('wallpaper-credit');
-      if (credit) credit.querySelector('.wc-name').textContent = nameFromUrl(next);
-      // Extract fresh accent
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const colour = extractAccent(img);
-        if (colour) {
-          applyAccent(colour);
-          sessionStorage.setItem('accent', JSON.stringify(colour));
-        }
-        document.body.classList.remove('bg-swapping');
-      };
-      img.onerror = () => document.body.classList.remove('bg-swapping');
-      img.src = next;
-    }, 220);
+      const nm = credit && credit.querySelector('.wc-name');
+      if (nm) nm.textContent = nameFromUrl(next);
+      extractFrom(next, () => {
+        setTimeout(() => {
+          document.body.classList.remove('bg-swapping');
+          swapping = false;
+          if (announce) window.Desk?.notify?.({ app: 'wallpaper', title: 'new wallpaper', body: `${nameFromUrl(next)} · accent and palette re-themed`, timeout: 2800 });
+          document.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { url: next } }));
+          done && done();
+        }, 60);
+      });
+    };
+    setTimeout(() => { pre.src = next; }, 200);
   }
+  function reroll() {
+    const cur = sessionStorage.getItem('wallpaper');
+    const pool = WALLPAPERS.filter((w) => w !== cur);
+    setWallpaper(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  window.__reroll = reroll;
+  // used by the wallpaper picker (desk.js) and `wal` in the terminal
+  window.__wall = {
+    list: WALLPAPERS,
+    current: () => sessionStorage.getItem('wallpaper'),
+    set: setWallpaper,
+    reroll,
+    name: nameFromUrl,
+    thumb: (u) => `/wallpapers/thumbs/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp`,
+    busy: () => swapping,
+    find: findWall,
+    slug: slugOf,
+    // a link to this page that opens with this wallpaper
+    link: (u = sessionStorage.getItem('wallpaper')) => `${location.origin}${location.pathname}?wall=${slugOf(u)}${location.hash}`,
+  };
 
   function addCredit(url) {
     const name = nameFromUrl(url);
     const add = () => {
-      if (document.getElementById('wallpaper-credit')) return;
-      const el = document.createElement('div');
+      let el = document.getElementById('wallpaper-credit');
+      if (el) {
+        // The waybar already carries a wallpaper module
+        const nm = el.querySelector('.wc-name');
+        if (nm) nm.textContent = name;
+        el.title = `Wallpaper: ${name}. Click to pick another`;
+        // the picker lives in desk.js; without it, just roll a random one
+        el.addEventListener('click', () => (window.Desk?.openWallpapers ? window.Desk.openWallpapers() : reroll()));
+        return;
+      }
+      el = document.createElement('button');
+      el.type = 'button';
       el.id = 'wallpaper-credit';
       el.className = 'wallpaper-credit';
-      el.innerHTML = `<span class="wc-label">wallpaper</span> <span class="wc-name">${name}</span>`;
+      el.innerHTML = `<span class="wc-label">wallpaper</span> <span class="wc-name"></span>`;
+      el.querySelector('.wc-name').textContent = name;
       el.title = 'Click to roll a new wallpaper';
       el.addEventListener('click', reroll);
       document.body.appendChild(el);
     };
-    if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+    if (document.body && document.readyState !== 'loading') add();
+    else document.addEventListener('DOMContentLoaded', add);
   }
 
   function setBackground(url) {
-    const bg = `
-      radial-gradient(1200px 600px at 85% -10%, rgba(var(--accent-r),var(--accent-g),var(--accent-b),0.12), transparent 60%),
-      radial-gradient(900px 500px at -5% 20%, rgba(var(--accent-r),var(--accent-g),var(--accent-b),0.06), transparent 60%),
-      linear-gradient(to bottom, rgba(10,11,16,0.78), rgba(10,11,16,0.92)),
-      url("${url}")
-    `;
     document.documentElement.style.setProperty('--wallpaper', `url("${url}")`);
-    // Set on body once DOM ready
-    const apply = () => { document.body.style.backgroundImage = bg; };
-    if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
   }
 
   function extractAccent(img) {
@@ -149,10 +204,8 @@
 
     if (!buckets.size) return null;
 
-    let best = null;
-    for (const v of buckets.values()) {
-      if (!best || v.weight > best.weight) best = v;
-    }
+    const ranked = [...buckets.values()].sort((a, b) => b.weight - a.weight);
+    const best = ranked[0];
 
     const r = best.r / best.weight;
     const g = best.g / best.weight;
@@ -160,8 +213,24 @@
 
     // Boost to accent brightness
     const [h, , ] = rgbToHsl(r, g, b);
-    const boosted = hslToRgb(h, 0.65, 0.72);
-    return boosted;
+    const accent = hslToRgb(h, 0.65, 0.72);
+
+    // A pywal-ish palette for the fastfetch colour blocks: the strongest
+    // hues in the image, evened out in lightness, from dark to light.
+    const hues = ranked.slice(0, 6).map(v => rgbToHsl(v.r / v.weight, v.g / v.weight, v.b / v.weight));
+    while (hues.length < 6) hues.push([(h + hues.length * 0.09) % 1, 0.5, 0.6]);
+    const palette = [
+      hslToRgb(h, 0.35, 0.16),
+      ...hues.map(([hh, ss], i) => hslToRgb(hh, Math.min(0.7, Math.max(0.35, ss)), 0.48 + i * 0.05)),
+      hslToRgb(h, 0.25, 0.9),
+    ].map(c => c.map(Math.round));
+    return { accent, palette };
+  }
+
+  function applyPalette(pal) {
+    if (!Array.isArray(pal)) return;
+    const root = document.documentElement;
+    pal.slice(0, 8).forEach(([r, g, b], i) => root.style.setProperty(`--pal-${i}`, `rgb(${r}, ${g}, ${b})`));
   }
 
   function applyAccent([r, g, b]) {

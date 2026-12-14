@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js');if(matchMedia('(min-width: 821px) and (min-height: 560px) and (min-aspect-ratio: 4/5)').matches)document.documentElement.classList.add('desk-mode');try{if(!sessionStorage.getItem('booted')&&!sessionStorage.getItem('desk-vt')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('booting')}catch(e){}</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mark · markart.dev</title>
   <meta name="description" content="Mark's projects: Linux, software and electronics.">
-  <meta name="theme-color" content="#0a0b10">
+  <meta name="theme-color" content="#0c0c11">
   <link rel="canonical" href="https://markart.dev/">
 
   <!-- Open Graph -->
@@ -14,2460 +15,539 @@
   <meta property="og:url" content="https://markart.dev/">
   <meta property="og:title" content="Mark · markart.dev">
   <meta property="og:description" content="GCSE student from the UK building small, useful things with Linux, code and electronics.">
-  <meta property="og:image" content="https://markart.dev/avatar.jpg">
+  <meta property="og:image" content="https://markart.dev/og/home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="markart.dev">
 
   <!-- Twitter -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mark · markart.dev">
   <meta name="twitter:description" content="GCSE student from the UK building small, useful things with Linux, code and electronics.">
-  <meta name="twitter:image" content="https://markart.dev/avatar.jpg">
+  <meta name="twitter:image" content="https://markart.dev/og/home.jpg">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- Shared stylesheet (cursor-spotlight, lightbox, kbd-overlay, aurora, etc.) -->
-  <link rel="stylesheet" href="/style.css">
-  <style>
-    /* Smooth page transitions */
-    @view-transition { navigation: auto; }
-    ::view-transition-old(root) { animation: page-fade-out 0.18s ease-out forwards; }
-    ::view-transition-new(root) { animation: page-fade-in 0.28s ease-out forwards; }
-    @keyframes page-fade-out { to { opacity: 0; transform: translateY(-6px); } }
-    @keyframes page-fade-in { from { opacity: 0; transform: translateY(8px); } }
-
-    :root {
-      color-scheme: dark;
-
-      --bg: #0a0b10;
-      --bg-elev: #11131b;
-      --surface: rgba(17, 19, 27, 0.65);
-      --surface-strong: rgba(17, 19, 27, 0.85);
-      --text: #ecedf3;
-      --muted: #9ca3b4;
-      --muted-soft: #7d8599;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --accent-r: 157;
-      --accent-g: 176;
-      --accent-b: 255;
-      --accent-2-r: 196;
-      --accent-2-g: 181;
-      --accent-2-b: 253;
-      --accent: rgb(var(--accent-r), var(--accent-g), var(--accent-b));
-      --accent-2: rgb(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b));
-      --accent-soft: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
-
-      --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-
-      --radius-sm: 0.5rem;
-      --radius: 0.85rem;
-      --radius-lg: 1.25rem;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-    * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
-    ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 5px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-    ::selection { background: var(--accent); color: var(--bg); }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(1200px 600px at 85% -10%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12), transparent 60%),
-        radial-gradient(900px 500px at -5% 20%, rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.08), transparent 60%),
-        linear-gradient(to bottom, rgba(10, 11, 16, 0.75), rgba(10, 11, 16, 0.92)),
-        url("/wallpaper.jpg");
-      background-size: auto, auto, auto, cover;
-      background-position: top, top, top, center bottom;
-      background-attachment: fixed, fixed, fixed, fixed;
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    a { color: var(--accent); text-decoration-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4); text-underline-offset: 3px; transition: color 0.15s, text-decoration-color 0.15s; }
-    a:hover { text-decoration-color: var(--accent); }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-
-    /* Subtle film-grain overlay for depth */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 200;
-      opacity: 0.035;
-      mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-    }
-
-    h1, h2, h3, h4 { font-family: var(--font-body); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
-
-    /* ---------- Top bar ---------- */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.5rem;
-      padding: 1rem 2rem;
-      background: rgba(10, 11, 16, 0.6);
-      -webkit-backdrop-filter: saturate(140%) blur(14px);
-      backdrop-filter: saturate(140%) blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar .logo {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.95rem;
-      letter-spacing: -0.01em;
-    }
-    .topbar .logo .dot {
-      color: var(--accent);
-      display: inline-block;
-      animation: logo-pulse 3.5s ease-in-out infinite;
-    }
-    @keyframes logo-pulse {
-      0%, 100% { opacity: 0.6; transform: scale(1); }
-      50%      { opacity: 1;   transform: scale(1.4); }
-    }
-    .topbar nav ul {
-      display: flex;
-      gap: 1.75rem;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .topbar nav a {
-      position: relative;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      padding-bottom: 4px;
-      transition: color 0.15s;
-    }
-    .topbar nav a::after {
-      content: "";
-      position: absolute;
-      left: 0; bottom: 0;
-      width: 100%; height: 1px;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.25s ease;
-    }
-    .topbar nav a:hover { color: var(--text); }
-    .topbar nav a:hover::after { transform: scaleX(1); }
-
-    /* Back-to-top FAB */
-    .to-top {
-      position: fixed;
-      right: 1.5rem;
-      bottom: 1.5rem;
-      width: 42px;
-      height: 42px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--bg);
-      background: var(--accent);
-      border: 1px solid transparent;
-      border-radius: 50%;
-      cursor: pointer;
-      opacity: 0;
-      transform: translateY(10px) scale(0.9);
-      pointer-events: none;
-      z-index: 90;
-      transition: opacity 0.25s, transform 0.25s, box-shadow 0.2s;
-      box-shadow: 0 10px 28px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
-    }
-    .to-top.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-    .to-top:hover {
-      transform: translateY(-2px) scale(1.05);
-      box-shadow: 0 14px 34px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
-    }
-
-    /* Konami overlay */
-    .konami-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 500;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .konami-piece {
-      position: absolute;
-      top: -20px;
-      width: 10px;
-      height: 14px;
-      border-radius: 2px;
-      animation: konami-fall linear forwards;
-    }
-    @keyframes konami-fall {
-      to { transform: translateY(105vh) rotate(720deg); }
-    }
-
-    /* Scroll progress bar */
-    .scroll-progress {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100%;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 10px var(--accent);
-      z-index: 100;
-      pointer-events: none;
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.08s linear;
-      will-change: transform;
-    }
-
-    /* ---------- Page layout ---------- */
-    .page {
-      display: grid;
-      grid-template-columns: 19rem minmax(0, 1fr);
-      gap: 4rem;
-      max-width: 78rem;
-      margin: 0 auto;
-      padding: 4rem 2rem 6rem;
-    }
-
-    .sidebar {
-      position: sticky;
-      top: 5rem;
-      align-self: start;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    /* Profile card */
-    .profile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 2rem 1.5rem 1.75rem;
-      background: var(--surface);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      position: relative;
-      z-index: 0;
-      isolation: isolate;
-    }
-    /* Slow rotating conic-gradient glow behind the profile card (requires @property).
-       Firefox falls back to a static gradient, which still looks fine. */
-    @property --profile-angle {
-      syntax: '<angle>';
-      initial-value: 0deg;
-      inherits: false;
-    }
-    .profile::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      padding: 1px;
-      border-radius: inherit;
-      background: conic-gradient(
-        from var(--profile-angle, 0deg),
-        transparent 0deg,
-        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.7) 60deg,
-        transparent 160deg,
-        transparent 240deg,
-        rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.55) 320deg,
-        transparent 360deg
-      );
-      -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
-      mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      opacity: 0.7;
-      pointer-events: none;
-      animation: profile-rotate 12s linear infinite;
-    }
-    @keyframes profile-rotate {
-      to { --profile-angle: 360deg; }
-    }
-    .avatar {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      object-fit: cover;
-      margin-bottom: 1rem;
-      padding: 3px;
-      background:
-        linear-gradient(var(--bg-elev), var(--bg-elev)) padding-box,
-        linear-gradient(135deg, var(--accent), var(--accent-2)) border-box;
-      border: 2px solid transparent;
-      box-shadow: 0 12px 32px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.28);
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s;
-      cursor: pointer;
-    }
-    .profile:hover .avatar {
-      transform: scale(1.04) rotate(-2deg);
-      box-shadow: 0 16px 40px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
-    }
-    .avatar:active { transform: scale(0.96) rotate(0deg); }
-    .profile-name {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin: 0;
-    }
-    .profile-role {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin: 0.35rem 0 0;
-    }
-    .profile-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      color: var(--muted-soft);
-      font-size: 0.8rem;
-      margin-top: 0.75rem;
-    }
-    .status-dot {
-      position: relative;
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #6ee7b7;
-      box-shadow: 0 0 10px #6ee7b7;
-      transition: background 0.3s, box-shadow 0.3s;
-    }
-    .status-dot::after {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border-radius: 50%;
-      border: 1px solid #6ee7b7;
-      animation: status-ripple 2s ease-out infinite;
-      pointer-events: none;
-    }
-    .status-dot.sleeping {
-      background: #f87171;
-      box-shadow: 0 0 10px #f87171;
-    }
-    .status-dot.sleeping::after {
-      border-color: #f87171;
-      animation-duration: 3.5s;
-    }
-    @keyframes status-ripple {
-      0%   { transform: scale(1);   opacity: 0.8; }
-      100% { transform: scale(2.4); opacity: 0;   }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .status-dot::after { animation: none; }
-    }
-    .profile-tags {
-      display: flex;
-      gap: 0.35rem;
-      margin-top: 1rem;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .profile-tags span {
-      padding: 0.2em 0.65em;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--muted);
-      transition: color 0.2s, border-color 0.2s, transform 0.2s, background 0.2s;
-      cursor: default;
-    }
-    .profile-tags span:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
-      transform: translateY(-2px);
-    }
-
-    /* Sidebar bio + actions */
-    .sidebar-bio {
-      padding: 0.5rem 0.25rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.55;
-    }
-    .sidebar-bio p { margin: 0 0 0.75rem; }
-    .sidebar-bio p:last-child { margin: 0; }
-
-    /* ---------- Neofetch-style system block ---------- */
-    .sys-block {
-      margin-top: 1.25rem;
-      padding: 0.9rem 1rem;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      line-height: 1.4;
-      position: relative;
-      font-variant-numeric: tabular-nums;
-    }
-    .sys-block::before {
-      /* Terminal window dots */
-      content: "";
-      position: absolute;
-      top: 0.55rem; left: 0.75rem;
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: #ff5f56;
-      box-shadow: 11px 0 0 #ffbd2e, 22px 0 0 #27c93f;
-    }
-    .sys-head {
-      padding-left: 2.6rem;
-      padding-bottom: 0.5rem;
-      color: var(--muted-soft);
-      font-size: 0.7rem;
-    }
-    .sys-user { color: var(--accent); }
-    .sys-at   { color: var(--muted-soft); }
-    .sys-host { color: var(--accent-2); }
-    .sys-rule {
-      height: 1px;
-      margin: 0 -1rem 0.5rem;
-      background: linear-gradient(to right, transparent, var(--border-strong), transparent);
-    }
-    .sys-list {
-      margin: 0;
-      padding: 0;
-      display: grid;
-      row-gap: 0.15rem;
-    }
-    .sys-list > div {
-      display: grid;
-      grid-template-columns: 4.5rem 1fr;
-      align-items: baseline;
-    }
-    .sys-list dt {
-      color: var(--accent);
-      text-transform: lowercase;
-    }
-    .sys-list dd {
-      margin: 0;
-      color: var(--text);
-    }
-    .sys-list .sys-alt { color: var(--accent-2); }
-
-    /* ---------- Focus progress bars ---------- */
-    .focus-block {
-      margin-top: 1rem;
-      padding: 0.9rem 1rem 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-family: var(--font-mono);
-    }
-    /* In-flow variant lives in the main content with a 3-column grid */
-    .focus-inline {
-      margin-top: 1.5rem;
-      padding: 1.1rem 1.25rem 1.25rem;
-    }
-    .focus-inline .fb-grid {
-      display: grid;
-      gap: 1rem;
-      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-      margin-top: 0.4rem;
-    }
-    .focus-inline .fb-item { margin-top: 0; }
-    .fb-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 0.65rem;
-    }
-    .fb-title {
-      color: var(--muted-soft);
-      font-size: 0.68rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-    .fb-sub {
-      color: var(--muted-soft);
-      font-size: 0.65rem;
-      letter-spacing: 0.08em;
-    }
-    .fb-item { margin-top: 0.55rem; }
-    .fb-item:first-of-type { margin-top: 0; }
-    .fb-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: var(--text);
-      margin-bottom: 0.3rem;
-    }
-    .fb-pct { color: var(--muted); font-size: 0.68rem; }
-    .fb-bar {
-      height: 4px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .fb-fill {
-      height: 100%;
-      width: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
-      transform: scaleX(0);
-      transform-origin: left;
-      animation: fb-grow 1.2s cubic-bezier(0.22, 0.95, 0.4, 1) 0.3s forwards;
-    }
-    @keyframes fb-grow { to { transform: scaleX(calc(var(--v, 0) / 100)); } }
-    @media (prefers-reduced-motion: reduce) {
-      .fb-fill { animation: none; transform: scaleX(calc(var(--v, 0) / 100)); }
-    }
-    .last-push {
-      display: inline-flex !important;
-      align-items: center;
-      gap: 0.4rem;
-      margin-top: 0.75rem !important;
-      padding: 0.3rem 0.65rem;
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06);
-      border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--muted);
-      text-decoration: none;
-      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
-    }
-    .last-push:hover {
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
-      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
-      color: var(--text);
-      transform: translateY(-1px);
-    }
-    .last-push.is-hot {
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.14);
-      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
-      color: var(--text);
-    }
-    .last-push.is-hot .lp-label { color: var(--accent); }
-    .last-push.is-hot .lp-dot { animation: lp-pulse 1.5s ease-in-out infinite; }
-    @keyframes lp-pulse {
-      0%, 100% { box-shadow: 0 0 6px var(--accent); }
-      50%      { box-shadow: 0 0 14px var(--accent); transform: scale(1.1); }
-    }
-    .last-push .lp-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 6px var(--accent);
-    }
-    .last-push .lp-label { color: var(--muted-soft); text-transform: uppercase; letter-spacing: 0.06em; }
-
-    .sidebar-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    /* Sidebar section nav */
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 0.1rem;
-      padding: 0.5rem 0.25rem;
-      margin-top: 0.5rem;
-      border-top: 1px solid var(--border);
-      padding-top: 1.25rem;
-    }
-    .sidebar-nav a {
-      display: grid;
-      grid-template-columns: 1rem 1.5rem 1fr;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.45rem 0.5rem;
-      border-radius: var(--radius-sm);
-      color: var(--muted-soft);
-      text-decoration: none;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      letter-spacing: 0.03em;
-      transition: color 0.18s, background 0.18s;
-    }
-    .sidebar-nav a .sn-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--border-strong);
-      transition: background 0.18s, box-shadow 0.18s, transform 0.18s;
-      justify-self: center;
-    }
-    .sidebar-nav a .sn-num {
-      color: var(--muted-soft);
-      font-size: 0.68rem;
-      transition: color 0.18s;
-    }
-    .sidebar-nav a:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.03);
-    }
-    .sidebar-nav a.active {
-      color: var(--text);
-    }
-    .sidebar-nav a.active .sn-dot {
-      background: var(--accent);
-      box-shadow: 0 0 0 3px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
-      transform: scale(1.15);
-    }
-    .sidebar-nav a.active .sn-num { color: var(--accent); }
-    @media (max-width: 960px) { .sidebar-nav { display: none; } }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1.25rem;
-      border-radius: var(--radius);
-      font-family: var(--font-body);
-      font-weight: 500;
-      font-size: 0.9rem;
-      text-decoration: none;
-      transition: transform 0.15s, background 0.15s, box-shadow 0.15s, border-color 0.15s, color 0.15s;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #0a0b10;
-      font-weight: 600;
-      position: relative;
-      overflow: hidden;
-    }
-    .btn-primary::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%);
-      transform: translateX(-100%);
-      transition: transform 0.6s ease;
-    }
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 12px 28px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35);
-    }
-    .btn-primary:hover::before { transform: translateX(100%); }
-    .btn-ghost {
-      background: transparent;
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-    .btn-ghost:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
-    }
-
-    /* ---------- Main content ---------- */
-    .content {
-      display: flex;
-      flex-direction: column;
-      gap: 5rem;
-      min-width: 0;
-    }
-    .content section { scroll-margin-top: 6rem; position: relative; }
-    /* Massive watermark number tracking the section label, pinned to the right */
-    .content section > .section-label .num::before {
-      content: attr(data-big);
-      position: absolute;
-      top: -3rem;
-      right: 0;
-      font-family: var(--font-mono);
-      font-size: clamp(5.5rem, 12vw, 10rem);
-      font-weight: 800;
-      line-height: 1;
-      color: transparent;
-      -webkit-text-stroke: 1.5px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
-      text-stroke: 1.5px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
-      letter-spacing: -0.05em;
-      pointer-events: none;
-      z-index: -1;
-      filter: drop-shadow(0 0 24px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15));
-      opacity: 0.5;
-    }
-    @media (max-width: 720px) {
-      .content section > .section-label .num::before { display: none; }
-    }
-
-    /* Hero / intro */
-    .intro {
-      position: relative;
-      overflow: visible;
-      padding: 1rem 0 2rem;
-    }
-    /* Faint grid pattern behind the hero, masked so it fades out at the edges */
-    .intro > .hero-grid {
-      position: absolute;
-      inset: -40px -30px;
-      z-index: 0;
-      pointer-events: none;
-      --grid-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
-      background-image:
-        linear-gradient(var(--grid-color) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-      background-size: 32px 32px;
-      -webkit-mask-image: radial-gradient(ellipse 70% 85% at 30% 50%, #000, transparent 85%);
-      mask-image: radial-gradient(ellipse 70% 85% at 30% 50%, #000, transparent 85%);
-    }
-    .intro::before, .intro::after {
-      content: "";
-      position: absolute;
-      pointer-events: none;
-      border-radius: 50%;
-      filter: blur(60px);
-      z-index: -1;
-      opacity: 0.55;
-    }
-    .intro::before {
-      width: 220px; height: 220px;
-      top: -40px; right: -20px;
-      background: radial-gradient(circle, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55), transparent 70%);
-      animation: float-orb-a 14s ease-in-out infinite alternate;
-    }
-    .intro::after {
-      width: 180px; height: 180px;
-      top: 80px; right: 120px;
-      background: radial-gradient(circle, rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.4), transparent 70%);
-      animation: float-orb-b 18s ease-in-out infinite alternate;
-    }
-    @keyframes float-orb-a {
-      from { transform: translate(0, 0) scale(1); }
-      to   { transform: translate(-30px, 20px) scale(1.1); }
-    }
-    @keyframes float-orb-b {
-      from { transform: translate(0, 0) scale(0.95); }
-      to   { transform: translate(25px, -25px) scale(1.08); }
-    }
-    .intro .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      padding: 0.45rem 1rem;
-      margin-bottom: 1.5rem;
-      background: linear-gradient(
-        135deg,
-        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15),
-        rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.08)
-      );
-      border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.28);
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      box-shadow: 0 4px 16px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1);
-    }
-    .intro .eyebrow .pulse {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 0 var(--accent);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%   { box-shadow: 0 0 0 0 rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6); }
-      70%  { box-shadow: 0 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0); }
-      100% { box-shadow: 0 0 0 0 rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0); }
-    }
-    .hero-particles {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .hp-dot {
-      position: absolute;
-      left: var(--x);
-      top: var(--y);
-      width: var(--sz, 2px);
-      height: var(--sz, 2px);
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 6px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.8);
-      opacity: var(--o, 0.4);
-      animation: hp-drift var(--dur, 14s) ease-in-out var(--dly, 0s) infinite;
-    }
-    @keyframes hp-drift {
-      0%, 100% { transform: translate(0, 0); opacity: var(--o, 0.4); }
-      50%      { transform: translate(var(--dx), var(--dy)); opacity: calc(var(--o, 0.4) * 1.5); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .hp-dot { animation: none; }
-    }
-    .scroll-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 2rem;
-      padding: 0.5rem 0.9rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      text-decoration: none;
-      opacity: 0;
-      animation: hero-in 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 540ms forwards;
-      transition: border-color 0.2s, color 0.2s, background 0.2s, opacity 0.4s;
-    }
-    body.scrolled .scroll-hint { opacity: 0; pointer-events: none; }
-    .scroll-hint:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
-    }
-    .scroll-hint .sh-arrow {
-      display: inline-block;
-      animation: sh-bounce 1.6s ease-in-out infinite;
-    }
-    .scroll-hint:hover .sh-arrow,
-    .scroll-hint:focus-visible .sh-arrow { animation-play-state: paused; }
-    @keyframes sh-bounce {
-      0%, 100% { transform: translateY(0); }
-      50%      { transform: translateY(3px); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .scroll-hint .sh-arrow { animation: none; }
-    }
-    .intro .eyebrow,
-    .intro h1,
-    .intro .lede {
-      opacity: 0;
-      transform: translateY(12px);
-      animation: hero-in 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) forwards;
-    }
-    .intro .eyebrow { animation-delay: 100ms; }
-    .intro h1       { animation-delay: 220ms; }
-    .intro .lede    { animation-delay: 380ms; }
-    @keyframes hero-in {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .intro h1 {
-      font-size: clamp(2.8rem, 7vw, 5.25rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 0;
-      position: relative;
-      z-index: 1;
-      overflow: visible;
-    }
-    .intro h1 .grad {
-      display: inline-block;
-      position: relative;
-      z-index: 5;
-      background: linear-gradient(
-        120deg,
-        var(--accent) 10%,
-        rgb(255, 255, 255) 48%,
-        var(--accent-2) 90%
-      );
-      background-size: 220% 100%;
-      background-position: 100% 0;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: grad-shine 8s ease-in-out 2s infinite;
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-      overflow: visible;
-      --dx: 0px;
-      --dy: 0px;
-      --s: 1;
-      /* translate3d forces a GPU layer so the element isn't rasterized into
-         its parent's compositing bounds (which was clipping it when dragged
-         far from the h1) */
-      transform: translate3d(var(--dx), var(--dy), 0) scale(var(--s));
-      transition: transform 0.2s ease, filter 0.2s ease;
-    }
-    .intro h1 .grad:hover { --s: 1.04; }
-    /* Tiny 'drag' hint that appears beside the name on hover */
-    .intro h1 .grad::after {
-      content: "⌁ drag";
-      position: absolute;
-      top: 50%;
-      left: 100%;
-      margin-left: 0.5rem;
-      padding: 0.25rem 0.5rem;
-      transform: translateY(-50%);
-      -webkit-background-clip: border-box;
-      background-clip: border-box;
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
-      border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
-      border-radius: 999px;
-      color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-weight: 500;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.25s, transform 0.25s;
-      pointer-events: none;
-    }
-    .intro h1 .grad:hover::after,
-    .intro h1 .grad.dragging::after {
-      opacity: 1;
-      transform: translate(0.25rem, -50%);
-    }
-    .intro h1 .grad.dragging {
-      cursor: grabbing;
-      --s: 1.12;
-      transition: transform 0.04s linear, filter 0.2s ease;
-      filter: drop-shadow(0 12px 28px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55));
-    }
-    .intro h1 .grad.releasing {
-      /* Springy pop-back using a slightly-overshooting bezier */
-      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
-    }
-    @keyframes grad-shine {
-      0%, 85%  { background-position: 100% 0; }
-      92%      { background-position: 0% 0; }
-      100%     { background-position: -100% 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .intro h1 .grad { animation: none; background-position: 50% 0; }
-    }
-    .intro .lede {
-      font-size: 1.2rem;
-      color: var(--muted);
-      max-width: 42rem;
-      margin: 1.5rem 0 0;
-      padding-left: 1rem;
-      line-height: 1.6;
-      border-left: 2px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
-    }
-    .intro .lede strong {
-      color: var(--text);
-      font-weight: 600;
-      background: linear-gradient(transparent 60%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18) 60%);
-      padding: 0 0.1em;
-    }
-
-    /* Hero at-a-glance stats strip */
-    .hero-stats {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1.25rem;
-      margin: 1.75rem 0 0;
-      padding: 0;
-      list-style: none;
-      font-family: var(--font-mono);
-      opacity: 0;
-      animation: hero-in 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 520ms forwards;
-    }
-    .hero-stats li { display: inline-flex; align-items: baseline; gap: 0.4rem; }
-    .hero-stats a { text-decoration: none; color: inherit; display: inline-flex; gap: 0.4rem; align-items: baseline; }
-    .hero-stats a:hover .hs-num { color: var(--accent); }
-    .hero-stats a:hover .hs-lbl { color: var(--text); }
-    .hs-num {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1;
-      transition: color 0.2s;
-      font-variant-numeric: tabular-nums;
-    }
-    .hs-lbl {
-      font-size: 0.72rem;
-      color: var(--muted-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      transition: color 0.2s;
-    }
-    .hs-sep {
-      width: 1px;
-      height: 1.5rem;
-      background: var(--border-strong);
-    }
-    @media (max-width: 560px) {
-      .hero-stats { gap: 0.9rem; }
-      .hs-sep { display: none; }
-      .hs-num { font-size: 1.15rem; }
-    }
-
-    /* Rotating role line — a thin strip showing a rolodex of labels */
-    .role-rotator {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 0.6ch;
-      margin: 1.3rem 0 0;
-      font-family: var(--font-mono);
-      font-size: 1.15rem;
-      color: var(--muted);
-      overflow: hidden;
-      line-height: 1.4;
-      height: 1.4em;
-      opacity: 0;
-      animation: hero-in 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 460ms forwards;
-    }
-    .rr-prefix { color: var(--muted-soft); }
-    .rr-track {
-      display: flex;
-      flex-direction: column;
-      animation: rr-scroll 12s cubic-bezier(0.8, 0, 0.2, 1) infinite;
-    }
-    .rr-item {
-      height: 1.4em;
-      line-height: 1.4;
-      font-weight: 600;
-      color: var(--accent);
-    }
-    @keyframes rr-scroll {
-      0%,  16% { transform: translateY(0); }
-      20%, 36% { transform: translateY(-1.4em); }
-      40%, 56% { transform: translateY(-2.8em); }
-      60%, 76% { transform: translateY(-4.2em); }
-      80%, 96% { transform: translateY(-5.6em); }
-      100%     { transform: translateY(-7em); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .rr-track { animation: none; }
-    }
-    .cursor {
-      display: inline-block;
-      width: 0.5ch;
-      color: var(--accent);
-      animation: blink 1.1s step-end infinite;
-    }
-    @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
-
-    /* Section labels & titles */
-    .section-label {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 0 0 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .section-label .num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 1.75rem;
-      height: 1.4rem;
-      padding: 0 0.45rem;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25);
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
-    }
-    .reveal.is-visible .section-label .num,
-    section.is-visible .section-label .num {
-      box-shadow: 0 0 0 4px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
-    }
-    section:not(.is-visible) .section-label .num {
-      transform: scale(0.8);
-    }
-    .section-label::after {
-      content: "";
-      flex: 1;
-      max-width: 8rem;
-      height: 1px;
-      background: linear-gradient(to right,
-        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4),
-        var(--border-strong) 40%,
-        transparent);
-    }
-    .content section h2 {
-      position: relative;
-      display: inline-block;
-      font-size: clamp(1.9rem, 3vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.028em;
-      margin: 0 0 1.25rem;
-      padding-bottom: 0.25rem;
-      color: var(--text);
-    }
-    /* Underline that grows left-to-right when the section scrolls in */
-    .content section h2::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 2px;
-      width: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      border-radius: 2px;
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.7s cubic-bezier(0.22, 0.95, 0.4, 1) 0.2s;
-      box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
-    }
-    .content section.is-visible h2::after { transform: scaleX(1); }
-
-    /* About */
-    .about p { color: var(--muted); font-size: 1rem; line-height: 1.7; margin: 0 0 1rem; }
-    .facts {
-      list-style: none;
-      padding: 0;
-      margin: 1.5rem 0 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-      gap: 0.5rem;
-      font-family: var(--font-mono);
-    }
-    .facts li {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-      padding: 0.7rem 0.9rem;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border);
-      border-left: 2px solid var(--accent);
-      border-radius: var(--radius-sm);
-      transition: border-left-color 0.2s, transform 0.2s, background 0.2s;
-    }
-    .facts li:hover {
-      transform: translateY(-2px);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
-      border-left-color: var(--accent-2);
-    }
-    .facts .fk {
-      font-size: 0.65rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted-soft);
-    }
-    .facts .fv { color: var(--text); font-size: 0.85rem; }
-    .about p:last-child { margin: 0; }
-    .about .currently {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-      padding: 0.45rem 0.9rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .about .currently::before {
-      content: "";
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-
-    /* Tech stack */
-    .stack {
-      display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0;
-    }
-    .stack li {
-      display: flex;
-      align-items: center;
-      gap: 0.5em;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      padding: 0.45em 0.9em;
-      background: var(--surface);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      color: var(--text);
-      transition: border-color 0.2s, transform 0.2s, background 0.2s, box-shadow 0.2s;
-    }
-    .stack li:hover {
-      transform: translateY(-2px);
-      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06);
-      box-shadow: 0 6px 18px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
-    }
-    .stack li {
-      opacity: 0;
-      transform: translateY(8px);
-      animation: pill-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      animation-delay: calc(var(--i, 0) * 60ms + 100ms);
-    }
-    @keyframes pill-in {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .stack li:hover {
-      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
-      color: var(--text);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1);
-    }
-    .stack li img { width: 1.05em; height: 1.05em; transition: filter 0.15s; }
-    .stack li:hover img { filter: brightness(1.3); }
-
-    /* Project cards */
-    .projects {
-      display: grid;
-      gap: 1rem;
-      grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-
-    /* Short intro paragraph under a section heading */
-    .section-lede {
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.7;
-      max-width: 42rem;
-      margin: -0.5rem 0 1.5rem;
-    }
-
-    /* ---------- Research list ---------- */
-    .research-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      position: relative;
-    }
-    /* Vertical "lab bench" line running through each item */
-    .research-list::before {
-      content: "";
-      position: absolute;
-      left: 12px;
-      top: 16px;
-      bottom: 16px;
-      width: 1px;
-      background: linear-gradient(
-        to bottom,
-        transparent,
-        var(--border-strong) 10%,
-        var(--border-strong) 90%,
-        transparent
-      );
-      pointer-events: none;
-    }
-    .research-list li {
-      opacity: 0;
-      transform: translateX(-8px);
-      animation: r-in 0.5s cubic-bezier(0.22, 0.95, 0.4, 1) forwards;
-      animation-delay: calc(var(--i, 0) * 70ms + 80ms);
-    }
-    @keyframes r-in { to { opacity: 1; transform: translateX(0); } }
-    .r-card {
-      position: relative;
-      display: flex;
-      gap: 1rem;
-      align-items: flex-start;
-      padding: 1.1rem 1.25rem 1.1rem 2.4rem;
-      background: var(--surface);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--text);
-      text-decoration: none;
-      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s, background 0.2s;
-    }
-    .r-card::after {
-      content: "→";
-      position: absolute;
-      right: 1rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted-soft);
-      font-size: 1.1rem;
-      transition: transform 0.2s, color 0.2s;
-    }
-    .r-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04);
-    }
-    .r-card:hover::after { transform: translate(4px, -50%); color: var(--accent); }
-    .r-dot {
-      position: absolute;
-      left: 6px;
-      top: 1.3rem;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: var(--bg-elev);
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 12px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
-      transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
-    }
-    .r-card:hover .r-dot {
-      background: var(--accent);
-      transform: scale(1.25);
-      box-shadow: 0 0 18px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.85);
-    }
-    .r-body { flex: 1; min-width: 0; }
-    .r-body h3 {
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 700;
-      margin: 0 0 0.3rem;
-      color: var(--text);
-    }
-    .r-tags {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--muted-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin: 0 0 0.5rem;
-    }
-    .r-q {
-      color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      margin: 0;
-      font-style: italic;
-    }
-    .projects li {
-      opacity: 0;
-      transform: translateY(10px);
-      animation: card-in 0.55s cubic-bezier(0.22, 0.95, 0.4, 1) forwards;
-      animation-delay: calc(var(--i, 0) * 80ms + 60ms);
-    }
-    @keyframes card-in {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .card {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      height: 100%;
-      padding: 1.5rem 1.6rem;
-      background: var(--surface);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--text);
-      text-decoration: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
-      position: relative;
-      overflow: hidden;
-    }
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle 160px at var(--mx, 50%) var(--my, 50%), rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18), transparent 60%),
-        linear-gradient(135deg, var(--accent-soft), transparent 55%);
-      opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none;
-    }
-    .card::after {
-      content: "↗";
-      position: absolute;
-      top: 0.85rem;
-      right: 0.9rem;
-      width: 1.9rem;
-      height: 1.9rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted-soft);
-      font-size: 1.1rem;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.25);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s, border-color 0.2s, background 0.2s;
-    }
-    .card:hover::after {
-      transform: translate(2px, -2px) rotate(-8deg);
-      color: var(--accent);
-      border-color: var(--accent);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1);
-    }
-    .card:hover {
-      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
-      transform: translateY(-4px);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
-    }
-    .card:focus-visible {
-      border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55);
-      transform: translateY(-4px);
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .card:hover::before { opacity: 1; }
-    /* .card:hover::after is defined above alongside .card::after */
-
-    /* Animated accent sweep across the top edge of each project card */
-    .card::after,
-    .card { isolation: isolate; }
-    .card .card-sweep {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%;
-      height: 2px;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        var(--accent) 50%,
-        transparent 100%
-      );
-      transform: translateX(-100%);
-      transition: transform 0.6s cubic-bezier(0.22, 0.95, 0.4, 1);
-      pointer-events: none;
-    }
-    .card:hover .card-sweep { transform: translateX(100%); }
-
-    .card h3 {
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
-      padding-right: 1.5rem;
-    }
-    .card h3 .card-sub {
-      display: block;
-      margin-top: 0.15rem;
-      font-size: 0.72rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      color: var(--muted-soft);
-    }
-    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
-    .tags {
-      margin-top: auto !important;
-      padding-top: 0.75rem;
-      font-family: var(--font-mono);
-      font-size: 0.72rem !important;
-      color: var(--muted-soft) !important;
-      letter-spacing: 0.02em;
-    }
-
-    /* ---------- Activity / contribution graph ---------- */
-    .contrib-layout { display: flex; gap: 1.25rem; align-items: flex-start; flex-wrap: wrap; }
-    .contrib-main { flex: 1 1 400px; min-width: 0; }
-    .contrib-wrapper { padding-bottom: 0.25rem; }
-    .contrib-row { display: flex; flex-direction: column; }
-    .contrib-row-divider {
-      height: 1px;
-      margin: 0.9rem 0;
-      background: linear-gradient(to right, transparent, var(--border-strong) 15%, var(--border-strong) 85%, transparent);
-    }
-    .contrib-months-wrap { display: flex; margin-bottom: 6px; }
-    .contrib-side-spacer { width: 30px; flex-shrink: 0; }
-    .contrib-months { display: flex; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
-    .contrib-months span { flex: 0 0 15px; overflow: visible; white-space: nowrap; }
-    .contrib-content { display: flex; gap: 4px; }
-    .contrib-days {
-      display: grid; grid-template-rows: repeat(7, 12px); gap: 3px;
-      width: 26px; font-family: var(--font-mono); font-size: 10px; color: var(--muted);
-    }
-    .contrib-days span { display: flex; align-items: center; line-height: 1; }
-    .contrib-grid {
-      display: grid; grid-template-rows: repeat(7, 12px);
-      grid-auto-flow: column; grid-auto-columns: 12px; gap: 3px;
-    }
-    .contrib-cell {
-      border-radius: 2px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--border);
-      opacity: 0;
-      transform: scale(0.6);
-      animation: cell-in 0.35s cubic-bezier(0.22, 0.95, 0.4, 1) forwards;
-      animation-delay: calc(var(--ci, 0) * 2ms + 100ms);
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .contrib-cell:hover {
-      transform: scale(1.4);
-      box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.7);
-      z-index: 1;
-    }
-    @keyframes cell-in { to { opacity: 1; transform: scale(1); } }
-    @media (prefers-reduced-motion: reduce) {
-      .contrib-cell { animation: none; opacity: 1; transform: none; }
-      .contrib-cell:hover { transform: none; }
-    }
-    .contrib-cell[data-future="1"] { background: transparent; border-color: transparent; }
-    .contrib-cell[data-level="1"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.32); }
-    .contrib-cell[data-level="2"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
-    .contrib-cell[data-level="3"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.75); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.85); }
-    .contrib-cell[data-level="4"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1);    border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1); }
-    .contrib-legend {
-      display: flex; align-items: center; gap: 0.35rem; margin-top: 0.85rem;
-      font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted-soft);
-    }
-    .contrib-legend .cell {
-      display: inline-block; width: 10px; height: 10px; border-radius: 2px;
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-    }
-    .contrib-legend .cell[data-level="1"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.32); }
-    .contrib-legend .cell[data-level="2"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
-    .contrib-legend .cell[data-level="3"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.75); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.85); }
-    .contrib-legend .cell[data-level="4"] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1);    border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1); }
-    .contrib-stats {
-      display: flex; flex-direction: column; gap: 1rem;
-      padding: 1.1rem 1.25rem;
-      background: var(--surface);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      min-width: 150px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 4px 16px rgba(0,0,0,0.2);
-    }
-    .contrib-stats .stat {
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .contrib-stats .stat:last-child { padding-bottom: 0; border-bottom: none; }
-    .contrib-stats .stat-num {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 1.5rem;
-      color: var(--text);
-      font-weight: 700;
-      line-height: 1.1;
-      word-break: break-word;
-      font-variant-numeric: tabular-nums;
-    }
-    .contrib-stats .stat-label {
-      display: block;
-      color: var(--muted-soft);
-      font-size: 0.7rem;
-      margin-top: 2px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-    .contrib-stats .sparkline {
-      display: block;
-      width: 100%;
-      height: 24px;
-      margin-top: 0.65rem;
-    }
-    .contrib-stats .sparkline .bar { fill: var(--accent); }
-    .contrib-stats .sparkline .bar-empty { fill: rgba(255, 255, 255, 0.06); }
-
-    /* Activity feed — timeline treatment */
-    .activity-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-top: 1.5rem;
-      position: relative;
-      padding-left: 1.5rem;
-    }
-    /* Skeleton shown until the first activity-item renders */
-    .feed-skeleton { display: flex; flex-direction: column; gap: 1rem; margin-top: 0.25rem; }
-    .fs-row { display: flex; gap: 1rem; align-items: flex-start; padding-left: 0.25rem; }
-    .fs-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--border-strong);
-      margin-top: 0.25rem;
-      flex-shrink: 0;
-    }
-    .fs-lines { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
-    .fs-line {
-      height: 10px;
-      border-radius: 4px;
-      background: linear-gradient(90deg, var(--border) 0%, var(--border-strong) 50%, var(--border) 100%);
-      background-size: 200% 100%;
-      animation: fs-shimmer 1.4s linear infinite;
-    }
-    .fs-line.short { width: 55%; }
-    @keyframes fs-shimmer {
-      0%   { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-    .activity-feed:has(.activity-item) .feed-skeleton { display: none; }
-    .activity-feed::before {
-      content: "";
-      position: absolute;
-      left: 7px;
-      top: 8px;
-      bottom: 3rem;
-      width: 1px;
-      background: linear-gradient(to bottom, var(--border-strong), transparent);
-    }
-    .activity-item {
-      position: relative;
-      padding: 0.8rem 1.1rem;
-      background: var(--surface);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      transition: border-color 0.15s, transform 0.15s;
-      opacity: 0;
-      transform: translateX(-6px);
-      animation: ai-in 0.4s cubic-bezier(0.22, 0.95, 0.4, 1) forwards;
-      animation-delay: calc(var(--ai, 0) * 60ms + 50ms);
-    }
-    @keyframes ai-in {
-      to { opacity: 1; transform: translateX(0); }
-    }
-    .activity-item::before {
-      content: "";
-      position: absolute;
-      left: -1.17rem;
-      top: 1.1rem;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 3px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
-      transition: box-shadow 0.2s, transform 0.2s;
-    }
-    .activity-item:hover {
-      border-color: var(--border-strong);
-      transform: translateX(2px);
-    }
-    .activity-item:hover::before {
-      box-shadow: 0 0 0 5px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
-      transform: scale(1.15);
-    }
-    .activity-item.hidden { display: none; }
-    .activity-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      margin-bottom: 0.25rem;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--muted-soft);
-    }
-    .activity-header a { color: var(--accent); text-decoration: none; }
-    .activity-header a:hover { text-decoration: underline; }
-    .activity-body { font-size: 0.9rem; color: var(--muted); }
-    .activity-title { color: var(--text); }
-
-    .activity-toggle {
-      width: 100%;
-      padding: 0.65rem;
-      margin-top: 0.25rem;
-      background: transparent;
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-sm);
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      cursor: pointer;
-      text-align: center;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-    .activity-toggle:hover {
-      color: var(--text);
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    /* Contact */
-    .contact-list {
-      display: flex; flex-wrap: wrap; gap: 0.75rem;
-      list-style: none; padding: 0; margin: 0;
-    }
-    .contact-chip {
-      position: relative;
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      padding: 0.7rem 1.15rem 0.7rem 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      color: var(--text);
-      font-size: 0.9rem;
-      text-decoration: none;
-      overflow: hidden;
-      transition: border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s, background 0.2s;
-    }
-    .contact-chip::after {
-      content: "→";
-      margin-left: 0.35rem;
-      color: var(--muted-soft);
-      transition: transform 0.2s, color 0.2s;
-    }
-    .contact-chip:hover {
-      border-color: var(--accent);
-      color: var(--text);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
-    }
-    .contact-chip:hover::after { transform: translateX(3px); color: var(--accent); }
-    .contact-chip .label { color: var(--muted-soft); font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
-    .contact-chip .value { font-family: var(--font-mono); }
-
-    /* Badges */
-    .badge-strip-wrap {
-      overflow: hidden;
-      cursor: grab;
-      margin-top: 0.5rem;
-      padding: 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      position: relative;
-      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
-    }
-    .badge-strip-wrap:active { cursor: grabbing; }
-    .badge-strip { display: flex; gap: 6px; width: max-content; align-items: center; will-change: transform; }
-    .badge-strip img { display: block; image-rendering: pixelated; height: 31px; width: 88px; border-radius: 2px; }
-
-    /* Footer */
-    .site-footer {
-      position: relative;
-      padding: 2rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted-soft);
-      font-size: 0.85rem;
-    }
-    /* Thin gradient highlight sitting on top of the border */
-    .site-footer::before {
-      content: "";
-      position: absolute;
-      top: -1px;
-      left: 20%;
-      right: 20%;
-      height: 1px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55),
-        rgba(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b), 0.45),
-        transparent
-      );
-      pointer-events: none;
-    }
-    .footer-inner {
-      max-width: 78rem;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .footer-line { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
-    .footer-sep { color: var(--border-strong); }
-    .footer-links { display: inline-flex; gap: 0.4rem; }
-    .footer-links a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
-    }
-    .footer-links a:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-      background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
-      transform: translateY(-2px);
-    }
-    @media (max-width: 560px) {
-      .footer-inner { flex-direction: column; text-align: center; }
-    }
-
-    /* Scroll reveal */
-    .js .reveal {
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-    }
-    .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
-
-    /* Mobile */
-    @media (max-width: 960px) {
-      .page {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 2rem;
-        padding: 2rem 1.25rem 4rem;
-      }
-      .sidebar { position: static; }
-      .topbar { padding: 0.9rem 1.25rem; }
-      .topbar nav ul { gap: 1rem; }
-      .intro h1 { font-size: clamp(2rem, 8vw, 3rem); }
-      .content { gap: 3.5rem; }
-      .projects { grid-template-columns: 1fr; }
-      .contrib-layout { flex-direction: column; }
-      .contrib-stats { min-width: 0; width: 100%; }
-    }
-
-    @media (max-width: 560px) {
-      .topbar { gap: 0.75rem; padding: 0.75rem 1rem; }
-      .topbar nav {
-        flex: 1 1 0;
-        min-width: 0;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        mask-image: linear-gradient(90deg, transparent 0, #000 1rem, #000 calc(100% - 1rem), transparent 100%);
-        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1rem, #000 calc(100% - 1rem), transparent 100%);
-      }
-      .topbar nav::-webkit-scrollbar { display: none; }
-      .topbar nav ul { flex-wrap: nowrap; gap: 1rem; white-space: nowrap; padding: 0 0.5rem; justify-content: flex-end; }
-      .topbar nav a { font-size: 0.78rem; }
-      .profile { padding: 1.5rem 1rem 1.25rem; }
-      .section-label { font-size: 0.65rem; gap: 0.5rem; }
-      .intro .eyebrow { font-size: 0.65rem; padding: 0.3rem 0.75rem; }
-      .to-top { right: 1rem; bottom: 1rem; width: 38px; height: 38px; }
-      .intro::before { width: 160px; height: 160px; }
-      .intro::after { width: 120px; height: 120px; right: 60px; }
-      .activity-feed { padding-left: 1.2rem; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; animation: none !important; }
-      html { scroll-behavior: auto; }
-      .reveal { opacity: 1; transform: none; }
-    }
-  </style>
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/home.css?v=5">
+  <script src="/theme.js?v=9"></script>
+  <script type="speculationrules">
+    { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+  </script>
 </head>
-<body>
+<body class="home" data-ws="home">
 
-  <div class="scroll-progress" id="scroll-progress"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="topbar">
-    <a class="logo" href="/">markart<span class="dot">.</span>dev</a>
-    <nav aria-label="Main">
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#activity">Activity</a></li>
-        <li><a href="/now/">Now</a></li>
-        <li><a href="/devices/">Devices</a></li>
-        <li><a href="/uses/">Uses</a></li>
-        <li><a href="/resources/">Resources</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <button class="bar-overview" type="button" data-overview aria-label="Show all workspaces" title="Overview (o)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="6" rx="1.5"/></svg></button>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <a class="bar-mod last-push" id="last-push" href="https://github.com/markart25?tab=overview" target="_blank" rel="noopener" hidden><span class="lp-dot" aria-hidden="true"></span><span class="lp-label">last push</span> <span id="last-push-when">—</span></a>
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
   </header>
 
-  <main class="page">
-    <aside class="sidebar">
-      <div class="profile">
-        <img class="avatar" src="/avatar.jpg" alt="Mark's avatar" width="96" height="96">
-        <h2 class="profile-name">Mark</h2>
-        <p class="profile-role">Student · Builder</p>
-        <div class="profile-meta">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="profile-time">--:-- · UK</span>
-        </div>
-        <div class="profile-tags">
-          <span>Rust</span>
-          <span>Arch</span>
-          <span>Hyprland</span>
-          <span>ESP32</span>
+  <main class="desktop" id="main" tabindex="-1">
+
+    <!-- ============================================================
+         1 · ~  (hello + fastfetch + now)
+         ============================================================ -->
+    <section class="ws ws-home" id="home" data-ws-label="~" aria-label="Workspace 1: home">
+      <h2 class="ws-heading"><span>1</span> ~</h2>
+
+      <div class="win win-hello" data-title="~/hello.md">
+        <div class="win-head"><span class="wh-path">~/hello.md</span></div>
+        <div class="win-body hello-body">
+          <h1 class="hello-title">hi, i’m <span class="nowrap"><span class="hello-name" id="hero-name" tabindex="0" role="button" aria-label="Drag my name">mark</span>.<span class="caret" aria-hidden="true"></span></span></h1>
+          <p class="hello-lede">
+            A GCSE student from the UK who builds <strong>small, useful things</strong> with
+            Linux, code and electronics. This is where I keep track of what I’ve shipped:
+            terminal editors, Discord bots, a self-hosted home lab and more.
+          </p>
+          <div class="hello-actions">
+            <a class="btn-primary" href="#projects" data-goto="projects">open ~/projects</a>
+            <a class="btn-ghost" href="https://github.com/markart25" target="_blank" rel="noopener">github ↗</a>
+          </div>
+          <p class="hello-hint" aria-hidden="true"><kbd>scroll</kbd> or <kbd>1</kbd>–<kbd>6</kbd> workspaces · <kbd>o</kbd> overview · <kbd>t</kbd> terminal · <kbd>/</kbd> search · <kbd>?</kbd> all keys</p>
         </div>
       </div>
 
-      <div class="sidebar-bio">
-        <p>GCSE student in the UK. I build things with Linux, code and electronics — and fly FPV drones on the side.</p>
-        <a class="last-push" id="last-push" href="https://github.com/markart25?tab=overview" target="_blank" rel="noopener" hidden><span class="lp-dot" aria-hidden="true"></span><span class="lp-label">last pushed</span> <span id="last-push-when">—</span></a>
+      <div class="win win-fetch" data-title="terminal">
+        <div class="win-head"><span class="wh-path">mark@portfolio: ~</span></div>
+        <div class="win-body fetch-body">
+          <p class="fetch-cmd"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span> fastfetch</p>
+          <div class="fetch">
+            <img class="fetch-logo" src="/avatar.jpg" alt="Mark's avatar" width="148" height="148">
+            <div class="fetch-info">
+              <p class="fetch-host"><span class="sys-user">mark</span>@<span class="sys-host">portfolio</span></p>
+              <p class="fetch-rule" aria-hidden="true">──────────────</p>
+              <dl class="fetch-list">
+                <div><dt>OS</dt><dd>Arch Linux · <span class="alt">Gentoo</span></dd></div>
+                <div><dt>WM</dt><dd>Hyprland · <span class="alt">vxwm</span></dd></div>
+                <div><dt>Shell</dt><dd>zsh · <span class="alt">fish</span></dd></div>
+                <div><dt>Editor</dt><dd>neovim · <span class="alt">mste</span></dd></div>
+                <div><dt>Terminal</dt><dd>kitty</dd></div>
+                <div><dt>Uptime</dt><dd id="sys-uptime">—</dd></div>
+                <div><dt>Local</dt><dd><span id="fetch-time">--:--</span> · UK</dd></div>
+                <div><dt>Projects</dt><dd id="fetch-projects">9 built · 1 PR merged upstream</dd></div>
+                <div><dt>Research</dt><dd id="fetch-research">6 write-ups</dd></div>
+              </dl>
+              <div class="fetch-palette" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="term-out" id="term-out" aria-live="polite"></div>
+          <p class="fetch-cmd fetch-cmd-end term-line"><label for="term-input"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span></label> <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal: type help to see commands" placeholder="type help"></p>
+        </div>
       </div>
 
-      <!-- Neofetch-style system block -->
-      <div class="sys-block" aria-label="System">
-        <div class="sys-head">
-          <span class="sys-user">mark</span><span class="sys-at">@</span><span class="sys-host">portfolio</span>
+      <div class="win win-now" data-title="~/now.md">
+        <div class="win-head"><span class="wh-path">~/now.md</span><span class="wh-right"><a class="win-btn" href="/now/">open /now ↗</a></span></div>
+        <div class="win-body now-body">
+          <ul class="now-list">
+            <li><span class="now-tag">studying</span><span class="now-what">Rust, properly this time</span></li>
+            <li><span class="now-tag">school</span><span class="now-what">GCSE year: maths, CS, triple science, DT</span></li>
+            <li><span class="now-tag">reading</span><span class="now-what"><em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></span></li>
+            <li><span class="now-tag">playing</span><span class="now-what">Ultrakill and Haste</span></li>
+          </ul>
         </div>
-        <div class="sys-rule"></div>
-        <dl class="sys-list">
-          <div><dt>OS</dt><dd>Arch · <span class="sys-alt">Gentoo</span></dd></div>
-          <div><dt>WM</dt><dd>Hyprland · <span class="sys-alt">vxwm</span></dd></div>
-          <div><dt>Shell</dt><dd>zsh · <span class="sys-alt">fish</span></dd></div>
-          <div><dt>Editor</dt><dd>neovim · <span class="sys-alt">mste</span></dd></div>
-          <div><dt>Terminal</dt><dd>kitty</dd></div>
-          <div><dt>Uptime</dt><dd><span id="sys-uptime">—</span></dd></div>
-        </dl>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         2 · about
+         ============================================================ -->
+    <section class="ws ws-about" id="about" data-ws-label="about" aria-labelledby="about-heading">
+      <h2 class="ws-heading"><span>2</span> about</h2>
+
+      <div class="win win-about" data-title="~/about.md">
+        <div class="win-head"><span class="wh-path">~/about.md</span></div>
+        <div class="win-body about-body">
+          <h2 class="win-h" id="about-heading">A bit about me</h2>
+          <p>
+            I’m taking maths, CS, DT, triple science, geography, French and English. The plan
+            is A-level double maths, physics and CS, then something in that direction.
+          </p>
+          <p>
+            My daily driver is Arch Linux with Hyprland; the <a href="/markdots/">dotfiles are here</a>.
+            When I’m not writing code I’m usually playing something. Ultrakill and Haste are at
+            the top right now.
+          </p>
+          <p class="currently">Currently reading <em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></p>
+          <dl class="facts">
+            <div><dt>based</dt><dd>UK</dd></div>
+            <div><dt>daily</dt><dd>Arch · Hyprland</dd></div>
+            <div><dt>learning</dt><dd>Rust · ML</dd></div>
+            <div><dt>hardware</dt><dd>ESP32 · RP Pico 2</dd></div>
+            <div><dt>hobby</dt><dd>FPV drones</dd></div>
+          </dl>
+        </div>
       </div>
 
-      <div class="sidebar-actions">
-        <a class="btn btn-primary" href="#contact">Get in touch</a>
-        <a class="btn btn-ghost" href="https://github.com/markart25" target="_blank" rel="noopener">GitHub</a>
+      <div class="win win-learning" data-title="currently learning">
+        <div class="win-head"><span class="wh-path">currently learning</span><span class="wh-right">dec 2026</span></div>
+        <div class="win-body learn-body">
+          <ul class="meters">
+            <li style="--v:72"><span class="m-name">Rust</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">72%</span></li>
+            <li style="--v:55"><span class="m-name">Neural nets</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">55%</span></li>
+            <li style="--v:40"><span class="m-name">ESP32 / electronics</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">40%</span></li>
+          </ul>
+        </div>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Sections">
-        <a href="#about"         data-target="about"><span class="sn-dot"></span><span class="sn-num">01</span><span class="sn-name">About</span></a>
-        <a href="#stack"         data-target="stack"><span class="sn-dot"></span><span class="sn-num">02</span><span class="sn-name">Tech</span></a>
-        <a href="#projects"      data-target="projects"><span class="sn-dot"></span><span class="sn-num">03</span><span class="sn-name">Projects</span></a>
-        <a href="#contributions" data-target="contributions"><span class="sn-dot"></span><span class="sn-num">04</span><span class="sn-name">Open source</span></a>
-        <a href="#research"      data-target="research"><span class="sn-dot"></span><span class="sn-num">05</span><span class="sn-name">Research</span></a>
-        <a href="#activity"      data-target="activity"><span class="sn-dot"></span><span class="sn-num">06</span><span class="sn-name">Activity</span></a>
-        <a href="#contact"       data-target="contact"><span class="sn-dot"></span><span class="sn-num">07</span><span class="sn-name">Contact</span></a>
-        <a href="#resources"     data-target="resources"><span class="sn-dot"></span><span class="sn-num">08</span><span class="sn-name">Resources</span></a>
-      </nav>
-    </aside>
-
-    <div class="content">
-
-      <section class="intro" id="intro">
-        <div class="hero-grid" aria-hidden="true"></div>
-        <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Portfolio · v2026</div>
-        <h1>hi, i'm <span class="grad" id="hero-name" tabindex="0" role="button" aria-label="Flash the gradient">mark</span>.<span class="cursor" aria-hidden="true">▍</span></h1>
-        <p class="role-rotator" aria-label="roles">
-          <span class="rr-prefix">i'm a</span>
-          <span class="rr-track" aria-hidden="true">
-            <span class="rr-item">builder.</span>
-            <span class="rr-item">student.</span>
-            <span class="rr-item">tinkerer.</span>
-            <span class="rr-item">researcher.</span>
-            <span class="rr-item">linux nerd.</span>
-            <span class="rr-item">builder.</span>
-          </span>
-        </p>
-        <p class="lede">
-          A GCSE student from the UK who builds <strong>small, useful things</strong> with
-          Linux, code and electronics. This is where I keep track of what I’ve shipped —
-          terminal editors, Discord bots, a self-hosted home lab and more.
-        </p>
-        <ul class="hero-stats" aria-label="At a glance">
-          <li><span class="hs-num">9</span><span class="hs-lbl">projects</span></li>
-          <li class="hs-sep" aria-hidden="true"></li>
-          <li><span class="hs-num">6</span><span class="hs-lbl">research</span></li>
-          <li class="hs-sep" aria-hidden="true"></li>
-          <li><span class="hs-num">1</span><span class="hs-lbl">PR merged</span></li>
-          <li class="hs-sep" aria-hidden="true"></li>
-          <li><a href="https://github.com/markart25" target="_blank" rel="noopener"><span class="hs-num">GH</span><span class="hs-lbl">markart25</span></a></li>
-        </ul>
-
-        <a href="#about" class="scroll-hint" aria-label="Scroll to content">
-          <span class="sh-label">scroll</span>
-          <span class="sh-arrow" aria-hidden="true">↓</span>
-        </a>
-      </section>
-
-      <section id="about" aria-labelledby="about-heading" class="about">
-        <div class="section-label"><span class="num" data-big="01">01</span><span>About</span></div>
-        <h2 id="about-heading">A bit about me</h2>
-        <p>
-          I’m taking maths, CS, DT, triple science, geography, French and English. The plan
-          is A-level double maths, physics and CS — then something in that direction.
-        </p>
-        <p>
-          My daily driver is Arch Linux with Hyprland; the <a href="/markdots/">dotfiles are here</a>.
-          When I’m not writing code I’m usually playing something — Ultrakill and Haste are at
-          the top right now.
-        </p>
-        <span class="currently">Currently reading <em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></span>
-
-        <ul class="facts">
-          <li><span class="fk">Based</span><span class="fv">UK</span></li>
-          <li><span class="fk">Daily</span><span class="fv">Arch · Hyprland</span></li>
-          <li><span class="fk">Learning</span><span class="fv">Rust · ML</span></li>
-          <li><span class="fk">Hardware</span><span class="fv">ESP32 · RP Pico 2</span></li>
-          <li><span class="fk">Hobby</span><span class="fv">FPV drones</span></li>
-        </ul>
-
-        <!-- Current-focus progress bars (moved out of the sidebar so they're
-             visible without scrolling) -->
-        <div class="focus-block focus-inline" aria-label="Current focus">
-          <div class="fb-head">
-            <span class="fb-title">currently learning</span>
-            <span class="fb-sub">dec 2026</span>
+      <div class="win win-tools" data-title="tools I reach for" id="stack">
+        <div class="win-head"><span class="wh-path" id="tools-path">tools I reach for</span><span class="wh-right tools-hint">click one</span></div>
+        <div class="win-body tools-body">
+          <ul class="tools" id="tools" aria-label="Tools. Pick one to see where I used it">
+            <li><button class="tool" type="button" data-tech="python"><img src="/icons/python.svg" alt="" width="28" height="28"><span class="tool-name">Python</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="rust"><img src="/icons/rust.svg" alt="" width="28" height="28"><span class="tool-name">Rust</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="cpp"><img src="/icons/cplusplus.svg" alt="" width="28" height="28"><span class="tool-name">C++</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="bash"><img src="/icons/gnubash.svg" alt="" width="28" height="28"><span class="tool-name">Bash</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="git"><img src="/icons/git.svg" alt="" width="28" height="28"><span class="tool-name">Git</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="linux"><img src="/icons/linux.svg" alt="" width="28" height="28"><span class="tool-name">Linux</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="esp32"><img src="/icons/espressif.svg" alt="" width="28" height="28"><span class="tool-name">ESP32</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="pico"><img src="/icons/raspberrypi.svg" alt="" width="28" height="28"><span class="tool-name">RP Pico 2</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="rpi"><img src="/icons/raspberrypi.svg" alt="" width="28" height="28"><span class="tool-name">Raspberry Pi</span><span class="tool-n" aria-hidden="true"></span></button></li>
+          </ul>
+          <div class="tool-results" id="tool-results" hidden>
+            <p class="tr-query"><span class="tr-sym" aria-hidden="true">❯</span> <span class="tr-term"></span> <span class="tr-count"></span></p>
+            <ul class="tr-list"></ul>
+            <button class="win-btn tr-back" type="button"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>all tools <kbd>esc</kbd></button>
           </div>
-          <div class="fb-grid">
-            <div class="fb-item">
-              <div class="fb-row"><span>Rust</span><span class="fb-pct">72%</span></div>
-              <div class="fb-bar"><div class="fb-fill" style="--v:72"></div></div>
+          <script type="application/json" id="stack-map">{"python": [["/mste/", "mste", "the whole editor, about a thousand lines"], ["/dice-bot/", "dice-bot", "discord.py, self-hosted in Docker"], ["/facial-sentiment/", "facial sentiment", "a PyTorch CNN + OpenCV"], ["/research/shannon-entropy/", "How compressible is English?", "character model + arithmetic coder"], ["/research/nbody/", "n-body simulation", "the first prototype"]], "rust": [["/blackjack-rust/", "blackjack-rust", "one main.rs, US rules"], ["/tennis/", "tennis", "added --sigs, PR #95 merged"], ["/research/nbody/", "n-body simulation", "the rewrite"]], "cpp": [["/handheld-gps/", "handheld GPS", "Arduino firmware on a XIAO ESP32-C3"]], "bash": [["/markdots/", "markdots", "the wallpaper swap is a 20-line shell script"]], "git": [["/homeserver/", "home server", "compose files live in git"], ["/markart-dev/", "markart.dev", "every edit is one git push away"], ["/tennis/", "tennis", "a PR into someone else’s repo"]], "linux": [["/markdots/", "markdots", "Arch Linux + Hyprland"], ["/homeserver/", "home server", "Linux + Docker and a reverse proxy"], ["/dice-bot/", "dice-bot", "always on, on the home server"], ["/handheld-gps/", "handheld GPS", "built and flashed from Arch"]], "esp32": [["/handheld-gps/", "handheld GPS", "XIAO ESP32-C3 reading an Air530 GNSS module"]], "pico": [], "rpi": []}</script>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3 · projects  (yazi-style list + preview)
+         ============================================================ -->
+    <section class="ws ws-projects" id="projects" data-ws-label="projects" aria-labelledby="projects-heading">
+      <h2 class="ws-heading"><span>3</span> projects</h2>
+
+      <div class="win win-plist" data-title="~/projects">
+        <div class="win-head"><span class="wh-path">~/projects</span><span class="wh-right" id="plist-count"></span></div>
+        <div class="win-body plist-body">
+          <h2 class="visually-hidden" id="projects-heading">Things I’ve built</h2>
+          <ul class="plist" role="list">
+            <li><a class="prow" href="/mste/" data-slug="mste"><span class="pr-name">mste</span><span class="pr-tag">Python · curses · AUR</span><span class="pr-desc">A small nano-style terminal text editor in Python, themed by your terminal colours.</span></a></li>
+            <li><a class="prow" href="/markdots/" data-slug="markdots"><span class="pr-name">markdots</span><span class="pr-tag">Hyprland · Arch · pywal16</span><span class="pr-desc">My Hyprland dotfiles for Arch Linux, themed from the wallpaper with pywal.</span></a></li>
+            <li><a class="prow" href="/dice-bot/" data-slug="dice-bot"><span class="pr-name">dice-bot</span><span class="pr-tag">Python · Discord · Docker</span><span class="pr-desc">A Discord dice-rolling bot, self-hosted in Docker on my home server.</span></a></li>
+            <li><a class="prow" href="/homeserver/" data-slug="homeserver"><span class="pr-name">home server</span><span class="pr-tag">Docker · Linux · Self-hosted</span><span class="pr-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Cloudflare.</span></a></li>
+            <li><a class="prow" href="/blackjack-rust/" data-slug="blackjack-rust"><span class="pr-name">blackjack-rust</span><span class="pr-tag">Rust · Terminal</span><span class="pr-desc">A realistic terminal blackjack game with full casino rules: split, double down, dealer peek and a 4-deck shoe.</span></a></li>
+            <li><a class="prow" href="/facial-sentiment/" data-slug="facial-sentiment"><span class="pr-name">facial sentiment</span><span class="pr-tag">Python · PyTorch · OpenCV</span><span class="pr-desc">A real-time webcam emotion classifier: a custom PyTorch CNN labels faces happy or sad, with OpenCV Haar for detection.</span></a></li>
+            <li><a class="prow" href="/handheld-gps/" data-slug="handheld-gps"><span class="pr-name">handheld GPS</span><span class="pr-tag">ESP32 · Arduino · C++ · Hardware</span><span class="pr-desc">A pocket GPS unit I designed, soldered and programmed. XIAO ESP32-C3 parses live NMEA from an Air530 module, one button cycles five screens on an RGB LCD.</span></a></li>
+            <li><a class="prow" href="/markart-dev/" data-slug="markart-dev"><span class="pr-name">markart.dev</span><span class="pr-tag">HTML · CSS · Docker · Actions</span><span class="pr-desc">This site: plain HTML, CSS and vanilla JS, no build step. Also at artyukhov.co.uk. Accent colour pulled from a random wallpaper, deployed via Actions to my own home server.</span></a></li>
+            <li><a class="prow" href="/markfolio/" data-slug="markfolio"><span class="pr-name">markfolio</span><span class="pr-tag">Astro · React · TypeScript</span><span class="pr-desc">My earlier portfolio: Astro + React on GitHub Pages. Pulls every public repo at build time and re-themes itself pywal-style from the wallpaper.</span></a></li>
+            <li class="plist-group" id="contributions" aria-hidden="true">upstream/</li>
+            <li><a class="prow" href="/tennis/" data-slug="tennis"><span class="pr-name">tennis</span><span class="pr-tag">Rust · CLI · PR #95 merged</span><span class="pr-desc">A Rust CLI for printing stylish CSV tables. I added the <code>--sigs</code> (significant figures) flag. PR #95 merged.</span></a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="win win-preview" data-title="preview" data-open>
+        <div class="win-head"><span class="wh-path" id="pv-path">~/projects/mste</span><span class="wh-right"><span class="pv-hint"><kbd>⏎</kbd> open</span></span></div>
+        <div class="win-body pv-body" id="pv-body">
+
+          <article class="pv is-shown" data-slug="mste">
+            <div class="pv-media"><img src="/projects/thumbs/mste.webp" alt="mste editing a Rust file in kitty, over a sunset wallpaper" width="1400" height="827" loading="lazy" decoding="async"></div>
+            <div class="pv-text">
+              <h3 class="pv-title">mste</h3>
+              <p class="pv-desc">A nano-style terminal text editor that borrows its colours from your shell. Zero dependencies, about a thousand lines of Python.</p>
+              <p class="pv-tags">Python · curses · AUR · MIT</p>
             </div>
-            <div class="fb-item">
-              <div class="fb-row"><span>Neural nets</span><span class="fb-pct">55%</span></div>
-              <div class="fb-bar"><div class="fb-fill" style="--v:55"></div></div>
+          </article>
+
+          <article class="pv" data-slug="markdots">
+            <div class="pv-media"><img src="/projects/thumbs/markdots.webp" alt="Hyprland desktop with a big clock, a pixel-art widget and a cava visualiser, from markdots" width="1400" height="875" loading="lazy" decoding="async"></div>
+            <div class="pv-text">
+              <h3 class="pv-title">markdots</h3>
+              <p class="pv-desc">My Hyprland dotfiles for Arch Linux, themed from the wallpaper with pywal.</p>
+              <p class="pv-tags">Hyprland · Arch · pywal16</p>
             </div>
-            <div class="fb-item">
-              <div class="fb-row"><span>ESP32 / electronics</span><span class="fb-pct">40%</span></div>
-              <div class="fb-bar"><div class="fb-fill" style="--v:40"></div></div>
+          </article>
+
+          <article class="pv" data-slug="dice-bot">
+            <div class="pv-media pv-chat" aria-label="Example dice-bot exchange in Discord">
+              <p class="pvc-chan"># dice</p>
+              <div class="pvc-msg"><span class="pvc-av"></span><p><b>mark</b> <span>20:14</span><br>!dice</p></div>
+              <div class="pvc-msg bot"><span class="pvc-av"></span><p><b>dice-bot</b> <i>BOT</i> <span>20:14</span><br>@mark mate you rolled a 4 nice one</p></div>
+              <div class="pvc-msg"><span class="pvc-av alt"></span><p><b>elkin</b> <span>20:17</span><br>!dicesides 20</p></div>
+              <div class="pvc-msg bot"><span class="pvc-av"></span><p><b>dice-bot</b> <i>BOT</i> <span>20:17</span><br>@elkin rolled a 20 sided dice, mate you rolled a 17 nice one</p></div>
+            </div>
+            <div class="pv-text">
+              <h3 class="pv-title">dice-bot</h3>
+              <p class="pv-desc">A tiny self-hosted Discord bot that rolls dice, flips coins and runs inside-joke commands for a small group of friends.</p>
+              <p class="pv-tags">Python · discord.py · Docker</p>
+            </div>
+          </article>
+
+          <article class="pv" data-slug="homeserver">
+            <div class="pv-media pv-term" aria-label="The request path to this site">
+<pre><span class="t-dim"># the request path to markart.dev</span>
+browser
+  └─▶ <span class="t-acc">Cloudflare</span>        <span class="t-dim">DNS · TLS · DDoS</span>
+       └─▶ <span class="t-acc">home router</span>   <span class="t-dim">forwards HTTPS</span>
+            └─▶ <span class="t-acc">nginx</span>    <span class="t-dim">routes by Host</span>
+                 ├─ markart.dev  <span class="t-dim">nginx:alpine</span>
+                 ├─ Nextcloud    <span class="t-dim">files · calendar</span>
+                 └─ others       <span class="t-dim">bots · utilities</span></pre>
+            </div>
+            <div class="pv-text">
+              <h3 class="pv-title">home server</h3>
+              <p class="pv-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Cloudflare. This page is served from it.</p>
+              <p class="pv-tags">Docker · Linux · Self-hosted</p>
+            </div>
+          </article>
+
+          <article class="pv" data-slug="blackjack-rust">
+            <div class="pv-media"><img src="/projects/thumbs/blackjack.webp" alt="blackjack-rust running in a terminal, showing dealer and player cards and chip counts" width="1400" height="826" loading="lazy" decoding="async"></div>
+            <div class="pv-text">
+              <h3 class="pv-title">blackjack-rust</h3>
+              <p class="pv-desc">A realistic terminal blackjack game with full casino rules: split, double down, dealer peek and a 4-deck shoe.</p>
+              <p class="pv-tags">Rust · Terminal</p>
+            </div>
+          </article>
+
+          <article class="pv" data-slug="facial-sentiment">
+            <div class="pv-media pv-term" aria-label="The classifier's pipeline">
+<pre><span class="t-dim"># one frame in, one annotated frame out</span>
+<span class="t-acc">capture</span>     cv2.VideoCapture(0)
+<span class="t-acc">detect</span>      Haar cascade → face boxes
+<span class="t-acc">preprocess</span>  crop · RGB · 128×128 · normalise
+<span class="t-acc">classify</span>    EmotionCNN → softmax
+<span class="t-acc">overlay</span>     box + label + confidence
+
+<span class="t-dim">conv ×4 → dense 512 → dense 2</span>
+<span class="t-dim">classes:</span> happy · sad</pre>
+            </div>
+            <div class="pv-text">
+              <h3 class="pv-title">facial sentiment</h3>
+              <p class="pv-desc">A real-time webcam emotion classifier: a PyTorch CNN I trained from scratch labels faces happy or sad, with OpenCV Haar for detection.</p>
+              <p class="pv-tags">Python · PyTorch · OpenCV</p>
+            </div>
+          </article>
+
+          <article class="pv" data-slug="handheld-gps">
+            <div class="pv-media pv-lcd" aria-label="The 16 by 2 LCD on the GPS unit, showing an example screen">
+              <div class="lcd"><span>SATELLITES  4/5</span><span>searching...</span></div>
+              <p class="lcd-note">example screen · one button cycles location, speed, altitude, satellites, UTC</p>
+            </div>
+            <div class="pv-text">
+              <h3 class="pv-title">handheld GPS</h3>
+              <p class="pv-desc">A pocket GPS unit I designed, soldered and programmed. A XIAO ESP32-C3 parses live NMEA from an Air530 module onto an RGB LCD.</p>
+              <p class="pv-tags">ESP32 · Arduino · C++ · Hardware</p>
+            </div>
+          </article>
+
+          <article class="pv" data-slug="markart-dev">
+            <div class="pv-media pv-mini" aria-label="A tiny version of this desktop">
+              <div class="mini-desk"><i class="m-bar"></i><i class="m-a"></i><i class="m-b"></i><i class="m-c"></i></div>
+            </div>
+            <div class="pv-text">
+              <h3 class="pv-title">markart.dev</h3>
+              <p class="pv-desc">This site: plain HTML, CSS and vanilla JS, no build step. Also at artyukhov.co.uk. Accent colour pulled from a random wallpaper, deployed via Actions to my own home server.</p>
+              <p class="pv-tags">HTML · CSS · Docker · Actions</p>
+            </div>
+          </article>
+
+          <article class="pv" data-slug="markfolio">
+            <div class="pv-media"><img src="/projects/thumbs/markfolio-2025.webp" alt="markfolio, my earlier portfolio, with a projects window over a dusk wallpaper" width="1400" height="875" loading="lazy" decoding="async"></div>
+            <div class="pv-text">
+              <h3 class="pv-title">markfolio</h3>
+              <p class="pv-desc">My earlier portfolio: Astro + React on GitHub Pages. Pulls every public repo at build time and re-themes itself pywal-style from the wallpaper.</p>
+              <p class="pv-tags">Astro · React · TypeScript</p>
+            </div>
+          </article>
+
+          <article class="pv" data-slug="tennis">
+            <div class="pv-media pv-term" aria-label="tennis printing a CSV with the --sigs flag">
+<pre><span class="t-acc">$</span> tennis measurements.csv --sigs 3
+╭──────────────┬───────────────┬────────────╮
+│ sample       │ mass_kg       │ conc_mol_L │
+├──────────────┼───────────────┼────────────┤
+│ carbon-14    │  0.0000000234 │   0.000123 │
+│ potassium-40 │  0.0000000665 │  0.0000988 │
+╰──────────────┴───────────────┴────────────╯</pre>
+              <span class="stamp" aria-hidden="true">merged · #95</span>
+            </div>
+            <div class="pv-text">
+              <h3 class="pv-title">tennis</h3>
+              <p class="pv-desc">A patch in someone else’s good tool: I added <code>--sigs</code> to gurgeous/tennis, a Rust CLI for stylish CSV tables, so tiny values stop collapsing to 0.000.</p>
+              <p class="pv-tags">Rust · CLI · PR #95 merged</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         4 · research
+         ============================================================ -->
+    <section class="ws ws-research" id="research" data-ws-label="research" aria-labelledby="research-heading">
+      <h2 class="ws-heading"><span>4</span> research</h2>
+
+      <div class="win win-rreadme" data-title="~/research">
+        <div class="win-head"><span class="wh-path">~/research</span></div>
+        <div class="win-body rreadme-body">
+          <h2 class="win-h" id="research-heading">Research projects</h2>
+          <p>
+            Experiments and write-ups that grew out of questions I had. These lean
+            towards information theory, machine learning and complexity. Each one is a
+            short page on what I did and what it taught me.
+          </p>
+          <p class="r-count"><span id="r-count">6 write-ups</span> · click a window to open it</p>
+        </div>
+      </div>
+
+      <a class="win win-r" href="/research/shannon-entropy/" data-title="shannon-entropy.md" data-open>
+        <span class="win-head"><span class="wh-path">shannon-entropy.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">Is the real limit of English compression nearer 40% or 90%?</span>
+          <span class="r-foot"><span class="r-title">How compressible is English?</span><span class="r-tags">Information theory · Neural networks · Python</span></span>
+        </span>
+      </a>
+      <a class="win win-r" href="/research/nbody/" data-title="nbody.md" data-open>
+        <span class="win-head"><span class="wh-path">nbody.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">How much speed does an O(n²) simulation get from a language rewrite alone?</span>
+          <span class="r-foot"><span class="r-title">Optimised n-body simulation</span><span class="r-tags">Physics · Numerical methods · Python → Rust</span></span>
+        </span>
+      </a>
+      <a class="win win-r" href="/research/anti-fingerprinting/" data-title="anti-fingerprinting.md" data-open>
+        <span class="win-head"><span class="wh-path">anti-fingerprinting.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">Which fingerprinting surfaces can be made uniform without breaking sites?</span>
+          <span class="r-foot"><span class="r-title">Anti-fingerprinting browser</span><span class="r-tags">Browser privacy · Security</span></span>
+        </span>
+      </a>
+      <a class="win win-r" href="/research/tiny-lm/" data-title="tiny-lm.md" data-open>
+        <span class="win-head"><span class="wh-path">tiny-lm.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">Does a small next-char model pick up language structure as a side effect?</span>
+          <span class="r-foot"><span class="r-title">What do tiny LMs actually learn?</span><span class="r-tags">LLMs · Interpretability</span></span>
+        </span>
+      </a>
+      <a class="win win-r" href="/research/scaling-laws/" data-title="scaling-laws.md" data-open>
+        <span class="win-head"><span class="wh-path">scaling-laws.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">Do large-scale scaling trends still show up on laptop-sized models?</span>
+          <span class="r-foot"><span class="r-title">Scaling laws on a laptop</span><span class="r-tags">Neural networks · AI · Compression</span></span>
+        </span>
+      </a>
+      <a class="win win-r" href="/research/p-vs-np/" data-title="p-vs-np.md" data-open>
+        <span class="win-head"><span class="wh-path">p-vs-np.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">Why do some NP-complete instances take vastly longer to solve than others?</span>
+          <span class="r-foot"><span class="r-title">P vs NP through SAT solvers</span><span class="r-tags">Theoretical CS · Complexity</span></span>
+        </span>
+      </a>
+    </section>
+
+    <!-- ============================================================
+         5 · activity
+         ============================================================ -->
+    <section class="ws ws-activity" id="activity" data-ws-label="activity" aria-labelledby="activity-heading">
+      <h2 class="ws-heading"><span>5</span> activity</h2>
+
+      <div class="win win-graph" data-title="contributions · last 12 months">
+        <div class="win-head"><span class="wh-path">github.com/markart25 · contributions, last 12 months</span></div>
+        <div class="win-body graph-body">
+          <h2 class="visually-hidden" id="activity-heading">Recent GitHub activity</h2>
+          <div class="contrib-layout">
+            <div class="contrib-main">
+              <div id="contrib-wrapper" class="contrib-wrapper"></div>
+              <div class="contrib-legend">
+                <span>less</span>
+                <span class="cell" data-level="0"></span>
+                <span class="cell" data-level="1"></span>
+                <span class="cell" data-level="2"></span>
+                <span class="cell" data-level="3"></span>
+                <span class="cell" data-level="4"></span>
+                <span>more</span>
+              </div>
+            </div>
+            <aside id="contrib-stats" class="contrib-stats" aria-label="Activity stats"></aside>
+          </div>
+        </div>
+      </div>
+
+      <div class="win win-feed" data-title="recent activity">
+        <div class="win-head"><span class="wh-path">recent activity</span><span class="wh-right" id="feed-count"></span></div>
+        <div class="win-body feed-body">
+          <div id="activity-feed" class="activity-feed">
+            <div class="feed-skeleton" aria-hidden="true">
+              <div class="fs-line"></div><div class="fs-line short"></div>
+              <div class="fs-line"></div><div class="fs-line short"></div>
+              <div class="fs-line"></div><div class="fs-line short"></div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section id="stack" aria-labelledby="stack-heading">
-        <div class="section-label"><span class="num" data-big="02">02</span><span>Tech</span></div>
-        <h2 id="stack-heading">Tools I reach for</h2>
-        <ul class="stack">
-          <li style="--i:0"><img src="/icons/python.svg" alt="" width="20" height="20">Python</li>
-          <li style="--i:1"><img src="/icons/rust.svg" alt="" width="20" height="20">Rust</li>
-          <li style="--i:2"><img src="/icons/cplusplus.svg" alt="" width="20" height="20">C++</li>
-          <li style="--i:3"><img src="/icons/gnubash.svg" alt="" width="20" height="20">Bash</li>
-          <li style="--i:4"><img src="/icons/git.svg" alt="" width="20" height="20">Git</li>
-          <li style="--i:5"><img src="/icons/linux.svg" alt="" width="20" height="20">Linux</li>
-          <li style="--i:6"><img src="/icons/espressif.svg" alt="" width="20" height="20">ESP32</li>
-          <li style="--i:7"><img src="/icons/raspberrypi.svg" alt="" width="20" height="20">RP Pico 2</li>
-          <li style="--i:8"><img src="/icons/raspberrypi.svg" alt="" width="20" height="20">Raspberry Pi</li>
-        </ul>
-      </section>
+      <a class="win win-oss" href="/tennis/" data-title="PR #95 · gurgeous/tennis" data-open>
+        <span class="win-head"><span class="wh-path">PR #95 · gurgeous/tennis</span></span>
+        <span class="win-body oss-body">
+          <span class="oss-kicker">open source</span>
+          <span class="oss-title">Added <code>--sigs</code> to tennis</span>
+          <span class="oss-desc">Patches I land in other people’s repos. Writing against someone else’s codebase, and their standards for a review, is a different muscle from building your own.</span>
+          <span class="stamp">merged · #95</span>
+        </span>
+      </a>
+    </section>
 
-      <section id="projects" aria-labelledby="projects-heading">
-        <div class="section-label"><span class="num" data-big="03">03</span><span>Projects</span></div>
-        <h2 id="projects-heading">Things I’ve built</h2>
-        <ul class="projects">
-          <li style="--i:0">
-            <a class="card" data-tilt href="/mste/">
-              <h3>mste</h3>
-              <p>A small nano-style terminal text editor in Python, themed by your terminal colours.</p>
-              <p class="tags">Python · curses · AUR</p>
-            </a>
-          </li>
-          <li style="--i:1">
-            <a class="card" data-tilt href="/markdots/">
-              <h3>markdots</h3>
-              <p>My Hyprland dotfiles for Arch Linux, themed from the wallpaper with pywal.</p>
-              <p class="tags">Hyprland · Arch · pywal16</p>
-            </a>
-          </li>
-          <li style="--i:2">
-            <a class="card" data-tilt href="/dice-bot/">
-              <h3>dice-bot</h3>
-              <p>A Discord dice-rolling bot, self-hosted in Docker on my home server.</p>
-              <p class="tags">Python · Discord · Docker</p>
-            </a>
-          </li>
-          <li style="--i:3">
-            <a class="card" data-tilt href="/homeserver/">
-              <h3>home server</h3>
-              <p>A self-hosted home lab running my sites, Nextcloud and more — all in Docker behind Cloudflare.</p>
-              <p class="tags">Docker · Linux · Self-hosted</p>
-            </a>
-          </li>
-          <li style="--i:4">
-            <a class="card" data-tilt href="/blackjack-rust/">
-              <h3>blackjack-rust</h3>
-              <p>A realistic terminal blackjack game with full casino rules: split, double down, dealer peek and a 4-deck shoe.</p>
-              <p class="tags">Rust · Terminal</p>
-            </a>
-          </li>
-          <li style="--i:5">
-            <a class="card" data-tilt href="/facial-sentiment/">
-              <h3>facial sentiment</h3>
-              <p>A real-time webcam emotion classifier — a custom PyTorch CNN labels faces happy or sad, with OpenCV Haar for detection.</p>
-              <p class="tags">Python · PyTorch · OpenCV</p>
-            </a>
-          </li>
-          <li style="--i:6">
-            <a class="card" data-tilt href="/handheld-gps/">
-              <h3>handheld GPS</h3>
-              <p>A pocket GPS unit I designed, soldered and programmed. XIAO ESP32-C3 parses live NMEA from an Air530 module, one button cycles five screens on an RGB LCD.</p>
-              <p class="tags">ESP32 · Arduino · C++ · Hardware</p>
-            </a>
-          </li>
-          <li style="--i:7">
-            <a class="card" data-tilt href="/markart-dev/">
-              <h3>markart.dev</h3>
-              <p>This site — plain HTML, CSS and vanilla JS, no build step. Also at <strong>artyukhov.co.uk</strong>. Accent colour pulled from a random wallpaper, deployed via Actions to my own home server.</p>
-              <p class="tags">HTML · CSS · Docker · Actions</p>
-            </a>
-          </li>
-          <li style="--i:8">
-            <a class="card" data-tilt href="/markfolio/">
-              <h3>markfolio</h3>
-              <p>My earlier portfolio — Astro + React on GitHub Pages. Pulls every public repo at build time and re-themes itself pywal-style from the wallpaper.</p>
-              <p class="tags">Astro · React · TypeScript</p>
-            </a>
-          </li>
-        </ul>
-      </section>
+    <!-- ============================================================
+         6 · contact  (+ pages, badges, footer)
+         ============================================================ -->
+    <section class="ws ws-contact" id="contact" data-ws-label="contact" aria-labelledby="contact-heading">
+      <h2 class="ws-heading"><span>6</span> contact</h2>
 
-      <section id="contributions" aria-labelledby="contributions-heading">
-        <div class="section-label"><span class="num" data-big="04">04</span><span>Open source</span></div>
-        <h2 id="contributions-heading">Contributions to other projects</h2>
-        <p class="section-lede">
-          Patches I’ve landed in other people’s repos — small fixes and real features.
-          Writing against someone else’s codebase (and their standards for a review)
-          is a different muscle from building your own, and I like doing it.
-        </p>
-        <ul class="projects contrib-list">
-          <li style="--i:0">
-            <a class="card" data-tilt href="/tennis/">
-              <h3>tennis <span class="card-sub">gurgeous/tennis</span></h3>
-              <p>A Rust CLI for printing stylish CSV tables. I added the <code>--sigs</code> (significant figures) flag — PR #95 merged.</p>
-              <p class="tags">Rust · CLI · PR #95 merged</p>
-            </a>
-          </li>
-        </ul>
-      </section>
+      <div class="win win-contact" data-title="~/contact">
+        <div class="win-head"><span class="wh-path">~/contact</span></div>
+        <div class="win-body contact-body">
+          <form class="mail-form" id="mail-form" action="mailto:mark@artyukhov.co.uk" method="get" enctype="text/plain">
+            <div class="mf-row"><span class="mf-k">to</span><span class="mf-v">mark@artyukhov.co.uk</span></div>
+            <label class="mf-row"><span class="mf-k">subject</span><input class="mf-input" name="subject" type="text" placeholder="hi mark" autocomplete="off"></label>
+            <label class="mf-row mf-msg"><span class="mf-k">message</span><textarea class="mf-input" name="body" rows="3" placeholder="write something, it opens in your mail app"></textarea></label>
+            <div class="mf-actions"><button class="btn-primary mf-send" type="submit">send ↗</button><span class="mf-note">opens your mail app with this filled in</span></div>
+          </form>
+          <h2 class="contact-title" id="contact-heading">say hi.</h2>
+          <ul class="contact-list">
+            <li><a class="contact-row" href="https://github.com/markart25" target="_blank" rel="noopener">
+              <span class="cr-label">github</span><span class="cr-value">markart25</span><span class="cr-act">open ↗</span>
+            </a></li>
+            <li><a class="contact-row js-copy" href="mailto:mark@artyukhov.co.uk" data-copy="mark@artyukhov.co.uk">
+              <span class="cr-label">email</span><span class="cr-value">mark@artyukhov.co.uk</span><span class="cr-act">copy</span>
+            </a></li>
+            <li><span class="contact-row js-copy" tabindex="0" role="button" data-copy="markart25">
+              <span class="cr-label">discord</span><span class="cr-value">markart25</span><span class="cr-act">copy</span>
+            </span></li>
+          </ul>
+        </div>
+      </div>
 
-      <section id="research" aria-labelledby="research-heading">
-        <div class="section-label"><span class="num" data-big="05">05</span><span>Research</span></div>
-        <h2 id="research-heading">Research projects</h2>
-        <p class="section-lede">
-          Experiments and write-ups that grew out of questions I had. These lean
-          towards information theory, machine learning and complexity — each one is a
-          short page on what I did and what it taught me.
-        </p>
-        <ul class="research-list">
-          <li style="--i:0">
-            <a class="r-card" data-tilt href="/research/shannon-entropy/">
-              <span class="r-dot" aria-hidden="true"></span>
-              <div class="r-body">
-                <h3>How compressible is English?</h3>
-                <p class="r-tags">Information theory · Neural networks · Python</p>
-                <p class="r-q">Is the real limit of English compression nearer 40% or 90%?</p>
-              </div>
-            </a>
-          </li>
-          <li style="--i:1">
-            <a class="r-card" data-tilt href="/research/nbody/">
-              <span class="r-dot" aria-hidden="true"></span>
-              <div class="r-body">
-                <h3>Optimised n-body simulation</h3>
-                <p class="r-tags">Physics · Numerical methods · Python → Rust</p>
-                <p class="r-q">How much speed does an O(n²) simulation get from a language rewrite alone?</p>
-              </div>
-            </a>
-          </li>
-          <li style="--i:2">
-            <a class="r-card" data-tilt href="/research/anti-fingerprinting/">
-              <span class="r-dot" aria-hidden="true"></span>
-              <div class="r-body">
-                <h3>Anti-fingerprinting browser</h3>
-                <p class="r-tags">Browser privacy · Security</p>
-                <p class="r-q">Which fingerprinting surfaces can be made uniform without breaking sites?</p>
-              </div>
-            </a>
-          </li>
-          <li style="--i:3">
-            <a class="r-card" data-tilt href="/research/tiny-lm/">
-              <span class="r-dot" aria-hidden="true"></span>
-              <div class="r-body">
-                <h3>What do tiny LMs actually learn?</h3>
-                <p class="r-tags">LLMs · Interpretability</p>
-                <p class="r-q">Does a small next-char model pick up language structure as a side effect?</p>
-              </div>
-            </a>
-          </li>
-          <li style="--i:4">
-            <a class="r-card" data-tilt href="/research/scaling-laws/">
-              <span class="r-dot" aria-hidden="true"></span>
-              <div class="r-body">
-                <h3>Scaling laws on a laptop</h3>
-                <p class="r-tags">Neural networks · AI · Compression</p>
-                <p class="r-q">Do large-scale scaling trends still show up on laptop-sized models?</p>
-              </div>
-            </a>
-          </li>
-          <li style="--i:5">
-            <a class="r-card" data-tilt href="/research/p-vs-np/">
-              <span class="r-dot" aria-hidden="true"></span>
-              <div class="r-body">
-                <h3>P vs NP through SAT solvers</h3>
-                <p class="r-tags">Theoretical computer science · Complexity</p>
-                <p class="r-q">Why do some NP-complete instances take vastly longer to solve than others?</p>
-              </div>
-            </a>
-          </li>
-        </ul>
-      </section>
+      <div class="win win-pages" data-title="~/elsewhere" id="resources">
+        <div class="win-head"><span class="wh-path">~/elsewhere</span></div>
+        <div class="win-body pages-body">
+          <ul class="pages">
+            <li><a href="/now/"><span class="pg-name">now/</span><span class="pg-desc">what I’m working on right now</span></a></li>
+            <li><a href="/uses/"><span class="pg-name">uses/</span><span class="pg-desc">the software I use</span></a></li>
+            <li><a href="/devices/"><span class="pg-name">devices/</span><span class="pg-desc">the machines I use</span></a></li>
+            <li><a href="/resources/"><span class="pg-name">resources/</span><span class="pg-desc">a Claude skill for expanding one-line prompts, and a hands-on Linux guide</span></a></li>
+          </ul>
+        </div>
+      </div>
 
-      <section id="activity" aria-labelledby="activity-heading">
-        <div class="section-label"><span class="num" data-big="06">06</span><span>Activity</span></div>
-        <h2 id="activity-heading">Recent GitHub activity</h2>
-        <div class="contrib-layout">
-          <div class="contrib-main">
-            <div id="contrib-wrapper" class="contrib-wrapper"></div>
-            <div class="contrib-legend">
-              <span>less</span>
-              <span class="cell" data-level="0"></span>
-              <span class="cell" data-level="1"></span>
-              <span class="cell" data-level="2"></span>
-              <span class="cell" data-level="3"></span>
-              <span class="cell" data-level="4"></span>
-              <span>more</span>
+      <div class="win win-badges" data-title="web buttons I like" id="badges">
+        <div class="win-head"><span class="wh-path">web buttons I like</span></div>
+        <div class="win-body badges-body">
+          <div class="badge-strip-wrap" id="badge-strip-wrap">
+            <div class="badge-strip" id="badge-strip">
+              <a href="https://en.wikipedia.org/wiki/Apple_Inc." target="_blank" rel="noopener"><img src="/badges/apple.gif" alt="Apple" width="88" height="31"></a>
+              <a href="https://en.wikipedia.org/wiki/Arch_Linux" target="_blank" rel="noopener"><img src="/badges/archlinux.gif" alt="Arch Linux" width="88" height="31"></a>
+              <a href="https://en.wikipedia.org/wiki/Linux" target="_blank" rel="noopener"><img src="/badges/linux.gif" alt="Linux" width="88" height="31"></a>
+              <a href="https://en.wikipedia.org/wiki/Neovim" target="_blank" rel="noopener"><img src="/badges/neovim.gif" alt="Neovim" width="88" height="31"></a>
+              <a href="https://en.wikipedia.org/wiki/Vim_(text_editor)" target="_blank" rel="noopener"><img src="/badges/vim.gif" alt="Vim" width="88" height="31"></a>
+              <a href="https://github.com/markart25" target="_blank" rel="noopener"><img src="/badges/github.gif" alt="GitHub" width="88" height="31"></a>
+              <a href="https://en.wikipedia.org/wiki/Firefox" target="_blank" rel="noopener"><img src="/badges/firefox.gif" alt="Firefox" width="88" height="31"></a>
+              <a href="https://en.wikipedia.org/wiki/Fedora_Linux" target="_blank" rel="noopener"><img src="/badges/fedora.gif" alt="Fedora" width="88" height="31"></a>
+              <a href="https://en.wikipedia.org/wiki/Debian" target="_blank" rel="noopener"><img src="/badges/debian.gif" alt="Debian" width="88" height="31"></a>
             </div>
           </div>
-          <aside id="contrib-stats" class="contrib-stats" aria-label="Activity stats"></aside>
+          <p class="site-foot">© <span id="footer-year">2026</span> Mark · built with plain HTML, CSS and a little JS · <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a> · <a href="/sitemap.xml">sitemap</a></p>
         </div>
-        <div id="activity-feed" class="activity-feed">
-          <div class="feed-skeleton" aria-hidden="true">
-            <div class="fs-row"><div class="fs-dot"></div><div class="fs-lines"><div class="fs-line"></div><div class="fs-line short"></div></div></div>
-            <div class="fs-row"><div class="fs-dot"></div><div class="fs-lines"><div class="fs-line"></div><div class="fs-line short"></div></div></div>
-            <div class="fs-row"><div class="fs-dot"></div><div class="fs-lines"><div class="fs-line"></div><div class="fs-line short"></div></div></div>
-          </div>
-        </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="contact" aria-labelledby="contact-heading">
-        <div class="section-label"><span class="num" data-big="07">07</span><span>Contact</span></div>
-        <h2 id="contact-heading">Get in touch</h2>
-        <ul class="contact-list">
-          <li><a class="contact-chip" href="https://github.com/markart25" target="_blank" rel="noopener">
-            <span class="label">GitHub</span><span class="value">markart25</span>
-          </a></li>
-          <li><a class="contact-chip js-copy" href="mailto:mark@artyukhov.co.uk" data-copy="mark@artyukhov.co.uk">
-            <span class="label">Email</span><span class="value">mark@artyukhov.co.uk</span>
-          </a></li>
-          <li><span class="contact-chip js-copy" tabindex="0" role="button" data-copy="markart25">
-            <span class="label">Discord</span><span class="value">markart25</span>
-          </span></li>
-        </ul>
-      </section>
-
-      <section id="resources" aria-labelledby="resources-heading">
-        <div class="section-label"><span class="num" data-big="08">08</span><span>Resources</span></div>
-        <h2 id="resources-heading">Things I’ve made for other people</h2>
-        <p class="section-lede">
-          A Claude skill for expanding one-liner prompts, and a hands-on
-          Linux guide. Both free, both on my GitHub.
-        </p>
-        <p style="margin-top:1.25rem;">
-          <a class="btn-primary" href="/resources/">Open the resources page →</a>
-        </p>
-      </section>
-
-      <section id="badges" aria-labelledby="badges-heading">
-        <div class="section-label"><span class="num" data-big="09">09</span><span>Badges</span></div>
-        <h2 id="badges-heading">Web buttons I like</h2>
-        <div class="badge-strip-wrap" id="badge-strip-wrap">
-          <div class="badge-strip" id="badge-strip">
-            <a href="https://en.wikipedia.org/wiki/Apple_Inc." target="_blank" rel="noopener"><img src="/badges/apple.gif" alt="Apple" width="88" height="31"></a>
-            <a href="https://en.wikipedia.org/wiki/Arch_Linux" target="_blank" rel="noopener"><img src="/badges/archlinux.gif" alt="Arch Linux" width="88" height="31"></a>
-            <a href="https://en.wikipedia.org/wiki/Linux" target="_blank" rel="noopener"><img src="/badges/linux.gif" alt="Linux" width="88" height="31"></a>
-            <a href="https://en.wikipedia.org/wiki/Neovim" target="_blank" rel="noopener"><img src="/badges/neovim.gif" alt="Neovim" width="88" height="31"></a>
-            <a href="https://en.wikipedia.org/wiki/Vim_(text_editor)" target="_blank" rel="noopener"><img src="/badges/vim.gif" alt="Vim" width="88" height="31"></a>
-            <a href="https://github.com/markart25" target="_blank" rel="noopener"><img src="/badges/github.gif" alt="GitHub" width="88" height="31"></a>
-            <a href="https://en.wikipedia.org/wiki/Firefox" target="_blank" rel="noopener"><img src="/badges/firefox.gif" alt="Firefox" width="88" height="31"></a>
-            <a href="https://en.wikipedia.org/wiki/Fedora_Linux" target="_blank" rel="noopener"><img src="/badges/fedora.gif" alt="Fedora" width="88" height="31"></a>
-            <a href="https://en.wikipedia.org/wiki/Debian" target="_blank" rel="noopener"><img src="/badges/debian.gif" alt="Debian" width="88" height="31"></a>
-          </div>
-        </div>
-      </section>
-
-    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-line">
-        <span>© <span id="footer-year">2026</span> Mark</span>
-        <span class="footer-sep">·</span>
-        <span>built with plain HTML, CSS and a little JS</span>
-        <span class="footer-sep">·</span>
-        <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/markart25" target="_blank" rel="noopener" aria-label="GitHub">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.05c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12.01 12.01 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z"/></svg>
-        </a>
-        <a href="mailto:mark@artyukhov.co.uk" aria-label="Email">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        </a>
-        <a href="/sitemap.xml" aria-label="Sitemap">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-        </a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="/theme.js?v=4"></script>
-  <script src="/transition.js?v=1"></script>
-  <script src="/github.js?v=20"></script>
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=6"></script>
+  <script src="/boot.js?v=2"></script>
+  <script src="/workspaces.js?v=5"></script>
+  <script src="/tiling.js?v=2"></script>
+  <script src="/stack.js?v=1"></script>
+  <script src="/term.js?v=5"></script>
+  <script src="/github.js?v=23"></script>
   <script src="/badges.js?v=3"></script>
-  <script src="/reveal.js?v=1"></script>
-  <script src="/effects.js?v=8"></script>
-  <script>
-    (() => {
-      const el = document.getElementById('profile-time');
-      const dot = document.querySelector('.status-dot');
-      if (el) {
-        const tick = () => {
-          const now = new Date();
-          const t = now.toLocaleTimeString('en-GB', {
-            hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London'
-          });
-          const hourInLondon = Number(now.toLocaleString('en-GB', {
-            hour: '2-digit', hour12: false, timeZone: 'Europe/London'
-          }));
-          const sleeping = hourInLondon >= 1 && hourInLondon < 9;
-          el.textContent = sleeping ? `${t} · asleep` : `${t} · UK`;
-          dot?.classList.toggle('sleeping', sleeping);
-        };
-        tick();
-        setInterval(tick, 30_000);
-      }
-
-      // Scroll progress bar
-      const bar = document.getElementById('scroll-progress');
-      if (bar) {
-        let ticking = false;
-        const update = () => {
-          const h = document.documentElement;
-          const pct = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
-          bar.style.transform = 'scaleX(' + pct + ')';
-          ticking = false;
-        };
-        window.addEventListener('scroll', () => {
-          if (!ticking) { requestAnimationFrame(update); ticking = true; }
-        }, { passive: true });
-        update();
-      }
-
-      // Hero name — grab, drag smoothly, spring back on release
-      const heroName = document.getElementById('hero-name');
-      if (heroName) {
-        let dragging = false;
-        let startX = 0, startY = 0;
-        let pointerId = null;
-
-        const setDelta = (dx, dy) => {
-          // Mild rubber-band so huge drags don't fly off the screen
-          const resist = (v) => {
-            const sign = Math.sign(v);
-            const a = Math.abs(v);
-            return sign * (a > 260 ? 260 + (a - 260) * 0.3 : a);
-          };
-          heroName.style.setProperty('--dx', resist(dx) + 'px');
-          heroName.style.setProperty('--dy', resist(dy) + 'px');
-        };
-
-        heroName.addEventListener('pointerdown', e => {
-          e.preventDefault();
-          dragging = true;
-          startX = e.clientX;
-          startY = e.clientY;
-          pointerId = e.pointerId;
-          heroName.setPointerCapture(pointerId);
-          heroName.classList.remove('releasing');
-          heroName.classList.add('dragging');
-        });
-
-        heroName.addEventListener('pointermove', e => {
-          if (!dragging) return;
-          setDelta(e.clientX - startX, e.clientY - startY);
-        });
-
-        const release = () => {
-          if (!dragging) return;
-          dragging = false;
-          if (pointerId !== null) {
-            try { heroName.releasePointerCapture(pointerId); } catch {}
-            pointerId = null;
-          }
-          heroName.classList.remove('dragging');
-          heroName.classList.add('releasing');
-          heroName.style.removeProperty('--dx');
-          heroName.style.removeProperty('--dy');
-          setTimeout(() => heroName.classList.remove('releasing'), 820);
-        };
-
-        heroName.addEventListener('pointerup', release);
-        heroName.addEventListener('pointercancel', release);
-        heroName.addEventListener('lostpointercapture', release);
-
-        // Keyboard: Space/Enter does a quick lift + pop
-        heroName.addEventListener('keydown', e => {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          e.preventDefault();
-          heroName.classList.add('dragging');
-          setTimeout(() => {
-            heroName.classList.remove('dragging');
-            heroName.classList.add('releasing');
-            setTimeout(() => heroName.classList.remove('releasing'), 820);
-          }, 180);
-        });
-      }
-
-      // Dynamic footer year
-      const yearEl = document.getElementById('footer-year');
-      if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-      // Neofetch-style uptime — time since site went live
-      const upEl = document.getElementById('sys-uptime');
-      if (upEl) {
-        const SITE_START = new Date('2026-11-01T00:00:00Z');
-        const tickUp = () => {
-          const diff = Date.now() - SITE_START.getTime();
-          const days = Math.floor(diff / 86_400_000);
-          const hours = Math.floor((diff % 86_400_000) / 3_600_000);
-          const mins  = Math.floor((diff % 3_600_000) / 60_000);
-          upEl.textContent = `${days}d ${hours}h ${mins}m`;
-        };
-        tickUp();
-        setInterval(tickUp, 60_000);
-      }
-
-      // Sidebar section indicator — highlight the current section
-      const navLinks = Array.from(document.querySelectorAll('.sidebar-nav a[data-target]'));
-      if (navLinks.length) {
-        const sections = navLinks
-          .map(a => ({ link: a, sec: document.getElementById(a.dataset.target) }))
-          .filter(x => x.sec);
-
-        const setActive = (link) => {
-          navLinks.forEach(a => a.classList.remove('active'));
-          if (link) link.classList.add('active');
-        };
-
-        const update = () => {
-          const probe = window.innerHeight * 0.35;      // ~35% from top
-          const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 40;
-          if (nearBottom) {
-            setActive(sections[sections.length - 1].link);
-            return;
-          }
-          // Pick the last section whose top is above the probe line.
-          let current = sections[0];
-          for (const s of sections) {
-            if (s.sec.getBoundingClientRect().top <= probe) current = s;
-            else break;
-          }
-          setActive(current.link);
-        };
-        update();
-        window.addEventListener('scroll', update, { passive: true });
-        window.addEventListener('resize', update);
-      }
-    })();
-  </script>
+  <script src="/effects.js?v=11"></script>
+  <div id="desk-ready" hidden></div>
 </body>
 </html>

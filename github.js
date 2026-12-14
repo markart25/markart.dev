@@ -27,7 +27,15 @@
   if (!Array.isArray(events)) events = [];
 
   if (!contribs && !events.length) {
-    document.getElementById('activity')?.remove();
+    // Keep the workspace (it's part of the desktop); just say what happened
+    const feed = document.getElementById('activity-feed');
+    if (feed) {
+      feed.textContent = '';
+      const p = document.createElement('p');
+      p.className = 'activity-offline';
+      p.textContent = 'couldn’t reach GitHub just now. Try again in a bit.';
+      feed.appendChild(p);
+    }
     return;
   }
 
@@ -43,8 +51,15 @@
     buildFeed(events);
     buildLastPush(events);
   } else {
-    // No events — hide the loading skeleton so it doesn't spin forever
+    // No events: replace the loading skeleton with a note
+    const feed = document.getElementById('activity-feed');
     document.querySelector('.feed-skeleton')?.remove();
+    if (feed) {
+      const p = document.createElement('p');
+      p.className = 'activity-offline';
+      p.textContent = 'no public events right now (GitHub rate-limits this feed).';
+      feed.appendChild(p);
+    }
   }
 })();
 
@@ -99,9 +114,12 @@ function buildGraph(days) {
   const render = () => {
     wrapper.innerHTML = '';
 
-    // Cell pitch: 12px cell + 3px gap. Day-label column eats ~30px.
-    const CELL_PITCH = 15;
+    // Minimum cell pitch: 9px cell + 3px gap. Day-label column eats ~30px.
+    const CELL_PITCH = 12;
     const DAY_COL = 34;
+    // the largest square cell that still leaves the rest of the workspace
+    // room on short screens
+    const MAX_PITCH = Math.max(15, Math.min(34, Math.floor((innerHeight * 0.34 - 70) / 7)));
     const available = Math.max(wrapper.clientWidth, 280) - DAY_COL;
     const weeksPerRow = Math.max(8, Math.floor(available / CELL_PITCH));
 
@@ -110,6 +128,9 @@ function buildGraph(days) {
     // If it fits in one row, just render it — no divider.
     // Otherwise, balance the rows so they're roughly equal width.
     const weeksEach = Math.ceil(totalWeeks / rowCount);
+    // Stretch the cells so the year fills the window's width
+    const pitch = Math.max(CELL_PITCH, Math.min(MAX_PITCH, Math.floor(available / weeksEach)));
+    wrapper.style.setProperty('--cell', `${pitch - 3}px`);
 
     let lastMonth = -1;
     for (let r = 0; r < rowCount; r++) {
@@ -392,13 +413,13 @@ function buildFeed(events) {
     repoEl.href = `https://github.com/${e.repo.name}`;
     repoEl.target = '_blank'; repoEl.rel = 'noopener';
     repoEl.textContent = e.repo.name;
-    header.append(whenEl, repoEl);
+    header.append(whenEl);
 
     const body = document.createElement('div');
     body.className = 'activity-body';
     const desc = document.createElement('span');
-    desc.textContent = label(e);
-    body.appendChild(desc);
+    desc.textContent = label(e) + ' ';
+    body.append(desc, repoEl);
 
     const title = titleOf(e);
     if (title) {
@@ -412,20 +433,8 @@ function buildFeed(events) {
     feed.appendChild(item);
   });
 
-  const SHOW = 3;
-  const items = feed.querySelectorAll('.activity-item');
-  items.forEach((el, i) => { if (i >= SHOW) el.classList.add('hidden'); });
-
-  if (items.length > SHOW) {
-    const btn = document.createElement('button');
-    btn.className = 'activity-toggle';
-    btn.textContent = `show ${items.length - SHOW} more`;
-    let expanded = false;
-    btn.addEventListener('click', () => {
-      expanded = !expanded;
-      items.forEach((el, i) => { if (i >= SHOW) el.classList.toggle('hidden', !expanded); });
-      btn.textContent = expanded ? 'show less' : `show ${items.length - SHOW} more`;
-    });
-    feed.appendChild(btn);
-  }
+  // the whole log, already expanded: the window scrolls if it runs long
+  const n = feed.querySelectorAll('.activity-item').length;
+  const count = document.getElementById('feed-count');
+  if (count) count.textContent = `${n} event${n === 1 ? '' : 's'}`;
 }

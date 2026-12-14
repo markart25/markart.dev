@@ -1,0 +1,595 @@
+// term.js — the kitty window on ~ is a (tiny) working shell.
+// Type `help`. Tab completes, ↑/↓ walk history, Ctrl+L clears.
+// It only knows about this site: ls, cd, open, cat, man, wal, fortune,
+// cowsay, snake and a few jokes.
+
+(() => {
+  const input = document.getElementById('term-input');
+  const out = document.getElementById('term-out');
+  const Desk = window.Desk;
+  if (!input || !out || !Desk) return;
+
+  const scroller = input.closest('.win-body');
+  const win = input.closest('.win');
+  const fetchBlock = scroller.querySelectorAll('.fetch-body > .fetch-cmd:first-child, .fetch');
+  const reduce = Desk.reduceMotion;
+
+  /* ---------- what the "filesystem" holds ---------- */
+  const slugOf = (href) => href.split('/').filter(Boolean).pop();
+  const S = Desk.SITE;
+  const projects = S.PROJECTS.map(([href, name, desc]) => ({ href, slug: slugOf(href), name, desc }));
+  const research = S.RESEARCH.map(([href, name, desc]) => ({ href, slug: slugOf(href), name, desc }));
+  const pages = S.PAGES.map(([href, name, desc]) => ({ href, slug: `${name}.md`, name, desc }));
+  const WORKSPACES = ['about', 'projects', 'research', 'activity', 'contact'];
+  const everything = [...projects, ...research, ...pages];
+
+  const findFile = (arg) => {
+    let a = arg.toLowerCase().replace(/^~\//, '').replace(/\/+$/, '');
+    a = a.replace(/^(projects|research)\//, '').replace(/\/readme\.md$/, '').replace(/\.md$/, '');
+    if (!a) return null;
+    return everything.find((f) => f.slug.replace(/\.md$/, '') === a)
+      || everything.find((f) => f.slug.startsWith(a))
+      || everything.find((f) => f.name.toLowerCase().includes(a));
+  };
+
+  /* ---------- output ---------- */
+  const scrollDown = () => { scroller.scrollTop = scroller.scrollHeight; };
+  function line(text = '', cls = '') {
+    const p = document.createElement('p');
+    p.className = `term-o ${cls}`.trim();
+    p.textContent = text;
+    out.appendChild(p);
+    return p;
+  }
+  function echo(cmd) {
+    const p = document.createElement('p');
+    p.className = 'fetch-cmd';
+    p.innerHTML = '<span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span> ';
+    p.append(document.createTextNode(cmd));
+    out.appendChild(p);
+  }
+  function links(items, label = (f) => f.slug) {
+    const p = document.createElement('p');
+    p.className = 'term-o term-ls';
+    items.forEach((f) => {
+      const a = document.createElement('a');
+      a.className = 'term-link';
+      a.href = f.href;
+      a.textContent = label(f);
+      a.title = f.desc || f.name;
+      p.appendChild(a);
+    });
+    out.appendChild(p);
+  }
+  function table(rows) {
+    const dl = document.createElement('dl');
+    dl.className = 'term-o term-table';
+    rows.forEach(([k, v]) => {
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      dl.append(dt, dd);
+    });
+    out.appendChild(dl);
+  }
+
+  function openPage(f) {
+    line(`opening ${f.href} …`, 'dim');
+    scrollDown();
+    const go = () => {
+      if (Desk.ws?.deskMode && Desk.openFrom) {
+        const others = Desk.ws.windowsOf(win.closest('.ws')).filter((w) => w !== win);
+        Desk.openFrom(win, f.href, others);
+      } else {
+        location.href = f.href;
+      }
+    };
+    setTimeout(go, reduce.matches ? 0 : 260);
+  }
+
+  /* ---------- commands ---------- */
+  const history = [];
+  let hIdx = 0;
+
+  const COMMANDS = {
+    help() {
+      table([
+        ['ls [dir]', 'list projects, research or pages'],
+        ['cd <dir>', 'jump to a workspace (cd projects)'],
+        ['open <name>', 'open a project or write-up (open mste)'],
+        ['cat <file>', 'a quick summary (cat mste, cat now.md)'],
+        ['man markart', 'the manual for this site'],
+        ['fastfetch', 'the system info again'],
+        ['wal [-p | -l | -s | name]', 'new wallpaper · picker · list · share link · set one'],
+        ['snake', 'play snake (arrows / wasd / hjkl)'],
+        ['fortune · cowsay', 'lines from around the site · a cow'],
+        ['whoami · date · uptime', 'the usual'],
+        ['history · clear', 'and Ctrl+L clears too'],
+      ]);
+      line('tab completes · ↑↓ history · esc leaves the prompt', 'dim');
+    },
+    ls(args) {
+      const a = (args.find((x) => !x.startsWith('-')) || '~').replace(/^~\/?/, '').replace(/\/$/, '');
+      if (!a) {
+        const p = document.createElement('p');
+        p.className = 'term-o term-ls';
+        WORKSPACES.forEach((d) => {
+          const s = document.createElement('a');
+          s.className = 'term-link term-dir';
+          s.href = `/#${d}`;
+          s.dataset.cd = d;
+          s.textContent = `${d}/`;
+          p.appendChild(s);
+        });
+        out.appendChild(p);
+        links(pages);
+        return;
+      }
+      if (a === 'projects') return links(projects);
+      if (a === 'research') return links(research);
+      if (WORKSPACES.includes(a)) return line(`(${a} is a workspace: cd ${a})`, 'dim');
+      line(`ls: cannot access '${a}': No such file or directory`, 'err');
+    },
+    cd(args) {
+      const raw = (args[0] || '~').toLowerCase().replace(/^~\/?/, '').replace(/\/$/, '');
+      if (raw === '' || raw === '..' || raw === '.' || raw === 'home') return Desk.goWorkspace?.('home');
+      if (raw === '/') return line('cd: permission denied: /', 'err');
+      if (WORKSPACES.includes(raw)) return Desk.goWorkspace?.(raw);
+      const f = raw.includes('/') || !WORKSPACES.includes(raw) ? findFile(raw) : null;
+      if (f) return openPage(f);
+      line(`cd: no such file or directory: ${args[0]}`, 'err');
+    },
+    open(args, name = 'open') {
+      if (!args.length) return line(`usage: ${name} <name>   (try: ls projects)`, 'dim');
+      const q = args.join(' ');
+      if (/^git(hub)?$/i.test(q)) { window.open('https://github.com/markart25', '_blank', 'noopener'); return line('opening github.com/markart25 in a new tab', 'dim'); }
+      const f = findFile(q);
+      if (f) return openPage(f);
+      line(`${name}: ${q}: No such file or directory`, 'err');
+    },
+    cat(args) {
+      if (!args.length) return line('usage: cat <name>   (try: cat mste, cat now.md)', 'dim');
+      const q = args.join(' ');
+      const f = findFile(q);
+      if (!f) return line(`cat: ${q}: No such file or directory`, 'err');
+      catFile(f);
+    },
+    glow(args) { return COMMANDS.open(args, 'glow'); },
+    whoami() { line('mark'); line('GCSE student in the UK who builds small, useful things. (cd about)', 'dim'); },
+    date() {
+      line(new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/London', timeZoneName: 'short' }));
+    },
+    uptime() { line(`up ${document.getElementById('sys-uptime')?.textContent || '?'}`); },
+    fastfetch() {
+      fetchBlock.forEach((el) => { el.hidden = false; });
+      out.textContent = '';
+      scroller.scrollTop = 0;
+      return 'noscroll';
+    },
+    neofetch() { line('neofetch was archived in 2024. running fastfetch instead.', 'dim'); setTimeout(() => COMMANDS.fastfetch(), 500); },
+    wal(args) {
+      const W = window.__wall;
+      if (!W) return line('wal: no wallpaper engine here', 'err');
+      const a = args.join(' ').toLowerCase();
+      if (a === '-p' || a === 'pick' || a === '--pick') { Desk.openWallpapers?.(); return line('opening the picker…', 'dim'); }
+      if (a === '-l' || a === 'ls' || a === '--list') {
+        const cur = W.current();
+        W.list.forEach((u) => line(`${u === cur ? '●' : ' '} ${W.name(u)}`, u === cur ? '' : 'dim'));
+        return line('wal <name> sets one · wal -p opens the picker · wal -s copies a share link', 'dim');
+      }
+      if (a === '--link' || a === '-s' || a === 'share' || a === 'link') {
+        const url = W.link();
+        const p = line(`${W.name(W.current())} · `, 'dim');
+        const el = document.createElement('a');
+        el.className = 'term-link';
+        el.href = url;
+        el.textContent = url.replace(/^https?:\/\//, '');
+        p.appendChild(el);
+        Desk.copyWallLink?.();
+        return line('copied · anyone opening it gets this wallpaper and accent', 'dim');
+      }
+      if (a && !a.startsWith('-')) {
+        const hit = W.find(a) || W.list.find((u) => W.name(u).toLowerCase().includes(a));
+        if (!hit) return line(`wal: no wallpaper matching '${a}' (wal -l lists them)`, 'err');
+        line(`setting ${W.name(hit)} and re-theming…`, 'dim');
+        return W.set(hit);
+      }
+      line('rolling a new wallpaper and re-theming…', 'dim');
+      W.reroll();
+    },
+    man(args) {
+      const page = (args[0] || '').toLowerCase();
+      if (!page) return line('What manual page do you want? (try: man markart)', 'dim');
+      if (!/^markart(\.dev)?$/.test(page)) return line(`No manual entry for ${page} (try: man markart)`, 'err');
+      manPage();
+    },
+    fortune() {
+      const [text, from] = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+      line(text);
+      line(`    — ${from}`, 'dim');
+    },
+    cowsay(args) { cowsay(args.join(' ') || 'moo'); },
+    snake() { return snake(); },
+    echo(args) { line(args.join(' ')); },
+    history() { history.forEach((h, i) => line(`${String(i + 1).padStart(4)}  ${h}`)); },
+    clear() {
+      out.textContent = '';
+      fetchBlock.forEach((el) => { el.hidden = true; });
+      return 'noscroll';
+    },
+    hyprctl(args) {
+      if (args[0] === 'dispatch' && args[1] === 'workspace' && /^[1-6]$/.test(args[2] || '')) {
+        return Desk.goWorkspace?.(Desk.ws?.ids[Number(args[2]) - 1]);
+      }
+      if (args[0] === 'dispatch' && args[1] === 'fullscreen') return line('focus a window and press f', 'dim');
+      line('try: hyprctl dispatch workspace 3', 'dim');
+    },
+    sudo() {
+      line('mark is not in the sudoers file. This incident will be reported.', 'err');
+      Desk.notify?.({ app: 'terminal', title: 'incident reported', body: 'someone tried sudo on a static website.', timeout: 3500 });
+    },
+    rm() { line('rm: it’s a static site. there’s nothing in here to delete.', 'err'); },
+    pacman() { line('error: you cannot perform this operation unless you are root.', 'err'); },
+    yay() { return COMMANDS.pacman(); },
+    vim() { line('you’d never get back out. try `open mste`, the editor I wrote instead.', 'dim'); },
+    exit() { line('there is no exit. try another workspace: 2–6', 'dim'); },
+  };
+  COMMANDS.nvim = COMMANDS.vim;
+  COMMANDS.vi = COMMANDS.vim;
+  COMMANDS.nano = COMMANDS.vim;
+  COMMANDS.logout = COMMANDS.exit;
+  COMMANDS['xdg-open'] = COMMANDS.open;
+  COMMANDS.wallpaper = COMMANDS.wal;
+  COMMANDS.dir = COMMANDS.ls;
+
+
+  /* ---------- cat: a summary straight from the desktop's markup ---------- */
+  function heading(text) { return line(text, 'term-h'); }
+  function openLink(f, label = `open ${f.slug.replace(/\.md$/, '')}`) {
+    const p = document.createElement('p');
+    p.className = 'term-o';
+    const a = document.createElement('a');
+    a.className = 'term-link';
+    a.href = f.href;
+    a.textContent = `→ ${label}`;
+    p.appendChild(a);
+    out.appendChild(p);
+  }
+  function catFile(f) {
+    const row = document.querySelector(`.prow[href="${f.href}"]`);
+    const tile = document.querySelector(`.win-r[href="${f.href}"]`);
+    if (row) {
+      heading(`# ${row.querySelector('.pr-name')?.textContent || f.name}`);
+      line(row.querySelector('.pr-tag')?.textContent || '', 'dim');
+      line(row.querySelector('.pr-desc')?.textContent || f.desc || '');
+    } else if (tile) {
+      heading(`# ${tile.querySelector('.r-title')?.textContent || f.name}`);
+      line(tile.querySelector('.r-tags')?.textContent || '', 'dim');
+      line(tile.querySelector('.r-q')?.textContent || f.desc || '');
+    } else if (f.slug === 'now.md') {
+      heading('# now');
+      table([...document.querySelectorAll('.now-list li')].map((li) => [li.querySelector('.now-tag')?.textContent || '', li.querySelector('.now-what')?.textContent || '']));
+    } else {
+      heading(`# ${f.name}`);
+      line(f.desc || '');
+    }
+    openLink(f);
+  }
+
+  /* ---------- man markart ---------- */
+  function manPage() {
+    const sec = (t) => line(t, 'term-h');
+    line('MARKART(1)                 User Commands                 MARKART(1)', 'dim');
+    sec('NAME');
+    line('       markart.dev - Mark’s portfolio, built like his Hyprland desktop');
+    sec('SYNOPSIS');
+    line('       scroll | 1-6 | o | f | t | / | w | W | ?');
+    sec('DESCRIPTION');
+    line('       Six workspaces of tiled windows. Scrolling switches workspace;');
+    line('       clicking a window opens it into its page, and q shrinks it back.');
+    line('       Plain HTML, CSS and vanilla JS. No build step, no framework.');
+    sec('KEYS');
+    table([
+      ['1-6, j/k, scroll', 'switch workspace'],
+      ['o', 'overview of every workspace'],
+      ['f', 'fullscreen the focused window'],
+      ['t', 'this terminal'],
+      ['/  Ctrl+K', 'search everything'],
+      ['w / Shift+W', 'random wallpaper / pick one'],
+      ['?', 'every shortcut'],
+    ]);
+    sec('SHARING');
+    line('       Add ?wall=<name> to any link and it opens with that wallpaper,');
+    line('       and so the same accent. wal -s or the picker copies one.');
+    sec('SEE ALSO');
+    links([...projects.filter((p) => p.slug === 'markart-dev' || p.slug === 'markdots')], (p) => `${p.slug}(7)`);
+  }
+
+  /* ---------- fortune: real lines from pages on this site ---------- */
+  const FORTUNES = [
+    ['Back up before you think you need to.', '/homeserver/'],
+    ['Pin your base images.', '/homeserver/'],
+    ['Compose files live in git.', '/homeserver/'],
+    ['Alerts beat dashboards.', '/homeserver/'],
+    ['Open the issue before you open the editor.', '/tennis/'],
+    ['Keep the diff small.', '/tennis/'],
+    ['Round, then measure.', '/tennis/'],
+    ['If the box is off, the site is off, a tradeoff I’m fine with.', '/markart-dev/'],
+    ['No dependency churn, no lockfile, no pnpm install breaking at 2am before a demo.', '/markart-dev/'],
+    ['Writing against someone else’s codebase is a different muscle from building your own.', '~/activity'],
+  ];
+
+  /* ---------- cowsay ---------- */
+  function cowsay(text) {
+    const words = text.split(/\s+/);
+    const rows = [];
+    let cur = '';
+    words.forEach((w) => {
+      if ((cur + ' ' + w).trim().length > 34 && cur) { rows.push(cur); cur = w; } else cur = (cur + ' ' + w).trim();
+    });
+    if (cur) rows.push(cur);
+    const width = Math.max(...rows.map((r) => r.length));
+    const pad = (r) => r + ' '.repeat(width - r.length);
+    const body = rows.length === 1
+      ? [`< ${pad(rows[0])} >`]
+      : rows.map((r, i) => `${i === 0 ? '/' : i === rows.length - 1 ? '\\' : '|'} ${pad(r)} ${i === 0 ? '\\' : i === rows.length - 1 ? '/' : '|'}`);
+    line([
+      ' ' + '_'.repeat(width + 2),
+      ...body,
+      ' ' + '-'.repeat(width + 2),
+      '        \\   ^__^',
+      '         \\  (oo)\\_______',
+      '            (__)\\       )\\/\\',
+      '                ||----w |',
+      '                ||     ||',
+    ].join('\n'), 'term-pre');
+  }
+
+  /* ---------- snake ---------- */
+  let game = null;
+  function snake() {
+    if (game) return;
+    const touch = matchMedia('(pointer: coarse)').matches;
+    // the game takes the whole window: hide fastfetch and old output
+    out.textContent = '';
+    fetchBlock.forEach((el) => { el.hidden = true; });
+    const wrap = document.createElement('div');
+    wrap.className = 'term-o snake';
+    const hud = document.createElement('p');
+    hud.className = 'snake-hud';
+    const canvas = document.createElement('canvas');
+    canvas.className = 'snake-board';
+    wrap.append(hud, canvas);
+    out.appendChild(wrap);
+
+    const CELL = touch ? 18 : 16;
+    const w = Math.max(240, out.clientWidth || scroller.clientWidth - 40);
+    const roomH = Desk.ws?.deskMode ? scroller.clientHeight - 120 : CELL * 16;
+    const cols = Math.max(12, Math.min(44, Math.floor(w / CELL)));
+    const rows = Math.max(8, Math.min(26, Math.floor(roomH / CELL)));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = cols * CELL * dpr;
+    canvas.height = rows * CELL * dpr;
+    canvas.style.width = `${cols * CELL}px`;
+    canvas.style.height = `${rows * CELL}px`;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const css = getComputedStyle(document.documentElement);
+    const rgb = (n) => `rgb(${css.getPropertyValue(`--${n}-r`)}, ${css.getPropertyValue(`--${n}-g`)}, ${css.getPropertyValue(`--${n}-b`)})`;
+    const C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--pal-4').trim() || '#ffd166', dot: 'rgba(255,255,255,0.06)' };
+
+    let best = Number(localStorage.getItem('snake-best') || 0);
+    let body, dir, queue, food, score, timer, state; // state: ready | run | over | paused
+    const placeFood = () => {
+      do food = [Math.floor(Math.random() * cols), Math.floor(Math.random() * rows)];
+      while (body.some(([x, y]) => x === food[0] && y === food[1]));
+    };
+    const reset = () => {
+      const cy = Math.floor(rows / 2), cx = Math.floor(cols / 3);
+      body = [[cx, cy], [cx - 1, cy], [cx - 2, cy]];
+      dir = [1, 0]; queue = []; score = 0; state = 'ready';
+      placeFood(); draw(); status();
+    };
+    const status = () => {
+      const tip = touch ? 'swipe to steer · tap to start' : 'arrows / wasd / hjkl · q quits';
+      const msg = { ready: tip, run: touch ? 'swipe to steer' : 'q quits', paused: 'paused · click to resume', over: touch ? 'game over · tap to retry' : 'game over · enter retries · q quits' }[state];
+      hud.textContent = `snake  ·  score ${score}  ·  best ${best}  ·  ${msg}`;
+    };
+    const rr = (x, y, s, r) => { ctx.beginPath(); ctx.roundRect(x, y, s, s, r); ctx.fill(); };
+    function draw() {
+      ctx.clearRect(0, 0, cols * CELL, rows * CELL);
+      ctx.fillStyle = C.dot;
+      for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) ctx.fillRect(x * CELL + CELL / 2 - 1, y * CELL + CELL / 2 - 1, 2, 2);
+      ctx.fillStyle = C.food;
+      ctx.beginPath(); ctx.arc(food[0] * CELL + CELL / 2, food[1] * CELL + CELL / 2, CELL * 0.32, 0, Math.PI * 2); ctx.fill();
+      body.forEach(([x, y], i) => {
+        ctx.fillStyle = i === 0 ? C.head : C.body;
+        ctx.globalAlpha = i === 0 ? 1 : Math.max(0.45, 1 - i * 0.025);
+        rr(x * CELL + 1.5, y * CELL + 1.5, CELL - 3, 4);
+      });
+      ctx.globalAlpha = 1;
+    }
+    function step() {
+      if (queue.length) dir = queue.shift();
+      const [hx, hy] = body[0];
+      const nx = hx + dir[0], ny = hy + dir[1];
+      const hit = nx < 0 || ny < 0 || nx >= cols || ny >= rows || body.slice(0, -1).some(([x, y]) => x === nx && y === ny);
+      if (hit) return over();
+      body.unshift([nx, ny]);
+      if (nx === food[0] && ny === food[1]) {
+        score++;
+        placeFood();
+        clearInterval(timer);
+        timer = setInterval(step, Math.max(55, 115 - score * 3));
+        status();
+      } else body.pop();
+      draw();
+    }
+    function start() {
+      if (state === 'over') reset();
+      state = 'run'; status();
+      clearInterval(timer);
+      timer = setInterval(step, Math.max(55, 115 - score * 3));
+    }
+    function over() {
+      clearInterval(timer);
+      state = 'over';
+      if (score > best) {
+        best = score;
+        localStorage.setItem('snake-best', String(best));
+        if (score > 0) Desk.notify?.({ app: 'snake', title: 'new high score', body: `${score}. not bad.`, timeout: 3000 });
+      }
+      status();
+      canvas.classList.add('is-over');
+      setTimeout(() => canvas.classList.remove('is-over'), 400);
+    }
+    function turn(dx, dy) {
+      const last = queue.length ? queue[queue.length - 1] : dir;
+      if (last[0] === -dx && last[1] === -dy) return; // no reversing into yourself
+      if (last[0] === dx && last[1] === dy) return;
+      if (queue.length < 2) queue.push([dx, dy]);
+      if (state === 'ready' || state === 'paused') start();
+    }
+    function quit() {
+      clearInterval(timer);
+      game = null;
+      input.readOnly = false;
+      input.placeholder = 'type help';
+      win.classList.remove('is-playing');
+      input.removeEventListener('blur', onBlur);
+      wrap.remove();
+      line(`snake: final score ${score} · best ${best}`, 'dim');
+      scrollDown();
+    }
+    const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], k: [0, -1], j: [0, 1], h: [-1, 0], l: [1, 0] };
+    const onBlur = () => { if (state === 'run' && !touch) { clearInterval(timer); state = 'paused'; status(); } };
+    input.addEventListener('blur', onBlur);
+    canvas.addEventListener('click', () => { if (!touch) input.focus({ preventScroll: true }); if (state !== 'run') start(); });
+    // swipes steer on touchscreens (and don't switch workspaces)
+    let t0 = null;
+    canvas.addEventListener('touchstart', (e) => { t0 = [e.touches[0].clientX, e.touches[0].clientY]; e.stopPropagation(); }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    canvas.addEventListener('touchend', (e) => {
+      e.stopPropagation();
+      if (!t0) return;
+      const dx = e.changedTouches[0].clientX - t0[0], dy = e.changedTouches[0].clientY - t0[1];
+      t0 = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) { if (state !== 'run') start(); return; }
+      if (state === 'over') return;
+      Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy));
+    });
+
+    game = {
+      key(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return false;
+        const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        e.preventDefault();
+        e.stopPropagation();
+        if (k === 'q' || k === 'Escape') { quit(); return true; }
+        if (KEYS[k]) { if (state !== 'over') turn(...KEYS[k]); return true; }
+        if ((k === 'Enter' || k === ' ') && state !== 'run') start();
+        return true;
+      },
+    };
+    win.classList.add('is-playing');
+    input.value = '';
+    input.readOnly = true;
+    input.placeholder = 'playing snake · q quits';
+    if (touch) input.blur(); else input.focus({ preventScroll: true });
+    reset();
+    scroller.scrollTop = 0;
+    if (!Desk.ws?.deskMode) wrap.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+    return 'noscroll';
+  }
+
+  function run(raw) {
+    const cmdline = raw.trim();
+    echo(cmdline);
+    if (!cmdline) return scrollDown();
+    history.push(cmdline);
+    hIdx = history.length;
+    const [cmd, ...args] = cmdline.split(/\s+/);
+    const fn = COMMANDS[cmd.toLowerCase()];
+    let r;
+    if (fn) r = fn(args);
+    else line(`zsh: command not found: ${cmd}`, 'err');
+    if (r !== 'noscroll') scrollDown();
+  }
+
+  /* ---------- completion ---------- */
+  const visibleCommands = ['help', 'ls', 'cd', 'open', 'cat', 'man', 'fastfetch', 'wal', 'snake', 'fortune', 'cowsay', 'whoami', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  function complete() {
+    const v = input.value;
+    const parts = v.split(/\s+/);
+    let pool, word;
+    if (parts.length <= 1) {
+      word = parts[0] || '';
+      pool = visibleCommands.map((c) => `${c} `);
+    } else {
+      word = parts[parts.length - 1];
+      const cmd = parts[0];
+      if (cmd === 'cd' || cmd === 'ls') pool = [...WORKSPACES.map((d) => `${d}/`), ...projects.map((p) => `projects/${p.slug}`)];
+      else if (cmd === 'man') pool = ['markart'];
+      else if (cmd === 'wal') pool = ['-p', '-l', '--link', ...(window.__wall?.list || []).map((u) => window.__wall.name(u).replace(/ /g, '-'))];
+      else pool = [...projects.map((p) => p.slug), ...research.map((p) => p.slug), ...pages.map((p) => p.slug)];
+    }
+    const hits = pool.filter((c) => c.startsWith(word));
+    if (!hits.length) return;
+    if (hits.length === 1) {
+      parts[parts.length - 1] = hits[0];
+      input.value = parts.join(' ');
+      return;
+    }
+    // common prefix, then show the options like zsh does
+    let pre = hits[0];
+    hits.forEach((h) => { while (!h.startsWith(pre)) pre = pre.slice(0, -1); });
+    if (pre.length > word.length) {
+      parts[parts.length - 1] = pre;
+      input.value = parts.join(' ');
+    } else {
+      line(hits.join('   '), 'dim');
+      scrollDown();
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  input.addEventListener('keydown', (e) => {
+    if (game && game.key(e)) return;
+    if (e.key === 'Enter') { e.preventDefault(); run(input.value); input.value = ''; return; }
+    if (e.key === 'Tab') { e.preventDefault(); complete(); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); if (hIdx > 0) input.value = history[--hIdx]; return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ''; return; }
+    if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); COMMANDS.clear(); return; }
+    if (e.key === 'c' && e.ctrlKey && !window.getSelection()?.toString()) { e.preventDefault(); echo(`${input.value}^C`); input.value = ''; scrollDown(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); input.blur(); }
+  });
+
+  // clicking anywhere in the terminal focuses the prompt (unless selecting text)
+  scroller.addEventListener('mouseup', (e) => {
+    if (e.target.closest('a, button, input') || window.getSelection()?.toString()) return;
+    input.focus({ preventScroll: true });
+  });
+
+  out.addEventListener('click', (e) => {
+    const a = e.target.closest('a.term-link');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (a.dataset.cd) return Desk.goWorkspace?.(a.dataset.cd);
+    const f = everything.find((x) => x.href === a.getAttribute('href'));
+    if (f) openPage(f);
+  });
+
+  function focusTerminal() {
+    if (Desk.ws && Desk.ws.cur !== 0) Desk.goWorkspace?.('home');
+    setTimeout(() => input.focus({ preventScroll: true }), Desk.ws?.deskMode ? 380 : 0);
+    if (!Desk.ws?.deskMode) input.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+  }
+  addEventListener('keydown', (e) => {
+    if (e.key !== 't' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.querySelector('.overlay.visible') || document.documentElement.classList.contains('overview')) return;
+    e.preventDefault();
+    focusTerminal();
+  });
+  Desk.focusTerminal = focusTerminal;
+})();

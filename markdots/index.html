@@ -1,17 +1,29 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>markdots · markart.dev</title>
   <meta name="description" content="markdots is my Hyprland dotfiles collection for Arch Linux, themed from the wallpaper with pywal.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/markdots/">
+  <meta property="og:title" content="markdots · markart.dev">
+  <meta property="og:description" content="markdots is my Hyprland dotfiles collection for Arch Linux, themed from the wallpaper with pywal.">
+  <meta property="og:image" content="https://markart.dev/og/markdots.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/markdots.jpg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <script src="/theme.js?v=9"></script>
 
   <style>
     /* ------- markdots page-local polish (prefix md-) ------- */
@@ -220,272 +232,296 @@
     }
   </style>
 </head>
-<body>
+<body class="sub" data-ws="projects">
 
-  <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="/">markart.dev</a>
-      <nav aria-label="Main">
-        <ul>
-          <li><a href="/#projects">Projects</a></li>
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
       </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="wrap">
-    <a class="back" href="/#projects">← All projects</a>
+  <main class="win win-doc" id="main" data-app="glow" data-title="~/projects/markdots/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/markdots/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
 
-    <article>
-      <h1>markdots</h1>
-      <p class="meta">Hyprland · Arch Linux · pywal16 · GPLv3</p>
 
-      <p>
-        markdots is my dotfiles repo — the configs for the Hyprland desktop I use every day on Arch Linux.
-        The whole setup takes its colours from the current wallpaper, so dropping in a new background
-        restyles the bar, launcher and terminal together. One command, one coherent look.
-      </p>
+        <article>
+          <h1>markdots</h1>
+          <p class="meta">Hyprland · Arch Linux · pywal16 · GPLv3</p>
 
-      <div class="cta-row">
-        <a class="btn-primary" href="https://github.com/markart25/markdots">View on GitHub</a>
-        <a class="btn-ghost" href="#install">Install guide ↓</a>
-      </div>
+          <p>
+            markdots is my dotfiles repo — the configs for the Hyprland desktop I use every day on Arch Linux.
+            The whole setup takes its colours from the current wallpaper, so dropping in a new background
+            restyles the bar, launcher and terminal together. One command, one coherent look.
+          </p>
 
-      <ul class="pill-row">
-        <li>Hyprland</li>
-        <li>Arch Linux</li>
-        <li>pywal16</li>
-        <li>kitty</li>
-        <li>wofi</li>
-        <li>GPLv3</li>
-      </ul>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/markdots">View on GitHub</a>
+            <a class="btn-ghost" href="#install">Install guide ↓</a>
+          </div>
 
-      <figure class="screenshot">
-        <img src="/projects/markdots.png" alt="Hyprland desktop with a large clock widget, logo and colourful circuit-style line art on the right.">
-        <figcaption>Hyprland desktop — the hero shot</figcaption>
-      </figure>
-
-      <h2 class="anchor" id="whats-in-the-box">What's in the box</h2>
-      <ul class="stat-tiles">
-        <li><span class="st-num">4</span><span class="st-lbl">configs</span></li>
-        <li><span class="st-num">16</span><span class="st-lbl">palette colours</span></li>
-        <li><span class="st-num">1</span><span class="st-lbl">command to re-theme</span></li>
-        <li><span class="st-num">pywal16</span><span class="st-lbl">under the hood</span></li>
-      </ul>
-      <p>
-        Four configs — Hyprland, kitty, wofi and a wallpaper script — all wired to
-        the same pywal16 cache so they never drift out of sync.
-      </p>
-
-      <h2 class="anchor" id="gallery">Gallery</h2>
-      <p>
-        Same configs, different wallpaper — every shot below is the exact same markdots
-        setup, re-themed from whatever was on the lockscreen that day. kitty, wofi, the
-        lavat/pipes screensavers and the ASCII sysinfo panels all pick up the new palette
-        on the next reload.
-      </p>
-      <div class="gallery-grid">
-        <figure>
-          <img src="/projects/markdots-kitty.png" width="2464" height="1486" loading="lazy" decoding="async" alt="kitty terminal running fastfetch on an Arch Linux Hyprland desktop, with a dusk-cloud wallpaper behind it."
-          <figcaption>kitty + fastfetch on the dusk-cloud desktop</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-wallpaper-selector.png" width="1737" height="1134" loading="lazy" decoding="async" alt="A wofi dropdown titled Select wallpaper over the Hyprland desktop, listing wallpaper filenames with the first one highlighted."
-          <figcaption>Wallpaper selector (wofi menu)</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-wofi.png" width="1390" height="1048" loading="lazy" decoding="async" alt="A wofi app launcher over the Hyprland desktop, listing Mozilla Firefox, Steam, Thonny, VSCodium, Chromium, Spotify and Volume Control with coloured application icons."
-          <figcaption>wofi app launcher</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-lavat.png" width="2419" height="1512" loading="lazy" decoding="async" alt="Two tiled Hyprland panels: a kitty terminal with an ASCII Arch logo and sysinfo, and a lavat ANSI maze screensaver in green and pink lines, over a dusk-blue sky wallpaper."
-          <figcaption>lavat screensaver + sysinfo panels (blue dusk)</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-swirl.png" width="2419" height="1512" loading="lazy" decoding="async" alt="The same tiled layout re-themed in deep teal, with cyan maze lines, over a dark swirling liquid wallpaper."
-          <figcaption>Same layout, teal swirl palette</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-torii.png" width="2419" height="1512" loading="lazy" decoding="async" alt="The setup re-themed in crimson and pink over a grayscale Japanese pagoda wallpaper with red maple trees and a rising red sun."
-          <figcaption>Crimson Japan theme</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-suburb.png" width="2419" height="1512" loading="lazy" decoding="async" alt="A muted, monochrome palette of the setup with pipes.sh drawing faint grey circuit lines over a dim suburban-house wallpaper."
-          <figcaption>Muted monochrome + pipes.sh</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-sunflowers.png" width="2419" height="1512" loading="lazy" decoding="async" alt="The setup in warm cream and teal over a sunflower-field wallpaper under big cumulus clouds."
-          <figcaption>Cream &amp; teal from a sunflower field</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-cargo.png" width="2419" height="1512" loading="lazy" decoding="async" alt="Two sysinfo panels side-by-side plus a kitty terminal running cargo help output, all themed in soft gold over the sunflower-and-clouds wallpaper."
-          <figcaption>Two panels + <code>cargo --help</code> session</figcaption>
-        </figure>
-        <figure>
-          <img src="/projects/markdots-cabin.png" width="2419" height="1512" loading="lazy" decoding="async" alt="Three stacked sysinfo panels in muted forest green over a wooden-cabin-in-pines wallpaper."
-          <figcaption>Three-panel forest build</figcaption>
-        </figure>
-      </div>
-
-      <h2 class="anchor" id="theming">How the theming works</h2>
-      <p>
-        pywal16 reads the active wallpaper, picks 16 dominant colours, and writes them to a cache that
-        every config reads on reload. Change the wallpaper, run <code>wal -i</code>, and the bar, launcher,
-        terminal and lockscreen all pick up the new palette together.
-      </p>
-
-      <div class="md-flow">
-        <div class="md-flow-step">
-          <h3>1 · Wallpaper</h3>
-          <div class="md-wallpaper-card" role="img" aria-label="Abstract wallpaper mock with blue and magenta blobs on a dark background."></div>
-        </div>
-        <div class="md-flow-arrow" aria-hidden="true">→</div>
-        <div class="md-flow-step">
-          <h3>2 · Palette (pywal16)</h3>
-          <ul class="md-palette" aria-label="Sixteen-colour palette extracted from the wallpaper">
-            <li style="--swatch:#13131a" title="#13131a"></li>
-            <li style="--swatch:#2a2436" title="#2a2436"></li>
-            <li style="--swatch:#3d3450" title="#3d3450"></li>
-            <li style="--swatch:#5a7bcc" title="#5a7bcc"></li>
-            <li style="--swatch:#7a9ad6" title="#7a9ad6"></li>
-            <li style="--swatch:#a68ac7" title="#a68ac7"></li>
-            <li style="--swatch:#c66a9e" title="#c66a9e"></li>
-            <li style="--swatch:#e8a4c0" title="#e8a4c0"></li>
-            <li style="--swatch:#8fbf7f" title="#8fbf7f"></li>
-            <li style="--swatch:#e0b060" title="#e0b060"></li>
-            <li style="--swatch:#d87070" title="#d87070"></li>
-            <li style="--swatch:#6ac1b8" title="#6ac1b8"></li>
-            <li style="--swatch:#8a8793" title="#8a8793"></li>
-            <li style="--swatch:#b8b4c2" title="#b8b4c2"></li>
-            <li style="--swatch:#dcd8e6" title="#dcd8e6"></li>
-            <li style="--swatch:#f0ecf5" title="#f0ecf5"></li>
+          <ul class="pill-row">
+            <li>Hyprland</li>
+            <li>Arch Linux</li>
+            <li>pywal16</li>
+            <li>kitty</li>
+            <li>wofi</li>
+            <li>GPLv3</li>
           </ul>
-        </div>
-        <div class="md-flow-arrow" aria-hidden="true">→</div>
-        <div class="md-flow-step">
-          <h3>3 · UI</h3>
-          <div class="md-ui-mock" style="--md-ui-bg:#13131a; --md-ui-fg:#dcd8e6; --md-ui-accent:#5a7bcc; --md-ui-dim:#8a8793; --md-ui-ok:#8fbf7f; --md-ui-warn:#e0b060; --md-ui-err:#d87070;" aria-label="Mock terminal themed with the extracted palette">
-            <div class="md-ui-bar">
-              <span>mark@mark</span>
-              <span>~/dots</span>
+
+          <figure class="screenshot">
+            <img src="/projects/markdots.png" alt="Hyprland desktop with a large clock widget, logo and colourful circuit-style line art on the right.">
+            <figcaption>Hyprland desktop — the hero shot</figcaption>
+          </figure>
+
+          <h2 class="anchor" id="whats-in-the-box">What's in the box</h2>
+          <ul class="stat-tiles">
+            <li><span class="st-num">4</span><span class="st-lbl">configs</span></li>
+            <li><span class="st-num">16</span><span class="st-lbl">palette colours</span></li>
+            <li><span class="st-num">1</span><span class="st-lbl">command to re-theme</span></li>
+            <li><span class="st-num">pywal16</span><span class="st-lbl">under the hood</span></li>
+          </ul>
+          <p>
+            Four configs — Hyprland, kitty, wofi and a wallpaper script — all wired to
+            the same pywal16 cache so they never drift out of sync.
+          </p>
+
+          <h2 class="anchor" id="gallery">Gallery</h2>
+          <p>
+            Same configs, different wallpaper — every shot below is the exact same markdots
+            setup, re-themed from whatever was on the lockscreen that day. kitty, wofi, the
+            lavat/pipes screensavers and the ASCII sysinfo panels all pick up the new palette
+            on the next reload.
+          </p>
+          <div class="gallery-grid">
+            <figure>
+              <img src="/projects/markdots-kitty.png" width="2464" height="1486" loading="lazy" decoding="async" alt="kitty terminal running fastfetch on an Arch Linux Hyprland desktop, with a dusk-cloud wallpaper behind it."
+              <figcaption>kitty + fastfetch on the dusk-cloud desktop</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-wallpaper-selector.png" width="1737" height="1134" loading="lazy" decoding="async" alt="A wofi dropdown titled Select wallpaper over the Hyprland desktop, listing wallpaper filenames with the first one highlighted."
+              <figcaption>Wallpaper selector (wofi menu)</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-wofi.png" width="1390" height="1048" loading="lazy" decoding="async" alt="A wofi app launcher over the Hyprland desktop, listing Mozilla Firefox, Steam, Thonny, VSCodium, Chromium, Spotify and Volume Control with coloured application icons."
+              <figcaption>wofi app launcher</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-lavat.png" width="2419" height="1512" loading="lazy" decoding="async" alt="Two tiled Hyprland panels: a kitty terminal with an ASCII Arch logo and sysinfo, and a lavat ANSI maze screensaver in green and pink lines, over a dusk-blue sky wallpaper."
+              <figcaption>lavat screensaver + sysinfo panels (blue dusk)</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-swirl.png" width="2419" height="1512" loading="lazy" decoding="async" alt="The same tiled layout re-themed in deep teal, with cyan maze lines, over a dark swirling liquid wallpaper."
+              <figcaption>Same layout, teal swirl palette</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-torii.png" width="2419" height="1512" loading="lazy" decoding="async" alt="The setup re-themed in crimson and pink over a grayscale Japanese pagoda wallpaper with red maple trees and a rising red sun."
+              <figcaption>Crimson Japan theme</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-suburb.png" width="2419" height="1512" loading="lazy" decoding="async" alt="A muted, monochrome palette of the setup with pipes.sh drawing faint grey circuit lines over a dim suburban-house wallpaper."
+              <figcaption>Muted monochrome + pipes.sh</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-sunflowers.png" width="2419" height="1512" loading="lazy" decoding="async" alt="The setup in warm cream and teal over a sunflower-field wallpaper under big cumulus clouds."
+              <figcaption>Cream &amp; teal from a sunflower field</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-cargo.png" width="2419" height="1512" loading="lazy" decoding="async" alt="Two sysinfo panels side-by-side plus a kitty terminal running cargo help output, all themed in soft gold over the sunflower-and-clouds wallpaper."
+              <figcaption>Two panels + <code>cargo --help</code> session</figcaption>
+            </figure>
+            <figure>
+              <img src="/projects/markdots-cabin.png" width="2419" height="1512" loading="lazy" decoding="async" alt="Three stacked sysinfo panels in muted forest green over a wooden-cabin-in-pines wallpaper."
+              <figcaption>Three-panel forest build</figcaption>
+            </figure>
+          </div>
+
+          <h2 class="anchor" id="theming">How the theming works</h2>
+          <p>
+            pywal16 reads the active wallpaper, picks 16 dominant colours, and writes them to a cache that
+            every config reads on reload. Change the wallpaper, run <code>wal -i</code>, and the bar, launcher,
+            terminal and lockscreen all pick up the new palette together.
+          </p>
+
+          <div class="md-flow">
+            <div class="md-flow-step">
+              <h3>1 · Wallpaper</h3>
+              <div class="md-wallpaper-card" role="img" aria-label="Abstract wallpaper mock with blue and magenta blobs on a dark background."></div>
             </div>
-            <div class="md-ui-body">
-              <span><span class="md-ui-caret">❯</span> wal -i ~/wallpapers/aurora.jpg</span>
-              <span class="md-ui-dim">pywal16: 16 colours written</span>
-              <span class="md-ui-ok">✓ kitty reloaded</span>
-              <span class="md-ui-ok">✓ hyprland palette reloaded</span>
-              <span class="md-ui-warn">… wofi: restart to apply</span>
-              <span><span class="md-ui-caret">❯</span> _</span>
+            <div class="md-flow-arrow" aria-hidden="true">→</div>
+            <div class="md-flow-step">
+              <h3>2 · Palette (pywal16)</h3>
+              <ul class="md-palette" aria-label="Sixteen-colour palette extracted from the wallpaper">
+                <li style="--swatch:#13131a" title="#13131a"></li>
+                <li style="--swatch:#2a2436" title="#2a2436"></li>
+                <li style="--swatch:#3d3450" title="#3d3450"></li>
+                <li style="--swatch:#5a7bcc" title="#5a7bcc"></li>
+                <li style="--swatch:#7a9ad6" title="#7a9ad6"></li>
+                <li style="--swatch:#a68ac7" title="#a68ac7"></li>
+                <li style="--swatch:#c66a9e" title="#c66a9e"></li>
+                <li style="--swatch:#e8a4c0" title="#e8a4c0"></li>
+                <li style="--swatch:#8fbf7f" title="#8fbf7f"></li>
+                <li style="--swatch:#e0b060" title="#e0b060"></li>
+                <li style="--swatch:#d87070" title="#d87070"></li>
+                <li style="--swatch:#6ac1b8" title="#6ac1b8"></li>
+                <li style="--swatch:#8a8793" title="#8a8793"></li>
+                <li style="--swatch:#b8b4c2" title="#b8b4c2"></li>
+                <li style="--swatch:#dcd8e6" title="#dcd8e6"></li>
+                <li style="--swatch:#f0ecf5" title="#f0ecf5"></li>
+              </ul>
+            </div>
+            <div class="md-flow-arrow" aria-hidden="true">→</div>
+            <div class="md-flow-step">
+              <h3>3 · UI</h3>
+              <div class="md-ui-mock" style="--md-ui-bg:#13131a; --md-ui-fg:#dcd8e6; --md-ui-accent:#5a7bcc; --md-ui-dim:#8a8793; --md-ui-ok:#8fbf7f; --md-ui-warn:#e0b060; --md-ui-err:#d87070;" aria-label="Mock terminal themed with the extracted palette">
+                <div class="md-ui-bar">
+                  <span>mark@mark</span>
+                  <span>~/dots</span>
+                </div>
+                <div class="md-ui-body">
+                  <span><span class="md-ui-caret">❯</span> wal -i ~/wallpapers/aurora.jpg</span>
+                  <span class="md-ui-dim">pywal16: 16 colours written</span>
+                  <span class="md-ui-ok">✓ kitty reloaded</span>
+                  <span class="md-ui-ok">✓ hyprland palette reloaded</span>
+                  <span class="md-ui-warn">… wofi: restart to apply</span>
+                  <span><span class="md-ui-caret">❯</span> _</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+
+          <p class="meta" style="margin-top: 14px;">
+            The palette above is illustrative; your actual swatches depend on your wallpaper.
+          </p>
+
+          <h2 class="anchor" id="components">Components</h2>
+          <p>Each piece is a small, boring config — the magic is that they all share one palette.</p>
+          <ul class="md-components">
+            <li>
+              <h3>Hyprland <span class="md-tag">compositor</span></h3>
+              <p>Tiling Wayland compositor. Workspaces, keybinds, animation speed, blur, window rules — all tuned for a keyboard-first workflow.</p>
+            </li>
+            <li>
+              <h3>kitty <span class="md-tag">terminal</span></h3>
+              <p>GPU-accelerated terminal. JetBrains Mono, ligatures on, palette imported directly from the pywal cache.</p>
+            </li>
+            <li>
+              <h3>wofi <span class="md-tag">launcher</span></h3>
+              <p>Minimal app launcher. Theme pulls from <code>~/.cache/wal/colors-wofi.css</code> so it always matches the rest of the rice.</p>
+            </li>
+            <li>
+              <h3>wall.sh <span class="md-tag">script</span></h3>
+              <p>Tiny shell wrapper around <code>swww</code> and <code>wal</code> — swaps the wallpaper with a crossfade, then refreshes the palette.</p>
+            </li>
+          </ul>
+
+          <h2 class="anchor" id="keybinds">Keybinds that matter</h2>
+          <p>Everything is driven from <kbd>SUPER</kbd>. These are the ones I actually press.</p>
+          <table class="md-keys">
+            <thead>
+              <tr><th>Keys</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><kbd>SUPER</kbd>+<kbd>Q</kbd></td>
+                <td>Open kitty terminal</td>
+              </tr>
+              <tr>
+                <td><kbd>SUPER</kbd>+<kbd>A</kbd></td>
+                <td>Open wofi launcher</td>
+              </tr>
+              <tr>
+                <td><kbd>SUPER</kbd>+<kbd>C</kbd></td>
+                <td>Close focused window</td>
+              </tr>
+              <tr>
+                <td><kbd>SUPER</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td>
+                <td>Jump to workspace</td>
+              </tr>
+              <tr>
+                <td><kbd>SUPER</kbd>+<kbd>SHIFT</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td>
+                <td>Move window to workspace</td>
+              </tr>
+              <tr>
+                <td><kbd>SUPER</kbd>+<kbd>SHIFT</kbd>+<kbd>S</kbd></td>
+                <td>Region screenshot (grim + slurp)</td>
+              </tr>
+              <tr>
+                <td><kbd>SUPER</kbd>+<kbd>W</kbd></td>
+                <td>Cycle wallpaper &amp; re-theme</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2 class="anchor" id="install">Install</h2>
+          <p>
+            Full install steps — dependencies, how to copy the configs in, how to back up what's
+            there — live in the README on GitHub, which stays in sync with the repo.
+          </p>
+
+          <p>
+            <a class="btn-primary" href="https://github.com/markart25/markdots">Install guide on GitHub →</a>
+          </p>
+
+          <h2 class="anchor" id="opinions">Opinions baked in</h2>
+          <div class="callout note">
+            <strong>What you're signing up for.</strong> These choices make the rice feel the way it does; if any one of them is a dealbreaker, fork and swap.
+            <ul>
+              <li><strong>Tiling-first.</strong> Everything opens tiled. Floating is a per-app exception, not the default.</li>
+              <li><strong>Keyboard-driven.</strong> The mouse is for the browser. Launcher, workspaces and screenshots all live on <kbd>SUPER</kbd>.</li>
+              <li><strong>No title bars.</strong> The window manager is the chrome — nothing else needs one.</li>
+              <li><strong>Dark by default.</strong> Pywal16's dark mode is the only mode. Light wallpapers still produce a dark UI.</li>
+              <li><strong>One palette, everywhere.</strong> If a widget can't read pywal's cache, I don't use it.</li>
+              <li><strong>Shell scripts over daemons.</strong> The wallpaper swap is a 20-line shell script, not a service.</li>
+            </ul>
+          </div>
+
+          <h2 class="anchor" id="credits">Credits</h2>
+          <p>Initial scaffolding based on configs by <a href="https://github.com/mkhmtolzhas">mkhmtolzhas</a>; evolved from there over a year of daily use.</p>
+
+          <p style="margin-top: 28px;"><a class="btn-primary" href="https://github.com/markart25/markdots">View on GitHub →</a></p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
       </div>
-
-      <p class="meta" style="margin-top: 14px;">
-        The palette above is illustrative; your actual swatches depend on your wallpaper.
-      </p>
-
-      <h2 class="anchor" id="components">Components</h2>
-      <p>Each piece is a small, boring config — the magic is that they all share one palette.</p>
-      <ul class="md-components">
-        <li>
-          <h3>Hyprland <span class="md-tag">compositor</span></h3>
-          <p>Tiling Wayland compositor. Workspaces, keybinds, animation speed, blur, window rules — all tuned for a keyboard-first workflow.</p>
-        </li>
-        <li>
-          <h3>kitty <span class="md-tag">terminal</span></h3>
-          <p>GPU-accelerated terminal. JetBrains Mono, ligatures on, palette imported directly from the pywal cache.</p>
-        </li>
-        <li>
-          <h3>wofi <span class="md-tag">launcher</span></h3>
-          <p>Minimal app launcher. Theme pulls from <code>~/.cache/wal/colors-wofi.css</code> so it always matches the rest of the rice.</p>
-        </li>
-        <li>
-          <h3>wall.sh <span class="md-tag">script</span></h3>
-          <p>Tiny shell wrapper around <code>swww</code> and <code>wal</code> — swaps the wallpaper with a crossfade, then refreshes the palette.</p>
-        </li>
-      </ul>
-
-      <h2 class="anchor" id="keybinds">Keybinds that matter</h2>
-      <p>Everything is driven from <kbd>SUPER</kbd>. These are the ones I actually press.</p>
-      <table class="md-keys">
-        <thead>
-          <tr><th>Keys</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><kbd>SUPER</kbd>+<kbd>Q</kbd></td>
-            <td>Open kitty terminal</td>
-          </tr>
-          <tr>
-            <td><kbd>SUPER</kbd>+<kbd>A</kbd></td>
-            <td>Open wofi launcher</td>
-          </tr>
-          <tr>
-            <td><kbd>SUPER</kbd>+<kbd>C</kbd></td>
-            <td>Close focused window</td>
-          </tr>
-          <tr>
-            <td><kbd>SUPER</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td>
-            <td>Jump to workspace</td>
-          </tr>
-          <tr>
-            <td><kbd>SUPER</kbd>+<kbd>SHIFT</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td>
-            <td>Move window to workspace</td>
-          </tr>
-          <tr>
-            <td><kbd>SUPER</kbd>+<kbd>SHIFT</kbd>+<kbd>S</kbd></td>
-            <td>Region screenshot (grim + slurp)</td>
-          </tr>
-          <tr>
-            <td><kbd>SUPER</kbd>+<kbd>W</kbd></td>
-            <td>Cycle wallpaper &amp; re-theme</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h2 class="anchor" id="install">Install</h2>
-      <p>
-        Full install steps — dependencies, how to copy the configs in, how to back up what's
-        there — live in the README on GitHub, which stays in sync with the repo.
-      </p>
-
-      <p>
-        <a class="btn-primary" href="https://github.com/markart25/markdots">Install guide on GitHub →</a>
-      </p>
-
-      <h2 class="anchor" id="opinions">Opinions baked in</h2>
-      <div class="callout note">
-        <strong>What you're signing up for.</strong> These choices make the rice feel the way it does; if any one of them is a dealbreaker, fork and swap.
-        <ul>
-          <li><strong>Tiling-first.</strong> Everything opens tiled. Floating is a per-app exception, not the default.</li>
-          <li><strong>Keyboard-driven.</strong> The mouse is for the browser. Launcher, workspaces and screenshots all live on <kbd>SUPER</kbd>.</li>
-          <li><strong>No title bars.</strong> The window manager is the chrome — nothing else needs one.</li>
-          <li><strong>Dark by default.</strong> Pywal16's dark mode is the only mode. Light wallpapers still produce a dark UI.</li>
-          <li><strong>One palette, everywhere.</strong> If a widget can't read pywal's cache, I don't use it.</li>
-          <li><strong>Shell scripts over daemons.</strong> The wallpaper swap is a 20-line shell script, not a service.</li>
-        </ul>
-      </div>
-
-      <h2 class="anchor" id="credits">Credits</h2>
-      <p>Initial scaffolding based on configs by <a href="https://github.com/mkhmtolzhas">mkhmtolzhas</a>; evolved from there over a year of daily use.</p>
-
-      <p style="margin-top: 28px;"><a class="btn-primary" href="https://github.com/markart25/markdots">View on GitHub →</a></p>
-    </article>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
-  </footer>
-
-  <script src="/theme.js?v=4"></script>
-  <script src="/transition.js?v=1"></script>
-  <script src="/copy.js"></script>
-  <script src="/reveal.js?v=1"></script>
-  <script src="/effects.js?v=8"></script>
-  <script src="/footer-year.js?v=1"></script>
-  <script src="/prev-next.js?v=3"></script>
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=6"></script>
+  <script src="/copy.js?v=2"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=4"></script>
   <script src="/reading.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
 </body>
 </html>

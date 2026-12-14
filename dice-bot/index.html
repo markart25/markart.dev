@@ -1,17 +1,29 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>dice-bot · markart.dev</title>
   <meta name="description" content="dice-bot is a small Discord bot that rolls dice and does a few other daft things, written in Python and self-hosted in Docker.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/dice-bot/">
+  <meta property="og:title" content="dice-bot · markart.dev">
+  <meta property="og:description" content="dice-bot is a small Discord bot that rolls dice and does a few other daft things, written in Python and self-hosted in Docker.">
+  <meta property="og:image" content="https://markart.dev/og/dice-bot.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/dice-bot.jpg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <script src="/theme.js?v=9"></script>
 
   <style>
     /* ---------- dice-bot page extras (prefix: db-) ---------- */
@@ -61,272 +73,296 @@
     .db-cmd-grid .db-syntax-more { color: var(--muted); }
   </style>
 </head>
-<body>
+<body class="sub" data-ws="projects">
 
-  <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="/">markart.dev</a>
-      <nav aria-label="Main">
-        <ul>
-          <li><a href="/#projects">Projects</a></li>
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
       </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="wrap">
-    <a class="back" href="/#projects">← All projects</a>
+  <main class="win win-doc" id="main" data-app="glow" data-title="~/projects/dice-bot/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/dice-bot/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
 
-    <article>
-      <h1>dice-bot</h1>
-      <p class="meta">Python · discord.py · Docker · Self-hosted</p>
 
-      <div class="db-hero-dice" aria-hidden="true">
-        <span class="db-big-die">!dice</span>
-        <span class="db-big-die">!twodice</span>
-        <span class="db-big-die">!coinflip</span>
-        <span class="db-big-die">!dicesides</span>
-        <span class="db-big-die">!dicemm</span>
-        <span class="db-big-die more">+ more</span>
-      </div>
+        <article>
+          <h1>dice-bot</h1>
+          <p class="meta">Python · discord.py · Docker · Self-hosted</p>
 
-      <p>
-        A tiny self-hosted Discord bot that rolls dice, flips coins and runs a handful of
-        inside-joke commands for a small group of friends. Written in an afternoon with
-        <code>discord.py</code>, packaged in Docker, and sitting on my home server where it has
-        been running for months with no babysitting.
-      </p>
-
-      <div class="cta-row">
-        <a class="btn-primary" href="https://github.com/markart25/dice-bot">View on GitHub</a>
-        <a class="btn-ghost" href="https://github.com/markart25/dice-bot#install">Install guide</a>
-      </div>
-
-      <ul class="pill-row" aria-label="Tech stack">
-        <li>Python</li>
-        <li>discord.py</li>
-        <li>Docker</li>
-        <li>dotenv</li>
-        <li>Self-hosted</li>
-      </ul>
-
-      <h2 id="in-action" class="anchor">In action</h2>
-      <p>
-        A mocked-up slice of what it looks like in the server — a plain <code>!dice</code>,
-        a coinflip and a custom-sided roll.
-      </p>
-
-      <div class="mock-chat" role="img" aria-label="Mocked Discord conversation showing dice-bot responding to its real commands">
-        <div class="mc-header">dice</div>
-        <div class="mc-body">
-
-          <div class="mc-msg">
-            <div class="mc-avatar"></div>
-            <div>
-              <span class="mc-name">mark</span><span class="mc-time">Today at 20:14</span>
-              <div class="mc-content"><code>!dice</code></div>
-            </div>
+          <div class="db-hero-dice" aria-hidden="true">
+            <span class="db-big-die">!dice</span>
+            <span class="db-big-die">!twodice</span>
+            <span class="db-big-die">!coinflip</span>
+            <span class="db-big-die">!dicesides</span>
+            <span class="db-big-die">!dicemm</span>
+            <span class="db-big-die more">+ more</span>
           </div>
 
-          <div class="mc-msg">
-            <div class="mc-avatar bot"></div>
-            <div>
-              <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:14</span>
-              <div class="mc-content">
-                @mark mate you rolled a <span class="db-roll-num">4</span> nice one
+          <p>
+            A tiny self-hosted Discord bot that rolls dice, flips coins and runs a handful of
+            inside-joke commands for a small group of friends. Written in an afternoon with
+            <code>discord.py</code>, packaged in Docker, and sitting on my home server where it has
+            been running for months with no babysitting.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/dice-bot">View on GitHub</a>
+            <a class="btn-ghost" href="https://github.com/markart25/dice-bot#install">Install guide</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Tech stack">
+            <li>Python</li>
+            <li>discord.py</li>
+            <li>Docker</li>
+            <li>dotenv</li>
+            <li>Self-hosted</li>
+          </ul>
+
+          <h2 id="in-action" class="anchor">In action</h2>
+          <p>
+            A mocked-up slice of what it looks like in the server — a plain <code>!dice</code>,
+            a coinflip and a custom-sided roll.
+          </p>
+
+          <div class="mock-chat" role="img" aria-label="Mocked Discord conversation showing dice-bot responding to its real commands">
+            <div class="mc-header">dice</div>
+            <div class="mc-body">
+
+              <div class="mc-msg">
+                <div class="mc-avatar"></div>
+                <div>
+                  <span class="mc-name">mark</span><span class="mc-time">Today at 20:14</span>
+                  <div class="mc-content"><code>!dice</code></div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div class="db-chat-divider"></div>
-
-          <div class="mc-msg">
-            <div class="mc-avatar"></div>
-            <div>
-              <span class="mc-name">mark</span><span class="mc-time">Today at 20:15</span>
-              <div class="mc-content"><code>!coinflip</code></div>
-            </div>
-          </div>
-
-          <div class="mc-msg">
-            <div class="mc-avatar bot"></div>
-            <div>
-              <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:15</span>
-              <div class="mc-content">
-                @mark mate you flipped a <span class="db-roll-num">head</span> nice one
+              <div class="mc-msg">
+                <div class="mc-avatar bot"></div>
+                <div>
+                  <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:14</span>
+                  <div class="mc-content">
+                    @mark mate you rolled a <span class="db-roll-num">4</span> nice one
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div class="db-chat-divider"></div>
+              <div class="db-chat-divider"></div>
 
-          <div class="mc-msg">
-            <div class="mc-avatar"></div>
-            <div>
-              <span class="mc-name">elkin</span><span class="mc-time">Today at 20:17</span>
-              <div class="mc-content"><code>!dicesides 20</code></div>
-            </div>
-          </div>
-
-          <div class="mc-msg">
-            <div class="mc-avatar bot"></div>
-            <div>
-              <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:17</span>
-              <div class="mc-content">
-                @elkin rolled a 20 sided dice, mate you rolled a <span class="db-roll-num">17</span> nice one
+              <div class="mc-msg">
+                <div class="mc-avatar"></div>
+                <div>
+                  <span class="mc-name">mark</span><span class="mc-time">Today at 20:15</span>
+                  <div class="mc-content"><code>!coinflip</code></div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div class="db-chat-divider"></div>
-
-          <div class="mc-msg">
-            <div class="mc-avatar"></div>
-            <div>
-              <span class="mc-name">mark</span><span class="mc-time">Today at 20:22</span>
-              <div class="mc-content"><code>!dicesides 0</code></div>
-            </div>
-          </div>
-
-          <div class="mc-msg">
-            <div class="mc-avatar bot"></div>
-            <div>
-              <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:22</span>
-              <div class="mc-content">
-                <span class="db-error">@mark i cant roll a 0 sided dice bro</span>
+              <div class="mc-msg">
+                <div class="mc-avatar bot"></div>
+                <div>
+                  <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:15</span>
+                  <div class="mc-content">
+                    @mark mate you flipped a <span class="db-roll-num">head</span> nice one
+                  </div>
+                </div>
               </div>
+
+              <div class="db-chat-divider"></div>
+
+              <div class="mc-msg">
+                <div class="mc-avatar"></div>
+                <div>
+                  <span class="mc-name">elkin</span><span class="mc-time">Today at 20:17</span>
+                  <div class="mc-content"><code>!dicesides 20</code></div>
+                </div>
+              </div>
+
+              <div class="mc-msg">
+                <div class="mc-avatar bot"></div>
+                <div>
+                  <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:17</span>
+                  <div class="mc-content">
+                    @elkin rolled a 20 sided dice, mate you rolled a <span class="db-roll-num">17</span> nice one
+                  </div>
+                </div>
+              </div>
+
+              <div class="db-chat-divider"></div>
+
+              <div class="mc-msg">
+                <div class="mc-avatar"></div>
+                <div>
+                  <span class="mc-name">mark</span><span class="mc-time">Today at 20:22</span>
+                  <div class="mc-content"><code>!dicesides 0</code></div>
+                </div>
+              </div>
+
+              <div class="mc-msg">
+                <div class="mc-avatar bot"></div>
+                <div>
+                  <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:22</span>
+                  <div class="mc-content">
+                    <span class="db-error">@mark i cant roll a 0 sided dice bro</span>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
 
-        </div>
+          <h2 id="commands" class="anchor">Supported commands</h2>
+          <p>
+            Every command uses the <code>!</code> prefix. The parser is as dumb as it looks — one
+            command per message, args split on spaces, friendly error messages when you give it
+            something silly.
+          </p>
+
+          <ul class="db-cmd-grid" aria-label="Supported commands">
+            <li>
+              <span class="db-syntax">!dice</span>
+              <span class="db-desc">Rolls a single six-sided die.</span>
+            </li>
+            <li>
+              <span class="db-syntax">!twodice</span>
+              <span class="db-desc">Rolls two d6s and shows both faces plus the total.</span>
+            </li>
+            <li>
+              <span class="db-syntax">!dicesides N</span>
+              <span class="db-desc">Rolls an N-sided die. Rejects 0, 1, negatives and anything above a million.</span>
+            </li>
+            <li>
+              <span class="db-syntax">!dicemm min max</span>
+              <span class="db-desc">Rolls a number between <var>min</var> and <var>max</var>. Complains if <var>min</var> ≥ <var>max</var>.</span>
+            </li>
+            <li>
+              <span class="db-syntax">!coinflip</span>
+              <span class="db-desc">Heads or tails. That's it.</span>
+            </li>
+            <li>
+              <span class="db-syntax">!job</span>
+              <span class="db-desc">Posts two job-board links. For when someone needs a hint.</span>
+            </li>
+            <li>
+              <span class="db-syntax">!mark</span>
+              <span class="db-desc">Pings me, says the bot's creator is cool. I wrote the bot.</span>
+            </li>
+            <li>
+              <span class="db-syntax db-syntax-more">+ a few more</span>
+              <span class="db-desc">Private inside jokes between me and the regulars. Nothing shareable.</span>
+            </li>
+          </ul>
+
+          <h2 id="runs" class="anchor">Where it runs</h2>
+          <p>
+            One Python file, one Dockerfile, one <code>.env</code> with the bot token. The container
+            sits on my home server and talks to Discord's gateway over WebSocket.
+          </p>
+
+          <div class="stack-diagram" aria-label="Deployment stack diagram">
+            <div class="sd-layer">
+              <span class="sd-label">Discord gateway</span>
+              <span class="sd-note">websocket · message &amp; members intents</span>
+            </div>
+            <div class="sd-arrow">↑↓</div>
+            <div class="sd-layer">
+              <span class="sd-label">dice-bot container</span>
+              <span class="sd-note">Python · discord.py · one file</span>
+            </div>
+            <div class="sd-arrow">↑</div>
+            <div class="sd-layer">
+              <span class="sd-label">Docker</span>
+              <span class="sd-note">restart: unless-stopped</span>
+            </div>
+            <div class="sd-arrow">↑</div>
+            <div class="sd-layer">
+              <span class="sd-label">Home server</span>
+              <span class="sd-note">Linux · always on</span>
+            </div>
+          </div>
+
+          <h2 id="facts" class="anchor">Facts</h2>
+          <ul class="stat-tiles" aria-label="Project facts">
+            <li><span class="st-num">1</span><span class="st-lbl">Python file</span></li>
+            <li><span class="st-num">10</span><span class="st-lbl">commands</span></li>
+            <li><span class="st-num">0</span><span class="st-lbl">databases</span></li>
+            <li><span class="st-num">months</span><span class="st-lbl">uptime between reboots</span></li>
+          </ul>
+
+          <h2 id="install" class="anchor">Install on your own server</h2>
+          <p>
+            Full setup — cloning the repo, filling in <code>DISCORD_TOKEN</code>, the Dockerfile and
+            the required Discord developer-portal intents — lives in the README.
+          </p>
+          <p>
+            <a class="btn-primary" href="https://github.com/markart25/dice-bot">Install guide on GitHub →</a>
+          </p>
+
+          <h2 id="notes" class="anchor">Notes</h2>
+
+          <div class="callout note">
+            <p>
+              The bot stores nothing — no database, no per-server config, no history. Every roll is a
+              one-shot <code>random.randint</code> inside a command handler, logged to
+              <code>discord.log</code> for debugging and that's it.
+            </p>
+          </div>
+
+          <div class="callout warn">
+            <p>
+              Discord's <em>message content</em> and <em>server members</em> intents are privileged:
+              they have to be enabled in the developer portal before the bot can see commands or look
+              up the member IDs that <code>!mark</code> and the inside-joke pings use. Easy to miss
+              the first time.
+            </p>
+          </div>
+
+          <p style="margin-top: 2rem;">
+            Small, silly, boring enough to just keep running. If you want to pick it apart or run
+            your own —
+            <a href="https://github.com/markart25/dice-bot">view it on GitHub →</a>
+          </p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
       </div>
-
-      <h2 id="commands" class="anchor">Supported commands</h2>
-      <p>
-        Every command uses the <code>!</code> prefix. The parser is as dumb as it looks — one
-        command per message, args split on spaces, friendly error messages when you give it
-        something silly.
-      </p>
-
-      <ul class="db-cmd-grid" aria-label="Supported commands">
-        <li>
-          <span class="db-syntax">!dice</span>
-          <span class="db-desc">Rolls a single six-sided die.</span>
-        </li>
-        <li>
-          <span class="db-syntax">!twodice</span>
-          <span class="db-desc">Rolls two d6s and shows both faces plus the total.</span>
-        </li>
-        <li>
-          <span class="db-syntax">!dicesides N</span>
-          <span class="db-desc">Rolls an N-sided die. Rejects 0, 1, negatives and anything above a million.</span>
-        </li>
-        <li>
-          <span class="db-syntax">!dicemm min max</span>
-          <span class="db-desc">Rolls a number between <var>min</var> and <var>max</var>. Complains if <var>min</var> ≥ <var>max</var>.</span>
-        </li>
-        <li>
-          <span class="db-syntax">!coinflip</span>
-          <span class="db-desc">Heads or tails. That's it.</span>
-        </li>
-        <li>
-          <span class="db-syntax">!job</span>
-          <span class="db-desc">Posts two job-board links. For when someone needs a hint.</span>
-        </li>
-        <li>
-          <span class="db-syntax">!mark</span>
-          <span class="db-desc">Pings me, says the bot's creator is cool. I wrote the bot.</span>
-        </li>
-        <li>
-          <span class="db-syntax db-syntax-more">+ a few more</span>
-          <span class="db-desc">Private inside jokes between me and the regulars. Nothing shareable.</span>
-        </li>
-      </ul>
-
-      <h2 id="runs" class="anchor">Where it runs</h2>
-      <p>
-        One Python file, one Dockerfile, one <code>.env</code> with the bot token. The container
-        sits on my home server and talks to Discord's gateway over WebSocket.
-      </p>
-
-      <div class="stack-diagram" aria-label="Deployment stack diagram">
-        <div class="sd-layer">
-          <span class="sd-label">Discord gateway</span>
-          <span class="sd-note">websocket · message &amp; members intents</span>
-        </div>
-        <div class="sd-arrow">↑↓</div>
-        <div class="sd-layer">
-          <span class="sd-label">dice-bot container</span>
-          <span class="sd-note">Python · discord.py · one file</span>
-        </div>
-        <div class="sd-arrow">↑</div>
-        <div class="sd-layer">
-          <span class="sd-label">Docker</span>
-          <span class="sd-note">restart: unless-stopped</span>
-        </div>
-        <div class="sd-arrow">↑</div>
-        <div class="sd-layer">
-          <span class="sd-label">Home server</span>
-          <span class="sd-note">Linux · always on</span>
-        </div>
-      </div>
-
-      <h2 id="facts" class="anchor">Facts</h2>
-      <ul class="stat-tiles" aria-label="Project facts">
-        <li><span class="st-num">1</span><span class="st-lbl">Python file</span></li>
-        <li><span class="st-num">10</span><span class="st-lbl">commands</span></li>
-        <li><span class="st-num">0</span><span class="st-lbl">databases</span></li>
-        <li><span class="st-num">months</span><span class="st-lbl">uptime between reboots</span></li>
-      </ul>
-
-      <h2 id="install" class="anchor">Install on your own server</h2>
-      <p>
-        Full setup — cloning the repo, filling in <code>DISCORD_TOKEN</code>, the Dockerfile and
-        the required Discord developer-portal intents — lives in the README.
-      </p>
-      <p>
-        <a class="btn-primary" href="https://github.com/markart25/dice-bot">Install guide on GitHub →</a>
-      </p>
-
-      <h2 id="notes" class="anchor">Notes</h2>
-
-      <div class="callout note">
-        <p>
-          The bot stores nothing — no database, no per-server config, no history. Every roll is a
-          one-shot <code>random.randint</code> inside a command handler, logged to
-          <code>discord.log</code> for debugging and that's it.
-        </p>
-      </div>
-
-      <div class="callout warn">
-        <p>
-          Discord's <em>message content</em> and <em>server members</em> intents are privileged:
-          they have to be enabled in the developer portal before the bot can see commands or look
-          up the member IDs that <code>!mark</code> and the inside-joke pings use. Easy to miss
-          the first time.
-        </p>
-      </div>
-
-      <p style="margin-top: 2rem;">
-        Small, silly, boring enough to just keep running. If you want to pick it apart or run
-        your own —
-        <a href="https://github.com/markart25/dice-bot">view it on GitHub →</a>
-      </p>
-    </article>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
-  </footer>
-
-  <script src="/theme.js?v=4"></script>
-  <script src="/transition.js?v=1"></script>
-  <script src="/copy.js"></script>
-  <script src="/reveal.js?v=1"></script>
-  <script src="/effects.js?v=8"></script>
-  <script src="/footer-year.js?v=1"></script>
-  <script src="/prev-next.js?v=3"></script>
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=6"></script>
+  <script src="/copy.js?v=2"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=4"></script>
   <script src="/reading.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
 </body>
 </html>

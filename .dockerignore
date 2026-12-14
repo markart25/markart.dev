@@ -7,6 +7,8 @@
 Dockerfile
 .dockerignore
 README.md
+PRODUCT.md
+DESIGN.md
 
 # Note: nginx.conf and project-template.html stay in the build context
 # — the first is copied explicitly to /etc/nginx/conf.d/default.conf by
@@ -42,3 +44,6 @@ node_modules
 *.bak
 *.swp
 *~
+
+# Link-preview generator (its output, og/, does ship)
+tools

@@ -1,17 +1,29 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>home server · markart.dev</title>
   <meta name="description" content="My self-hosted home lab running Docker, Nextcloud, and my personal sites.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/homeserver/">
+  <meta property="og:title" content="home server · markart.dev">
+  <meta property="og:description" content="My self-hosted home lab running Docker, Nextcloud, and my personal sites.">
+  <meta property="og:image" content="https://markart.dev/og/homeserver.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/homeserver.jpg">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <script src="/theme.js?v=9"></script>
   <style>
     /* ---------- Page-local styles (hs- prefix) ---------- */
     .hs-fanout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.1rem 0; }
@@ -72,327 +84,351 @@
     }
   </style>
 </head>
-<body>
+<body class="sub" data-ws="projects">
 
-  <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="/">markart.dev</a>
-      <nav aria-label="Main">
-        <ul>
-          <li><a href="/#projects">Projects</a></li>
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
       </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="wrap">
-    <a class="back" href="/#projects">← All projects</a>
+  <main class="win win-doc" id="main" data-app="glow" data-title="~/projects/homeserver/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/homeserver/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
 
-    <article>
-      <h1>home server</h1>
-      <p class="meta">Docker · Linux · Self-hosted</p>
 
-      <p>
-        A small home lab sitting on a shelf in my flat: an old HP Envy laptop
-        from around 2020, running Linux + Docker, a reverse proxy, and a
-        handful of services I don't want to pay a cloud bill for. This very site
-        is served from it. Cloudflare sits in front for DNS and TLS so the public
-        internet never touches my home IP directly.
-      </p>
+        <article>
+          <h1>home server</h1>
+          <p class="meta">Docker · Linux · Self-hosted</p>
 
-      <div class="cta-row">
-        <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">
-          markart.dev source →
-        </a>
-        <a class="btn-ghost" href="#why-self-host">Why self-host ↓</a>
-      </div>
+          <p>
+            A small home lab sitting on a shelf in my flat: an old HP Envy laptop
+            from around 2020, running Linux + Docker, a reverse proxy, and a
+            handful of services I don't want to pay a cloud bill for. This very site
+            is served from it. Cloudflare sits in front for DNS and TLS so the public
+            internet never touches my home IP directly.
+          </p>
 
-      <ul class="pill-row" aria-label="Stack">
-        <li>Docker</li>
-        <li>Docker Compose</li>
-        <li>nginx</li>
-        <li>Cloudflare</li>
-        <li>Linux</li>
-        <li>GitHub Actions</li>
-        <li>GHCR</li>
-      </ul>
-
-      <h2>The request path</h2>
-      <p>
-        When someone types <code>markart.dev</code> into their browser, here's
-        roughly what happens before a byte of HTML comes back:
-      </p>
-
-      <div
-        class="stack-diagram"
-        role="img"
-        aria-label="Request flow: browser to Cloudflare, through the home router to the nginx reverse proxy, which fans out to the markart.dev, Nextcloud and other containers, all backed by a shared volume on local disk."
-      >
-        <div class="sd-layer">
-          <span class="sd-label">User's browser</span>
-          <span class="sd-note">HTTPS request for markart.dev</span>
-        </div>
-        <div class="sd-arrow" aria-hidden="true">↓</div>
-
-        <div class="sd-layer">
-          <span class="sd-label">Cloudflare</span>
-          <span class="sd-note">DNS · TLS termination · DDoS</span>
-        </div>
-        <div class="sd-arrow" aria-hidden="true">↓</div>
-
-        <div class="sd-layer">
-          <span class="sd-label">Home router</span>
-          <span class="sd-note">forwards HTTPS to the box on the LAN</span>
-        </div>
-        <div class="sd-arrow" aria-hidden="true">↓</div>
-
-        <div class="sd-layer">
-          <span class="sd-label">nginx reverse proxy</span>
-          <span class="sd-note">routes by Host header, re-terminates TLS internally</span>
-        </div>
-
-        <div class="hs-tree" aria-hidden="true"></div>
-        <div class="hs-ticks" aria-hidden="true"><span></span></div>
-
-        <div class="hs-fanout" aria-hidden="true">
-          <div class="sd-layer">
-            <span class="sd-label">markart.dev</span>
-            <span class="sd-note">nginx:alpine · static site</span>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">
+              markart.dev source →
+            </a>
+            <a class="btn-ghost" href="#why-self-host">Why self-host ↓</a>
           </div>
-          <div class="sd-layer">
-            <span class="sd-label">Nextcloud</span>
-            <span class="sd-note">files, calendar, contacts</span>
+
+          <ul class="pill-row" aria-label="Stack">
+            <li>Docker</li>
+            <li>Docker Compose</li>
+            <li>nginx</li>
+            <li>Cloudflare</li>
+            <li>Linux</li>
+            <li>GitHub Actions</li>
+            <li>GHCR</li>
+          </ul>
+
+          <h2>The request path</h2>
+          <p>
+            When someone types <code>markart.dev</code> into their browser, here's
+            roughly what happens before a byte of HTML comes back:
+          </p>
+
+          <div
+            class="stack-diagram"
+            role="img"
+            aria-label="Request flow: browser to Cloudflare, through the home router to the nginx reverse proxy, which fans out to the markart.dev, Nextcloud and other containers, all backed by a shared volume on local disk."
+          >
+            <div class="sd-layer">
+              <span class="sd-label">User's browser</span>
+              <span class="sd-note">HTTPS request for markart.dev</span>
+            </div>
+            <div class="sd-arrow" aria-hidden="true">↓</div>
+
+            <div class="sd-layer">
+              <span class="sd-label">Cloudflare</span>
+              <span class="sd-note">DNS · TLS termination · DDoS</span>
+            </div>
+            <div class="sd-arrow" aria-hidden="true">↓</div>
+
+            <div class="sd-layer">
+              <span class="sd-label">Home router</span>
+              <span class="sd-note">forwards HTTPS to the box on the LAN</span>
+            </div>
+            <div class="sd-arrow" aria-hidden="true">↓</div>
+
+            <div class="sd-layer">
+              <span class="sd-label">nginx reverse proxy</span>
+              <span class="sd-note">routes by Host header, re-terminates TLS internally</span>
+            </div>
+
+            <div class="hs-tree" aria-hidden="true"></div>
+            <div class="hs-ticks" aria-hidden="true"><span></span></div>
+
+            <div class="hs-fanout" aria-hidden="true">
+              <div class="sd-layer">
+                <span class="sd-label">markart.dev</span>
+                <span class="sd-note">nginx:alpine · static site</span>
+              </div>
+              <div class="sd-layer">
+                <span class="sd-label">Nextcloud</span>
+                <span class="sd-note">files, calendar, contacts</span>
+              </div>
+              <div class="sd-layer">
+                <span class="sd-label">other containers</span>
+                <span class="sd-note">bots, utilities, side projects</span>
+              </div>
+            </div>
+
+            <div class="sd-arrow" aria-hidden="true">↓</div>
+            <div class="sd-layer hs-shared">
+              <span class="sd-label">Local disk</span>
+              <span class="sd-note">bind-mounted volumes · nightly off-site backup</span>
+            </div>
           </div>
-          <div class="sd-layer">
-            <span class="sd-label">other containers</span>
-            <span class="sd-note">bots, utilities, side projects</span>
+
+          <div class="hs-legend" aria-hidden="true">
+            <span class="lg-net">solid box = network hop</span>
+            <span class="lg-host">accent fill = on the box</span>
+            <span class="lg-disk">dashed = persistent storage</span>
           </div>
-        </div>
 
-        <div class="sd-arrow" aria-hidden="true">↓</div>
-        <div class="sd-layer hs-shared">
-          <span class="sd-label">Local disk</span>
-          <span class="sd-note">bind-mounted volumes · nightly off-site backup</span>
-        </div>
-      </div>
-
-      <div class="hs-legend" aria-hidden="true">
-        <span class="lg-net">solid box = network hop</span>
-        <span class="lg-host">accent fill = on the box</span>
-        <span class="lg-disk">dashed = persistent storage</span>
-      </div>
-
-      <p>
-        The important bit is that nothing on the public internet has a direct
-        line to a container. Every request lands on Cloudflare first, is proxied
-        through the router onto the LAN, and then nginx decides which container
-        gets to answer based on the hostname.
-      </p>
-
-      <h2>What runs on it</h2>
-      <p>
-        Each service lives in its own Compose file so it can be updated, rolled
-        back, or thrown away without touching the others.
-      </p>
-
-      <ul class="hs-services" aria-label="Running services">
-        <li class="hs-service">
-          <span class="hs-service-badge" aria-hidden="true">M</span>
-          <div class="hs-service-name">markart.dev <span class="hs-tag public">public</span></div>
-          <p class="hs-service-desc">This site. A tiny nginx container serving static HTML, rebuilt on every push to <code>main</code>.</p>
-        </li>
-        <li class="hs-service">
-          <span class="hs-service-badge" aria-hidden="true">A</span>
-          <div class="hs-service-name">artyukhov.co.uk <span class="hs-tag public">public</span></div>
-          <p class="hs-service-desc">A second domain I own, also served from this box — handy as a scratch space for subdomains.</p>
-        </li>
-        <li class="hs-service">
-          <span class="hs-service-badge" aria-hidden="true">N</span>
-          <div class="hs-service-name">Nextcloud</div>
-          <p class="hs-service-desc">Self-hosted file sync, calendar and contacts. Replaced my previous cloud storage subscription.</p>
-        </li>
-        <li class="hs-service">
-          <span class="hs-service-badge" aria-hidden="true">V</span>
-          <div class="hs-service-name">Password manager</div>
-          <p class="hs-service-desc">A self-hosted password vault, reached through the reverse proxy on a private subdomain.</p>
-        </li>
-        <li class="hs-service">
-          <span class="hs-service-badge" aria-hidden="true">D</span>
-          <div class="hs-service-name">dice-bot</div>
-          <p class="hs-service-desc">A Discord dice-rolling bot, idling in the background 24/7 and burning almost no CPU.</p>
-        </li>
-        <li class="hs-service">
-          <span class="hs-service-badge" aria-hidden="true">P</span>
-          <div class="hs-service-name">Nginx Proxy Manager</div>
-          <p class="hs-service-desc">The front door. Terminates TLS and routes by hostname to the right container, with a UI for managing the proxy hosts.</p>
-        </li>
-        <li class="hs-service">
-          <span class="hs-service-badge" aria-hidden="true">C</span>
-          <div class="hs-service-name">cloudflare-ddns</div>
-          <p class="hs-service-desc">Tiny container that pokes Cloudflare whenever my home IP changes so the A records stay honest.</p>
-        </li>
-        <li class="hs-service">
-          <span class="hs-service-badge" aria-hidden="true">@</span>
-          <div class="hs-service-name">Mail</div>
-          <p class="hs-service-desc">A self-hosted mail stack so I'm not relying on a third party for inbound.</p>
-        </li>
-      </ul>
-
-      <h2>The deployment flow</h2>
-      <p>
-        A push to <code>main</code> is the only thing I actually do. Everything
-        downstream — build, publish, pull, restart — happens on its own.
-      </p>
-
-      <div
-        class="hs-deploy"
-        role="img"
-        aria-label="Deployment flow: git push to main, GitHub Actions builds an image, pushes to GHCR, the home server pulls the new image, then Docker restarts the container with the new image."
-      >
-        <div class="hs-stage">
-          <span class="hs-stage-num">01</span>
-          <span class="hs-stage-title">git push</span>
-          <span class="hs-stage-note">commit lands on <code>main</code>, triggers a workflow</span>
-        </div>
-        <div class="hs-stage">
-          <span class="hs-stage-num">02</span>
-          <span class="hs-stage-title">GitHub Actions</span>
-          <span class="hs-stage-note">lint, build the Docker image, tag with the commit SHA</span>
-        </div>
-        <div class="hs-stage">
-          <span class="hs-stage-num">03</span>
-          <span class="hs-stage-title">GHCR</span>
-          <span class="hs-stage-note">image is pushed to the GitHub container registry</span>
-        </div>
-        <div class="hs-stage">
-          <span class="hs-stage-num">04</span>
-          <span class="hs-stage-title">docker pull</span>
-          <span class="hs-stage-note">a webhook on the server fetches the new image</span>
-        </div>
-        <div class="hs-stage">
-          <span class="hs-stage-num">05</span>
-          <span class="hs-stage-title">restart</span>
-          <span class="hs-stage-note">Compose swaps the container in-place with zero downtime</span>
-        </div>
-      </div>
-      <p class="hs-deploy-caption">push → ship, usually in under 90 seconds</p>
-
-      <div class="terminal-mock" aria-label="Example deploy log">
-        <pre class="tm-body"><span class="tm-prompt">$</span> git push origin main
-<span class="tm-dim">→ workflow triggered: build-and-deploy #184</span>
-<span class="tm-good">✓</span> checkout
-<span class="tm-good">✓</span> docker buildx build .  <span class="tm-dim">(cached layers: 7/9)</span>
-<span class="tm-good">✓</span> docker push ghcr.io/markart25/markart.dev:sha-a6f1c9
-<span class="tm-good">✓</span> webhook → home server
-<span class="tm-good">✓</span> docker compose pull &amp;&amp; docker compose up -d
-<span class="tm-dim">elapsed: 1m 12s</span></pre>
-      </div>
-
-      <h2>Numbers</h2>
-      <ul class="stat-tiles" aria-label="Server stats">
-        <li><span class="st-num">8</span><span class="st-lbl">services running</span></li>
-        <li><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
-        <li><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
-        <li><span class="st-num">99.6 %</span><span class="st-lbl">uptime, last 90 days</span></li>
-        <li><span class="st-num">0</span><span class="st-lbl">cloud bills</span></li>
-      </ul>
-
-      <h2 id="why-self-host">Why self-host</h2>
-      <div class="callout note">
-        <p>
-          <strong>It isn't cheaper if you cost your own time at anything.</strong>
-          The point was never to beat a hyperscaler on price. It was to own the
-          box, understand every layer, and have something tangible to poke at
-          when a service misbehaves.
-        </p>
-      </div>
-      <p>
-        Managed platforms do a lot of quiet work for you: certificate renewal,
-        container restarts on failure, DNS propagation, image pulls, reverse
-        proxy config. The first time you do all of that by hand you appreciate
-        just how much was being hidden — and the second time you do it, it
-        stops being scary.
-      </p>
-      <p>
-        There's also a pleasing bluntness to owning the hardware. If the box
-        falls over I can get up, walk to it, and see the blinking lights. If a
-        service eats more RAM than it should, I can <code>docker stats</code>
-        it and watch the number climb. No support ticket required.
-      </p>
-
-      <h2>Hard-earned lessons</h2>
-      <ol class="hs-lessons" aria-label="Lessons learned">
-        <li>
-          <p class="hs-lesson-title">Back up before you think you need to.</p>
-          <p class="hs-lesson-body">
-            I lost a few weeks of Nextcloud data early on because I treated
-            "it's on my own disk" as a backup strategy. It isn't. The rule now:
-            every volume is rsynced nightly to an off-site target, and I test
-            a restore once a quarter.
+          <p>
+            The important bit is that nothing on the public internet has a direct
+            line to a container. Every request lands on Cloudflare first, is proxied
+            through the router onto the LAN, and then nginx decides which container
+            gets to answer based on the hostname.
           </p>
-        </li>
-        <li>
-          <p class="hs-lesson-title">Pin your base images.</p>
-          <p class="hs-lesson-body">
-            <code>:latest</code> is a time bomb. A silent upstream bump broke
-            the reverse proxy config one evening while I was out. Everything is
-            pinned to a specific tag now, and Renovate opens a PR when a new
-            one appears so upgrades are deliberate.
-          </p>
-        </li>
-        <li>
-          <p class="hs-lesson-title">Terminate TLS somewhere you control.</p>
-          <p class="hs-lesson-body">
-            Cloudflare in front is great for DDoS and DNS, but it's still worth
-            running TLS between the proxy and your containers. If the proxy
-            dies I want the errors to be mine to fix, not a cert chain mystery.
-          </p>
-        </li>
-        <li>
-          <p class="hs-lesson-title">Compose files live in git.</p>
-          <p class="hs-lesson-body">
-            Early on I was editing stacks in a web UI and losing my changes
-            every time a container was recreated. Now every service's Compose
-            file is in a private repo and a single <code>git pull</code> on the
-            box is enough to recover a cold start.
-          </p>
-        </li>
-        <li>
-          <p class="hs-lesson-title">Alerts beat dashboards.</p>
-          <p class="hs-lesson-body">
-            A pretty Grafana dashboard tells you nothing when you're not
-            looking at it. A single push notification when a container
-            restarts more than twice in five minutes tells you plenty, right
-            when you need to know.
-          </p>
-        </li>
-      </ol>
 
-      <h2>Where to look</h2>
-      <p>
-        There isn't a public <em>homeserver</em> repo — the Compose files
-        reference internal paths — but the code for the site you're reading is
-        all here:
-      </p>
-      <p>
-        <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">
-          View markart.dev on GitHub →
-        </a>
-      </p>
-    </article>
+          <h2>What runs on it</h2>
+          <p>
+            Each service lives in its own Compose file so it can be updated, rolled
+            back, or thrown away without touching the others.
+          </p>
+
+          <ul class="hs-services" aria-label="Running services">
+            <li class="hs-service">
+              <span class="hs-service-badge" aria-hidden="true">M</span>
+              <div class="hs-service-name">markart.dev <span class="hs-tag public">public</span></div>
+              <p class="hs-service-desc">This site. A tiny nginx container serving static HTML, rebuilt on every push to <code>main</code>.</p>
+            </li>
+            <li class="hs-service">
+              <span class="hs-service-badge" aria-hidden="true">A</span>
+              <div class="hs-service-name">artyukhov.co.uk <span class="hs-tag public">public</span></div>
+              <p class="hs-service-desc">A second domain I own, also served from this box — handy as a scratch space for subdomains.</p>
+            </li>
+            <li class="hs-service">
+              <span class="hs-service-badge" aria-hidden="true">N</span>
+              <div class="hs-service-name">Nextcloud</div>
+              <p class="hs-service-desc">Self-hosted file sync, calendar and contacts. Replaced my previous cloud storage subscription.</p>
+            </li>
+            <li class="hs-service">
+              <span class="hs-service-badge" aria-hidden="true">V</span>
+              <div class="hs-service-name">Password manager</div>
+              <p class="hs-service-desc">A self-hosted password vault, reached through the reverse proxy on a private subdomain.</p>
+            </li>
+            <li class="hs-service">
+              <span class="hs-service-badge" aria-hidden="true">D</span>
+              <div class="hs-service-name">dice-bot</div>
+              <p class="hs-service-desc">A Discord dice-rolling bot, idling in the background 24/7 and burning almost no CPU.</p>
+            </li>
+            <li class="hs-service">
+              <span class="hs-service-badge" aria-hidden="true">P</span>
+              <div class="hs-service-name">Nginx Proxy Manager</div>
+              <p class="hs-service-desc">The front door. Terminates TLS and routes by hostname to the right container, with a UI for managing the proxy hosts.</p>
+            </li>
+            <li class="hs-service">
+              <span class="hs-service-badge" aria-hidden="true">C</span>
+              <div class="hs-service-name">cloudflare-ddns</div>
+              <p class="hs-service-desc">Tiny container that pokes Cloudflare whenever my home IP changes so the A records stay honest.</p>
+            </li>
+            <li class="hs-service">
+              <span class="hs-service-badge" aria-hidden="true">@</span>
+              <div class="hs-service-name">Mail</div>
+              <p class="hs-service-desc">A self-hosted mail stack so I'm not relying on a third party for inbound.</p>
+            </li>
+          </ul>
+
+          <h2>The deployment flow</h2>
+          <p>
+            A push to <code>main</code> is the only thing I actually do. Everything
+            downstream — build, publish, pull, restart — happens on its own.
+          </p>
+
+          <div
+            class="hs-deploy"
+            role="img"
+            aria-label="Deployment flow: git push to main, GitHub Actions builds an image, pushes to GHCR, the home server pulls the new image, then Docker restarts the container with the new image."
+          >
+            <div class="hs-stage">
+              <span class="hs-stage-num">01</span>
+              <span class="hs-stage-title">git push</span>
+              <span class="hs-stage-note">commit lands on <code>main</code>, triggers a workflow</span>
+            </div>
+            <div class="hs-stage">
+              <span class="hs-stage-num">02</span>
+              <span class="hs-stage-title">GitHub Actions</span>
+              <span class="hs-stage-note">lint, build the Docker image, tag with the commit SHA</span>
+            </div>
+            <div class="hs-stage">
+              <span class="hs-stage-num">03</span>
+              <span class="hs-stage-title">GHCR</span>
+              <span class="hs-stage-note">image is pushed to the GitHub container registry</span>
+            </div>
+            <div class="hs-stage">
+              <span class="hs-stage-num">04</span>
+              <span class="hs-stage-title">docker pull</span>
+              <span class="hs-stage-note">a webhook on the server fetches the new image</span>
+            </div>
+            <div class="hs-stage">
+              <span class="hs-stage-num">05</span>
+              <span class="hs-stage-title">restart</span>
+              <span class="hs-stage-note">Compose swaps the container in-place with zero downtime</span>
+            </div>
+          </div>
+          <p class="hs-deploy-caption">push → ship, usually in under 90 seconds</p>
+
+          <div class="terminal-mock" aria-label="Example deploy log">
+            <pre class="tm-body"><span class="tm-prompt">$</span> git push origin main
+    <span class="tm-dim">→ workflow triggered: build-and-deploy #184</span>
+    <span class="tm-good">✓</span> checkout
+    <span class="tm-good">✓</span> docker buildx build .  <span class="tm-dim">(cached layers: 7/9)</span>
+    <span class="tm-good">✓</span> docker push ghcr.io/markart25/markart.dev:sha-a6f1c9
+    <span class="tm-good">✓</span> webhook → home server
+    <span class="tm-good">✓</span> docker compose pull &amp;&amp; docker compose up -d
+    <span class="tm-dim">elapsed: 1m 12s</span></pre>
+          </div>
+
+          <h2>Numbers</h2>
+          <ul class="stat-tiles" aria-label="Server stats">
+            <li><span class="st-num">8</span><span class="st-lbl">services running</span></li>
+            <li><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
+            <li><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
+            <li><span class="st-num">99.6 %</span><span class="st-lbl">uptime, last 90 days</span></li>
+            <li><span class="st-num">0</span><span class="st-lbl">cloud bills</span></li>
+          </ul>
+
+          <h2 id="why-self-host">Why self-host</h2>
+          <div class="callout note">
+            <p>
+              <strong>It isn't cheaper if you cost your own time at anything.</strong>
+              The point was never to beat a hyperscaler on price. It was to own the
+              box, understand every layer, and have something tangible to poke at
+              when a service misbehaves.
+            </p>
+          </div>
+          <p>
+            Managed platforms do a lot of quiet work for you: certificate renewal,
+            container restarts on failure, DNS propagation, image pulls, reverse
+            proxy config. The first time you do all of that by hand you appreciate
+            just how much was being hidden — and the second time you do it, it
+            stops being scary.
+          </p>
+          <p>
+            There's also a pleasing bluntness to owning the hardware. If the box
+            falls over I can get up, walk to it, and see the blinking lights. If a
+            service eats more RAM than it should, I can <code>docker stats</code>
+            it and watch the number climb. No support ticket required.
+          </p>
+
+          <h2>Hard-earned lessons</h2>
+          <ol class="hs-lessons" aria-label="Lessons learned">
+            <li>
+              <p class="hs-lesson-title">Back up before you think you need to.</p>
+              <p class="hs-lesson-body">
+                I lost a few weeks of Nextcloud data early on because I treated
+                "it's on my own disk" as a backup strategy. It isn't. The rule now:
+                every volume is rsynced nightly to an off-site target, and I test
+                a restore once a quarter.
+              </p>
+            </li>
+            <li>
+              <p class="hs-lesson-title">Pin your base images.</p>
+              <p class="hs-lesson-body">
+                <code>:latest</code> is a time bomb. A silent upstream bump broke
+                the reverse proxy config one evening while I was out. Everything is
+                pinned to a specific tag now, and Renovate opens a PR when a new
+                one appears so upgrades are deliberate.
+              </p>
+            </li>
+            <li>
+              <p class="hs-lesson-title">Terminate TLS somewhere you control.</p>
+              <p class="hs-lesson-body">
+                Cloudflare in front is great for DDoS and DNS, but it's still worth
+                running TLS between the proxy and your containers. If the proxy
+                dies I want the errors to be mine to fix, not a cert chain mystery.
+              </p>
+            </li>
+            <li>
+              <p class="hs-lesson-title">Compose files live in git.</p>
+              <p class="hs-lesson-body">
+                Early on I was editing stacks in a web UI and losing my changes
+                every time a container was recreated. Now every service's Compose
+                file is in a private repo and a single <code>git pull</code> on the
+                box is enough to recover a cold start.
+              </p>
+            </li>
+            <li>
+              <p class="hs-lesson-title">Alerts beat dashboards.</p>
+              <p class="hs-lesson-body">
+                A pretty Grafana dashboard tells you nothing when you're not
+                looking at it. A single push notification when a container
+                restarts more than twice in five minutes tells you plenty, right
+                when you need to know.
+              </p>
+            </li>
+          </ol>
+
+          <h2>Where to look</h2>
+          <p>
+            There isn't a public <em>homeserver</em> repo — the Compose files
+            reference internal paths — but the code for the site you're reading is
+            all here:
+          </p>
+          <p>
+            <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">
+              View markart.dev on GitHub →
+            </a>
+          </p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
-  </footer>
-
-  <script src="/theme.js?v=4"></script>
-  <script src="/transition.js?v=1"></script>
-  <script src="/reveal.js?v=1"></script>
-  <script src="/effects.js?v=8"></script>
-  <script src="/footer-year.js?v=1"></script>
-  <script src="/prev-next.js?v=3"></script>
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=6"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=4"></script>
   <script src="/reading.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
 </body>
 </html>

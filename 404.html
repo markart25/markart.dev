@@ -1,115 +1,118 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>404 · markart.dev</title>
   <meta name="description" content="Page not found.">
+  <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <script src="/theme.js?v=9"></script>
   <style>
-    .err-wrap {
-      min-height: calc(100vh - 160px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 3rem 1.5rem;
+    .err-win {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: min(44rem, calc(100vw - 2 * var(--gap-out)));
+      transform: translate(-50%, -46%);
+      background: var(--win-bg-strong);
+      view-transition-name: win-main;
     }
+    html.no-vt-enter .err-win { animation: err-pop 0.55s var(--ease-hypr) both; }
+    @keyframes err-pop { from { opacity: 0; transform: translate(-50%, -40%) scale(0.94); } }
+    .err-body {
+      padding: clamp(1.25rem, 3vw, 2rem);
+      font-family: var(--font-mono);
+      font-size: clamp(0.82rem, 1.2vw, 0.95rem);
+      line-height: 1.7;
+    }
+    .err-body p { margin: 0; }
+    .err-cmd .p-user { color: var(--accent); font-weight: 600; }
+    .err-cmd .p-path { color: var(--accent-2); }
+    .err-cmd .p-sym { color: var(--muted-soft); }
+    .err-out { color: #f58a8a; overflow-wrap: anywhere; }
     .err-code {
-      font-family: var(--font-mono);
-      font-size: clamp(6rem, 18vw, 11rem);
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.05em;
-      background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      margin: 0;
-    }
-    .err-glitch {
-      font-family: var(--font-mono);
-      color: var(--muted-soft);
-      font-size: 0.8rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 2rem;
+      margin: 1.25rem 0 0.25rem !important;
+      font-family: var(--font-display);
+      font-size: clamp(4.5rem, 13vw, 8rem);
+      font-weight: 900;
+      font-stretch: 125%;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      color: var(--text);
     }
     .err-title {
-      font-size: clamp(1.75rem, 3.5vw, 2.4rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0 0 1rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+      font-weight: 700;
+      font-stretch: 110%;
+      margin-bottom: 0.6rem;
     }
-    .err-lede {
-      max-width: 36rem;
-      color: var(--muted);
-      font-size: 1.05rem;
-      line-height: 1.6;
-      margin: 0 0 2rem;
-    }
-    .err-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
-    .err-btn {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      padding: 0.75rem 1.4rem;
-      border-radius: var(--radius);
-      font-weight: 600;
-      text-decoration: none;
-      transition: transform 0.15s, box-shadow 0.2s, border-color 0.15s;
-    }
-    .err-btn.primary {
-      background: var(--accent); color: var(--bg); border: 1px solid transparent;
-    }
-    .err-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.35); }
-    .err-btn.ghost {
-      background: transparent; color: var(--text);
-      border: 1px solid var(--border-strong);
-    }
-    .err-btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .err-lede { color: var(--muted); font-family: var(--font-body); font-size: 1rem; line-height: 1.6; max-width: 46ch; }
+    .err-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+    .err-caret { display: inline-block; width: 0.6em; height: 1.05em; vertical-align: -0.2em; background: var(--accent); animation: err-blink 1.1s steps(1) infinite; }
+    @keyframes err-blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .err-caret { animation: none; } }
   </style>
 </head>
-<body>
+<body class="sub" data-ws="home">
 
-  <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="/">markart.dev</a>
-      <nav aria-label="Main">
-        <ul>
-          <li><a href="/#projects">Projects</a></li>
-          <li><a href="/#contact">Contact</a></li>
-        </ul>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
       </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="err-wrap">
-    <p class="err-glitch">// route not found</p>
-    <h1 class="err-code">404</h1>
-    <h2 class="err-title">this page has drifted off</h2>
-    <p class="err-lede">
-      Nothing's at this URL — maybe a typo, a renamed page, or something I never built.
-      Head back home or check out the projects.
-    </p>
-    <div class="err-actions">
-      <a class="err-btn primary" href="/">← Home</a>
-      <a class="err-btn ghost" href="/#projects">See projects</a>
+  <main class="win err-win is-focused" id="main" data-app="kitty" data-title="zsh: command not found">
+    <div class="win-head"><span class="wh-path">mark@portfolio: ~</span></div>
+    <div class="err-body">
+      <p class="err-cmd"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span> cd <span id="err-path">/this/page</span></p>
+      <p class="err-out">cd: no such file or directory: <span id="err-path-2">/this/page</span></p>
+      <p class="err-code">404</p>
+      <h1 class="err-title">this page has drifted off</h1>
+      <p class="err-lede">Nothing’s at this URL. Maybe a typo, a renamed page, or something I never built. Head back home or check out the projects.</p>
+      <div class="err-actions">
+        <a class="btn-primary" href="/"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>home</a>
+        <a class="btn-ghost" href="/#projects">~/projects</a>
+        <button class="btn-ghost" type="button" data-launch>search <kbd>/</kbd></button>
+      </div>
+      <p class="err-cmd" style="margin-top:1.5rem"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span> <span class="err-caret" aria-hidden="true"></span></p>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">© <span id="footer-year">2026</span> Mark</div>
-  </footer>
-
-  <script src="/theme.js?v=4"></script>
-  <script src="/transition.js?v=1"></script>
-  <script src="/effects.js?v=8"></script>
-  <script src="/footer-year.js?v=1"></script>
+  <script>
+    (() => {
+      const p = decodeURIComponent(location.pathname);
+      document.getElementById('err-path').textContent = p;
+      document.getElementById('err-path-2').textContent = p;
+    })();
+  </script>
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=6"></script>
+  <script src="/effects.js?v=11"></script>
+  <div id="desk-ready" hidden></div>
 </body>
 </html>
