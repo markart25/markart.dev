@@ -208,8 +208,8 @@
 
           <h2 id="pipeline" class="anchor">Pipeline</h2>
           <p>
-            Every edit is one <code>git push</code> away from this tab. No preview
-            URLs, no staging, no Vercel dashboard.
+            Every edit is one <code>git push</code> and a night’s sleep away from
+            this tab. No preview URLs, no staging, no Vercel dashboard.
           </p>
           <div class="stack-diagram" role="list" aria-label="Deployment pipeline">
             <div class="sd-layer" role="listitem"><span class="sd-label">local edit</span><span class="sd-note">plain files, no build</span></div>
@@ -220,13 +220,15 @@
             <div class="sd-arrow" aria-hidden="true">▼</div>
             <div class="sd-layer" role="listitem"><span class="sd-label">push to GHCR</span><span class="sd-note">ghcr.io/markart25/markart.dev:latest</span></div>
             <div class="sd-arrow" aria-hidden="true">▼</div>
-            <div class="sd-layer" role="listitem"><span class="sd-label">home server pulls the image</span><span class="sd-note">the container restarts on the new image</span></div>
+            <div class="sd-layer" role="listitem"><span class="sd-label">home server pulls the image</span><span class="sd-note">checks for a new one every morning around 5am · restarts on it</span></div>
             <div class="sd-arrow" aria-hidden="true">▼</div>
             <div class="sd-layer mad-you-are-here" role="listitem"><span class="sd-label">you load the page</span><span class="sd-note">through Cloudflare · hi</span></div>
           </div>
           <p>
-            The workflow also runs once a day without a push, so the contribution
-            graph on the activity workspace stays current.
+            So a push goes live the next morning, not the next minute. The
+            workflow also runs on its own every day at 04:17 UTC, just before the
+            server checks, so the contribution graph on the activity workspace is
+            at most a day old even when I haven’t pushed anything.
           </p>
           <p class="mad-fine-print">
             The home server is an old HP Envy laptop from around 2020, behind a

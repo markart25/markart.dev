@@ -118,4 +118,4 @@ A `?wall=<name>` parameter (the filename without its extension; case, spaces and
 
 ## Deployment
 
-Pushing to `main` triggers GitHub Actions, which builds a Docker image (nginx:alpine) and pushes it to GHCR (`ghcr.io/markart25/markart.dev:latest`). The site is served from that image on my home server behind Cloudflare and Nginx Proxy Manager. Pulling the new image and restarting the container is a manual step.
+Pushing to `main` triggers GitHub Actions, which builds a Docker image (nginx:alpine) and pushes it to GHCR (`ghcr.io/markart25/markart.dev:latest`). The site is served from that image on my home server behind Cloudflare and Nginx Proxy Manager. The server checks GHCR for a new image every morning around 5am, pulls it and restarts the container, so a push goes live the next morning. The workflow also runs on its own daily at 04:17 UTC (refreshing `contributions.json`), just before that check.
