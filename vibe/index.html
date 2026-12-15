@@ -103,7 +103,7 @@
             <li>Linux + macOS</li>
             <li>standard library only</li>
             <li>~3k LOC</li>
-            <li>73 tests</li>
+            <li>74 tests</li>
           </ul>
 
           <figure class="screenshot">
@@ -170,6 +170,13 @@
               unanswered for 10 minutes and the machine sleeps, the same as an unanswered
               prompt. Every tool call marks a Claude as working, and a compaction in the middle
               of a turn doesn’t count as waiting.
+            </p>
+            <p>
+              Suspending a Claude with Ctrl-Z fires no hook, so vibe checks the process
+              itself. A suspended Claude shows as <em>⏸ suspended</em>, is listed last in the
+              table, and counts for nothing: it can’t work or answer, so it neither keeps the
+              machine awake nor counts as waiting, and it sends no phone message.
+              <code>fg</code> brings it back to whatever it was doing.
             </p>
             <p>
               If a session crashes without saying goodbye, vibe notices the process is gone
@@ -282,9 +289,9 @@ Mon 14 Dec                                            awake 14m 52s
             </ul>
 
             <ul class="stat-tiles" aria-label="Project at a glance">
-              <li><span class="st-num">3,381</span><span class="st-lbl">lines of Python</span></li>
+              <li><span class="st-num">3,406</span><span class="st-lbl">lines of Python</span></li>
               <li><span class="st-num">0</span><span class="st-lbl">deps beyond stdlib</span></li>
-              <li><span class="st-num">73</span><span class="st-lbl">unittest tests</span></li>
+              <li><span class="st-num">74</span><span class="st-lbl">unittest tests</span></li>
               <li><span class="st-num">2</span><span class="st-lbl">platforms</span></li>
             </ul>
           </section>
@@ -299,16 +306,16 @@ Mon 14 Dec                                            awake 14m 52s
               never your real config. Here’s vibe keeping the machine awake for its own test
               suite:
             </p>
-            <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 73 tests and passes.">
+            <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 74 tests and passes.">
               <div class="tm-bar"><span class="tm-title">~/coding/vibe</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe -- python3 -m unittest discover tests
-<span class="tm-dim">.........................................................................</span>
+<span class="tm-dim">..........................................................................</span>
 ----------------------------------------------------------------------
-Ran 73 tests in 10.918s
+Ran 74 tests in 8.679s
 
 <span class="tm-good">OK</span>
 <span class="tm-dim">vibe: `python3 -m unittest discover tests` finished — your machine can sleep again
-vibe: kept your machine awake for 12s. sleep is allowed again.</span></div>
+vibe: kept your machine awake for 9s. sleep is allowed again.</span></div>
             </div>
           </section>
 
