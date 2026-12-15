@@ -19,6 +19,11 @@ jobs:
           curl -fsSL "https://github-contributions-api.jogruber.de/v4/markart25?y=last" \
             -o contributions.json
           echo "Saved $(wc -c < contributions.json) bytes"
+      - name: Refresh stats.json
+        # Keeps the committed stats.json if GitHub has a bad moment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/stats/build.mjs || echo "stats: kept the previous stats.json"
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io

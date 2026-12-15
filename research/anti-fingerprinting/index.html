@@ -22,8 +22,15 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/style.css?v=18">
   <script src="/theme.js?v=9"></script>
+  <style>
+    /* "Anti-fingerprinting" is one long word: on phones the title shrinks just
+       enough to keep it on one line instead of breaking after the hyphen */
+    @media (max-width: 820px) {
+      article h1 { font-size: min(clamp(2rem, 9vw, 2.6rem), calc((100vw - 64px) / 9.8)); }
+    }
+  </style>
 </head>
 <body class="sub" data-ws="research">
 
@@ -63,7 +70,7 @@
 
 
         <article data-research>
-          <h1>Anti-fingerprinting browser (Firefox fork)</h1>
+          <h1><span class="nw">Anti-fingerprinting</span> browser (Firefox fork)</h1>
           <p class="meta">Browser privacy · Security</p>
 
           <p>
@@ -104,7 +111,7 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=7"></script>
+  <script src="/desk.js?v=11"></script>
   <script src="/effects.js?v=11"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=2"></script>

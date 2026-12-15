@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>unixporn-dots · markart.dev</title>
+  <meta name="description" content="Open-source contribution: added markdots, my Hyprland dotfiles, to unixporn-dots, a community collection of setups from r/unixporn. PR #62, merged.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/unixporn-dots/">
+  <meta property="og:title" content="unixporn-dots · markart.dev">
+  <meta property="og:description" content="Open-source contribution: added markdots, my Hyprland dotfiles, to unixporn-dots, a community collection of setups from r/unixporn. PR #62, merged.">
+  <meta property="og:image" content="https://markart.dev/og/unixporn-dots.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/unixporn-dots.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=18">
+  <script src="/theme.js?v=9"></script>
+
+  <style>
+    /* unixporn-dots page, prefixed ud- (same shapes as the tennis page) */
+    .ud-tagline { font-size: 1.05rem; color: var(--muted); max-width: 62ch; margin: 0.75rem 0 1.5rem; line-height: 1.55; }
+    .ud-quote { margin: 1rem 0 0; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); line-height: 1.55; }
+    .ud-quote cite { display: block; margin-top: 0.35rem; font-family: var(--font-mono); font-size: 0.74rem; font-style: normal; color: var(--muted-soft); }
+    .ud-credit { font-size: 0.9rem; color: var(--muted); border-left: 2px solid var(--border); padding: 0.1rem 0 0.1rem 0.9rem; margin: 2rem 0 0; }
+    .ud-pr-link { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-weight: 500; margin-top: 1.25rem; }
+  </style>
+</head>
+<body class="sub" data-ws="projects">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-app="glow" data-title="~/projects/unixporn-dots/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/unixporn-dots/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+
+        <article>
+          <h1><span class="nw">unixporn-dots</span> · <span style="color: var(--muted-soft); font-weight: 500;">gallery</span></h1>
+          <p class="meta">Hyprland · dotfiles · Pull request #62 · Merged</p>
+
+          <p class="ud-tagline">
+            My rice in someone else’s gallery. I submitted <a href="/markdots/">markdots</a>, my
+            Hyprland dotfiles, to <a href="https://unixporn-dots.github.io">unixporn-dots</a>, a
+            collection of dotfiles and icons from the r/unixporn community.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62"
+               aria-label="View pull request #62 on GitHub">View PR #62 →</a>
+            <a class="btn-ghost" href="https://unixporn-dots.github.io">Visit the gallery</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Project tags">
+            <li>Hyprland</li>
+            <li>Waybar</li>
+            <li>pywal16</li>
+            <li>PR #62</li>
+            <li>Merged</li>
+            <li>unixporn-dots</li>
+          </ul>
+
+          <figure class="screenshot">
+            <img src="/projects/unixporn-dots.png" width="2419" height="1512" alt="The submitted screenshot: a Hyprland desktop in blues, with ASCII art panels, a fastfetch block, a large 11:02 clock and circuit-style line art over an anime wallpaper with fish.">
+            <figcaption>The thumbnail I submitted</figcaption>
+          </figure>
+
+          <h2>What I submitted</h2>
+          <p>
+            Submissions are pull requests that follow the gallery’s “Share your work” template: you
+            pick a category (mine was dotfiles/rice) and add a folder with a <code>manifest.yaml</code>
+            and a thumbnail. Mine went in <code>assets/dotfiles/markdots/</code>:
+          </p>
+
+          <div class="terminal-mock" role="img" aria-label="Terminal showing the manifest.yaml from the pull request: author markart25, title markdots, a description of the Arch Linux Hyprland setup, a link to the markdots repo, wm Hyprland and tags Hyprland, Waybar and pywal16.">
+            <div class="tm-bar"><span class="tm-title">unixporn-dots.github.io</span></div>
+            <div class="tm-body"><span class="tm-prompt">$</span> cat assets/dotfiles/markdots/manifest.yaml
+author: markart25
+title: markdots
+description: my arch linux Hyprland setup with waybar, hyprlock, pywal16 and custom wallpaper scripts. an install guide is included
+link:  https://github.com/markart25/markdots
+wm: Hyprland
+tags: ['Hyprland', 'Waybar', 'pywal16']</div>
+          </div>
+
+          <h2>How it went</h2>
+          <div class="callout note" role="note" aria-label="Pull request summary">
+            <strong>PR #62 · 4 June 2026</strong>
+            <p style="margin-top: 0.5rem; margin-bottom: 0;">
+              I did it all on GitHub’s website: five commits in five minutes to add the manifest,
+              delete one I’d put in the wrong folder, create it again under <code>markdots/</code>,
+              upload the screenshot and rename it to <code>thumbnail.png</code>. I opened the PR at
+              20:00 UK time. The maintainer couldn’t see the image at first, found the problem and
+              fixed it, then merged it at 20:17, seventeen minutes after I opened it.
+            </p>
+          </div>
+
+          <blockquote class="ud-quote">
+            I can see that it got deleted on commit <a href="https://github.com/unixporn-dots/unixporn-dots.github.io/commit/8296d47ca84dcbe7c93eaa7e879fb27bc3dafaa4"><code>8296d47</code></a>. I have fixed it for you.
+            <cite>armoredvortex, reviewing PR #62</cite>
+          </blockquote>
+
+          <p class="ud-credit">
+            <strong>Credit:</strong> unixporn-dots is run by its maintainers and fed by the r/unixporn
+            community; <a href="https://github.com/armoredvortex">armoredvortex</a> reviewed and merged
+            this one. The rice itself, with the install guide, is on the <a href="/markdots/">markdots page</a>.
+          </p>
+
+          <p>
+            <a class="ud-pr-link" href="https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62"
+               aria-label="View pull request #62 on GitHub">View the PR →</a>
+          </p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=11"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=6"></script>
+  <script src="/reading.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

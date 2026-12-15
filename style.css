@@ -221,7 +221,9 @@ img.loaded { opacity: 1; }
   right: var(--gap-out);
   height: var(--bar-h);
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* the sides never shrink below their buttons; the centred title gives way
+     (ellipsis) instead of sliding under the workspace pills */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
   gap: 1rem;
   padding: 0 6px;
@@ -1601,3 +1603,7 @@ html.no-vt-enter .doc-tiles > .win:nth-child(3) { animation-delay: 0.1s; }
   .wp-overlay { padding: 4.2rem 0.6rem 0.6rem; }
   .wp-grid { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; padding: 0.6rem; }
 }
+
+/* Short hyphenated compounds in headings stay on one line ("n-body",
+   "NP-complete"); a break after the hyphen reads as a typo at display size. */
+.nw { white-space: nowrap; }

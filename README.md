@@ -15,6 +15,7 @@ Every subpage (projects, research, /now, /uses, …) is one maximised **document
 | **Fullscreen** | Double-click a title bar or press `f`. Esc exits. |
 | **Overview** | `o` or the grid button in the bar zooms out to every workspace at once. Click one, or use the arrows + Enter. |
 | **Terminal** | The terminal window on `~` is a tiny working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` (a summary), `man markart`, `wal -p`/`-l`/`<name>`, `fortune` (real lines quoted from pages on the site), `cowsay`, and `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
+| **Stats** | The `~/stats` window on the activity workspace (headline numbers, a mini "when I commit" chart and top languages) opens `/stats/`, as do the graph window's "open /stats" button, the numbers beside the graph, the `GitHub` line in fastfetch and `stats/` in `~/elsewhere`. The page has: commits by hour and weekday, contributions by month, languages, every repo and the PRs merged upstream, drawn from `stats.json`. Every chart has a "show the numbers" table. |
 | **Tech stack** | Click a tool in the "tools I reach for" window (about workspace) to see which projects and write-ups use it. |
 | **Search** | `/` or Ctrl+K opens a launcher for every page, workspace and action. `?` lists all the shortcuts. |
 | **Projects** | Moving down the project list scrolls a strip of previews beside it; Enter or a click opens one. |
@@ -43,7 +44,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 ├── term.js               # home: the terminal (incl. snake, man, fortune, cowsay)
 ├── stack.js              # home: tools → projects (data lives in #stack-map in index.html)
 ├── theme.js              # wallpaper + accent + 8-colour palette pulled from it (window.__wall API)
-├── github.js             # contribution graph, stats and activity feed
+├── github.js             # contribution graph, stats and activity feed (sorted, same-day runs merged)
 ├── badges.js             # auto-scrolling 88x31 badge strip
 ├── effects.js            # image fades, copy-to-clipboard, lightbox, back-to-top, Konami, contact form
 ├── transition.js         # bfcache safety net (transitions themselves live in desk.js)
@@ -55,6 +56,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 ├── mste/ markdots/ …     # project pages (clean URLs: each is a folder with index.html)
 ├── research/<slug>/      # research write-ups
 ├── now/ uses/ devices/
+├── stats/                # /stats/: index.html + stats.js, drawn from stats.json + contributions.json
 ├── resources/            # tiled page: an intro window + one window per resource (.doc-tiles)
 ├── 404.html              # "cd: no such file or directory"
 ├── project-template.html # blank document window to copy for a new project
@@ -67,7 +69,9 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 ├── wallpapers/           # the rest of the pool theme.js picks from; thumbs/ = 480×300 webp for the picker
 ├── og/                   # 1200×630 link-preview images, one per page (og:image)
 ├── tools/og/             # generator for og/ (not deployed): card.html template + build.mjs
+├── tools/stats/          # build.mjs: writes stats.json from the GitHub API (not deployed)
 ├── contributions.json    # refreshed by CI
+├── stats.json            # refreshed by CI (tools/stats/build.mjs)
 ├── DESIGN.md             # the design system: tokens, window anatomy, motion rules
 └── PRODUCT.md            # who the site is for and what it should do
 ```
@@ -89,7 +93,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 
 **A research write-up:** same idea, under `research/<slug>/`. Add an `<a class="win win-r" … data-open>` tile in the research workspace and an entry in `RESEARCH` in `desk.js`. The grid adds columns by itself (two rows up to eight write-ups, then three).
 
-The counts on the desktop ("11 items", fastfetch's Projects/Research lines, "6 write-ups") are worked out from the markup by `workspaces.js`, so there's nothing to update by hand.
+The counts on the desktop ("12 items", fastfetch's Projects/Research lines, "6 write-ups") are worked out from the markup by `workspaces.js`, so there's nothing to update by hand.
 
 **A resource:** copy one `<section class="win rs-win">` block in `resources/index.html`; the page's grid makes room for it.
 
@@ -118,4 +122,9 @@ A `?wall=<name>` parameter (the filename without its extension; case, spaces and
 
 ## Deployment
 
-Pushing to `main` triggers GitHub Actions, which builds a Docker image (nginx:alpine) and pushes it to GHCR (`ghcr.io/markart25/markart.dev:latest`). The site is served from that image on my home server behind Cloudflare and Nginx Proxy Manager. The server checks GHCR for a new image every morning around 5am, pulls it and restarts the container, so a push goes live the next morning. The workflow also runs on its own daily at 04:17 UTC (refreshing `contributions.json`), just before that check.
+Pushing to `main` triggers GitHub Actions, which builds a Docker image (nginx:alpine) and pushes it to GHCR (`ghcr.io/markart25/markart.dev:latest`). The site is served from that image on my home server behind Cloudflare and Nginx Proxy Manager. The server checks GHCR for a new image every morning around 5am, pulls it and restarts the container, so a push goes live the next morning. The workflow also runs on its own daily at 04:17 UTC (refreshing `contributions.json` and `stats.json`), just before that check.
+
+`stats.json` is built with the workflow's own `GITHUB_TOKEN`, so visitors never use up GitHub's 60-requests-an-hour limit. If GitHub has a bad moment the build keeps the committed copy. To refresh it locally:
+```sh
+GITHUB_TOKEN=$(gh auth token) node tools/stats/build.mjs
+```

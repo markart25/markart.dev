@@ -22,11 +22,26 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/style.css?v=18">
   <script src="/theme.js?v=9"></script>
   <style>
     /* short commands in the tables never break mid-flag */
     #modes .compare-table code { white-space: nowrap; }
+    /* vibe log is a table: keep its columns, scroll sideways on phones */
+    .vb-log .tm-body { white-space: pre; }
+    @media (max-width: 560px) { .vb-log .tm-body { font-size: 0.72rem; } }
+    /* phone messages, drawn like ntfy notifications */
+    .vb-msgs { list-style: none; padding: 0 !important; display: grid; gap: 0.45rem; margin: 1.2rem 0 1.4rem; }
+    .vb-msgs li {
+      margin: 0; padding: 0.7rem 0.95rem 0.7rem 2.6rem; position: relative;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--text); font-size: 0.92rem; line-height: 1.45;
+    }
+    .vb-msgs li::before {
+      content: "vibe"; position: absolute; left: 0.75rem; top: 0.82rem;
+      width: 1.35rem; height: 1.35rem; border-radius: 6px; background: var(--accent-soft);
+      color: var(--accent); font: 700 0.5rem/1.35rem var(--font-mono); text-align: center; letter-spacing: -0.02em;
+    }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -73,7 +88,8 @@
             Keeps your machine awake while Claude Code works. A terminal app that holds a
             sleep lock for exactly as long as the work needs it: on a timer, until a time
             of day, until Claude Code is done, until a process exits, or for as long as a
-            command runs. One Python file, no dependencies.
+            command runs. It can message your phone when a Claude finishes or needs your
+            OK. One Python file, no dependencies.
           </p>
 
           <div class="cta-row">
@@ -87,12 +103,12 @@
             <li>Linux + macOS</li>
             <li>standard library only</li>
             <li>~3k LOC</li>
-            <li>54 tests</li>
+            <li>73 tests</li>
           </ul>
 
           <figure class="screenshot">
-            <img src="/projects/vibe.png" alt="vibe's TUI in kitty: the VIBE logo, a green AWAKE badge, a large pixel-font countdown reading 01:29:58, rows of buttons, and a table listing one Claude Code session that is working." width="2400" height="1419">
-            <figcaption>A 1h 30m timer. The Claude Code session in the table is the one that was writing this page.</figcaption>
+            <img src="/projects/vibe.png" alt="vibe's TUI in kitty: the VIBE logo, a green AWAKE badge, a large pixel-font countdown reading 01:29:57, rows of buttons including phone: on, and a table listing one Claude Code session that is working." width="2400" height="1419">
+            <figcaption>A 1h 30m timer. The Claude Code session in the table is the one that was updating this page.</figcaption>
           </figure>
 
           <section class="anchor" id="problem">
@@ -143,11 +159,17 @@
             <p>
               Without hooks, claude mode stays awake while any Claude Code CLI is running,
               plus 2 minutes in case you start another. <code>vibe hooks install</code> adds
-              a <code>vibe hook</code> command to Claude Code’s settings for
-              <code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>Stop</code> and
-              <code>SessionEnd</code>. Each Claude process then writes one small JSON file
-              saying whether it’s working or waiting for you, so a session left at the prompt
-              overnight doesn’t keep the laptop awake.
+              a <code>vibe hook</code> command to Claude Code’s settings for its session,
+              prompt, tool-call, stop and notification events. Each Claude process then writes
+              one small JSON file saying whether it’s working or waiting for you, so a session
+              left at the prompt overnight doesn’t keep the laptop awake.
+            </p>
+            <p>
+              A Claude stuck on a permission prompt (“Do you want to proceed?”) or a question
+              counts as waiting too, and the table shows it as <em>needs your OK</em>. Leave it
+              unanswered for 10 minutes and the machine sleeps, the same as an unanswered
+              prompt. Every tool call marks a Claude as working, and a compaction in the middle
+              of a turn doesn’t count as waiting.
             </p>
             <p>
               If a session crashes without saying goodbye, vibe notices the process is gone
@@ -172,6 +194,47 @@ vibe 378118   tui       awake · until Claude Code is done
               status line, refreshed every 5 seconds. If you already have a status line,
               vibe leaves it alone and tells you to print <code>vibe statusline</code> from
               yours.
+            </p>
+          </section>
+
+          <section class="anchor" id="phone">
+            <h2>Phone messages</h2>
+            <p>
+              Give vibe an <a href="https://ntfy.sh">ntfy</a> topic URL (<code>push</code> in the
+              config) and it sends session-end and battery alerts to your phone. With the
+              Claude hooks installed, your phone also gets a message for each Claude the moment
+              it finishes or stops at a permission prompt or question, naming it by folder:
+            </p>
+            <ul class="vb-msgs" aria-label="Example phone messages">
+              <li>Claude in ~/coding/site is done — waiting for you</li>
+              <li>Claude in ~/coding/site needs your permission</li>
+              <li>All 2 Claude sessions (site, api) are waiting for you</li>
+            </ul>
+            <p>
+              This works in any mode, as long as vibe is open. At the computer anyway? The
+              <strong>phone</strong> button (<code>n</code>) turns the per-Claude messages off,
+              and SAVE keeps them off. <code>vibe test-push</code> checks the setup.
+            </p>
+          </section>
+
+          <section class="anchor" id="history">
+            <h2>History</h2>
+            <p>
+              <code>vibe log</code> lists past sessions by day: when each started and ended, how
+              long the machine stayed awake, what it was waiting for and how it ended. <code>g</code>
+              shows the same in the TUI. These are mine from the day it got the feature:
+            </p>
+            <div class="terminal-mock vb-log" role="img" aria-label="Terminal output of vibe log: Monday 14 December, awake 14 minutes 52 seconds in total, with three sessions, two in Claude mode and one infinite.">
+              <div class="tm-bar"><span class="tm-title">~</span></div>
+              <div class="tm-body"><span class="tm-prompt">$</span> vibe log
+Mon 14 Dec                                            awake 14m 52s
+  21:10 → 21:22  11m 47s  ∞                       vibe closed
+  21:09 → 21:09       3s  Claude Code             vibe closed
+  21:06 → 21:09    3m 4s  Claude Code             stopped by you</div>
+            </div>
+            <p>
+              It keeps the last 1000 sessions in <code>~/.local/state/vibe/history.jsonl</code>;
+              <code>vibe log 50</code> or <code>vibe log all</code> shows more.
             </p>
           </section>
 
@@ -214,14 +277,14 @@ vibe 378118   tui       awake · until Claude Code is done
             <ul>
               <li><strong>Battery guard:</strong> on battery power it stops below a limit (15% by default), so a long run can’t drain the laptop flat.</li>
               <li><strong>At the end:</strong> optionally put the machine to sleep or lock the screen when a session ends by itself, after a 10-second countdown you can cancel.</li>
-              <li><strong>Alerts:</strong> desktop notifications when a session ends, and phone alerts through an <a href="https://ntfy.sh">ntfy</a> topic.</li>
+              <li><strong>Alerts:</strong> desktop notifications when a session ends, and <a href="#phone">phone messages</a> through an ntfy topic. Both say which Claude, by folder.</li>
               <li><strong>Scripting:</strong> <code>--headless</code> prints one line per event, and <code>vibe status</code> / <code>vibe stop</code> find and control every running vibe.</li>
             </ul>
 
             <ul class="stat-tiles" aria-label="Project at a glance">
-              <li><span class="st-num">3,052</span><span class="st-lbl">lines of Python</span></li>
+              <li><span class="st-num">3,381</span><span class="st-lbl">lines of Python</span></li>
               <li><span class="st-num">0</span><span class="st-lbl">deps beyond stdlib</span></li>
-              <li><span class="st-num">54</span><span class="st-lbl">unittest tests</span></li>
+              <li><span class="st-num">73</span><span class="st-lbl">unittest tests</span></li>
               <li><span class="st-num">2</span><span class="st-lbl">platforms</span></li>
             </ul>
           </section>
@@ -231,20 +294,21 @@ vibe 378118   tui       awake · until Claude Code is done
             <p>
               They cover parsing, the config, the session logic, Claude detection and hooks,
               editing Claude’s settings, phone alerts against a local server, and real
-              headless runs that take an actual sleep lock. Everything runs in temp dirs,
+              headless runs that take an actual sleep lock, plus regression tests for the
+              hook events (one replays a real compaction payload). Everything runs in temp dirs,
               never your real config. Here’s vibe keeping the machine awake for its own test
               suite:
             </p>
-            <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 54 tests and passes.">
+            <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 73 tests and passes.">
               <div class="tm-bar"><span class="tm-title">~/coding/vibe</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe -- python3 -m unittest discover tests
-<span class="tm-dim">......................................................</span>
+<span class="tm-dim">.........................................................................</span>
 ----------------------------------------------------------------------
-Ran 54 tests in 8.374s
+Ran 73 tests in 10.918s
 
 <span class="tm-good">OK</span>
 <span class="tm-dim">vibe: `python3 -m unittest discover tests` finished — your machine can sleep again
-vibe: kept your machine awake for 9s. sleep is allowed again.</span></div>
+vibe: kept your machine awake for 12s. sleep is allowed again.</span></div>
             </div>
           </section>
 
@@ -257,7 +321,8 @@ cd vibe
 vibe                    # open the TUI
 vibe claude             # stay awake until Claude Code is done
 vibe hooks install      # let it tell working from waiting
-vibe statusline install # show it in Claude Code's status line</code></pre>
+vibe statusline install # show it in Claude Code's status line
+vibe log                # past sessions</code></pre>
             <p>Python 3.9+ and nothing else. On macOS the built-in <code>python3</code> works.</p>
           </section>
 
@@ -278,10 +343,8 @@ vibe statusline install # show it in Claude Code's status line</code></pre>
               <p><strong>Ideas for later.</strong> Nothing promised:</p>
               <ul>
                 <li>Auto-start: let the hooks launch a background vibe whenever a Claude starts working.</li>
-                <li>Count a Claude stuck on a permission prompt as “waiting”.</li>
                 <li>Press enter on a row of the Claude table to jump to that session’s terminal window.</li>
                 <li>Phone remote control (<code>+1h</code>, <code>stop</code>) through ntfy.</li>
-                <li><code>vibe log</code>: a history of past sessions.</li>
                 <li>An AUR package / <code>pipx install</code>.</li>
               </ul>
             </div>
@@ -301,10 +364,10 @@ vibe statusline install # show it in Claude Code's status line</code></pre>
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=7"></script>
+  <script src="/desk.js?v=11"></script>
   <script src="/copy.js?v=2"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=5"></script>
+  <script src="/prev-next.js?v=6"></script>
   <script src="/reading.js?v=2"></script>
   <div id="desk-ready" hidden></div>
 </body>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>stats · markart.dev</title>
+  <meta name="description" content="My public GitHub in numbers: when I commit, what languages I write, every repo and the pull requests merged upstream. Rebuilt with the site every day.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/stats/">
+  <meta property="og:title" content="stats · markart.dev">
+  <meta property="og:description" content="My public GitHub in numbers: when I commit, what languages I write, every repo and the pull requests merged upstream. Rebuilt with the site every day.">
+  <meta property="og:image" content="https://markart.dev/og/stats.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/stats.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=18">
+  <script src="/theme.js?v=9"></script>
+  <style>
+    /* stats: charts in the site's own vocabulary (mono labels, one accent) */
+    .stats-offline { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted-soft); }
+    .chart { margin: 1.4rem 0 2rem; }
+    .chart-cap {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem;
+      margin-bottom: 0.9rem;
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted-soft);
+    }
+    .chart-note { color: var(--muted); }
+
+    /* column chart */
+    .vchart { position: relative; padding: 0.7rem 2.2rem 0 0; }
+    .vc-plot {
+      position: relative;
+      display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end;
+      height: 168px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .vc-grid { position: absolute; left: 0; right: -2.2rem; height: 0; border-top: 1px solid var(--border); pointer-events: none; }
+    .vc-grid span { position: absolute; right: 0; top: -0.55rem; font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted-soft); }
+    .vc-col { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; }
+    .vc-bar {
+      width: min(24px, calc(100% - 2px)); height: var(--h); min-height: 2px;
+      background: var(--accent); border-radius: 4px 4px 0 0;
+      transition: filter 0.15s, opacity 0.15s;
+    }
+    .vc-col.zero .vc-bar { background: var(--surface-strong); }
+    .vc-x { display: grid; grid-template-columns: repeat(var(--n), 1fr); margin-top: 0.45rem; font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted-soft); }
+    .vc-x span { text-align: center; white-space: nowrap; }
+    .vc-x small { display: block; margin-top: 0.1rem; font-size: 0.62rem; color: var(--muted-soft); opacity: 0.75; }
+    .chart:hover .vc-col:not(:hover) .vc-bar, .chart:hover .hc-row:not(:hover) .hc-bar { opacity: 0.55; }
+
+    /* bar rows */
+    .hchart { display: grid; gap: 0.55rem; }
+    .hc-row { display: grid; grid-template-columns: 6.5rem 1fr 3.4rem; align-items: center; column-gap: 0.85rem; font-family: var(--font-mono); font-size: 0.78rem; }
+    .hc-lbl { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-track { height: 14px; display: flex; align-items: center; }
+    .hc-bar { height: 14px; width: var(--w); min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; transition: opacity 0.15s; }
+    .hc-row.zero .hc-bar { background: var(--surface-strong); }
+    .hc-val { color: var(--muted); text-align: right; }
+
+    .chart-table { margin-top: 0.8rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted-soft); }
+    .chart-table summary { cursor: pointer; width: max-content; }
+    .chart-table summary:hover { color: var(--accent); }
+    .chart-table table { margin-top: 0.6rem; border-collapse: collapse; }
+    .chart-table th, .chart-table td { padding: 0.15rem 1.4rem 0.15rem 0; text-align: left; font-weight: 400; }
+    .chart-table td { color: var(--text); }
+
+    .stats-repos td a { font-family: var(--font-mono); font-size: 0.84rem; }
+    .stats-repos .num { text-align: right; white-space: nowrap; }
+    .stats-repos .repo-tag { margin-left: 0.4rem; font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted-soft); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0 0.4rem; }
+    .repo-page { margin-left: 0.5rem; font-family: var(--font-mono); font-size: 0.72rem; }
+
+    .upstream-list { list-style: none; padding: 0 !important; display: grid; gap: 0.5rem; }
+    .upstream-list li { margin: 0; padding: 0.8rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .upstream-list .up-head { font-family: var(--font-mono); font-size: 0.84rem; }
+    .upstream-list .up-meta { display: block; margin-top: 0.2rem; font-size: 0.86rem; color: var(--muted); }
+
+    .stats-tip {
+      position: fixed; z-index: 80; pointer-events: none;
+      padding: 0.35rem 0.6rem; border-radius: 7px;
+      background: rgba(12, 12, 18, 0.94); border: 1px solid var(--border-strong);
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--text); white-space: nowrap;
+      opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity 0.12s;
+    }
+    .stats-tip.on { opacity: 1; }
+
+    @media (max-width: 560px) {
+      .vchart { padding-right: 1.6rem; }
+      .vc-grid { right: -1.6rem; }
+      .vc-plot { height: 140px; }
+      .hc-row { grid-template-columns: 5.2rem 1fr 3rem; column-gap: 0.6rem; }
+      .stats-repos th:nth-child(2), .stats-repos td:nth-child(2) { display: none; }
+    }
+  </style>
+</head>
+<body class="sub" data-ws="activity">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-title="~/stats.md">
+    <div class="win-head">
+      <span class="wh-path">~/stats.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#activity" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>activity</a>
+        <a class="win-btn win-close" href="/#activity" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+        <article id="stats">
+          <h1>stats</h1>
+          <p class="meta">GitHub, in numbers<span id="st-updated"></span></p>
+
+          <p>
+            Everything here comes from my public GitHub and is rebuilt with the site
+            every day. Times are UK time, and commits only count the ones GitHub
+            links to my account.
+          </p>
+
+          <ul class="stat-tiles" aria-label="At a glance">
+            <li><span class="st-num" id="st-contribs">—</span><span class="st-lbl">contributions, last 12 months</span></li>
+            <li><span class="st-num" id="st-commits">—</span><span class="st-lbl">commits</span></li>
+            <li><span class="st-num" id="st-repos">—</span><span class="st-lbl">public repos</span></li>
+            <li><span class="st-num" id="st-streak">—</span><span class="st-lbl">day longest streak</span></li>
+          </ul>
+          <p class="stats-offline" id="stats-offline" hidden>The numbers couldn’t load just now. Try again in a bit.</p>
+          <noscript><p class="stats-offline">The charts on this page are drawn with JavaScript.</p></noscript>
+
+          <section class="anchor" id="when">
+            <h2>When I commit</h2>
+            <figure class="chart">
+              <figcaption class="chart-cap"><span>by hour of the day</span><span class="chart-note" id="hour-note"></span></figcaption>
+              <div class="vchart" id="hour-chart"></div>
+            </figure>
+            <figure class="chart">
+              <figcaption class="chart-cap"><span>by day of the week</span><span class="chart-note" id="dow-note"></span></figcaption>
+              <div class="hchart" id="dow-chart"></div>
+            </figure>
+          </section>
+
+          <section class="anchor" id="months">
+            <h2>Contributions by month</h2>
+            <figure class="chart">
+              <figcaption class="chart-cap"><span>last 12 months, the first and last are partial</span><span class="chart-note" id="month-note"></span></figcaption>
+              <div class="vchart" id="month-chart"></div>
+            </figure>
+          </section>
+
+          <section class="anchor" id="languages">
+            <h2>Languages</h2>
+            <figure class="chart">
+              <figcaption class="chart-cap"><span>share of code across my own public repos, by bytes</span></figcaption>
+              <div class="hchart" id="lang-chart"></div>
+            </figure>
+          </section>
+
+          <section class="anchor" id="repos">
+            <h2>Repos</h2>
+            <div class="compare-table stats-repos">
+              <table>
+                <thead><tr><th scope="col">Repo</th><th scope="col">Language</th><th scope="col" class="num">Commits</th><th scope="col" class="num">Last push</th></tr></thead>
+                <tbody id="repo-rows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="anchor" id="upstream">
+            <h2>Merged upstream</h2>
+            <p>Pull requests merged into other people’s repos.</p>
+            <ul class="upstream-list" id="upstream-list"></ul>
+          </section>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=11"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/stats/stats.js?v=4"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

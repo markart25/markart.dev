@@ -13,6 +13,7 @@
     { slug: 'markart-dev',      title: 'markart.dev',      tag: 'This site' },
     { slug: 'markfolio',        title: 'markfolio',        tag: 'Earlier portfolio' },
     { slug: 'tennis',           title: 'tennis',           tag: 'OSS contribution' },
+    { slug: 'unixporn-dots',    title: 'unixporn-dots',    tag: 'OSS contribution' },
   ];
 
   const path = location.pathname.replace(/\/+$/, '').split('/').pop();

@@ -35,12 +35,13 @@
     ['/markdots/', 'markdots', 'Hyprland dotfiles'],
     ['/dice-bot/', 'dice-bot', 'Discord dice bot'],
     ['/homeserver/', 'home server', 'self-hosted home lab'],
-    ['/blackjack-rust/', 'blackjack-rust', 'terminal blackjack in Rust'],
+    ['/blackjack-rust/', 'blackjack-rust', 'terminal blackjack in Rust, very little AI'],
     ['/facial-sentiment/', 'facial sentiment', 'webcam emotion CNN'],
     ['/handheld-gps/', 'handheld GPS', 'ESP32 pocket GPS'],
     ['/markart-dev/', 'markart.dev', 'this site'],
     ['/markfolio/', 'markfolio', 'earlier portfolio'],
     ['/tennis/', 'tennis', 'upstream PR #95'],
+    ['/unixporn-dots/', 'unixporn-dots', 'upstream PR #62'],
   ];
   const RESEARCH = [
     ['/research/shannon-entropy/', 'How compressible is English?', 'information theory'],
@@ -55,11 +56,13 @@
     ['/uses/', 'uses', 'software I use'],
     ['/devices/', 'devices', 'machines I use'],
     ['/resources/', 'resources', 'things I’ve made for other people'],
+    ['/stats/', 'stats', 'my GitHub in numbers'],
   ];
 
   // Which workspace a document "belongs" to, so closing it goes home to the right place
   const wsForPath = (path) => {
     if (path.startsWith('/research/')) return 'research';
+    if (path === '/stats/') return 'activity';
     if (PROJECTS.some(([href]) => href === path)) return 'projects';
     return 'contact';
   };
@@ -342,7 +345,16 @@
       p.textContent = 'outline';
       const ol = document.createElement('ol');
       heads.forEach((h, i) => {
-        if (!h.id) h.id = (h.textContent || `s${i}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
+        // a heading that opens an id'd section takes that id (moved, so the
+        // page never has two elements with one id and /page/#id still lands here)
+        const sec = h.closest('section[id]');
+        if (!h.id && sec && sec.querySelector('h2') === h) { h.id = sec.id; sec.removeAttribute('id'); }
+        if (!h.id) {
+          const base = (h.textContent || `s${i}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
+          let id = base, n = 2;
+          while (document.getElementById(id)) id = `${base}-${n++}`;
+          h.id = id;
+        }
         const li = document.createElement('li');
         const a = document.createElement('a');
         a.href = `#${h.id}`;
@@ -354,13 +366,26 @@
       docWin.querySelector('.doc')?.prepend(toc);
 
       const links = [...toc.querySelectorAll('a')];
+      const mark = (id) => links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`));
+      // A short last section can never scroll its heading up into the top band,
+      // so at the very bottom the last entry lights up instead.
+      const atEnd = () => {
+        const el = deskSized() ? scroller : document.scrollingElement;
+        return !!el && el.scrollHeight > el.clientHeight + 4 && el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+      };
       const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${en.target.id}`));
-        });
+        if (atEnd()) return;
+        entries.forEach((en) => { if (en.isIntersecting) mark(en.target.id); });
       }, { root: deskSized() ? scroller : null, rootMargin: '0px 0px -70% 0px' });
       heads.forEach((h) => io.observe(h));
+      let wasEnd = false;
+      const onEnd = () => {
+        const end = atEnd();
+        if (end && !wasEnd) mark(heads[heads.length - 1].id);
+        wasEnd = end;
+      };
+      scroller?.addEventListener('scroll', onEnd, { passive: true });
+      addEventListener('scroll', onEnd, { passive: true });
     }
 
     // Close button

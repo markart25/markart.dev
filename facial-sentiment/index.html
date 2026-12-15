@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=16">
+  <link rel="stylesheet" href="/style.css?v=18">
   <script src="/theme.js?v=9"></script>
 
   <style>
@@ -76,7 +76,7 @@
           <p class="meta">Python · PyTorch · OpenCV · CNN · webcam</p>
 
           <p>
-            A real-time emotion classifier for a laptop webcam. OpenCV's Haar cascades
+            A real-time emotion classifier for a webcam. OpenCV's Haar cascades
             spot a face in each frame; a small PyTorch CNN I trained from scratch then
             labels the cropped face <strong>happy</strong> or <strong>sad</strong>,
             and the prediction gets drawn back onto the video as a bounding box with
@@ -96,7 +96,7 @@
             <li>OpenCV</li>
             <li>CNN from scratch</li>
             <li>Haar cascades</li>
-            <li>CPU-only</li>
+            <li>CUDA or CPU</li>
           </ul>
 
           <h2>Pipeline</h2>
@@ -144,6 +144,13 @@
             <strong>Adam</strong> at <code>lr=1e-3</code>, cross-entropy loss, a
             batch size of 32, and no augmentation — just resize-to-128 and normalise.
             Weights are saved out to <code>emotion_model.pth</code> at the end.
+            It trains on a GPU through CUDA when there is one, and on the CPU otherwise.
+          </p>
+          <p>
+            Training and the webcam loop both live in <code>main.py</code>. Two small
+            scripts sit next to it: <code>test.py</code> counts the images in each
+            class folder, and <code>test_accuracy.py</code> loads the saved weights
+            and prints the accuracy on a separate <code>test_data/</code> folder.
           </p>
 
           <h2>Numbers</h2>
@@ -153,20 +160,21 @@
             <li><span class="st-num">128²</span><span class="st-lbl">input size (RGB)</span></li>
             <li><span class="st-num">15</span><span class="st-lbl">epochs</span></li>
             <li><span class="st-num">32</span><span class="st-lbl">batch size</span></li>
-            <li><span class="st-num">1</span><span class="st-lbl">Python file (<code>main.py</code>)</span></li>
+            <li><span class="st-num">3</span><span class="st-lbl">Python files</span></li>
           </ul>
 
           <h2>Honest limits</h2>
           <div class="callout warn" role="note">
             <p>
               <strong>This is a toy, not a product.</strong> It was a learning
-              project — from-scratch CNN, two classes, small dataset. Real faces
-              are messier than any of that:
+              project: a from-scratch CNN, two classes, and intentionally
+              lightweight. Real faces are messier than that:
             </p>
             <ul>
-              <li><strong>Two classes only.</strong> Neutral, angry, surprised, tired — all get flattened into "happy" or "sad", often with high confidence. The model has no way to say "I don't know".</li>
-              <li><strong>Lighting and occlusion.</strong> Haar cascades are brittle; a sidelit face, glasses glare or a hand near the chin can drop the detector before the CNN runs at all.</li>
-              <li><strong>Demographic bias.</strong> Public expression datasets are famously skewed toward lighter skin tones and certain age ranges. Accuracy outside that distribution will be worse — I didn't audit this, and I wouldn't deploy it anywhere it mattered.</li>
+              <li><strong>Two classes only.</strong> Neutral, angry, surprised, tired: every face gets labelled "happy" or "sad". The webcam loop always shows whichever scores higher, with no confidence cut-off, so it has no way to say "I don't know".</li>
+              <li><strong>The face detector.</strong> Haar cascades are fast but not the most accurate face detector. In difficult lighting a face can be missed before the CNN runs at all.</li>
+              <li><strong>No validation split.</strong> Training uses everything in <code>data/</code>, so only a separate <code>test_accuracy.py</code> run on <code>test_data/</code> shows how it does on faces it hasn't seen.</li>
+              <li><strong>Bias.</strong> It only knows the faces in its training folder. If those lean towards some skin tones or ages, so will its accuracy, and nothing in the code checks for that.</li>
               <li><strong>Emotion ≠ expression.</strong> Even a perfect classifier only reads the face. Inferring how someone <em>feels</em> from a smile is a much bigger claim than this model is making.</li>
             </ul>
           </div>
@@ -199,10 +207,10 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=7"></script>
+  <script src="/desk.js?v=11"></script>
   <script src="/copy.js?v=2"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=5"></script>
+  <script src="/prev-next.js?v=6"></script>
   <script src="/reading.js?v=2"></script>
   <div id="desk-ready" hidden></div>
 </body>

@@ -50,6 +50,14 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://markart.dev/unixporn-dots/</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/stats/</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://markart.dev/devices/</loc>
     <priority>0.6</priority>
   </url>

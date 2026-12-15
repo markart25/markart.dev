@@ -31,7 +31,7 @@ function readPage(rel) {
   const ws = html.match(/<body[^>]*data-ws="([^"]+)"/)?.[1] || 'projects';
   const path = html.match(/<main[^>]*data-title="([^"]+)"/)?.[1] || `~/${rel}`;
   const slug = rel.replace(/\//g, '-');
-  const kind = rel.startsWith('research/') ? 'research' : rel === 'tennis' ? 'open source' : ws === 'projects' ? 'project' : 'page';
+  const kind = rel.startsWith('research/') ? 'research' : rel === 'tennis' || rel === 'unixporn-dots' ? 'open source' : ws === 'projects' ? 'project' : 'page';
   return { rel, slug, url: `/${rel}/`, title, desc, tags: meta ? text(meta[1]) : '', ws, path, kind };
 }
 const dirs = readdirSync(ROOT, { withFileTypes: true })
@@ -46,6 +46,7 @@ if (only.length) pages = pages.filter((p) => only.includes(p.slug) || only.inclu
 const SHOTS = {
   mste: 'projects/thumbs/mste.webp',
   vibe: 'projects/thumbs/vibe.webp',
+  'unixporn-dots': 'projects/thumbs/unixporn-dots.webp',
   'blackjack-rust': 'projects/thumbs/blackjack.webp',
   markdots: 'projects/thumbs/markdots.webp',
   markfolio: 'projects/thumbs/markfolio-2025.webp',

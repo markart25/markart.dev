@@ -109,6 +109,7 @@
     const dir = i > cur ? 1 : -1;
     Desk.markWorkspace(ids[i]);
     history.replaceState(null, '', `#${ids[i]}`);
+    dispatchEvent(new CustomEvent('ws:switch', { detail: ids[i] })); // e.g. the graph's day popup closes
 
     if (reduce.matches) {
       setActive(i);
@@ -300,7 +301,8 @@
     rows.forEach((r) => r.classList.toggle('is-selected', r === row));
     previews.forEach((p, s) => { const on = s === slug; p.classList.toggle('is-shown', on); p.inert = !on; });
     pvBody?.style.setProperty('--sel', selIdx);
-    if (pvPath) pvPath.textContent = slug === 'tennis' ? '~/projects/upstream/tennis' : `~/projects/${slug}`;
+    // rows after the upstream/ divider are PRs into other people's repos
+    if (pvPath) pvPath.textContent = row.closest('li')?.matches('.plist-group ~ li') ? `~/projects/upstream/${slug}` : `~/projects/${slug}`;
     if (scroll) row.scrollIntoView({ block: 'nearest' });
   }
   const selectBySlugPath = (path) => {
