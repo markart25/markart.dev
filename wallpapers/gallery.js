@@ -33,6 +33,88 @@
     host.appendChild(code);
   }
 
+  /* ---------- export: the palette as config files ----------
+     Built from the nine colours shown on the tile (accent + palette 0–7,
+     which runs dark to light). This is this site's own extraction, not
+     pywal's output, so a real `wal -i` on the same image will differ.
+     Terminals want 16 colours: 8 is a grey between the darkest and the
+     lightest, 9–14 repeat 1–6 and 15 repeats 7, as pywal does. */
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const FORMATS = {
+    kitty: {
+      file: (slug) => `${slug}-kitty.conf`,
+      make: (name, slug, { accent, palette: p }) => {
+        const sixteen = [...p.slice(0, 8), mix(p[0], p[7], 0.35), ...p.slice(1, 7), p[7]];
+        return [`# ${name}: colours from markart.dev/wallpapers`, '# use: put this in ~/.config/kitty/ and add `include ' + `${slug}-kitty.conf` + '` to kitty.conf', '',
+          `background ${hex(p[0])}`, `foreground ${hex(p[7])}`, `cursor ${hex(accent)}`, `selection_background ${hex(accent)}`, `selection_foreground ${hex(p[0])}`,
+          `active_border_color ${hex(accent)}`, `inactive_border_color ${hex(mix(p[0], p[7], 0.2))}`, '',
+          ...sixteen.map((c, i) => `color${i} ${hex(c)}`), ''].join('\n');
+      },
+    },
+    hyprland: {
+      file: (slug) => `${slug}-hyprland.conf`,
+      make: (name, slug, { accent, palette: p }) => {
+        const h = (c) => `rgb(${hex(c).slice(1)})`;
+        return [`# ${name}: colours from markart.dev/wallpapers`, '# use: `source = ~/.config/hypr/' + `${slug}-hyprland.conf` + '` in hyprland.conf', '',
+          `$accent = ${h(accent)}`, `$background = ${h(p[0])}`, `$foreground = ${h(p[7])}`, ...p.map((c, i) => `$color${i} = ${h(c)}`), '',
+          'general {', '    col.active_border = $accent', `    col.inactive_border = ${h(mix(p[0], p[7], 0.2))}`, '}', ''].join('\n');
+      },
+    },
+    css: {
+      file: (slug) => `${slug}.css`,
+      make: (name, slug, { accent, palette: p }) => [`/* ${name}: colours from markart.dev/wallpapers */`, ':root {',
+        `  --accent: ${hex(accent)};`, `  --background: ${hex(p[0])};`, `  --foreground: ${hex(p[7])};`, ...p.map((c, i) => `  --color${i}: ${hex(c)};`), '}', ''].join('\n'),
+    },
+    json: {
+      file: (slug) => `${slug}-colors.json`,
+      make: (name, slug, { accent, palette: p }) => {
+        const sixteen = [...p.slice(0, 8), mix(p[0], p[7], 0.35), ...p.slice(1, 7), p[7]];
+        return JSON.stringify({ wallpaper: name, source: 'markart.dev/wallpapers', accent: hex(accent),
+          special: { background: hex(p[0]), foreground: hex(p[7]), cursor: hex(accent) },
+          colors: Object.fromEntries(sixteen.map((c, i) => [`color${i}`, hex(c)])) }, null, 2) + '\n';
+      },
+    },
+  };
+  let dialog = null;
+  function openExport(name, slug, colours) {
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'wg-dialog';
+      dialog.innerHTML = `
+        <form method="dialog" class="wgd-head"><span class="wgd-title"></span><button class="win-btn" aria-label="Close">close</button></form>
+        <div class="wgd-tabs" role="tablist">${Object.keys(FORMATS).map((k) => `<button class="win-btn" type="button" role="tab" data-fmt="${k}">${k === 'json' ? 'colors.json' : k}</button>`).join('')}</div>
+        <pre class="wgd-code" tabindex="0"></pre>
+        <div class="wgd-acts"><button class="demo-btn primary" type="button" data-copy>copy</button><button class="demo-btn" type="button" data-save>download</button><span class="demo-note" data-file></span></div>
+        <p class="demo-note">Made from the colours this page pulled out of the image. It is not pywal’s output, so <code>wal -i</code> on the same picture will give different values.</p>`;
+      document.body.appendChild(dialog);
+      dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    }
+    let fmt = dialog.dataset.fmt || 'kitty';
+    const show = () => {
+      dialog.dataset.fmt = fmt;
+      dialog.querySelectorAll('[data-fmt]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.fmt === fmt)));
+      dialog.querySelector('.wgd-code').textContent = FORMATS[fmt].make(name, slug, colours);
+      dialog.querySelector('[data-file]').textContent = FORMATS[fmt].file(slug);
+    };
+    dialog.querySelector('.wgd-title').textContent = `${name} · colours`;
+    dialog.querySelectorAll('[data-fmt]').forEach((b) => { b.onclick = () => { fmt = b.dataset.fmt; show(); }; });
+    dialog.querySelector('[data-copy]').onclick = async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(dialog.querySelector('.wgd-code').textContent); ok = true; } catch {}
+      dialog.querySelector('[data-copy]').textContent = ok ? 'copied' : 'select and copy by hand';
+      setTimeout(() => { dialog.querySelector('[data-copy]').textContent = 'copy'; }, 1600);
+    };
+    dialog.querySelector('[data-save]').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([dialog.querySelector('.wgd-code').textContent], { type: 'text/plain' }));
+      a.download = FORMATS[fmt].file(slug);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    show();
+    dialog.showModal();
+  }
+
   const lazy = new IntersectionObserver((entries) => entries.forEach((en) => {
     if (!en.isIntersecting) return;
     lazy.unobserve(en.target);
@@ -52,6 +134,7 @@
         <span class="wg-acts">
           <button class="win-btn wg-use" type="button">use it</button>
           <button class="win-btn wg-link" type="button">copy link</button>
+          <button class="win-btn wg-export" type="button">get colours</button>
           <a class="win-btn" target="_blank" rel="noopener">full size ↗</a>
         </span>
       </div>`;
@@ -74,6 +157,11 @@
       let ok = false;
       try { await navigator.clipboard.writeText(link); ok = true; } catch {}
       window.Desk?.notify?.({ app: 'clipboard', title: ok ? 'wallpaper link copied' : 'couldn’t copy the link', body: ok ? `anyone opening it gets ${W.name(url)} · ?wall=${slug}` : link, timeout: ok ? 3200 : 8000 });
+    });
+    li.querySelector('.wg-export').addEventListener('click', async () => {
+      const colours = slug in known ? known[slug] : await W.inspect(url);
+      if (!colours) { window.Desk?.notify?.({ app: 'wallpapers', title: 'no palette for this one', body: 'it has no strong colour to build a scheme from' }); return; }
+      openExport(W.name(url), slug, colours);
     });
     grid.appendChild(li);
   });

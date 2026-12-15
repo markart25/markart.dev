@@ -1,0 +1,33 @@
+devices
+=======
+
+  https://markart.dev/devices/
+
+  devices What I run on A quick tour of the machines I use day to day and
+  what's on each of them.
+
+HP Envy — main laptop
+---------------------
+  CPU Intel Core Ultra 7 155U OS Arch Linux WM Hyprland (Lua config), plus
+  vxwm and a bspwm setup in progress Terminal kitty with zsh and fish Bar /
+  launcher / notifications waybar, wofi, mako Theming pywal16, amber/dark
+  aesthetic Dotfiles markdots
+
+MacBook Air A1465
+-----------------
+  OS Gentoo Linux (systemd), replacing an earlier OpenBSD install DE / WM
+  KDE Plasma and vxwm (dwm fork) Privilege escalation doas instead of sudo
+  Install took about 3 hours end to end
+
+Gaming PC
+---------
+  OS Windows — kept around for games and anti-cheat that won't run on Linux
+
+HP Envy — home server
+---------------------
+  Hardware an older HP Envy laptop from around 2020, sitting on a shelf with
+  the lid shut OS Debian Services Docker managed with Portainer — Nextcloud,
+  Vaultwarden, nginx-proxy-manager, Cloudflare DDNS, a mail server, the dice
+  bot and markart.dev more on the home server page →
+
+  the front page:  curl markart.dev

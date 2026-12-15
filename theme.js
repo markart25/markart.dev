@@ -17,6 +17,8 @@
     '/wallpapers/trees.png',
   ];
 
+  let palettesP = null; // /wallpapers/palettes.json, fetched once (see extractFrom)
+
   // A wallpaper's short name, as used in share links: /?wall=bluelake
   const slugOf = (u) => u.split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-');
   function findWall(q) {
@@ -50,6 +52,7 @@
   if (!storedUrl) sessionStorage.setItem('wallpaper', url);
 
   // Apply wallpaper immediately so the user never sees a flash
+  new Image().src = screenOf(url); // start the download now, not when the stylesheet has loaded
   setBackground(url);
   addCredit(url);
 
@@ -65,7 +68,29 @@
   // Extract accent colour from the image if we haven't already this session
   if (!storedAccent || !storedPalette) extractFrom(url);
 
+  // The colours for each wallpaper are worked out once from the full-size
+  // file and kept in /wallpapers/palettes.json (2 KB), so the page never has
+  // to download an original just to read its colours. null there means the
+  // picture has no strong colour and the default accent stays. Only if that
+  // file can't be read does the page fall back to measuring the original.
   function extractFrom(src, done) {
+    palettesP ||= fetch('/wallpapers/palettes.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    palettesP.then((known) => {
+      const slug = slugOf(src);
+      if (!known || !(slug in known)) return measure(src, done);
+      // a newer wallpaper was picked while this one's colours were loading
+      if (sessionStorage.getItem('wallpaper') !== src) return done && done();
+      const result = known[slug];
+      if (result) {
+        applyAccent(result.accent);
+        applyPalette(result.palette);
+        sessionStorage.setItem('accent', JSON.stringify(result.accent));
+        sessionStorage.setItem('palette', JSON.stringify(result.palette));
+      }
+      done && done();
+    });
+  }
+  function measure(src, done) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
@@ -112,7 +137,7 @@
         }, 60);
       });
     };
-    setTimeout(() => { pre.src = next; }, 200);
+    setTimeout(() => { pre.src = screenOf(next); }, 200);
   }
   function reroll() {
     const cur = sessionStorage.getItem('wallpaper');
@@ -170,8 +195,14 @@
     else document.addEventListener('DOMContentLoaded', add);
   }
 
+  // What is painted behind the page: a copy no wider than 2560px, as WebP
+  // (/wallpapers/screen/, made with ImageMagick: see the README). The
+  // originals are 1 to 11 MB each and stay for the "full size" links.
+  function screenOf(u) {
+    return u.startsWith('/wallpapers/') ? `/wallpapers/screen/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp` : u;
+  }
   function setBackground(url) {
-    document.documentElement.style.setProperty('--wallpaper', `url("${url}")`);
+    document.documentElement.style.setProperty('--wallpaper', `url("${screenOf(url)}")`);
   }
 
   function extractAccent(img) {

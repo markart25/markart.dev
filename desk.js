@@ -27,7 +27,7 @@
     { id: 'projects', name: 'projects', desc: 'things I’ve built' },
     { id: 'research', name: 'research', desc: 'experiments and write-ups' },
     { id: 'activity', name: 'activity', desc: 'GitHub graph and log' },
-    { id: 'elsewhere', name: 'elsewhere', desc: 'now · uses · devices · shelf · wallpapers · stats · resources' },
+    { id: 'elsewhere', name: 'elsewhere', desc: 'now · uses · devices · shelf · solutions · wallpapers · stats · resources' },
     { id: 'contact',  name: 'contact',  desc: 'say hi · my time' },
   ];
   const PROJECTS = [
@@ -40,6 +40,7 @@
     ['/glare/', 'glare', 'ASCII eye that watches your cursor, in Rust'],
     ['/facial-sentiment/', 'facial sentiment', 'webcam emotion CNN'],
     ['/handheld-gps/', 'handheld GPS', 'ESP32 pocket GPS'],
+    ['/pico-adblocker/', 'pico-adblocker', 'DNS ad blocker on a Pico 2 W'],
     ['/markart-dev/', 'markart.dev', 'this site'],
     ['/markfolio/', 'markfolio', 'earlier portfolio'],
     ['/tennis/', 'tennis', 'upstream PR #95'],
@@ -63,6 +64,7 @@
     ['/resources/learn-linux/', 'learn-linux', 'hands-on Linux guide, 10 chapters'],
     ['/stats/', 'stats', 'my GitHub in numbers'],
     ['/shelf/', 'shelf', 'what I’m reading and playing'],
+    ['/solutions/', 'solutions', 'Advent of Code and contest problems'],
     ['/wallpapers/', 'wallpapers', 'every wallpaper and its colours'],
   ];
 
@@ -514,10 +516,52 @@
     return i === q.length ? 20 : 0;
   };
 
+  // Search inside pages: /search.json is every page's text, split at its
+  // headings (tools/site/build.mjs). Fetched the first time the launcher
+  // opens. A hit links to the page with a text fragment, so browsers that
+  // support them scroll to the words and highlight them.
+  let pageText = null;
+  function loadPageText() {
+    if (pageText) return;
+    pageText = [];
+    fetch('/search.json').then((r) => (r.ok ? r.json() : [])).then((d) => {
+      pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, body.toLowerCase()]) }));
+      if (launcher?.classList.contains('visible') && input.value.trim().length >= 3) renderLauncher();
+    }).catch(() => {});
+  }
+  function inPages(q) {
+    if (q.length < 3 || !pageText) return [];
+    const out = [];
+    for (const page of pageText) {
+      let perPage = 0;
+      for (const [h, body, low] of page.s) {
+        const at = low.indexOf(q);
+        if (at < 0) continue;
+        // the snippet: whole words around the match
+        let a = Math.max(0, at - 40), b = Math.min(body.length, at + q.length + 70);
+        if (a > 0) a = body.indexOf(' ', a) + 1;
+        if (b < body.length) b = body.lastIndexOf(' ', b);
+        // the fragment: the matched words in full, so the browser can find them
+        let fa = body.lastIndexOf(' ', at) + 1, fb = body.indexOf(' ', at + q.length);
+        if (fb < 0) fb = body.length;
+        const frag = body.slice(fa, fb).replace(/[.,;:!?)”’"]+$/, '');
+        out.push({
+          kind: 'in page', name: h ? `${page.t} › ${h}` : page.t,
+          desc: `${a > 0 ? '…' : ''}${body.slice(a, b)}${b < body.length ? '…' : ''}`,
+          href: `${page.u}#:~:text=${encodeURIComponent(frag).replace(/-/g, '%2D')}`,
+        });
+        if (++perPage === 2) break;
+      }
+      if (out.length >= 12) break;
+    }
+    return out;
+  }
+
   function renderLauncher() {
     const q = input.value.trim().toLowerCase();
     shown = items.map((it) => ({ it, s: score(it, q) })).filter((x) => x.s > 0)
       .sort((a, b) => b.s - a.s).map((x) => x.it);
+    shown.push(...inPages(q));
     sel = Math.min(sel, Math.max(0, shown.length - 1));
     list.textContent = '';
     if (!shown.length) {
@@ -532,7 +576,7 @@
       const li = document.createElement('li');
       li.setAttribute('role', 'presentation');
       const row = document.createElement('div');
-      row.className = 'launch-item';
+      row.className = it.kind === 'in page' ? 'launch-item launch-text' : 'launch-item';
       row.id = `launch-${i}`;
       row.setAttribute('role', 'option');
       row.setAttribute('aria-selected', String(i === sel));
@@ -581,6 +625,7 @@
     input.value = '';
     sel = 0;
     renderLauncher();
+    loadPageText();
     openOverlay(launcher);
     requestAnimationFrame(() => input.focus());
   }
@@ -718,6 +763,9 @@
      ------------------------------------------------------------------ */
   let gMode = false, gTimer = 0;
   document.addEventListener('keydown', (e) => {
+    // an open pop-up dialog (the colour export on /wallpapers) owns the keyboard:
+    // its Esc closes just the dialog, and no shortcut reaches the page behind it
+    if (document.querySelector('dialog[open]')) return;
     const lb = document.querySelector('.lightbox.visible');
     if (lb) {
       // the lightbox handles Esc itself; q closes it too, nothing else gets through
@@ -764,9 +812,69 @@
   /* ------------------------------------------------------------------
      Public API for workspaces.js
      ------------------------------------------------------------------ */
+  /* When this browser last opened the site, as 'YYYY-MM-DD HH:MM' in UK time
+     (the same clock as the commit times in /stats.json), or '' on a first
+     visit. Kept in localStorage and never sent anywhere. It is read once per
+     tab session, so "since you were last here" means the same thing on
+     every page until the tab closes. */
+  let since = '';
+  try {
+    const s = sessionStorage.getItem('since');
+    if (s === null) { since = localStorage.getItem('last-visit') || ''; sessionStorage.setItem('since', since); } else since = s;
+    localStorage.setItem('last-visit', new Date().toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16));
+  } catch {}
+  if (!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(since)) since = '';
+
+  /* The site only changes when the home server pulls a new image, so a
+     commit made before the last visit can still be new to the visitor if it
+     went live afterwards. So the browser also remembers which build of the
+     data it last saw: when /stats.json was generated (seen-build) and the
+     page dates in /updated.json (seen-updated). Both are fixed for the tab
+     session, like `since`. sinceData is the earlier of the last visit and
+     that build's time: commits after it are new to this visitor. */
+  let sinceData = since, seenUpdated = null;
+  try {
+    let b = sessionStorage.getItem('since-build');
+    if (b === null) { b = localStorage.getItem('seen-build') || ''; sessionStorage.setItem('since-build', b); }
+    let u = sessionStorage.getItem('since-updated');
+    if (u === null) { u = localStorage.getItem('seen-updated') || ''; sessionStorage.setItem('since-updated', u); }
+    const built = b ? new Date(b).toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16) : '';
+    if (since && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(built) && built < since) sinceData = built;
+    if (u) seenUpdated = JSON.parse(u);
+  } catch {}
+  const sawUpdated = (map) => { try { if (map && Object.keys(map).length) localStorage.setItem('seen-updated', JSON.stringify(map)); } catch {} };
+
+  // /stats.json, fetched once per page however many scripts want it
+  let statsP = null;
+  const stats = () => (statsP ||= fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((s) => { try { if (s?.generated) localStorage.setItem('seen-build', s.generated); } catch {} return s; }));
+
   window.Desk = Object.assign(window.Desk || {}, {
+    since,
+    sinceData,
+    seenUpdated,
+    sawUpdated,
+    stats,
     crossDocVT, reduceMotion, readFlag, clearFlag, writeFlag, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
     SITE: { PROJECTS, RESEARCH, PAGES },
     openFrom, closeDoc, setTitle, markWorkspace, deskSized, animate, WORKSPACES,
   });
+})();
+
+/* "updated <date>" in every page's footer, from /updated.json: the day the
+   page's own content last changed in git (tools/site/build.mjs). */
+(() => {
+  const foot = document.querySelector('.doc-foot');
+  if (!foot) return;
+  const path = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+  fetch('/updated.json').then((r) => (r.ok ? r.json() : {})).then((d) => {
+    const day = d[path];
+    if (!day) return;
+    const span = document.createElement('span');
+    const t = document.createElement('time');
+    t.dateTime = day;
+    t.textContent = new Date(day + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    span.append('updated ', t);
+    foot.insertBefore(span, foot.children[1] || null);
+  }).catch(() => {});
 })();

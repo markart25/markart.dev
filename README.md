@@ -16,7 +16,7 @@ Every subpage (projects, research, /now, /uses, …) is one maximised **document
 | **Overview** | `o` or the grid button in the bar zooms out to every workspace at once. Click one, or use the arrows + Enter. |
 | **Terminal** | The terminal window on `~` is a tiny working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` / `cat about.md` (a summary), `tree`, `ls -l projects` and `git log` (dates and commits from `stats.json`), `man markart`, `wal -p`/`-l`/`<name>`, `fortune` (real lines quoted from pages on the site), `cowsay`, `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage) and `blackjack` (a port of `blackjack-rust`'s `main.rs` with the same rules and messages; chips kept in localStorage). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
 | **Stats** | The `~/stats` window on the activity workspace (headline numbers, a mini "when I commit" chart and top languages) opens `/stats/`, as do the graph window's "open /stats" button, the numbers beside the graph, the `GitHub` line in fastfetch and `stats/` in `~/elsewhere`. The page has: commits by hour and weekday, contributions by month, languages, every repo and the PRs merged upstream, drawn from `stats.json`. Every chart has a "show the numbers" table. |
-| **Demos** | Some pages have a live block (`<figure class="demo">`, scripts in `demos/`): the n-body write-up runs the stage 5 simulation and times it at doubling sizes, the Shannon write-up measures any text three ways, the GPS page has its screen and button, dice-bot answers its real commands, tennis has a `--sigs` slider, and `/glare/` runs glare's Rust as WebAssembly. Each one is a port of the project's own code, and says so. |
+| **Demos** | Some pages have a live block (`<figure class="demo">`, scripts in `demos/`): the n-body write-up runs the stage 5 simulation and times it at doubling sizes, the Shannon write-up measures any text three ways, the GPS page has its screen and button, dice-bot answers its real commands, tennis has a `--sigs` slider, `/glare/` runs glare's Rust as WebAssembly, the P vs NP write-up solves random 3-SAT live, the anti-fingerprinting write-up reads the visitor's own browser, and `/homeserver/` shows the machine's uptime from `/server.json` (a static file the container writes when it starts; see `docker/40-server-json.sh`). Each one is a port of the project's own code, and says so. |
 | **Timeline** | The about window ends in a list of when each repo was created or PR merged (dates from `stats.json`). |
 | **Tech stack** | Click a tool in the "tools I reach for" window (about workspace) to see which projects and write-ups use it. |
 | **Search** | `/` or Ctrl+K opens a launcher for every page, workspace and action. `?` lists all the shortcuts. |
@@ -57,7 +57,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 │
 ├── mste/ markdots/ …     # project pages (clean URLs: each is a folder with index.html)
 ├── research/<slug>/      # research write-ups
-├── now/ uses/ devices/ shelf/
+├── now/ uses/ devices/ shelf/ solutions/
 ├── demos/                # one small script per interactive demo (nbody, entropy, gps, dice, sigs)
 ├── glare/                # project page + glare.js + glare.wasm (built by tools/glare/build.sh)
 ├── stats/                # /stats/: index.html + stats.js, drawn from stats.json + contributions.json
@@ -77,6 +77,11 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 ├── tools/og/             # generator for og/ (not deployed): card.html template + build.mjs
 ├── tools/stats/          # build.mjs: writes stats.json from the GitHub API (not deployed)
 ├── tools/wallpapers/     # build.mjs: writes wallpapers/palettes.json (not deployed)
+├── tools/site/           # build.mjs: writes search.json, updated.json and curl.txt from the pages (run in CI and by hand);
+│                         # smoke.sh tests the built image; sweep.mjs, sweep-checks.js and sweep-webkit.py compare browsers
+├── tools/record/         # rec.py + one script per program: records a real terminal session into demos/casts/*.json
+├── tools/research/       # probe.py, scaling.py: the experiments behind two research pages; results/ has their output (not deployed)
+├── docker/               # 40-server-json.sh: run by the nginx image at start-up, writes /server.json
 ├── tools/glare/          # Rust wrapper crate + build.sh: glare -> glare/glare.wasm (not deployed)
 ├── contributions.json    # refreshed by CI
 ├── stats.json            # refreshed by CI (tools/stats/build.mjs)
@@ -105,6 +110,38 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 The counts on the desktop ("12 items", fastfetch's Projects/Research lines, "6 write-ups") are worked out from the markup by `workspaces.js`, so there's nothing to update by hand.
 
 **A page on the elsewhere workspace:** copy one `<a class="win win-r win-e">` block in the `#elsewhere` section of `index.html`. The grid is 4 × 2 with the wallpapers window two wide, so an eighth page means taking `win-e-wide` off it (or adding a row in `home.css`). Set `data-ws="elsewhere"` on the new page's `<body>` so closing it comes back here.
+
+**Files worked out from the pages** (`node tools/site/build.mjs`, also run by the GitHub Action before each image build):
+
+- `search.json`: every page's text split at its headings. The launcher (`/`) searches it once you have typed three letters and links to the words with a text fragment; `grep` in the home terminal reads it too.
+- `updated.json`: the day each page's `<article>` last changed in git. `desk.js` prints it in the footer.
+- `txt/`: every page as plain text. `nginx.conf` sends curl, wget and httpie there, so `curl markart.dev` and `curl markart.dev/mste` both answer in text.
+- `solutions/index.json`: one row per file in `solutions/files/`, named after the problem (`day3p2.py`, `4A.py`, `CSES1635.py`, `BIO2026-1A.py`). Drop a file in and run the script; `/solutions/` lists it. Puzzle inputs don't go in.
+- `deploy.json`: the commit being built. Not committed; written in CI and shown on `/homeserver/`.
+
+**Other things that are generated, not written:** each project row has a commit sparkline (`workspaces.js`), and each project page ends with a size-over-time chart and its own commit log (`prev-next.js`), all from `stats.json`. What each commit added and removed is cached in `tools/stats/lines-cache.json`, so the daily build only asks GitHub about new commits. The slug-to-repo map is at the top of the commit-log block in `prev-next.js`. `/research/shannon-entropy/` runs the Shannon project's real model: `model.bin` and `model.json` there come from `tools/research/export.py`, and `demos/shannon-model.js` is the forward pass. The recordings on `/mste/` and `/blackjack-rust/` are played by `demos/termplay.js`. The hello text on the home page has the same words in Russian beside it, dim (`.hello-lede-ru` in `index.html`); change one, change the other.
+
+**Since you were last here:** `desk.js` keeps the time of the last visit in `localStorage` (`last-visit`, UK time, never sent anywhere) and compares it with `stats.json` and `updated.json`: project rows get a dot, tiles get an "updated" tag, and one notification sums it up, once per tab session.
+
+**Colour export:** "get colours" on `/wallpapers/` turns a wallpaper's accent and eight-colour palette into a kitty, Hyprland, CSS or pywal-style JSON file (`wallpapers/gallery.js`, `FORMATS`).
+
+**Save the eye:** `/glare/` can copy the frame on screen as plain text or save the canvas as a PNG (`glare/glare.js`).
+
+**Share links for demos:** `demos/share.js` adds a "copy link" button to the n-body, SAT, Shannon model and ad-blocker demos; the settings travel in the query string (`?bodies=800`, `?variables=30`, `?text=…`, `?domain=…`).
+
+**vibe command builder:** `demos/vibe-builder.js` on `/vibe/` writes a `vibe …` command from the real arguments in `vibe.py` (`build_parser`). If vibe gains or loses a flag, update it by hand.
+
+**"We detected…":** `demos/os.js` shows the install note for the visitor's system on the mste, vibe, blackjack-rust and glare pages (`data-os-pick` blocks). It reads only what the browser reports and can't tell Linux distros apart.
+
+**Changes since the last visit on /stats/:** `desk.js` exposes `Desk.since` on every page; `stats/stats.js` uses it to show "+N since you were here" under commits and public repos.
+
+**Wallpaper copies:** the page background is a WebP copy no wider than 2560px from `wallpapers/screen/` (4 MB for all fourteen, against 37 MB of originals, which stay for the "full size" links). The colours come from `wallpapers/palettes.json`, not from measuring the image in the browser. A new wallpaper needs both: a copy made with `magick in.jpg -auto-orient -resize '2560x>' -strip -quality 86 -define webp:method=6 wallpapers/screen/<name>.webp`, and an entry in `palettes.json`.
+
+**Testing the image before it ships:** the Action builds the image, runs `nginx -t`, starts the container and runs `tools/site/smoke.sh` against it (pages, clean URLs, the plain-text site for curl, hidden files, cache and gzip headers). The image is pushed only if every check passes; otherwise the home server keeps pulling the last good one.
+
+**Checking other browsers:** `tools/site/sweep.mjs` opens every page in `sitemap.xml` at desktop and phone width in Chromium and Firefox (Playwright's test browsers), then runs the checks in `tools/site/sweep-checks.js` (sort the projects, search, run each demo, open the dialogs), a few things that need a real click or key press, and every page once more set up as a touch-screen phone. `tools/site/sweep-webkit.py` runs the same sweep, checks and real clicks in the system's WebKitGTK, which is Safari's engine, on a hidden display (it needs `webkit2gtk-4.1`, `python-gobject` and `xorg-server-xvfb`, plus `xdotool` for the clicks; Playwright's own WebKit does not start on Arch). `node tools/site/sweep.mjs --report` prints where the engines disagree. Two limits: WebKit on Linux is not an iPhone, and neither Firefox's nor WebKit's test setup paints the blur behind windows, so that still needs a real browser.
+
+**Sorting the projects list:** the sort menu reads each project's repo from `stats.json`, matched by `data-repo` on its `.prow`. A project with no `data-repo` sorts last as "no public repo".
 
 **A resource:** copy one of the `resources/<slug>/` folders for its page (`data-back="/resources/"` on `<body>` makes closing it return to the list), then copy one `<section class="win rs-win">` block in `resources/index.html`; the page's grid makes room for it. Add it to `PAGES` in `desk.js` and to `sitemap.xml`, and run `node tools/og/build.mjs resources/<slug>`.
 

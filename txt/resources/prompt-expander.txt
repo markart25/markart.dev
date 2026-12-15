@@ -1,0 +1,168 @@
+prompt-expander
+===============
+
+  https://markart.dev/resources/prompt-expander/
+
+  prompt-expander Claude skill · Prompt writing · Free to use A Claude skill
+  that turns a short idea into a detailed 500–1,000 word prompt. You review
+  the prompt, then a fresh agent carries it out. The skill learns how you
+  like your prompts and gets better each time you use it. View on GitHub See
+  a real run ↓
+
+How it works
+------------
+  You give a short idea, for example “make a CLI tool that renames photos by
+  date taken”. Claude expands it into a full prompt. It doesn’t stop to ask
+  questions: it makes reasonable assumptions and writes them into the prompt
+  where they’re easy to spot. You review it. Ask for changes or say “send
+  it”. A fresh agent runs it. That agent sees only the prompt, never your
+  original idea. Your preferences are saved. After every run, the skill
+  updates a preferences file with your style feedback and a short log of
+  recent runs.
+
+Why a fresh agent
+-----------------
+  When a prompt is short, the model running it has to guess the scope,
+  format, quality bar and edge cases, and those guesses tend to be bland. A
+  long, specific prompt removes the guessing. Handing it to an agent that
+  has never seen the conversation is what tests whether the prompt really
+  stands on its own: anything left out is missing for that agent.
+
+What goes in an expanded prompt
+-------------------------------
+  Role and goal. Who the agent is acting as, and what success looks like.
+  Background. Everything the agent needs to know and couldn’t guess.
+  Requirements. Specific and checkable: “fast” becomes “responds in under
+  200 ms”, “short” becomes “about 300 words”. Ideas to explore. Angles or
+  features you didn’t mention but would probably like, labelled as optional.
+  Constraints and things to avoid. Scope limits, style limits, and the known
+  pitfalls of this kind of task. Deliverable and format. Exactly what to
+  return, and where to save it. Definition of done. A short checklist the
+  agent checks itself against. Assumptions made. The decisions taken on your
+  behalf, since the agent can’t ask anyone. The length should come from
+  substance, not padding. On top of that structure, the prompt gets extra
+  detail that depends on the kind of task: Task type Also specifies Code
+  language and version, platform, dependencies allowed, project layout,
+  testing, error handling, how to run it Writing audience, purpose, tone and
+  voice, length, structure, reading level, what the reader should do or feel
+  afterwards Research the question to answer, scope, how recent sources must
+  be, source quality, how to cite, how to handle conflicting evidence Data
+  or analysis inputs and their shape, the questions to answer, methods, how
+  to check results, charts or tables wanted Design or visual medium and
+  dimensions, style and mood, colour and type direction, what it must show,
+  accessibility Study or learning the learner’s current level, the goal
+  (exam, understanding, a skill), format (notes, questions, flashcards),
+  depth Planning timeline, resources, priorities, risks, the decisions the
+  plan has to make Creative form, length, tone, fixed elements, where the
+  agent has creative freedom
+
+A real run
+----------
+  I ran the skill in Claude Code on the example idea from above. This is the
+  whole input: make a CLI tool that renames photos by date taken And this is
+  the prompt it became, 789 words, exactly as it was handed to a fresh
+  agent. The idea never mentions a dry run, an undo, what to do when two
+  photos share a timestamp, or tests; the prompt had to decide all of them,
+  and lists what it assumed at the end. The expanded prompt You are an
+  experienced Python developer building a small, dependable command-line
+  tool. The goal is a tool called `photodate` that renames photo files after
+  the date and time they were taken, so that a folder of files like
+  `IMG_4031.JPG` sorts in the order the photos were shot. Success means
+  someone can point it at a folder, see exactly what would change, apply it,
+  and undo it if they don't like the result. ## Background Cameras and
+  phones name files with counters (`IMG_4031.JPG`, `DSC00217.JPG`), which
+  collide and sort badly once photos from several devices are mixed. The
+  date a photo was taken is stored inside the file as EXIF metadata, in the
+  `DateTimeOriginal` tag. The person using this tool is comfortable in a
+  terminal but should not need to read the source to use it. They will run
+  it on folders of a few hundred to a few thousand files. Renaming is risky:
+  a bug could overwrite or lose photos, so safety matters more than speed.
+  ## Requirements 1. Write it in Python 3.11 or newer as a single file,
+  `photodate.py`, runnable as `python3 photodate.py <folder>`. 2. Use Pillow
+  to read EXIF data. Use no other third-party packages. 3. Handle `.jpg` and
+  `.jpeg` files, matching the extension case-insensitively. Ignore every
+  other file and say how many were ignored. 4. Read `DateTimeOriginal`. If
+  it is missing, fall back to the EXIF `DateTime` tag. If neither exists,
+  leave the file alone and list it under "skipped: no date". 5. Rename each
+  file to `YYYY-MM-DD_HH-MM-SS.jpg`, with a lower-case extension. 6. When
+  two photos have the same timestamp, add a suffix: `_1`, `_2` and so on, in
+  order of the original file names. Never overwrite an existing file under
+  any circumstances. 7. The default is a dry run: print a table of `old name
+  -> new name` and change nothing. Renaming only happens with `--apply`. 8.
+  With `--apply`, write a log file `photodate-undo.json` in the folder,
+  recording every rename that was made. `python3 photodate.py <folder>
+  --undo` reads that log and puts every name back, then deletes the log. 9.
+  Files that already have the right name are left alone and counted as
+  "already named". 10. End every run with a one-line summary: renamed,
+  already named, skipped, ignored. 11. Exit with status 0 on success, 1 if
+  the folder does not exist or is not a folder, and 2 if any rename failed.
+  Print errors to stderr in plain language, with no traceback. 12. By
+  default, do not go into subfolders. ## Ideas to explore (optional) These
+  are not required. Include one only if it stays simple and is tested. -
+  `--recursive` to process subfolders too. - `--format` to let the user
+  choose the name pattern. - Grouping into folders by month, such as
+  `2026-03/`. ## Constraints and things to avoid - Never modify the contents
+  of a photo. Only the name changes. - Never delete a photo. - Do not rely
+  on the file's modified time: it changes when files are copied. - A file's
+  own new name must not count as a collision with itself. - If a rename
+  fails part of the way through, the undo log must still describe everything
+  that was renamed up to that point. - Do not add a configuration file,
+  colours or a progress bar. ## Deliverable and format Save everything in
+  the folder `/tmp/claude-1000/s/261852545229/scratchpad/expander/out/` (it
+  exists and is empty), and work only inside it: - `photodate.py` -
+  `test_photodate.py`, using the standard `unittest` module. The tests
+  create their own small JPEG files with EXIF dates in a temporary folder
+  using Pillow. Cover: a normal rename, two files with the same timestamp, a
+  file with no EXIF date, the dry run changing nothing, `--apply` followed
+  by `--undo` restoring the original names, and a non-JPEG file being
+  ignored. - `README.md`, under 200 words: what it does, how to install
+  Pillow, and the three commands (dry run, apply, undo), with example
+  output. When you finish, reply with a short summary: the files you
+  created, how many tests there are and whether they pass (run them), and
+  anything you chose not to do. ## Definition of done - `python3 -m
+  unittest` passes. - A dry run on a test folder changes no files. - Apply
+  then undo leaves the folder exactly as it started. - No path through the
+  code can overwrite a file. - The README commands work as written. ##
+  Assumptions made - Python 3.11 or newer and Pillow are available, or
+  Pillow can be installed with pip into a virtual environment inside the
+  output folder. - Only JPEG files matter. HEIC and RAW files are out of
+  scope. - Times are used exactly as the camera recorded them, with no time
+  zone conversion. - English output is fine. What came back. The fresh agent
+  saw only that prompt. It wrote photodate.py (418 lines), test_photodate.py
+  (282 lines) and a 185-word README, and reported 18 tests passing. I ran
+  them again myself afterwards: $ python3 -m unittest
+  ---------------------------------------------------------------------- Ran
+  18 tests in 0.162s OK It built none of the three optional ideas, and said
+  why: each would complicate the undo log. It also listed the choices it
+  made where the prompt was open, such as the first photo of a shared
+  timestamp keeping the plain name. Two things differ from a normal run. The
+  prompt names a temporary folder for the output, so the agent couldn’t
+  write anywhere else. And nobody was there for the review step, so it was
+  sent as written and no preferences were saved.
+
+Install
+-------
+  Claude Code: git clone https://github.com/markart25/prompt-expander
+  ~/.claude/skills/prompt-expander Claude app: download SKILL.md from the
+  repo and add it as a custom skill wherever you manage skills in Claude.
+  Other AI tools: paste SKILL.md into the chat and ask the AI to follow it.
+  Some features may not work, depending on what the tool supports.
+
+Usage
+-----
+  Ask Claude to expand, improve or flesh out a prompt: expand this prompt:
+  write a guide to setting up a home server Say “just send it” to skip the
+  review for one prompt. If you say you never want the review, the skill
+  records that and skips it from then on.
+
+Where preferences are stored
+----------------------------
+  Preferences go in the first of these that’s available: Claude’s memory, at
+  /topics/prompt-preferences.md ~/.claude/prompt-preferences.md on a
+  filesystem, such as in Claude Code If neither is available, Claude gives
+  you the preferences as text to paste back next time. The file holds your
+  style preferences in your own words, and one line for each of the 10 most
+  recent runs. It never holds details of the task itself, sensitive personal
+  details or credentials. ← all resources
+
+  the front page:  curl markart.dev

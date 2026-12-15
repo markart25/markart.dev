@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>solutions · markart.dev</title>
+  <meta name="description" content="My solutions to Advent of Code, Codeforces, CSES and British Informatics Olympiad problems, listed straight from the files.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/solutions/">
+  <meta property="og:title" content="solutions · markart.dev">
+  <meta property="og:description" content="My solutions to Advent of Code, Codeforces, CSES and British Informatics Olympiad problems, listed straight from the files.">
+  <meta property="og:image" content="https://markart.dev/og/solutions.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/solutions.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
+</head>
+<body class="sub" data-ws="elsewhere">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-app="glow" data-title="~/solutions.md">
+    <div class="win-head">
+      <span class="wh-path">~/solutions.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#elsewhere" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~</a>
+        <a class="win-btn win-close" href="/#elsewhere" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+
+        <article>
+          <h1>solutions</h1>
+          <p class="meta">Puzzles and contest problems I’ve solved</p>
+
+          <p>
+            Advent of Code, Codeforces, CSES and the British Informatics Olympiad. This page
+            is a listing of the files themselves: nothing here is typed by hand, so the counts
+            and the code are whatever is in the folder. Click a row to read the solution.
+          </p>
+
+          <ul class="demo-stats sol-stats" id="sol-stats" hidden>
+            <li><b data-n>–</b><span>solutions</span></li>
+            <li><b data-lines>–</b><span>lines of code, blank lines left out</span></li>
+            <li><b data-sets>–</b><span>places they come from</span></li>
+          </ul>
+
+          <div id="sol-list"><p class="demo-note">loading the list…</p></div>
+
+          <p class="demo-note" style="margin-top:1.5rem">
+            Puzzle inputs and puzzle text aren’t here: Advent of Code asks people not to share
+            them. The links go to the original problems.
+          </p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=20"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/demos/solutions.js?v=1"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

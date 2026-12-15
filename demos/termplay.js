@@ -1,0 +1,68 @@
+// demos/termplay.js — plays a recorded terminal session.
+//
+// <figure class="demo tp" data-cast="/demos/casts/mste.json"> … </figure>
+//
+// A recording is what the real program drew, captured by tools/record/rec.py:
+// the screen after every change, as rows of coloured runs. Because the
+// terminal emulation happened at recording time, playing it back is only
+// "replace these rows, wait, repeat". Starts when scrolled into view; with
+// reduced motion it waits for the play button.
+
+(() => {
+  const ANSI = { black: '#0c0c11', red: 'var(--accent)', green: '#8fd6a0', brown: '#e5c07b', yellow: '#e5c07b', blue: 'var(--accent)', magenta: '#c9a0f0', cyan: '#7fd1d8', white: '#d6d9e6' };
+  const colour = (c) => (c === 'default' ? null : ANSI[c.replace(/^bright/, '')] || (/^[0-9a-f]{6}$/i.test(c) ? `#${c}` : null));
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const rowHtml = (runs) => runs.map(([text, fg, bg, fl]) => {
+    let f = colour(fg), b = colour(bg);
+    if (fl & 2) [f, b] = [b || '#0c0c11', f || 'var(--text)'];
+    const st = `${f ? `color:${f};` : ''}${b ? `background:${b};` : ''}${fl & 1 ? 'font-weight:700;' : ''}${fl & 4 ? 'text-decoration:underline;' : ''}`;
+    return st ? `<span style="${st}">${esc(text)}</span>` : esc(text);
+  }).join('') || ' ';
+
+  document.querySelectorAll('figure.tp[data-cast]').forEach(async (host) => {
+    const screen = host.querySelector('.tp-screen'), btn = host.querySelector('[data-play]'), bar = host.querySelector('.tp-bar i'), clock = host.querySelector('[data-clock]');
+    let cast;
+    try { cast = await (await fetch(host.dataset.cast)).json(); } catch { host.hidden = true; return; }
+    const { cols, rows, frames } = cast, total = frames[frames.length - 1][0] + 1.5;
+    screen.style.setProperty('--cols', cols);
+    const lines = Array.from({ length: rows }, () => { const d = document.createElement('div'); d.textContent = ' '; screen.appendChild(d); return d; });
+    const cursor = document.createElement('i'); cursor.className = 'tp-cursor'; screen.appendChild(cursor);
+
+    let at = 0, next = 0, playing = false, raf = 0, last = 0;
+    const paint = () => {
+      for (; next < frames.length && frames[next][0] <= at; next++) {
+        const [, changed, cur] = frames[next];
+        for (const y in changed) lines[y].innerHTML = rowHtml(changed[y]);
+        cursor.hidden = !cur;
+        if (cur) { cursor.style.setProperty('--x', cur[0]); cursor.style.setProperty('--y', cur[1]); }
+      }
+      bar.style.width = `${Math.min(100, at / total * 100)}%`;
+      clock.textContent = `${Math.min(at, total).toFixed(0)}s / ${total.toFixed(0)}s`;
+    };
+    const reset = () => { at = 0; next = 0; lines.forEach((d) => { d.textContent = ' '; }); };
+    const tick = (now) => {
+      if (!playing) return;
+      at += Math.min(0.1, (now - last) / 1000); last = now;
+      paint();
+      if (at >= total) { playing = false; btn.textContent = 'play again'; return; }
+      raf = requestAnimationFrame(tick);
+    };
+    const play = () => {
+      if (at >= total) reset();
+      playing = true; btn.textContent = 'pause'; last = performance.now(); raf = requestAnimationFrame(tick);
+    };
+    const pause = () => { playing = false; cancelAnimationFrame(raf); btn.textContent = 'play'; };
+    btn.addEventListener('click', () => (playing ? pause() : play()));
+
+    // show the last frame of the first second as a poster, so it is never blank
+    at = Math.min(1.7, total); paint(); at = 0; next = 0;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let started = false;
+      new IntersectionObserver((es) => {
+        const vis = es[0].isIntersecting;
+        if (vis && !started) { started = true; reset(); play(); }
+        else if (!vis && playing) pause();
+      }, { threshold: 0.4 }).observe(host);
+    }
+  });
+})();

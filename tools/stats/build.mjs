@@ -7,7 +7,7 @@
 // limit. Only public data is read. If anything fails, stats.json is left as it
 // was, so a GitHub hiccup can't break a deploy.
 
-import { writeFileSync, renameSync } from 'node:fs';
+import { writeFileSync, renameSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -73,6 +73,25 @@ let first = null, latest = null;
 
 const rows = [];
 const langBytes = {};
+
+// Lines of text in each repo over time: additions minus deletions, summed
+// commit by commit. One request per commit, so what each commit added and
+// removed is remembered in lines-cache.json (committed) and only new commits
+// are asked for.
+const CACHE = join(dirname(fileURLToPath(import.meta.url)), 'lines-cache.json');
+const lineCache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
+// saved on the way out whatever happens, so a run that dies half-way (a rate
+// limit, say) still keeps what it fetched and the next run asks for less
+process.on('exit', () => { try { writeFileSync(CACHE, JSON.stringify(lineCache)); } catch {} });
+const growth = {}; // repo name → [[YYYY-MM-DD, lines after that day's commits], ...]
+async function linesOf(repo, c) {
+  if (c.parents && c.parents.length > 1) return [0, 0]; // a merge repeats what its commits already counted
+  if (!lineCache[c.sha]) {
+    const d = await gh(`repos/${repo}/commits/${c.sha}`);
+    lineCache[c.sha] = [d.stats?.additions || 0, d.stats?.deletions || 0];
+  }
+  return lineCache[c.sha];
+}
 for (const r of repos) {
   const commits = r.size === 0 ? [] : await all(`repos/${r.full_name}/commits?author=${USER}`);
   let mine = 0;
@@ -92,9 +111,24 @@ for (const r of repos) {
     if (!first || when < first) first = when;
     if (!latest || when > latest) latest = when;
   }
+  if (!r.fork && commits.length) {
+    try {
+      let lines = 0; const days = new Map();
+      const oldestFirst = commits.filter((c) => c.commit?.author?.date).sort((a, b) => (a.commit.author.date < b.commit.author.date ? -1 : 1));
+      for (const c of oldestFirst) {
+        const [add, del] = await linesOf(r.full_name, c);
+        lines += add - del;
+        days.set(ukDay.format(new Date(c.commit.author.date)), lines);
+      }
+      growth[r.name] = [...days];
+    } catch (e) {
+      console.log(`stats: no line history for ${r.name} (${e.message})`);
+    }
+  }
+  let bytes = 0; // bytes of code GitHub counts in the repo (the projects list sorts by it)
   if (!r.fork) {
     const langs = await gh(`repos/${r.full_name}/languages`);
-    for (const [k, v] of Object.entries(langs)) langBytes[k] = (langBytes[k] || 0) + v;
+    for (const [k, v] of Object.entries(langs)) { langBytes[k] = (langBytes[k] || 0) + v; bytes += v; }
   }
   rows.push({
     name: r.name,
@@ -106,6 +140,7 @@ for (const r of repos) {
     created: r.created_at,
     pushed: r.pushed_at,
     commits: mine,
+    bytes,
   });
 }
 
@@ -132,10 +167,12 @@ const stats = {
   timezone: TZ,
   repos: rows,
   languages,
+  growth,
   commits: { total: seen.size, first, latest, byHour, byWeekday, byMonth, byDay },
   upstream,
 };
 
+writeFileSync(CACHE, JSON.stringify(lineCache));
 const tmp = OUT + '.tmp';
 writeFileSync(tmp, JSON.stringify(stats));
 renameSync(tmp, OUT);

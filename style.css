@@ -80,6 +80,8 @@
   --win-bg: rgba(14, 14, 20, 0.78);
   --win-bg-strong: rgba(13, 13, 18, 0.9);
   --win-blur: blur(22px) saturate(1.35) brightness(0.78);
+  /* the arrow on drop-down menus, drawn in the --muted colour */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23aeadbd' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --win-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.55);
   --win-border: rgba(255, 255, 255, 0.1);
 
@@ -1480,9 +1482,11 @@ html:not(.desk-mode) .bar-overview { display: none; }
 article figure, article pre, article .terminal-mock { min-width: 0; max-width: 100%; }
 article :not(pre) > code { overflow-wrap: anywhere; }
 
-/* iOS zooms the page when a focused field's text is under 16px */
+/* iPhones zoom the whole page in when you tap a field whose text is under 16px, and
+   stay zoomed. This has to beat every component's own size (home.css loads after
+   this file and was undoing it for the terminal), hence !important. */
 @media (pointer: coarse) {
-  .launch-input, .term-input { font-size: 16px; }
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
 }
 
 /* phones: notifications rise from the bottom, clear of the bar and search */
@@ -1762,3 +1766,115 @@ html.no-vt-enter .doc-tiles > .win:nth-child(3) { animation-delay: 0.1s; }
 .demo-btn kbd { font-size: 0.66rem; }
 .demo-btn[aria-pressed="true"][data-act="rage"] { border-color: #f58a8a; color: #f58a8a; }
 .demo.glare .demo-note { margin-top: 0.9rem; }
+.fp-table td:nth-child(2) { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.fp-table td:nth-child(3) { color: var(--muted); font-size: 0.86rem; }
+.demo select.demo-input { width: auto; padding: 0.3rem 0.5rem; color-scheme: dark; }
+/* our own arrow, so a drop-down looks the same in every browser (the WebKit on
+   Linux otherwise painted its own grey control over these colours) */
+.demo select.demo-input {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 1.7em;
+  background-image: var(--select-arrow);
+  background-position: right 0.6em center;
+  background-size: 0.68em auto;
+  background-repeat: no-repeat;
+}
+
+/* resources: a real debate report, a real expanded prompt */
+.db-report { margin: 1.2rem 0; padding: 1.1rem 1.25rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); background: var(--surface); }
+.db-report > :last-child { margin-bottom: 0; }
+.db-k { margin: 1.1rem 0 0.3rem !important; font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); }
+.db-k:first-child { margin-top: 0 !important; }
+.db-prop { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--text); margin: 0 !important; }
+.db-full { margin: 1.2rem 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.18); }
+.db-full > summary { cursor: pointer; padding: 0.75rem 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text); }
+.db-full > summary:hover { color: var(--accent); }
+.db-full[open] > summary { border-bottom: 1px solid var(--border); }
+.db-transcript { padding: 0.4rem 1.1rem 1rem; }
+.db-transcript h4 { margin: 1.3rem 0 0.2rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); }
+.db-transcript p { margin: 0.55rem 0; font-size: 0.93rem; line-height: 1.6; color: var(--muted); }
+.db-transcript .db-who { margin-top: 1.1rem; font-weight: 700; color: var(--text); }
+.px-prompt { margin: 0; border: 0; border-radius: 0; max-height: 30rem; overflow: auto; white-space: pre-wrap; }
+.demo[hidden] { display: none; }
+.pb-table td, .pb-table thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pb-table td { font-family: var(--font-mono); font-size: 0.82rem; }
+.pb-u { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted-soft); }
+/* a search hit inside a page: the snippet gets its own line */
+.launch-item.launch-text { grid-template-columns: 5.5rem 1fr; row-gap: 0.2rem; }
+.launch-item.launch-text .li-desc { grid-column: 1 / -1; max-width: none; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 0.78rem; line-height: 1.4; }
+.sc-table tbody th { font-family: var(--font-mono); font-size: 0.82rem; }
+.sc-table th:first-child, .sc-table tbody th { text-align: right; }
+.sc-bar { width: 30%; min-width: 5rem; }
+.sc-bar span { display: block; height: 0.6rem; width: var(--w); border-radius: 2px; background: var(--accent); }
+
+/* per-project commit log (prev-next.js) */
+.clog { margin: 2.5rem 0 0; }
+.clog-head { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted-soft); }
+.clog-head b { color: var(--accent); font-weight: 600; }
+.clog ol { margin: 0; padding: 0.4rem 0 !important; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.25); }
+.clog li { display: grid; grid-template-columns: 4.2rem 5.2rem 1fr; gap: 0.75rem; align-items: baseline; margin: 0; padding: 0.22rem 0.85rem; font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.5; }
+.clog li::before, .clog li::marker { content: none; }
+.clog a { color: var(--accent); text-decoration: none; }
+.clog a:hover { text-decoration: underline; }
+.clog time { color: var(--muted-soft); white-space: nowrap; }
+.clog .cl-msg { color: var(--text); overflow-wrap: anywhere; }
+.clog-more { margin-top: 0.6rem; }
+@media (max-width: 640px) { .clog li { grid-template-columns: 4.2rem 1fr; } .clog time { display: none; } }
+/* recorded terminal sessions (demos/termplay.js) */
+.demo.tp .demo-body { container-type: inline-size; }
+.tp-screen { position: relative; margin: 0; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.45); color: var(--text); font-family: var(--font-mono); font-size: min(0.8rem, calc((100cqw - 1.6rem) / (var(--cols, 80) * 0.6))); line-height: 1.2; white-space: pre; overflow: hidden; }
+.tp-screen div { height: 1.2em; }
+.tp-cursor { position: absolute; left: calc(0.75rem + var(--x, 0) * 1ch); top: calc(0.75rem + var(--y, 0) * 1.2em); width: 1ch; height: 1.2em; background: var(--text); opacity: 0.55; pointer-events: none; }
+.tp-cursor[hidden] { display: none; }
+.tp-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.tp-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.demo.tp .demo-row { align-items: center; }
+.clog li[hidden] { display: none; }
+.clog-size { margin: 0 0 1.4rem; }
+.clog-size svg { display: block; width: 100%; height: 4.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.25); }
+.clog-size .cs-line { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.clog-size .cs-area { fill: var(--accent); opacity: 0.12; }
+
+/* /solutions/ */
+.sol-stats { margin: 1.5rem 0 0.5rem !important; }
+.sol-group { border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.25); overflow: hidden; }
+.sol + .sol { border-top: 1px solid var(--border); }
+.sol summary { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.9rem; cursor: pointer; font-family: var(--font-mono); font-size: 0.84rem; list-style: none; }
+.sol summary::-webkit-details-marker { display: none; }
+.sol summary:hover { background: var(--surface-strong); }
+.sol-title::before { content: "▸ "; color: var(--muted-soft); }
+.sol[open] .sol-title::before { content: "▾ "; color: var(--accent); }
+.sol-meta { color: var(--muted-soft); font-size: 0.74rem; white-space: nowrap; }
+.sol-body { padding: 0 0.9rem 0.9rem; }
+.sol-link { display: inline-block; margin-bottom: 0.5rem; font-family: var(--font-mono); font-size: 0.76rem; }
+.sol-code { margin: 0; padding: 0.8rem; border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.4); font: 0.78rem/1.6 var(--font-mono); color: var(--text); overflow-x: auto; white-space: pre; tab-size: 4; }
+
+.notify .nt-body { white-space: pre-line; }
+/* /wallpapers/: colour export dialog */
+.wg-dialog { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); max-height: calc(100dvh - 4rem); padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: #0d0e14; color: var(--text); }
+.wg-dialog::backdrop { background: rgba(4, 5, 10, 0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.wgd-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; font-family: var(--font-mono); font-size: 0.84rem; }
+.wgd-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.wgd-tabs .win-btn, .wgd-head .win-btn { border: 1px solid var(--border); font: inherit; font-family: var(--font-mono); font-size: 0.76rem; cursor: pointer; }
+.wgd-tabs .win-btn[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.wgd-code { margin: 0 0 0.75rem; padding: 0.8rem; max-height: 45vh; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.45); font: 0.76rem/1.6 var(--font-mono); white-space: pre; }
+.wgd-acts { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
+
+/* "We detected…" on install sections (demos/os.js) */
+.os-pick p { margin: 0; }
+.os-pick p + p { margin-top: 0.35rem; }
+.os-switch { margin-top: 0.6rem !important; font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted-soft); }
+.os-switch button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+/* vibe command builder */
+.vb-row { align-items: flex-end; }
+.vb-row .demo-field { display: grid; gap: 0.25rem; }
+.vb-row .demo-field[hidden] { display: none; }
+.vb-check { display: flex !important; align-items: center; gap: 0.4rem; padding-bottom: 0.45rem; }
+.vb-out { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.4); }
+.vb-out code { flex: 1; font: 0.9rem/1.5 var(--font-mono); color: var(--text); background: none; padding: 0; overflow-wrap: anywhere; }
+.vb-out code::before { content: "$ "; color: var(--accent); }
+.demo-note.is-bad { color: #f58a8a; }
+
+/* /stats/: change since the last visit */
+.st-delta { display: block; margin-top: 0.3rem; font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted-soft); }
+.st-delta.is-up { color: var(--accent); }

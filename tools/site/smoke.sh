@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# tools/site/smoke.sh — check a running copy of the site before it is published.
+#
+#   tools/site/smoke.sh http://127.0.0.1:8080
+#
+# The GitHub Action builds the image, starts it, and runs this against it.
+# If any check fails the image is not pushed, so the home server keeps
+# pulling the last good one. Each check is one request: the status code,
+# and where it matters the content type, a header or a word in the body.
+
+set -u
+BASE="${1:?usage: smoke.sh <base url>}"
+BROWSER="Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
+fails=0
+warns=0
+SOFT=0 # set to 1 around checks that should warn, not fail
+
+# check <label> <user agent> <path> <want status, or several as 200|301> [<want content-type prefix>] [<word the body must contain>]
+check() {
+  local label="$1" agent="$2" path="$3" want="$4" type="${5:-}" word="${6:-}"
+  local body; body="$(mktemp)"
+  local got; got="$(curl -s -o "$body" -w '%{http_code} %{content_type}' -A "$agent" "$BASE$path")"
+  local code="${got%% *}" ctype="${got#* }" why=""
+  [[ "|$want|" == *"|$code|"* ]] || why="status $code, wanted $want"
+  if [ -z "$why" ] && [ -n "$type" ] && [[ "$ctype" != "$type"* ]]; then why="content type '$ctype', wanted $type"; fi
+  if [ -z "$why" ] && [ -n "$word" ] && ! grep -q -- "$word" "$body"; then why="body does not contain '$word'"; fi
+  rm -f "$body"
+  if [ -z "$why" ]; then echo "ok    $label ($path)"
+  elif [ "$SOFT" = 1 ]; then echo "warn  $label ($path): $why"; warns=$((warns + 1))
+  else echo "FAIL  $label ($path): $why"; fails=$((fails + 1)); fi
+}
+
+# check_header <label> <path> <header name> <text its value must contain> [<extra curl args>...]
+check_header() {
+  local label="$1" path="$2" name="$3" want="$4"; shift 4
+  local value; value="$(curl -s -o /dev/null -D - -A "$BROWSER" "$@" "$BASE$path" | tr -d '\r' | grep -i "^$name:" | head -1)"
+  if [[ "${value,,}" == *"${want,,}"* ]]; then echo "ok    $label ($path)"; else echo "FAIL  $label ($path): '$name' is '${value:-missing}', wanted '$want'"; fails=$((fails + 1)); fi
+}
+
+# browsers get the HTML site
+check "home page"            "$BROWSER" /                 200 text/html "<title>"
+check "project page"         "$BROWSER" /mste/            200 text/html "mste"
+# nginx answers a folder asked for without its slash by redirecting to the slash
+check "clean URL, no slash"  "$BROWSER" /mste             "200|301"
+check "nested page"          "$BROWSER" /research/nbody/  200 text/html
+check "stylesheet"           "$BROWSER" /style.css        200 text/css
+check "script"               "$BROWSER" /desk.js          200
+check "stats data"           "$BROWSER" /stats.json       200 application/json
+check "search index"         "$BROWSER" /search.json      200 application/json
+check "wallpaper copy"       "$BROWSER" /wallpapers/screen/bluelake.webp 200 image/webp
+check "the eye's WebAssembly" "$BROWSER" /glare/glare.wasm  200
+# Browsers only start a WebAssembly file while it downloads if it arrives with this
+# type. With any other the eye still loads (glare.js falls back), so this only warns.
+SOFT=1
+check "WebAssembly type"     "$BROWSER" /glare/glare.wasm  200 application/wasm
+SOFT=0
+check "missing page"         "$BROWSER" /no-such-page     404 text/html
+# written by the container when it starts (docker/40-server-json.sh). The
+# home server page hides its status box without it, so this only warns.
+SOFT=1
+check "server facts"         "$BROWSER" /server.json      200 application/json "{"
+SOFT=0
+# command-line clients get plain text
+check "curl, home"           "curl/8.11.0" /              200 text/plain
+check "curl, a page"         "curl/8.11.0" /mste          200 text/plain "mste"
+check "curl, nested page"    "Wget/1.25.0" /research/nbody 200 text/plain
+check "curl, a real file"    "curl/8.11.0" /stats.json    200 application/json
+check "curl, missing page"   "curl/8.11.0" /no-such-page  404
+# repo-only and hidden files are not served
+check "nginx.conf hidden"    "$BROWSER" /nginx.conf       404
+check "template hidden"      "$BROWSER" /project-template.html 404
+check "dotfiles hidden"      "$BROWSER" /.gitignore       404
+check "docker dir hidden"    "$BROWSER" /docker/40-server-json.sh 404
+# headers
+check_header "html not cached"        /                 Cache-Control no-cache
+check_header "versioned asset cached" "/style.css?v=1"  Cache-Control max-age=604800
+check_header "plain asset revalidates" /style.css       Cache-Control no-cache
+check_header "text is compressed"     /style.css        Content-Encoding gzip -H "Accept-Encoding: gzip"
+check_header "compressed behind a proxy" /stats.json    Content-Encoding gzip -H "Accept-Encoding: gzip" -H "Via: 1.1 test"
+
+echo
+if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed, $warns warning(s)"; exit 1; fi
+echo "all checks passed, $warns warning(s)"

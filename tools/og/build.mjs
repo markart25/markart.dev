@@ -53,7 +53,7 @@ const SHOTS = {
   markdots: 'projects/thumbs/markdots.webp',
   markfolio: 'projects/thumbs/markfolio-2025.webp',
 };
-const PREVIEW_ART = ['dice-bot', 'homeserver', 'facial-sentiment', 'handheld-gps', 'tennis'];
+const PREVIEW_ART = ['dice-bot', 'homeserver', 'facial-sentiment', 'handheld-gps', 'pico-adblocker', 'tennis'];
 const WALLS = JSON.parse(readFileSync(join(ROOT, 'theme.js'), 'utf8').match(/WALLPAPERS = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
 const HOME_WALL = '/wallpapers/bluelake.jpg';
 

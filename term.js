@@ -98,6 +98,7 @@
         ['open <name>', 'open a project or write-up (open mste)'],
         ['cat <file>', 'a quick summary (cat mste, cat about.md)'],
         ['tree · git log', 'the whole site as a tree · my latest commits'],
+        ['grep <words>', 'search the text of every page (grep sanitizer)'],
         ['man markart', 'the manual for this site'],
         ['fastfetch', 'the system info again'],
         ['wal [-p | -l | -s | name]', 'new wallpaper · picker · list · share link · set one'],
@@ -163,6 +164,7 @@
       line('git: only `git log` does anything here.', 'dim');
     },
     blackjack() { return blackjack(); },
+    grep(args) { return grep(args); },
     glow(args) { return COMMANDS.open(args, 'glow'); },
     whoami() { line('mark'); line('GCSE student in the UK who builds small, useful things. (cd about)', 'dim'); },
     date() {
@@ -302,7 +304,7 @@
 
   /* ---------- real data: /stats.json is built from GitHub with the site ---------- */
   let statsP = null;
-  const getStats = () => (statsP ||= fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  const getStats = () => (statsP ||= (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   // project page -> its repo on GitHub, where there is one
   const REPO_OF = { mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot', 'blackjack-rust': 'blackjack-rust', glare: 'glare', 'facial-sentiment': 'facial_sentiment_analisys', 'markart-dev': 'markart.dev', tennis: 'tennis' };
   const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
@@ -511,7 +513,8 @@
       const msg = { ready: tip, run: touch ? 'swipe to steer' : 'q quits', paused: 'paused · click to resume', over: touch ? 'game over · tap to retry' : 'game over · enter retries · q quits' }[state];
       hud.textContent = `snake  ·  score ${score}  ·  best ${best}  ·  ${msg}`;
     };
-    const rr = (x, y, s, r) => { ctx.beginPath(); ctx.roundRect(x, y, s, s, r); ctx.fill(); };
+    // square corners where the browser has no roundRect (Safari before 16)
+    const rr = (x, y, s, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, s, s, r); else ctx.rect(x, y, s, s); ctx.fill(); };
     function draw() {
       ctx.clearRect(0, 0, cols * CELL, rows * CELL);
       ctx.fillStyle = C.dot;
@@ -617,6 +620,46 @@
     scroller.scrollTop = 0;
     if (!Desk.ws?.deskMode) wrap.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
     return 'noscroll';
+  }
+
+  /* ---------- grep: the text of every page ----------
+     /search.json is each page split at its headings (tools/site/build.mjs),
+     the same index the launcher searches. Case is ignored unless the
+     pattern has a capital in it, like ripgrep's smart case. */
+  let pageText = null;
+  async function grep(args) {
+    const flags = args.filter((a) => /^-[a-z]+$/i.test(a)), q = args.filter((a) => !/^-[a-z]+$/i.test(a)).join(' ').replace(/^["']|["']$/g, '');
+    if (!q) return line('usage: grep <words>   (searches every page; -c counts per page)', 'dim');
+    if (!pageText) {
+      try { pageText = await (await fetch('/search.json')).json(); }
+      catch { return line('grep: could not read the index', 'err'); }
+    }
+    const exact = /[A-Z]/.test(q), needle = exact ? q : q.toLowerCase(), count = flags.some((f) => f.includes('c'));
+    let hits = 0, files = 0, shown = 0;
+    const MAX = 24;
+    for (const page of pageText) {
+      const path = `~${page.u.replace(/\/$/, '')}.md`;
+      let inPage = 0;
+      for (const [h, body] of page.s) {
+        const hay = exact ? body : body.toLowerCase();
+        for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + needle.length)) {
+          hits++; inPage++;
+          if (count || shown >= MAX) continue;
+          let a = Math.max(0, at - 36), b = Math.min(body.length, at + q.length + 44);
+          if (a > 0) a = body.indexOf(' ', a) + 1;
+          if (b < body.length) b = body.lastIndexOf(' ', b);
+          const p = line('', 'term-grep');
+          const file = document.createElement('span'); file.className = 'tg-file'; file.textContent = `${path}${h ? `:${h}` : ''}: `;
+          const hit = document.createElement('mark'); hit.textContent = body.slice(at, at + q.length);
+          p.append(file, `${a > 0 ? '…' : ''}${body.slice(a, at)}`, hit, `${body.slice(at + q.length, b)}${b < body.length ? '…' : ''}`);
+          shown++;
+        }
+      }
+      if (inPage) { files++; if (count) line(`${path}: ${inPage}`); }
+    }
+    if (!hits) return line(`grep: nothing matches “${q}”`, 'dim');
+    line(`${hits} match${hits === 1 ? '' : 'es'} in ${files} page${files === 1 ? '' : 's'}${!count && hits > shown ? `, first ${shown} shown (grep -c ${q} counts per page)` : ''}`, 'dim');
+    scrollDown();
   }
 
   /* ---------- blackjack: main.rs from blackjack-rust, ported ----------
@@ -856,7 +899,7 @@
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'man', 'fastfetch', 'wal', 'snake', 'blackjack', 'fortune', 'cowsay', 'whoami', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'man', 'fastfetch', 'wal', 'snake', 'blackjack', 'grep', 'fortune', 'cowsay', 'whoami', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   function complete() {
     const v = input.value;
     const parts = v.split(/\s+/);

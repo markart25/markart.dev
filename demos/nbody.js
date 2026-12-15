@@ -121,6 +121,12 @@
   }
 
   slider.addEventListener('input', () => reset());
+  // a shared link carries the number of bodies
+  {
+    const n = Number(window.Share?.get('bodies'));
+    if (n >= Number(slider.min) && n <= Number(slider.max)) { slider.value = n; if (outN) outN.textContent = slider.value; }
+    window.Share?.button(btnReset.parentElement, () => ({ bodies: slider.value }), '#nbody-demo');
+  }
   btnRun.addEventListener('click', () => setRunning(!running));
   btnReset.addEventListener('click', () => reset());
 

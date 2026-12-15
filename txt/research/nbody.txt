@@ -1,0 +1,45 @@
+Optimised n-body simulation
+===========================
+
+  https://markart.dev/research/nbody/
+
+  Optimised n-body simulation Physics · Numerical methods · Python → Rust A
+  gravitational n-body simulator, first prototyped in Python and then
+  rewritten in Rust for speed. Each mass pulls on every other one, every
+  step; the number of interactions grows as O(n²), so the implementation
+  language matters a lot.
+
+Key question
+------------
+  How much faster can a naive O(n²) simulation get from a systems-language
+  rewrite alone, before changing the algorithm?
+
+What I did
+----------
+  Built it in stages: one stationary body → one moving body → n stationary →
+  n moving → n moving with full physics. Visualisation came first and the
+  physics afterwards, so every stage could be checked by eye. Rewrote the
+  whole thing in Rust once Python ran out of budget — this doubled as how I
+  learned Rust.
+
+Run it
+------
+  This is the last stage of the Python prototype, ported to JavaScript so it
+  runs here: the same brute-force loop, where every body is pulled by every
+  other body on every step, with the same constants (300 bodies to start, G
+  = 1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step). Drag
+  the slider and watch what n² does to the time per step. live · brute
+  force, O(n²) measured in your browser, not recorded bodies 300 pause new
+  start 90,000 pair forces per step (n × n) – to compute one step – frames
+  per second time it at 100 → 1,600 bodies Each row doubles the bodies. If
+  the cost really grows as n², each one should take about four times as long
+  as the row above.
+
+What it taught me
+-----------------
+  Most of the speedup comes before you touch the algorithm: tight loops,
+  stack allocation, and no Python interpreter overhead per step. The next
+  big jump would be swapping O(n²) for Barnes-Hut — a fair follow-up
+  project.
+
+  the front page:  curl markart.dev

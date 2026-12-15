@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=19">
-  <script src="/theme.js?v=10"></script>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
   <style>
     /* Page-local layout only. Shared tokens come from /style.css. */
     .bj-table { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1.25rem;
@@ -157,7 +157,7 @@
                   <tr>
                     <th scope="row">Six-deck shoe (312 cards)</th>
                     <td class="yes">Yes</td>
-                    <td>Rebuilt and shuffled when fewer than 15 cards remain</td>
+                    <td>Shuffled before every hand; rebuilt when fewer than 15 cards remain</td>
                   </tr>
                   <tr>
                     <th scope="row">Natural pays 3:2</th>
@@ -202,7 +202,7 @@
                   <tr>
                     <th scope="row">Chip balances persist</th>
                     <td class="yes">Yes</td>
-                    <td>Account name + chips written back to <code>saves.csv</code> on exit</td>
+                    <td>Your row in <code>saves.csv</code> (name, password, chips) is rewritten with the new total on exit</td>
                   </tr>
                 </tbody>
               </table>
@@ -213,88 +213,110 @@
           <section id="session" aria-labelledby="bj-session-heading">
             <h2 id="bj-session-heading">What it actually prints</h2>
             <p>
-              Cards are drawn one at a time as nine-line ANSI boxes with just the value
+              Cards are drawn one at a time as seven-line boxes of box-drawing characters with just the value
               on them — no suits (the shoe tracks values, not suits). Dealer's hole card
-              stays face-down as a hatched box until the player stands or busts.
+              stays face-down as a hatched box until the player has finished their hand.
             </p>
 
-            <div class="terminal-mock" role="img" aria-label="Terminal transcript of a real blackjack-rust session: login, place bet, dealer and player cards, hit, bust.">
-              <div class="tm-body"><span class="tm-prompt">$</span> cargo run
-        <span class="tm-dim">Finished</span> `dev` profile [unoptimized + debuginfo] target(s)
-         <span class="tm-good">Running</span> `target/debug/blackjack-rust`
+            <div class="terminal-mock bj-real" role="img" aria-label="Terminal transcript of a real blackjack-rust session: login, a bet of 50, a hit to 20, and a push against the dealer’s 20.">
+              <div class="tm-body"><span class="tm-prompt">$</span> ./target/debug/blackjack
+<span class="tm-dim">    (a large ASCII-art “cli blackjack” banner prints here; cut to save space)</span>
 
-    <span class="tm-dim">    Welcome to CLI blackjack written in rust.
-        - the rules are pretty simple as long as you know the blackjack rules.
-        - this is a one player game against a dealer
-        - the game uses US rules instead of UK rules.
+<span class="tm-dim">    Welcome to CLI blakjack written in rust.</span>
+<span class="tm-dim">    - the rules are pretty simple as long as you know the blackjack rules. if you dont please refer to https://www.wikihow.com/Play-Blackjack or similar to learn the game</span>
+<span class="tm-dim">    - this is a one player game against a dealer</span>
+<span class="tm-dim">    - the game uses US rules instead of UK rules.</span>
 
-        please login below or make a new save</span>
+<span class="tm-dim">    please login below or make a new save</span>
 
-    name: mark  chips: 500
-    Enter your account name:
-    <span class="tm-prompt">&gt;</span> mark
-    Enter your password:
-    <span class="tm-prompt">&gt;</span> <span class="tm-dim">********</span>
-    <span class="tm-good">Login successful!</span>
-    Amount of chips: 500
-    Keep Playing: 1
-     Stop: 2
-    <span class="tm-prompt">&gt;</span> 1
-    Cards remaining: 312
-    Amount of chips: 500
-    Your Bet:
-    <span class="tm-prompt">&gt;</span> 50
-    ----------
-    DEALER CARDS
-    ┌─────────┐
-    │ 10      │
-    │         │
-    │         │
-    │         │
-    │      10 │
-    └─────────┘
-    ┌─────────┐
-    │/////////│
-    │/////////│
-    │/////////│
-    │/////////│
-    │/////////│
-    └─────────┘
-    ----------
-    PLAYER CARDS
-    ┌─────────┐
-    │ 8       │
-    │         │
-    │         │
-    │         │
-    │       8 │
-    └─────────┘
-    ┌─────────┐
-    │ 7       │
-    │         │
-    │         │
-    │         │
-    │       7 │
-    └─────────┘
-    Hit: 1
-    Stand: 2
-    Double Down: 3
-    <span class="tm-prompt">&gt;</span> 1
-    ┌─────────┐
-    │ 10      │
-    │         │
-    │         │
-    │         │
-    │      10 │
-    └─────────┘
-    <span class="tm-err">BUST</span>
-    Keep Playing: 1
-     Stop: 2
-    <span class="tm-prompt">&gt;</span> <span class="tm-dim">_</span></div>
+name: guest chips: 1000
+Enter your account name:
+<span class="tm-prompt">guest</span>
+Enter your password:
+<span class="tm-prompt">guest</span>
+<span class="tm-good">Login successful!</span>
+Amount of chips: 1000
+Keep Playing: 1
+ Stop: 2
+<span class="tm-prompt">1</span>
+Cards remaining: 312
+Amount of chips: 1000
+Your Bet:
+<span class="tm-prompt">50</span>
+----------
+DEALER CARDS
+┌─────────┐
+│ 10      │
+│         │
+│         │
+│         │
+│      10 │
+└─────────┘
+┌─────────┐
+│/////////│
+│/////////│
+│/////////│
+│/////////│
+│/////////│
+└─────────┘
+----------
+PLAYER CARDS
+┌─────────┐
+│ 5       │
+│         │
+│         │
+│         │
+│       5 │
+└─────────┘
+┌─────────┐
+│ 7       │
+│         │
+│         │
+│         │
+│       7 │
+└─────────┘
+Hit: 1
+Stand: 2
+Double Down: 3
+<span class="tm-prompt">1</span>
+┌─────────┐
+│ 8       │
+│         │
+│         │
+│         │
+│       8 │
+└─────────┘
+Hit: 1
+Stand: 2
+<span class="tm-prompt">2</span>
+----------
+DEALER CARDS CONTINUED
+the dealers cards were:
+┌─────────┐
+│ 10      │
+│         │
+│         │
+│         │
+│      10 │
+└─────────┘
+┌─────────┐
+│ 10      │
+│         │
+│         │
+│         │
+│      10 │
+└─────────┘
+<span class="tm-good">PUSH</span>
+Amount of chips: 1000
+Keep Playing: 1
+ Stop: 2
+<span class="tm-dim">_</span></div>
             </div>
 
             <p class="bj-caption" style="margin-top:0.5rem;">
-              A clean win would print <code>YOU WON</code>, a natural <code>YOU WON with natural</code>,
+              This is the first hand of the recording further down, copied as it was printed,
+              with a throwaway “guest” account. What you type is echoed on its own line,
+              password included. A clean win would print <code>YOU WON</code>, a natural <code>YOU WON with natural</code>,
               a tie <code>PUSH</code>, and the dealer-busts case <code>YOU WON DEALER IS BUST</code>.
             </p>
           </section>
@@ -352,20 +374,49 @@
                 <strong>Save file is plain CSV.</strong>
                 Login reads <code>saves.csv</code> line-by-line, matches the account
                 name, checks the password, and returns the chips. On exit the matched
-                line is rewritten with the new chip total. No hashing yet — toy-level.
+                line is rewritten with the new chip total, keeping the name and password
+                as they were. No hashing yet — toy-level.
               </div>
               <div class="callout tip">
                 <strong>Shoe is six decks, reshuffled aggressively.</strong>
                 24 copies of the thirteen face values (<code>2…10, 10, 10, 10, 11</code>)
-                give a 312-card shoe. When fewer than 15 cards remain, it's refilled
-                and <code>shuffle(&amp;mut rng())</code> is called again.
+                give a 312-card shoe. <code>shuffle(&amp;mut rng())</code> runs before every
+                hand, and when fewer than 15 cards remain the shoe is refilled first.
               </div>
             </div>
+          </section>
+
+          <!-- Recording -->
+          <section aria-labelledby="bj-watch-heading">
+            <h2 id="bj-watch-heading">Watch a game</h2>
+            <p>
+              Two real hands, start to finish: logging in, betting 50 each time, a push and then a loss.
+              The cards were whatever the shoe dealt.
+            </p>
+            <figure class="demo tp" data-cast="/demos/casts/blackjack.json">
+              <figcaption class="demo-head"><span><b>recording</b> · blackjack-rust, two hands</span><span>the real binary, not a mock-up</span></figcaption>
+              <div class="demo-body">
+                <div class="tp-screen" role="img" aria-label="blackjack-rust, two hands, recorded"></div>
+                <div class="demo-row">
+                  <button class="demo-btn primary" type="button" data-play>play</button>
+                  <span class="tp-bar" aria-hidden="true"><i></i></span>
+                  <span class="demo-note" data-clock></span>
+                </div>
+                <p class="demo-note">Recorded from the compiled game with a throwaway “guest” account. The moves were typed by a script: hit once, then stand.</p>
+              </div>
+            </figure>
           </section>
 
           <!-- Try it -->
           <section aria-labelledby="bj-try-heading">
             <h2 id="bj-try-heading">Try it</h2>
+            <div class="callout tip os-pick" data-os-pick hidden>
+              <p><strong data-os-lead></strong></p>
+              <p data-os="linux" hidden>Install Rust from your package manager (the README’s example is <code>pacman</code>) or from rustup.rs, then run the three commands below.</p>
+              <p data-os="mac" hidden>Install Rust from rustup.rs, then run the three commands below in Terminal.</p>
+              <p data-os="windows" hidden>Install Rust from rustup.rs, and run the game in Windows Terminal or WezTerm, not the old console: the cards are drawn with box-drawing characters that only show properly under a UTF-8 code page.</p>
+              <p data-os="mobile" hidden>These are terminal programs, so there is nothing to install on this device. Open this page on a computer when you want to try it.</p>
+            </div>
             <p>
               You'll need Rust and Cargo — easiest via
               <a href="https://rustup.rs/">rustup.rs</a>. <code>rand</code> is the only
@@ -376,20 +427,15 @@
               <div class="tm-body"><span class="tm-prompt">$</span> git clone https://github.com/markart25/blackjack-rust.git
     <span class="tm-prompt">$</span> cd blackjack-rust
     <span class="tm-prompt">$</span> cargo run
-        <span class="tm-dim">Compiling blackjack-rust v0.1.0</span>
+        <span class="tm-dim">Compiling blackjack v0.1.0</span>
         <span class="tm-dim">Finished</span> `dev` profile target(s)
-         <span class="tm-good">Running</span> `target/debug/blackjack-rust`
+         <span class="tm-good">Running</span> `target/debug/blackjack`
 
     <span class="tm-dim"># a saves.csv with at least one account must sit next to the binary;
     # the game reads and rewrites it on login and exit.</span>
     <span class="tm-prompt">&gt;</span> <span class="tm-dim">_</span></div>
             </div>
 
-            <div class="callout warn" style="margin-top:1rem">
-              <strong>On Windows,</strong> use Windows Terminal or WezTerm rather than
-              the legacy console — the card boxes use box-drawing characters that only
-              render correctly under a UTF-8 code page.
-            </div>
           </section>
 
           <!-- What I learned -->
@@ -435,11 +481,13 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=14"></script>
+  <script src="/desk.js?v=20"></script>
   <script src="/copy.js?v=2"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=7"></script>
+  <script src="/prev-next.js?v=11"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/termplay.js?v=1"></script>
+  <script src="/demos/os.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

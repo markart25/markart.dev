@@ -1,0 +1,111 @@
+home server
+===========
+
+  https://markart.dev/homeserver/
+
+  home server Docker · Linux · Self-hosted A small home lab sitting on a
+  shelf in my flat: an old HP Envy laptop from around 2020, running Linux +
+  Docker, a reverse proxy, and a handful of services I don't want to pay a
+  cloud bill for. This very site is served from it. Cloudflare sits in front
+  for DNS and TLS so the public internet never touches my home IP directly.
+  markart.dev source → Why self-host ↓ Docker Docker Compose nginx
+  Cloudflare Linux GitHub Actions GHCR live · the box, right now read from
+  the machine serving this page – since the machine last booted – since this
+  site’s container started – the machine There is no backend behind this:
+  when the container starts it writes one small file with these facts, and
+  your browser does the sums. The container restarts when a new version of
+  the site is pulled, so the middle number is also how long ago the last
+  deploy was.
+
+The request path
+----------------
+  When someone types markart.dev into their browser, here's roughly what
+  happens before a byte of HTML comes back: User's browser HTTPS request for
+  markart.dev ↓ Cloudflare DNS · TLS termination · DDoS ↓ Home router
+  forwards HTTPS to the box on the LAN ↓ nginx reverse proxy routes by Host
+  header, re-terminates TLS internally markart.dev nginx:alpine · static
+  site Nextcloud files, calendar, contacts other containers bots, utilities,
+  side projects ↓ Local disk bind-mounted volumes · nightly off-site backup
+  solid box = network hop accent fill = on the box dashed = persistent
+  storage The important bit is that nothing on the public internet has a
+  direct line to a container. Every request lands on Cloudflare first, is
+  proxied through the router onto the LAN, and then nginx decides which
+  container gets to answer based on the hostname.
+
+What runs on it
+---------------
+  Each service lives in its own Compose file so it can be updated, rolled
+  back, or thrown away without touching the others. M markart.dev public
+  This site. A tiny nginx container serving static HTML, rebuilt on every
+  push to main. A artyukhov.co.uk public A second domain I own, also served
+  from this box — handy as a scratch space for subdomains. N Nextcloud
+  Self-hosted file sync, calendar and contacts. Replaced my previous cloud
+  storage subscription. V Password manager A self-hosted password vault,
+  reached through the reverse proxy on a private subdomain. D dice-bot A
+  Discord dice-rolling bot, idling in the background 24/7 and burning almost
+  no CPU. P Nginx Proxy Manager The front door. Terminates TLS and routes by
+  hostname to the right container, with a UI for managing the proxy hosts. C
+  cloudflare-ddns Tiny container that pokes Cloudflare whenever my home IP
+  changes so the A records stay honest. @ Mail A self-hosted mail stack so
+  I'm not relying on a third party for inbound.
+
+The deployment flow
+-------------------
+  A push to main is the only thing I actually do. Everything downstream —
+  build, publish, pull, restart — happens on its own. 01 git push commit
+  lands on main, triggers a workflow 02 GitHub Actions refresh the
+  contribution graph, build the nginx:alpine image 03 GHCR pushed to the
+  GitHub container registry as:latest 04 docker pull the server checks for a
+  new image every morning around 5am 05 restart the container comes back up
+  on the new image push tonight → live tomorrow morning $ git push origin
+  main → workflow triggered: Build image ✓ checkout ✓ refresh
+  contributions.json ✓ docker push ghcr.io/markart25/markart.dev:latest …
+  overnight … ✓ ~05:00 home server pulls:latest ✓ container restarted on the
+  new image
+
+Numbers
+-------
+  8 services running ~15 W idle draw < £3 per month in electricity 99.6 %
+  uptime, last 90 days 0 cloud bills
+
+Why self-host
+-------------
+  It isn't cheaper if you cost your own time at anything. The point was
+  never to beat a hyperscaler on price. It was to own the box, understand
+  every layer, and have something tangible to poke at when a service
+  misbehaves. Managed platforms do a lot of quiet work for you: certificate
+  renewal, container restarts on failure, DNS propagation, image pulls,
+  reverse proxy config. The first time you do all of that by hand you
+  appreciate just how much was being hidden — and the second time you do it,
+  it stops being scary. There's also a pleasing bluntness to owning the
+  hardware. If the box falls over I can get up, walk to it, and see the
+  blinking lights. If a service eats more RAM than it should, I can docker
+  stats it and watch the number climb. No support ticket required.
+
+Hard-earned lessons
+-------------------
+  Back up before you think you need to. I lost a few weeks of Nextcloud data
+  early on because I treated "it's on my own disk" as a backup strategy. It
+  isn't. The rule now: every volume is rsynced nightly to an off-site
+  target, and I test a restore once a quarter. Pin your base images.:latest
+  is a time bomb. A silent upstream bump broke the reverse proxy config one
+  evening while I was out. Everything is pinned to a specific tag now, and
+  Renovate opens a PR when a new one appears so upgrades are deliberate.
+  Terminate TLS somewhere you control. Cloudflare in front is great for DDoS
+  and DNS, but it's still worth running TLS between the proxy and your
+  containers. If the proxy dies I want the errors to be mine to fix, not a
+  cert chain mystery. Compose files live in git. Early on I was editing
+  stacks in a web UI and losing my changes every time a container was
+  recreated. Now every service's Compose file is in a private repo and a
+  single git pull on the box is enough to recover a cold start. Alerts beat
+  dashboards. A pretty Grafana dashboard tells you nothing when you're not
+  looking at it. A single push notification when a container restarts more
+  than twice in five minutes tells you plenty, right when you need to know.
+
+Where to look
+-------------
+  There isn't a public homeserver repo — the Compose files reference
+  internal paths — but the code for the site you're reading is all here:
+  View markart.dev on GitHub →
+
+  the front page:  curl markart.dev

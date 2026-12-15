@@ -1,0 +1,172 @@
+// tools/site/build.mjs — three small files worked out from the pages themselves.
+//
+//   search.json   the text of every page, by heading, for the launcher's
+//                 "search inside pages"
+//   updated.json  when each page's content last changed, from git (cache-bust
+//                 bumps and shared bar edits don't count: only the <article>)
+//   txt/          every page as plain text, for `curl markart.dev/mste`
+//                 (nginx.conf sends command-line clients here); txt/index.txt
+//                 is the front page
+//   deploy.json   the commit being built. Not committed (a commit can't name
+//                 itself): the GitHub Action writes it just before the image
+//                 is built, and /homeserver/ shows it when it is there
+//
+// Not shipped (tools/ is in .dockerignore). The GitHub Action runs it before
+// the image is built; run it by hand after editing pages to refresh the
+// committed copies:
+//
+//   node tools/site/build.mjs
+
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SKIP = new Set(['tools', 'node_modules', 'design-audit', 'docker', 'og', 'projects', 'fonts', 'badges', 'demos']);
+
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', mdash: '—', ndash: '–', hellip: '…', copy: '©', rarr: '→', larr: '←', times: '×' };
+const unesc = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/g, (m, n) => ENT[n] ?? m);
+const text = (html) => unesc(html.replace(/<(script|style|svg|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/ ([.,;:!?])/g, '$1').trim();
+const article = (html) => (html.match(/<article\b[^>]*>([\s\S]*)<\/article>/i) || html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i) || [, ''])[1];
+
+// every folder with an index.html, however deep
+function pages(dir = '') {
+  const out = [];
+  for (const d of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+    if (!d.isDirectory() || d.name.startsWith('.') || (!dir && SKIP.has(d.name))) continue;
+    const rel = dir ? `${dir}/${d.name}` : d.name;
+    if (existsSync(join(ROOT, rel, 'index.html'))) out.push(rel);
+    out.push(...pages(rel));
+  }
+  return out;
+}
+const rels = pages().sort();
+
+/* ---------- search.json ---------- */
+const index = rels.map((rel) => {
+  const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8');
+  const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || rel).replace(/ · markart\.dev$/, '');
+  // split the article at its h2s: each part is searched, and shown, on its own
+  const parts = article(html).split(/(?=<h2\b)/i);
+  const sections = [];
+  for (const part of parts) {
+    const h = part.match(/^<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
+    const body = text(h ? part.slice(h[0].length) : part);
+    if (body) sections.push([h ? text(h[1]) : '', body]);
+  }
+  return { u: `/${rel}/`, t: title, s: sections };
+});
+writeFileSync(join(ROOT, 'search.json'), JSON.stringify(index));
+
+/* ---------- updated.json ---------- */
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
+const updated = {};
+try {
+  // a shallow clone has no history to read the dates from
+  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new Error('shallow clone');
+  for (const rel of rels) {
+    const file = `${rel}/index.html`;
+    const now = article(readFileSync(join(ROOT, file), 'utf8')).replace(/\?v=\d+/g, '').replace(/\s+/g, ' ');
+    const log = git('log', '--format=%H %cs', '--', file).trim().split('\n').filter(Boolean);
+    let date = null;
+    // newest first: walk back while the article is still what it is today
+    for (const line of log) {
+      const [sha, day] = line.split(' ');
+      let then = '';
+      try { then = article(git('show', `${sha}:${file}`)).replace(/\?v=\d+/g, '').replace(/\s+/g, ' '); } catch { break; }
+      if (then !== now) break;
+      date = day;
+    }
+    // not committed yet, or edited since the last commit: today
+    updated[`/${rel}/`] = date || new Date().toISOString().slice(0, 10);
+  }
+  writeFileSync(join(ROOT, 'updated.json'), JSON.stringify(updated));
+} catch (e) {
+  console.log(`updated.json: kept the previous one (${String(e.message).split('\n')[0]})`);
+}
+
+/* ---------- curl.txt ---------- */
+const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
+const all = (re, s = home) => [...s.matchAll(re)];
+const wrap = (s, width = 72, indent = '    ') => {
+  const lines = []; let line = '';
+  for (const w of s.split(' ')) { if ((line + ' ' + w).trim().length > width - indent.length) { lines.push(line); line = w; } else line = (line + ' ' + w).trim(); }
+  if (line) lines.push(line);
+  return lines.map((l) => indent + l).join('\n');
+};
+const aboutHtml = home.match(/id="about-heading"[\s\S]*?<p class="currently">/)?.[0] || '';
+const about = all(/<p>([\s\S]*?)<\/p>/g, aboutHtml).map((m) => wrap(text(m[1]), 72, '  ')).join('\n\n');
+const facts = all(/<div><dt\b[^>]*>([\s\S]*?)<\/dt><dd\b[^>]*>([\s\S]*?)<\/dd><\/div>/g, home.match(/<dl class="facts">[\s\S]*?<\/dl>/)?.[0] || '').map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
+const projects = all(/<a class="prow" href="([^"]+)"[^>]*><span class="pr-name">([\s\S]*?)<\/span><span class="pr-tag">([\s\S]*?)<\/span><span class="pr-desc">([\s\S]*?)<\/span>/g)
+  .map((m) => `  ${text(m[2]).padEnd(18)}https://markart.dev${m[1]}\n${wrap(text(m[4]))}`).join('\n\n');
+const research = all(/<a class="win win-r" href="(\/research\/[^"]+)"[\s\S]*?<span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>[\s\S]*?<span class="r-title">([\s\S]*?)<\/span>/g)
+  .map((m) => `  ${text(m[3])}\n${wrap(text(m[2]))}\n    https://markart.dev${m[1]}`).join('\n\n');
+const elsewhere = all(/<a class="win win-r win-e[^"]*" href="([^"]+)"[\s\S]*?<span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
+  .map((m) => `  ${m[1].padEnd(18)}${text(m[2])}`).join('\n');
+const contact = all(/<span class="cr-label">([\s\S]*?)<\/span><span class="cr-value">([\s\S]*?)<\/span>/g).map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
+const rule = (t) => `\n${t}\n${'-'.repeat(t.length)}\n`;
+rmSync(join(ROOT, 'txt'), { recursive: true, force: true });
+mkdirSync(join(ROOT, 'txt'), { recursive: true });
+writeFileSync(join(ROOT, 'txt', 'index.txt'), [
+  'markart.dev',
+  '===========',
+  '',
+  '  hi, i\'m mark. you asked with curl, so here is the site as text.',
+  '  the real thing is a desktop in your browser: https://markart.dev',
+  rule('about'), about, '', facts,
+  rule('projects'), projects,
+  rule('research'), research,
+  rule('elsewhere'), elsewhere,
+  rule('contact'), contact,
+  '',
+  '  any page as text:  curl markart.dev/mste   ·   curl markart.dev/research/tiny-lm',
+  '',
+].join('\n'));
+
+// one text file per page, from the same sections the search index uses
+for (const page of index) {
+  const rel = page.u.slice(1, -1), url = `https://markart.dev${page.u}`;
+  const body = page.s.map(([h, b]) => `${h ? rule(h) : ''}${wrap(b, 76, '  ')}`).join('\n');
+  const file = join(ROOT, 'txt', `${rel}.txt`);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${page.t}\n${'='.repeat(page.t.length)}\n\n  ${url}\n\n${body}\n\n  the front page:  curl markart.dev\n`);
+}
+
+/* ---------- solutions/index.json ---------- */
+// Every file under solutions/files/ becomes a row on /solutions/. The name
+// says what it is: dayN.py / dayNp2.py (Advent of Code, folder aoc-YYYY),
+// 4A.py (Codeforces contest 4, problem A), CSES1635.py, BIO2026-1A.py.
+// To add a solution, drop the file in and run this script.
+{
+  const base = join(ROOT, 'solutions', 'files');
+  const out = [];
+  for (const set of existsSync(base) ? readdirSync(base).sort() : []) {
+    for (const file of readdirSync(join(base, set)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
+      const src = readFileSync(join(base, set, file), 'utf8');
+      const name = file.replace(/\.[a-z0-9]+$/i, '');
+      let group = set, title = name, link = '', m;
+      if ((m = set.match(/^aoc-(\d{4})$/)) && /^day\d+(p\d)?$/.test(name)) {
+        const [, day, , part] = name.match(/^day(\d+)(p(\d))?$/);
+        group = `Advent of Code ${m[1]}`; title = `Day ${day}, part ${part || 1}`; link = `https://adventofcode.com/${m[1]}/day/${day}`;
+      } else if ((m = name.match(/^(\d+)([A-Z]\d?)$/))) {
+        group = 'Codeforces'; title = `${m[1]}${m[2]}`; link = `https://codeforces.com/problemset/problem/${m[1]}/${m[2]}`;
+      } else if ((m = name.match(/^CSES(\d+)$/))) {
+        group = 'CSES'; title = `Task ${m[1]}`; link = `https://cses.fi/problemset/task/${m[1]}`;
+      } else if ((m = name.match(/^BIO(\d{4})-(\d)([A-Z])$/))) {
+        group = 'British Informatics Olympiad'; title = `${m[1]}, question ${m[2]}(${m[3].toLowerCase()})`;
+      }
+      const lang = { py: 'Python', rs: 'Rust', cpp: 'C++', c: 'C' }[file.split('.').pop()] || file.split('.').pop();
+      out.push({ group, title, link, lang, file: `${set}/${file}`, lines: src.split('\n').filter((l) => l.trim()).length, bytes: Buffer.byteLength(src) });
+    }
+  }
+  if (out.length) writeFileSync(join(ROOT, 'solutions', 'index.json'), JSON.stringify(out));
+}
+
+/* ---------- deploy.json ---------- */
+try {
+  const [sha, date, ...subject] = git('log', '-1', '--format=%H %cI %s').trim().split(' ');
+  if (/^[0-9a-f]{40}$/.test(sha)) writeFileSync(join(ROOT, 'deploy.json'), JSON.stringify({ commit: sha, date, subject: subject.join(' ') }));
+} catch {}
+
+console.log(`site: ${index.length} pages indexed → search.json (${(JSON.stringify(index).length / 1024).toFixed(0)} KB), updated.json, txt/, deploy.json`);

@@ -1,0 +1,33 @@
+stats
+=====
+
+  https://markart.dev/stats/
+
+  stats GitHub, in numbers Everything here comes from my public GitHub and
+  is rebuilt with the site every day. Times are UK time, and commits only
+  count the ones GitHub links to my account. — contributions, last 12 months
+  — commits — public repos — day longest streak The numbers couldn’t load
+  just now. Try again in a bit. The charts on this page are drawn with
+  JavaScript.
+
+When I commit
+-------------
+  by hour of the day by day of the week
+
+Contributions by month
+----------------------
+  last 12 months, the first and last are partial
+
+Languages
+---------
+  share of code across my own public repos, by bytes
+
+Repos
+-----
+  Repo Language Commits Last push
+
+Merged upstream
+---------------
+  Pull requests merged into other people’s repos.
+
+  the front page:  curl markart.dev

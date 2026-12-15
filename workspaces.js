@@ -286,7 +286,7 @@
   /* ------------------------------------------------------------------
      Projects: the list drives the preview window
      ------------------------------------------------------------------ */
-  const rows = [...document.querySelectorAll('.prow')];
+  let rows = [...document.querySelectorAll('.prow')];
   const previews = new Map([...document.querySelectorAll('.pv')].map((p) => [p.dataset.slug, p]));
   const pvPath = document.getElementById('pv-path');
   const listWin = document.querySelector('.win-plist');
@@ -294,7 +294,8 @@
   const pvBody = document.getElementById('pv-body');
   let selIdx = 0;
   // previews stack into one strip in list order; --sel slides it along
-  rows.forEach((r, i) => previews.get(r.dataset.slug)?.style.setProperty('--i', i));
+  const indexPreviews = () => rows.forEach((r, i) => previews.get(r.dataset.slug)?.style.setProperty('--i', i));
+  indexPreviews();
 
   function select(i, scroll = false) {
     if (!rows.length) return;
@@ -319,14 +320,15 @@
     Desk.openFrom(previewWin, row.href, [listWin]);
   }
 
-  rows.forEach((r, i) => {
-    r.addEventListener('pointerenter', (e) => { if (deskMode && e.pointerType === 'mouse') select(i); });
-    r.addEventListener('focus', () => { if (deskMode) select(i); });
+  // rows.indexOf, not a captured index: the sort menu reorders the list
+  rows.forEach((r) => {
+    r.addEventListener('pointerenter', (e) => { if (deskMode && e.pointerType === 'mouse') select(rows.indexOf(r)); });
+    r.addEventListener('focus', () => { if (deskMode) select(rows.indexOf(r)); });
     r.addEventListener('click', (e) => {
       if (!deskMode || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      select(i);
-      openProject(i);
+      select(rows.indexOf(r));
+      openProject(rows.indexOf(r));
     });
   });
   previewWin?.addEventListener('click', (e) => {
@@ -334,6 +336,75 @@
     openProject(selIdx);
   });
   if (rows.length) select(0);
+
+  /* ------------------------------------------------------------------
+     Projects: sort menu. The numbers are each project's GitHub repo in
+     /stats.json (data-repo on the row). Projects with no public repo go
+     last; the upstream/ rows are other people's repos and stay put.
+     ------------------------------------------------------------------ */
+  /* Projects: a sparkline on every row with a repo. One bar per week for the
+     last 52 weeks, all rows on the same axis and the same scale, so a glance
+     shows which projects are alive. From /stats.json. */
+  (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)).then((d) => {
+    if (!d) return;
+    const WEEKS = 52, DAY = 86400000, now = Date.now();
+    const per = {}; let peak = 1;
+    for (const [day, list] of Object.entries(d.commits.byDay)) {
+      const w = WEEKS - 1 - Math.floor((now - Date.parse(day + 'T12:00:00Z')) / (7 * DAY));
+      if (w < 0 || w >= WEEKS) continue;
+      for (const [repo] of list) { const a = (per[repo] ||= new Array(WEEKS).fill(0)); a[w]++; if (a[w] > peak) peak = a[w]; }
+    }
+    document.querySelectorAll('.prow[data-repo]').forEach((a) => {
+      const weeks = per[`markart25/${a.dataset.repo}`];
+      if (!weeks) return;
+      const total = weeks.reduce((x, y) => x + y, 0);
+      // square-root height: one commit is still visible next to a 40-commit week
+      const bars = weeks.map((n, i) => (n ? `<rect x="${i * 1.5}" y="${(12 - Math.max(3, Math.sqrt(n / peak) * 12)).toFixed(1)}" width="1.1" height="${Math.max(3, Math.sqrt(n / peak) * 12).toFixed(1)}"/>` : '')).join('');
+      const span = document.createElement('span');
+      span.className = 'pr-spark';
+      span.title = `${total} commit${total === 1 ? '' : 's'} in the last 12 months, by week`;
+      span.innerHTML = `<svg viewBox="0 0 ${WEEKS * 1.5} 12" width="${WEEKS * 1.5}" height="12" aria-hidden="true"><line x1="0" y1="11.75" x2="${WEEKS * 1.5}" y2="11.75"/>${bars}</svg>`;
+      a.querySelector('.pr-name').after(span);
+    });
+  }).catch(() => {});
+
+  const sortSel = document.getElementById('plist-sort');
+  if (sortSel) {
+    const list = document.querySelector('.plist');
+    const divider = list.querySelector('.plist-group');
+    const built = [...list.children].filter((li) => li !== divider && !li.matches('.plist-group ~ li'));
+    const row = (li) => li.querySelector('.prow');
+    built.forEach((li) => { row(li).querySelector('.pr-tag').dataset.tag = row(li).querySelector('.pr-tag').textContent; });
+    const ago = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const kb = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
+    const SHOW = {
+      created: (r) => `started ${ago(r.created)}`,
+      pushed: (r) => `pushed ${ago(r.pushed)}`,
+      commits: (r) => `${r.commits} commit${r.commits === 1 ? '' : 's'}`,
+      stars: (r) => `${r.stars} star${r.stars === 1 ? '' : 's'}`,
+      bytes: (r) => `${kb(r.bytes)} of code`,
+    };
+    let statsP = null;
+    sortSel.addEventListener('change', async () => {
+      const key = sortSel.value;
+      const stats = key && key !== 'name' ? await (statsP ||= (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null))) : null;
+      const repos = new Map((stats?.repos || []).map((r) => [r.name, r]));
+      const repo = (li) => repos.get(row(li).dataset.repo);
+      const val = (li) => { const r = repo(li); return !r ? null : key === 'created' || key === 'pushed' ? Date.parse(r[key]) : r[key] ?? 0; };
+      const current = rows[selIdx];
+      let order = built;
+      if (key === 'name') order = [...built].sort((a, b) => row(a).dataset.slug.localeCompare(row(b).dataset.slug));
+      else if (key && stats) order = [...built].sort((a, b) => (val(a) === null) - (val(b) === null) || val(b) - val(a));
+      order.forEach((li) => {
+        list.insertBefore(li, divider);
+        const tag = row(li).querySelector('.pr-tag'), r = repo(li);
+        tag.textContent = SHOW[key] && stats ? (r ? SHOW[key](r) : 'no public repo') : tag.dataset.tag;
+      });
+      rows = [...document.querySelectorAll('.prow')];
+      indexPreviews();
+      select(Math.max(0, rows.indexOf(current)));
+    });
+  }
 
   /* ------------------------------------------------------------------
      Other windows that open into a page (research, the upstream PR)
@@ -549,4 +620,71 @@
       timeout: 9000,
     }), 1400);
   }
+  /* elsewhere: the solutions card counts the real files */
+  fetch('/solutions/index.json').then((r) => r.json()).then((rows) => {
+    const el = document.getElementById('e-solutions');
+    if (el && rows.length) el.textContent = rows.length;
+  }).catch(() => {});
+  /* ------------------------------------------------------------------
+     Since you were last here. The browser remembers when you last opened
+     the site (localStorage, never sent anywhere). On the next visit, project
+     rows with commits since then get a dot, tiles whose page changed get an
+     "updated" tag, and one notification sums it up. The comparison time is
+     fixed for the whole tab session, so the marks survive moving around.
+     Times are UK time, like the commit times in /stats.json.
+     ------------------------------------------------------------------ */
+  (async () => {
+    const since = window.Desk?.since || '';
+    if (!since) { // first visit: nothing to compare with, but remember what was seen
+      fetch('/updated.json').then((r) => r.json()).then((u) => window.Desk?.sawUpdated?.(u)).catch(() => {});
+      return;
+    }
+    let announce = false;
+    try { announce = !sessionStorage.getItem('since-told'); sessionStorage.setItem('since-told', '1'); } catch {}
+    const [sinceDay] = since.split(' ');
+    // commits count from the data the visitor last saw, not from the visit itself (see desk.js)
+    const cut = window.Desk?.sinceData || since, [cutDay] = cut.split(' ');
+    const seen = window.Desk?.seenUpdated;
+    const [stats, updated] = await Promise.all([
+      (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)),
+      fetch('/updated.json').then((r) => r.json()).catch(() => ({})),
+    ]);
+    const when = new Date(`${sinceDay}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const fresh = {}; // repo → commits since the last visit
+    if (stats) {
+      for (const [day, list] of Object.entries(stats.commits.byDay)) {
+        if (day < cutDay) continue;
+        for (const [repo, , time] of list) if (`${day} ${time}` > cut) fresh[repo] = (fresh[repo] || 0) + 1;
+      }
+    }
+    // a page is new if its date differs from the one this browser saw last time;
+    // without that record, if it changed on a later day than the last visit
+    const changed = (href) => (updated[href] ? (seen ? updated[href] !== seen[href] : updated[href] > sinceDay) : false);
+    window.Desk?.sawUpdated?.(updated);
+    const lines = [];
+    document.querySelectorAll('.prow').forEach((a) => {
+      const n = a.dataset.repo ? fresh[`markart25/${a.dataset.repo}`] || 0 : 0;
+      const page = changed(a.getAttribute('href'));
+      if (!n && !page) return;
+      const dot = document.createElement('i');
+      dot.className = 'pr-new';
+      dot.title = [n ? `${n} new commit${n === 1 ? '' : 's'}` : '', page ? 'page updated' : ''].filter(Boolean).join(' · ') + ` since ${when}`;
+      a.querySelector('.pr-name').appendChild(dot);
+      if (n) lines.push([n, `${a.querySelector('.pr-name').textContent.trim()}: ${n} new commit${n === 1 ? '' : 's'}`]);
+    });
+    let pages = 0;
+    document.querySelectorAll('a.win-r[href]').forEach((a) => {
+      if (!changed(a.getAttribute('href'))) return;
+      pages++;
+      const tag = document.createElement('span');
+      tag.className = 'wh-new';
+      tag.textContent = 'updated';
+      tag.title = `changed since ${when}`;
+      a.querySelector('.win-head')?.appendChild(tag);
+    });
+    if (!announce || (!lines.length && !pages)) return;
+    lines.sort((a, b) => b[0] - a[0]);
+    const body = [...lines.slice(0, 3).map((l) => l[1]), lines.length > 3 ? `and ${lines.length - 3} more project${lines.length - 3 === 1 ? '' : 's'}` : '', pages ? `${pages} page${pages === 1 ? '' : 's'} updated` : ''].filter(Boolean).join('\n');
+    setTimeout(() => window.Desk?.notify?.({ app: 'welcome back', title: `since ${when}`, body, timeout: 9000 }), 1400);
+  })();
 })();

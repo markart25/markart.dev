@@ -1,0 +1,15 @@
+solutions
+=========
+
+  https://markart.dev/solutions/
+
+  solutions Puzzles and contest problems I’ve solved Advent of Code,
+  Codeforces, CSES and the British Informatics Olympiad. This page is a
+  listing of the files themselves: nothing here is typed by hand, so the
+  counts and the code are whatever is in the folder. Click a row to read the
+  solution. – solutions – lines of code, blank lines left out – places they
+  come from loading the list… Puzzle inputs and puzzle text aren’t here:
+  Advent of Code asks people not to share them. The links go to the original
+  problems.
+
+  the front page:  curl markart.dev

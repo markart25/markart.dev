@@ -42,10 +42,12 @@
     term.textContent = name.toLowerCase();
     count.textContent = rows.length ? `${rows.length} match${rows.length === 1 ? '' : 'es'}` : '0 matches';
     list.textContent = '';
-    if (!rows.length) {
+    // "_notes" in the map: a line about a tool whose builds were too small for a page
+    const noteText = MAP._notes?.[key];
+    if (!rows.length || noteText) {
       const li = document.createElement('li');
       li.className = 'tr-empty';
-      li.textContent = `nothing written up with ${name} yet.`;
+      li.textContent = noteText || `nothing written up with ${name} yet.`;
       list.appendChild(li);
     }
     rows.forEach(([href, title, note], i) => {
@@ -54,7 +56,8 @@
       a.className = 'tr-item';
       a.href = href;
       a.style.setProperty('--i', i);
-      const kind = href.startsWith('/research/') ? 'research' : 'project';
+      const kind = href.startsWith('/research/') ? 'research' : href.startsWith('http') ? 'github ↗' : 'project';
+      if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
       a.innerHTML = '<span class="tr-kind"></span><span class="tr-title"></span><span class="tr-note"></span>';
       a.children[0].textContent = kind;
       a.children[1].textContent = title;
@@ -93,7 +96,7 @@
   // results open out of this window (the same morph as everywhere else)
   list.addEventListener('click', (e) => {
     const a = e.target.closest('a.tr-item');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    if (!a || a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     const Desk = window.Desk;
     if (!Desk?.ws?.deskMode || !Desk.openFrom) return;
     e.preventDefault();

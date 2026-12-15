@@ -1,0 +1,96 @@
+mste
+====
+
+  https://markart.dev/mste/
+
+  mste Python · curses · AUR · MIT A nano-style terminal text editor that
+  borrows its colours from your shell. Zero dependencies, around a thousand
+  lines of Python, and it retints itself the moment your ANSI palette
+  changes. View on GitHub AUR package Python curses AUR MIT ~1k LOC 0 deps
+  mark@mark ~/src/mste mste — hello.py UTF-8 · PY · 24 lines 1 # hello.py —
+  a tiny greeting 2 from sys import argv 3 4 def greet (name: str ) -> None:
+  5 print ( f"hello, {name}!" ) 6 7 if __name__ == "__m ain__": 8 name =
+  argv[ 1 ] if len (argv) > 1 else "world" 9 greet(name) hello.py · modified
+  Ln 7, Col 14 · spaces:4 · UTF-8 ^S Save ^X Exit ^W Where Is ^K Cut Line ^U
+  Paste ^O Write Out ^G Help
+
+Why I built it
+--------------
+  I like nano. It gets out of the way, the keybindings live at the bottom of
+  the screen so I never have to remember them, and quitting takes exactly
+  one keypress. But nano doesn't know about my theme — whenever pywal
+  retints my terminal to match my wallpaper, nano stays beige. mste is what
+  came out of a weekend of wanting an editor that felt like nano and looked
+  like the rest of my rice. It reads only ANSI colour indices, so the moment
+  the terminal palette changes the editor is already wearing the new colours
+  — no config reload, no restart.
+
+Watch it run
+------------
+  A real session, 20 seconds long: typing, undo and redo, a search, a save
+  and the help screen. recording · mste 0.4.0 editing notes.txt the real
+  program, not a mock-up play Recorded from the actual editor with its
+  default config. The red here is whatever your terminal calls colour 1; on
+  this page it is drawn in the site’s accent colour.
+
+What it does
+------------
+  Five things, as well as I could make them: Nano-style keybindings covered
+  Retints with the terminal palette live Save / Save As with unsaved-changes
+  warning solid Incremental search (^W) good Cut / paste a line (^K / ^U)
+  line-only ~1k lines of Python 0 deps beyond stdlib 16 ANSI colour slots 2
+  files to read
+
+Keybindings cheat sheet
+-----------------------
+  If you've used nano, you already know them. The help bar at the bottom of
+  the editor spells out the common ones, and these are the full set shipped
+  today: Ctrl + S Save Ctrl + O Save As Ctrl + X Exit Ctrl + W Search (Where
+  Is) Ctrl + K Cut line Ctrl + U Paste line Ctrl + G Help overlay Ctrl + C
+  Cursor position
+
+How the theming works
+---------------------
+  mste doesn't store hex codes anywhere. It stores integers — the 16 ANSI
+  slots that every modern terminal exposes — and asks curses to look them up
+  at paint time. So the editor is always rendering with whatever colours the
+  terminal currently holds. 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 normal
+  bright On first launch mste drops a config at ~/.config/mste/config.conf.
+  It's tiny on purpose — one slot per UI element: #
+  ~/.config/mste/config.conf # values are 0–15 ANSI palette indices [ui]
+  title_bar.fg = 0 title_bar.bg = 4 # blue 'frame' status_bar.fg = 15
+  status_bar.bg = 8 help_bar.key = 6 # ctrl-x chip help_bar.label = 7
+  line_numbers = 8 cursor_line = 12 modified_marker = 11 Swap any number,
+  save the file, re-open mste — new look. Change your terminal palette with
+  pywal, open mste — new look again, with the same config. That's the whole
+  trick.
+
+Install
+-------
+  If it’s Arch, the AUR line below is the quickest way. On any other distro,
+  skip to the pip steps underneath: they work the same everywhere. (A
+  browser can’t tell us which distro you run.) The AUR is Arch-only, so skip
+  the first block and use the pip steps underneath. mste works in any macOS
+  terminal that supports curses. mste needs Python’s curses module, which
+  Python for Windows doesn’t include, and it is only listed as working on
+  Linux and macOS terminals. Run it inside WSL and follow the pip steps
+  there. These are terminal programs, so there is nothing to install on this
+  device. Open this page on a computer when you want to try it. On Arch,
+  it's in the AUR. Any AUR helper picks it up: install $ yay -S mste::
+  Resolving dependencies...:: Cloning mste build files... ==> Making
+  package: mste 0.4.2-1 ==> Checking runtime dependencies... ==> Package
+  built: mste-0.4.2-1-any.pkg.tar.zst ==> Installed: mste 0.4.2-1 $ mste
+  notes.txt (opens the editor) Prefer pip? The repo installs cleanly too:
+  git clone https://github.com/markart25/mste cd mste pip install --user.
+  mste notes.txt
+
+What's next
+-----------
+  On the shortlist. Nothing promised, but the next weekend it gets picked
+  up: Syntax highlighting via a pluggable rule file (still palette-indexed,
+  no truecolor). Mouse support — click to move the cursor, drag to select.
+  Multi-line selection and cut / copy / paste of a range, not just whole
+  lines. Soft wrap toggle for prose files. A proper:w!cmd -style "pipe
+  buffer through a shell command" prompt. View on GitHub →
+
+  the front page:  curl markart.dev

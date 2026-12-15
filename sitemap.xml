@@ -38,6 +38,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://markart.dev/pico-adblocker/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://markart.dev/markart-dev/</loc>
     <priority>0.7</priority>
   </url>
@@ -104,6 +108,10 @@
   </url>
   <url>
     <loc>https://markart.dev/shelf/</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/solutions/</loc>
     <priority>0.6</priority>
   </url>
   <url>

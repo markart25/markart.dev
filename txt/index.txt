@@ -1,0 +1,137 @@
+markart.dev
+===========
+
+  hi, i'm mark. you asked with curl, so here is the site as text.
+  the real thing is a desktop in your browser: https://markart.dev
+
+about
+-----
+
+  I’m taking maths, CS, DT, triple science, geography, French and
+  English. The plan is A-level double maths, physics and CS, then
+  something in that direction.
+
+  My daily driver is Arch Linux with Hyprland; the dotfiles are here.
+  When I’m not writing code I’m usually playing something. Ultrakill and
+  Haste are at the top right now.
+
+  from              Russia
+  based             UK
+  daily             Arch · Hyprland
+  learning          Rust · ML
+  hardware          ESP32 · RP Pico 2
+  hobby             FPV drones
+
+projects
+--------
+
+  mste              https://markart.dev/mste/
+    A small nano-style terminal text editor in Python, themed by your
+    terminal colours.
+
+  vibe              https://markart.dev/vibe/
+    Keeps your machine awake while Claude Code works: on a timer, until
+    a time of day, or until Claude is done.
+
+  markdots          https://markart.dev/markdots/
+    My Hyprland dotfiles for Arch Linux, themed from the wallpaper with
+    pywal.
+
+  dice-bot          https://markart.dev/dice-bot/
+    A Discord dice-rolling bot, self-hosted in Docker on my home server.
+
+  home server       https://markart.dev/homeserver/
+    A self-hosted home lab running my sites, Nextcloud and more, all in
+    Docker behind Cloudflare.
+
+  blackjack-rust    https://markart.dev/blackjack-rust/
+    A realistic terminal blackjack game, written with very little AI.
+    Full casino rules: split, double down, dealer peek and a six-deck
+    shoe.
+
+  glare             https://markart.dev/glare/
+    A 3D-shaded ASCII eye that lives in your terminal and watches your
+    cursor. The real Rust runs on its page as WebAssembly.
+
+  facial sentiment  https://markart.dev/facial-sentiment/
+    A real-time webcam emotion classifier: a custom PyTorch CNN labels
+    faces happy or sad, with OpenCV Haar for detection.
+
+  handheld GPS      https://markart.dev/handheld-gps/
+    A pocket GPS unit I designed, soldered and programmed. XIAO ESP32-C3
+    parses live NMEA from an Air530 module, one button cycles five
+    screens on an RGB LCD.
+
+  pico-adblocker    https://markart.dev/pico-adblocker/
+    A DNS ad blocker on a Raspberry Pi Pico 2 W. Ad and tracker domains
+    get 0.0.0.0; everything else is forwarded to a real resolver.
+
+  markart.dev       https://markart.dev/markart-dev/
+    This site: plain HTML, CSS and vanilla JS, no build step. Also at
+    artyukhov.co.uk. Accent colour pulled from a random wallpaper,
+    deployed via Actions to my own home server.
+
+  markfolio         https://markart.dev/markfolio/
+    My earlier portfolio: Astro + React on GitHub Pages. Pulls every
+    public repo at build time and re-themes itself pywal-style from the
+    wallpaper.
+
+  tennis            https://markart.dev/tennis/
+    A Rust CLI for printing stylish CSV tables. I added the --sigs
+    (significant figures) flag. PR #95 merged.
+
+  unixporn-dots     https://markart.dev/unixporn-dots/
+    A community gallery of r/unixporn setups. I submitted markdots, my
+    Hyprland dotfiles. PR #62 merged.
+
+research
+--------
+
+  How compressible is English?
+    Is the real limit of English compression nearer 40% or 90%?
+    https://markart.dev/research/shannon-entropy/
+
+  Optimised n-body
+    How much speed does an O(n²) simulation get from a language rewrite
+    alone?
+    https://markart.dev/research/nbody/
+
+  Anti-fingerprinting browser
+    Which fingerprinting surfaces can be made uniform without breaking
+    sites?
+    https://markart.dev/research/anti-fingerprinting/
+
+  What do tiny LMs actually learn?
+    Does a small next-char model pick up language structure as a side
+    effect?
+    https://markart.dev/research/tiny-lm/
+
+  Scaling laws on a laptop
+    Do large-scale scaling trends still show up on laptop-sized models?
+    https://markart.dev/research/scaling-laws/
+
+  P vs NP through SAT solvers
+    Why do some NP-complete instances take vastly longer to solve than
+    others?
+    https://markart.dev/research/p-vs-np/
+
+elsewhere
+---------
+
+  /now/             What I’m working on right now
+  /uses/            The software I use
+  /devices/         The machines I use
+  /shelf/           What I’m reading and playing
+  /stats/           My GitHub in numbers
+  /resources/       Things I’ve made for other people
+  /solutions/       Puzzles and contest problems I’ve solved
+  /wallpapers/      Every wallpaper and its colours
+
+contact
+-------
+
+  github            markart25
+  email             mark@artyukhov.co.uk
+  discord           markart25
+
+  any page as text:  curl markart.dev/mste   ·   curl markart.dev/research/tiny-lm

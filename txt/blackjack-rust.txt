@@ -1,0 +1,124 @@
+blackjack-rust
+==============
+
+  https://markart.dev/blackjack-rust/
+
+  blackjack-rust Rust · CLI · one main.rs · US rules Written with very
+  little AI. No copy-pasted chunks of code: I typed every line of it myself.
+  A terminal blackjack game, written from scratch in Rust while learning the
+  language. A dealer, a player, a six-deck shoe, splits, double-down,
+  naturals that pay 3:2, and chip balances that persist to a CSV so you can
+  quit a session and come back later. One file, no frameworks. View on
+  GitHub See a session ↓ very little AI Rust Cargo CLI MIT One runtime dep:
+  rand
+
+What's actually in it
+---------------------
+  A plain yes/no list of what the game does and what it doesn't, pulled
+  straight from the code rather than from the pitch. Rule blackjack-rust
+  Note Six-deck shoe (312 cards) Yes Shuffled before every hand; rebuilt
+  when fewer than 15 cards remain Natural pays 3:2 Yes player_chips += bet *
+  3 / 2 Dealer peek for natural Yes Dealer checks for 21 before the player
+  acts; player hit loop is skipped Dealer hits on soft 17 Yes (H17) Loop
+  condition is dealer_total <= 16 || (dealer_total == 17 && aces >= 1), so a
+  soft 17 keeps drawing Split pairs Yes, once Only on first decision, no
+  re-split Double down Yes Only on first decision, if you have the chips
+  Double after split No Split hands only offer hit or stand Insurance /
+  surrender No Not implemented 21-after-hit counts as natural No Any hit
+  clears the natural flag → pays 1:1 Chip balances persist Yes Your row in
+  saves.csv (name, password, chips) is rewritten with the new total on exit
+
+What it actually prints
+-----------------------
+  Cards are drawn one at a time as seven-line boxes of box-drawing
+  characters with just the value on them — no suits (the shoe tracks values,
+  not suits). Dealer's hole card stays face-down as a hatched box until the
+  player has finished their hand. $./target/debug/blackjack (a large
+  ASCII-art “cli blackjack” banner prints here; cut to save space) Welcome
+  to CLI blakjack written in rust. - the rules are pretty simple as long as
+  you know the blackjack rules. if you dont please refer to
+  https://www.wikihow.com/Play-Blackjack or similar to learn the game - this
+  is a one player game against a dealer - the game uses US rules instead of
+  UK rules. please login below or make a new save name: guest chips: 1000
+  Enter your account name: guest Enter your password: guest Login
+  successful! Amount of chips: 1000 Keep Playing: 1 Stop: 2 1 Cards
+  remaining: 312 Amount of chips: 1000 Your Bet: 50 ---------- DEALER CARDS
+  ┌─────────┐ │ 10 │ │ │ │ │ │ │ │ 10 │ └─────────┘ ┌─────────┐ │/////////│
+  │/////////│ │/////////│ │/////////│ │/////////│ └─────────┘ ----------
+  PLAYER CARDS ┌─────────┐ │ 5 │ │ │ │ │ │ │ │ 5 │ └─────────┘ ┌─────────┐ │
+  7 │ │ │ │ │ │ │ │ 7 │ └─────────┘ Hit: 1 Stand: 2 Double Down: 3 1
+  ┌─────────┐ │ 8 │ │ │ │ │ │ │ │ 8 │ └─────────┘ Hit: 1 Stand: 2 2
+  ---------- DEALER CARDS CONTINUED the dealers cards were: ┌─────────┐ │ 10
+  │ │ │ │ │ │ │ │ 10 │ └─────────┘ ┌─────────┐ │ 10 │ │ │ │ │ │ │ │ 10 │
+  └─────────┘ PUSH Amount of chips: 1000 Keep Playing: 1 Stop: 2 _ This is
+  the first hand of the recording further down, copied as it was printed,
+  with a throwaway “guest” account. What you type is echoed on its own line,
+  password included. A clean win would print YOU WON, a natural YOU WON with
+  natural, a tie PUSH, and the dealer-busts case YOU WON DEALER IS BUST.
+
+Numbers
+-------
+  312 cards in the shoe (6 × 52) 3:2 natural blackjack payout < 15 cards
+  left → reshuffle 1 source file ( main.rs )
+
+A few bits of the logic
+-----------------------
+  The game's small enough that there's no module layout to describe — it's
+  all in one main.rs with a handful of helpers. The parts worth calling out:
+  Soft-ace handling is a counter, not a type. Cards are plain i32 s and an
+  ace is just 11. Each hand keeps a player_amount_aces count; if the total
+  busts and there's an ace still worth 11, the total loses 10 and the
+  counter drops by one. It works — it's also the first thing I'd refactor
+  behind a Hand type if I came back to this. Dealer peek happens before you
+  act. After both dealer cards are dealt, the game checks dealer_total ==
+  21. If so, dealer_blackjack is set and the player hit loop is skipped
+  entirely — no wasted hits against a natural. Save file is plain CSV. Login
+  reads saves.csv line-by-line, matches the account name, checks the
+  password, and returns the chips. On exit the matched line is rewritten
+  with the new chip total, keeping the name and password as they were. No
+  hashing yet — toy-level. Shoe is six decks, reshuffled aggressively. 24
+  copies of the thirteen face values ( 2…10, 10, 10, 10, 11 ) give a
+  312-card shoe. shuffle(&mut rng()) runs before every hand, and when fewer
+  than 15 cards remain the shoe is refilled first.
+
+Watch a game
+------------
+  Two real hands, start to finish: logging in, betting 50 each time, a push
+  and then a loss. The cards were whatever the shoe dealt. recording ·
+  blackjack-rust, two hands the real binary, not a mock-up play Recorded
+  from the compiled game with a throwaway “guest” account. The moves were
+  typed by a script: hit once, then stand.
+
+Try it
+------
+  Install Rust from your package manager (the README’s example is pacman )
+  or from rustup.rs, then run the three commands below. Install Rust from
+  rustup.rs, then run the three commands below in Terminal. Install Rust
+  from rustup.rs, and run the game in Windows Terminal or WezTerm, not the
+  old console: the cards are drawn with box-drawing characters that only
+  show properly under a UTF-8 code page. These are terminal programs, so
+  there is nothing to install on this device. Open this page on a computer
+  when you want to try it. You'll need Rust and Cargo — easiest via
+  rustup.rs. rand is the only dependency; Cargo fetches it automatically on
+  the first build. $ git clone
+  https://github.com/markart25/blackjack-rust.git $ cd blackjack-rust $
+  cargo run Compiling blackjack v0.1.0 Finished `dev` profile target(s)
+  Running `target/debug/blackjack` # a saves.csv with at least one account
+  must sit next to the binary; # the game reads and rewrites it on login and
+  exit. > _
+
+What I'd change if I came back to it
+------------------------------------
+  Model cards as a type, not an i32. Right now the shoe is Vec<i32> and an
+  ace is literally the number 11, which is why ace handling is sprinkled
+  across the hit loop, the dealer loop, the split helper, and so on. A Card
+  enum plus a Hand::score() -> Score method would collapse it all into one
+  place and let the compiler catch missed cases. Also: the split function is
+  almost a full copy of the single-hand hit loop. Pulling that out into a
+  reusable "play one hand" helper would fix the long function signature with
+  seven mutable references in it. Passwords are stored in plaintext in
+  saves.csv. Fine for a CLI game played by one person offline; absolutely
+  not what you'd ship. Would hash them (even just SHA-256 + salt) next time.
+  View on GitHub →
+
+  the front page:  curl markart.dev

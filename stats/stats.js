@@ -12,7 +12,7 @@
   };
 
   const load = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [stats, contribs] = await Promise.all([load('/stats.json'), load('/contributions.json')]);
+  const [stats, contribs] = await Promise.all([window.Desk?.stats?.() ?? load('/stats.json'), load('/contributions.json')]);
   if (!stats && !contribs) { $('stats-offline').hidden = false; return; }
 
   /* ---------- tooltip: one element shared by every mark ---------- */
@@ -131,6 +131,25 @@
   if (stats) {
     $('st-commits').textContent = fmt(stats.commits.total);
     $('st-repos').textContent = fmt(stats.repos.filter((r) => !r.fork).length);
+    // what changed since this browser was last here (Desk.since, see desk.js)
+    const since = window.Desk?.since;
+    if (since) {
+      const [day] = since.split(' ');
+      // count from the data this browser last saw, which can be older than the visit (see desk.js)
+      const cut = window.Desk.sinceData || since, [cutDay] = cut.split(' ');
+      let commits = 0;
+      for (const [d, list] of Object.entries(stats.commits.byDay)) if (d >= cutDay) for (const c of list) if (`${d} ${c[2]}` > cut) commits++;
+      const repos = stats.repos.filter((r) => !r.fork && new Date(r.created).toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16) > cut).length;
+      const when = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      const delta = (id, n) => {
+        const el = document.createElement('span');
+        el.className = n ? 'st-delta is-up' : 'st-delta';
+        el.textContent = n ? `+${fmt(n)} since you were here on ${when}` : `no change since ${when}`;
+        $(id).parentElement.appendChild(el);
+      };
+      delta('st-commits', commits);
+      delta('st-repos', repos);
+    }
     $('st-updated').textContent = ` · updated ${ukDate(stats.generated)}`;
   }
 

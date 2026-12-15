@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=19">
-  <script src="/theme.js?v=10"></script>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
   <style>
     /* short commands in the tables never break mid-flag */
     #modes .compare-table code { white-space: nowrap; }
@@ -153,6 +153,48 @@
               animated logo and buttons for all of the above, by keyboard or mouse. It adapts
               to any terminal size, down to a tiny fallback view.
             </p>
+          </section>
+
+          <section class="anchor" id="build">
+            <h2>Build your command</h2>
+            <p>
+              Pick what you want and copy the line. Every option here is a real argument of
+              <code>vibe</code>, and the page checks durations and times the same way vibe does.
+            </p>
+            <figure class="demo" id="vibe-builder">
+              <figcaption class="demo-head"><span><b>live</b> · command builder</span><span>built from vibe’s own options</span></figcaption>
+              <div class="demo-body">
+                <div class="demo-row vb-row">
+                  <label class="demo-field"><span>stay awake</span>
+                    <select class="demo-input" data-mode>
+                      <option value="timer">for a set time</option>
+                      <option value="clock">until a time of day</option>
+                      <option value="claude">until Claude Code is done</option>
+                      <option value="cmd">while a command runs</option>
+                      <option value="pid">until a process exits</option>
+                      <option value="inf">until I stop it</option>
+                    </select>
+                  </label>
+                  <label class="demo-field" data-for="timer"><span>how long</span><input class="demo-input" data-dur type="text" value="2h" size="8" spellcheck="false"></label>
+                  <label class="demo-field" data-for="clock" hidden><span>until</span><input class="demo-input" data-time type="time" value="18:30"></label>
+                  <label class="demo-field" data-for="cmd" hidden style="flex:1"><span>command</span><input class="demo-input" data-cmd type="text" value="make build" spellcheck="false"></label>
+                  <label class="demo-field" data-for="pid" hidden><span>PID or name</span><input class="demo-input" data-pid type="text" value="cargo" size="10" spellcheck="false"></label>
+                </div>
+                <div class="demo-row vb-row">
+                  <label class="demo-field"><span>screen</span><select class="demo-input" data-screen><option value="">as in my config</option><option value="on">keep it on</option><option value="off">let it turn off</option></select></label>
+                  <label class="demo-field"><span>when it ends</span><select class="demo-input" data-end><option value="">as in my config</option><option value="nothing">do nothing</option><option value="sleep">sleep</option><option value="lock">lock</option></select></label>
+                  <label class="demo-field"><span>stop below battery %</span><input class="demo-input" data-battery type="text" inputmode="numeric" size="4" placeholder="–"></label>
+                  <label class="demo-field" data-for="timer clock"><span>warn before the end</span><input class="demo-input" data-warn type="text" size="6" placeholder="–" spellcheck="false"></label>
+                  <label class="demo-field" data-for="claude" hidden><span>wait after Claude exits</span><input class="demo-input" data-grace type="text" size="6" placeholder="–" spellcheck="false"></label>
+                </div>
+                <div class="demo-row vb-row">
+                  <label class="demo-field" style="flex:1"><span>phone alerts (ntfy URL)</span><input class="demo-input" data-push type="text" placeholder="https://ntfy.sh/your-topic" spellcheck="false"></label>
+                  <label class="demo-field vb-check"><input type="checkbox" data-headless> <span>no TUI</span></label>
+                </div>
+                <div class="vb-out"><code data-out>vibe 2h</code><button class="demo-btn primary" type="button" data-copy>copy</button></div>
+                <p class="demo-note" data-note aria-live="polite"></p>
+              </div>
+            </figure>
           </section>
 
           <section class="anchor" id="claude">
@@ -322,6 +364,13 @@ vibe: kept your machine awake for 9s. sleep is allowed again.</span></div>
 
           <section class="anchor" id="install">
             <h2>Install</h2>
+            <div class="callout tip os-pick" data-os-pick hidden>
+              <p><strong data-os-lead></strong></p>
+              <p data-os="linux" hidden>vibe will hold its lock with <code>systemd-inhibit</code>, which it finds by itself. The steps below are all you need: Python 3.9 or newer and nothing else.</p>
+              <p data-os="mac" hidden>vibe will use the built-in <code>caffeinate</code>, and the <code>python3</code> that ships with macOS is enough. One catch from the README: <code>~/.local/bin</code> isn’t on your PATH by default on macOS, so add it or the <code>vibe</code> command won’t be found.</p>
+              <p data-os="windows" hidden>vibe runs on Linux and macOS only: it relies on <code>systemd-inhibit</code> or <code>caffeinate</code>, and there is no Windows version.</p>
+              <p data-os="mobile" hidden>These are terminal programs, so there is nothing to install on this device. Open this page on a computer when you want to try it.</p>
+            </div>
 <pre><code>git clone https://github.com/markart25/vibe.git
 cd vibe
 ./install.sh            # links vibe.py to ~/.local/bin/vibe
@@ -372,11 +421,13 @@ vibe log                # past sessions</code></pre>
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=14"></script>
+  <script src="/desk.js?v=20"></script>
   <script src="/copy.js?v=2"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=7"></script>
+  <script src="/prev-next.js?v=11"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/os.js?v=1"></script>
+  <script src="/demos/vibe-builder.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

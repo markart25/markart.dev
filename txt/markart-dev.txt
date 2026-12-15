@@ -1,0 +1,141 @@
+markart.dev
+===========
+
+  https://markart.dev/markart-dev/
+
+  markart.dev HTML · CSS · JavaScript · Docker · nginx · GH Actions You’re
+  already using it. The home page is a pretend Linux desktop: a
+  Hyprland-style tiling setup running in a browser tab, with workspaces, a
+  status bar, windows that open into pages and a terminal you can type into.
+  This page is one of those windows. Same site, two domains: markart.dev and
+  artyukhov.co.uk. Both point at the same container on my home server
+  through Cloudflare: the nicer-looking one and the one with my actual name
+  on it. View source on GitHub Back to the desktop HTML CSS JavaScript View
+  Transitions Docker nginx GitHub Actions GHCR Cloudflare 0 build steps
+
+The desktop
+-----------
+  The idea is that the site should look like the computer it was made on. My
+  daily driver is Arch with Hyprland ( dotfiles here ), so the home page
+  borrows its shape: a bar along the top, numbered workspaces, and tiled
+  windows with a spinning accent border on the one in focus. On a phone it
+  falls back to a normal scrolling page with the same windows stacked.
+  Everything you can do on it: Workspaces scroll · 1 – 6 · swipe on phones
+  The home page is six workspaces: hello, about, projects, research,
+  activity, contact. One scroll flick is one workspace, and the windows
+  close and reopen as you go, like switching desktops in Hyprland. Windows
+  that open into pages click any window that links somewhere The tile you
+  click grows into the full page, and the other windows on that workspace
+  shrink away. Press q and the page shrinks back into the tile it came from.
+  Project preview workspace 3 Moving down the project list scrolls a strip
+  of previews alongside it. Enter opens the selected one. Overview press o
+  or the grid button in the bar Zooms out to every workspace at once. Arrow
+  keys or a click to pick one. Fullscreen f or double-click a title Any
+  window on the home page can take over its workspace. Esc puts it back. A
+  terminal that answers press t, workspace 1 Type help. It knows ls, cd,
+  open, fastfetch, wal, hyprctl dispatch workspace and a few jokes. Tab
+  completes, arrow keys go through history. Tools that point at projects
+  workspace 2 Click a tool icon (Rust, Python, ESP32…) and it lists every
+  project and write-up that uses it. Search / or Ctrl + K, on every page A
+  launcher over every project, write-up and page, plus a few actions.
+  Wallpaper theming every page load · w for a new one theme.js picks a
+  random wallpaper, samples it on a canvas and sets the accent and an
+  eight-colour palette on:root. Borders, links, the bar and the contribution
+  graph all follow. Notifications copy an address, change the wallpaper
+  Little mako-style popups instead of alerts. The contact window’s email and
+  Discord rows copy on click. Konami code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A
+  Confetti in the palette colours and an achievement notification. That’s
+  the whole payoff.
+
+How the window opening works
+----------------------------
+  Every page is a separate HTML file, so “opening a window” is really a
+  normal page load. The trick is the browser’s cross-document
+  @view-transition. Before leaving the home page, the tile you clicked gets
+  view-transition-name: win-main, and the document window on the next page
+  has the same name. The browser sees one element in two places and morphs
+  it from the tile’s size to full screen. The other windows get their own
+  names and a class that shrinks them away. The page you came from, and
+  where its tile was, go into sessionStorage. Closing a page reads that
+  back, so the window shrinks into the exact tile it came out of, on the
+  right workspace. Browsers without cross-document view transitions get a
+  fallback: a stand-in window animated with the Web Animations API.
+
+Pipeline
+--------
+  Every edit is one git push and a night’s sleep away from this tab. No
+  preview URLs, no staging, no Vercel dashboard. local edit plain files, no
+  build ▼ git push to main triggers the workflow ▼ GitHub Actions refreshes
+  contributions.json · builds nginx:alpine + the files ▼ push to GHCR
+  ghcr.io/markart25/markart.dev:latest ▼ home server pulls the image checks
+  for a new one every morning around 5am · restarts on it ▼ you load the
+  page through Cloudflare · hi So a push goes live the next morning, not the
+  next minute. The workflow also runs on its own every day at 04:17 UTC,
+  just before the server checks, so the contribution graph on the activity
+  workspace is at most a day old even when I haven’t pushed anything. The
+  home server is an old HP Envy laptop from around 2020, behind a Cloudflare
+  tunnel, which is why there’s no public IP in your whois. If the box is
+  off, the site is off, a tradeoff I’m fine with.
+
+Stack
+-----
+  Measured from the repo, December 2026. 0 build steps 0 npm deps 2
+  stylesheets 14 small JS files ~30 KB home page JS, gzipped 2 self-hosted
+  font families style.css is shared by every page; home.css is the desktop.
+  Each JS file does one job: desk.js runs the bar, search, notifications and
+  the open/close transitions, workspaces.js switches workspaces, tiling.js
+  does fullscreen and the overview, term.js is the terminal, stack.js the
+  tool filter, github.js the activity workspace and theme.js the wallpaper
+  colours. The rest are small helpers for the project pages. The heaviest
+  thing by far is the wallpaper: full-size images, one per load. The fonts
+  (Mona Sans and JetBrains Mono) are self-hosted woff2 files, preloaded,
+  with the Latin subset only.
+
+Design decisions
+----------------
+  Choices I made on purpose, next to the usual alternative. None of these
+  are objectively correct; they’re what fits a one-person portfolio I expect
+  to keep running for ten years. Decision What people usually do What
+  markart.dev does Framework React / Next / SvelteKit None. Plain HTML.
+  Styling Tailwind, utility classes Two hand-written CSS files Build step
+  Vite, webpack, esbuild None. Files are the deployable. Page transitions A
+  single-page-app router Real pages + view transitions Deploy Vercel /
+  Netlify push-on-commit GH Actions → GHCR → home server Colour Fixed brand
+  palette Picked from a random wallpaper Fonts Google Fonts Self-hosted,
+  subset, preloaded Analytics GA, Plausible, Fathom… None. I don’t need to
+  know. CMS Markdown + static gen, headless CMS One.html per project The “no
+  analytics” line is a choice, not an accident. I’d rather have a slow page
+  than a page that quietly phones home. If someone wants to tell me they
+  liked a project, the contact workspace has my email.
+
+Why vanilla
+-----------
+  Control, longevity, fundamentals, fun. I wanted a site that still builds
+  in ten years with nothing but a text editor, that doesn’t inherit someone
+  else’s framework upgrade schedule, and that forces me to understand every
+  selector that ships. The JS frameworks I’d otherwise use are brilliant,
+  but a one-person portfolio is exactly the wrong place to carry their
+  weight. No dependency churn, no lockfile, no pnpm install breaking at 2am
+  before a demo. The reality check: writing it this way takes more time per
+  feature than reaching for a component library. That’s a feature, not a
+  bug. The constraint forces me to decide whether a feature actually earns
+  its place. Most don’t.
+
+What I’d do differently
+-----------------------
+  Component-ise the shared pieces earlier. I let the stat tiles, pill rows
+  and stack diagrams accrete across a few pages before pulling them into
+  style.css as a shared vocabulary. The second half of the project pages
+  moved much faster for it. Give project pages a <template> skeleton. Each
+  page is a hand-crafted HTML file, bar and all. That’s fine at this scale,
+  but a small include step, even a tiny bash script that stamps the bar into
+  each file, would stop a stray typo propagating across every page.
+
+Try it
+------
+  Press q and watch this window shrink back into its tile. On the home page,
+  press o for the overview. Press t, then type fastfetch. Press w a few
+  times and watch the whole palette follow the wallpaper. Press? for every
+  shortcut. View on GitHub →
+
+  the front page:  curl markart.dev

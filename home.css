@@ -146,6 +146,9 @@ a.win { text-decoration: none; color: inherit; cursor: pointer; }
   font-stretch: 125%;
   letter-spacing: -0.035em;
   line-height: 0.9;
+  /* Firefox has no "pretty": without the first line it falls back to the headings'
+     "balance" and breaks after "hi," on a phone */
+  text-wrap: wrap;
   text-wrap: pretty;
 }
 .hello-name {
@@ -172,14 +175,22 @@ a.win { text-decoration: none; color: inherit; cursor: pointer; }
 }
 @keyframes caret-blink { 50% { opacity: 0; } }
 
+.hello-ledes { font-size: clamp(1.02rem, 1.25vw, 1.2rem); }
 .hello-lede {
   max-width: 38ch;
   margin: 0;
-  font-size: clamp(1.02rem, 1.25vw, 1.2rem);
+  font-size: inherit;
   line-height: 1.55;
   color: var(--muted);
 }
 .hello-lede strong { color: var(--text); font-weight: 650; }
+/* the same words in Russian, dim: beside the English where the window is wide
+   enough for two columns, under it where it is not */
+.hello-ledes { display: grid; gap: 0.9rem 2.2rem; align-items: start; }
+.hello-lede-ru { color: var(--muted-soft); }
+@container (min-width: 680px) {
+  .hello-ledes { grid-template-columns: minmax(0, 38ch) minmax(0, 38ch); }
+}
 .hello-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 .hello-hint {
   margin: 0.4rem 0 0;
@@ -348,6 +359,19 @@ a.win { text-decoration: none; color: inherit; cursor: pointer; }
    3 · projects (yazi list + preview)
    ===================================================================== */
 .plist-body { padding: 0.45rem; }
+.plist-tools { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; padding: 0.15rem 0.3rem 0.45rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted-soft); }
+html:not(.js) .plist-tools { display: none; }
+.plist-sort { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.22rem 0.45rem; cursor: pointer; color-scheme: dark; }
+.plist-sort:hover, .plist-sort:focus-visible { border-color: var(--accent-line); }
+/* our own arrow, so the menu looks the same in every browser */
+.plist-sort {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 1.7em;
+  background-image: var(--select-arrow);
+  background-position: right 0.6em center;
+  background-size: 0.68em auto;
+  background-repeat: no-repeat;
+}
 .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
 .plist li { margin: 0; }
 .prow {
@@ -1285,3 +1309,30 @@ html.booting body::after {
   to { opacity: 0; transform: scale(1.04); filter: blur(6px); }
 }
 @media (max-width: 560px) { .boot-ok { width: 7ch; } .boot { font-size: 0.68rem; } }
+
+/* commit sparkline on a project row (workspaces.js) */
+.prow:has(.pr-spark) { grid-template-columns: 1fr auto auto; }
+.pr-spark { align-self: center; line-height: 0; color: var(--accent); }
+.pr-spark svg { display: block; }
+.pr-spark rect { fill: currentColor; }
+.pr-spark line { stroke: currentColor; stroke-width: 0.5; opacity: 0.25; }
+.desk-mode .prow.is-selected .pr-spark { color: rgba(12, 12, 17, 0.75); }
+html:not(.desk-mode) .prow:has(.pr-spark) { grid-template-columns: 1fr auto; }
+html:not(.desk-mode) .prow:has(.pr-spark) .pr-tag { grid-column: 1 / -1; }
+.desk-mode .prow:has(.pr-spark) .pr-tag { max-width: 8.5rem; }
+
+/* grep in the terminal */
+.term-grep { white-space: normal; overflow-wrap: anywhere; }
+.term-grep .tg-file { color: var(--accent); }
+.term-grep mark { background: var(--accent); color: var(--on-accent); border-radius: 2px; padding: 0 0.15em; }
+
+/* pico-adblocker preview: the board's serial output */
+.pv-dns { display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1rem; }
+.pv-dnslog { margin: 0; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.45); font: 0.9rem/1.8 var(--font-mono); color: var(--text); }
+.pv-dnslog .b { color: #f58a8a; font-weight: 700; }
+.pv-dnslog .f { color: #8fd6a0; }
+
+/* since you were last here (workspaces.js) */
+.pr-new { display: inline-block; width: 0.42rem; height: 0.42rem; margin-left: 0.5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0.5rem var(--accent); vertical-align: middle; }
+.desk-mode .prow.is-selected .pr-new { background: var(--on-accent); box-shadow: none; }
+.wh-new { margin-left: auto; padding: 0.05rem 0.45rem; border-radius: 999px; background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18); color: var(--accent); font-size: 0.66rem; letter-spacing: 0.02em; }

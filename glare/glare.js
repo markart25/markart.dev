@@ -90,6 +90,7 @@
     last = t;
     const ptr = x.glare_frame(t, dt, cols, rows);
     const cells = new Uint32Array(x.memory.buffer, ptr, cols * rows);
+    lastCells = cells.slice(); // kept so the frame on screen can be copied as text
     px.fill(0xff000000);
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -113,6 +114,7 @@
     }
   }
 
+  let lastCells = null;
   let raf = 0, visible = true, running = !reduce.matches;
   function loop() {
     raf = 0;
@@ -159,6 +161,40 @@
   };
   let raging = false;
   host.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => { ACTS[b.dataset.act](); if (!running) draw(); }));
+  // Save the eye: the frame that is on screen, as plain text (the glyphs,
+  // no colour) or as a PNG of the canvas.
+  const frameText = () => {
+    if (!lastCells) return '';
+    const lines = [];
+    for (let r = 0; r < rows; r++) {
+      let line = '';
+      for (let c = 0; c < cols; c++) line += String.fromCharCode(lastCells[r * cols + c] & 0xff);
+      lines.push(line.replace(/\s+$/, ''));
+    }
+    while (lines.length && !lines[0]) lines.shift();
+    while (lines.length && !lines[lines.length - 1]) lines.pop();
+    return lines.join('\n');
+  };
+  const flash = (btn, text) => { const old = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.textContent = text; setTimeout(() => { btn.textContent = old; }, 1600); };
+  host.querySelector('[data-save="text"]')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget; // gone from the event by the time the copy has finished
+    let ok = false;
+    try { await navigator.clipboard.writeText(frameText()); ok = true; } catch {}
+    flash(btn, ok ? `copied ${cols}×${rows} characters` : 'could not copy');
+  });
+  host.querySelector('[data-save="png"]')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    canvas.toBlob((blob) => {
+      if (!blob) return flash(btn, 'could not save');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `glare-${palettes[x.glare_palette()] || 'eye'}.png`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      flash(btn, 'saved');
+    }, 'image/png');
+  });
+
   // keys work while the eye has focus, so they never fight the site's own shortcuts
   const KEYS = { c: 'palette', p: 'palette', b: 'blink', ' ': 'blink', g: 'glitch', r: 'rage', h: 'hud', '+': 'wider', '=': 'wider', '-': 'narrower' };
   canvas.addEventListener('keydown', (e) => {

@@ -1,0 +1,42 @@
+uses
+====
+
+  https://markart.dev/uses/
+
+  uses Software I reach for every day A running list of the tools I actually
+  open every day. See devices for the machines these run on.
+
+OS & window managers
+--------------------
+  Arch Linux: main OS on the HP Envy Hyprland: primary compositor, config in
+  Lua bspwm + sxhkd: secondary X11 setup, all plain-text config vxwm: dwm
+  fork, also runs on the MacBook Gentoo + KDE Plasma: on the MacBook Air
+  Debian + Docker: home lab server
+
+Terminal & shell
+----------------
+  kitty: terminal emulator zsh: daily shell fish: shell on other machines
+  doas: less-bloated replacement for sudo
+
+Desktop bits
+------------
+  waybar: bar on Hyprland polybar: bar on bspwm wofi / rofi: app launchers
+  mako / dunst: notifications picom: compositor for X11 feh: wallpapers
+  pywal16: one colour scheme pushed to everything
+
+Apps
+----
+  Obsidian: notes, kept as plain Markdown files
+
+Dev
+---
+  Rust, C++, Python: what I write most Git + GitHub: everything ends up on
+  markart25 AUR: publishing my own Arch packages
+
+Home lab
+--------
+  Portainer: managing Docker stacks Nginx Proxy Manager: reverse proxy and
+  TLS Cloudflare: DNS + DDNS Vaultwarden: passwords Nextcloud / OpenCloud:
+  self-hosted storage Dotfiles for the Hyprland setup: markdots.
+
+  the front page:  curl markart.dev

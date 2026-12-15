@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=19">
-  <script src="/theme.js?v=10"></script>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
 </head>
 <body class="sub" data-ws="projects">
 
@@ -368,6 +368,26 @@
             </p>
           </section>
 
+          <section class="anchor" id="watch">
+            <h2>Watch it run</h2>
+            <p>
+              A real session, 20 seconds long: typing, undo and redo, a search, a save and the
+              help screen.
+            </p>
+            <figure class="demo tp" data-cast="/demos/casts/mste.json">
+              <figcaption class="demo-head"><span><b>recording</b> · mste 0.4.0 editing notes.txt</span><span>the real program, not a mock-up</span></figcaption>
+              <div class="demo-body">
+                <div class="tp-screen" role="img" aria-label="mste 0.4.0 editing notes.txt, recorded"></div>
+                <div class="demo-row">
+                  <button class="demo-btn primary" type="button" data-play>play</button>
+                  <span class="tp-bar" aria-hidden="true"><i></i></span>
+                  <span class="demo-note" data-clock></span>
+                </div>
+                <p class="demo-note">Recorded from the actual editor with its default config. The red here is whatever your terminal calls colour 1; on this page it is drawn in the site’s accent colour.</p>
+              </div>
+            </figure>
+          </section>
+
           <section class="anchor" id="what-it-does">
             <h2>What it does</h2>
             <p>Five things, as well as I could make them:</p>
@@ -508,6 +528,13 @@
 
           <section class="anchor" id="install">
             <h2>Install</h2>
+            <div class="callout tip os-pick" data-os-pick hidden>
+              <p><strong data-os-lead></strong></p>
+              <p data-os="linux" hidden>If it’s Arch, the AUR line below is the quickest way. On any other distro, skip to the pip steps underneath: they work the same everywhere. (A browser can’t tell us which distro you run.)</p>
+              <p data-os="mac" hidden>The AUR is Arch-only, so skip the first block and use the pip steps underneath. mste works in any macOS terminal that supports curses.</p>
+              <p data-os="windows" hidden>mste needs Python’s curses module, which Python for Windows doesn’t include, and it is only listed as working on Linux and macOS terminals. Run it inside WSL and follow the pip steps there.</p>
+              <p data-os="mobile" hidden>These are terminal programs, so there is nothing to install on this device. Open this page on a computer when you want to try it.</p>
+            </div>
             <p>
               On Arch, it's in the AUR. Any AUR helper picks it up:
             </p>
@@ -571,11 +598,13 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=14"></script>
+  <script src="/desk.js?v=20"></script>
   <script src="/copy.js?v=2"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=7"></script>
+  <script src="/prev-next.js?v=11"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/termplay.js?v=1"></script>
+  <script src="/demos/os.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

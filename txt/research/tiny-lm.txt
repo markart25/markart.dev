@@ -1,0 +1,60 @@
+What do tiny language models learn?
+===================================
+
+  https://markart.dev/research/tiny-lm/
+
+  What do tiny language models actually learn? LLMs · Interpretability Built
+  on the Shannon project's character-level model. I probed its hidden states
+  to see whether it had learned to encode word boundaries, vowels versus
+  consonants, and position in a sentence. Nobody told it about any of these.
+
+Key question
+------------
+  Does a small model trained only to predict the next character learn the
+  structure of language as a side effect?
+
+What I did
+----------
+  Extracted hidden-state activations from the trained model as it read text.
+  Trained linear probes on top of those activations, one per hypothesis (is
+  this a space? is this a vowel? how far into the sentence are we?).
+  Compared probe accuracy at different layers to see where each concept
+  "lives".
+
+What the probes found
+---------------------
+  These numbers are from the Shannon project’s saved model (3 transformer
+  blocks, width 128, 636,288 parameters), probed in December 2026. The model
+  read 1,200 random 128-character windows of the project’s text corpus; each
+  probe is one linear layer, trained on 80% of the windows and scored on the
+  rest. Question Always guessing Embedding Block 1 Block 2 Block 3 Is this
+  character a space? 83.3% 100.0% 100.0% 100.0% 100.0% Is this letter a
+  vowel? 61.9% 100.0% 100.0% 100.0% 100.0% Is the next character a space?
+  81.7% 82.4% 85.7% 88.9% 90.6% Is the next letter a vowel? 60.0% 75.3%
+  80.2% 81.3% 82.5% How many letters into the word? R² 0.00 0.12 0.43 0.73
+  0.74 How many characters into the sentence? R² 0.00 0.01 0.02 0.09 0.10
+  What the current character is costs nothing. “Is this a space?” and “is
+  this a vowel?” are 100% from the embedding onwards. That only says the
+  model knows which character it is looking at, so it is not evidence of
+  anything learned. What comes next is built up layer by layer. Whether the
+  word is about to end goes from 82.4% at the embedding (barely above the
+  81.7% you get by always answering “no”) to 90.6% after the last block.
+  Whether the next letter is a vowel goes from 75.4% to 82.5%. It counts
+  letters within a word. A straight line fitted to the activations explains
+  12% of “how many letters into this word are we?” at the embedding and 74%
+  after block 3, with most of the jump at block 2. Nothing in training asked
+  for that count. It barely tracks the sentence. Position in the sentence
+  only reaches an R² of 0.10. This model does not keep a usable count of how
+  far into a sentence it is, at least not one a linear probe can read. So
+  the answer to the question is “partly”: word-level structure shows up
+  clearly, sentence-level structure hardly at all. The script is
+  tools/research/probe.py in this site’s repo.
+
+What it taught me
+-----------------
+  Even a very small model that has only ever seen next-character prediction
+  learns intermediate features that look suspiciously like concepts humans
+  use — not because it was told to, but because they make the loss lower.
+  The method generalises: anything you can label, you can probe for.
+
+  the front page:  curl markart.dev

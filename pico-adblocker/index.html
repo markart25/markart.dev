@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pico-adblocker · markart.dev</title>
+  <meta name="description" content="A DNS ad blocker for the Raspberry Pi Pico 2 W in 273 lines of MicroPython: ad and tracker domains get 0.0.0.0, everything else is forwarded to a real resolver.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/pico-adblocker/">
+  <meta property="og:title" content="pico-adblocker · markart.dev">
+  <meta property="og:description" content="A DNS ad blocker for the Raspberry Pi Pico 2 W in 273 lines of MicroPython: ad and tracker domains get 0.0.0.0, everything else is forwarded to a real resolver.">
+  <meta property="og:image" content="https://markart.dev/og/pico-adblocker.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/pico-adblocker.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
+
+  <style>
+    /* ---------- pico-adblocker page extras (prefix: ab-) ---------- */
+    .ab-verdict { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.3); font-family: var(--font-mono); font-size: 0.84rem; }
+    .ab-led { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0.6rem var(--accent); }
+    .ab-led.blip { animation: ab-blip 0.35s steps(1); }
+    @keyframes ab-blip { 0%, 60% { background: #23232b; box-shadow: none; } }
+    .ab-verdict b.blocked { color: #f58a8a; }
+    .ab-verdict b.forwarded { color: #8fd6a0; }
+    .ab-hex { margin: 0; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.3); font: 0.74rem/1.7 var(--font-mono); overflow-wrap: anywhere; }
+    .ab-hex span { padding: 0.1em 0.25em; border-radius: 3px; }
+    .ab-hex .h { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.22); }
+    .ab-hex .q { background: rgba(255, 255, 255, 0.07); }
+    .ab-hex .a { background: rgba(245, 138, 138, 0.2); }
+    .ab-list { columns: 3 11rem; margin: 0.6rem 0 0; padding: 0 !important; list-style: none; font: 0.76rem/1.7 var(--font-mono); color: var(--muted); }
+    .ab-list li { margin: 0; }
+    .ab-list li::before { content: none; }
+  </style>
+</head>
+<body class="sub" data-ws="projects">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-app="glow" data-title="~/projects/pico-adblocker/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/pico-adblocker/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+
+        <article>
+          <h1>pico-adblocker</h1>
+          <p class="meta">MicroPython · Raspberry Pi Pico 2 W · DNS · one <code>main.py</code></p>
+
+          <p>
+            A DNS ad blocker that runs on a Raspberry Pi Pico 2 W. The board listens on UDP
+            port 53; you point your router, or one device, at its IP address as the DNS server.
+            When something asks for an ad or tracker domain, the board answers
+            <code>0.0.0.0</code> itself, so the ad has nowhere to load from. Every other lookup
+            is passed to a real resolver (Cloudflare’s <code>1.1.1.1</code>) and the answer is
+            relayed back, so normal browsing carries on as before.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="#try">Try the blocklist ↓</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Project tags">
+            <li>MicroPython</li>
+            <li>RP2350</li>
+            <li>273 lines</li>
+            <li>60 domains built in</li>
+            <li>No libraries beyond the firmware</li>
+          </ul>
+
+          <div class="callout note">
+            <strong>Not on GitHub yet.</strong> There is no repo to link, so everything on this
+            page is taken from the code itself: the checker below uses the same list and the
+            same matching rule as <code>main.py</code>.
+          </div>
+
+          <section id="try">
+            <h2>Ask it about a domain</h2>
+            <p>
+              Type any domain. The page runs the board’s own check on it and shows what the
+              board would do, what it would print, and for a blocked domain the exact bytes
+              it would send back.
+            </p>
+            <figure class="demo" id="ab-demo">
+              <figcaption class="demo-head"><span><b>live</b> · the real blocklist and matching rule</span><span>checked in your browser, no lookup is made</span></figcaption>
+              <div class="demo-body">
+                <div class="demo-row">
+                  <label class="demo-field" style="flex:1"><span>domain</span><input class="demo-input" type="text" value="stats.g.doubleclick.net" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Domain to check"></label>
+                </div>
+                <div class="demo-row"><button class="demo-btn" type="button" data-try="doubleclick.net">doubleclick.net</button><button class="demo-btn" type="button" data-try="stats.g.doubleclick.net">stats.g.doubleclick.net</button><button class="demo-btn" type="button" data-try="example.org">example.org</button><button class="demo-btn" type="button" data-try="google.com">google.com</button><button class="demo-btn" type="button" data-try="notdoubleclick.net">notdoubleclick.net</button></div>
+                <div class="ab-verdict" aria-live="polite"><i class="ab-led" data-led aria-hidden="true"></i><span data-verdict></span></div>
+                <p class="demo-note" data-why></p>
+                <p class="ab-hex" data-hex hidden></p>
+                <p class="demo-note" data-hexnote hidden><span class="ab-hex"><span class="h">header</span> <span class="q">your question, copied back</span> <span class="a">the answer: an A record, TTL 60, 0.0.0.0</span></span></p>
+              </div>
+            </figure>
+          </section>
+
+          <section>
+            <h2>How it works</h2>
+            <ul>
+              <li><strong>Wi-Fi first.</strong> On boot it joins the network (up to 40 tries, half a second apart), then prints its IP address, which is the address to give your router as its DNS server.</li>
+              <li><strong>One UDP socket on port 53.</strong> Each packet is read (up to 512 bytes) and the domain is decoded from the question, label by label.</li>
+              <li><strong>The check walks up the name.</strong> <code>stats.g.doubleclick.net</code> is tried as itself, then <code>g.doubleclick.net</code>, then <code>doubleclick.net</code>, then <code>net</code>. If any of those is on the list, it is blocked, so one entry covers every subdomain.</li>
+              <li><strong>Blocked: answer it here.</strong> For an address lookup (type A) the board builds a reply by hand that says the domain lives at <code>0.0.0.0</code>, valid for 60 seconds. For any other record type it replies “no error” with no answer.</li>
+              <li><strong>Not blocked: pass it on.</strong> The original packet goes to <code>1.1.1.1</code> unchanged, and whatever comes back within 2 seconds is sent to the device that asked.</li>
+            </ul>
+
+            <div class="terminal-mock" role="img" aria-label="The is_blocked function from main.py">
+              <div class="tm-body">def is_blocked(domain):
+    domain = domain.lower().rstrip(&quot;.&quot;)
+    parts = domain.split(&quot;.&quot;)
+    # Check the domain itself and every parent suffix, so &quot;ads.example.com&quot;
+    # is also blocked when &quot;example.com&quot; is on the list.
+    for i in range(len(parts)):
+        if &quot;.&quot;.join(parts[i:]) in BLOCKLIST:
+            return True
+    return False</div>
+            </div>
+          </section>
+
+          <section>
+            <h2>The LED tells you what it’s doing</h2>
+            <p>An LED on GPIO 9 is the only display:</p>
+            <div class="compare-table">
+              <table>
+                <thead><tr><th scope="col">LED</th><th scope="col">Meaning</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Blinking, about once a second</th><td>Connecting to Wi-Fi</td></tr>
+                  <tr><th scope="row">Blinking fast, forever</th><td>Wi-Fi failed: check the network name and password</td></tr>
+                  <tr><th scope="row">Solid on</th><td>Connected, and the DNS server is answering</td></tr>
+                  <tr><th scope="row">A brief blip off</th><td>A domain was just blocked</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <h2>The list</h2>
+            <p>
+              60 ad, tracker and analytics domains are built into the script. More can be added
+              without touching the code: one domain per line in a <code>blocklist.txt</code>
+              next to it.
+            </p>
+            <details class="db-full">
+              <summary>All 60 built-in domains</summary>
+              <ul class="ab-list"><li>doubleclick.net</li><li>googlesyndication.com</li><li>googleadservices.com</li><li>google-analytics.com</li><li>googletagmanager.com</li><li>googletagservices.com</li><li>adservice.google.com</li><li>pagead2.googlesyndication.com</li><li>adnxs.com</li><li>adsrvr.org</li><li>adsafeprotected.com</li><li>scorecardresearch.com</li><li>outbrain.com</li><li>taboola.com</li><li>criteo.com</li><li>criteo.net</li><li>amazon-adsystem.com</li><li>media.net</li><li>pubmatic.com</li><li>rubiconproject.com</li><li>openx.net</li><li>smartadserver.com</li><li>adform.net</li><li>bidswitch.net</li><li>casalemedia.com</li><li>contextweb.com</li><li>exelator.com</li><li>mathtag.com</li><li>quantserve.com</li><li>flashtalking.com</li><li>moatads.com</li><li>serving-sys.com</li><li>2mdn.net</li><li>admob.com</li><li>applovin.com</li><li>chartboost.com</li><li>inmobi.com</li><li>mopub.com</li><li>unityads.unity3d.com</li><li>vungle.com</li><li>adcolony.com</li><li>startappservice.com</li><li>adjust.com</li><li>appsflyer.com</li><li>branch.io</li><li>hotjar.com</li><li>crazyegg.com</li><li>mouseflow.com</li><li>yieldmo.com</li><li>sharethrough.com</li><li>tribalfusion.com</li><li>zedo.com</li><li>adtech.de</li><li>advertising.com</li><li>bluekai.com</li><li>demdex.net</li><li>krxd.net</li><li>turn.com</li><li>rlcdn.com</li><li>tapad.com</li></ul>
+            </details>
+          </section>
+
+          <section>
+            <h2>What it doesn’t do</h2>
+            <p>Reading the code honestly, these are its limits:</p>
+            <ul>
+              <li><strong>One lookup at a time.</strong> It is a single loop. While it waits on <code>1.1.1.1</code> (up to 2 seconds), every other device waits too.</li>
+              <li><strong>No cache.</strong> Every allowed lookup makes a fresh trip upstream.</li>
+              <li><strong>A short list.</strong> 60 domains is a starting point; the big public blocklists have hundreds of thousands, which would need a different way of storing them on a board this small.</li>
+              <li><strong>Plain DNS only.</strong> UDP, replies up to 512 bytes. A browser using DNS-over-HTTPS goes straight past it.</li>
+              <li><strong>If upstream is slow, the lookup is dropped</strong> and the device has to ask again.</li>
+            </ul>
+          </section>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=20"></script>
+  <script src="/copy.js?v=2"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=11"></script>
+  <script src="/reading.js?v=2"></script>
+  <script src="/demos/share.js?v=1"></script>
+  <script src="/demos/adblock.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

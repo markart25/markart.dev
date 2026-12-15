@@ -17,3 +17,9 @@
 
 # Local server scratch
 /.cache/
+
+# written by the container at start-up (docker/40-server-json.sh); a local copy is only for testing
+/server.json
+/tools/record/bj/
+/tools/record/mste/
+/deploy.json

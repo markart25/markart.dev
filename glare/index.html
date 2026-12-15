@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=19">
-  <script src="/theme.js?v=10"></script>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
 </head>
 <body class="sub" data-ws="projects">
 
@@ -115,6 +115,11 @@
                 <button class="demo-btn" type="button" data-act="hud">hud <kbd>h</kbd></button>
                 <button class="demo-btn" type="button" data-act="run" aria-pressed="true">pause</button>
               </div>
+              <div class="demo-row">
+                <button class="demo-btn" type="button" data-save="text">copy as text</button>
+                <button class="demo-btn" type="button" data-save="png">save as image</button>
+                <span class="demo-note">takes the frame on screen right now: pause first to pick your moment</span>
+              </div>
               <p class="demo-note">
                 The keys work once you have clicked the eye. Two differences from the terminal: there,
                 rayon shades the rows on every CPU core, and here the same code runs on one thread; and
@@ -198,6 +203,13 @@
           </div>
 
           <h2>Run the real one</h2>
+          <div class="callout tip os-pick" data-os-pick hidden>
+            <p><strong data-os-lead></strong></p>
+            <p data-os="linux" hidden>You need Rust and a terminal with 24-bit colour: kitty, alacritty, foot and wezterm all work. Then it is the three commands below.</p>
+            <p data-os="mac" hidden>You need Rust (rustup.rs) and a terminal with 24-bit colour, such as kitty, alacritty or wezterm. Then it is the three commands below.</p>
+            <p data-os="windows" hidden>You need Rust (rustup.rs) and a terminal with 24-bit colour, such as wezterm. Nothing in the README covers Windows, so it may need some tweaking there.</p>
+            <p data-os="mobile" hidden>These are terminal programs, so there is nothing to install on this device. Open this page on a computer when you want to try it.</p>
+          </div>
           <p>
             You need Rust and a terminal with 24-bit colour (kitty, alacritty, foot,
             wezterm and so on). Make the window big, or zoom the font out, for more detail.
@@ -252,12 +264,13 @@ cargo run --release -- --palette venom   # crimson | ember | venom | abyss | voi
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=14"></script>
+  <script src="/desk.js?v=20"></script>
   <script src="/copy.js?v=2"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=7"></script>
+  <script src="/prev-next.js?v=11"></script>
   <script src="/reading.js?v=2"></script>
-  <script src="/glare/glare.js?v=1"></script>
+  <script src="/glare/glare.js?v=3"></script>
+  <script src="/demos/os.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

@@ -1,0 +1,49 @@
+{
+ "recipe": {
+  "layers": 3,
+  "heads": 4,
+  "block": 128,
+  "iters": 1500,
+  "batch": 32,
+  "lr": 0.0003,
+  "held_out_chars": 99968
+ },
+ "runs": [
+  {
+   "embd": 16,
+   "params": 15024,
+   "iters": 1500,
+   "bits_per_char": 3.8109,
+   "held_out_chars": 99968,
+   "compressed_bytes": 47621,
+   "train_seconds": 362
+  },
+  {
+   "embd": 32,
+   "params": 48480,
+   "iters": 1500,
+   "bits_per_char": 3.6346,
+   "held_out_chars": 99968,
+   "compressed_bytes": 45417,
+   "train_seconds": 398
+  },
+  {
+   "embd": 64,
+   "params": 170688,
+   "iters": 1500,
+   "bits_per_char": 3.5644,
+   "held_out_chars": 99968,
+   "compressed_bytes": 44540,
+   "train_seconds": 484
+  },
+  {
+   "embd": 128,
+   "params": 636288,
+   "iters": 1500,
+   "bits_per_char": 3.1454,
+   "held_out_chars": 99968,
+   "compressed_bytes": 39305,
+   "train_seconds": 721
+  }
+ ]
+}

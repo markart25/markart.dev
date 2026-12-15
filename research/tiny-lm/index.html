@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=19">
-  <script src="/theme.js?v=10"></script>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
 </head>
 <body class="sub" data-ws="research">
 
@@ -87,6 +87,59 @@
             <li>Compared probe accuracy at different layers to see where each concept "lives".</li>
           </ul>
 
+          <h2>What the probes found</h2>
+          <p>
+            These numbers are from the Shannon project’s saved model (3 transformer
+            blocks, width 128, 636,288 parameters), probed in December 2026.
+            The model read 1,200 random 128-character windows of the
+            project’s text corpus; each probe is one linear layer, trained on 80% of the
+            windows and scored on the rest.
+          </p>
+          <div class="compare-table pb-table">
+            <table>
+              <thead><tr><th scope="col">Question</th><th scope="col">Always guessing</th><th scope="col">Embedding</th><th scope="col">Block 1</th><th scope="col">Block 2</th><th scope="col">Block 3</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Is this character a space?</th><td>83.3%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+                <tr><th scope="row">Is this letter a vowel?</th><td>61.9%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+                <tr><th scope="row">Is the next character a space?</th><td>81.7%</td><td>82.4%</td><td>85.7%</td><td>88.9%</td><td>90.6%</td></tr>
+                <tr><th scope="row">Is the next letter a vowel?</th><td>60.0%</td><td>75.3%</td><td>80.2%</td><td>81.3%</td><td>82.5%</td></tr>
+                <tr><th scope="row">How many letters into the word? <span class="pb-u">R²</span></th><td>0.00</td><td>0.12</td><td>0.43</td><td>0.73</td><td>0.74</td></tr>
+                <tr><th scope="row">How many characters into the sentence? <span class="pb-u">R²</span></th><td>0.00</td><td>0.01</td><td>0.02</td><td>0.09</td><td>0.10</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>
+              <strong>What the current character is costs nothing.</strong> “Is this a space?”
+              and “is this a vowel?” are 100% from the embedding onwards. That only says the
+              model knows which character it is looking at, so it is not evidence of anything
+              learned.
+            </li>
+            <li>
+              <strong>What comes next is built up layer by layer.</strong> Whether the word is
+              about to end goes from 82.4% at the embedding (barely above the 81.7% you get by
+              always answering “no”) to 90.6% after the last block. Whether the next letter is
+              a vowel goes from 75.4% to 82.5%.
+            </li>
+            <li>
+              <strong>It counts letters within a word.</strong> A straight line fitted to the
+              activations explains 12% of “how many letters into this word are we?” at the
+              embedding and 74% after block 3, with most of the jump at block 2. Nothing in
+              training asked for that count.
+            </li>
+            <li>
+              <strong>It barely tracks the sentence.</strong> Position in the sentence only
+              reaches an R² of 0.10. This model does not keep a usable count of how far into a
+              sentence it is, at least not one a linear probe can read.
+            </li>
+          </ul>
+          <p>
+            So the answer to the question is “partly”: word-level structure shows up clearly,
+            sentence-level structure hardly at all. The script is
+            <a href="https://github.com/markart25/markart.dev/blob/main/tools/research/probe.py" target="_blank" rel="noopener">tools/research/probe.py</a>
+            in this site’s repo.
+          </p>
+
           <h2>What it taught me</h2>
           <p>
             Even a very small model that has only ever seen next-character prediction learns
@@ -107,7 +160,7 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=14"></script>
+  <script src="/desk.js?v=20"></script>
   <script src="/effects.js?v=11"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=2"></script>

@@ -1,0 +1,48 @@
+Scaling laws on a laptop
+========================
+
+  https://markart.dev/research/scaling-laws/
+
+  Scaling laws on a laptop Neural networks · AI · Compression Larger
+  language models predict text better, and better prediction means better
+  compression. I trained a series of small models of increasing size on the
+  same data and plotted compressed size against parameter count.
+
+Key question
+------------
+  Does the scaling trend seen in large language models still show up at
+  tiny, laptop-sized scale?
+
+What I did
+----------
+  Reused the Shannon project's arithmetic coder to turn each model's
+  predictions into a hard compressed-bytes number. Kept the training data,
+  tokenisation and training setup fixed — so only model size changed.
+  Plotted bytes-of-compressed-output against parameter count on a log-log
+  scale.
+
+The numbers
+-----------
+  A fresh run from December 2026, using the Shannon project’s model code and
+  corpus. Four models, identical except for their width, each trained for
+  1,500 steps (half the project’s usual 3,000, to keep it to minutes on a
+  laptop CPU). Each was then measured on the last 100,000 characters of the
+  corpus, which none of them trained on. Width Parameters Bits per character
+  100,000 characters become 16 15,024 3.81 47,621 32 48,480 3.63 45,417 64
+  170,688 3.56 44,540 128 636,288 3.15 39,305 Every step up in size
+  compresses better: 42 times the parameters takes the text from 47,621
+  bytes to 39,305, a 17% saving. It is not a clean straight line, though.
+  The middle step (48k to 171k) bought much less than the steps either side,
+  and with one run per size I can’t say whether that is the real shape or
+  just noise. The bytes are the size an arithmetic coder would reach (bits ÷
+  8), and the script is tools/research/scaling.py in this site’s repo.
+
+What it taught me
+-----------------
+  The trend holds, even down here: doubling the parameters shaves a steady
+  slice off the compressed size. The slope on my laptop plot isn't the same
+  as the one in the Chinchilla paper, but the shape of the curve is
+  recognisably the same — which is a surprisingly nice thing to see without
+  a GPU cluster.
+
+  the front page:  curl markart.dev

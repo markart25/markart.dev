@@ -1,0 +1,85 @@
+markdots
+========
+
+  https://markart.dev/markdots/
+
+  markdots Hyprland · Arch Linux · pywal16 · GPLv3 markdots is my dotfiles
+  repo — the configs for the Hyprland desktop I use every day on Arch Linux.
+  The whole setup takes its colours from the current wallpaper, so dropping
+  in a new background restyles the bar, launcher and terminal together. One
+  command, one coherent look. View on GitHub Install guide ↓ Hyprland Arch
+  Linux pywal16 kitty wofi GPLv3 Hyprland desktop — the hero shot
+
+What's in the box
+-----------------
+  4 configs 16 palette colours 1 command to re-theme pywal16 under the hood
+  Four configs — Hyprland, kitty, wofi and a wallpaper script — all wired to
+  the same pywal16 cache so they never drift out of sync.
+
+Gallery
+-------
+  Same configs, different wallpaper — every shot below is the exact same
+  markdots setup, re-themed from whatever was on the lockscreen that day.
+  kitty, wofi, the lavat/pipes screensavers and the ASCII sysinfo panels all
+  pick up the new palette on the next reload. kitty + fastfetch on the
+  dusk-cloud desktop Wallpaper selector (wofi menu) wofi app launcher lavat
+  screensaver + sysinfo panels (blue dusk) Same layout, teal swirl palette
+  Crimson Japan theme Muted monochrome + pipes.sh Cream & teal from a
+  sunflower field Two panels + cargo --help session Three-panel forest build
+
+How the theming works
+---------------------
+  pywal16 reads the active wallpaper, picks 16 dominant colours, and writes
+  them to a cache that every config reads on reload. Change the wallpaper,
+  run wal -i, and the bar, launcher, terminal and lockscreen all pick up the
+  new palette together. 1 · Wallpaper → 2 · Palette (pywal16) → 3 · UI
+  mark@mark ~/dots ❯ wal -i ~/wallpapers/aurora.jpg pywal16: 16 colours
+  written ✓ kitty reloaded ✓ hyprland palette reloaded … wofi: restart to
+  apply ❯ _ The palette above is illustrative; your actual swatches depend
+  on your wallpaper.
+
+Components
+----------
+  Each piece is a small, boring config — the magic is that they all share
+  one palette. Hyprland compositor Tiling Wayland compositor. Workspaces,
+  keybinds, animation speed, blur, window rules — all tuned for a
+  keyboard-first workflow. kitty terminal GPU-accelerated terminal.
+  JetBrains Mono, ligatures on, palette imported directly from the pywal
+  cache. wofi launcher Minimal app launcher. Theme pulls from
+  ~/.cache/wal/colors-wofi.css so it always matches the rest of the rice.
+  wall.sh script Tiny shell wrapper around swww and wal — swaps the
+  wallpaper with a crossfade, then refreshes the palette.
+
+Keybinds that matter
+--------------------
+  Everything is driven from SUPER. These are the ones I actually press. Keys
+  Action SUPER + Q Open kitty terminal SUPER + A Open wofi launcher SUPER +
+  C Close focused window SUPER + 1 … 9 Jump to workspace SUPER + SHIFT + 1 …
+  9 Move window to workspace SUPER + SHIFT + S Region screenshot (grim +
+  slurp) SUPER + W Cycle wallpaper & re-theme
+
+Install
+-------
+  Full install steps — dependencies, how to copy the configs in, how to back
+  up what's there — live in the README on GitHub, which stays in sync with
+  the repo. Install guide on GitHub →
+
+Opinions baked in
+-----------------
+  What you're signing up for. These choices make the rice feel the way it
+  does; if any one of them is a dealbreaker, fork and swap. Tiling-first.
+  Everything opens tiled. Floating is a per-app exception, not the default.
+  Keyboard-driven. The mouse is for the browser. Launcher, workspaces and
+  screenshots all live on SUPER. No title bars. The window manager is the
+  chrome — nothing else needs one. Dark by default. Pywal16's dark mode is
+  the only mode. Light wallpapers still produce a dark UI. One palette,
+  everywhere. If a widget can't read pywal's cache, I don't use it. Shell
+  scripts over daemons. The wallpaper swap is a 20-line shell script, not a
+  service.
+
+Credits
+-------
+  Initial scaffolding based on configs by mkhmtolzhas; evolved from there
+  over a year of daily use. View on GitHub →
+
+  the front page:  curl markart.dev

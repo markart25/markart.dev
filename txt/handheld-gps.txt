@@ -1,0 +1,107 @@
+handheld GPS
+============
+
+  https://markart.dev/handheld-gps/
+
+  handheld GPS Prototype · battery & case in progress ESP32-C3 · Arduino ·
+  C++ · GPS · I2C · UART A pocket GPS unit built around a Seeed Studio XIAO
+  ESP32-C3. It parses live NMEA sentences from an Air530 multi-GNSS module
+  and shows location, speed, altitude, satellite count and UTC time on an
+  RGB backlit 16×2 LCD — all controlled by one button. I designed it,
+  soldered it and wrote the firmware from scratch, flashing it from the
+  terminal on Arch with arduino-cli. How I debugged it ↓ XIAO ESP32-C3
+  RISC-V Arduino core C++ GPS / NMEA UART I2C Soldering arduino-cli Arch
+  Linux
+
+Hardware
+--------
+  One MCU, one GNSS receiver, one display, one button, and a protoboard that
+  holds it all. The original plan used the XIAO ESP32-C6, but it was out of
+  stock, so I switched to the C3 and re-checked the pinout against Seeed's
+  docs. Part What it does Seeed XIAO ESP32-C3 Single-core RISC-V @ 160 MHz,
+  with u.FL external antenna. Grove Air530 GNSS module Multi-constellation:
+  GPS, BeiDou, GLONASS, Galileo, QZSS. UART @ 9600 baud. Waveshare LCD1602
+  RGB 16×2 character display over I2C with an RGB backlight. ProtoMate for
+  XIAO Breadboard-style soldering protoboard everything sits on. Momentary
+  push button Mode / backlight colour control. On/off switch Hard power cut
+  when the battery pack is wired in.
+
+Wiring
+------
+  Final pinout, after a couple of false starts. The GPS runs RX-only on
+  Serial1 because the module only needs to send data to the MCU. Line XIAO
+  pin GPS TX → MCU RX D3 (RX-only Serial1 ) GPS VCC 3V3 LCD SDA D4 LCD SCL
+  D5 LCD VCC 5V Button D1 → GND (internal pull-up) Grounds Common GND rail
+
+Firmware
+--------
+  One Arduino sketch, non-blocking. The loop feeds every byte from the GPS
+  into TinyGPS++ and redraws the screen on a timer. Lines are padded to
+  exactly 16 characters with snprintf("%-16s") and overwritten in place — no
+  clear(), so there's no flicker or leftover characters. GPS bytes · 9600
+  baud Air530 · NMEA sentences ↓ Serial1 (RX on D3) ESP32 hardware UART ↓
+  TinyGPS++ parser lat · long · alt · speed · fix · sat count ↓ Mode state
+  machine short press cycles · long press ≈ 600 ms sets colour ↓ Waveshare
+  LCD1602RGB (I2C) 16×2 chars · snprintf padding, no flicker What the button
+  does location lat / long speed km/h from NMEA altitude metres above sea
+  level satellites live count; works before a fix UTC time hh:mm:ss try it ·
+  the screen and its button short press: next screen · hold: backlight BTN
+  pretend it has a fix The screens and timings are the firmware's. A web
+  page has no receiver, so with a fix it shows example readings (the summit
+  of Mount Everest); the UTC clock is real. A long press (~600 ms) cycles
+  the backlight — blue → amber → green → magenta → white — the moment the
+  hold threshold crosses, so releasing doesn't also count as a short press.
+  Before the GPS has a fix every mode shows a clear status instead of
+  garbage.
+
+Problems I debugged
+-------------------
+  The interesting parts of this project weren't the features — they were the
+  bugs. Four stand out. Dead board + an audible whine Fresh XIAO wouldn't
+  enumerate over USB at all. dmesg stayed silent, which pointed at a power
+  fault rather than a serial one. Fix: found a solder bridge shorting the
+  3V3 and GND rails on the protoboard. Removed it, continuity-tested both
+  rails before putting USB power back in. No GPS data because TX was wired
+  to TX The GPS module's transmit pin was connected to the XIAO's transmit
+  pin instead of crossing over to receive. Fix: rewired GPS TX → MCU RX.
+  TX/TX is one of those mistakes you stop making after exactly one evening.
+  GPS worked alone but died when the LCD started Hardest one. GPS was fine
+  in isolation, but the moment Wire.begin() brought up the LCD the serial
+  byte count dropped to zero. I wrote a pin-scanner sketch that listened on
+  every candidate pin and printed byte counts — it confirmed GPS traffic on
+  D6 until the I2C bus came up. Root cause: D6 on the ESP32-C3 is the
+  hardware U0TXD pin. The chip reclaims it at boot whatever the code says. I
+  tried a no-solder fix first — the CDCOnBoot=cdc FQBN flag — but it didn't
+  hold. Fix: moved the GPS line to D3, a clean GPIO with no boot-strapping
+  or UART baggage, and ran Serial1 RX-only on it. Everything held up with
+  the LCD running too. Library API mismatch on the LCD Older example
+  sketches called lcd.send_string(), but the current Waveshare library
+  doesn't define it. Nothing printed, no compiler error — because LCD1602RGB
+  extends Arduino's Print base class, so any unknown call just vanished into
+  overload resolution. Fix: use lcd.print(), which is the method that
+  actually exists.
+
+Dev setup
+---------
+  Built on my Arch Linux laptop in Code-OSS, flashed from the terminal with
+  arduino-cli compile and arduino-cli upload — no Arduino IDE. Serial access
+  is granted through the uucp group and boards show up with arduino-cli
+  board list.
+
+Planned next
+------------
+  Portable power. 2×AA holder → on/off switch on the positive line → MT3608
+  boost converter tuned to 5.0 V with a multimeter before wiring it to the
+  board. AAs over a power bank so one physical switch kills power.
+  Enclosure. 3D-printed case designed in Onshape, sized around the
+  protoboard, LCD (~80×36 mm PCB) and GPS module. SD-card track logging,
+  eventually.
+
+Numbers
+-------
+  5 display modes 1 button controls everything 4 GNSS constellations
+  supported 9600 baud, GPS UART 160 MHz RISC-V core Repo and build photos
+  are coming — this page updates once the battery pack and 3D-printed case
+  are both done.
+
+  the front page:  curl markart.dev

@@ -14,24 +14,59 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # full history: tools/site/build.mjs reads each page's last change from git
+          fetch-depth: 0
       - name: Refresh contributions.json
         run: |
           curl -fsSL "https://github-contributions-api.jogruber.de/v4/markart25?y=last" \
             -o contributions.json
           echo "Saved $(wc -c < contributions.json) bytes"
+      # The line history costs one API request per commit it hasn't seen.
+      # Carry what it has learnt from run to run, so each build only asks
+      # about new commits.
+      - uses: actions/cache@v4
+        with:
+          path: tools/stats/lines-cache.json
+          key: lines-cache-${{ github.run_id }}
+          restore-keys: lines-cache-
       - name: Refresh stats.json
         # Keeps the committed stats.json if GitHub has a bad moment
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node tools/stats/build.mjs || echo "stats: kept the previous stats.json"
+      - name: Refresh search.json, updated.json, txt/ and deploy.json
+        run: |
+          node tools/site/build.mjs || echo "site: kept the committed files"
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Build the image without publishing it, start it, and check that it
+      # serves the site. Only an image that passes is pushed, so a broken
+      # nginx.conf or Dockerfile stops here and the home server keeps
+      # pulling the last good image.
       - uses: docker/build-push-action@v6
         with:
           context: .
-          push: true
+          load: true
+          push: false
           tags: ghcr.io/markart25/markart.dev:latest
+      - name: Test the image
+        run: |
+          docker run --rm ghcr.io/markart25/markart.dev:latest nginx -t
+          docker run -d --name site-test -p 8080:80 ghcr.io/markart25/markart.dev:latest
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/ && break
+            sleep 1
+          done
+          if ! tools/site/smoke.sh http://127.0.0.1:8080; then
+            echo "--- container log ---"
+            docker logs site-test
+            exit 1
+          fi
+          docker rm -f site-test
+      - name: Publish the image
+        run: docker push ghcr.io/markart25/markart.dev:latest

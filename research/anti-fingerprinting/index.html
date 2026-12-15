@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=19">
-  <script src="/theme.js?v=10"></script>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
   <style>
     /* "Anti-fingerprinting" is one long word: on phones the title shrinks just
        enough to keep it on one line instead of breaking after the hyphen */
@@ -92,6 +92,34 @@
             <li>Catalogued the surfaces: canvas, WebGL, fonts, screen metrics, timezone, language, media capabilities, performance timers.</li>
           </ul>
 
+          <h2>What your browser gives away</h2>
+          <p>
+            These are the surfaces from the list above, read from the browser you are using
+            right now. It is all worked out on this page and shown only to you: nothing is
+            stored or sent anywhere.
+          </p>
+          <figure class="demo" id="fp-demo">
+            <figcaption class="demo-head"><span><b>live</b> · your browser</span><span>computed here, sent nowhere</span></figcaption>
+            <div class="demo-body">
+              <div class="compare-table fp-table">
+                <table>
+                  <thead><tr><th scope="col">Surface</th><th scope="col">What this browser reports</th><th scope="col">What it is</th></tr></thead>
+                  <tbody><tr><th scope="row">…</th><td>needs JavaScript</td><td></td></tr></tbody>
+                </table>
+              </div>
+              <ul class="demo-stats">
+                <li><b data-sum>–</b><span>all eight answers hashed together</span></li>
+              </ul>
+              <p class="demo-note">
+                No single row identifies you. The combination can: the more of these that differ from
+                other people’s, the smaller the crowd you are in. A browser that resists
+                fingerprinting tries to give everyone the same answers, so open this page in one
+                (Tor Browser, Mullvad Browser, or Firefox with resistFingerprinting on) and compare
+                the rows.
+              </p>
+            </div>
+          </figure>
+
           <h2>What it taught me</h2>
           <p>
             Full uniformity is possible for some surfaces (canvas noise, screen size, timers)
@@ -112,10 +140,11 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=14"></script>
+  <script src="/desk.js?v=20"></script>
   <script src="/effects.js?v=11"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/fingerprint.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=19">
-  <script src="/theme.js?v=10"></script>
+  <link rel="stylesheet" href="/style.css?v=23">
+  <script src="/theme.js?v=11"></script>
 </head>
 <body class="sub" data-ws="research">
 
@@ -86,6 +86,31 @@
             <li>Measured solve time as the ratio changed; hard instances are known to cluster around a ratio of about <strong>4.26</strong>.</li>
           </ul>
 
+          <h2>Run it</h2>
+          <p>
+            This is a small DPLL solver written in JavaScript for this page (not the one from
+            my own experiments), running in your browser now. It makes 30 random 3-SAT
+            instances at each ratio of clauses to variables, solves all of them, and counts
+            how many times it had to guess.
+          </p>
+          <figure class="demo" id="sat-demo">
+            <figcaption class="demo-head"><span><b>live</b> · random 3-SAT, DPLL</span><span>solved in your browser, not recorded</span></figcaption>
+            <div class="demo-body">
+              <canvas role="img" aria-label="Bar chart: solver decisions against clause-to-variable ratio, with a line showing the share of satisfiable instances"></canvas>
+              <p class="demo-note">Bars: average number of guesses the solver made (left scale). White line: share of instances that had a solution (right scale). Dashed line: the known threshold, about 4.26.</p>
+              <div class="demo-row">
+                <label class="demo-field">variables <select class="demo-input" data-n aria-label="Number of variables"><option>30</option><option selected>50</option><option>75</option></select></label>
+                <button class="demo-btn is-primary" type="button" data-run>run it</button>
+              </div>
+              <ul class="demo-stats">
+                <li><b data-peak>–</b><span>ratio that needed the most guesses</span></li>
+                <li><b data-half>–</b><span>ratio where half were solvable</span></li>
+                <li><b data-count>0</b><span>instances solved</span></li>
+              </ul>
+              <p class="demo-note" data-note>Below the threshold almost every instance has a solution and it is found quickly. Above it almost none do, and the contradiction turns up quickly. The slow ones sit in between.</p>
+            </div>
+          </figure>
+
           <h2>What it taught me</h2>
           <p>
             Hardness isn't a property of the problem class, it's a property of the instance.
@@ -105,10 +130,12 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=14"></script>
+  <script src="/desk.js?v=20"></script>
   <script src="/effects.js?v=11"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/share.js?v=1"></script>
+  <script src="/demos/sat.js?v=2"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

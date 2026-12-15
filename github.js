@@ -1,6 +1,6 @@
 // /stats.json (built in the GitHub Action) feeds the ~/stats window, the
 // fastfetch line and the graph's day popups: fetched once, shared
-const STATS = fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const STATS = (window.Desk?.stats?.() ?? fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 let FEED_EVENTS = [];
 
 (async () => {

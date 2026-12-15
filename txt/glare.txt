@@ -1,0 +1,106 @@
+glare
+=====
+
+  https://markart.dev/glare/
+
+  glare Rust · Terminal · ASCII · WebAssembly A 3D-shaded ASCII eye that
+  lives in your terminal and watches your cursor. Every character cell is
+  ray-cast against a sphere sitting behind an almond-shaped lid, shaded, and
+  turned into a glyph in 24-bit colour. It follows the pointer, blinks, gets
+  bored and looks around, and if you hold the mouse down it gets angry. View
+  on GitHub Try it here ↓ Rust crossterm rayon 24-bit colour ~700 lines
+
+Try it
+------
+  This is not a recording or a rewrite. It is glare’s own Rust, compiled to
+  WebAssembly: eye.rs and noise.rs are the same files as in the repo, and
+  the code that decides where the eye looks and when it blinks is cut
+  straight out of main.rs. The only part swapped out is the terminal:
+  instead of printing escape codes, each frame is painted onto a canvas.
+  live · the real renderer, as WebAssembly move over it · hold the mouse
+  down · right-click loading 100 KB of eye… palette c blink b glitch g rage
+  r pupil - pupil + hud h pause copy as text save as image takes the frame
+  on screen right now: pause first to pick your moment The keys work once
+  you have clicked the eye. Two differences from the terminal: there, rayon
+  shades the rows on every CPU core, and here the same code runs on one
+  thread; and the scroll wheel is left alone so the page still scrolls, so
+  the pupil is on + and -.
+
+How a frame is drawn
+--------------------
+  There is no image and no pre-drawn art. For every cell on the screen the
+  renderer works out where that cell is in “eye space”, decides whether it
+  is looking at the eyeball or at the skin around it, and shades it. Lids.
+  Two curves make the almond shape. The upper lid lifts a little when the
+  eye looks up, both squeeze when it is angry, and a blink slides them
+  together. Eyeball. Inside the lids the cell is treated as a point on a
+  sphere. The angle between that point and the direction of the gaze says
+  what it is: pupil, iris or the white. Iris. About 22 spikes burst out of
+  the pupil, each wobbled by noise and given its own length, with a dark
+  ring hugging the pupil and a thick black ring at the outer edge. The
+  white. Veins creep in from the edges (ridges in fractal noise), and they
+  spread further in when the eye is angry. Light. One light gives the ball
+  its shading and a small, sharp glint on the cornea; the lids cast a soft
+  shadow along their edges. Glyph and colour. Brightness picks one of 15
+  characters, from a space up to @. The colour keeps its hue saturated, so
+  most of the light and dark comes from how much ink the character has. #
+  the ramp, from empty to dense ink. `: - = + * # % & A W M @ The noise is a
+  small hash-based value noise written for this, with no crate behind it. It
+  is deterministic and cheap enough to call several times for every cell.
+
+How it behaves
+--------------
+  Tracking. The eye snaps towards the pointer quickly, the way a real eye
+  jumps instead of gliding, with a tiny tremor on top. Wandering. Leave the
+  mouse still for three seconds and it starts looking around by itself.
+  About a third of the time it picks straight ahead, and stares at you.
+  Blinking. A blink takes about a quarter of a second, closing faster than
+  it opens. Now and then it blinks twice. Pupil. It breathes slowly in and
+  out, and pins down small when the eye is angry. Rage. The lids squint, the
+  veins flare, the tremor grows and glitches come more often. Glitches.
+  Whole rows get torn sideways and stray characters flicker in, changing
+  about 24 times a second.
+
+Controls
+--------
+  Input What it does mouse move the eye follows the pointer (and wanders
+  when it is idle) left hold / r rage: pupil pins, veins flare, tremor, more
+  glitches right click / b / space blink scroll / + - dilate / constrict the
+  pupil c cycle the palette: crimson, ember, venom, abyss, void g glitch
+  burst h toggle the status line q / Esc quit
+
+Run the real one
+----------------
+  You need Rust and a terminal with 24-bit colour: kitty, alacritty, foot
+  and wezterm all work. Then it is the three commands below. You need Rust
+  (rustup.rs) and a terminal with 24-bit colour, such as kitty, alacritty or
+  wezterm. Then it is the three commands below. You need Rust (rustup.rs)
+  and a terminal with 24-bit colour, such as wezterm. Nothing in the README
+  covers Windows, so it may need some tweaking there. These are terminal
+  programs, so there is nothing to install on this device. Open this page on
+  a computer when you want to try it. You need Rust and a terminal with
+  24-bit colour (kitty, alacritty, foot, wezterm and so on). Make the window
+  big, or zoom the font out, for more detail. git clone
+  https://github.com/markart25/glare cd glare cargo run --release cargo run
+  --release -- --palette venom # crimson | ember | venom | abyss | void
+
+How fast it is
+--------------
+  It draws at 60 frames a second, and has a lot of room to spare. A --bench
+  flag renders 600 frames without a terminal and prints how many it could
+  manage. On my laptop (an Intel Core Ultra 7 155U): $ cargo run --release
+  -- --bench 600 frames at 220x64: 863.0 fps possible, 118 KB/frame Two
+  things keep it quick. The rows are shaded in parallel with rayon, and the
+  frame is sent as one string that only writes a colour code when the colour
+  changes; colours are rounded slightly so that neighbouring cells share one
+  more often.
+
+Numbers
+-------
+  ~700 lines of Rust, 3 files 2 crates: crossterm, rayon 15 glyphs in the
+  ramp 5 palettes 60 fps target The source is three files: eye.rs (geometry,
+  shading and the glyph ramp), main.rs (the terminal loop, input and
+  behaviour) and noise.rs (the noise and a small random number generator).
+  Read it on GitHub →
+
+  the front page:  curl markart.dev
