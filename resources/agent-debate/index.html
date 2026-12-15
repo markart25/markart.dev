@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agent-debate · markart.dev</title>
+  <meta name="description" content="A Claude skill that makes two agents argue opposite sides of a topic, round by round, until they reach a conclusion both accept.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/resources/agent-debate/">
+  <meta property="og:title" content="agent-debate · markart.dev">
+  <meta property="og:description" content="A Claude skill that makes two agents argue opposite sides of a topic, round by round, until they reach a conclusion both accept.">
+  <meta property="og:image" content="https://markart.dev/og/resources-agent-debate.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/resources-agent-debate.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=19">
+  <script src="/theme.js?v=10"></script>
+</head>
+<body class="sub" data-ws="elsewhere" data-back="/resources/">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-app="glow" data-title="~/resources/agent-debate.md">
+    <div class="win-head">
+      <span class="wh-path">~/resources/agent-debate.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/resources/" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>resources</a>
+        <a class="win-btn win-close" href="/resources/" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+
+        <article>
+          <h1>agent-debate</h1>
+          <p class="meta">Claude skill · Two agents · Free to use</p>
+
+          <p>
+            A Claude skill that makes two agents argue opposite sides of a topic, round by
+            round, until they reach a conclusion both of them accept, or until it is clear
+            they can’t. Claude moderates: it sets the debate up, passes the arguments between
+            the two, keeps score and writes you a short report. It doesn’t take a side.
+          </p>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/agent-debate" target="_blank" rel="noopener">View on GitHub</a>
+            <a class="btn-ghost" href="#install">Install ↓</a>
+          </div>
+
+          <h2>How it works</h2>
+          <ol>
+            <li><strong>You give a topic</strong>, or say “debate what you just said” to put Claude’s last claim on trial. Claude turns it into one clear proposition, for example “Rust is a better first systems language than C++ for a self-taught student”. If the topic is too vague to argue, it asks one short question first.</li>
+            <li><strong>Two agents take sides.</strong> The Proposer argues for the proposition. The Challenger argues against it, or for the strongest alternative. You can give them your own positions or personas instead.</li>
+            <li><strong>They debate in rounds.</strong> Round 1 is opening statements, and after that they take turns to rebut. Each argument is under 200 words. When the debate turns on a fact, the agents search the web and cite what they find.</li>
+            <li><strong>Claude keeps a ledger</strong> after every round, and asks both agents to propose a joint conclusion if they think they are close.</li>
+            <li><strong>It stops</strong> when both agents state the same conclusion in their own words, or after 6 rounds.</li>
+            <li><strong>You get a report</strong>, not the whole transcript.</li>
+          </ol>
+
+          <h2>The rules both agents follow</h2>
+          <ol>
+            <li><strong>Steelman first.</strong> Before rebutting, restate the opponent’s strongest point in one sentence they would accept.</li>
+            <li><strong>Concede what’s true.</strong> If a point is correct, say so plainly. Point-scoring is not the goal.</li>
+            <li><strong>Every concession needs a reason.</strong> Name the argument or evidence that changed your mind. No agreeing just to be agreeable.</li>
+            <li><strong>Find the crux.</strong> Say which disagreement, if resolved, would change your position.</li>
+            <li><strong>No new goalposts.</strong> Don’t quietly shift what you’re defending. If your position changes, state the new version.</li>
+            <li><strong>Facts vs values.</strong> Flag a disagreement that is about priorities, not facts. Those may not resolve, and that’s fine.</li>
+          </ol>
+
+          <h2>The ledger</h2>
+          <p>After every round the moderator updates three short lists:</p>
+          <div class="compare-table">
+            <table>
+              <tbody>
+                <tr><th scope="row">✅ Agreed</th><td>points both sides have accepted</td></tr>
+                <tr><th scope="row">⚔️ Disputed</th><td>live disagreements</td></tr>
+                <tr><th scope="row">🎯 Crux</th><td>the one or two disagreements everything hinges on</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>No fake agreement</h2>
+          <ul>
+            <li><strong>Agreeing too early.</strong> If the agents agree in round 1 or 2, they run one more round in which each has to give the best remaining objection to their joint conclusion. The agreement only counts if it survives.</li>
+            <li><strong>A hard cap of 6 rounds.</strong> If they still disagree, the report says so: what they agree on, where they split and why. “They agree on X but split on Y because of differing priorities” is a valid outcome.</li>
+          </ul>
+
+          <h2>What you get back</h2>
+          <p>The report follows this shape:</p>
+<pre><code>## Debate: &lt;proposition&gt;
+
+**Final conclusion (agreed by both):** &lt;1–3 sentences&gt;
+  — or —
+**Outcome: no full consensus.** &lt;what they agree on, and where and why they still split&gt;
+
+**How they got there**
+- Round-by-round in 3–6 bullets: key moves, turning points
+
+**Concessions**
+- A conceded: ... (because ...)
+- B conceded: ...
+
+**The crux:** &lt;the disagreement that mattered most&gt;
+
+**Caveats / what would change the conclusion:** ...
+
+Sources: (if any searches were made)</code></pre>
+          <p>
+            At the end you can ask for the full transcript, another round, or a rerun with
+            different personas.
+          </p>
+
+          <h2 id="install">Install</h2>
+          <p><strong>Claude Code:</strong></p>
+<pre><code>git clone https://github.com/markart25/agent-debate ~/.claude/skills/agent-debate</code></pre>
+          <p>
+            <strong>Claude app:</strong> download <code>SKILL.md</code> from the repo and add it
+            as a custom skill wherever you manage skills in Claude.
+          </p>
+          <p>
+            <strong>Other AI tools:</strong> paste <code>SKILL.md</code> into the chat and ask the
+            AI to follow it. Some features may not work, depending on what the tool supports.
+          </p>
+
+          <h2>Usage</h2>
+          <p>Ask Claude for a debate:</p>
+<pre><code>debate: is Rust a better first systems language than C++?</code></pre>
+<pre><code>argue out what you just said</code></pre>
+          <p>
+            Where Claude can start subagents (such as in Claude Code), the two debaters are
+            separate agents, so neither sees the other’s private reasoning. Where it can’t,
+            Claude plays both sides itself and keeps the two voices apart.
+          </p>
+
+          <p><a href="/resources/">← all resources</a></p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=14"></script>
+  <script src="/copy.js?v=2"></script>
+  <script src="/effects.js?v=11"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

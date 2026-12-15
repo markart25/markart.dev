@@ -4,7 +4,7 @@ My personal portfolio site, built to look like my Hyprland desktop. Plain HTML, 
 
 ## How it works
 
-The home page is a desktop with six **workspaces**: `~`, about, projects, research, activity and contact. On a big screen one workspace fills the window at a time. Scrolling, the arrow keys, `j`/`k`, `1`–`6` or the waybar switch between them, and the current windows close as the next ones pop open. On phones and small windows, the workspaces stack into a normal scrolling page.
+The home page is a desktop with seven **workspaces**: `~`, about, projects, research, activity, elsewhere (a window for each of the other pages) and contact. On a big screen one workspace fills the window at a time. Scrolling, the arrow keys, `j`/`k`, `1`–`7` or the waybar switch between them, and the current windows close as the next ones pop open. On phones and small windows, the workspaces stack into a normal scrolling page.
 
 Every subpage (projects, research, /now, /uses, …) is one maximised **document window**. Clicking a window on the desktop morphs it into that page, and closing the page (`q`, Esc, × or "← back") shrinks it back into the tile it came from. This uses cross-document View Transitions in Chrome/Edge (Safari 18.2+ should support it too). Firefox gets a JS fallback animation.
 
@@ -33,7 +33,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 
 ```
 .
-├── index.html            # the desktop: six workspaces of windows
+├── index.html            # the desktop: seven workspaces of windows
 ├── home.css              # desktop layouts + everything only the home page uses
 ├── style.css             # shared system: tokens, bar, windows, documents, overlays, transitions
 │
@@ -61,7 +61,8 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 ├── demos/                # one small script per interactive demo (nbody, entropy, gps, dice, sigs)
 ├── glare/                # project page + glare.js + glare.wasm (built by tools/glare/build.sh)
 ├── stats/                # /stats/: index.html + stats.js, drawn from stats.json + contributions.json
-├── resources/            # tiled page: an intro window + one window per resource (.doc-tiles)
+├── resources/            # tiled page: an intro window + one window per resource (.doc-tiles);
+│                         #   each resource also has its own page in resources/<slug>/
 ├── 404.html              # "cd: no such file or directory"
 ├── project-template.html # blank document window to copy for a new project
 │
@@ -103,7 +104,9 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 
 The counts on the desktop ("12 items", fastfetch's Projects/Research lines, "6 write-ups") are worked out from the markup by `workspaces.js`, so there's nothing to update by hand.
 
-**A resource:** copy one `<section class="win rs-win">` block in `resources/index.html`; the page's grid makes room for it.
+**A page on the elsewhere workspace:** copy one `<a class="win win-r win-e">` block in the `#elsewhere` section of `index.html`. The grid is 4 × 2 with the wallpapers window two wide, so an eighth page means taking `win-e-wide` off it (or adding a row in `home.css`). Set `data-ws="elsewhere"` on the new page's `<body>` so closing it comes back here.
+
+**A resource:** copy one of the `resources/<slug>/` folders for its page (`data-back="/resources/"` on `<body>` makes closing it return to the list), then copy one `<section class="win rs-win">` block in `resources/index.html`; the page's grid makes room for it. Add it to `PAGES` in `desk.js` and to `sitemap.xml`, and run `node tools/og/build.mjs resources/<slug>`.
 
 **A wallpaper:** drop it in `wallpapers/`, append the filename to `WALLPAPERS` in `theme.js`, and make its picker thumbnail:
 ```sh

@@ -27,7 +27,8 @@
     { id: 'projects', name: 'projects', desc: 'things I’ve built' },
     { id: 'research', name: 'research', desc: 'experiments and write-ups' },
     { id: 'activity', name: 'activity', desc: 'GitHub graph and log' },
-    { id: 'contact',  name: 'contact',  desc: 'say hi · other pages' },
+    { id: 'elsewhere', name: 'elsewhere', desc: 'now · uses · devices · shelf · wallpapers · stats · resources' },
+    { id: 'contact',  name: 'contact',  desc: 'say hi · my time' },
   ];
   const PROJECTS = [
     ['/mste/', 'mste', 'nano-style terminal editor'],
@@ -57,6 +58,9 @@
     ['/uses/', 'uses', 'software I use'],
     ['/devices/', 'devices', 'machines I use'],
     ['/resources/', 'resources', 'things I’ve made for other people'],
+    ['/resources/prompt-expander/', 'prompt-expander', 'Claude skill: one line into a full prompt'],
+    ['/resources/agent-debate/', 'agent-debate', 'Claude skill: two agents argue it out'],
+    ['/resources/learn-linux/', 'learn-linux', 'hands-on Linux guide, 10 chapters'],
     ['/stats/', 'stats', 'my GitHub in numbers'],
     ['/shelf/', 'shelf', 'what I’m reading and playing'],
     ['/wallpapers/', 'wallpapers', 'every wallpaper and its colours'],
@@ -67,7 +71,7 @@
     if (path.startsWith('/research/')) return 'research';
     if (path === '/stats/') return 'activity';
     if (PROJECTS.some(([href]) => href === path)) return 'projects';
-    return 'contact';
+    return 'elsewhere';
   };
 
   /* ------------------------------------------------------------------
@@ -100,6 +104,7 @@
      ------------------------------------------------------------------ */
   const clock = document.getElementById('profile-time');
   const fetchTime = document.getElementById('fetch-time');
+  const ckTime = document.getElementById('ck-time'), ckDate = document.getElementById('ck-date'), ckDiff = document.getElementById('ck-diff');
   const dot = document.querySelector('.bar .status-dot');
   const tick = () => {
     const now = new Date();
@@ -109,6 +114,16 @@
     if (clock) clock.textContent = asleep ? `${t} · asleep` : `${t} UK`;
     if (fetchTime) fetchTime.textContent = asleep ? `${t} (asleep)` : t;
     dot?.classList.toggle('sleeping', asleep);
+    if (ckTime) {
+      ckTime.textContent = t;
+      ckDate.textContent = `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })} · UK time`;
+      // how far the visitor's clock is from mine, from the two wall-clock times
+      const wall = (tz) => { const d = new Date(now.toLocaleString('en-US', tz ? { timeZone: tz } : {})); return d.getTime(); };
+      const h = Math.round((wall() - wall('Europe/London')) / 36e5 * 2) / 2;
+      const n = Math.abs(h), hrs = `${n} hour${n === 1 ? '' : 's'}`;
+      const gap = h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
+      ckDiff.textContent = `${gap} ${asleep ? 'I’m probably asleep, so I’ll see a message in the morning.' : 'I’m probably awake.'}`;
+    }
     if (dot) dot.title = asleep ? 'Probably asleep' : 'Probably awake';
   };
   tick();
@@ -240,7 +255,7 @@
     const flag = readFlag();
     const path = location.pathname;
     const ws = (flag && flag.type === 'open' && flag.to === path && flag.ws) || body.dataset.ws || wsForPath(path);
-    const back = `/#${ws}`;
+    const back = body.dataset.back || `/#${ws}`; // e.g. a resource closes to /resources/
     const rect = flag && flag.type === 'open' && flag.to === path ? flag.rect : null;
     writeFlag({ type: 'close', from: path, ws });
     navigating = true;
@@ -578,7 +593,7 @@
         <div class="win-head"><span class="wh-path">keybinds</span>
           <span class="wh-right"><button class="win-btn win-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
         <ul class="keys-list">
-          <li><kbd>1</kbd>–<kbd>6</kbd><span>switch workspace</span></li>
+          <li><kbd>1</kbd>–<kbd>7</kbd><span>switch workspace</span></li>
           <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous workspace</span></li>
           <li><kbd>o</kbd><span>overview of every workspace</span></li>
           <li><kbd>f</kbd> / double-click a title<span>fullscreen a window</span></li>

@@ -110,4 +110,16 @@
     <loc>https://markart.dev/wallpapers/</loc>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://markart.dev/resources/prompt-expander/</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/resources/agent-debate/</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/resources/learn-linux/</loc>
+    <priority>0.6</priority>
+  </url>
 </urlset>

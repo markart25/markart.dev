@@ -95,7 +95,7 @@
   function layoutOverview() {
     const first = W.wss[0];
     const w = first.offsetWidth, h = first.offsetHeight;
-    const cols = 3, rows = Math.ceil(W.wss.length / cols);
+    const cols = W.wss.length > 6 ? 4 : 3, rows = Math.ceil(W.wss.length / cols);
     const gap = Math.max(18, w * 0.022), label = 34;
     const s = Math.min((w - gap * (cols - 1)) / cols / w, (h - gap * (rows - 1) - label * rows) / rows / h) * 0.94;
     const tw = w * s, th = h * s;
@@ -144,7 +144,7 @@
   }
   function overviewKeys(e) {
     const k = e.key;
-    const cols = 3;
+    const cols = W.wss.length > 6 ? 4 : 3;
     let handled = true;
     if (/^[1-9]$/.test(k) && Number(k) <= W.wss.length) pick(Number(k) - 1);
     else if (k === 'ArrowRight' || k === 'l') ovSel = Math.min(W.wss.length - 1, ovSel + 1);

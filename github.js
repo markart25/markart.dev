@@ -558,6 +558,10 @@ function buildFeed(events) {
   set('fetch-commits', fmt(stats.commits.total));
   if (stats.repos) set('stt-repos', fmt(stats.repos.filter((r) => !r.fork).length));
   if (stats.languages) set('stt-langs', fmt(stats.languages.length));
+  // the stats window on the elsewhere workspace shows the same three
+  set('e-commits', fmt(stats.commits.total));
+  if (stats.repos) set('e-repos', fmt(stats.repos.filter((r) => !r.fork).length));
+  if (stats.languages) set('e-langs', fmt(stats.languages.length));
   const h = stats.commits.byHour;
   const max = Math.max(...h);
   const peak = h.indexOf(max);

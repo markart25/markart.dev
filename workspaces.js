@@ -14,7 +14,7 @@
   const wss = [...document.querySelectorAll('.ws')];
   if (!wss.length) return;
   const ids = wss.map((w) => w.id);
-  const ALIASES = { intro: 'home', stack: 'about', contributions: 'activity', resources: 'contact', badges: 'contact' };
+  const ALIASES = { intro: 'home', stack: 'about', contributions: 'activity', resources: 'elsewhere', badges: 'contact' };
   // tall screens (portrait tablets, vertical monitors) stack instead: tiles get too thin
   const mq = matchMedia('(min-width: 821px) and (min-height: 560px) and (min-aspect-ratio: 4/5)');
   const reduce = Desk.reduceMotion;

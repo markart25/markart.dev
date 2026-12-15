@@ -75,7 +75,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
   - `.win.is-fullscreen` spans `1 / 1 / -1 / -1` and the rest of the workspace fades out;
   - the window's path gets a `[fullscreen]` tag.
 - **Overview:**
-  - `html.overview` lays all six workspaces out 3×2 with `translate(var(--ox), var(--oy)) scale(var(--os))`;
+  - `html.overview` lays the workspaces out 4×2 (3 columns when there are six or fewer) with `translate(var(--ox), var(--oy)) scale(var(--os))`;
   - labels and frames divide by `--os` so they stay a readable size.
 - **Shell:**
   - the fastfetch window ends in a real `<input>`;

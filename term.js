@@ -20,7 +20,7 @@
   const projects = S.PROJECTS.map(([href, name, desc]) => ({ href, slug: slugOf(href), name, desc }));
   const research = S.RESEARCH.map(([href, name, desc]) => ({ href, slug: slugOf(href), name, desc }));
   const pages = S.PAGES.map(([href, name, desc]) => ({ href, slug: `${name}.md`, name, desc }));
-  const WORKSPACES = ['about', 'projects', 'research', 'activity', 'contact'];
+  const WORKSPACES = ['about', 'projects', 'research', 'activity', 'elsewhere', 'contact'];
   const everything = [...projects, ...research, ...pages];
 
   const findFile = (arg) => {
@@ -377,10 +377,11 @@
     text('├── '); link(null, 'research/', 'research'); text('\n');
     branch(research, '│   ');
     text('├── '); link(null, 'activity/', 'activity'); text('\n');
-    text('├── '); link(null, 'contact/', 'contact'); text('\n');
-    branch(pages, '');
+    text('├── '); link(null, 'elsewhere/', 'elsewhere'); text('\n');
+    branch(pages, '│   ');
+    text('└── '); link(null, 'contact/', 'contact'); text('\n');
     out.appendChild(p);
-    line(`${5} directories, ${projects.length + research.length + pages.length} files`, 'dim');
+    line(`${6} directories, ${projects.length + research.length + pages.length} files`, 'dim');
   }
 
   /* ---------- man markart ---------- */

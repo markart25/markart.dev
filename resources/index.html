@@ -62,11 +62,13 @@
     .rs-body article { max-width: 62ch; }
     .rs-item h2 { margin-top: 0; }
     .rs-item h2::before { content: none; }
-    .rs-intro h1 { font-size: clamp(2.2rem, 3.6vw, 3.4rem); }
+    .rs-item h2 a { color: inherit; text-decoration: none; }
+    .rs-item h2 a:hover { color: var(--accent); }
+    .rs-intro h1 { font-size: clamp(1.9rem, 2.7vw, 2.6rem); }
     .rs-intro .doc-foot { margin-top: 2rem; }
   </style>
 </head>
-<body class="sub" data-ws="contact">
+<body class="sub" data-ws="elsewhere">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -79,7 +81,8 @@
         <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
         <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
         <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
-        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
+        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
       </nav>
     </div>
     <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
@@ -90,16 +93,17 @@
     </div>
   </header>
 
-  <!-- One window per resource. To add one, copy a <section class="win rs-win">
-       block: the grid makes a new column (or row) for it on its own. -->
+  <!-- One window per resource, each linking to its own page in resources/<slug>/.
+       To add one, copy a <section class="win rs-win"> block: the grid makes a new
+       column (or row) for it on its own. -->
   <main class="doc-tiles" id="main" data-title="~/resources">
 
     <section class="win rs-intro is-focused" aria-labelledby="rs-title">
       <div class="win-head">
         <span class="wh-path">~/resources</span>
         <span class="wh-right">
-          <a class="win-btn" href="/#contact" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~</a>
-          <a class="win-btn win-close" href="/#contact" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+          <a class="win-btn" href="/#elsewhere" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~</a>
+          <a class="win-btn win-close" href="/#elsewhere" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
         </span>
       </div>
       <div class="win-scroll rs-body" tabindex="-1">
@@ -108,8 +112,8 @@
           <p class="meta">Things I’ve written for other people to use</p>
           <p>
             A short list of things I’ve made that aren’t projects of mine so much as
-            tools or guides for anyone who wants them. Both are on my GitHub, both
-            are free to use, and both are things I use myself.
+            tools or guides for anyone who wants them. They are all on my GitHub, all
+            free to use, and all things I use myself. Each one has its own page.
           </p>
           <p class="rs-more">
             <span>More stuff lives on </span><a href="https://github.com/markart25" rel="noopener">my GitHub profile</a><span>, including repos I haven’t written up yet.</span>
@@ -126,37 +130,43 @@
 
     <section class="win rs-win" aria-labelledby="rs-prompt">
       <div class="win-head">
-        <span class="wh-path">~/resources/prompt-expander</span>
+        <span class="wh-path">~/resources/prompt-expander.md</span>
         <span class="wh-right"><a class="win-btn" href="https://github.com/markart25/prompt-expander" rel="noopener">github ↗</a></span>
       </div>
       <div class="win-scroll rs-body">
         <article class="rs-item">
-          <h2 id="rs-prompt">prompt-expander</h2>
+          <h2 id="rs-prompt"><a href="/resources/prompt-expander/">prompt-expander</a></h2>
           <p class="rs-sub">Claude skill · <a href="https://github.com/markart25/prompt-expander" rel="noopener">markart25/prompt-expander</a></p>
           <p>
-            A Claude skill that turns a short idea into a detailed 500–1,000 word
-            prompt. You review the expanded version, then a fresh agent runs it
-            with only the prompt as context — your original one-liner never leaks
-            in. It also saves your style preferences after each run, so future
-            expansions sound more like you.
+            A Claude skill that turns a short idea into a detailed 500–1,000 word prompt. You review the expanded version, then a fresh agent runs it with only the prompt as context.
           </p>
           <p>
-            The sections adapt to the kind of task — code, writing, research,
-            data, design, study, planning or creative work — so you don’t get a
-            “build requirements” list on a short-story prompt.
+            It saves your style preferences after each run, so the next prompt fits you better.
           </p>
-          <div class="rs-install">
-            <p><strong>Install (Claude Code):</strong></p>
-<pre><code>git clone https://github.com/markart25/prompt-expander \
-  ~/.claude/skills/prompt-expander</code></pre>
-            <p>
-              For the Claude app, download <code>SKILL.md</code> from the repo and
-              add it as a custom skill. For any other AI, paste <code>SKILL.md</code>
-              into the chat.
-            </p>
-          </div>
           <div class="rs-actions">
-            <a class="btn-primary" href="https://github.com/markart25/prompt-expander" rel="noopener">View on GitHub</a>
+            <a class="btn-primary" href="/resources/prompt-expander/">Read more →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="win rs-win" aria-labelledby="rs-debate">
+      <div class="win-head">
+        <span class="wh-path">~/resources/agent-debate.md</span>
+        <span class="wh-right"><a class="win-btn" href="https://github.com/markart25/agent-debate" rel="noopener">github ↗</a></span>
+      </div>
+      <div class="win-scroll rs-body">
+        <article class="rs-item">
+          <h2 id="rs-debate"><a href="/resources/agent-debate/">agent-debate</a></h2>
+          <p class="rs-sub">Claude skill · <a href="https://github.com/markart25/agent-debate" rel="noopener">markart25/agent-debate</a></p>
+          <p>
+            A Claude skill that makes two agents argue opposite sides of a topic, round by round, until they reach a conclusion both accept, or until it is clear they can’t.
+          </p>
+          <p>
+            Claude moderates and writes a short report: the conclusion, who conceded what, and the crux.
+          </p>
+          <div class="rs-actions">
+            <a class="btn-primary" href="/resources/agent-debate/">Read more →</a>
           </div>
         </article>
       </div>
@@ -164,38 +174,21 @@
 
     <section class="win rs-win" aria-labelledby="rs-linux">
       <div class="win-head">
-        <span class="wh-path">~/resources/learn-linux</span>
+        <span class="wh-path">~/resources/learn-linux.md</span>
         <span class="wh-right"><a class="win-btn" href="https://github.com/markart25/learn-linux" rel="noopener">github ↗</a></span>
       </div>
       <div class="win-scroll rs-body">
         <article class="rs-item">
-          <h2 id="rs-linux">learn-linux</h2>
+          <h2 id="rs-linux"><a href="/resources/learn-linux/">learn-linux</a></h2>
           <p class="rs-sub">Guide · <a href="https://github.com/markart25/learn-linux" rel="noopener">markart25/learn-linux</a></p>
           <p>
-            A hands-on guide to Linux from the command line up. No prior
-            experience assumed — by the end you’re comfortable navigating the
-            filesystem, managing files and processes, installing software,
-            working with the network, and writing your own shell scripts.
+            A hands-on guide to Linux from the command line up. No prior experience assumed.
           </p>
           <p>
-            Ten Markdown chapters you can read in order, or jump straight into
-            whichever one covers what you need. Each one is meant to be typed, not
-            just read.
+            Ten Markdown chapters, from the filesystem and permissions to networking and shell scripting. Each one is meant to be typed, not just read.
           </p>
-            <ol class="rs-chapters" aria-label="Chapters">
-              <li><span class="rs-ch-num">01</span><a href="https://github.com/markart25/learn-linux/blob/master/01-getting-started.md" rel="noopener">Getting started — what Linux is, distros, the shell, and getting help</a></li>
-              <li><span class="rs-ch-num">02</span><a href="https://github.com/markart25/learn-linux/blob/master/02-filesystem-and-navigation.md" rel="noopener">The filesystem &amp; navigation</a></li>
-              <li><span class="rs-ch-num">03</span><a href="https://github.com/markart25/learn-linux/blob/master/03-file-management.md" rel="noopener">File management — create, copy, move, link, archive</a></li>
-              <li><span class="rs-ch-num">04</span><a href="https://github.com/markart25/learn-linux/blob/master/04-users-and-permissions.md" rel="noopener">Users &amp; permissions — chmod, chown, sudo</a></li>
-              <li><span class="rs-ch-num">05</span><a href="https://github.com/markart25/learn-linux/blob/master/05-the-shell-and-bash.md" rel="noopener">The shell &amp; Bash — variables, pipes, globbing, config</a></li>
-              <li><span class="rs-ch-num">06</span><a href="https://github.com/markart25/learn-linux/blob/master/06-text-processing.md" rel="noopener">Text processing — grep, sed, awk, cut, sort</a></li>
-              <li><span class="rs-ch-num">07</span><a href="https://github.com/markart25/learn-linux/blob/master/07-process-management.md" rel="noopener">Process management — ps, kill, systemd</a></li>
-              <li><span class="rs-ch-num">08</span><a href="https://github.com/markart25/learn-linux/blob/master/08-package-management.md" rel="noopener">Package management — Debian, Fedora, Arch and more</a></li>
-              <li><span class="rs-ch-num">09</span><a href="https://github.com/markart25/learn-linux/blob/master/09-networking.md" rel="noopener">Networking — IP, DNS, SSH, file transfer, firewalls</a></li>
-              <li><span class="rs-ch-num">10</span><a href="https://github.com/markart25/learn-linux/blob/master/10-shell-scripting.md" rel="noopener">Shell scripting — writing real Bash with logic and loops</a></li>
-            </ol>
           <div class="rs-actions">
-            <a class="btn-primary" href="https://github.com/markart25/learn-linux" rel="noopener">View on GitHub</a>
+            <a class="btn-primary" href="/resources/learn-linux/">Read more →</a>
           </div>
         </article>
       </div>
@@ -204,7 +197,7 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=12"></script>
+  <script src="/desk.js?v=14"></script>
   <script src="/copy.js?v=2"></script>
   <script src="/effects.js?v=11"></script>
   <div id="desk-ready" hidden></div>

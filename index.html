@@ -32,7 +32,7 @@
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=19">
-  <link rel="stylesheet" href="/home.css?v=13">
+  <link rel="stylesheet" href="/home.css?v=15">
   <script src="/theme.js?v=10"></script>
   <script type="speculationrules">
     { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
@@ -52,7 +52,8 @@
         <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
         <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
         <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
-        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
+        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
       </nav>
     </div>
     <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
@@ -85,7 +86,7 @@
             <a class="btn-primary" href="#projects" data-goto="projects">open ~/projects</a>
             <a class="btn-ghost" href="https://github.com/markart25" target="_blank" rel="noopener">github ↗</a>
           </div>
-          <p class="hello-hint" aria-hidden="true"><kbd>scroll</kbd> or <kbd>1</kbd>–<kbd>6</kbd> workspaces · <kbd>o</kbd> overview · <kbd>t</kbd> terminal · <kbd>/</kbd> search · <kbd>?</kbd> all keys</p>
+          <p class="hello-hint" aria-hidden="true"><kbd>scroll</kbd> or <kbd>1</kbd>–<kbd>7</kbd> workspaces · <kbd>o</kbd> overview · <kbd>t</kbd> terminal · <kbd>/</kbd> search · <kbd>?</kbd> all keys</p>
         </div>
       </div>
 
@@ -548,8 +549,82 @@ browser
     <!-- ============================================================
          6 · contact  (+ pages, badges, footer)
          ============================================================ -->
+    <section class="ws ws-elsewhere" id="elsewhere" data-ws-label="elsewhere" aria-labelledby="elsewhere-heading">
+      <h2 class="ws-heading"><span>6</span> elsewhere</h2>
+
+      <div class="win win-rreadme" data-title="~/elsewhere" id="resources">
+        <div class="win-head"><span class="wh-path">~/elsewhere</span></div>
+        <div class="win-body rreadme-body">
+          <h2 class="win-h" id="elsewhere-heading">Elsewhere</h2>
+          <p>
+            The other pages on this site: what I’m doing now, what I use, what I’m
+            reading and playing, my GitHub in numbers, the wallpapers, and a few things
+            I’ve made for other people.
+          </p>
+          <p class="r-count"><span id="e-count">7 pages</span> · click a window to open it</p>
+        </div>
+      </div>
+
+      <a class="win win-r win-e" href="/now/" data-title="now.md" data-open>
+        <span class="win-head"><span class="wh-path">now.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">What I’m working on right now</span>
+          <span class="e-peek"><span>Rust, properly this time</span><span>GCSE year</span><span>Ultrakill and Haste</span></span>
+          <span class="r-foot"><span class="r-title">now/</span><span class="r-tags">Rust · GCSEs · games</span></span>
+        </span>
+      </a>
+      <a class="win win-r win-e" href="/uses/" data-title="uses.md" data-open>
+        <span class="win-head"><span class="wh-path">uses.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">The software I use</span>
+          <span class="e-peek"><span>OS &amp; window managers</span><span>Terminal &amp; shell</span><span>Desktop bits</span><span>Dev</span><span>Home lab</span></span>
+          <span class="r-foot"><span class="r-title">uses/</span><span class="r-tags">Arch · Hyprland · kitty · neovim</span></span>
+        </span>
+      </a>
+      <a class="win win-r win-e" href="/devices/" data-title="devices.md" data-open>
+        <span class="win-head"><span class="wh-path">devices.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">The machines I use</span>
+          <span class="e-peek"><span>HP Envy, main laptop</span><span>MacBook Air A1465</span><span>Gaming PC</span><span>HP Envy, home server</span></span>
+          <span class="r-foot"><span class="r-title">devices/</span><span class="r-tags">4 machines</span></span>
+        </span>
+      </a>
+      <a class="win win-r win-e" href="/shelf/" data-title="shelf.md" data-open>
+        <span class="win-head"><span class="wh-path">shelf.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">What I’m reading and playing</span>
+          <span class="e-peek"><span>The Rust Programming Language</span><span>Chainsaw Man</span><span>Ultrakill</span><span>Haste</span></span>
+          <span class="r-foot"><span class="r-title">shelf/</span><span class="r-tags">books · games</span></span>
+        </span>
+      </a>
+      <a class="win win-r win-e" href="/stats/" data-title="stats.md" data-open>
+        <span class="win-head"><span class="wh-path">stats.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">My GitHub in numbers</span>
+          <span class="e-peek"><span><span id="e-commits">345</span> commits</span><span><span id="e-repos">15</span> repos</span><span><span id="e-langs">10</span> languages</span></span>
+          <span class="r-foot"><span class="r-title">stats/</span><span class="r-tags">from the GitHub API</span></span>
+        </span>
+      </a>
+      <a class="win win-r win-e" href="/resources/" data-title="resources.md" data-open>
+        <span class="win-head"><span class="wh-path">resources.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">Things I’ve made for other people</span>
+          <span class="e-peek"><span>prompt-expander</span><span>agent-debate</span><span>learn-linux</span></span>
+          <span class="r-foot"><span class="r-title">resources/</span><span class="r-tags">2 Claude skills · 1 guide</span></span>
+        </span>
+      </a>
+      <a class="win win-r win-e win-e-wide" href="/wallpapers/" data-title="wallpapers.md" data-open>
+        <span class="win-head"><span class="wh-path">wallpapers.md</span></span>
+        <span class="win-body r-body">
+          <span class="r-q">Every wallpaper and its colours</span>
+          <span class="e-walls" aria-hidden="true"><img src="/wallpapers/thumbs/bluelake.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/sakura.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/snowy-house.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/foggy-green.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/japan-car.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/clouds.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/trees.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/beach_landscape.webp" alt="" width="480" height="300" loading="lazy" decoding="async"></span>
+          <span class="r-foot"><span class="r-title">wallpapers/</span><span class="r-tags"><span id="e-wall-count">15</span> wallpapers · click one to use it</span></span>
+        </span>
+      </a>
+    </section>
+
     <section class="ws ws-contact" id="contact" data-ws-label="contact" aria-labelledby="contact-heading">
-      <h2 class="ws-heading"><span>6</span> contact</h2>
+      <h2 class="ws-heading"><span>7</span> contact</h2>
 
       <div class="win win-contact" data-title="~/contact">
         <div class="win-head"><span class="wh-path">~/contact</span></div>
@@ -575,18 +650,13 @@ browser
         </div>
       </div>
 
-      <div class="win win-pages" data-title="~/elsewhere" id="resources">
-        <div class="win-head"><span class="wh-path">~/elsewhere</span></div>
-        <div class="win-body pages-body">
-          <ul class="pages">
-            <li><a href="/now/"><span class="pg-name">now/</span><span class="pg-desc">what I’m working on right now</span></a></li>
-            <li><a href="/uses/"><span class="pg-name">uses/</span><span class="pg-desc">the software I use</span></a></li>
-            <li><a href="/devices/"><span class="pg-name">devices/</span><span class="pg-desc">the machines I use</span></a></li>
-            <li><a href="/shelf/"><span class="pg-name">shelf/</span><span class="pg-desc">what I’m reading and playing</span></a></li>
-            <li><a href="/wallpapers/"><span class="pg-name">wallpapers/</span><span class="pg-desc">every wallpaper, and the colours the site pulls from it</span></a></li>
-            <li><a href="/stats/"><span class="pg-name">stats/</span><span class="pg-desc">my GitHub in numbers: when I commit, languages, repos</span></a></li>
-            <li><a href="/resources/"><span class="pg-name">resources/</span><span class="pg-desc">a Claude skill for expanding one-line prompts, and a hands-on Linux guide</span></a></li>
-          </ul>
+      <div class="win win-clock" data-title="~/clock">
+        <div class="win-head"><span class="wh-path">~/clock</span></div>
+        <div class="win-body clock-body">
+          <p class="ck-k">my time right now</p>
+          <p class="ck-time" id="ck-time">--:--</p>
+          <p class="ck-date"><span id="ck-date">UK time</span></p>
+          <p class="ck-diff" id="ck-diff">I’m in the UK, so that’s when I’ll see your message.</p>
         </div>
       </div>
 
@@ -614,13 +684,13 @@ browser
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=12"></script>
+  <script src="/desk.js?v=14"></script>
   <script src="/boot.js?v=3"></script>
-  <script src="/workspaces.js?v=9"></script>
-  <script src="/tiling.js?v=4"></script>
+  <script src="/workspaces.js?v=10"></script>
+  <script src="/tiling.js?v=5"></script>
   <script src="/stack.js?v=1"></script>
-  <script src="/term.js?v=7"></script>
-  <script src="/github.js?v=28"></script>
+  <script src="/term.js?v=8"></script>
+  <script src="/github.js?v=29"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/effects.js?v=11"></script>
   <div id="desk-ready" hidden></div>

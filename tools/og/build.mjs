@@ -31,13 +31,14 @@ function readPage(rel) {
   const ws = html.match(/<body[^>]*data-ws="([^"]+)"/)?.[1] || 'projects';
   const path = html.match(/<main[^>]*data-title="([^"]+)"/)?.[1] || `~/${rel}`;
   const slug = rel.replace(/\//g, '-');
-  const kind = rel.startsWith('research/') ? 'research' : rel === 'tennis' || rel === 'unixporn-dots' ? 'open source' : ws === 'projects' ? 'project' : 'page';
+  const kind = rel.startsWith('research/') ? 'research' : rel.startsWith('resources/') ? 'resource' : rel === 'tennis' || rel === 'unixporn-dots' ? 'open source' : ws === 'projects' ? 'project' : 'page';
   return { rel, slug, url: `/${rel}/`, title, desc, tags: meta ? text(meta[1]) : '', ws, path, kind };
 }
 const dirs = readdirSync(ROOT, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(ROOT, d.name, 'index.html')) && d.name !== 'research')
   .map((d) => d.name);
-const research = readdirSync(join(ROOT, 'research')).filter((d) => existsSync(join(ROOT, 'research', d, 'index.html'))).map((d) => `research/${d}`);
+const nested = (dir) => readdirSync(join(ROOT, dir)).filter((d) => existsSync(join(ROOT, dir, d, 'index.html'))).map((d) => `${dir}/${d}`);
+const research = [...nested('research'), ...nested('resources')];
 let pages = [...dirs, ...research].map(readPage);
 if (only.length) pages = pages.filter((p) => only.includes(p.slug) || only.includes(p.rel));
 
