@@ -8,6 +8,7 @@
     { slug: 'dice-bot',         title: 'dice-bot',         tag: 'Discord bot' },
     { slug: 'homeserver',       title: 'home server',      tag: 'Home lab' },
     { slug: 'blackjack-rust',   title: 'blackjack-rust',   tag: 'Rust game' },
+    { slug: 'glare',            title: 'glare',            tag: 'ASCII eye · Rust' },
     { slug: 'facial-sentiment', title: 'facial sentiment', tag: 'CNN · webcam' },
     { slug: 'handheld-gps',     title: 'handheld GPS',     tag: 'ESP32 · hardware' },
     { slug: 'markart-dev',      title: 'markart.dev',      tag: 'This site' },

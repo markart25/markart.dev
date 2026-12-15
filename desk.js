@@ -36,6 +36,7 @@
     ['/dice-bot/', 'dice-bot', 'Discord dice bot'],
     ['/homeserver/', 'home server', 'self-hosted home lab'],
     ['/blackjack-rust/', 'blackjack-rust', 'terminal blackjack in Rust, very little AI'],
+    ['/glare/', 'glare', 'ASCII eye that watches your cursor, in Rust'],
     ['/facial-sentiment/', 'facial sentiment', 'webcam emotion CNN'],
     ['/handheld-gps/', 'handheld GPS', 'ESP32 pocket GPS'],
     ['/markart-dev/', 'markart.dev', 'this site'],
@@ -57,6 +58,8 @@
     ['/devices/', 'devices', 'machines I use'],
     ['/resources/', 'resources', 'things I’ve made for other people'],
     ['/stats/', 'stats', 'my GitHub in numbers'],
+    ['/shelf/', 'shelf', 'what I’m reading and playing'],
+    ['/wallpapers/', 'wallpapers', 'every wallpaper and its colours'],
   ];
 
   // Which workspace a document "belongs" to, so closing it goes home to the right place

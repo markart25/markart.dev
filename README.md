@@ -14,8 +14,10 @@ Every subpage (projects, research, /now, /uses, …) is one maximised **document
 |---|---|
 | **Fullscreen** | Double-click a title bar or press `f`. Esc exits. |
 | **Overview** | `o` or the grid button in the bar zooms out to every workspace at once. Click one, or use the arrows + Enter. |
-| **Terminal** | The terminal window on `~` is a tiny working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` (a summary), `man markart`, `wal -p`/`-l`/`<name>`, `fortune` (real lines quoted from pages on the site), `cowsay`, and `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
+| **Terminal** | The terminal window on `~` is a tiny working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` / `cat about.md` (a summary), `tree`, `ls -l projects` and `git log` (dates and commits from `stats.json`), `man markart`, `wal -p`/`-l`/`<name>`, `fortune` (real lines quoted from pages on the site), `cowsay`, `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage) and `blackjack` (a port of `blackjack-rust`'s `main.rs` with the same rules and messages; chips kept in localStorage). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
 | **Stats** | The `~/stats` window on the activity workspace (headline numbers, a mini "when I commit" chart and top languages) opens `/stats/`, as do the graph window's "open /stats" button, the numbers beside the graph, the `GitHub` line in fastfetch and `stats/` in `~/elsewhere`. The page has: commits by hour and weekday, contributions by month, languages, every repo and the PRs merged upstream, drawn from `stats.json`. Every chart has a "show the numbers" table. |
+| **Demos** | Some pages have a live block (`<figure class="demo">`, scripts in `demos/`): the n-body write-up runs the stage 5 simulation and times it at doubling sizes, the Shannon write-up measures any text three ways, the GPS page has its screen and button, dice-bot answers its real commands, tennis has a `--sigs` slider, and `/glare/` runs glare's Rust as WebAssembly. Each one is a port of the project's own code, and says so. |
+| **Timeline** | The about window ends in a list of when each repo was created or PR merged (dates from `stats.json`). |
 | **Tech stack** | Click a tool in the "tools I reach for" window (about workspace) to see which projects and write-ups use it. |
 | **Search** | `/` or Ctrl+K opens a launcher for every page, workspace and action. `?` lists all the shortcuts. |
 | **Projects** | Moving down the project list scrolls a strip of previews beside it; Enter or a click opens one. |
@@ -41,7 +43,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 │                         #   counts (projects, write-ups), uptime, the draggable name
 ├── tiling.js             # home: fullscreen and the overview
 ├── boot.js               # home: the first-visit boot log
-├── term.js               # home: the terminal (incl. snake, man, fortune, cowsay)
+├── term.js               # home: the terminal (incl. snake, blackjack, tree, git log, man, fortune, cowsay)
 ├── stack.js              # home: tools → projects (data lives in #stack-map in index.html)
 ├── theme.js              # wallpaper + accent + 8-colour palette pulled from it (window.__wall API)
 ├── github.js             # contribution graph, stats and activity feed (sorted, same-day runs merged)
@@ -55,7 +57,9 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 │
 ├── mste/ markdots/ …     # project pages (clean URLs: each is a folder with index.html)
 ├── research/<slug>/      # research write-ups
-├── now/ uses/ devices/
+├── now/ uses/ devices/ shelf/
+├── demos/                # one small script per interactive demo (nbody, entropy, gps, dice, sigs)
+├── glare/                # project page + glare.js + glare.wasm (built by tools/glare/build.sh)
 ├── stats/                # /stats/: index.html + stats.js, drawn from stats.json + contributions.json
 ├── resources/            # tiled page: an intro window + one window per resource (.doc-tiles)
 ├── 404.html              # "cd: no such file or directory"
@@ -66,10 +70,13 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 ├── badges/               # 88x31 web badges
 ├── projects/             # screenshots; projects/thumbs/ holds the webp previews for the home page
 ├── wallpaper.jpg         # the original wallpaper (still in the rotation)
-├── wallpapers/           # the rest of the pool theme.js picks from; thumbs/ = 480×300 webp for the picker
+├── wallpapers/           # the rest of the pool theme.js picks from; thumbs/ = 480×300 webp for the picker;
+│                         #   also the /wallpapers/ page: index.html + gallery.js + palettes.json
 ├── og/                   # 1200×630 link-preview images, one per page (og:image)
 ├── tools/og/             # generator for og/ (not deployed): card.html template + build.mjs
 ├── tools/stats/          # build.mjs: writes stats.json from the GitHub API (not deployed)
+├── tools/wallpapers/     # build.mjs: writes wallpapers/palettes.json (not deployed)
+├── tools/glare/          # Rust wrapper crate + build.sh: glare -> glare/glare.wasm (not deployed)
 ├── contributions.json    # refreshed by CI
 ├── stats.json            # refreshed by CI (tools/stats/build.mjs)
 ├── DESIGN.md             # the design system: tokens, window anatomy, motion rules
@@ -89,6 +96,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 3. Add a matching `<article class="pv" data-slug="<slug>">` preview anywhere in the preview window; the strip orders itself to match the list. Screenshots go in `projects/` (and a ~1400px webp in `projects/thumbs/`).
 4. Add it to `PROJECTS` in `desk.js` so search and the terminal know about it, and to `ORDER` in `prev-next.js`.
 5. If it uses something in the tools window, add it to `#stack-map` in `index.html`.
+   Add a line to the timeline in the about window, and, if it has a public repo, map it in `REPO_OF` in `term.js` (for `ls -l projects`) and in the repo → page table in `stats/stats.js`.
 6. Copy the `og:` meta lines from the template, then make its link preview (see below).
 
 **A research write-up:** same idea, under `research/<slug>/`. Add an `<a class="win win-r" … data-open>` tile in the research workspace and an entry in `RESEARCH` in `desk.js`. The grid adds columns by itself (two rows up to eight write-ups, then three).
@@ -100,7 +108,14 @@ The counts on the desktop ("12 items", fastfetch's Projects/Research lines, "6 w
 **A wallpaper:** drop it in `wallpapers/`, append the filename to `WALLPAPERS` in `theme.js`, and make its picker thumbnail:
 ```sh
 magick wallpapers/<name>.jpg -resize 480x300^ -gravity center -extent 480x300 -quality 72 wallpapers/thumbs/<name>.webp
+node tools/wallpapers/build.mjs    # its accent + palette for /wallpapers/ (local server running, same env vars as the og tool)
 ```
+
+**glare's WebAssembly:** `glare/glare.wasm` is committed. To rebuild it after changing glare (needs the `wasm32-unknown-unknown` target: `sudo pacman -S rust-wasm`):
+```sh
+tools/glare/build.sh               # GLARE=/path/to/glare if it isn't next to this repo
+```
+It copies `eye.rs` and `noise.rs` from the glare repo unchanged, cuts `Brain` out of its `main.rs`, and builds them with the small browser wrapper in `tools/glare/src/lib.rs`.
 
 **A link preview:** every page has `og:image` pointing at `/og/<slug>.jpg` (research pages use `research-<slug>`). After adding a page, or changing a title, description, tags or screenshot, regenerate its card with the local server running:
 ```sh

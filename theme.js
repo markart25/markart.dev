@@ -129,6 +129,14 @@
     name: nameFromUrl,
     thumb: (u) => `/wallpapers/thumbs/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp`,
     busy: () => swapping,
+    // the accent + palette a wallpaper would give, without applying it (/wallpapers/)
+    inspect: (u) => new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(extractAccent(img));
+      img.onerror = () => resolve(null);
+      img.src = u;
+    }),
     find: findWall,
     slug: slugOf,
     // a link to this page that opens with this wallpaper

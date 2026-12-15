@@ -1,0 +1,5 @@
+target
+# copied / cut out of the glare repo by build.sh on every build
+src/eye.rs
+src/noise.rs
+src/brain.rs

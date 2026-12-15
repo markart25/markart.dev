@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=18">
-  <script src="/theme.js?v=9"></script>
+  <link rel="stylesheet" href="/style.css?v=19">
+  <script src="/theme.js?v=10"></script>
 
   <style>
     /* ---------- dice-bot page extras (prefix: db-) ---------- */
@@ -234,6 +234,28 @@
             </div>
           </div>
 
+          <h3>Try it</h3>
+          <p>
+            Type a command below. The replies are the bot's own, word for word, and the
+            checks run in the same order as in <code>main.py</code>; only the dice are
+            rolled here instead of on my server.
+          </p>
+          <div class="mock-chat" id="dice-demo">
+            <div class="mc-header">dice</div>
+            <div class="mc-body mc-live" aria-live="polite" aria-label="Your conversation with dice-bot"></div>
+            <div class="mc-chips" aria-label="Commands to try">
+              <button type="button">!dice</button>
+              <button type="button">!twodice</button>
+              <button type="button">!coinflip</button>
+              <button type="button" data-fill="!dicesides 20">!dicesides 20</button>
+              <button type="button" data-fill="!dicemm 5 10">!dicemm 5 10</button>
+              <button type="button">!dicesides 0</button>
+            </div>
+            <form class="mc-compose">
+              <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Message #dice" aria-label="Message dice-bot">
+            </form>
+          </div>
+
           <h2 id="commands" class="anchor">Supported commands</h2>
           <p>
             Every command uses the <code>!</code> prefix. The parser is as dumb as it looks — one
@@ -358,11 +380,12 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=11"></script>
+  <script src="/desk.js?v=12"></script>
   <script src="/copy.js?v=2"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=6"></script>
+  <script src="/prev-next.js?v=7"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/dice.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

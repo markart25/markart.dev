@@ -181,4 +181,5 @@
   });
 
   Desk.overview = overview;
+  Desk.overviewPick = pick; // the bar's workspace buttons, while the overview is open
 })();

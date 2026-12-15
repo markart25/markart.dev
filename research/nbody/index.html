@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=18">
-  <script src="/theme.js?v=9"></script>
+  <link rel="stylesheet" href="/style.css?v=19">
+  <script src="/theme.js?v=10"></script>
 </head>
 <body class="sub" data-ws="research">
 
@@ -85,6 +85,36 @@
             <li>Rewrote the whole thing in Rust once Python ran out of budget — this doubled as how I learned Rust.</li>
           </ul>
 
+          <h2>Run it</h2>
+          <p>
+            This is the last stage of the Python prototype, ported to JavaScript so it
+            runs here: the same brute-force loop, where every body is pulled by every
+            other body on every step, with the same constants (300 bodies to start,
+            G&nbsp;=&nbsp;1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step).
+            Drag the slider and watch what n² does to the time per step.
+          </p>
+          <figure class="demo" id="nbody-demo">
+            <figcaption class="demo-head"><span><b>live</b> · brute force, O(n²)</span><span>measured in your browser, not recorded</span></figcaption>
+            <div class="demo-body">
+              <canvas aria-label="Dots moving under each other's gravity" role="img"></canvas>
+              <div class="demo-row">
+                <label class="demo-field">bodies <input type="range" min="50" max="2000" step="50" value="300" data-n aria-label="Number of bodies"> <output data-n-out>300</output></label>
+                <button class="demo-btn" type="button" data-run aria-pressed="true">pause</button>
+                <button class="demo-btn" type="button" data-reset>new start</button>
+              </div>
+              <ul class="demo-stats" aria-live="off">
+                <li><b data-pairs>90,000</b><span>pair forces per step (n × n)</span></li>
+                <li><b data-ms>–</b><span>to compute one step</span></li>
+                <li><b data-fps>–</b><span>frames per second</span></li>
+              </ul>
+              <div class="demo-row">
+                <button class="demo-btn is-primary" type="button" data-bench>time it at 100 → 1,600 bodies</button>
+              </div>
+              <div class="demo-bars" data-bars></div>
+              <p class="demo-note" data-bench-note>Each row doubles the bodies. If the cost really grows as n², each one should take about four times as long as the row above.</p>
+            </div>
+          </figure>
+
           <h2>What it taught me</h2>
           <p>
             Most of the speedup comes before you touch the algorithm: tight loops, stack
@@ -104,10 +134,11 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=11"></script>
+  <script src="/desk.js?v=12"></script>
   <script src="/effects.js?v=11"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/nbody.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

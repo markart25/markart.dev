@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=18">
-  <script src="/theme.js?v=9"></script>
+  <link rel="stylesheet" href="/style.css?v=19">
+  <script src="/theme.js?v=10"></script>
 
   <style>
     /* Page-local only — everything else comes from style.css */
@@ -184,6 +184,16 @@
             <li>satellites<span class="hg-mode-note">live count; works before a fix</span></li>
             <li>UTC time<span class="hg-mode-note">hh:mm:ss</span></li>
           </ul>
+          <figure class="demo" id="gps-demo">
+            <figcaption class="demo-head"><span><b>try it</b> · the screen and its button</span><span>short press: next screen · hold: backlight</span></figcaption>
+            <div class="gps-demo">
+              <div class="gps-lcd" role="img" aria-label="The 16 by 2 LCD"><span></span><span></span></div>
+              <button class="gps-btn" type="button" aria-label="The button: press for the next screen, hold for the next backlight colour">BTN</button>
+              <p class="demo-note" data-mode aria-live="polite"></p>
+              <label class="demo-field"><input type="checkbox" data-fix> pretend it has a fix</label>
+              <p class="demo-note">The screens and timings are the firmware's. A web page has no receiver, so with a fix it shows example readings (the summit of Mount Everest); the UTC clock is real.</p>
+            </div>
+          </figure>
           <p>
             A long press (~600 ms) cycles the backlight — blue → amber → green →
             magenta → white — the moment the hold threshold crosses, so releasing
@@ -306,10 +316,11 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=11"></script>
+  <script src="/desk.js?v=12"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=6"></script>
+  <script src="/prev-next.js?v=7"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/gps.js?v=2"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

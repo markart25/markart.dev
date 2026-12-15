@@ -1,7 +1,7 @@
 // term.js — the kitty window on ~ is a (tiny) working shell.
 // Type `help`. Tab completes, ↑/↓ walk history, Ctrl+L clears.
-// It only knows about this site: ls, cd, open, cat, man, wal, fortune,
-// cowsay, snake and a few jokes.
+// It only knows about this site: ls, cd, open, cat, tree, git log, man,
+// wal, fortune, cowsay, snake, blackjack and a few jokes.
 
 (() => {
   const input = document.getElementById('term-input');
@@ -93,14 +93,15 @@
   const COMMANDS = {
     help() {
       table([
-        ['ls [dir]', 'list projects, research or pages'],
+        ['ls [-l] [dir]', 'list projects, research or pages (-l adds dates)'],
         ['cd <dir>', 'jump to a workspace (cd projects)'],
         ['open <name>', 'open a project or write-up (open mste)'],
-        ['cat <file>', 'a quick summary (cat mste, cat now.md)'],
+        ['cat <file>', 'a quick summary (cat mste, cat about.md)'],
+        ['tree · git log', 'the whole site as a tree · my latest commits'],
         ['man markart', 'the manual for this site'],
         ['fastfetch', 'the system info again'],
         ['wal [-p | -l | -s | name]', 'new wallpaper · picker · list · share link · set one'],
-        ['snake', 'play snake (arrows / wasd / hjkl)'],
+        ['snake · blackjack', 'snake (arrows / wasd / hjkl) · my Rust blackjack, same rules'],
         ['fortune · cowsay', 'lines from around the site · a cow'],
         ['whoami · date · uptime', 'the usual'],
         ['history · clear', 'and Ctrl+L clears too'],
@@ -109,6 +110,7 @@
     },
     ls(args) {
       const a = (args.find((x) => !x.startsWith('-')) || '~').replace(/^~\/?/, '').replace(/\/$/, '');
+      if (args.some((x) => /^-[a-z]*l/.test(x))) return longList(a);
       if (!a) {
         const p = document.createElement('p');
         p.className = 'term-o term-ls';
@@ -149,10 +151,18 @@
     cat(args) {
       if (!args.length) return line('usage: cat <name>   (try: cat mste, cat now.md)', 'dim');
       const q = args.join(' ');
+      if (/^(~\/)?about(\.md)?$/i.test(q)) return catAbout();
       const f = findFile(q);
       if (!f) return line(`cat: ${q}: No such file or directory`, 'err');
       catFile(f);
     },
+    tree() { return tree(); },
+    git(args) {
+      if (args[0] === 'log') return gitLog();
+      if (args[0] === 'status') return line('nothing to commit: you are looking at the deployed copy.', 'dim');
+      line('git: only `git log` does anything here.', 'dim');
+    },
+    blackjack() { return blackjack(); },
     glow(args) { return COMMANDS.open(args, 'glow'); },
     whoami() { line('mark'); line('GCSE student in the UK who builds small, useful things. (cd about)', 'dim'); },
     date() {
@@ -273,6 +283,104 @@
       line(f.desc || '');
     }
     openLink(f);
+  }
+
+  function catAbout() {
+    heading('# about');
+    document.querySelectorAll('.about-body > p').forEach((p) => line(p.textContent.replace(/\s+/g, ' ').trim(), p.classList.contains('currently') ? 'dim' : ''));
+    table([...document.querySelectorAll('.facts > div')].map((d) => [d.querySelector('dt')?.textContent || '', d.querySelector('dd')?.textContent || '']));
+    const p = document.createElement('p');
+    p.className = 'term-o';
+    const a = document.createElement('a');
+    a.className = 'term-link term-dir';
+    a.href = '/#about';
+    a.dataset.cd = 'about';
+    a.textContent = '→ cd about';
+    p.appendChild(a);
+    out.appendChild(p);
+  }
+
+  /* ---------- real data: /stats.json is built from GitHub with the site ---------- */
+  let statsP = null;
+  const getStats = () => (statsP ||= fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  // project page -> its repo on GitHub, where there is one
+  const REPO_OF = { mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot', 'blackjack-rust': 'blackjack-rust', glare: 'glare', 'facial-sentiment': 'facial_sentiment_analisys', 'markart-dev': 'markart.dev', tennis: 'tennis' };
+  const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
+
+  async function longList(dir) {
+    const set = dir === 'projects' ? projects : dir === 'research' ? research : !dir ? pages : null;
+    if (!set) return line(`ls: cannot access '${dir}': No such file or directory`, 'err');
+    const stats = dir === 'projects' ? await getStats() : null;
+    const pushed = new Map((stats?.repos || []).map((r) => [r.name, r.pushed]));
+    const dl = document.createElement('dl');
+    dl.className = 'term-o term-table term-long';
+    set.forEach((f) => {
+      const dt = document.createElement('dt');
+      const a = document.createElement('a');
+      a.className = 'term-link';
+      a.href = f.href;
+      a.textContent = f.slug;
+      dt.appendChild(a);
+      const dd = document.createElement('dd');
+      const when = pushed.get(REPO_OF[f.slug]);
+      dd.textContent = (dir === 'projects' ? `${when ? day(when) : '—'.padEnd(11)}  ` : '') + (f.desc || f.name);
+      dl.append(dt, dd);
+    });
+    out.appendChild(dl);
+    if (dir === 'projects') line(stats ? 'dates: last push to the repo on GitHub · — means no public repo' : 'dates need /stats.json, which did not load', 'dim');
+    scrollDown();
+  }
+
+  async function gitLog() {
+    const stats = await getStats();
+    const byDay = stats?.commits?.byDay;
+    if (!byDay) { line('git log: /stats.json did not load', 'err'); return scrollDown(); }
+    const rows = [];
+    for (const d of Object.keys(byDay).sort().reverse()) {
+      for (const [repo, sha, time, msg] of [...byDay[d]].reverse()) {
+        rows.push([`${sha}  ${d} ${time}`, `${repo.split('/').pop()}: ${msg}`]);
+        if (rows.length === 10) break;
+      }
+      if (rows.length === 10) break;
+    }
+    table(rows);
+    const p = line(`my last ${rows.length} public commits, UK time · `, 'dim');
+    const a = document.createElement('a');
+    a.className = 'term-link';
+    a.href = '/stats/';
+    a.textContent = 'all of it on /stats';
+    p.appendChild(a);
+    scrollDown();
+  }
+
+  function tree() {
+    const p = document.createElement('p');
+    p.className = 'term-o term-pre';
+    const text = (t) => p.appendChild(document.createTextNode(t));
+    const link = (f, label, cd) => {
+      const a = document.createElement('a');
+      a.className = 'term-link' + (cd ? ' term-dir' : '');
+      a.href = cd ? `/#${cd}` : f.href;
+      if (cd) a.dataset.cd = cd;
+      a.textContent = label;
+      p.appendChild(a);
+    };
+    const branch = (items, indent, last) => items.forEach((f, i) => {
+      text(`${indent}${i === items.length - 1 ? '└── ' : '├── '}`);
+      link(f, f.slug);
+      text('\n');
+    });
+    text('~\n');
+    text('├── '); link(null, 'about/', 'about'); text('\n');
+    text('├── '); link(null, 'projects/', 'projects'); text('\n');
+    branch(projects, '│   ');
+    text('├── '); link(null, 'research/', 'research'); text('\n');
+    branch(research, '│   ');
+    text('├── '); link(null, 'activity/', 'activity'); text('\n');
+    text('├── '); link(null, 'contact/', 'contact'); text('\n');
+    branch(pages, '');
+    out.appendChild(p);
+    line(`${5} directories, ${projects.length + research.length + pages.length} files`, 'dim');
   }
 
   /* ---------- man markart ---------- */
@@ -510,6 +618,228 @@
     return 'noscroll';
   }
 
+  /* ---------- blackjack: main.rs from blackjack-rust, ported ----------
+     Same deck (24 x the 13 values = six decks, reshuffled under 15 cards),
+     same order of checks, same messages. What is different: no login or
+     saves.csv (chips live in localStorage, starting from 100), cards are
+     drawn side by side, and a typo re-asks instead of ending the program. */
+  let session = false, waiting = null;
+  const answer = (v) => { const w = waiting; waiting = null; if (w) w(v); };
+  const QUIT = Symbol('quit');
+  function ask(placeholder) {
+    input.placeholder = placeholder;
+    scrollDown();
+    return new Promise((res) => { waiting = res; });
+  }
+  async function askInt(lines, placeholder) {
+    for (;;) {
+      lines.forEach((l) => line(l));
+      const v = await ask(placeholder);
+      if (v === null || /^(q|quit|exit)$/i.test(v)) throw QUIT;
+      if (/^[+-]?\d+$/.test(v)) return Number(v);
+      line('Please type a valid number!', 'err');
+    }
+  }
+  function cards(values, hidden = 0) {
+    const faces = values.map((v) => (v === 11 ? 'A' : String(v)));
+    const rows = ['', '', ''];
+    faces.forEach((f) => { rows[0] += '┌────┐ '; rows[1] += `│ ${f.padEnd(2)} │ `; rows[2] += '└────┘ '; });
+    for (let i = 0; i < hidden; i++) { rows[0] += '┌────┐ '; rows[1] += '│////│ '; rows[2] += '└────┘ '; }
+    line(rows.join('\n'), 'term-pre');
+  }
+  async function blackjack() {
+    if (session || game) return;
+    session = true;
+    out.textContent = '';
+    fetchBlock.forEach((el) => { el.hidden = true; });
+    const BJ = 'bj-chips';
+    let chips = 0;
+    try { chips = Number(localStorage.getItem(BJ)) || 0; } catch {}
+    if (chips <= 0) chips = 100;
+    const save = () => { try { localStorage.setItem(BJ, String(chips)); } catch {} };
+
+    heading('blackjack');
+    line('My Rust blackjack, running here with the same rules: one player against the dealer,');
+    line('US rules, six decks, the dealer hits a soft 17, a natural pays 3:2.');
+    line('No login here: your chips are kept in this browser. q or Ctrl+C leaves.', 'dim');
+    openLink(projects.find((p) => p.slug === 'blackjack-rust'), 'the real one: open blackjack-rust');
+
+    const fresh = () => { const d = []; for (let i = 0; i < 24; i++) d.push(2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11); return d; };
+    const shuffle = (d) => { for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } };
+    let deck = fresh();
+    shuffle(deck);
+    const choice = () => askInt(['Hit: 1', 'Stand: 2'], '1 hit · 2 stand');
+    const firstChoice = (a, b) => (a === b
+      ? askInt(['Hit: 1', 'Stand: 2', 'Double Down: 3', 'Split: 4'], '1 hit · 2 stand · 3 double · 4 split')
+      : askInt(['Hit: 1', 'Stand: 2', 'Double Down: 3'], '1 hit · 2 stand · 3 double'));
+
+    // one split hand: a card is dealt to it, then hit / stand until it stands or busts
+    async function splitHand(hand) {
+      const draw = () => {
+        const card = deck.pop();
+        if (card === 11) hand.aces += 1;
+        hand.total += card;
+        hand.cards.push(card);
+        cards(hand.cards);
+      };
+      draw();
+      if (hand.total > 21) { hand.bust = true; if (hand.aces >= 1) { hand.bust = false; hand.total -= 10; hand.aces -= 1; } }
+      for (;;) {
+        if ((await choice()) !== 1) break;
+        draw();
+        if (hand.total > 21) {
+          hand.bust = true;
+          if (hand.aces >= 1) { hand.bust = false; hand.total -= 10; hand.aces -= 1; } else break;
+        }
+      }
+    }
+
+    try {
+      while (chips > 0) {
+        line(`Amount of chips: ${chips}`);
+        if ((await askInt(['Keep Playing: 1', 'Stop: 2'], '1 keep playing · 2 stop')) !== 1) break;
+        if (deck.length < 15) { line('Reshuffling deck...'); deck = fresh(); }
+        shuffle(deck);
+        line(`Cards remaining: ${deck.length}`);
+        let bet;
+        for (;;) {
+          bet = await askInt(['Your Bet:'], `your bet (1–${chips})`);
+          if (chips >= bet && bet > 0) break;
+          line(`You do not have the chips to bet ${bet}`);
+          line(`You have ${chips} available`);
+        }
+
+        // dealer
+        let dealerTotal = 0, dealerAces = 0, dealerBlackjack = false, dealerBust = false;
+        line('----------'); line('DEALER CARDS');
+        const dealerFirst = deck.pop();
+        if (dealerFirst === 11) dealerAces += 1;
+        dealerTotal += dealerFirst;
+        const dealerHidden = deck.pop();
+        if (dealerHidden === 11) dealerAces += 1;
+        dealerTotal += dealerHidden;
+        cards([dealerFirst], 1);
+        if (dealerTotal > 21 && dealerAces >= 1) { dealerTotal -= 10; dealerAces -= 1; }
+        else if (dealerTotal === 21) dealerBlackjack = true;
+
+        // player
+        let total = 0, aces = 0, bust = false, playerBlackjack = false, firstTurn = true, split = false;
+        const hand2 = { total: 0, aces: 0, bust: false, cards: [] };
+        line('----------'); line('PLAYER CARDS');
+        const first = deck.pop();
+        if (first === 11) aces += 1;
+        total += first;
+        const second = deck.pop();
+        total += second;
+        if (second === 11) aces += 1;
+        if (total > 21 && aces >= 1) { total -= 10; aces -= 1; }
+        else if (total === 21) playerBlackjack = true;
+        const mine = [first, second];
+        cards(mine);
+
+        if (!dealerBlackjack) {
+          for (;;) {
+            const canDouble = firstTurn && chips >= bet * 2;
+            const hit = canDouble ? await firstChoice(first, second) : await choice();
+            if (hit === 1) {
+              playerBlackjack = false; // a hit means it is no longer a natural
+              const card = deck.pop();
+              if (card === 11) aces += 1;
+              total += card;
+              mine.push(card);
+              cards(mine);
+              if (total > 21) {
+                bust = true;
+                if (aces >= 1) { bust = false; total -= 10; aces -= 1; } else break;
+              }
+            } else if (hit === 3 && canDouble) {
+              bet += bet;
+              playerBlackjack = false;
+              const card = deck.pop();
+              if (card === 11) aces += 1;
+              total += card;
+              mine.push(card);
+              cards(mine);
+              if (total > 21) { bust = true; if (aces >= 1) { bust = false; total -= 10; aces -= 1; } }
+              break;
+            } else if (hit === 4 && first === second && canDouble) {
+              split = true;
+              const hand1 = { total: first, aces: first === 11 ? 1 : 0, bust: false, cards: [first] };
+              hand2.total = first; hand2.aces = first === 11 ? 1 : 0; hand2.cards = [first];
+              await splitHand(hand1);
+              line('----------'); line('NEXT HAND');
+              await splitHand(hand2);
+              total = hand1.total; aces = hand1.aces; bust = hand1.bust;
+              break;
+            } else break;
+            firstTurn = false;
+          }
+        } else line('DEALER HAS NATURAL BLACKJACK');
+
+        // the dealer plays unless every player hand is already bust
+        if (!bust || (split && !hand2.bust)) {
+          line('----------'); line('DEALER CARDS CONTINUED');
+          line('the dealers cards were:');
+          const theirs = [dealerFirst, dealerHidden];
+          cards(theirs);
+          while (dealerTotal <= 16 || (dealerTotal === 17 && dealerAces >= 1)) {
+            dealerBlackjack = false;
+            line(`dealer hits on ${dealerTotal}`);
+            const card = deck.pop();
+            if (card === 11) dealerAces += 1;
+            dealerTotal += card;
+            theirs.push(card);
+            cards(theirs);
+            if (dealerTotal > 21) {
+              dealerBust = true;
+              if (dealerAces >= 1) { dealerBust = false; dealerTotal -= 10; dealerAces -= 1; }
+            }
+          }
+        }
+
+        // 1 win · 2 loss · 3 push · 4 natural, pays 3:2
+        let won;
+        if (bust) { line('BUST'); won = 2; }
+        else if (total > dealerTotal) {
+          if (playerBlackjack) { line('YOU WON with natural'); won = 4; } else { line('YOU WON'); won = 1; }
+        } else if (dealerBust) {
+          if (playerBlackjack) { line('YOU WON with natural'); won = 4; } else { line('YOU WON DEALER IS BUST'); won = 1; }
+        } else if (total === dealerTotal) {
+          if (playerBlackjack && !dealerBlackjack) { line('YOU WON due to having natural'); won = 4; }
+          else if (dealerBlackjack && !playerBlackjack) { line('YOU LOST due to dealer having natural'); won = 2; }
+          else { line('PUSH'); won = 3; }
+        } else { line('YOU LOST'); won = 2; }
+
+        let won2 = 0;
+        if (split) {
+          if (hand2.bust) { line('BUST'); won2 = 2; }
+          else if (hand2.total > dealerTotal) { line('YOU WON'); won2 = 1; }
+          else if (dealerBust) { line('YOU WON DEALER IS BUST'); won2 = 1; }
+          else if (hand2.total === dealerTotal) {
+            if (dealerBlackjack) { line('YOU LOST due to dealer having natural'); won2 = 2; } else { line('PUSH'); won2 = 3; }
+          } else { line('YOU LOST'); won2 = 2; }
+        }
+
+        if (won === 1) chips += bet;
+        else if (won === 2) chips -= bet;
+        else if (won === 4) chips += Math.trunc((bet * 3) / 2);
+        if (won2 === 1) chips += bet;
+        else if (won2 === 2) chips -= bet;
+        save();
+      }
+      if (chips <= 0) { line('You ran out of chips'); line('next time you start again from 100.', 'dim'); }
+    } catch (e) {
+      if (e !== QUIT) throw e;
+    } finally {
+      save();
+      session = false;
+      waiting = null;
+      input.placeholder = 'type help';
+      line(`blackjack: you leave with ${Math.max(0, chips)} chips`, 'dim');
+      scrollDown();
+    }
+  }
+
   function run(raw) {
     const cmdline = raw.trim();
     echo(cmdline);
@@ -525,7 +855,7 @@
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'ls', 'cd', 'open', 'cat', 'man', 'fastfetch', 'wal', 'snake', 'fortune', 'cowsay', 'whoami', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'man', 'fastfetch', 'wal', 'snake', 'blackjack', 'fortune', 'cowsay', 'whoami', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   function complete() {
     const v = input.value;
     const parts = v.split(/\s+/);
@@ -538,6 +868,7 @@
       const cmd = parts[0];
       if (cmd === 'cd' || cmd === 'ls') pool = [...WORKSPACES.map((d) => `${d}/`), ...projects.map((p) => `projects/${p.slug}`)];
       else if (cmd === 'man') pool = ['markart'];
+      else if (cmd === 'git') pool = ['log'];
       else if (cmd === 'wal') pool = ['-p', '-l', '--link', ...(window.__wall?.list || []).map((u) => window.__wall.name(u).replace(/ /g, '-'))];
       else pool = [...projects.map((p) => p.slug), ...research.map((p) => p.slug), ...pages.map((p) => p.slug)];
     }
@@ -563,6 +894,13 @@
   /* ---------- wiring ---------- */
   input.addEventListener('keydown', (e) => {
     if (game && game.key(e)) return;
+    if (session) {
+      // a program (blackjack) is reading the prompt: Enter answers it, Ctrl+C / Esc ends it
+      if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; line(`> ${v}`, 'dim'); scrollDown(); answer(v.trim()); }
+      else if (e.key === 'Escape' || (e.key === 'c' && e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); input.value = ''; answer(null); }
+      else if (e.key === 'Tab') e.preventDefault();
+      return;
+    }
     if (e.key === 'Enter') { e.preventDefault(); run(input.value); input.value = ''; return; }
     if (e.key === 'Tab') { e.preventDefault(); complete(); return; }
     if (e.key === 'ArrowUp') { e.preventDefault(); if (hIdx > 0) input.value = history[--hIdx]; return; }

@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=18">
-  <script src="/theme.js?v=9"></script>
+  <link rel="stylesheet" href="/style.css?v=19">
+  <script src="/theme.js?v=10"></script>
 
   <style>
     /* tennis page — custom styles, all prefixed tn- */
@@ -199,6 +199,29 @@
             maintainer suggested in review — compute the exponent <em>after</em> rounding, not before.
           </p>
 
+          <h3>Try it</h3>
+          <p>
+            The function from the PR, running on the numbers quoted above. Drag
+            <span class="tn-flag">--sigs</span> from 1 to 6 (the range the flag accepts), or add a
+            number of your own.
+          </p>
+          <figure class="demo" id="sigs-demo">
+            <figcaption class="demo-head"><span><b>live</b> · <span data-cmd>--sigs 3</span></span><span>the same rounding as <code>sig_digits()</code></span></figcaption>
+            <div class="demo-body">
+              <div class="demo-row">
+                <label class="demo-field">--sigs <input type="range" min="1" max="6" step="1" value="3" aria-label="Significant figures"> <output>3</output></label>
+              </div>
+              <table class="sigs-table">
+                <thead><tr><th scope="col">in the CSV</th><th scope="col">default (--digits 3)</th><th scope="col">with --sigs</th><th scope="col">decimals used</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <form class="demo-row">
+                <input class="demo-input" style="width: min(16rem, 100%);" type="text" inputmode="decimal" autocomplete="off" placeholder="add a number, e.g. 0.00072981" aria-label="A number to add">
+                <button class="demo-btn" type="submit">add</button>
+              </form>
+            </div>
+          </figure>
+
           <h2>The change at a glance</h2>
 
           <ul class="stat-tiles" aria-label="Change statistics">
@@ -357,10 +380,11 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=11"></script>
+  <script src="/desk.js?v=12"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/prev-next.js?v=6"></script>
+  <script src="/prev-next.js?v=7"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/sigs.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

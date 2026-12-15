@@ -22,8 +22,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=18">
-  <script src="/theme.js?v=9"></script>
+  <link rel="stylesheet" href="/style.css?v=19">
+  <script src="/theme.js?v=10"></script>
 </head>
 <body class="sub" data-ws="research">
 
@@ -86,6 +86,31 @@
             <li>Presented the results to my class as <em>"A Mathematical Theory of Communication"</em>.</li>
           </ul>
 
+          <h2>Try it</h2>
+          <p>
+            A much smaller version of the same idea. Type or paste some text and it is
+            measured three ways: as stored, by how often each byte appears, and by a
+            model that predicts each byte from the few before it and learns as it reads.
+            My real model was a neural network; this one is a counting table, so its
+            predictions are far weaker. The mechanism is the same: a character the model
+            expected costs almost nothing, and a surprising one costs a lot.
+          </p>
+          <figure class="demo" id="entropy-demo">
+            <figcaption class="demo-head"><span><b>live</b> · bits per byte</span><span>computed in your browser</span></figcaption>
+            <div class="demo-body">
+              <textarea class="demo-text" aria-label="Text to measure" spellcheck="false">The more of a sentence you have already read, the easier the next letter is to guess. That is all compression is: guess well, and only write down the surprises. English is easy to guess, which is why it squashes so far.</textarea>
+              <div class="demo-row">
+                <button class="demo-btn" type="button" data-sample="repeat">something repetitive</button>
+                <button class="demo-btn" type="button" data-sample="random">random characters</button>
+                <button class="demo-btn" type="button" data-sample="reset">the paragraph again</button>
+              </div>
+              <div class="demo-bars" data-bars></div>
+              <p class="demo-note">what the adaptive model paid for each character (brighter = more bits; hover for the number)</p>
+              <p class="ent-heat" data-heat aria-hidden="true"></p>
+              <p class="demo-note" data-note aria-live="polite"></p>
+            </div>
+          </figure>
+
           <h2>What it taught me</h2>
           <p>
             The compressed size you measure depends entirely on what the decoder is allowed
@@ -107,10 +132,11 @@
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=11"></script>
+  <script src="/desk.js?v=12"></script>
   <script src="/effects.js?v=11"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=2"></script>
+  <script src="/demos/entropy.js?v=1"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

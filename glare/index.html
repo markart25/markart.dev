@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>glare · markart.dev</title>
+  <meta name="description" content="A 3D-shaded ASCII eye that lives in your terminal and watches your cursor. Written in Rust, and running on this page as WebAssembly.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/glare/">
+  <meta property="og:title" content="glare · markart.dev">
+  <meta property="og:description" content="A 3D-shaded ASCII eye that lives in your terminal and watches your cursor. Written in Rust, and running on this page as WebAssembly.">
+  <meta property="og:image" content="https://markart.dev/og/glare.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/glare.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=19">
+  <script src="/theme.js?v=10"></script>
+</head>
+<body class="sub" data-ws="projects">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">6</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-title="~/projects/glare/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/glare/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+        <article>
+          <h1>glare</h1>
+          <p class="meta">Rust · Terminal · ASCII · WebAssembly</p>
+
+          <p>
+            A 3D-shaded ASCII eye that lives in your terminal and watches your cursor.
+            Every character cell is ray-cast against a sphere sitting behind an
+            almond-shaped lid, shaded, and turned into a glyph in 24-bit colour. It
+            follows the pointer, blinks, gets bored and looks around, and if you hold
+            the mouse down it gets angry.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/glare" target="_blank" rel="noopener">View on GitHub</a>
+            <a class="btn-ghost" href="#try">Try it here ↓</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Tech stack">
+            <li>Rust</li>
+            <li>crossterm</li>
+            <li>rayon</li>
+            <li>24-bit colour</li>
+            <li>~700 lines</li>
+          </ul>
+
+          <h2 id="try">Try it</h2>
+          <p>
+            This is not a recording or a rewrite. It is glare’s own Rust, compiled to
+            WebAssembly: <code>eye.rs</code> and <code>noise.rs</code> are the same files
+            as in the repo, and the code that decides where the eye looks and when it
+            blinks is cut straight out of <code>main.rs</code>. The only part swapped out
+            is the terminal: instead of printing escape codes, each frame is painted onto
+            a canvas.
+          </p>
+
+          <figure class="demo glare" id="glare-demo">
+            <figcaption class="demo-head"><span><b>live</b> · the real renderer, as WebAssembly</span><span>move over it · hold the mouse down · right-click</span></figcaption>
+            <div class="glare-screen">
+              <canvas tabindex="0" role="img" aria-label="An ASCII-art eye that follows the pointer. With it focused: c palette, b blink, g glitch, r rage, plus and minus for the pupil, h for the status line."></canvas>
+              <p class="glare-status" data-status>loading 100 KB of eye…</p>
+            </div>
+            <p class="glare-hud" data-hud aria-hidden="true">&nbsp;</p>
+            <div class="demo-body">
+              <div class="demo-row">
+                <button class="demo-btn" type="button" data-act="palette">palette <kbd>c</kbd></button>
+                <button class="demo-btn" type="button" data-act="blink">blink <kbd>b</kbd></button>
+                <button class="demo-btn" type="button" data-act="glitch">glitch <kbd>g</kbd></button>
+                <button class="demo-btn" type="button" data-act="rage" aria-pressed="false">rage <kbd>r</kbd></button>
+                <button class="demo-btn" type="button" data-act="narrower" aria-label="Constrict the pupil">pupil <kbd>-</kbd></button>
+                <button class="demo-btn" type="button" data-act="wider" aria-label="Dilate the pupil">pupil <kbd>+</kbd></button>
+                <button class="demo-btn" type="button" data-act="hud">hud <kbd>h</kbd></button>
+                <button class="demo-btn" type="button" data-act="run" aria-pressed="true">pause</button>
+              </div>
+              <p class="demo-note">
+                The keys work once you have clicked the eye. Two differences from the terminal: there,
+                rayon shades the rows on every CPU core, and here the same code runs on one thread; and
+                the scroll wheel is left alone so the page still scrolls, so the pupil is on
+                <kbd>+</kbd> and <kbd>-</kbd>.
+              </p>
+            </div>
+          </figure>
+
+          <h2>How a frame is drawn</h2>
+          <p>
+            There is no image and no pre-drawn art. For every cell on the screen the
+            renderer works out where that cell is in “eye space”, decides whether it
+            is looking at the eyeball or at the skin around it, and shades it.
+          </p>
+          <ol>
+            <li>
+              <strong>Lids.</strong> Two curves make the almond shape. The upper lid lifts a
+              little when the eye looks up, both squeeze when it is angry, and a blink
+              slides them together.
+            </li>
+            <li>
+              <strong>Eyeball.</strong> Inside the lids the cell is treated as a point on a
+              sphere. The angle between that point and the direction of the gaze says what
+              it is: pupil, iris or the white.
+            </li>
+            <li>
+              <strong>Iris.</strong> About 22 spikes burst out of the pupil, each wobbled by
+              noise and given its own length, with a dark ring hugging the pupil and a thick
+              black ring at the outer edge.
+            </li>
+            <li>
+              <strong>The white.</strong> Veins creep in from the edges (ridges in fractal
+              noise), and they spread further in when the eye is angry.
+            </li>
+            <li>
+              <strong>Light.</strong> One light gives the ball its shading and a small, sharp
+              glint on the cornea; the lids cast a soft shadow along their edges.
+            </li>
+            <li>
+              <strong>Glyph and colour.</strong> Brightness picks one of 15 characters, from a
+              space up to <code>@</code>. The colour keeps its hue saturated, so most of the
+              light and dark comes from how much ink the character has.
+            </li>
+          </ol>
+          <div class="terminal-mock" role="img" aria-label="The glyph ramp from empty to dense">
+            <pre><span class="tm-dim"># the ramp, from empty to dense ink</span>
+ . ` : - = + * # % &amp; A W M @</pre>
+          </div>
+          <p>
+            The noise is a small hash-based value noise written for this, with no crate
+            behind it. It is deterministic and cheap enough to call several times for
+            every cell.
+          </p>
+
+          <h2>How it behaves</h2>
+          <ul>
+            <li><strong>Tracking.</strong> The eye snaps towards the pointer quickly, the way a real eye jumps instead of gliding, with a tiny tremor on top.</li>
+            <li><strong>Wandering.</strong> Leave the mouse still for three seconds and it starts looking around by itself. About a third of the time it picks straight ahead, and stares at you.</li>
+            <li><strong>Blinking.</strong> A blink takes about a quarter of a second, closing faster than it opens. Now and then it blinks twice.</li>
+            <li><strong>Pupil.</strong> It breathes slowly in and out, and pins down small when the eye is angry.</li>
+            <li><strong>Rage.</strong> The lids squint, the veins flare, the tremor grows and glitches come more often.</li>
+            <li><strong>Glitches.</strong> Whole rows get torn sideways and stray characters flicker in, changing about 24 times a second.</li>
+          </ul>
+
+          <h2>Controls</h2>
+          <div class="compare-table">
+            <table>
+              <thead><tr><th scope="col">Input</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">mouse move</th><td>the eye follows the pointer (and wanders when it is idle)</td></tr>
+                <tr><th scope="row">left hold / <code>r</code></th><td>rage: pupil pins, veins flare, tremor, more glitches</td></tr>
+                <tr><th scope="row">right click / <code>b</code> / space</th><td>blink</td></tr>
+                <tr><th scope="row">scroll / <code>+</code> <code>-</code></th><td>dilate / constrict the pupil</td></tr>
+                <tr><th scope="row"><code>c</code></th><td>cycle the palette: crimson, ember, venom, abyss, void</td></tr>
+                <tr><th scope="row"><code>g</code></th><td>glitch burst</td></tr>
+                <tr><th scope="row"><code>h</code></th><td>toggle the status line</td></tr>
+                <tr><th scope="row"><code>q</code> / Esc</th><td>quit</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Run the real one</h2>
+          <p>
+            You need Rust and a terminal with 24-bit colour (kitty, alacritty, foot,
+            wezterm and so on). Make the window big, or zoom the font out, for more detail.
+          </p>
+<pre><code>git clone https://github.com/markart25/glare
+cd glare
+cargo run --release
+cargo run --release -- --palette venom   # crimson | ember | venom | abyss | void</code></pre>
+
+          <h2>How fast it is</h2>
+          <p>
+            It draws at 60 frames a second, and has a lot of room to spare. A
+            <code>--bench</code> flag renders 600 frames without a terminal and prints how
+            many it could manage. On my laptop (an Intel Core Ultra 7 155U):
+          </p>
+          <div class="terminal-mock" role="img" aria-label="Output of glare --bench on my laptop">
+            <pre><span class="tm-prompt">$</span> cargo run --release -- --bench
+600 frames at 220x64: 863.0 fps possible, 118 KB/frame</pre>
+          </div>
+          <p>
+            Two things keep it quick. The rows are shaded in parallel with rayon, and the
+            frame is sent as one string that only writes a colour code when the colour
+            changes; colours are rounded slightly so that neighbouring cells share one
+            more often.
+          </p>
+
+          <h2>Numbers</h2>
+          <ul class="stat-tiles" aria-label="At a glance">
+            <li><span class="st-num">~700</span><span class="st-lbl">lines of Rust, 3 files</span></li>
+            <li><span class="st-num">2</span><span class="st-lbl">crates: crossterm, rayon</span></li>
+            <li><span class="st-num">15</span><span class="st-lbl">glyphs in the ramp</span></li>
+            <li><span class="st-num">5</span><span class="st-lbl">palettes</span></li>
+            <li><span class="st-num">60</span><span class="st-lbl">fps target</span></li>
+          </ul>
+
+          <p>
+            The source is three files: <code>eye.rs</code> (geometry, shading and the glyph
+            ramp), <code>main.rs</code> (the terminal loop, input and behaviour) and
+            <code>noise.rs</code> (the noise and a small random number generator).
+            <a href="https://github.com/markart25/glare" target="_blank" rel="noopener">Read it on GitHub →</a>
+          </p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=12"></script>
+  <script src="/copy.js?v=2"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=7"></script>
+  <script src="/reading.js?v=2"></script>
+  <script src="/glare/glare.js?v=1"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

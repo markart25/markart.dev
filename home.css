@@ -218,6 +218,8 @@ a.win { text-decoration: none; color: inherit; cursor: pointer; }
 .fetch-host { margin: 0; font-weight: 700; }
 .fetch-host .sys-user { color: var(--accent); }
 .fetch-host .sys-host { color: var(--accent-2); }
+.fetch-flags { display: inline-flex; gap: 0.35em; margin-left: 0.7em; vertical-align: -0.08em; }
+.fetch-flags .flag { height: 0.78em; width: auto; border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
 .fetch-rule { margin: 0 0 0.2rem; color: var(--muted-soft); letter-spacing: -0.05em; }
 .fetch-list { margin: 0; display: grid; }
 .fetch-list > div { display: grid; grid-template-columns: 6.2em 1fr; }
@@ -274,9 +276,25 @@ a.win { text-decoration: none; color: inherit; cursor: pointer; }
   overflow: hidden;
 }
 .facts > div { grid-column: span 2; padding: 0.75rem 0.9rem; background: rgba(14, 14, 20, 0.92); }
-.facts > div:nth-child(n + 4) { grid-column: span 3; }
+/* six facts: two rows of three */
 .facts dt { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted-soft); }
 .facts dd { margin: 0.15rem 0 0; font-weight: 650; color: var(--text); }
+
+/* timeline under the facts: two columns of "when · what", newest first */
+.tl { margin-top: 1.6rem; }
+.tl-cap { margin: 0 0 0.6rem !important; font-family: var(--font-mono); font-size: 0.74rem !important; color: var(--accent) !important; }
+.tl-cap span { color: var(--muted-soft); }
+.tl-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 2rem; font-family: var(--font-mono); font-size: 0.8rem; }
+.tl-list li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.6rem; padding: 0.28rem 0; break-inside: avoid; border-bottom: 1px solid var(--border); }
+.tl-list time { color: var(--muted-soft); }
+.about-body .tl-list a { color: var(--text); text-decoration: none; }
+.about-body .tl-list a:hover { color: var(--accent); }
+.tl-list a span { color: var(--muted-soft); font-size: 0.7rem; }
+@container (max-width: 520px) { .tl-list { columns: 1; } }
+@media (max-width: 560px) { .tl-list { columns: 1; } }
+
+.term-long dt { font-weight: 400; }
+.term-long dd { white-space: pre-wrap; }
 
 .learn-body { padding: 1rem 1.3rem 1.2rem; }
 .meters { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; font-family: var(--font-mono); font-size: 0.8rem; }

@@ -1,0 +1,192 @@
+// demos/nbody.js — the brute-force simulation from the write-up, running live.
+//
+// A straight port of stage 5 of the Python prototype: same constants, same
+// leapfrog (kick-drift-kick) step, same N x N force loop with softening.
+// Nothing here is recorded: the timings are measured in the visitor's
+// browser while they watch.
+
+(() => {
+  const host = document.getElementById('nbody-demo');
+  if (!host) return;
+
+  // constants from prototype/stages/stage5_nbody.py
+  const G = 1.0, SOFT2 = 1e-2 * 1e-2, DT = 1e-2, VIEW = 40; // world units across (800px / SCALE 20)
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const canvas = host.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const slider = host.querySelector('[data-n]');
+  const outN = host.querySelector('[data-n-out]');
+  const btnRun = host.querySelector('[data-run]');
+  const btnReset = host.querySelector('[data-reset]');
+  const btnBench = host.querySelector('[data-bench]');
+  const sPairs = host.querySelector('[data-pairs]');
+  const sMs = host.querySelector('[data-ms]');
+  const sFps = host.querySelector('[data-fps]');
+  const bars = host.querySelector('[data-bars]');
+  const benchNote = host.querySelector('[data-bench-note]');
+
+  let n, px, py, pz, vx, vy, vz, ax, ay, az, mass;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function alloc(count) {
+    n = count;
+    const f = () => new Float64Array(n);
+    px = f(); py = f(); pz = f(); vx = f(); vy = f(); vz = f(); ax = f(); ay = f(); az = f(); mass = f();
+    for (let i = 0; i < n; i++) {
+      px[i] = rnd(-20, 20); py[i] = rnd(-20, 20); pz[i] = rnd(-20, 20);
+      vx[i] = rnd(-1, 1); vy[i] = rnd(-1, 1); vz[i] = rnd(-1, 1);
+      mass[i] = rnd(0.5, 1.5);
+    }
+    accelerations();
+  }
+
+  // acceleration on every body from every other body: the O(n²) part
+  function accelerations() {
+    for (let i = 0; i < n; i++) {
+      let x = 0, y = 0, z = 0;
+      const xi = px[i], yi = py[i], zi = pz[i];
+      for (let j = 0; j < n; j++) {
+        const dx = px[j] - xi, dy = py[j] - yi, dz = pz[j] - zi;
+        const r2 = dx * dx + dy * dy + dz * dz + SOFT2;
+        const k = mass[j] / (r2 * Math.sqrt(r2)); // i === j adds nothing: dx, dy, dz are 0
+        x += dx * k; y += dy * k; z += dz * k;
+      }
+      ax[i] = G * x; ay[i] = G * y; az[i] = G * z;
+    }
+  }
+
+  // one kick-drift-kick step: one force evaluation per step
+  function step() {
+    const h = 0.5 * DT;
+    for (let i = 0; i < n; i++) {
+      vx[i] += h * ax[i]; vy[i] += h * ay[i]; vz[i] += h * az[i];
+      px[i] += DT * vx[i]; py[i] += DT * vy[i]; pz[i] += DT * vz[i];
+    }
+    accelerations();
+    for (let i = 0; i < n; i++) { vx[i] += h * ax[i]; vy[i] += h * ay[i]; vz[i] += h * az[i]; }
+  }
+
+  let W = 0, H = 0;
+  function size() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = canvas.clientWidth; H = Math.round(W * 0.6);
+    canvas.style.height = `${H}px`;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function draw() {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    const s = W / VIEW;
+    for (let i = 0; i < n; i++) {
+      const x = W / 2 + px[i] * s, y = H / 2 - py[i] * s; // y flips: world-up is screen-up
+      if (x >= 0 && y >= 0 && x < W && y < H) ctx.fillRect(x - 1, y - 1, 2, 2);
+    }
+  }
+
+  const fmt = (v) => v.toLocaleString('en-GB');
+  const ms = (v) => (v < 1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v)) + ' ms';
+
+  let running = false, visible = true, raf = 0, avg = 0, lastT = 0, fps = 0, benching = false;
+  function frame(t) {
+    raf = 0;
+    if (!running || !visible || benching) return;
+    const t0 = performance.now();
+    step();
+    const dt = performance.now() - t0;
+    avg = avg ? avg * 0.9 + dt * 0.1 : dt;
+    if (lastT) fps = fps ? fps * 0.9 + (1000 / (t - lastT)) * 0.1 : 1000 / (t - lastT);
+    lastT = t;
+    draw();
+    sMs.textContent = ms(avg);
+    sFps.textContent = Math.round(fps) || '–';
+    raf = requestAnimationFrame(frame);
+  }
+  function setRunning(on) {
+    running = on;
+    btnRun.textContent = on ? 'pause' : 'run';
+    btnRun.setAttribute('aria-pressed', String(on));
+    lastT = 0;
+    if (on && !raf) raf = requestAnimationFrame(frame);
+  }
+  function reset(count = Number(slider.value)) {
+    alloc(count);
+    avg = 0; fps = 0;
+    outN.textContent = fmt(n);
+    sPairs.textContent = fmt(n * n);
+    sMs.textContent = '–'; sFps.textContent = '–';
+    draw();
+  }
+
+  slider.addEventListener('input', () => reset());
+  btnRun.addEventListener('click', () => setRunning(!running));
+  btnReset.addEventListener('click', () => reset());
+
+  // time the force loop on its own at doubling n: if it is O(n²), each
+  // doubling should cost about four times as much
+  btnBench.addEventListener('click', async () => {
+    if (benching) return;
+    benching = true;
+    btnBench.disabled = true;
+    const wasRunning = running;
+    const keep = { n, px, py, pz, vx, vy, vz, ax, ay, az, mass };
+    const sizes = [100, 200, 400, 800, 1600];
+    const results = [];
+    bars.textContent = '';
+    benchNote.textContent = 'measuring…';
+    for (const size of sizes) {
+      alloc(size);
+      // browser clocks only tick every 0.1 ms or so: repeat until a good
+      // chunk of time has passed and divide, instead of timing one call
+      accelerations(); // warm-up
+      let reps = 0;
+      const t0 = performance.now();
+      let t1 = t0;
+      while (t1 - t0 < 120) { accelerations(); reps++; t1 = performance.now(); }
+      results.push({ size, t: (t1 - t0) / reps });
+      renderBars(results);
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    ({ n, px, py, pz, vx, vy, vz, ax, ay, az, mass } = keep);
+    const first = results[0], last = results[results.length - 1];
+    const ratio = last.t / Math.max(first.t, 1e-6);
+    benchNote.textContent = `${fmt(last.size / first.size)}× the bodies took ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× as long in this browser. n² predicts ${fmt((last.size / first.size) ** 2)}×. Each size was run for about a tenth of a second and averaged.`;
+    benching = false;
+    btnBench.disabled = false;
+    if (wasRunning && !raf) raf = requestAnimationFrame(frame);
+  });
+  function renderBars(results) {
+    const max = Math.max(...results.map((r) => r.t), 1e-6);
+    bars.textContent = '';
+    results.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'demo-bar';
+      const lbl = document.createElement('span');
+      lbl.textContent = `n = ${fmt(r.size)}`;
+      const bar = document.createElement('i');
+      bar.style.setProperty('--w', `${(r.t / max) * 100}%`);
+      const val = document.createElement('span');
+      const prev = results[i - 1];
+      val.textContent = ms(r.t) + (prev ? ` · ×${(r.t / prev.t).toFixed(1)}` : '');
+      row.append(lbl, bar, val);
+      bars.appendChild(row);
+    });
+  }
+
+  // only burn CPU while the canvas is on screen and the tab is in front
+  new IntersectionObserver(([en]) => {
+    visible = en.isIntersecting && !document.hidden;
+    if (visible && running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
+  }, { threshold: 0.05 }).observe(canvas);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) visible = false;
+    else { visible = true; if (running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); } }
+  });
+  new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== W) { size(); draw(); } }).observe(canvas);
+
+  size();
+  reset();
+  setRunning(!reduce.matches);
+})();

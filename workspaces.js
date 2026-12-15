@@ -102,6 +102,9 @@
       wss[i].scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
       return;
     }
+    // in the overview (o) the workspaces are laid out as tiles: leave it the
+    // same way a click on a tile does, instead of animating windows underneath
+    if (root.classList.contains('overview')) { Desk.overviewPick?.(i); return; }
     if (i === cur || busy) return;
     busy = true;
     const from = wss[cur];

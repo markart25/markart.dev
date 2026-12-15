@@ -196,7 +196,7 @@
 
   /* ---------- repos ---------- */
   const PAGES = {
-    'markart.dev': '/markart-dev/', mste: '/mste/', vibe: '/vibe/', markdots: '/markdots/', 'dice-bot': '/dice-bot/',
+    'markart.dev': '/markart-dev/', mste: '/mste/', vibe: '/vibe/', glare: '/glare/', markdots: '/markdots/', 'dice-bot': '/dice-bot/',
     'blackjack-rust': '/blackjack-rust/', facial_sentiment_analisys: '/facial-sentiment/', tennis: '/tennis/',
     'markart25.github.io': '/markfolio/', 'prompt-expander': '/resources/', 'learn-linux': '/resources/',
   };
