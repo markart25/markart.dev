@@ -26,7 +26,7 @@
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=25">
-  <link rel="stylesheet" href="/start/start.css?v=1">
+  <link rel="stylesheet" href="/start/start.css?v=2">
   <script src="/theme.js?v=13"></script>
 </head>
 <body class="sub" data-ws="elsewhere" data-no-visit>
@@ -62,7 +62,11 @@
           <h1 class="st-sr">Start page</h1>
           <p class="st-clock"><time class="st-time" id="st-time">--:--</time><span class="st-date" id="st-date"></span></p>
           <form class="st-search" id="st-search" role="search">
-            <input id="st-q" type="text" aria-label="Search the web, or type an address" aria-describedby="st-hint" placeholder="search the web" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+            <div class="st-field">
+              <div class="st-ghost" id="st-ghost" aria-hidden="true"><span></span><span></span></div>
+              <input id="st-q" type="text" aria-label="Search the web, or type an address" aria-describedby="st-hint" placeholder="search the web" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+              <button class="st-tab" id="st-tab" type="button" tabindex="-1" hidden>tab</button>
+            </div>
             <select id="st-engine" aria-label="Search engine"></select>
             <p class="st-hint" id="st-hint"></p>
           </form>
@@ -78,7 +82,16 @@
               Keys: <kbd>/</kbd> goes to the search box, <kbd>Esc</kbd> leaves it, then
               <kbd>1</kbd>–<kbd>9</kbd> open your links and <kbd>w</kbd> changes the wallpaper.
             </p>
+            <p>
+              Searches are remembered in this browser only. Start typing one and
+              <kbd>Tab</kbd> fills in the rest, the ones you use most first;
+              <kbd>Shift</kbd>+<kbd>Delete</kbd> forgets the one it’s suggesting.
+            </p>
           </details>
+          <p class="st-past" id="st-past" hidden>
+            <span id="st-past-n"></span> remembered in this browser ·
+            <button type="button" id="st-forget">clear</button>
+          </p>
           <noscript><p>This page needs JavaScript: the clock, the search box and your links all run in the browser.</p></noscript>
         </div>
       </div>
@@ -113,7 +126,7 @@ router = 192.168.1.1"></textarea>
   <script src="/transition.js?v=2"></script>
   <script src="/desk.js?v=22"></script>
   <script src="/effects.js?v=11"></script>
-  <script src="/start/start.js?v=1"></script>
+  <script src="/start/start.js?v=2"></script>
   <div id="desk-ready" hidden></div>
 </body>
 </html>

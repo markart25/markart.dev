@@ -1,5 +1,7 @@
 // /start/ — a start page: the time, a search box and your own links.
 //
+// Searches are remembered the same way (start-searches), to fill in with Tab.
+//
 // The links are a small text file you edit on the page, in the style of a
 // config file. It is kept in this browser (localStorage: start-links) and
 // never sent anywhere, so each browser has its own. Moving them to another
@@ -151,10 +153,74 @@
     return url ? { href: url.href, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
   }
   const idle = matchMedia('(pointer: coarse)').matches ? '' : 'a search, an address or the name of one of your links';
-  const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; };
+  const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; suggest(); };
+
+  /* ---------- remembered searches ---------- */
+  // [{ t: text, n: times used, at: last used }], most used first
+  const PAST = 'start-searches', KEEP = 300;
+  const field = q.closest('.st-field'), ghost = $('st-ghost'), tab = $('st-tab'), past = $('st-past');
+  function readPast() {
+    try {
+      const list = JSON.parse(store.get(PAST) || '[]');
+      return Array.isArray(list) ? list.filter((x) => x && typeof x.t === 'string' && x.n > 0) : [];
+    } catch { return []; }
+  }
+  function writePast(list) {
+    list.sort((a, b) => b.n - a.n || b.at - a.at);
+    // when it is full, the least recently used go
+    if (list.length > KEEP) {
+      const oldest = new Set([...list].sort((a, b) => a.at - b.at).slice(0, list.length - KEEP));
+      list = list.filter((x) => !oldest.has(x));
+    }
+    store.set(PAST, JSON.stringify(list));
+    showPast();
+  }
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  function remember(text) {
+    const t = text.trim();
+    if (!t || t.length > 200 || links.some((l) => same(l.name, t))) return; // links are suggested anyway
+    const list = readPast(), old = list.find((x) => same(x.t, t));
+    if (old) { old.n++; old.at = Date.now(); old.t = t; } else list.push({ t, n: 1, at: Date.now() });
+    writePast(list);
+  }
+  function showPast() {
+    const n = readPast().length;
+    past.hidden = !n;
+    $('st-past-n').textContent = `${n} search${n === 1 ? '' : 'es'}`;
+  }
+  let offer = ''; // what Tab would fill in
+  function suggest() {
+    const v = q.value, low = v.toLowerCase();
+    const fits = (t) => t.length > v.length && t.toLowerCase().startsWith(low);
+    offer = v.trim() ? readPast().find((x) => fits(x.t))?.t || links.find((l) => fits(l.name))?.name || '' : '';
+    field.classList.toggle('has-tab', !!offer);
+    tab.hidden = !offer;
+    // text too long for the box scrolls, and the grey part would no longer line up
+    const show = offer && q.scrollWidth <= q.clientWidth;
+    ghost.children[0].textContent = show ? v : '';
+    ghost.children[1].textContent = show ? offer.slice(v.length) : '';
+  }
+  function fill() {
+    q.value = offer;
+    q.setSelectionRange(q.value.length, q.value.length);
+    showHint();
+  }
+  q.addEventListener('keydown', (e) => {
+    if (!offer || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); fill(); }
+    else if (e.key === 'Delete' && e.shiftKey) {
+      const list = readPast(), left = list.filter((x) => x.t !== offer);
+      if (left.length === list.length) return; // one of the links, not a search
+      e.preventDefault(); writePast(left); showHint();
+    }
+  });
+  tab.addEventListener('click', () => { fill(); q.focus(); });
+  $('st-forget').addEventListener('click', () => { writePast([]); showHint(); q.focus(); });
+  addEventListener('storage', (e) => { if (e.key === PAST) { showPast(); suggest(); } });
+  showPast();
   q.addEventListener('input', showHint);
   engine.addEventListener('change', () => { store.set('start-engine', engine.value); showHint(); q.focus(); });
-  form.addEventListener('submit', (e) => { e.preventDefault(); const t = target(); if (t) location.href = t.href; });
+  form.addEventListener('submit', (e) => { e.preventDefault(); const t = target(); if (t) { remember(q.value); location.href = t.href; } });
   showHint();
   // coming Back to this page: the old search is done with
   addEventListener('pageshow', (e) => { if (e.persisted) { q.value = ''; showHint(); } });

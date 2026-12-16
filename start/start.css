@@ -16,7 +16,18 @@
   min-width: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.28); color: var(--text); font-family: var(--font-mono);
 }
-.st-search input { padding: 0.95rem 1.1rem; font-size: 1rem; }
+.st-search input { width: 100%; padding: 0.95rem 1.1rem; font-size: 1rem; line-height: 1.5; }
+/* the rest of a remembered search, in grey behind what is typed */
+.st-field { position: relative; min-width: 0; }
+.st-field.has-tab input { padding-right: 4rem; }
+.st-ghost { position: absolute; inset: 0; padding: 0.95rem 1.1rem; border: 1px solid transparent; font: 1rem/1.5 var(--font-mono); white-space: pre; overflow: hidden; pointer-events: none; color: var(--muted-soft); }
+.st-field.has-tab .st-ghost { right: 3.4rem; padding-right: 0; }
+.st-ghost span:first-child { visibility: hidden; }
+.st-tab { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); padding: 0.3rem 0.5rem; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface); color: var(--muted); font: 500 0.7rem/1 var(--font-mono); cursor: pointer; }
+.st-tab[hidden] { display: none; }
+.st-past { margin: 0; font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted-soft); }
+.st-past button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
+.st-past button:hover { color: var(--accent); }
 .st-search input::placeholder, .st-edit textarea::placeholder { color: var(--muted-soft); opacity: 1; }
 .st-search input:focus-visible, .st-search select:focus-visible, .st-edit textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: var(--radius-sm); }
 .st-search select {
