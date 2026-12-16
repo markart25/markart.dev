@@ -44,7 +44,9 @@ function pages(dir = '') {
 const rels = pages().sort();
 
 /* ---------- search.json ---------- */
-const index = rels.map((rel) => {
+// a page marked noindex is only reachable from where it is linked: not searched, no text copy
+const unlisted = new Set(rels.filter((rel) => /<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, rel, 'index.html'), 'utf8'))).map((rel) => `/${rel}/`));
+const index = rels.filter((rel) => !unlisted.has(`/${rel}/`)).map((rel) => {
   // comments go first: one with an <h2> in it would be cut in half by the split below
   const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, ' ');
   const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || rel).replace(/ · markart\.dev$/, '');
@@ -66,7 +68,7 @@ const updated = {};
 try {
   // a shallow clone has no history to read the dates from
   if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new Error('shallow clone');
-  for (const rel of rels) {
+  for (const rel of rels.filter((r) => !unlisted.has(`/${r}/`))) {
     const file = `${rel}/index.html`;
     const now = article(readFileSync(join(ROOT, file), 'utf8')).replace(/\?v=\d+/g, '').replace(/\s+/g, ' ');
     const log = git('log', '--format=%H %cs', '--', file).trim().split('\n').filter(Boolean);
@@ -104,7 +106,7 @@ const projects = all(/<a class="prow" href="([^"]+)"[^>]*><span class="pr-name">
 const research = all(/<a class="win win-r" href="(\/research\/[^"]+)"[\s\S]*?<span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>[\s\S]*?<span class="r-title">([\s\S]*?)<\/span>/g)
   .map((m) => `  ${text(m[3])}\n${wrap(text(m[2]))}\n    https://markart.dev${m[1]}`).join('\n\n');
 const elsewhere = all(/<a class="win win-r win-e[^"]*" href="([^"]+)"[\s\S]*?<span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
-  .map((m) => `  ${m[1].padEnd(18)}${text(m[2])}`).join('\n');
+  .filter((m) => !unlisted.has(m[1])).map((m) => `  ${m[1].padEnd(18)}${text(m[2])}`).join('\n');
 const contact = all(/<span class="cr-label">([\s\S]*?)<\/span><span class="cr-value">([\s\S]*?)<\/span>/g).map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
 const rule = (t) => `\n${t}\n${'-'.repeat(t.length)}\n`;
 rmSync(join(ROOT, 'txt'), { recursive: true, force: true });

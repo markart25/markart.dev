@@ -821,7 +821,8 @@
   try {
     const s = sessionStorage.getItem('since');
     if (s === null) { since = localStorage.getItem('last-visit') || ''; sessionStorage.setItem('since', since); } else since = s;
-    localStorage.setItem('last-visit', new Date().toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16));
+    // the start page opens all day long: it doesn't count as visiting the site
+    if (!('noVisit' in body.dataset)) localStorage.setItem('last-visit', new Date().toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16));
   } catch {}
   if (!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(since)) since = '';
 

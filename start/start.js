@@ -1,0 +1,183 @@
+// /start/ — a start page: the time, a search box and your own links.
+//
+// The links are a small text file you edit on the page, in the style of a
+// config file. It is kept in this browser (localStorage: start-links) and
+// never sent anywhere, so each browser has its own. Moving them to another
+// one is copying the text across.
+//
+//   [group]
+//   name = address
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  };
+
+  /* ---------- the time, on the visitor's own clock ---------- */
+  const time = $('st-time'), date = $('st-date');
+  let shown = '';
+  const tick = () => {
+    const now = new Date(), t = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    if (t === shown) return;
+    shown = t;
+    time.textContent = t;
+    date.textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- addresses ---------- */
+  // "github.com", "192.168.1.10:8080", "https://…" → a URL; anything else → null.
+  // Only http and https, so a link can never be a script.
+  function toUrl(text) {
+    const s = text.trim();
+    if (!s || /\s/.test(s)) return null;
+    let full = s;
+    if (!/^https?:\/\//i.test(s)) {
+      const m = s.match(/^([^/?#:]+)(:\d+)?([/?#].*)?$/);
+      if (!m) return null;
+      const host = m[1].toLowerCase();
+      const ip = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+      const local = host === 'localhost' || ip || /\.(local|lan|home|internal)$/.test(host);
+      if (!local && !/^([a-z0-9-]+\.)+([a-z]{2,}|xn--[a-z0-9-]+)$/.test(host)) return null;
+      full = `${local ? 'http' : 'https'}://${s}`; // things at home rarely have a certificate
+    }
+    try { return new URL(full); } catch { return null; }
+  }
+  const hostOf = (url) => url.host.replace(/^www\./, '');
+
+  /* ---------- links.conf ---------- */
+  function parse(text) {
+    const groups = [], errors = [];
+    let group = null;
+    text.split('\n').forEach((raw, i) => {
+      const l = raw.trim();
+      if (!l || l.startsWith('#')) return;
+      const head = l.match(/^\[(.+)\]$/);
+      if (head) { group = { name: head[1].trim(), links: [] }; groups.push(group); return; }
+      // an address by itself (it may have an = in it), or name = address
+      const alone = toUrl(l), named = alone ? null : l.match(/^([^=]*?)\s*=\s*(.+)$/);
+      const url = alone || (named && toUrl(named[2]));
+      if (!url) { errors.push(`line ${i + 1}: ${named ? `“${named[2]}” is not a web address` : 'write it as  name = address'}`); return; }
+      if (!group) { group = { name: '', links: [] }; groups.push(group); }
+      group.links.push({ name: named?.[1] || hostOf(url), url });
+    });
+    return { groups: groups.filter((g) => g.links.length), errors };
+  }
+
+  const KEY = 'start-links';
+  const view = $('st-view'), edit = $('st-edit'), box = $('st-conf'), errors = $('st-errors'), editBtn = $('st-edit-btn');
+  let links = [];
+
+  function render() {
+    const { groups } = parse(store.get(KEY) || '');
+    links = groups.flatMap((g) => g.links);
+    view.textContent = '';
+    if (!links.length) {
+      const d = document.createElement('div'); d.className = 'st-empty';
+      const p = document.createElement('p'); p.textContent = 'No links here yet. Add the sites you open every day and they’ll be here each time, saved in this browser only.';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'demo-btn is-primary'; b.textContent = 'add links';
+      b.addEventListener('click', () => setEditing(true));
+      d.append(p, b); view.append(d);
+      return;
+    }
+    let n = 0;
+    for (const g of groups) {
+      const sec = document.createElement('section'); sec.className = 'st-group';
+      if (g.name) { const h = document.createElement('h2'); h.textContent = g.name; sec.append(h); }
+      const ul = document.createElement('ul');
+      for (const l of g.links) {
+        const li = document.createElement('li'), a = document.createElement('a');
+        a.className = 'st-link'; a.href = l.url.href; a.rel = 'noreferrer';
+        const name = document.createElement('span'); name.className = 'st-name'; name.textContent = l.name;
+        const host = document.createElement('span'); host.className = 'st-host'; host.textContent = hostOf(l.url);
+        a.append(name, host);
+        if (++n <= 9) { const k = document.createElement('kbd'); k.textContent = n; k.setAttribute('aria-hidden', 'true'); a.append(k); }
+        li.append(a); ul.append(li);
+      }
+      sec.append(ul); view.append(sec);
+    }
+  }
+
+  function setEditing(on) {
+    edit.hidden = !on;
+    view.hidden = on;
+    editBtn.hidden = on;
+    errors.textContent = '';
+    if (on) { box.value = store.get(KEY) || ''; box.focus(); } else editBtn.focus({ preventScroll: true });
+  }
+  function save() {
+    const { errors: bad } = parse(box.value);
+    if (bad.length) { errors.textContent = bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : ''); box.focus(); return; }
+    if (!store.set(KEY, box.value.trim())) { errors.textContent = 'this browser won’t let the page save anything (private mode, or site data is blocked)'; return; }
+    render();
+    setEditing(false);
+  }
+  editBtn.addEventListener('click', () => setEditing(true));
+  edit.addEventListener('submit', (e) => { e.preventDefault(); save(); });
+  $('st-cancel').addEventListener('click', () => setEditing(false));
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+  });
+  // saved in another tab: show it here too, unless this one is mid-edit
+  addEventListener('storage', (e) => { if (e.key === KEY && edit.hidden) render(); });
+  render();
+
+  /* ---------- search ---------- */
+  const ENGINES = {
+    duckduckgo: ['DuckDuckGo', 'https://duckduckgo.com/?q='],
+    google: ['Google', 'https://www.google.com/search?q='],
+    brave: ['Brave', 'https://search.brave.com/search?q='],
+    startpage: ['Startpage', 'https://www.startpage.com/sp/search?query='],
+  };
+  const form = $('st-search'), q = $('st-q'), engine = $('st-engine'), hint = $('st-hint');
+  for (const [id, [name]] of Object.entries(ENGINES)) engine.add(new Option(name, id));
+  const saved = store.get('start-engine');
+  engine.value = Object.hasOwn(ENGINES, saved || '') ? saved : 'duckduckgo';
+
+  // what Enter would do: one of your links by name, an address, or a search.
+  // A question mark in front always searches.
+  function target() {
+    const s = q.value.trim();
+    if (!s) return null;
+    const [name, base] = ENGINES[engine.value];
+    const search = (words) => ({ href: base + encodeURIComponent(words), says: `search ${name}` });
+    if (s.startsWith('?')) return s.slice(1).trim() ? search(s.slice(1).trim()) : null;
+    const mine = links.find((l) => l.name.toLowerCase() === s.toLowerCase());
+    if (mine) return { href: mine.url.href, says: `open ${mine.name} (${hostOf(mine.url)})` };
+    const url = toUrl(s);
+    return url ? { href: url.href, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
+  }
+  const idle = matchMedia('(pointer: coarse)').matches ? '' : 'a search, an address or the name of one of your links';
+  const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; };
+  q.addEventListener('input', showHint);
+  engine.addEventListener('change', () => { store.set('start-engine', engine.value); showHint(); q.focus(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); const t = target(); if (t) location.href = t.href; });
+  showHint();
+  // coming Back to this page: the old search is done with
+  addEventListener('pageshow', (e) => { if (e.persisted) { q.value = ''; showHint(); } });
+
+  /* ---------- keys ---------- */
+  // Ahead of desk.js: here / is this page's own search box (Ctrl+K still opens
+  // the site's), and 1–9 open the first nine links.
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('.overlay.visible, dialog[open]')) return;
+    if (e.target === q && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); q.blur(); return; }
+    if (e.target === q && e.key === 'ArrowDown') { const a = view.querySelector('.st-link'); if (a && !view.hidden) { e.preventDefault(); a.focus(); } return; }
+    if (e.target.closest?.('input, textarea, select')) return;
+    if (e.key === '/') { e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
+    const a = e.target.closest?.('.st-link');
+    if (a && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      const all = [...view.querySelectorAll('.st-link')], next = all.indexOf(a) + (e.key === 'ArrowDown' ? 1 : -1);
+      e.preventDefault();
+      if (next < 0) q.focus(); else all[next]?.focus();
+      return;
+    }
+    if (/^[1-9]$/.test(e.key) && !view.hidden && links[e.key - 1]) { e.preventDefault(); location.href = links[e.key - 1].url.href; }
+  }, true);
+  // straight to the box, except on phones, where that would pop the keyboard up
+  if (!matchMedia('(pointer: coarse)').matches) q.focus({ preventScroll: true });
+})();

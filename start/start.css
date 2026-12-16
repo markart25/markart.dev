@@ -1,0 +1,64 @@
+/* /start/: the start page. Two windows: the clock and search box, and your links. */
+.st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.st-pad { padding: clamp(1.3rem, 2.6vw, 2.6rem); }
+
+.st-now { display: flex; flex-direction: column; gap: clamp(1.4rem, 4vh, 2.6rem); min-height: 100%; }
+.st-clock { margin: auto 0 0; }
+.st-time {
+  display: block;
+  font-size: clamp(4.6rem, 12.5vw, 12rem); font-weight: 900; font-stretch: 125%;
+  letter-spacing: -0.015em; line-height: 0.86; font-variant-numeric: tabular-nums;
+}
+.st-date { display: block; margin-top: 1rem; font-size: clamp(1.05rem, 1.6vw, 1.45rem); color: var(--muted); }
+
+.st-search { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; margin: 0 0 auto; }
+.st-search input, .st-search select, .st-edit textarea {
+  min-width: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.28); color: var(--text); font-family: var(--font-mono);
+}
+.st-search input { padding: 0.95rem 1.1rem; font-size: 1rem; }
+.st-search input::placeholder, .st-edit textarea::placeholder { color: var(--muted-soft); opacity: 1; }
+.st-search input:focus-visible, .st-search select:focus-visible, .st-edit textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: var(--radius-sm); }
+.st-search select {
+  appearance: none; -webkit-appearance: none; padding: 0 2.1rem 0 0.9rem; font-size: 0.8rem; color: var(--muted); cursor: pointer;
+  background-image: var(--select-arrow); background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 11px;
+}
+.st-hint { grid-column: 1 / -1; margin: 0.1rem 0 0; min-height: 1.5em; font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.st-help { font-size: 0.9rem; color: var(--muted); }
+.st-help summary { width: max-content; max-width: 100%; cursor: pointer; font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted-soft); }
+.st-help summary:hover { color: var(--accent); }
+.st-help p { margin: 0.7rem 0 0; max-width: 60ch; line-height: 1.6; }
+
+.st-group + .st-group { margin-top: 1.6rem; }
+.st-group h2 { margin: 0 0 0.4rem; font: 600 0.76rem/1.4 var(--font-mono); letter-spacing: 0; color: var(--accent); }
+.st-group ul { list-style: none; margin: 0; padding: 0; }
+.st-link {
+  display: grid; grid-template-columns: 1fr auto 1.6rem; align-items: baseline; gap: 0.9rem;
+  padding: 0.6rem 0.55rem; margin: 0 -0.55rem; border-radius: var(--radius-sm); color: var(--text); text-decoration: none;
+}
+.st-link:hover, .st-link:focus-visible { background: var(--accent-soft); color: var(--accent); }
+.st-name { min-width: 0; font-size: 1.12rem; font-weight: 650; overflow-wrap: anywhere; }
+.st-host { max-width: 15rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-link kbd { justify-self: end; font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted-soft); }
+.st-empty p { margin: 0 0 1.1rem; max-width: 46ch; color: var(--muted); line-height: 1.6; }
+
+.st-edit { display: flex; flex-direction: column; gap: 0.8rem; min-height: 100%; }
+.st-edit label { color: var(--muted); font-size: 0.94rem; line-height: 1.55; }
+.st-edit textarea { flex: 1; min-height: 15rem; width: 100%; padding: 0.9rem 1rem; font-size: 0.84rem; line-height: 1.7; resize: none; white-space: pre; overflow: auto; }
+.st-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.st-errors { margin: 0; font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.6; color: #f58a8a; white-space: pre-line; }
+.st-errors:empty { display: none; }
+.st-edit[hidden], .st-view[hidden], #st-edit-btn[hidden] { display: none; }
+
+@media (min-width: 821px) and (min-height: 560px) {
+  .doc-tiles.st-tiles { grid-template-columns: 1.45fr 1fr; }
+}
+@media (max-width: 560px) {
+  .st-search { grid-template-columns: 1fr; }
+  .st-search select { padding-block: 0.7rem; }
+  .st-link { grid-template-columns: 1fr auto; }
+  .st-link kbd { display: none; }
+  .st-host { max-width: 9rem; }
+}
+@media (pointer: coarse) { .st-link kbd { visibility: hidden; } }

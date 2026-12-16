@@ -107,7 +107,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 
 The counts on the desktop ("12 items", fastfetch's Projects/Research lines, "6 write-ups") are worked out from the markup by `workspaces.js`, so there's nothing to update by hand.
 
-**A page on the elsewhere workspace:** copy one `<a class="win win-r win-e">` block in the `#elsewhere` section of `index.html`. The grid is 4 × 2 with the wallpapers window two wide, so an eighth page means taking `win-e-wide` off it (or adding a row in `home.css`). Set `data-ws="elsewhere"` on the new page's `<body>` so closing it comes back here.
+**A page on the elsewhere workspace:** copy one `<a class="win win-r win-e">` block in the `#elsewhere` section of `index.html`. The grid is 5 × 2, the intro window plus nine pages, and it is full: a tenth page needs another row or column in `home.css`. Set `data-ws="elsewhere"` on the new page's `<body>` so closing it comes back here. `/start/` (a start page whose links live in the visitor's `localStorage`) is linked from here and nowhere else: its `noindex` tag also keeps it out of `search.json` and `txt/`, and it is left out of `sitemap.xml` and the launcher on purpose.
 
 **Files worked out from the pages** (`node tools/site/build.mjs`, also run by the GitHub Action before each image build):
 

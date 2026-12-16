@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>start · markart.dev</title>
+  <meta name="description" content="A start page in the style of my desktop: the time, a search box and your own links, kept in your browser.">
+  <!-- noindex also keeps it out of search.json and txt/ (tools/site/build.mjs): it is only linked from the elsewhere workspace -->
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/start/">
+  <link rel="canonical" href="https://markart.dev/start/">
+  <meta property="og:title" content="start · markart.dev">
+  <meta property="og:description" content="A start page in the style of my desktop: the time, a search box and your own links, kept in your browser.">
+  <meta property="og:image" content="https://markart.dev/og/start.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/start.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=24">
+  <link rel="stylesheet" href="/start/start.css?v=1">
+  <script src="/theme.js?v=12"></script>
+</head>
+<body class="sub" data-ws="elsewhere" data-no-visit>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 20.5c3-2 5.6-3 8.5-3s5.5 1 8.5 3Z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search the site</span></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="doc-tiles st-tiles" id="main" data-title="~/start">
+    <section class="win is-focused" aria-label="Time and search">
+      <div class="win-head"><span class="wh-path">~/start</span></div>
+      <div class="win-scroll" tabindex="-1">
+        <div class="st-pad st-now">
+          <h1 class="st-sr">Start page</h1>
+          <p class="st-clock"><time class="st-time" id="st-time">--:--</time><span class="st-date" id="st-date"></span></p>
+          <form class="st-search" id="st-search" role="search">
+            <input id="st-q" type="text" aria-label="Search the web, or type an address" aria-describedby="st-hint" placeholder="search the web" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+            <select id="st-engine" aria-label="Search engine"></select>
+            <p class="st-hint" id="st-hint"></p>
+          </form>
+          <details class="st-help">
+            <summary>make this your start page</summary>
+            <p>
+              Set <code>https://markart.dev/start/</code> as the homepage in your browser’s
+              settings. In Firefox that’s Settings → Home; in Chrome it’s Settings → On
+              startup → Open a specific page. Most browsers won’t let a website be the
+              new tab page by itself: for that you need an extension that sets one.
+            </p>
+            <p>
+              Keys: <kbd>/</kbd> goes to the search box, <kbd>Esc</kbd> leaves it, then
+              <kbd>1</kbd>–<kbd>9</kbd> open your links and <kbd>w</kbd> changes the wallpaper.
+            </p>
+          </details>
+          <noscript><p>This page needs JavaScript: the clock, the search box and your links all run in the browser.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section class="win" aria-label="Your links">
+      <div class="win-head">
+        <span class="wh-path">links.conf</span>
+        <span class="wh-right">
+          <button class="win-btn" id="st-edit-btn" type="button">edit</button>
+          <a class="win-btn" href="/#elsewhere" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~</a>
+        <a class="win-btn win-close" href="/#elsewhere" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+        </span>
+      </div>
+      <div class="win-scroll" tabindex="-1">
+        <div class="st-pad st-view" id="st-view"></div>
+        <form class="st-pad st-edit" id="st-edit" hidden>
+          <label for="st-conf">One link per line, as <code>name = address</code>. A line like <code>[this]</code> starts a group. To use the same links in another browser, copy this text into it.</label>
+          <textarea id="st-conf" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="st-errors" placeholder="[daily]
+github = github.com
+wiki = wiki.archlinux.org
+
+[home]
+router = 192.168.1.1"></textarea>
+          <p class="st-errors" id="st-errors" role="alert"></p>
+          <div class="st-acts"><button class="demo-btn is-primary" type="submit">save</button><button class="demo-btn" id="st-cancel" type="button">cancel</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=21"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/start/start.js?v=1"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

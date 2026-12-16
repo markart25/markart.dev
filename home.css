@@ -97,13 +97,11 @@ a.win { text-decoration: none; color: inherit; cursor: pointer; }
   grid-template-areas: "graph graph graph" "feed stats oss";
 }
 .desk-mode .ws-elsewhere {
-  /* an intro window, then one window per page: 4 × 2, the wallpapers
-     window is two wide so seven pages fill all eight cells */
+  /* an intro window and nine pages: 5 × 2. The page after shelf in the
+     markup lands under the intro */
   grid-template-columns: 0.9fr repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
 }
-.desk-mode .ws-elsewhere .win-rreadme { grid-row: 1 / -1; }
-.desk-mode .ws-elsewhere .win-e-wide { grid-column: span 2; }
 .desk-mode .ws-contact {
   grid-template-columns: 1.3fr 1fr;
   grid-template-rows: 1fr auto;
@@ -868,10 +866,12 @@ html:not(.desk-mode) .pr-tag { max-width: none; text-align: left; white-space: n
 /* 6 · elsewhere: the research cards, plus a peek at what is on each page */
 .win-e .r-body { gap: 0.8rem; }
 .win-e .r-q { font-size: clamp(1.05rem, 1.45vw, 1.6rem); }
-.e-peek { display: grid; gap: 0.3rem; margin-bottom: auto; font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); }
+.e-peek { display: grid; gap: 0.22rem; margin-bottom: auto; font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); }
 .e-peek > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .e-peek > span::before { content: "· "; color: var(--accent); }
 .ws-elsewhere .win-h { font-size: clamp(1.35rem, 2vw, 2.1rem); }
+.desk-mode .ws-elsewhere .rreadme-body { padding: clamp(1.1rem, 1.6vw, 1.5rem); } /* one cell, like the pages */
+.desk-mode .ws-elsewhere .rreadme-body p { font-size: 0.94rem; line-height: 1.5; }
 .e-walls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: auto; }
 .e-walls img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); transition: transform 0.25s var(--ease-out); }
 .win-e:hover .e-walls img { transform: translateY(-2px); }
