@@ -72,12 +72,11 @@ Pipeline
   for a new one every morning around 5am · restarts on it ▼ you load the
   page router, ports 80/443 → Nginx Proxy Manager → this container · hi So a
   push goes live the next morning, not the next minute. The workflow also
-  runs on its own every day at 04:17 UTC, just before the server checks, so
-  the contribution graph on the activity workspace is at most a day old even
-  when I haven’t pushed anything. The home server is an old HP Envy laptop
-  from around 2020, behind my home router, which forwards ports 80 and 443
-  to Nginx Proxy Manager on it. If the box is off, the site is off, a
-  tradeoff I’m fine with.
+  runs on its own once a day, so the contribution graph on the activity
+  workspace keeps up even when I haven’t pushed anything. The home server is
+  an old HP Envy laptop from around 2020, behind my home router, which
+  forwards ports 80 and 443 to Nginx Proxy Manager on it. If the box is off,
+  the site is off, a tradeoff I’m fine with.
 
 Stack
 -----

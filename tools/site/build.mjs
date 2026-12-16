@@ -173,11 +173,26 @@ for (const page of index) {
   // the same short names as slugOf() in theme.js
   const slugs = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1].split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-'));
   const share = (Math.floor(10000 / slugs.length) / 100).toFixed(2);
+  // The other ways findWall() in theme.js lets a name be written: any case, _ or
+  // a space for -, a file extension, or just a part of it (totoro). nginx can't
+  // rewrite text, so the list goes in the string and one pattern reads the words
+  // in the link, then looks for them, joined by -, in the first name that has them.
+  const words = Math.max(...slugs.map((s) => s.split('-').length));
+  const sep = '(?:[-_+]|%20)', more = Array.from({ length: words - 1 }, (_, i) => i + 2);
+  const asked = `([a-z0-9]+)${more.map(() => `(?:${sep}+([a-z0-9]+))?`).join('')}`;
+  const again = `\\1${more.map((n) => `(?(${n})-\\${n})`).join('')}`;
+  const loose = `~*^${sep}*${asked}${sep}*(?:\\.[a-z]+)? walls: (?:[a-z0-9-]+ )*?(?<wall_found>[a-z0-9-]*${again}[a-z0-9-]*) `;
   writeFileSync(join(ROOT, 'docker', 'walls.conf'), `# Written by tools/site/build.mjs from the list in theme.js: don't edit.
+
+# the wallpaper in the link, from a part of its name or a looser spelling
+map "$arg_wall walls: ${slugs.join(' ')} " $wall_loose {
+    default "";
+    "${loose}" $wall_found;
+}
 
 # the wallpaper named in the link, if it is one of ours
 map $arg_wall $wall_asked {
-    default "";
+    default $wall_loose;
 ${slugs.map((s) => `    ${s} ${s};`).join('\n')}
 }
 

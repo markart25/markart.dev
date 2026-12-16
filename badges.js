@@ -1,7 +1,10 @@
 const wrap = document.getElementById('badge-strip-wrap');
 const strip = document.getElementById('badge-strip');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-if (wrap && strip) {
+if (wrap && strip && still.matches) {
+  wrap.classList.add('is-still'); // no sliding: home.css lays them all out instead
+} else if (wrap && strip) {
   // a second copy makes the loop seamless; it is only for the eye, so keep it
   // away from the Tab key and screen readers
   for (const a of [...strip.children]) {
@@ -15,7 +18,6 @@ if (wrap && strip) {
   let pos = 0;
   let paused = false;
   let halfWidth = 0;
-  const still = matchMedia('(prefers-reduced-motion: reduce)'); // then only the wheel moves it
 
   // Wait for images to load so scrollWidth is correct
   Promise.allSettled([...strip.querySelectorAll('img')].map(
@@ -24,7 +26,7 @@ if (wrap && strip) {
     halfWidth = strip.scrollWidth / 2;
 
     function tick() {
-      if (!paused && !still.matches) {
+      if (!paused && !still.matches) { // turned on since the page loaded: only the wheel moves it
         pos += SPEED;
         if (pos >= halfWidth) pos -= halfWidth;
       }

@@ -18,10 +18,15 @@ jobs:
           # full history: tools/site/build.mjs reads each page's last change from git
           fetch-depth: 0
       - name: Refresh contributions.json
+        # Keeps the committed contributions.json if that service has a bad moment
         run: |
-          curl -fsSL "https://github-contributions-api.jogruber.de/v4/markart25?y=last" \
-            -o contributions.json
-          echo "Saved $(wc -c < contributions.json) bytes"
+          if curl -fsSL --retry 2 --max-time 60 "https://github-contributions-api.jogruber.de/v4/markart25?y=last" -o /tmp/contributions.json \
+            && jq -e '.contributions | length > 0' /tmp/contributions.json > /dev/null; then
+            cp /tmp/contributions.json contributions.json
+            echo "Saved $(wc -c < contributions.json) bytes"
+          else
+            echo "contributions: kept the previous contributions.json"
+          fi
       # The line history costs one API request per commit it hasn't seen.
       # Carry what it has learnt from run to run, so each build only asks
       # about new commits.

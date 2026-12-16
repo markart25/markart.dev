@@ -72,6 +72,7 @@
   const KEY = 'start-links';
   const view = $('st-view'), edit = $('st-edit'), box = $('st-conf'), errors = $('st-errors'), editBtn = $('st-edit-btn');
   let links = [];
+  let before = ''; // what was saved when the editor opened
 
   function render() {
     const { groups } = parse(store.get(KEY) || '');
@@ -108,18 +109,25 @@
     view.hidden = on;
     editBtn.hidden = on;
     errors.textContent = '';
-    if (on) { box.value = store.get(KEY) || ''; box.focus(); } else editBtn.focus({ preventScroll: true });
+    if (on) { box.value = before = store.get(KEY) || ''; box.focus(); } else editBtn.focus({ preventScroll: true });
   }
   function save() {
     const { errors: bad } = parse(box.value);
     if (bad.length) { errors.textContent = bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : ''); box.focus(); return; }
+    const now = store.get(KEY) || '';
+    if (now !== before && now !== box.value.trim()) { // another tab saved while this one was open
+      before = now; // told once: saving again goes ahead
+      errors.textContent = 'your links were changed in another tab while this was open.\nsave again to replace them with these, or cancel to keep them';
+      box.focus();
+      return;
+    }
     if (!store.set(KEY, box.value.trim())) { errors.textContent = 'this browser won’t let the page save anything (private mode, or site data is blocked)'; return; }
     render();
     setEditing(false);
   }
   editBtn.addEventListener('click', () => setEditing(true));
   edit.addEventListener('submit', (e) => { e.preventDefault(); save(); });
-  $('st-cancel').addEventListener('click', () => setEditing(false));
+  $('st-cancel').addEventListener('click', () => { render(); setEditing(false); }); // another tab may have saved
   box.addEventListener('keydown', (e) => {
     if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
   });

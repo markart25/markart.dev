@@ -580,10 +580,10 @@
   function loadPageText() {
     if (pageText) return;
     pageText = [];
-    fetch('/search.json').then((r) => (r.ok ? r.json() : [])).then((d) => {
+    fetch('/search.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((d) => {
       pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, body.toLowerCase()]) }));
       if (launcher?.classList.contains('visible') && input.value.trim().length >= 3) renderLauncher();
-    }).catch(() => {});
+    }).catch(() => { pageText = null; }); // try again the next time it opens
   }
   function inPages(q) {
     if (q.length < 3 || !pageText) return [];
@@ -836,14 +836,15 @@
       if (e.key === 'Tab' && ov === keys) e.preventDefault();
       return;
     }
-    if (typing(e.target) || e.altKey) return;
+    if (e.altKey) return;
 
-    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.ctrlKey && !e.metaKey)) {
+    // Ctrl+K works from inside a text box too; / there is just a slash
+    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.ctrlKey && !e.metaKey && !typing(e.target))) {
       e.preventDefault();
       openLauncher();
       return;
     }
-    if (e.ctrlKey || e.metaKey) return;
+    if (typing(e.target) || e.ctrlKey || e.metaKey) return;
     if (e.key === '?') { e.preventDefault(); openKeys(); return; }
     if (e.key === 'W') { e.preventDefault(); openWallpapers(); return; }
     if (e.key === 'w') { window.__reroll?.(); return; }

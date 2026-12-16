@@ -896,6 +896,9 @@ html:not(.desk-mode) .pr-tag { max-width: none; text-align: left; white-space: n
 .badge-strip { display: flex; gap: 6px; width: max-content; align-items: center; will-change: transform; }
 .badge-strip a { display: block; line-height: 0; }
 .badge-strip img { display: block; image-rendering: pixelated; height: 31px; width: 88px; border-radius: 2px; }
+/* reduced motion (badges.js): nothing slides, so every badge is laid out */
+.badge-strip-wrap.is-still { cursor: auto; -webkit-mask-image: none; mask-image: none; }
+.is-still .badge-strip { flex-wrap: wrap; width: auto; will-change: auto; }
 .site-foot { margin: 0; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted-soft); line-height: 1.6; }
 .site-foot a { color: var(--muted); }
 

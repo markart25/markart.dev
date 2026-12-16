@@ -25,6 +25,15 @@
   ];
   const ACCENT = [157, 176, 255]; // the stylesheet's own, for wallpapers with no strong colour
 
+  // This tab's memory. A browser that blocks site data throws on any use of
+  // sessionStorage: then it only lasts as long as the page.
+  const kept = {};
+  const store = {
+    getItem: (k) => { try { return sessionStorage.getItem(k); } catch { return kept[k] ?? null; } },
+    setItem: (k, v) => { try { sessionStorage.setItem(k, v); } catch { kept[k] = v; } },
+    removeItem: (k) => { try { sessionStorage.removeItem(k); } catch { delete kept[k]; } },
+  };
+
   let palettesP = null; // /wallpapers/palettes.json, fetched once (see extractFrom)
 
   // A wallpaper's short name, as used in share links: /?wall=bluelake
@@ -39,25 +48,27 @@
   // the one the server put in this page's link preview today (data-wall, see
   // docker/walls.conf), else any. The link only counts on arrival: going back
   // to a page must not bring back the wallpaper it had before a change.
-  let storedUrl = sessionStorage.getItem('wallpaper');
+  let storedUrl = store.getItem('wallpaper');
   try {
     const shared = findWall(new URLSearchParams(location.search).get('wall'));
     const arrived = !storedUrl || performance.getEntriesByType('navigation')[0]?.type === 'navigate';
     if (shared && arrived && shared !== storedUrl) {
-      sessionStorage.removeItem('accent');
-      sessionStorage.removeItem('palette');
-      sessionStorage.setItem('wallpaper', shared);
+      store.removeItem('accent');
+      store.removeItem('palette');
+      store.setItem('wallpaper', shared);
       storedUrl = shared;
     }
   } catch {}
 
-  const storedAccent = sessionStorage.getItem('accent');
-  const storedPalette = sessionStorage.getItem('palette');
-  const url = storedUrl || WALLPAPERS.find((u) => slugOf(u) === document.documentElement.dataset.wall) || WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
-  if (!storedUrl) sessionStorage.setItem('wallpaper', url);
+  const storedAccent = store.getItem('accent');
+  const storedPalette = store.getItem('palette');
+  // not on /start/: it is opened all day long, so each new tab gets its own
+  const dealt = location.pathname.startsWith('/start') ? '' : document.documentElement.dataset.wall;
+  const url = storedUrl || WALLPAPERS.find((u) => slugOf(u) === dealt) || WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
+  if (!storedUrl) store.setItem('wallpaper', url);
   // not before the page has loaded: Firefox drops a #:~:text= jump (a search
   // result's link) if the address changes while it is still on its way there
-  addEventListener('load', () => setTimeout(() => keepInAddress(sessionStorage.getItem('wallpaper')), 0), { once: true });
+  addEventListener('load', () => setTimeout(() => keepInAddress(store.getItem('wallpaper')), 0), { once: true });
 
   // Apply wallpaper immediately so the user never sees a flash
   new Image().src = screenOf(url); // start the download now, not when the stylesheet has loaded
@@ -87,13 +98,13 @@
       const slug = slugOf(src);
       if (!known || !(slug in known)) return measure(src, done);
       // a newer wallpaper was picked while this one's colours were loading
-      if (sessionStorage.getItem('wallpaper') !== src) return done && done();
+      if (store.getItem('wallpaper') !== src) return done && done();
       const result = known[slug];
       if (result) {
         applyAccent(result.accent);
         applyPalette(result.palette);
-        sessionStorage.setItem('accent', JSON.stringify(result.accent));
-        sessionStorage.setItem('palette', JSON.stringify(result.palette));
+        store.setItem('accent', JSON.stringify(result.accent));
+        store.setItem('palette', JSON.stringify(result.palette));
       } else resetColours();
       done && done();
     });
@@ -106,8 +117,8 @@
       if (result) {
         applyAccent(result.accent);
         applyPalette(result.palette);
-        sessionStorage.setItem('accent', JSON.stringify(result.accent));
-        sessionStorage.setItem('palette', JSON.stringify(result.palette));
+        store.setItem('accent', JSON.stringify(result.accent));
+        store.setItem('palette', JSON.stringify(result.palette));
       } else resetColours();
       done && done();
     };
@@ -122,12 +133,12 @@
   let swapping = false;
   // Swap to a specific wallpaper: dim + blur, swap once loaded, re-theme
   function setWallpaper(next, { announce = true, done } = {}) {
-    if (swapping || !next || next === sessionStorage.getItem('wallpaper')) { done && done(); return; }
+    if (swapping || !next || next === store.getItem('wallpaper')) { done && done(); return; }
     swapping = true;
-    sessionStorage.setItem('wallpaper', next);
+    store.setItem('wallpaper', next);
     keepInAddress(next);
-    sessionStorage.removeItem('accent');
-    sessionStorage.removeItem('palette');
+    store.removeItem('accent');
+    store.removeItem('palette');
 
     document.body.classList.add('bg-swapping');
     const pre = new Image();
@@ -149,7 +160,7 @@
     setTimeout(() => { pre.src = screenOf(next); }, 200);
   }
   function reroll() {
-    const cur = sessionStorage.getItem('wallpaper');
+    const cur = store.getItem('wallpaper');
     const pool = WALLPAPERS.filter((w) => w !== cur);
     setWallpaper(pool[Math.floor(Math.random() * pool.length)]);
   }
@@ -157,7 +168,7 @@
   // used by the wallpaper picker (desk.js) and `wal` in the terminal
   window.__wall = {
     list: WALLPAPERS,
-    current: () => sessionStorage.getItem('wallpaper'),
+    current: () => store.getItem('wallpaper'),
     set: setWallpaper,
     reroll,
     name: nameFromUrl,
@@ -174,7 +185,7 @@
     find: findWall,
     slug: slugOf,
     // a link to this page that opens with this wallpaper
-    link: (u = sessionStorage.getItem('wallpaper')) => `${location.origin}${location.pathname}?wall=${slugOf(u)}${location.hash}`,
+    link: (u = store.getItem('wallpaper')) => `${location.origin}${location.pathname}?wall=${slugOf(u)}${location.hash}`,
   };
 
   function addCredit(url) {

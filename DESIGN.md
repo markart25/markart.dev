@@ -8,7 +8,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 
 | Layer | What it is | Where |
 |---|---|---|
-| Wallpaper | random per session (or `?wall=<name>` from a shared link), blurred/dimmed while rerolling | `body::before`, `--wallpaper` set by `theme.js` |
+| Wallpaper | one per tab, the same one the page's link preview shows: random per page and day, or `?wall=<name>` from a shared link (`/start/` is random per tab); blurred/dimmed while rerolling | `body::before`, `--wallpaper` set by `theme.js` |
 | Accent | worked out from the wallpaper ahead of time (`wallpapers/palettes.json`) | `--accent-r/g/b`, `--accent-2-*` (theme.js) |
 | Palette | 8 colours from the wallpaper for the fastfetch blocks | `--pal-0..7` (theme.js) |
 | Bar | floating waybar: workspaces, window title, modules | `.bar`, `view-transition-name: bar` |

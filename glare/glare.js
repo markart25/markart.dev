@@ -115,7 +115,7 @@
   }
 
   let lastCells = null;
-  let raf = 0, visible = true, running = !reduce.matches;
+  let raf = 0, onScreen = true, visible = true, running = !reduce.matches;
   function loop() {
     raf = 0;
     if (!running || !visible) return;
@@ -208,8 +208,8 @@
     if (!running) draw();
   });
 
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting && !document.hidden; kick(); }, { threshold: 0.05 }).observe(canvas);
-  document.addEventListener('visibilitychange', () => { visible = !document.hidden; kick(); });
+  new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; visible = onScreen && !document.hidden; kick(); }, { threshold: 0.05 }).observe(canvas);
+  document.addEventListener('visibilitychange', () => { visible = onScreen && !document.hidden; kick(); });
   let lastW = 0;
   new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== lastW) { lastW = w; layout(); if (!running) draw(); } }).observe(canvas);
 
