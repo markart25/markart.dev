@@ -90,7 +90,7 @@
     else {
       const [name, ...rest] = text.slice(1).split(/\s+/);
       const arg = rest.join(' ');
-      const fn = COMMANDS[name];
+      const fn = Object.prototype.hasOwnProperty.call(COMMANDS, name) ? COMMANDS[name] : null; // not !toString
       if (PRIVATE.has(name)) system('that one is an inside joke, so it stays off this page.');
       else if (!fn) system(`no reply: there is no !${name} command.`);
       else if (NEEDS_ARG.has(name) && !arg) system(`no reply: !${name} needs a number after it. The real bot just logs an error here.`);

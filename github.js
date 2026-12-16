@@ -121,7 +121,9 @@ function buildGraph(days) {
   if (!wrapper) return;
 
   // Align first entry to its Sunday column by padding
-  const firstDow = new Date(days[0].date).getDay();
+  // (the dates are plain days, which JS reads as UTC midnight: ask for the UTC
+  // day, or visitors west of the UK get the whole graph one row off)
+  const firstDow = new Date(days[0].date).getUTCDay();
   const cells = [];
   for (let i = 0; i < firstDow; i++) cells.push(null);
   for (const d of days) cells.push(d);
@@ -197,9 +199,9 @@ function renderRow(cells, startingLastMonth = -1) {
     const firstOfWeek = cells[w * 7];
     const span = document.createElement('span');
     if (firstOfWeek?.date) {
-      const m = new Date(firstOfWeek.date).getMonth();
+      const m = new Date(firstOfWeek.date).getUTCMonth();
       if (m !== lastMonth) {
-        span.textContent = new Date(firstOfWeek.date).toLocaleString('en', { month: 'short' });
+        span.textContent = new Date(firstOfWeek.date).toLocaleString('en', { month: 'short', timeZone: 'UTC' });
         lastMonth = m;
       }
     }
@@ -361,15 +363,15 @@ function buildGraphFromEvents(events) {
 
   const WEEKS = 26;
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const todayDow = today.getDay();
+  today.setUTCHours(0, 0, 0, 0);
+  const todayDow = today.getUTCDay();
   const start = new Date(today);
-  start.setDate(start.getDate() - todayDow - (WEEKS - 1) * 7);
+  start.setUTCDate(start.getUTCDate() - todayDow - (WEEKS - 1) * 7);
 
   const days = [];
   for (let i = 0; i < WEEKS * 7; i++) {
     const d = new Date(start);
-    d.setDate(d.getDate() + i);
+    d.setUTCDate(d.getUTCDate() + i);
     const iso = d.toISOString().slice(0, 10);
     const count = counts[iso] || 0;
     const level = d > today ? -1 : count === 0 ? 0 : count <= 2 ? 1 : count <= 4 ? 2 : 3;

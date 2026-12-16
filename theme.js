@@ -86,7 +86,7 @@
         applyPalette(result.palette);
         sessionStorage.setItem('accent', JSON.stringify(result.accent));
         sessionStorage.setItem('palette', JSON.stringify(result.palette));
-      }
+      } else resetColours();
       done && done();
     });
   }
@@ -100,7 +100,7 @@
         applyPalette(result.palette);
         sessionStorage.setItem('accent', JSON.stringify(result.accent));
         sessionStorage.setItem('palette', JSON.stringify(result.palette));
-      }
+      } else resetColours();
       done && done();
     };
     img.onerror = () => done && done();
@@ -264,6 +264,13 @@
       hslToRgb(h, 0.25, 0.9),
     ].map(c => c.map(Math.round));
     return { accent, palette };
+  }
+
+  // Back to the stylesheet's own colours, for a wallpaper with no strong one
+  function resetColours() {
+    const { style } = document.documentElement;
+    for (const c of ['r', 'g', 'b']) { style.removeProperty(`--accent-${c}`); style.removeProperty(`--accent-2-${c}`); }
+    for (let i = 0; i < 8; i++) style.removeProperty(`--pal-${i}`);
   }
 
   function applyPalette(pal) {

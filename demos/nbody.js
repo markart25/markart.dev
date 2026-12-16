@@ -89,7 +89,7 @@
   const fmt = (v) => v.toLocaleString('en-GB');
   const ms = (v) => (v < 1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v)) + ' ms';
 
-  let running = false, visible = true, raf = 0, avg = 0, lastT = 0, fps = 0, benching = false;
+  let running = false, onScreen = true, visible = true, raf = 0, avg = 0, lastT = 0, fps = 0, benching = false;
   function frame(t) {
     raf = 0;
     if (!running || !visible || benching) return;
@@ -135,7 +135,8 @@
   btnBench.addEventListener('click', async () => {
     if (benching) return;
     benching = true;
-    btnBench.disabled = true;
+    // a new start in the middle would be overwritten when the bodies are put back
+    btnBench.disabled = slider.disabled = btnReset.disabled = true;
     const wasRunning = running;
     const keep = { n, px, py, pz, vx, vy, vz, ax, ay, az, mass };
     const sizes = [100, 200, 400, 800, 1600];
@@ -160,7 +161,7 @@
     const ratio = last.t / Math.max(first.t, 1e-6);
     benchNote.textContent = `${fmt(last.size / first.size)}× the bodies took ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× as long in this browser. n² predicts ${fmt((last.size / first.size) ** 2)}×. Each size was run for about a tenth of a second and averaged.`;
     benching = false;
-    btnBench.disabled = false;
+    btnBench.disabled = slider.disabled = btnReset.disabled = false;
     if (wasRunning && !raf) raf = requestAnimationFrame(frame);
   });
   function renderBars(results) {
@@ -183,12 +184,13 @@
 
   // only burn CPU while the canvas is on screen and the tab is in front
   new IntersectionObserver(([en]) => {
-    visible = en.isIntersecting && !document.hidden;
+    onScreen = en.isIntersecting;
+    visible = onScreen && !document.hidden;
     if (visible && running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
   }, { threshold: 0.05 }).observe(canvas);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) visible = false;
-    else { visible = true; if (running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); } }
+    visible = onScreen && !document.hidden;
+    if (visible && running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
   });
   new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== W) { size(); draw(); } }).observe(canvas);
 

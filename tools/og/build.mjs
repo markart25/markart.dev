@@ -119,7 +119,7 @@ async function card(name, data, wall) {
   await p.goto(`${BASE}/tools/og/card.html`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => sessionStorage.getItem('accent'), null, { timeout: 8000 }).catch(() => {});
   await p.evaluate((d) => window.render(d), data);
-  await p.evaluate(() => document.fonts.ready);
+  await p.evaluate(async () => { await document.fonts.ready; window.fit(); });
   await p.waitForTimeout(250);
   writeFileSync(join(ROOT, 'og', `${name}.jpg`), await p.screenshot({ type: 'jpeg', quality: 86 }));
   await ctx.close();

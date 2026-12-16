@@ -89,8 +89,6 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 └── PRODUCT.md            # who the site is for and what it should do
 ```
 
-`reveal.js` and `footer-year.js` aren't loaded by any page anymore: `desk.js` covers both.
-
 ## Adding things
 
 **A project**

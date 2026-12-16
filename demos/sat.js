@@ -150,7 +150,7 @@
     running = false; btn.textContent = 'run it again';
   }
   btn.addEventListener('click', () => { if (running) { token++; running = false; btn.textContent = 'run it'; } else run(); });
-  selN.addEventListener('change', () => { if (!running) run(); });
+  selN.addEventListener('change', run); // a run in progress stops and starts again at the new size
   // a shared link carries the instance size (the instances themselves are random every run)
   {
     const n = window.Share?.get('variables');

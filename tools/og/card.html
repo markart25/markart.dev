@@ -44,7 +44,7 @@
   }
   p.desc {
     margin: 22px 0 0; font-size: 25px; line-height: 1.42; color: #b4b7c6;
-    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    flex: none; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
   }
   .url { margin-top: auto; font: 600 19px/1 var(--font-mono); color: #e9eaf0; }
   .url b { color: rgb(var(--accent-r),var(--accent-g),var(--accent-b)); font-weight: 600; }
@@ -74,7 +74,7 @@
     const c = document.getElementById('card');
     if (d.raw) { c.innerHTML = `<div class="raw" style="background-image:url('${d.raw}')"></div>`; return; }
     const esc = (s) => String(s || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-    const ws = ['~', 'about', 'projects', 'research', 'activity', 'contact'];
+    const ws = ['~', 'about', 'projects', 'research', 'activity', 'elsewhere', 'contact'];
     c.innerHTML = `
       <div class="wall"></div>
       <div class="bar">
@@ -94,10 +94,16 @@
           ${d.img ? `<div class="shot"><img src="${d.img}" alt=""></div>` : ''}
         </div>
       </div>`;
-    // shrink long titles until they fit in three lines
-    const h = c.querySelector('h1');
+  };
+  // Shrink long titles until they fit in three lines and clear the address.
+  // build.mjs calls this once the fonts have loaded: the fallback font is
+  // narrower, so measuring any earlier gives the wrong answer.
+  window.fit = () => {
+    const c = document.getElementById('card'), h = c.querySelector('h1');
+    if (!h) return; // the home card is only a picture
     let size = parseFloat(getComputedStyle(h).fontSize);
-    while (h.scrollHeight > size * 0.95 * 3 + 4 && size > 40) { size -= 4; h.style.fontSize = size + 'px'; }
+    const tight = () => c.querySelector('.desc').getBoundingClientRect().bottom > c.querySelector('.url').getBoundingClientRect().top - 14;
+    while ((h.scrollHeight > size * 0.95 * 3 + 4 || tight()) && size > 40) { size -= 4; h.style.fontSize = size + 'px'; }
   };
 </script>
 </body>

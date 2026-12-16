@@ -5,19 +5,22 @@ document.querySelectorAll('pre').forEach(pre => {
   wrap.appendChild(pre);
 
   const btn = document.createElement('button');
+  btn.type = 'button';
   btn.className = 'copy-btn';
   btn.textContent = 'copy';
   wrap.appendChild(btn);
 
   btn.addEventListener('click', () => {
     const code = pre.querySelector('code');
-    navigator.clipboard.writeText((code ?? pre).textContent.trim()).then(() => {
-      btn.textContent = 'copied!';
-      btn.classList.add('copied');
+    const say = (text, ok) => {
+      btn.textContent = text;
+      btn.classList.toggle('copied', ok);
       setTimeout(() => {
         btn.textContent = 'copy';
         btn.classList.remove('copied');
       }, 2000);
-    });
+    };
+    navigator.clipboard.writeText((code ?? pre).textContent.trim())
+      .then(() => say('copied!', true), () => say('couldn’t copy', false));
   });
 });

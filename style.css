@@ -1322,10 +1322,6 @@ article[data-research] blockquote.research-q { margin: 1rem 0 1.75rem; }
 }
 @keyframes konami-fall { to { transform: translateY(105vh) rotate(720deg); } }
 
-/* ---------- Scroll reveal (subpages) ---------- */
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
-.reveal.is-visible { opacity: 1; transform: none; }
-
 /* ---------- Window open animation for a freshly loaded document ---------- */
 @keyframes win-pop {
   from { opacity: 0; transform: scale(0.94) translateY(14px); }
@@ -1407,7 +1403,6 @@ html[data-vt="prev"] ::view-transition-new(win-main-content) { animation: slide-
   @view-transition { navigation: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .win.is-focused::before { animation: none; }
-  .reveal { opacity: 1; transform: none; }
 }
 
 .wb-ico { width: 1em; height: 1em; flex: none; }
@@ -1791,7 +1786,7 @@ html.no-vt-enter .doc-tiles > .win:nth-child(3) { animation-delay: 0.1s; }
 .db-full > summary:hover { color: var(--accent); }
 .db-full[open] > summary { border-bottom: 1px solid var(--border); }
 .db-transcript { padding: 0.4rem 1.1rem 1rem; }
-.db-transcript h4 { margin: 1.3rem 0 0.2rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); }
+.db-transcript h3 { margin: 1.3rem 0 0.2rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); }
 .db-transcript p { margin: 0.55rem 0; font-size: 0.93rem; line-height: 1.6; color: var(--muted); }
 .db-transcript .db-who { margin-top: 1.1rem; font-weight: 700; color: var(--text); }
 .px-prompt { margin: 0; border: 0; border-radius: 0; max-height: 30rem; overflow: auto; white-space: pre-wrap; }

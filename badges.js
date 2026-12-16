@@ -2,12 +2,20 @@ const wrap = document.getElementById('badge-strip-wrap');
 const strip = document.getElementById('badge-strip');
 
 if (wrap && strip) {
-  strip.innerHTML += strip.innerHTML;
+  // a second copy makes the loop seamless; it is only for the eye, so keep it
+  // away from the Tab key and screen readers
+  for (const a of [...strip.children]) {
+    const copy = a.cloneNode(true);
+    copy.tabIndex = -1;
+    copy.setAttribute('aria-hidden', 'true');
+    strip.appendChild(copy);
+  }
 
   const SPEED = 0.5;
   let pos = 0;
   let paused = false;
   let halfWidth = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)'); // then only the wheel moves it
 
   // Wait for images to load so scrollWidth is correct
   Promise.allSettled([...strip.querySelectorAll('img')].map(
@@ -16,7 +24,7 @@ if (wrap && strip) {
     halfWidth = strip.scrollWidth / 2;
 
     function tick() {
-      if (!paused) {
+      if (!paused && !still.matches) {
         pos += SPEED;
         if (pos >= halfWidth) pos -= halfWidth;
       }

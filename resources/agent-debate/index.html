@@ -10,6 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="markart.dev">
   <meta property="og:url" content="https://markart.dev/resources/agent-debate/">
+  <link rel="canonical" href="https://markart.dev/resources/agent-debate/">
   <meta property="og:title" content="agent-debate · markart.dev">
   <meta property="og:description" content="A Claude skill that makes two agents argue opposite sides of a topic, round by round, until they reach a conclusion both accept.">
   <meta property="og:image" content="https://markart.dev/og/resources-agent-debate.jpg">
@@ -22,8 +23,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=23">
-  <script src="/theme.js?v=11"></script>
+  <link rel="stylesheet" href="/style.css?v=24">
+  <script src="/theme.js?v=12"></script>
 </head>
 <body class="sub" data-ws="elsewhere" data-back="/resources/">
 
@@ -187,7 +188,7 @@ Sources: (if any searches were made)</code></pre>
           <details class="db-full">
             <summary>The full transcript (4 rounds, 8 arguments)</summary>
             <div class="db-transcript">
-              <h4>Round 1</h4>
+              <h3>Round 1</h3>
               <p class="db-who">A (Proposer)</p>
               <p>A self-taught student has no teacher, no code reviewer, and no one to say “that compiles, but it’s wrong.” That is the deciding fact, and it favours Rust.</p>
               <p>1. The compiler is the missing mentor. In C++, a use-after-free, a dangling reference or a data race often compiles cleanly and appears to work; undefined behaviour gives silent, misleading feedback. Rust rejects those programs at compile time with an error that names the problem and usually suggests a fix. A learner alone needs feedback that is immediate and truthful.</p>
@@ -203,7 +204,7 @@ Sources: (if any searches were made)</code></pre>
               <p>Conceded up front: Rust’s compiler errors and Cargo are far better than anything in C or C++, and C++ specifically is a poor first choice because of its size and its silent undefined behaviour. I am not defending C++.</p>
               <p>Facts vs values: whether “first” should optimise for understanding or for safe output is partly a values question.</p>
               <p>Crux: if evidence shows that unmentored beginners in Rust reach a working mental model of memory as fast as those in C, I would change sides.</p>
-              <h4>Round 2</h4>
+              <h3>Round 2</h3>
               <p class="db-who">A (Proposer)</p>
               <p>Scope: B has conceded Rust over C++, so the proposition as worded stands. I accept the live question is now Rust vs C, which is a new question and not my original position.</p>
               <p>Steelman: C shows memory as bytes and addresses, is small enough to hold in your head, and is the language of the canonical texts, so Rust offers a cure before the student has met the disease.</p>
@@ -219,7 +220,7 @@ Sources: (if any searches were made)</code></pre>
               <p>Narrowed position, stated openly: C is the better first language only if the learner uses <code>-Wall -fsanitize=address,undefined</code> and valgrind from day one. That turns silent UB into a loud, located run-time error. Without those tools, Rust wins.</p>
               <p>What remains disputed: sanitizers show the failure happening on real memory, so the student sees why the rule exists. Rust shows the rule first. Which builds the model sooner is an empirical question I have no data on, and a self-taught beginner may not know sanitizers exist, which weakens my case.</p>
               <p>Proposed joint conclusion: Rust is a better first systems language than C++; against C it is close, and Rust is the safer default for a learner alone, with a short spell of C alongside to see the machine underneath.</p>
-              <h4>Round 3 (stress test)</h4>
+              <h3>Round 3 (stress test)</h3>
               <p class="db-who">A (Proposer)</p>
               <p>Steelman of B: sanitizers show the failure on real memory, so the student sees why the rule exists, whereas Rust shows the rule first.</p>
               <p>Strongest objection to the joint conclusion: it prescribes two languages to someone whose scarcest resource is persistence, not safety. “Rust plus a spell of C” doubles the toolchains, idioms and reading for a learner with no one to sequence it, and it leaves the order unspecified, which is exactly what we disputed. A lone beginner told to do both may finish neither. The conclusion also rests on a claim neither of us has evidence for: that Rust’s steeper start does not make unmentored learners quit more often. “Safer default” means safer programs, not necessarily a safer bet for finishing.</p>
@@ -233,7 +234,7 @@ Sources: (if any searches were made)</code></pre>
               <p>A second, smaller objection: “safer” is about program correctness, while we agreed the goal is understanding. Those are different measures.</p>
               <p>Do I still accept it: yes, with amendments. Neither of us has data on ordering, so I cannot claim C first is proven.</p>
               <p>Conclusion I accept: Rust is a better first systems language than C++. Against C the order is unresolved. If the learner is given the sanitizer flags, a short C stage first and then Rust is probably best; if not, start with Rust.</p>
-              <h4>Round 4</h4>
+              <h3>Round 4</h3>
               <p class="db-who">A (Proposer)</p>
               <p>Steelman of B: we both conceded the borrow checker is better motivated after you have caused a memory bug, and once someone hands the learner the sanitizer flags, C’s feedback is truthful, so my own concessions point to C first in that case.</p>
               <p>Conceded: in the flags-in-hand case, a short C stage first is at least as defensible as Rust first. Reason: B’s consistency argument. My round-3 objection to C first was that the learner would not find sanitizers unaided. That objection disappears by definition when the flags are given, and I have no other argument against the ordering except the dropout question, which I cannot measure.</p>
@@ -286,7 +287,7 @@ Sources: (if any searches were made)</code></pre>
 
   <script src="/transition.js?v=2"></script>
   <script src="/desk.js?v=20"></script>
-  <script src="/copy.js?v=2"></script>
+  <script src="/copy.js?v=3"></script>
   <script src="/effects.js?v=11"></script>
   <div id="desk-ready" hidden></div>
 </body>

@@ -311,6 +311,7 @@
 
   async function longList(dir) {
     const set = dir === 'projects' ? projects : dir === 'research' ? research : !dir ? pages : null;
+    if (!set && WORKSPACES.includes(dir)) return line(`(${dir} is a workspace: cd ${dir})`, 'dim');
     if (!set) return line(`ls: cannot access '${dir}': No such file or directory`, 'err');
     const stats = dir === 'projects' ? await getStats() : null;
     const pushed = new Map((stats?.repos || []).map((r) => [r.name, r.pushed]));
@@ -891,7 +892,8 @@
     history.push(cmdline);
     hIdx = history.length;
     const [cmd, ...args] = cmdline.split(/\s+/);
-    const fn = COMMANDS[cmd.toLowerCase()];
+    const name = cmd.toLowerCase();
+    const fn = Object.prototype.hasOwnProperty.call(COMMANDS, name) && COMMANDS[name]; // not `__proto__`
     let r;
     if (fn) r = fn(args);
     else line(`zsh: command not found: ${cmd}`, 'err');
