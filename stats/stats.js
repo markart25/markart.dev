@@ -217,7 +217,7 @@
   const PAGES = {
     'markart.dev': '/markart-dev/', mste: '/mste/', vibe: '/vibe/', glare: '/glare/', markdots: '/markdots/', 'dice-bot': '/dice-bot/',
     'blackjack-rust': '/blackjack-rust/', facial_sentiment_analisys: '/facial-sentiment/', tennis: '/tennis/',
-    'markart25.github.io': '/markfolio/', 'prompt-expander': '/resources/', 'learn-linux': '/resources/',
+    'markart25.github.io': '/markfolio/', 'prompt-expander': '/resources/prompt-expander/', 'agent-debate': '/resources/agent-debate/', 'learn-linux': '/resources/learn-linux/',
   };
   if (stats) {
     const tb = $('repo-rows');

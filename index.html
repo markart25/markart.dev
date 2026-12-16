@@ -250,7 +250,7 @@
             <li><a class="prow" href="/vibe/" data-slug="vibe" data-repo="vibe"><span class="pr-name">vibe</span><span class="pr-tag">Python · curses · Linux · macOS</span><span class="pr-desc">Keeps your machine awake while Claude Code works: on a timer, until a time of day, or until Claude is done.</span></a></li>
             <li><a class="prow" href="/markdots/" data-slug="markdots" data-repo="markdots"><span class="pr-name">markdots</span><span class="pr-tag">Hyprland · Arch · pywal16</span><span class="pr-desc">My Hyprland dotfiles for Arch Linux, themed from the wallpaper with pywal.</span></a></li>
             <li><a class="prow" href="/dice-bot/" data-slug="dice-bot" data-repo="dice-bot"><span class="pr-name">dice-bot</span><span class="pr-tag">Python · Discord · Docker</span><span class="pr-desc">A Discord dice-rolling bot, self-hosted in Docker on my home server.</span></a></li>
-            <li><a class="prow" href="/homeserver/" data-slug="homeserver"><span class="pr-name">home server</span><span class="pr-tag">Docker · Linux · Self-hosted</span><span class="pr-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Cloudflare.</span></a></li>
+            <li><a class="prow" href="/homeserver/" data-slug="homeserver"><span class="pr-name">home server</span><span class="pr-tag">Docker · Linux · Self-hosted</span><span class="pr-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Nginx Proxy Manager.</span></a></li>
             <li><a class="prow" href="/blackjack-rust/" data-slug="blackjack-rust" data-repo="blackjack-rust"><span class="pr-name">blackjack-rust</span><span class="pr-tag">Rust · Terminal</span><span class="pr-desc">A realistic terminal blackjack game, written with very little AI. Full casino rules: split, double down, dealer peek and a six-deck shoe.</span></a></li>
             <li><a class="prow" href="/glare/" data-slug="glare" data-repo="glare"><span class="pr-name">glare</span><span class="pr-tag">Rust · Terminal · ASCII</span><span class="pr-desc">A 3D-shaded ASCII eye that lives in your terminal and watches your cursor. The real Rust runs on its page as WebAssembly.</span></a></li>
             <li><a class="prow" href="/facial-sentiment/" data-slug="facial-sentiment" data-repo="facial_sentiment_analisys"><span class="pr-name">facial sentiment</span><span class="pr-tag">Python · PyTorch · OpenCV</span><span class="pr-desc">A real-time webcam emotion classifier: a custom PyTorch CNN labels faces happy or sad, with OpenCV Haar for detection.</span></a></li>
@@ -314,17 +314,16 @@
           <article class="pv" data-slug="homeserver">
             <div class="pv-media pv-term" aria-label="The request path to this site">
 <pre><span class="t-dim"># the request path to markart.dev</span>
-browser
-  └─▶ <span class="t-acc">Cloudflare</span>        <span class="t-dim">DNS · TLS · DDoS</span>
-       └─▶ <span class="t-acc">home router</span>   <span class="t-dim">forwards HTTPS</span>
-            └─▶ <span class="t-acc">nginx</span>    <span class="t-dim">routes by Host</span>
-                 ├─ markart.dev  <span class="t-dim">nginx:alpine</span>
-                 ├─ Nextcloud    <span class="t-dim">files · calendar</span>
-                 └─ others       <span class="t-dim">bots · utilities</span></pre>
+browser            <span class="t-dim">address from Cloudflare DNS</span>
+  └─▶ <span class="t-acc">home router</span>    <span class="t-dim">forwards 80 / 443</span>
+       └─▶ <span class="t-acc">Nginx Proxy Manager</span>  <span class="t-dim">TLS · by Host</span>
+            ├─ markart.dev  <span class="t-dim">nginx:alpine</span>
+            ├─ Nextcloud    <span class="t-dim">files · calendar</span>
+            └─ others       <span class="t-dim">bots · utilities</span></pre>
             </div>
             <div class="pv-text">
               <h3 class="pv-title">home server</h3>
-              <p class="pv-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Cloudflare. This page is served from it.</p>
+              <p class="pv-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Nginx Proxy Manager. This page is served from it.</p>
               <p class="pv-tags">Docker · Linux · Self-hosted</p>
             </div>
           </article>
@@ -729,10 +728,10 @@ browser
   <script src="/transition.js?v=2"></script>
   <script src="/desk.js?v=20"></script>
   <script src="/boot.js?v=3"></script>
-  <script src="/workspaces.js?v=22"></script>
+  <script src="/workspaces.js?v=23"></script>
   <script src="/tiling.js?v=5"></script>
   <script src="/stack.js?v=2"></script>
-  <script src="/term.js?v=11"></script>
+  <script src="/term.js?v=12"></script>
   <script src="/github.js?v=30"></script>
   <script src="/badges.js?v=3"></script>
   <script src="/effects.js?v=11"></script>

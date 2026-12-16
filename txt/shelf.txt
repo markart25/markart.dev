@@ -18,11 +18,6 @@ Reading
 Playing
 -------
   game Ultrakill Fast, and honest about being fast. game Haste The most
-  satisfying running system I’ve ever felt in a game. <!-- Uncomment when
-  there is something to put in it.
-
-Finished
---------
-  book Title Author finished mon YYYY One line on what you thought. -->
+  satisfying running system I’ve ever felt in a game.
 
   the front page:  curl markart.dev

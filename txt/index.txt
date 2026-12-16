@@ -42,7 +42,7 @@ projects
 
   home server       https://markart.dev/homeserver/
     A self-hosted home lab running my sites, Nextcloud and more, all in
-    Docker behind Cloudflare.
+    Docker behind Nginx Proxy Manager.
 
   blackjack-rust    https://markart.dev/blackjack-rust/
     A realistic terminal blackjack game, written with very little AI.

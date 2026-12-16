@@ -169,7 +169,7 @@ It reads the page's `<title>`, description and `.meta` line, renders `tools/og/c
 
 ## Theming
 
-`theme.js` picks a random wallpaper per tab (`sessionStorage`) and samples it on a canvas:
+`theme.js` picks a random wallpaper per tab (`sessionStorage`) and reads its colours from `wallpapers/palettes.json`, worked out ahead of time (it only samples the image on a canvas if that file can’t be read):
 - The most vibrant colour becomes `--accent-r/g/b`, which drives the focus border, selection, links, the contribution grid and so on.
 - The strongest hues become `--pal-0..7`, which are the colour blocks under fastfetch.
 
@@ -177,7 +177,7 @@ A `?wall=<name>` parameter (the filename without its extension; case, spaces and
 
 ## Deployment
 
-Pushing to `main` triggers GitHub Actions, which builds a Docker image (nginx:alpine) and pushes it to GHCR (`ghcr.io/markart25/markart.dev:latest`). The site is served from that image on my home server behind Cloudflare and Nginx Proxy Manager. The server checks GHCR for a new image every morning around 5am, pulls it and restarts the container, so a push goes live the next morning. The workflow also runs on its own daily at 04:17 UTC (refreshing `contributions.json` and `stats.json`), just before that check.
+Pushing to `main` triggers GitHub Actions, which builds a Docker image (nginx:alpine) and pushes it to GHCR (`ghcr.io/markart25/markart.dev:latest`). The site is served from that image on my home server: the router forwards ports 80 and 443 to Nginx Proxy Manager, and Cloudflare only handles DNS. The server checks GHCR for a new image every morning around 5am, pulls it and restarts the container, so a push goes live the next morning. The workflow also runs on its own daily at 04:17 UTC (refreshing `contributions.json` and `stats.json`), just before that check.
 
 `stats.json` is built with the workflow's own `GITHUB_TOKEN`, so visitors never use up GitHub's 60-requests-an-hour limit. If GitHub has a bad moment the build keeps the committed copy. To refresh it locally:
 ```sh

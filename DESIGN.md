@@ -9,7 +9,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 | Layer | What it is | Where |
 |---|---|---|
 | Wallpaper | random per session (or `?wall=<name>` from a shared link), blurred/dimmed while rerolling | `body::before`, `--wallpaper` set by `theme.js` |
-| Accent | pulled from the wallpaper on a canvas | `--accent-r/g/b`, `--accent-2-*` (theme.js) |
+| Accent | worked out from the wallpaper ahead of time (`wallpapers/palettes.json`) | `--accent-r/g/b`, `--accent-2-*` (theme.js) |
 | Palette | 8 colours from the wallpaper for the fastfetch blocks | `--pal-0..7` (theme.js) |
 | Bar | floating waybar: workspaces, window title, modules | `.bar`, `view-transition-name: bar` |
 | Windows | translucent charcoal, blur, 12px radius, 1px border | `.win`, `.win-head`, `.win-body` |
@@ -48,7 +48,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 - `html.desk-mode` applies at ≥821px wide and ≥560px tall. It is set inline in `<head>`, so the first paint is already right.
 - Only `.ws.is-active` is visible. The other workspaces are `visibility:hidden` and `inert`.
 - **Switching:**
-  - wheel/trackpad (accumulated, with the inertia tail swallowed), `j`/`k`, arrows, PgUp/PgDn, Space, `1`–`6`, swipe, or the bar;
+  - wheel/trackpad (accumulated, with the inertia tail swallowed), `j`/`k`, arrows, PgUp/PgDn, Space, `1`–`7`, swipe, or the bar;
   - current windows close (fast, ease-in), then the next ones pop open staggered (`--ease-hypr`).
 - Without desk-mode (phones, short windows, no JS), the workspaces stack as an ordinary scrolling page with a small `N name` heading each. Named `grid-area`s only apply in desk-mode.
 - Layouts per workspace are `grid-template-areas` in `home.css`. Research is the exception: `--rcols`/`--rrows` (set by `workspaces.js` from the tile count) size its grid, so more write-ups just add columns.

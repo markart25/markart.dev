@@ -45,7 +45,8 @@ const rels = pages().sort();
 
 /* ---------- search.json ---------- */
 const index = rels.map((rel) => {
-  const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8');
+  // comments go first: one with an <h2> in it would be cut in half by the split below
+  const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, ' ');
   const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || rel).replace(/ · markart\.dev$/, '');
   // split the article at its h2s: each part is searched, and shown, on its own
   const parts = article(html).split(/(?=<h2\b)/i);

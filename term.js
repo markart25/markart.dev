@@ -229,7 +229,7 @@
       return 'noscroll';
     },
     hyprctl(args) {
-      if (args[0] === 'dispatch' && args[1] === 'workspace' && /^[1-6]$/.test(args[2] || '')) {
+      if (args[0] === 'dispatch' && args[1] === 'workspace' && /^[1-7]$/.test(args[2] || '')) {
         return Desk.goWorkspace?.(Desk.ws?.ids[Number(args[2]) - 1]);
       }
       if (args[0] === 'dispatch' && args[1] === 'fullscreen') return line('focus a window and press f', 'dim');
@@ -243,7 +243,7 @@
     pacman() { line('error: you cannot perform this operation unless you are root.', 'err'); },
     yay() { return COMMANDS.pacman(); },
     vim() { line('you’d never get back out. try `open mste`, the editor I wrote instead.', 'dim'); },
-    exit() { line('there is no exit. try another workspace: 2–6', 'dim'); },
+    exit() { line('there is no exit. try another workspace: 2–7', 'dim'); },
   };
   COMMANDS.nvim = COMMANDS.vim;
   COMMANDS.vi = COMMANDS.vim;
@@ -306,7 +306,7 @@
   let statsP = null;
   const getStats = () => (statsP ||= (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   // project page -> its repo on GitHub, where there is one
-  const REPO_OF = { mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot', 'blackjack-rust': 'blackjack-rust', glare: 'glare', 'facial-sentiment': 'facial_sentiment_analisys', 'markart-dev': 'markart.dev', tennis: 'tennis' };
+  const REPO_OF = { mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot', 'blackjack-rust': 'blackjack-rust', glare: 'glare', 'facial-sentiment': 'facial_sentiment_analisys', 'markart-dev': 'markart.dev', markfolio: 'markart25.github.io', tennis: 'tennis' };
   const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 
   async function longList(dir) {
@@ -393,14 +393,14 @@
     sec('NAME');
     line('       markart.dev - Mark’s portfolio, built like his Hyprland desktop');
     sec('SYNOPSIS');
-    line('       scroll | 1-6 | o | f | t | / | w | W | ?');
+    line('       scroll | 1-7 | o | f | t | / | w | W | ?');
     sec('DESCRIPTION');
-    line('       Six workspaces of tiled windows. Scrolling switches workspace;');
+    line('       Seven workspaces of tiled windows. Scrolling switches workspace;');
     line('       clicking a window opens it into its page, and q shrinks it back.');
     line('       Plain HTML, CSS and vanilla JS. No build step, no framework.');
     sec('KEYS');
     table([
-      ['1-6, j/k, scroll', 'switch workspace'],
+      ['1-7, j/k, scroll', 'switch workspace'],
       ['o', 'overview of every workspace'],
       ['f', 'fullscreen the focused window'],
       ['t', 'this terminal'],

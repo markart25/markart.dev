@@ -77,8 +77,8 @@
             Same site, two domains:
             <a href="https://markart.dev">markart.dev</a> and
             <a href="https://artyukhov.co.uk">artyukhov.co.uk</a>. Both point at the
-            same container on my home server through Cloudflare: the nicer-looking
-            one and the one with my actual name on it.
+            same container on my home server, with Cloudflare handling only the DNS: the
+            nicer-looking one and the one with my actual name on it.
           </p>
 
           <div class="cta-row">
@@ -95,7 +95,7 @@
             <li>nginx</li>
             <li>GitHub Actions</li>
             <li>GHCR</li>
-            <li>Cloudflare</li>
+            <li>Cloudflare DNS</li>
             <li>0 build steps</li>
           </ul>
 
@@ -113,9 +113,9 @@
             <li class="mad-egg">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Workspaces</span>
-                <span class="mad-egg-where">scroll · <span class="kbd">1</span>–<span class="kbd">6</span> · swipe on phones</span>
+                <span class="mad-egg-where">scroll · <span class="kbd">1</span>–<span class="kbd">7</span> · swipe on phones</span>
               </div>
-              <p class="mad-egg-desc">The home page is six workspaces: hello, about, projects, research, activity, contact. One scroll flick is one workspace, and the windows close and reopen as you go, like switching desktops in Hyprland.</p>
+              <p class="mad-egg-desc">The home page is seven workspaces: hello, about, projects, research, activity, elsewhere, contact. One scroll flick is one workspace, and the windows close and reopen as you go, like switching desktops in Hyprland.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
@@ -169,9 +169,9 @@
             <li class="mad-egg">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Wallpaper theming</span>
-                <span class="mad-egg-where">every page load · <span class="kbd">w</span> for a new one</span>
+                <span class="mad-egg-where">every new tab · <span class="kbd">w</span> for a new one</span>
               </div>
-              <p class="mad-egg-desc"><code>theme.js</code> picks a random wallpaper, samples it on a canvas and sets the accent and an eight-colour palette on <code>:root</code>. Borders, links, the bar and the contribution graph all follow.</p>
+              <p class="mad-egg-desc"><code>theme.js</code> picks a random wallpaper, looks up the accent and eight-colour palette worked out from it beforehand, and sets them on <code>:root</code>. Borders, links, the bar and the contribution graph all follow.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
@@ -223,7 +223,7 @@
             <div class="sd-arrow" aria-hidden="true">▼</div>
             <div class="sd-layer" role="listitem"><span class="sd-label">home server pulls the image</span><span class="sd-note">checks for a new one every morning around 5am · restarts on it</span></div>
             <div class="sd-arrow" aria-hidden="true">▼</div>
-            <div class="sd-layer mad-you-are-here" role="listitem"><span class="sd-label">you load the page</span><span class="sd-note">through Cloudflare · hi</span></div>
+            <div class="sd-layer mad-you-are-here" role="listitem"><span class="sd-label">you load the page</span><span class="sd-note">router, ports 80/443 → Nginx Proxy Manager → this container · hi</span></div>
           </div>
           <p>
             So a push goes live the next morning, not the next minute. The
@@ -232,10 +232,9 @@
             at most a day old even when I haven’t pushed anything.
           </p>
           <p class="mad-fine-print">
-            The home server is an old HP Envy laptop from around 2020, behind a
-            Cloudflare tunnel, which is why there’s no public IP in your
-            <code>whois</code>. If the box is off, the site is off, a tradeoff I’m
-            fine with.
+            The home server is an old HP Envy laptop from around 2020, behind
+            my home router, which forwards ports 80 and 443 to Nginx Proxy Manager on it. If the box is off, the site
+            is off, a tradeoff I’m fine with.
           </p>
 
           <h2 id="stack" class="anchor">Stack</h2>
@@ -244,8 +243,8 @@
             <li><span class="st-num">0</span><span class="st-lbl">build steps</span></li>
             <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">stylesheets</span></li>
-            <li><span class="st-num">14</span><span class="st-lbl">small JS files</span></li>
-            <li><span class="st-num">~30 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
+            <li><span class="st-num">15</span><span class="st-lbl">shared JS files</span></li>
+            <li><span class="st-num">~60 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">self-hosted font families</span></li>
           </ul>
           <p>
@@ -256,11 +255,11 @@
             fullscreen and the overview, <code>term.js</code> is the terminal,
             <code>stack.js</code> the tool filter, <code>github.js</code> the activity
             workspace and <code>theme.js</code> the wallpaper colours. The rest are
-            small helpers for the project pages.
+            small helpers, and each demo has a script of its own.
           </p>
           <p>
-            The heaviest thing by far is the wallpaper: full-size images, one per
-            load. The fonts (Mona Sans and JetBrains Mono) are self-hosted
+            The heaviest thing by far is the wallpaper, one per tab: a WebP copy
+            no wider than 2560px, because the originals run to several megabytes each. The fonts (Mona Sans and JetBrains Mono) are self-hosted
             <code>woff2</code> files, preloaded, with the Latin subset only.
           </p>
 

@@ -5,15 +5,7 @@ now
 
   now What I’m actually working on at the moment This is a /now page — a
   short, honest list of what I’m giving my attention to right now. Updated
-  when something real changes, not on a schedule. updated Dec 2026 block. To
-  change what's on this page: - Change a card: edit the
-  and text inside it. - Add a card: copy any … block and paste it inside. -
-  Remove a card: delete its … block (the whole opening-to-closing tag). -
-  Change the tag: edit the word inside. One or two words works best
-  (Studying, School, Reading, Playing, Building, Writing…). The timestamp
-  just above ("updated …") is the a few lines up. Bump it by hand when you
-  make real changes.
-  ============================================================= --> Studying
+  when something real changes, not on a schedule. updated Dec 2026 Studying
 
 Rust, properly this time
 ------------------------

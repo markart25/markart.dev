@@ -37,20 +37,20 @@ Timeline
   LICENSE That's it. No further commits to the repo after this one. Jul–Sep
   2026 Home server grows up alongside it Envy laptop running Debian +
   Docker, dice-bot moves onto it, then Nextcloud, Vaultwarden, mail, Nginx
-  Proxy Manager and cloudflare-ddns end up behind Cloudflare on
-  artyukhov.co.uk. markfolio keeps sitting on GitHub Pages, untouched. 14
-  Oct 2026 · 15:24 markart.dev, first commit New repo, plain HTML + CSS,
-  five commits that day: initial commit, favicon, README, bits of chrome. At
-  this point it just mirrors markfolio and isn't live yet. 26 Oct 2026
-  Dockerfile + GHCR workflow Added a Docker build and a GitHub Actions
-  workflow that pushes an image to GHCR — the hook that lets it ever run on
-  the home server. 5 Dec 2026 Served from GHCR via Portainer markart.dev
-  replaces the placeholder page on the server, pulled from the GHCR image.
-  9–10 Dec 2026 Full redesign, 51 commits in two days Redesign at 16:36 on
-  the 9th, then polish commits through the evening, then 28 more on the
-  morning of the 10th: research write-ups, neofetch, hero rotator, aurora
-  layer, draggable "mark", the works. markfolio stays online, pinned in
-  time, as its older sibling.
+  Proxy Manager and cloudflare-ddns end up on it, under artyukhov.co.uk.
+  markfolio keeps sitting on GitHub Pages, untouched. 14 Oct 2026 · 15:24
+  markart.dev, first commit New repo, plain HTML + CSS, five commits that
+  day: initial commit, favicon, README, bits of chrome. At this point it
+  just mirrors markfolio and isn't live yet. 26 Oct 2026 Dockerfile + GHCR
+  workflow Added a Docker build and a GitHub Actions workflow that pushes an
+  image to GHCR — the hook that lets it ever run on the home server. 5 Dec
+  2026 Served from GHCR via Portainer markart.dev replaces the placeholder
+  page on the server, pulled from the GHCR image. 9–10 Dec 2026 Full
+  redesign, 51 commits in two days Redesign at 16:36 on the 9th, then polish
+  commits through the evening, then 28 more on the morning of the 10th:
+  research write-ups, neofetch, hero rotator, aurora layer, draggable
+  "mark", the works. markfolio stays online, pinned in time, as its older
+  sibling.
 
 markfolio vs markart.dev
 ------------------------

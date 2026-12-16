@@ -1,6 +1,6 @@
 // workspaces.js — the home desktop.
 //
-// On big screens (html.desk-mode) the six <section class="ws"> are
+// On big screens (html.desk-mode) the seven <section class="ws"> are
 // workspaces: one is visible at a time, tiled to the viewport, and
 // scrolling / keys / the waybar switch between them — the current
 // windows close and the next set pops open. On phones and small

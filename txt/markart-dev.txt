@@ -8,10 +8,11 @@ markart.dev
   Hyprland-style tiling setup running in a browser tab, with workspaces, a
   status bar, windows that open into pages and a terminal you can type into.
   This page is one of those windows. Same site, two domains: markart.dev and
-  artyukhov.co.uk. Both point at the same container on my home server
-  through Cloudflare: the nicer-looking one and the one with my actual name
-  on it. View source on GitHub Back to the desktop HTML CSS JavaScript View
-  Transitions Docker nginx GitHub Actions GHCR Cloudflare 0 build steps
+  artyukhov.co.uk. Both point at the same container on my home server, with
+  Cloudflare handling only the DNS: the nicer-looking one and the one with
+  my actual name on it. View source on GitHub Back to the desktop HTML CSS
+  JavaScript View Transitions Docker nginx GitHub Actions GHCR Cloudflare
+  DNS 0 build steps
 
 The desktop
 -----------
@@ -20,32 +21,32 @@ The desktop
   borrows its shape: a bar along the top, numbered workspaces, and tiled
   windows with a spinning accent border on the one in focus. On a phone it
   falls back to a normal scrolling page with the same windows stacked.
-  Everything you can do on it: Workspaces scroll · 1 – 6 · swipe on phones
-  The home page is six workspaces: hello, about, projects, research,
-  activity, contact. One scroll flick is one workspace, and the windows
-  close and reopen as you go, like switching desktops in Hyprland. Windows
-  that open into pages click any window that links somewhere The tile you
-  click grows into the full page, and the other windows on that workspace
-  shrink away. Press q and the page shrinks back into the tile it came from.
-  Project preview workspace 3 Moving down the project list scrolls a strip
-  of previews alongside it. Enter opens the selected one. Overview press o
-  or the grid button in the bar Zooms out to every workspace at once. Arrow
-  keys or a click to pick one. Fullscreen f or double-click a title Any
-  window on the home page can take over its workspace. Esc puts it back. A
-  terminal that answers press t, workspace 1 Type help. It knows ls, cd,
-  open, fastfetch, wal, hyprctl dispatch workspace and a few jokes. Tab
-  completes, arrow keys go through history. Tools that point at projects
-  workspace 2 Click a tool icon (Rust, Python, ESP32…) and it lists every
-  project and write-up that uses it. Search / or Ctrl + K, on every page A
-  launcher over every project, write-up and page, plus a few actions.
-  Wallpaper theming every page load · w for a new one theme.js picks a
-  random wallpaper, samples it on a canvas and sets the accent and an
-  eight-colour palette on:root. Borders, links, the bar and the contribution
-  graph all follow. Notifications copy an address, change the wallpaper
-  Little mako-style popups instead of alerts. The contact window’s email and
-  Discord rows copy on click. Konami code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A
-  Confetti in the palette colours and an achievement notification. That’s
-  the whole payoff.
+  Everything you can do on it: Workspaces scroll · 1 – 7 · swipe on phones
+  The home page is seven workspaces: hello, about, projects, research,
+  activity, elsewhere, contact. One scroll flick is one workspace, and the
+  windows close and reopen as you go, like switching desktops in Hyprland.
+  Windows that open into pages click any window that links somewhere The
+  tile you click grows into the full page, and the other windows on that
+  workspace shrink away. Press q and the page shrinks back into the tile it
+  came from. Project preview workspace 3 Moving down the project list
+  scrolls a strip of previews alongside it. Enter opens the selected one.
+  Overview press o or the grid button in the bar Zooms out to every
+  workspace at once. Arrow keys or a click to pick one. Fullscreen f or
+  double-click a title Any window on the home page can take over its
+  workspace. Esc puts it back. A terminal that answers press t, workspace 1
+  Type help. It knows ls, cd, open, fastfetch, wal, hyprctl dispatch
+  workspace and a few jokes. Tab completes, arrow keys go through history.
+  Tools that point at projects workspace 2 Click a tool icon (Rust, Python,
+  ESP32…) and it lists every project and write-up that uses it. Search / or
+  Ctrl + K, on every page A launcher over every project, write-up and page,
+  plus a few actions. Wallpaper theming every new tab · w for a new one
+  theme.js picks a random wallpaper, looks up the accent and eight-colour
+  palette worked out from it beforehand, and sets them on:root. Borders,
+  links, the bar and the contribution graph all follow. Notifications copy
+  an address, change the wallpaper Little mako-style popups instead of
+  alerts. The contact window’s email and Discord rows copy on click. Konami
+  code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A Confetti in the palette colours and an
+  achievement notification. That’s the whole payoff.
 
 How the window opening works
 ----------------------------
@@ -69,27 +70,29 @@ Pipeline
   contributions.json · builds nginx:alpine + the files ▼ push to GHCR
   ghcr.io/markart25/markart.dev:latest ▼ home server pulls the image checks
   for a new one every morning around 5am · restarts on it ▼ you load the
-  page through Cloudflare · hi So a push goes live the next morning, not the
-  next minute. The workflow also runs on its own every day at 04:17 UTC,
-  just before the server checks, so the contribution graph on the activity
-  workspace is at most a day old even when I haven’t pushed anything. The
-  home server is an old HP Envy laptop from around 2020, behind a Cloudflare
-  tunnel, which is why there’s no public IP in your whois. If the box is
-  off, the site is off, a tradeoff I’m fine with.
+  page router, ports 80/443 → Nginx Proxy Manager → this container · hi So a
+  push goes live the next morning, not the next minute. The workflow also
+  runs on its own every day at 04:17 UTC, just before the server checks, so
+  the contribution graph on the activity workspace is at most a day old even
+  when I haven’t pushed anything. The home server is an old HP Envy laptop
+  from around 2020, behind my home router, which forwards ports 80 and 443
+  to Nginx Proxy Manager on it. If the box is off, the site is off, a
+  tradeoff I’m fine with.
 
 Stack
 -----
   Measured from the repo, December 2026. 0 build steps 0 npm deps 2
-  stylesheets 14 small JS files ~30 KB home page JS, gzipped 2 self-hosted
+  stylesheets 15 shared JS files ~60 KB home page JS, gzipped 2 self-hosted
   font families style.css is shared by every page; home.css is the desktop.
   Each JS file does one job: desk.js runs the bar, search, notifications and
   the open/close transitions, workspaces.js switches workspaces, tiling.js
   does fullscreen and the overview, term.js is the terminal, stack.js the
   tool filter, github.js the activity workspace and theme.js the wallpaper
-  colours. The rest are small helpers for the project pages. The heaviest
-  thing by far is the wallpaper: full-size images, one per load. The fonts
-  (Mona Sans and JetBrains Mono) are self-hosted woff2 files, preloaded,
-  with the Latin subset only.
+  colours. The rest are small helpers, and each demo has a script of its
+  own. The heaviest thing by far is the wallpaper, one per tab: a WebP copy
+  no wider than 2560px, because the originals run to several megabytes each.
+  The fonts (Mona Sans and JetBrains Mono) are self-hosted woff2 files,
+  preloaded, with the Latin subset only.
 
 Design decisions
 ----------------

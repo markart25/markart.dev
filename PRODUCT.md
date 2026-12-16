@@ -16,7 +16,7 @@ markart.dev is Mark's personal portfolio: a UK GCSE student who builds things wi
 The site recolours itself from a randomly picked wallpaper every visit, the way Mark's own Hyprland/pywal desktop does. The portfolio behaves like his actual setup rather than describing it.
 
 ## Operating Context
-Static HTML, CSS and vanilla JS with no build step. Served by nginx in a Docker image built by GitHub Actions and run on Mark's home server behind Cloudflare. GitHub contribution data is refreshed into `contributions.json` at build time, and live events come from the public GitHub API.
+Static HTML, CSS and vanilla JS with no build step. Served by nginx in a Docker image built by GitHub Actions and run on Mark's home server behind Nginx Proxy Manager (Cloudflare only handles DNS). GitHub contribution data is refreshed into `contributions.json` at build time, and live events come from the public GitHub API.
 
 ## Capabilities and Constraints
 - No framework, no bundler; each page is a hand-written `index.html` in its own folder.

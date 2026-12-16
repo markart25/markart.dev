@@ -130,8 +130,8 @@
             A small home lab sitting on a shelf in my flat: an old HP Envy laptop
             from around 2020, running Linux + Docker, a reverse proxy, and a
             handful of services I don't want to pay a cloud bill for. This very site
-            is served from it. Cloudflare sits in front for DNS and TLS so the public
-            internet never touches my home IP directly.
+            is served from it. Cloudflare only handles the DNS: my router
+            forwards ports 80 and 443 straight to Nginx Proxy Manager on the box.
           </p>
 
           <div class="cta-row">
@@ -145,7 +145,7 @@
             <li>Docker</li>
             <li>Docker Compose</li>
             <li>nginx</li>
-            <li>Cloudflare</li>
+            <li>Cloudflare DNS</li>
             <li>Linux</li>
             <li>GitHub Actions</li>
             <li>GHCR</li>
@@ -172,29 +172,23 @@
           <div
             class="stack-diagram"
             role="img"
-            aria-label="Request flow: browser to Cloudflare, through the home router to the nginx reverse proxy, which fans out to the markart.dev, Nextcloud and other containers, all backed by a shared volume on local disk."
+            aria-label="Request flow: browser to the home router, which forwards ports 80 and 443 to Nginx Proxy Manager, which fans out to the markart.dev, Nextcloud and other containers, all backed by a shared volume on local disk."
           >
             <div class="sd-layer">
               <span class="sd-label">User's browser</span>
-              <span class="sd-note">HTTPS request for markart.dev</span>
-            </div>
-            <div class="sd-arrow" aria-hidden="true">↓</div>
-
-            <div class="sd-layer">
-              <span class="sd-label">Cloudflare</span>
-              <span class="sd-note">DNS · TLS termination · DDoS</span>
+              <span class="sd-note">gets the address from Cloudflare DNS, then connects directly</span>
             </div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
 
             <div class="sd-layer">
               <span class="sd-label">Home router</span>
-              <span class="sd-note">forwards HTTPS to the box on the LAN</span>
+              <span class="sd-note">forwards ports 80 and 443 to the box on the LAN</span>
             </div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
 
             <div class="sd-layer">
-              <span class="sd-label">nginx reverse proxy</span>
-              <span class="sd-note">routes by Host header, re-terminates TLS internally</span>
+              <span class="sd-label">Nginx Proxy Manager</span>
+              <span class="sd-note">terminates TLS, routes by Host header</span>
             </div>
 
             <div class="hs-tree" aria-hidden="true"></div>
@@ -229,10 +223,10 @@
           </div>
 
           <p>
-            The important bit is that nothing on the public internet has a direct
-            line to a container. Every request lands on Cloudflare first, is proxied
-            through the router onto the LAN, and then nginx decides which container
-            gets to answer based on the hostname.
+            Cloudflare only answers the DNS lookup; the request itself never passes
+            through it. Web traffic comes in on ports 80 and 443, the router forwards
+            both to Nginx Proxy Manager, and that decides which container gets to
+            answer based on the hostname.
           </p>
 
           <h2>What runs on it</h2>
@@ -389,9 +383,9 @@
             <li>
               <p class="hs-lesson-title">Terminate TLS somewhere you control.</p>
               <p class="hs-lesson-body">
-                Cloudflare in front is great for DDoS and DNS, but it's still worth
-                running TLS between the proxy and your containers. If the proxy
-                dies I want the errors to be mine to fix, not a cert chain mystery.
+                Cloudflare only does DNS here, so TLS ends at Nginx Proxy Manager on my
+                own box. If it breaks I want the errors to be mine to fix, not a cert
+                chain mystery.
               </p>
             </li>
             <li>
