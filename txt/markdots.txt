@@ -62,7 +62,7 @@ Install
 -------
   Full install steps — dependencies, how to copy the configs in, how to back
   up what's there — live in the README on GitHub, which stays in sync with
-  the repo. Install guide on GitHub →
+  the repo. Install guide on GitHub
 
 Opinions baked in
 -----------------
@@ -80,6 +80,6 @@ Opinions baked in
 Credits
 -------
   Initial scaffolding based on configs by mkhmtolzhas; evolved from there
-  over a year of daily use. View on GitHub →
+  over a year of daily use. View on GitHub
 
   the front page:  curl markart.dev

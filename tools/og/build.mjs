@@ -1,4 +1,6 @@
-// tools/og/build.mjs — renders the 1200×630 link-preview images in /og/.
+// tools/og/build.mjs — renders the 1200×630 link-preview images in /og/:
+// every page in every wallpaper, as /og/<wallpaper>/<page>.jpg. /og/<page>.jpg
+// is a copy of one of them, for anything that asks without a wallpaper.
 //
 // Not part of the site and not shipped (tools/ is in .dockerignore). Run it
 // when a page's title, description or screenshot changes, or for a new page:
@@ -39,7 +41,7 @@ const dirs = readdirSync(ROOT, { withFileTypes: true })
   .map((d) => d.name);
 const nested = (dir) => readdirSync(join(ROOT, dir)).filter((d) => existsSync(join(ROOT, dir, d, 'index.html'))).map((d) => `${dir}/${d}`);
 const research = [...nested('research'), ...nested('resources')];
-let pages = [...dirs, ...research].map(readPage);
+let pages = [...dirs, ...research].map((rel, i) => ({ ...readPage(rel), i }));
 if (only.length) pages = pages.filter((p) => only.includes(p.slug) || only.includes(p.rel));
 
 // real screenshots where a project has one; otherwise the preview art from
@@ -56,33 +58,43 @@ const SHOTS = {
 const PREVIEW_ART = ['dice-bot', 'homeserver', 'facial-sentiment', 'handheld-gps', 'pico-adblocker', 'tennis'];
 const WALLS = JSON.parse(readFileSync(join(ROOT, 'theme.js'), 'utf8').match(/WALLPAPERS = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
 const HOME_WALL = '/wallpapers/bluelake.jpg';
+// the same short names as slugOf() in theme.js; nginx puts them in og:image
+const slugOf = (u) => u.split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-');
 
 const dataUrl = (buf, type) => `data:${type};base64,${buf.toString('base64')}`;
 const fileUrl = (rel) => dataUrl(readFileSync(join(ROOT, rel)), rel.endsWith('.webp') ? 'image/webp' : 'image/png');
 
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 
-/* ---------- the live desktop: home card, markart.dev's shot, preview art ---------- */
+/* ---------- one wallpaper: the live desktop in it, then a card per page ---------- */
+async function renderWall(wall) {
+/* the live desktop: home card, markart.dev's shot, preview art */
 const desk = await browser.newContext({ viewport: { width: 1600, height: 840 }, deviceScaleFactor: 2 });
 await desk.addInitScript((w) => {
   sessionStorage.setItem('booted', '1');
   localStorage.setItem('desk-welcomed', '1');
   if (!sessionStorage.getItem('wallpaper')) sessionStorage.setItem('wallpaper', w);
-}, HOME_WALL);
+}, wall);
 const dp = await desk.newPage();
 await dp.goto(`${BASE}/`, { waitUntil: 'networkidle' });
 await dp.waitForFunction(() => sessionStorage.getItem('accent'), null, { timeout: 8000 }).catch(() => {});
 await dp.waitForTimeout(1500);
 const homeShot = await dp.screenshot({ type: 'png', scale: 'css' });
 const art = {};
-for (const slug of PREVIEW_ART) {
+for (const slug of PREVIEW_ART.filter((x) => pages.some((pg) => pg.slug === x))) {
   await dp.goto(`${BASE}/#projects`, { waitUntil: 'networkidle' });
   await dp.waitForTimeout(500);
-  await dp.evaluate((s) => document.querySelector(`.prow[data-slug="${s}"]`)?.focus(), slug);
+  // ask until that project's own art is the one on screen
+  await dp.waitForFunction((s) => {
+    document.querySelector(`.prow[data-slug="${s}"]`)?.focus();
+    const m = document.querySelector(`.pv.is-shown[data-slug="${s}"] .pv-media`)?.getBoundingClientRect();
+    return m && m.width > 100 && m.left >= 0 && m.right <= innerWidth;
+  }, slug, { polling: 200 });
   await dp.waitForTimeout(900);
   // crop tight around the art itself (plus a margin), not the whole panel
-  const clip = await dp.evaluate(() => {
-    const media = document.querySelector('.pv.is-shown .pv-media');
+  const measure = () => dp.evaluate((s) => {
+    const media = document.querySelector(`.pv.is-shown[data-slug="${s}"] .pv-media`);
+    if (!media) return null;
     const m = media.getBoundingClientRect();
     // the tight box around what's actually drawn: text, plus empty leaf
     // elements like avatars (the stamp is positioned off in a corner, skip it)
@@ -101,37 +113,61 @@ for (const slug of PREVIEW_ART) {
     const x1 = Math.min(m.right, Math.max(...kids.map((r) => r.right)) + pad);
     const y1 = Math.min(m.bottom, Math.max(...kids.map((r) => r.bottom)) + pad);
     return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
-  });
+  }, slug);
+  // only once it has stopped moving: the same box twice running
+  let clip = null;
+  for (let tries = 0, last = ''; ; tries++) {
+    clip = await measure();
+    const now = JSON.stringify(clip);
+    if (clip?.width > 40 && clip?.height > 40 && now === last) break;
+    if (tries > 40) throw new Error(`${slug} never settled in ${wall}: ${now}`);
+    last = now;
+    if (!clip) await dp.evaluate((s) => document.querySelector(`.prow[data-slug="${s}"]`)?.focus(), slug);
+    await dp.waitForTimeout(250);
+  }
   art[slug] = await dp.screenshot({ type: 'png', clip });
 }
 await desk.close();
 
-/* ---------- render the cards ---------- */
-mkdirSync(join(ROOT, 'og'), { recursive: true });
-async function card(name, data, wall) {
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 } });
-  await ctx.addInitScript((w) => {
-    sessionStorage.setItem('wallpaper', w);
-    sessionStorage.removeItem('accent');
-    sessionStorage.removeItem('palette');
-  }, wall);
-  const p = await ctx.newPage();
-  await p.goto(`${BASE}/tools/og/card.html`, { waitUntil: 'networkidle' });
-  await p.waitForFunction(() => sessionStorage.getItem('accent'), null, { timeout: 8000 }).catch(() => {});
+/* the cards: one page, drawn again for each */
+const dir = join(ROOT, 'og', slugOf(wall));
+mkdirSync(dir, { recursive: true });
+const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 } });
+await ctx.addInitScript((w) => {
+  sessionStorage.setItem('wallpaper', w);
+  sessionStorage.removeItem('accent');
+  sessionStorage.removeItem('palette');
+}, wall);
+const p = await ctx.newPage();
+await p.goto(`${BASE}/tools/og/card.html`, { waitUntil: 'networkidle' });
+// a wallpaper with no strong colour never sets an accent
+await p.waitForFunction(() => sessionStorage.getItem('accent'), null, { timeout: 2500 }).catch(() => {});
+async function card(name, data, isDefault) {
   await p.evaluate((d) => window.render(d), data);
-  await p.evaluate(async () => { await document.fonts.ready; window.fit(); });
-  await p.waitForTimeout(250);
-  writeFileSync(join(ROOT, 'og', `${name}.jpg`), await p.screenshot({ type: 'jpeg', quality: 86 }));
-  await ctx.close();
-  console.log(`og/${name}.jpg`);
+  await p.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+    window.fit();
+  });
+  await p.waitForTimeout(120);
+  const jpg = await p.screenshot({ type: 'jpeg', quality: 78 });
+  writeFileSync(join(dir, `${name}.jpg`), jpg);
+  // the page's own card, for anything that asks without a wallpaper
+  if (isDefault) writeFileSync(join(ROOT, 'og', `${name}.jpg`), jpg);
 }
-
-if (!only.length || only.includes('home')) await card('home', { raw: dataUrl(homeShot, 'image/png') }, HOME_WALL);
-for (const [i, pg] of pages.entries()) {
+if (!only.length || only.includes('home')) await card('home', { raw: dataUrl(homeShot, 'image/png') }, wall === HOME_WALL);
+for (const pg of pages) {
   let img = null;
   if (SHOTS[pg.slug]) img = fileUrl(SHOTS[pg.slug]);
   else if (art[pg.slug]) img = dataUrl(art[pg.slug], 'image/png');
   else if (pg.slug === 'markart-dev') img = dataUrl(homeShot, 'image/png');
-  await card(pg.slug, { ...pg, img }, WALLS[(i * 4) % WALLS.length]);
+  await card(pg.slug, { ...pg, img }, wall === WALLS[(pg.i * 4) % WALLS.length]);
 }
+await ctx.close();
+console.log(`og/${slugOf(wall)}/`);
+}
+
+// a few wallpapers at a time
+const queue = [...WALLS];
+await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await renderWall(queue.shift()); }));
 await browser.close();

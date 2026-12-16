@@ -73,7 +73,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 ├── wallpaper.jpg         # the original wallpaper (still in the rotation)
 ├── wallpapers/           # the rest of the pool theme.js picks from; thumbs/ = 480×300 webp for the picker;
 │                         #   also the /wallpapers/ page: index.html + gallery.js + palettes.json
-├── og/                   # 1200×630 link-preview images, one per page (og:image)
+├── og/                   # 1200×630 link-preview images, every page in every wallpaper (og:image)
 ├── tools/og/             # generator for og/ (not deployed): card.html template + build.mjs
 ├── tools/stats/          # build.mjs: writes stats.json from the GitHub API (not deployed)
 ├── tools/wallpapers/     # build.mjs: writes wallpapers/palettes.json (not deployed)
@@ -155,7 +155,7 @@ tools/glare/build.sh               # GLARE=/path/to/glare if it isn't next to th
 ```
 It copies `eye.rs` and `noise.rs` from the glare repo unchanged, cuts `Brain` out of its `main.rs`, and builds them with the small browser wrapper in `tools/glare/src/lib.rs`.
 
-**A link preview:** every page has `og:image` pointing at `/og/<slug>.jpg` (research pages use `research-<slug>`). After adding a page, or changing a title, description, tags or screenshot, regenerate its card with the local server running:
+**A link preview:** every page has `og:image` pointing at `/og/<slug>.jpg` (research pages use `research-<slug>`). nginx changes that to `/og/<wallpaper>/<slug>.jpg` as it sends the page: the wallpaper in the link (`?wall=`), or a random one per page that changes daily (`docker/walls.conf`, written by `tools/site/build.mjs`). A new wallpaper needs both build scripts run. The local Python server doesn't do this part. After adding a page, or changing a title, description, tags or screenshot, regenerate its card with the local server running:
 ```sh
 node tools/og/build.mjs <slug>     # or no argument for every page
 ```
@@ -171,7 +171,7 @@ It reads the page's `<title>`, description and `.meta` line, renders `tools/og/c
 - The most vibrant colour becomes `--accent-r/g/b`, which drives the focus border, selection, links, the contribution grid and so on.
 - The strongest hues become `--pal-0..7`, which are the colour blocks under fastfetch.
 
-A `?wall=<name>` parameter (the filename without its extension; case, spaces and `_` don't matter, and a unique part like `?wall=totoro` works) overrides the random pick. The accent is worked out from the image the same way every time, so the same name always gives the same colours. `theme.js` then strips the parameter from the address bar, so a reload or a reroll isn't stuck on it. Unknown names are ignored. Other query parameters and the `#workspace` hash are kept.
+A `?wall=<name>` parameter (the filename without its extension; case, spaces and `_` don't matter, and a unique part like `?wall=totoro` works) overrides the random pick. The accent is worked out from the image the same way every time, so the same name always gives the same colours. `theme.js` keeps the current wallpaper's name in the address bar, so a link copied from there opens with the same one and its link preview shows it. Going back to a page doesn't bring back an old wallpaper. Unknown names are ignored. Other query parameters and the `#workspace` hash are kept.
 
 ## Deployment
 

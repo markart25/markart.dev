@@ -70,14 +70,14 @@ try {
   if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new Error('shallow clone');
   for (const rel of rels.filter((r) => !unlisted.has(`/${r}/`))) {
     const file = `${rel}/index.html`;
-    const now = article(readFileSync(join(ROOT, file), 'utf8')).replace(/\?v=\d+/g, '').replace(/\s+/g, ' ');
+    const now = article(readFileSync(join(ROOT, file), 'utf8')).replace(/\?v=\d+/g, '').replace(/\s*[→↗]<\/a>/g, '</a>').replace(/\s+/g, ' ');
     const log = git('log', '--format=%H %cs', '--', file).trim().split('\n').filter(Boolean);
     let date = null;
     // newest first: walk back while the article is still what it is today
     for (const line of log) {
       const [sha, day] = line.split(' ');
       let then = '';
-      try { then = article(git('show', `${sha}:${file}`)).replace(/\?v=\d+/g, '').replace(/\s+/g, ' '); } catch { break; }
+      try { then = article(git('show', `${sha}:${file}`)).replace(/\?v=\d+/g, '').replace(/\s*[→↗]<\/a>/g, '</a>').replace(/\s+/g, ' '); } catch { break; }
       if (then !== now) break;
       date = day;
     }
@@ -164,6 +164,45 @@ for (const page of index) {
     }
   }
   if (out.length) writeFileSync(join(ROOT, 'solutions', 'index.json'), JSON.stringify(out));
+}
+
+/* ---------- docker/walls.conf ---------- */
+// nginx has to know the wallpapers to pick a link preview (see nginx.conf).
+{
+  const list = readFileSync(join(ROOT, 'theme.js'), 'utf8').match(/WALLPAPERS = \[([\s\S]*?)\];/)[1];
+  // the same short names as slugOf() in theme.js
+  const slugs = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1].split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-'));
+  const share = (Math.floor(10000 / slugs.length) / 100).toFixed(2);
+  writeFileSync(join(ROOT, 'docker', 'walls.conf'), `# Written by tools/site/build.mjs from the list in theme.js: don't edit.
+
+# the wallpaper named in the link, if it is one of ours
+map $arg_wall $wall_asked {
+    default "";
+${slugs.map((s) => `    ${s} ${s};`).join('\n')}
+}
+
+# /now/index.html -> /now/
+map $uri $wall_page {
+    default $uri;
+    "~^(?<wall_dir>.*/)index\\.html$" $wall_dir;
+}
+
+# A plain link gets one at random: a different one for each page, changed
+# every day (UTC). It holds for the day so that whoever opens the link finds
+# the wallpaper its preview showed.
+map $time_iso8601 $wall_day {
+    default "";
+    "~^(?<wall_date>\\d+-\\d+-\\d+)" $wall_date;
+}
+split_clients "$wall_day$wall_page" $wall_today {
+${slugs.map((s, i) => `    ${i === slugs.length - 1 ? '*' : `${share}%`} ${s};`).join('\n')}
+}
+
+map $wall_asked $wall {
+    default $wall_asked;
+    "" $wall_today;
+}
+`);
 }
 
 /* ---------- deploy.json ---------- */

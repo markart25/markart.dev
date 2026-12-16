@@ -169,6 +169,6 @@ What's next
   background vibe whenever a Claude starts working. Press enter on a row of
   the Claude table to jump to that session’s terminal window. Phone remote
   control ( +1h, stop ) through ntfy. An AUR package / pipx install. View on
-  GitHub →
+  GitHub
 
   the front page:  curl markart.dev

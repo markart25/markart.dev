@@ -71,6 +71,15 @@ check "nginx.conf hidden"    "$BROWSER" /nginx.conf       404
 check "template hidden"      "$BROWSER" /project-template.html 404
 check "dotfiles hidden"      "$BROWSER" /.gitignore       404
 check "docker dir hidden"    "$BROWSER" /docker/40-server-json.sh 404
+# link previews: the wallpaper in the link, or a random one for the day
+check "preview from the link" "$BROWSER" "/now/?wall=sakura" 200 text/html 'content="https://markart.dev/og/sakura/now.jpg"'
+check "shared link in og:url" "$BROWSER" "/now/?wall=sakura" 200 text/html 'og:url" content="https://markart.dev/now/?wall=sakura"'
+check "wallpaper for theme.js" "$BROWSER" "/?wall=sakura"  200 text/html '<html lang="en" data-wall="sakura">'
+check "random preview"       "$BROWSER" /now/             200 text/html 'content="https://markart.dev/og/[a-z-][a-z-]*/now.jpg"'
+check "unknown wallpaper"    "$BROWSER" "/now/?wall=nope" 200 text/html 'content="https://markart.dev/og/[a-z-][a-z-]*/now.jpg"'
+check "preview image"        "$BROWSER" /og/sakura/now.jpg 200 image/jpeg
+check "preview not made yet" "$BROWSER" /og/no-such-wall/now.jpg 200 image/jpeg
+check "missing preview"      "$BROWSER" /og/sakura/no-such-page.jpg 404
 # headers
 check_header "html not cached"        /                 Cache-Control no-cache
 check_header "versioned asset cached" "/style.css?v=1"  Cache-Control max-age=604800

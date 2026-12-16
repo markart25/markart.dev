@@ -6,7 +6,7 @@ tennis
   tennis · gurgeous/tennis Rust · CLI · Pull request #95 · Merged A small
   flag in someone else's good tool. I added --sigs to tennis, Adam Doppelt's
   Rust CLI for printing stylish CSV tables — so tiny values stop collapsing
-  to 0.000. View PR #95 → View tennis on GitHub Rust CLI PR #95 Merged Added
+  to 0.000. View PR #95 View tennis on GitHub Rust CLI PR #95 Merged Added
   --sigs gurgeous/tennis tennis turns any CSV into a nicely boxed, aligned,
   colourised table in your terminal — the ten-times-a-day moment where you
   want to see a CSV without piping it into a spreadsheet. By default, floats
@@ -105,6 +105,6 @@ What I learned
   was something I hadn't thought about. Not every suggestion is wrong just
   because you wrote the thing. Credit: tennis is the work of Adam Doppelt
   (gurgeous). I added one flag; he built the thing. If you work with CSVs in
-  the terminal, go star the repo. View the PR →
+  the terminal, go star the repo. View the PR
 
   the front page:  curl markart.dev

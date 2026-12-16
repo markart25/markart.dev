@@ -1,5 +1,6 @@
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/walls.conf /etc/nginx/conf.d/walls.conf
 COPY . /usr/share/nginx/html
 # At start-up, write /server.json (machine facts for /homeserver/); see the script
 COPY docker/40-server-json.sh /docker-entrypoint.d/40-server-json.sh

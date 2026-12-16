@@ -6,7 +6,7 @@ unixporn-dots
   unixporn-dots · gallery Hyprland · dotfiles · Pull request #62 · Merged My
   rice in someone else’s gallery. I submitted markdots, my Hyprland
   dotfiles, to unixporn-dots, a collection of dotfiles and icons from the
-  r/unixporn community. View PR #62 → Visit the gallery Hyprland Waybar
+  r/unixporn community. View PR #62 Visit the gallery Hyprland Waybar
   pywal16 PR #62 Merged unixporn-dots The thumbnail I submitted
 
 What I submitted
@@ -32,6 +32,6 @@ How it went
   on commit 8296d47. I have fixed it for you. armoredvortex, reviewing PR
   #62 Credit: unixporn-dots is run by its maintainers and fed by the
   r/unixporn community; armoredvortex reviewed and merged this one. The rice
-  itself, with the install guide, is on the markdots page. View the PR →
+  itself, with the install guide, is on the markdots page. View the PR
 
   the front page:  curl markart.dev

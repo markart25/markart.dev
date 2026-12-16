@@ -119,6 +119,6 @@ What I'd change if I came back to it
   seven mutable references in it. Passwords are stored in plaintext in
   saves.csv. Fine for a CLI game played by one person offline; absolutely
   not what you'd ship. Would hash them (even just SHA-256 + salt) next time.
-  View on GitHub →
+  View on GitHub
 
   the front page:  curl markart.dev

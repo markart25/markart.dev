@@ -101,6 +101,6 @@ Numbers
   ramp 5 palettes 60 fps target The source is three files: eye.rs (geometry,
   shading and the glyph ramp), main.rs (the terminal loop, input and
   behaviour) and noise.rs (the noise and a small random number generator).
-  Read it on GitHub →
+  Read it on GitHub
 
   the front page:  curl markart.dev

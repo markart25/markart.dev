@@ -29,7 +29,7 @@
       const meta = document.createElement('span'); meta.className = 'sol-meta'; meta.textContent = `${r.lang} · ${r.lines} line${r.lines === 1 ? '' : 's'}`;
       s.append(title, meta); d.appendChild(s);
       const body = document.createElement('div'); body.className = 'sol-body';
-      if (r.link) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'the problem ↗'; a.className = 'sol-link'; body.appendChild(a); }
+      if (r.link) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'the problem'; a.className = 'sol-link'; body.appendChild(a); }
       const pre = document.createElement('pre'); pre.className = 'sol-code'; pre.textContent = 'loading…'; body.appendChild(pre);
       d.appendChild(body);
       d.addEventListener('toggle', async () => {

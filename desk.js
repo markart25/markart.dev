@@ -107,7 +107,7 @@
   const clock = document.getElementById('profile-time');
   const fetchTime = document.getElementById('fetch-time');
   const ckTime = document.getElementById('ck-time'), ckDate = document.getElementById('ck-date'), ckDiff = document.getElementById('ck-diff');
-  const dot = document.querySelector('.bar .status-dot');
+  const dot = document.querySelector('.bar .status-dot'), barClock = clock?.closest('.bar-clock');
   const tick = () => {
     const now = new Date();
     const t = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
@@ -116,17 +116,17 @@
     if (clock) clock.textContent = asleep ? `${t} · asleep` : `${t} UK`;
     if (fetchTime) fetchTime.textContent = asleep ? `${t} (asleep)` : t;
     dot?.classList.toggle('sleeping', asleep);
+    // how far the visitor's clock is from mine, from the two wall-clock times
+    const wall = (tz) => { const d = new Date(now.toLocaleString('en-US', tz ? { timeZone: tz } : {})); return d.getTime(); };
+    const h = Math.round((wall() - wall('Europe/London')) / 36e5 * 2) / 2;
+    const n = Math.abs(h), hrs = `${n} hour${n === 1 ? '' : 's'}`;
+    const gap = h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
+    if (barClock) barClock.title = `${gap} I’m probably ${asleep ? 'asleep' : 'awake'}.`;
     if (ckTime) {
       ckTime.textContent = t;
       ckDate.textContent = `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })} · UK time`;
-      // how far the visitor's clock is from mine, from the two wall-clock times
-      const wall = (tz) => { const d = new Date(now.toLocaleString('en-US', tz ? { timeZone: tz } : {})); return d.getTime(); };
-      const h = Math.round((wall() - wall('Europe/London')) / 36e5 * 2) / 2;
-      const n = Math.abs(h), hrs = `${n} hour${n === 1 ? '' : 's'}`;
-      const gap = h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
       ckDiff.textContent = `${gap} ${asleep ? 'I’m probably asleep, so I’ll see a message in the morning.' : 'I’m probably awake.'}`;
     }
-    if (dot) dot.title = asleep ? 'Probably asleep' : 'Probably awake';
   };
   tick();
   setInterval(tick, 30_000);
@@ -354,9 +354,75 @@
       upd();
     }
 
-    // Outline from the article's h2s
     const article = docWin.querySelector('article');
     const heads = article ? [...article.querySelectorAll('h2')] : [];
+
+    // Every section can be linked to. Ids made here come too late for the
+    // browser's own jump to a #section, so the page finishes that itself.
+    const idsBefore = new Set(heads.filter((h) => h.id).map((h) => h.id));
+    heads.forEach((h, i) => {
+      // a heading that opens an id'd section takes that id (moved, so the
+      // page never has two elements with one id and /page/#id still lands here)
+      const sec = h.closest('section[id]');
+      if (!h.id && sec && sec.querySelector('h2') === h) { h.id = sec.id; sec.removeAttribute('id'); idsBefore.add(h.id); }
+      if (!h.id) {
+        const base = (h.textContent || `s${i}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
+        let id = base, n = 2;
+        while (document.getElementById(id)) id = `${base}-${n++}`;
+        h.id = id;
+      }
+    });
+
+    // the heading a link landed on lights up for a moment
+    const land = (id) => {
+      const h = heads.find((x) => x.id === id);
+      if (!h) return;
+      heads.forEach((x) => x.classList.remove('is-landed'));
+      h.classList.add('is-landed');
+      clearTimeout(land.t);
+      land.t = setTimeout(() => h.classList.remove('is-landed'), 1400);
+    };
+    const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
+    if (hashId() && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+      const late = !idsBefore.has(hashId()) && heads.find((h) => h.id === hashId());
+      if (late) {
+        late.scrollIntoView();
+        // again once fonts and pictures have settled, unless the reader has moved on
+        let moved = false;
+        for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { moved = true; }, { once: true, passive: true });
+        addEventListener('load', () => document.fonts.ready.then(() => { if (!moved) late.scrollIntoView(); }), { once: true });
+      }
+      land(hashId());
+    }
+    addEventListener('hashchange', () => land(hashId()));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]:not(.h-link)');
+      if (a && a.getAttribute('href') === location.hash) land(hashId()); // the same link again
+    });
+
+    // the ## in front of a heading copies a link to it. Only for pointers: the
+    // outline has the same links for the keyboard and screen readers.
+    heads.forEach((h) => {
+      if (!getComputedStyle(h, '::before').content.includes('##')) return;
+      const a = document.createElement('a');
+      a.className = 'h-link';
+      a.href = `#${h.id}`;
+      a.title = 'Copy a link to this section';
+      a.tabIndex = -1;
+      a.setAttribute('aria-hidden', 'true');
+      a.addEventListener('click', async (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        history.replaceState(history.state, '', `#${h.id}`);
+        land(h.id);
+        let ok = false;
+        try { await navigator.clipboard.writeText(location.href); ok = true; } catch {}
+        notify({ app: 'link', title: ok ? 'link copied' : 'couldn’t copy', body: ok ? location.href.replace(/^https?:\/\//, '') : 'the link is in the address bar', timeout: 2600 });
+      });
+      h.prepend(a);
+    });
+
+    // Outline from the article's h2s
     if (heads.length >= 3) {
       const toc = document.createElement('nav');
       toc.className = 'doc-toc';
@@ -364,17 +430,7 @@
       const p = document.createElement('p');
       p.textContent = 'outline';
       const ol = document.createElement('ol');
-      heads.forEach((h, i) => {
-        // a heading that opens an id'd section takes that id (moved, so the
-        // page never has two elements with one id and /page/#id still lands here)
-        const sec = h.closest('section[id]');
-        if (!h.id && sec && sec.querySelector('h2') === h) { h.id = sec.id; sec.removeAttribute('id'); }
-        if (!h.id) {
-          const base = (h.textContent || `s${i}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
-          let id = base, n = 2;
-          while (document.getElementById(id)) id = `${base}-${n++}`;
-          h.id = id;
-        }
+      heads.forEach((h) => {
         const li = document.createElement('li');
         const a = document.createElement('a');
         a.href = `#${h.id}`;

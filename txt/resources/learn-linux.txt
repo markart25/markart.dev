@@ -7,7 +7,7 @@ learn-linux
   learning Linux from the command line up. No prior experience assumed: by
   the end you’re comfortable navigating the filesystem, managing files and
   processes, installing software, working with the network, and writing your
-  own shell scripts. View on GitHub Start at chapter 01 ↗
+  own shell scripts. View on GitHub Start at chapter 01
 
 Chapters
 --------

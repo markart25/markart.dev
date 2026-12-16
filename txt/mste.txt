@@ -91,6 +91,6 @@ What's next
   no truecolor). Mouse support — click to move the cursor, drag to select.
   Multi-line selection and cut / copy / paste of a range, not just whole
   lines. Soft wrap toggle for prose files. A proper:w!cmd -style "pipe
-  buffer through a shell command" prompt. View on GitHub →
+  buffer through a shell command" prompt. View on GitHub
 
   the front page:  curl markart.dev

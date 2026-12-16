@@ -93,6 +93,6 @@ Still live?
   is intentionally kept online as a snapshot. No new commits are planned, so
   the GitHub section may drift out of date — treat it as a time capsule, not
   a mirror. If GitHub Pages ever takes it down, the repo is the archive.
-  View on GitHub →
+  View on GitHub
 
   the front page:  curl markart.dev

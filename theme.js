@@ -17,6 +17,14 @@
     '/wallpapers/trees.png',
   ];
 
+  // The M from favicon-32.png as three layers of pixels: edge, shade, face.
+  const ICON = [
+    'M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z',
+    'M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z',
+    'M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z',
+  ];
+  const ACCENT = [157, 176, 255]; // the stylesheet's own, for wallpapers with no strong colour
+
   let palettesP = null; // /wallpapers/palettes.json, fetched once (see extractFrom)
 
   // A wallpaper's short name, as used in share links: /?wall=bluelake
@@ -27,29 +35,29 @@
     return WALLPAPERS.find((u) => slugOf(u) === n) || WALLPAPERS.find((u) => slugOf(u).includes(n)) || null;
   }
 
-  // Shared link: ?wall=<name> picks the wallpaper (and so the accent, which is
-  // worked out from it the same way every time). The parameter is then taken
-  // out of the address bar so it doesn't override later rerolls on reload.
+  // Which wallpaper: the one in the link (?wall=<name>), else this tab's, else
+  // the one the server put in this page's link preview today (data-wall, see
+  // docker/walls.conf), else any. The link only counts on arrival: going back
+  // to a page must not bring back the wallpaper it had before a change.
+  let storedUrl = sessionStorage.getItem('wallpaper');
   try {
-    const params = new URLSearchParams(location.search);
-    if (params.has('wall')) {
-      const shared = findWall(params.get('wall'));
-      if (shared && shared !== sessionStorage.getItem('wallpaper')) {
-        sessionStorage.setItem('wallpaper', shared);
-        sessionStorage.removeItem('accent');
-        sessionStorage.removeItem('palette');
-      }
-      params.delete('wall');
-      const qs = params.toString();
-      history.replaceState(history.state, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+    const shared = findWall(new URLSearchParams(location.search).get('wall'));
+    const arrived = !storedUrl || performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+    if (shared && arrived && shared !== storedUrl) {
+      sessionStorage.removeItem('accent');
+      sessionStorage.removeItem('palette');
+      sessionStorage.setItem('wallpaper', shared);
+      storedUrl = shared;
     }
   } catch {}
 
-  const storedUrl = sessionStorage.getItem('wallpaper');
   const storedAccent = sessionStorage.getItem('accent');
   const storedPalette = sessionStorage.getItem('palette');
-  const url = storedUrl || WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
+  const url = storedUrl || WALLPAPERS.find((u) => slugOf(u) === document.documentElement.dataset.wall) || WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
   if (!storedUrl) sessionStorage.setItem('wallpaper', url);
+  // not before the page has loaded: Firefox drops a #:~:text= jump (a search
+  // result's link) if the address changes while it is still on its way there
+  addEventListener('load', () => setTimeout(() => keepInAddress(sessionStorage.getItem('wallpaper')), 0), { once: true });
 
   // Apply wallpaper immediately so the user never sees a flash
   new Image().src = screenOf(url); // start the download now, not when the stylesheet has loaded
@@ -117,6 +125,7 @@
     if (swapping || !next || next === sessionStorage.getItem('wallpaper')) { done && done(); return; }
     swapping = true;
     sessionStorage.setItem('wallpaper', next);
+    keepInAddress(next);
     sessionStorage.removeItem('accent');
     sessionStorage.removeItem('palette');
 
@@ -201,6 +210,15 @@
   function screenOf(u) {
     return u.startsWith('/wallpapers/') ? `/wallpapers/screen/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp` : u;
   }
+  // The address bar always names the wallpaper, so a link copied from it opens
+  // with the same one and its preview shows it.
+  function keepInAddress(u) {
+    try {
+      const here = new URL(location.href);
+      here.searchParams.set('wall', slugOf(u));
+      if (here.href !== location.href) history.replaceState(history.state, '', here);
+    } catch {}
+  }
   function setBackground(url) {
     document.documentElement.style.setProperty('--wallpaper', `url("${screenOf(url)}")`);
   }
@@ -271,6 +289,24 @@
     const { style } = document.documentElement;
     for (const c of ['r', 'g', 'b']) { style.removeProperty(`--accent-${c}`); style.removeProperty(`--accent-2-${c}`); }
     for (let i = 0; i < 8; i++) style.removeProperty(`--pal-${i}`);
+    tintBrowser(ACCENT);
+  }
+
+  // The parts of the page the browser draws: the tab icon, and the bar around
+  // the page on phones. Browsers without SVG icons go back to /favicon.ico.
+  function tintBrowser(rgb) {
+    const mix = (k, base = [12, 12, 17]) => `rgb(${rgb.map((c, i) => Math.round(base[i] + (c - base[i]) * k)).join(',')})`;
+    const fills = [mix(0.35), mix(0.7), mix(1)];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">${ICON.map((d, i) => `<path fill="${fills[i]}" d="${d}"/>`).join('')}</svg>`;
+    const icon = document.createElement('link');
+    icon.rel = 'icon';
+    icon.type = 'image/svg+xml';
+    icon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    document.querySelectorAll('link[rel="icon"]').forEach((l) => l.remove());
+    let bar = document.querySelector('meta[name="theme-color"]');
+    if (!bar) { bar = document.createElement('meta'); bar.name = 'theme-color'; }
+    bar.content = mix(0.16);
+    document.head.append(icon, bar);
   }
 
   function applyPalette(pal) {
@@ -291,6 +327,7 @@
     root.style.setProperty('--accent-2-r', Math.round(r2));
     root.style.setProperty('--accent-2-g', Math.round(g2));
     root.style.setProperty('--accent-2-b', Math.round(b2));
+    tintBrowser([r, g, b]);
   }
 
   function rgbToHsl(r, g, b) {

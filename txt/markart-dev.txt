@@ -139,6 +139,6 @@ Try it
   Press q and watch this window shrink back into its tile. On the home page,
   press o for the overview. Press t, then type fastfetch. Press w a few
   times and watch the whole palette follow the wallpaper. Press? for every
-  shortcut. View on GitHub →
+  shortcut. View on GitHub
 
   the front page:  curl markart.dev

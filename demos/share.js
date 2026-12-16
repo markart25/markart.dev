@@ -17,6 +17,8 @@ window.Share = (() => {
     btn.title = 'Copy a link that opens this demo the way it is now';
     btn.addEventListener('click', async () => {
       const url = new URL(location.pathname, location.origin);
+      const wall = window.__wall?.current?.(); // keep the wallpaper too, as the address bar does
+      if (wall) url.searchParams.set('wall', window.__wall.slug(wall));
       for (const [k, v] of Object.entries(values())) if (v !== '' && v != null) url.searchParams.set(k, v);
       url.hash = anchor;
       let ok = false;
@@ -28,6 +30,6 @@ window.Share = (() => {
     return btn;
   }
   // a shared link names its demo in the hash: scroll there once the page has settled
-  if (location.hash && location.search) addEventListener('load', () => setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ block: 'center' }), 600));
+  if (location.hash && [...params.keys()].some((k) => k !== 'wall')) addEventListener('load', () => setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ block: 'center' }), 600));
   return { get, button };
 })();

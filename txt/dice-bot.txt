@@ -54,7 +54,7 @@ Install on your own server
 --------------------------
   Full setup — cloning the repo, filling in DISCORD_TOKEN, the Dockerfile
   and the required Discord developer-portal intents — lives in the README.
-  Install guide on GitHub →
+  Install guide on GitHub
 
 Notes
 -----
@@ -65,6 +65,6 @@ Notes
   developer portal before the bot can see commands or look up the member IDs
   that!mark and the inside-joke pings use. Easy to miss the first time.
   Small, silly, boring enough to just keep running. If you want to pick it
-  apart or run your own — view it on GitHub →
+  apart or run your own — view it on GitHub
 
   the front page:  curl markart.dev

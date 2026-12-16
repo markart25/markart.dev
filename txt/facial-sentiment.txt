@@ -70,6 +70,6 @@ Install & run
   Full setup — cloning the repo, pip installing torch, torchvision,
   opencv-python, pillow and numpy, training on your own data/happy and
   data/sad folders, and running the live webcam — lives in the README on
-  GitHub. Setup guide on GitHub → View on GitHub →
+  GitHub. Setup guide on GitHub View on GitHub
 
   the front page:  curl markart.dev
