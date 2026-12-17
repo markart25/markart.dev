@@ -39,7 +39,7 @@ What the probes found
   anything learned. What comes next is built up layer by layer. Whether the
   word is about to end goes from 82.4% at the embedding (barely above the
   81.7% you get by always answering “no”) to 90.6% after the last block.
-  Whether the next letter is a vowel goes from 75.4% to 82.5%. It counts
+  Whether the next letter is a vowel goes from 75.3% to 82.5%. It counts
   letters within a word. A straight line fitted to the activations explains
   12% of “how many letters into this word are we?” at the embedding and 74%
   after block 3, with most of the jump at block 2. Nothing in training asked

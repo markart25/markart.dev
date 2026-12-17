@@ -174,7 +174,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
       await page.waitForTimeout(1500);
       await page.keyboard.press('4');
       await page.waitForTimeout(700);
-      const hash = await page.evaluate(() => location.hash);
+      const hash = await page.evaluate(() => `#${new URLSearchParams(location.search).get('ws') || ''}`);
       await page.keyboard.press('?');
       await page.waitForTimeout(500);
       const sheet = await page.evaluate(() => [...document.querySelectorAll('.overlay.visible, .overlay.open, [class*="overlay"].visible')].length > 0);

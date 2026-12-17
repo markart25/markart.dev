@@ -134,7 +134,7 @@
     if (!inOverview()) return;
     const prev = W.cur;
     W.setActive(i);
-    history.replaceState(null, '', `#${W.ids[i]}`);
+    W.address(W.ids[i]);
     root.classList.add('overview-out');
     root.classList.remove('overview');
     W.wss.forEach((ws) => ws.classList.remove('is-ov-sel'));

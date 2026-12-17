@@ -156,6 +156,26 @@ const upstream = (prs.items || []).map((p) => ({
 
 for (const list of Object.values(byDay)) list.sort((a, b) => (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
 
+// Extras for the home page: followers, the all-time number of contributions,
+// and the count for each day that had any (the line graph's "lifetime").
+// What can't be had stays as it was: not worth failing the build for.
+const old = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
+let { followers, contributions, history } = old;
+try {
+  followers = (await gh(`users/${USER}`)).followers ?? followers;
+} catch (e) { console.log(`stats: kept the last follower count (${e.message})`); }
+try {
+  // the service contributions.json comes from; y=all gives every year
+  const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${USER}?y=all`, { signal: AbortSignal.timeout(60000) });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  const every = await res.json();
+  const sum = Object.entries(every.total || {}).reduce((n, [year, count]) => n + (/^\d{4}$/.test(year) ? count : 0), 0);
+  if (sum > 0) contributions = sum;
+  const now = ukDay.format(new Date());
+  const counted = (every.contributions || []).filter((d) => d.count > 0 && d.date <= now).map((d) => [d.date, d.count]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  if (counted.length) history = counted;
+} catch (e) { console.log(`stats: kept the last all-time contributions (${e.message})`); }
+
 const total = Object.values(langBytes).reduce((a, b) => a + b, 0);
 const languages = Object.entries(langBytes)
   .sort((a, b) => b[1] - a[1])
@@ -164,6 +184,9 @@ const languages = Object.entries(langBytes)
 const stats = {
   generated: new Date().toISOString(),
   user: USER,
+  followers,
+  contributions,
+  history,
   timezone: TZ,
   repos: rows,
   languages,

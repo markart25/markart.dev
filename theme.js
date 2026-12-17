@@ -185,7 +185,11 @@
     find: findWall,
     slug: slugOf,
     // a link to this page that opens with this wallpaper
-    link: (u = store.getItem('wallpaper')) => `${location.origin}${location.pathname}?wall=${slugOf(u)}${location.hash}`,
+    // (and, on the home page, on this workspace)
+    link: (u = store.getItem('wallpaper')) => {
+      const ws = new URLSearchParams(location.search).get('ws');
+      return `${location.origin}${location.pathname}?wall=${slugOf(u)}${ws ? `&ws=${encodeURIComponent(ws)}` : ''}${location.hash}`;
+    },
   };
 
   function addCredit(url) {

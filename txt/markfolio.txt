@@ -11,8 +11,8 @@ markfolio
   my own server, and a stack I could hold in my head without a build step.
   markart.dev is where that landed. View on GitHub See markart.dev (the next
   one) → Astro React TypeScript GitHub Pages pywal-style theming Archive
-  markfolio home, Jun 2026 before markart.dev home, now after about a year ·
-  a lot of opinions · no more build step
+  markfolio home, Jun 2026 before markart.dev home, now after six months · a
+  lot of opinions · no more build step
 
 Why I built it
 --------------
@@ -62,9 +62,10 @@ markfolio vs markart.dev
   markart.dev Repo list Pulled at build time (fresh each deploy) Pulled at
   page load (fresh every visit) Theming Wallpaper palette, baked in at build
   Wallpaper palette, applied at load Who owns the stack Framework does a lot
-  I own every line Page weight ~310 KB JS (hydration) ~12 KB JS
-  (hand-rolled) Dark mode Followed wallpaper Explicit toggle + wallpaper
-  Still online? Yes — archived snapshot Yes — actively updated
+  I own every line Page weight ~310 KB JS (hydration) ~60 KB JS, gzipped
+  (home page, hand-rolled) Dark mode Followed wallpaper Always dark, accent
+  from the wallpaper Still online? Yes — archived snapshot Yes — actively
+  updated
 
 Features worth keeping
 ----------------------

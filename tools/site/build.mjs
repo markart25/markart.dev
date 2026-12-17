@@ -182,6 +182,24 @@ for (const page of index) {
   const asked = `([a-z0-9]+)${more.map(() => `(?:${sep}+([a-z0-9]+))?`).join('')}`;
   const again = `\\1${more.map((n) => `(?(${n})-\\${n})`).join('')}`;
   const loose = `~*^${sep}*${asked}${sep}*(?:\\.[a-z]+)? walls: (?:[a-z0-9-]+ )*?(?<wall_found>[a-z0-9-]*${again}[a-z0-9-]*) `;
+  // The home page's workspaces have previews of their own: /?ws=projects. The
+  // picture is /og/<wallpaper>/home-projects.jpg, the words are these.
+  const WORKSPACES = {
+    about: ['A bit about me', 'What I’m studying, what I run, and what I’m reading and playing right now.'],
+    projects: ['Things I’ve built', 'Terminal apps, my dotfiles, electronics and more, each with its own page.'],
+    research: ['Research projects', 'Experiments and write-ups on information theory, machine learning and complexity.'],
+    activity: ['GitHub activity', 'My GitHub in numbers: contributions, streaks, and when I commit.'],
+    elsewhere: ['Elsewhere', 'What I’m up to, what I use, my numbers, and a few things to take with you.'],
+    contact: ['Contact', 'Say hi by email, GitHub or Discord.'],
+  };
+  const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const said = (prop) => home.match(new RegExp(`<meta property="og:${prop}" content="([^"$\\\\]*)">`))[1];
+  const inHome = [...home.matchAll(/<section class="ws [^"]*" id="([^"]+)"/g)].map((m) => m[1]).slice(1);
+  if (inHome.join() !== Object.keys(WORKSPACES).join()) throw new Error(`walls.conf: the home page has the workspaces ${inHome.join(', ')}: update WORKSPACES, then run tools/og/build.mjs home`);
+  const perWs = (name, normal, value) => `map $ws_asked ${name} {
+    default "${normal}";
+${inHome.map((id) => `    ${id} "${value(id, ...WORKSPACES[id])}";`).join('\n')}
+}`;
   writeFileSync(join(ROOT, 'docker', 'walls.conf'), `# Written by tools/site/build.mjs from the list in theme.js: don't edit.
 
 # the wallpaper in the link, from a part of its name or a looser spelling
@@ -217,6 +235,20 @@ map $wall_asked $wall {
     default $wall_asked;
     "" $wall_today;
 }
+
+# The workspace named in a link to the home page (/?ws=projects), and what its
+# preview says. Without one, or on any other page, nothing changes.
+map "$wall_page?$arg_ws" $ws_asked {
+    default "";
+${inHome.map((id) => `    "/?${id}" ${id};`).join('\n')}
+}
+${perWs('$ws_card', 'home', (id) => `home-${id}`)}
+${perWs('$ws_query', '', (id) => `&amp;ws=${id}`)}
+${perWs('$ws_title', said('title'), (id, title) => `${title} · markart.dev`)}
+${perWs('$ws_text', said('description'), (id, title, text) => text)}
+# the words in index.html that those take the place of
+map "" $home_title { default "${said('title')}"; }
+map "" $home_text { default "${said('description')}"; }
 `);
 }
 

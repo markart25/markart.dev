@@ -57,8 +57,11 @@ let FEED_EVENTS = [];
     return;
   }
 
+  STATS.then((stats) => buildNums(contribs, stats));
+
   if (contribs?.contributions?.length) {
     buildGraph(contribs.contributions);
+    LineGraph.start(contribs.contributions);
     buildStats(contribs, events);
   } else if (events.length) {
     buildGraphFromEvents(events);
@@ -179,6 +182,219 @@ function buildGraph(days) {
   });
 }
 
+/* ---------- The line graph: the same days over a range you pick ---------- */
+
+const LineGraph = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const KEY = 'graph-range'; // the range is remembered; the page always opens on the heatmap
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const main = document.getElementById('contrib-main');
+  const plot = main?.querySelector('.cl-plot');
+  const sum = main?.querySelector('.cl-sum');
+  const svgEl = (name, attrs = {}, text) => {
+    const e = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const fmt = (n) => n.toLocaleString('en-GB');
+  const date = (iso, opts) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...opts });
+  const DM = { day: 'numeric', month: 'short' }, MY = { month: 'short', year: 'numeric' };
+  const many = (n, what) => `${fmt(n)} ${what}${n === 1 ? '' : 's'}`;
+
+  let days = [], stats = null, view = 'heat', range = 'year', frame = 0, shown = null, parts = null;
+
+  // what a range looks like: the points, and the line of text above them
+  function series() {
+    const total = (list) => list.reduce((n, d) => n + d.count, 0);
+    const rate = (n) => (n >= 10 ? fmt(Math.round(n)) : n.toFixed(1));
+    const top = (pts) => pts.reduce((a, b) => (b.value > a.value ? b : a));
+    if (range === 'all') {
+      // Every contribution since the first one, when the build has fetched
+      // them; until then every commit, which /stats.json has always had.
+      const what = stats?.history?.length ? 'contribution' : 'commit';
+      const list = what === 'contribution' ? stats.history : Object.entries(stats?.commits?.byDay || {}).map(([d, l]) => [d, l.length]);
+      const months = new Map();
+      const sorted = [...list].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      const end = [days[days.length - 1].date, sorted[sorted.length - 1][0]].sort().pop().slice(0, 7);
+      for (let [y, m] = sorted[0][0].split('-').map(Number), id = ''; id < end; m === 12 ? (y++, m = 1) : m++) {
+        id = `${y}-${String(m).padStart(2, '0')}`;
+        months.set(id, 0);
+      }
+      for (const [d, n] of sorted) months.set(d.slice(0, 7), months.get(d.slice(0, 7)) + n);
+      const pts = [...months].map(([m, value]) => ({ value, label: date(`${m}-01`, MY), tip: `${date(`${m}-01`, MY)} · ${many(value, what)}` }));
+      const n = pts.reduce((a, p) => a + p.value, 0), best = top(pts);
+      return { pts, text: `${many(n, what)} since ${pts[0].label} · ${rate(n / pts.length)} a month · busiest ${best.label} with ${fmt(best.value)}` };
+    }
+    if (range === 'year') {
+      // a point a week: 365 single days are too spiky to read as a line
+      const pts = [];
+      for (let i = days.length; i >= 7; i -= 7) {
+        const week = days.slice(i - 7, i), value = total(week);
+        pts.unshift({ value, label: date(week[0].date, DM), tip: `${date(week[0].date, DM)} – ${date(week[6].date, DM)} · ${many(value, 'contribution')}` });
+      }
+      const n = total(days), best = top(pts);
+      return { pts, text: `${many(n, 'contribution')} over the last year · ${rate(n / pts.length)} a week · busiest week ${fmt(best.value)}, from ${best.label}` };
+    }
+    const list = days.slice(-Number(range)), n = total(list);
+    const pts = list.map((d) => ({ value: d.count, label: date(d.date, DM), tip: `${date(d.date, { weekday: 'short', ...DM })} · ${many(d.count, 'contribution')}` }));
+    const best = top(pts);
+    const name = range === '90' ? '3 months' : `${range} days`;
+    return { pts, text: `${many(n, 'contribution')} over the last ${name} · ${rate(n / list.length)} a day${n ? ` · peak ${fmt(best.value)} on ${best.label}` : ''}` };
+  }
+
+  // whole-number steps, three or four lines up the side
+  function scale(max) {
+    for (let unit = 1; ; unit *= 10) for (const s of [1, 2, 5]) if (s * unit * 4 >= max) return { step: s * unit, top: Math.max(1, Math.ceil(max / (s * unit))) * s * unit };
+  }
+
+  const path = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+  // the height of a line at evenly spaced places, to slide one line into another
+  const SLICES = 240;
+  const sample = (pts) => Array.from({ length: SLICES + 1 }, (_, i) => {
+    const at = (i / SLICES) * (pts.length - 1), a = Math.floor(at), b = Math.min(a + 1, pts.length - 1);
+    return pts[a][1] + (pts[b][1] - pts[a][1]) * (at - a);
+  });
+
+  function draw(morph) {
+    const w = plot.clientWidth, h = plot.clientHeight;
+    if (!w || !h) return;
+    cancelAnimationFrame(frame);
+    const { pts, text } = series();
+    const { step, top } = scale(Math.max(...pts.map((p) => p.value)));
+    const left = 10 + 6.5 * fmt(top).length, right = w - 6, base = h - 20, head = 6;
+    const x = (i) => left + (i / Math.max(1, pts.length - 1)) * (right - left);
+    const y = (v) => base - (v / top) * (base - head);
+    const line = pts.map((p, i) => [x(i), y(p.value)]);
+
+    sum.textContent = text;
+    const svg = svgEl('svg', { role: 'img', 'aria-label': `Line graph: ${text}` });
+    const axis = svgEl('g', { class: `cl-axis${morph ? ' is-new' : ''}` }), grid = svgEl('g', { class: 'cl-grid' });
+    for (let v = 0; v <= top; v += step) {
+      grid.appendChild(svgEl('line', { x1: left, x2: right, y1: y(v), y2: y(v) }));
+      axis.appendChild(svgEl('text', { x: left - 8, y: y(v) + 3.5, 'text-anchor': 'end' }, fmt(v)));
+    }
+    const labels = Math.min(pts.length, Math.max(2, Math.floor((right - left) / 95)));
+    for (let k = 0; k < labels; k++) {
+      const i = Math.round((k / Math.max(1, labels - 1)) * (pts.length - 1));
+      axis.appendChild(svgEl('text', { x: x(i), y: h - 3, 'text-anchor': k === 0 ? 'start' : k === labels - 1 ? 'end' : 'middle' }, pts[i].label));
+    }
+    const reveal = svgEl('g', { class: 'cl-reveal' }), area = svgEl('path', { class: 'cl-area' }), stroke = svgEl('path', { class: 'cl-line' });
+    reveal.append(area, stroke);
+    const hover = svgEl('g', { class: 'cl-hover' }), guide = svgEl('line', { class: 'cl-guide', y1: head, y2: base }), dot = svgEl('circle', { class: 'cl-dot', r: 4.5 });
+    hover.append(guide, dot);
+    svg.append(grid, axis, reveal, hover);
+    const tip = document.createElement('div');
+    tip.className = 'cl-tip cl-hover';
+    plot.replaceChildren(svg, tip);
+    parts = { pts, line, w, hover, guide, dot, tip };
+
+    const put = (p) => {
+      const d = path(p);
+      stroke.setAttribute('d', d);
+      area.setAttribute('d', `${d}L${right} ${base}L${left} ${base}Z`);
+    };
+    const to = sample(line), from = shown;
+    shown = to;
+    if (!morph || !from || still.matches) { put(line); return; }
+    const t0 = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, Math.max(0, (now - t0) / 520)), k = 1 - (1 - t) ** 3;
+      if (t === 1) { put(line); return; }
+      shown = to.map((v, i) => from[i] + (v - from[i]) * k);
+      put(shown.map((v, i) => [left + (i / SLICES) * (right - left), v]));
+      shown = t < 1 ? shown : to;
+      frame = requestAnimationFrame(tick);
+    };
+    tick(t0);
+  }
+
+  // play the opening animation again: the line draws, or the squares pop in
+  let playing;
+  function play() {
+    main.classList.remove('play');
+    void main.offsetWidth;
+    main.classList.add('play');
+    clearTimeout(playing);
+    playing = setTimeout(() => main.classList.remove('play'), 1500);
+  }
+
+  function mark() {
+    main.dataset.view = view;
+    for (const b of main.querySelectorAll('[data-set-view]')) b.setAttribute('aria-pressed', b.dataset.setView === view);
+    for (const b of main.querySelectorAll('[data-range]')) b.setAttribute('aria-pressed', b.dataset.range === range);
+  }
+  const save = () => { try { localStorage.setItem(KEY, range); } catch {} };
+
+  function point(e) {
+    if (!parts) return;
+    const box = plot.getBoundingClientRect(), { pts, line, w } = parts;
+    const px = (e.clientX - box.left) * (w / box.width); // the overview shrinks the window
+    let i = Math.round(((px - line[0][0]) / Math.max(1, line[line.length - 1][0] - line[0][0])) * (pts.length - 1));
+    i = Math.max(0, Math.min(pts.length - 1, i));
+    const [x, y] = line[i];
+    parts.guide.setAttribute('x1', x); parts.guide.setAttribute('x2', x);
+    parts.dot.setAttribute('cx', x); parts.dot.setAttribute('cy', y);
+    parts.tip.textContent = pts[i].tip;
+    const tw = parts.tip.offsetWidth;
+    const tx = x + 12 + tw > w ? x - 12 - tw : x + 12;
+    parts.tip.style.transform = `translate(${Math.max(0, tx)}px, ${Math.max(0, y - 34)}px)`;
+    parts.hover.classList.add('on'); parts.tip.classList.add('on');
+  }
+  const unpoint = () => { parts?.hover.classList.remove('on'); parts?.tip.classList.remove('on'); };
+
+  async function start(list) {
+    if (!main || !plot) return;
+    days = list;
+    const ranges = [...main.querySelectorAll('[data-range]')].map((b) => b.dataset.range);
+    try {
+      const r = localStorage.getItem(KEY);
+      if (ranges.includes(r)) range = r;
+    } catch {}
+    const all = main.querySelector('[data-range="all"]');
+    const ready = STATS.then((s) => {
+      stats = s;
+      // nothing to draw a lifetime from
+      if (!s?.history?.length && !Object.keys(s?.commits?.byDay || {}).length) { all.hidden = true; if (range === 'all') range = 'year'; }
+    });
+    if (range === 'all') await ready;
+    main.querySelector('.cv-views').hidden = false;
+    mark();
+    draw(false);
+
+    main.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-range], [data-set-view]');
+      if (!b) return;
+      if (b.dataset.range && b.dataset.range !== range) {
+        range = b.dataset.range;
+        main.classList.remove('play');
+        mark(); draw(true); save();
+      } else if (b.dataset.setView && b.dataset.setView !== view) {
+        view = b.dataset.setView;
+        mark(); draw(false); play();
+      }
+    });
+    plot.addEventListener('pointermove', point);
+    plot.addEventListener('pointerdown', point);
+    plot.addEventListener('pointerleave', unpoint);
+    plot.addEventListener('pointercancel', unpoint);
+    let size = `${plot.clientWidth} ${plot.clientHeight}`;
+    new ResizeObserver(() => {
+      const now = `${plot.clientWidth} ${plot.clientHeight}`;
+      if (now !== size) { size = now; draw(false); }
+    }).observe(plot);
+
+    // On the desktop, arriving at the workspace plays it (home.css). On the
+    // scrolling phone page, play it the first time it comes into view.
+    if (!document.documentElement.classList.contains('desk-mode') && 'IntersectionObserver' in window) {
+      new IntersectionObserver((seen, io) => {
+        if (seen.some((s) => s.isIntersecting)) { io.disconnect(); play(); }
+      }, { threshold: 0.4 }).observe(main);
+    }
+  }
+  return { start };
+})();
+
 function renderRow(cells, startingLastMonth = -1) {
   const row = document.createElement('div');
   row.className = 'contrib-row';
@@ -286,6 +502,54 @@ function buildStats(contribs, events) {
 
   // Start count-up when stats scroll into view
   observeCountUp(statsEl);
+}
+
+/* ---------- the github.com/markart25 window: one number per tile ---------- */
+// The markup holds the numbers from when it was written; a tile whose data
+// didn't load keeps them.
+function buildNums(contribs, stats) {
+  const set = (id, value, label) => {
+    const el = document.getElementById(`gn-${id}`);
+    if (!el || value == null) return;
+    el.textContent = typeof value === 'number' ? value.toLocaleString('en-GB') : value;
+    if (label) document.getElementById(`gn-${id}-label`).textContent = label;
+  };
+  const inDays = (n) => `${n} day${n === 1 ? '' : 's'}`;
+  const before = (date, n) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+  const days = contribs?.contributions || [];
+  const byDay = stats?.commits?.byDay || {};
+
+  if (stats) {
+    const own = stats.repos.filter((r) => !r.fork);
+    // every contribution GitHub has counted, once the build has fetched it
+    if (stats.contributions) set('total', stats.contributions, 'contributions · all time');
+    else set('total', stats.commits.total, 'commits · all time');
+    set('stars', own.reduce((n, r) => n + r.stars, 0));
+    set('repos', own.length);
+    set('followers', stats.followers);
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/London' });
+    const from = before(today, 6);
+    set('week', Object.entries(byDay).reduce((n, [d, list]) => n + (d >= from ? list.length : 0), 0));
+  }
+  if (!days.length) return;
+  const year = days[days.length - 1].date.slice(0, 4);
+  set('year', days.reduce((n, d) => n + (d.date.startsWith(year) ? d.count : 0), 0), `contributions in ${year}`);
+
+  // The two files can end on different days, so a day counts if either has
+  // something on it. The last day may not be over yet: if it is empty, the
+  // current streak is counted from the day before.
+  const active = new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(byDay)]);
+  const dates = [...active].sort();
+  const last = [days[days.length - 1].date, dates[dates.length - 1] || ''].sort().pop();
+  let current = 0, best = 0;
+  for (let d = active.has(last) ? last : before(last, 1); active.has(d); d = before(d, 1)) current++;
+  for (let i = 0, run = 0; i < dates.length; i++) {
+    run = i && before(dates[i], 1) === dates[i - 1] ? run + 1 : 1;
+    best = Math.max(best, run);
+  }
+  set('streak', inDays(current));
+  set('best', inDays(best));
+  document.getElementById('gn-bar')?.style.setProperty('--w', `${best ? Math.round((current / best) * 100) : 0}%`);
 }
 
 // the numbers panel is a link to /stats/; this line says so

@@ -27,12 +27,26 @@
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const windowsOf = (ws) => [...ws.querySelectorAll(':scope > .win')];
+  // The address names the workspace as ?ws=projects, because the server has to
+  // see it to send that workspace's link preview, and a #hash never leaves the
+  // browser. #projects still works: it is turned into ?ws= on arrival.
+  const indexOf = (name) => ids.indexOf(ALIASES[name] || name);
   const hashIndex = () => {
     // a bad escape (#%, a truncated share link) would throw and kill the desktop
     let h = location.hash.slice(1);
     try { h = decodeURIComponent(h); } catch {}
-    h = ALIASES[h] || h;
-    return ids.indexOf(h);
+    return indexOf(h);
+  };
+  const linkIndex = () => {
+    const i = hashIndex();
+    return i >= 0 ? i : indexOf((new URLSearchParams(location.search).get('ws') || '').toLowerCase());
+  };
+  const address = (id) => {
+    const here = new URL(location.href);
+    here.hash = '';
+    if (id === ids[0]) here.searchParams.delete('ws');
+    else here.searchParams.set('ws', id);
+    if (here.href !== location.href) history.replaceState(history.state, '', here);
   };
   const overlayOpen = () => !!document.querySelector('.overlay.visible');
   const typing = (el) => el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]');
@@ -111,7 +125,7 @@
     const to = wss[i];
     const dir = i > cur ? 1 : -1;
     Desk.markWorkspace(ids[i]);
-    history.replaceState(null, '', `#${ids[i]}`);
+    address(ids[i]);
     dispatchEvent(new CustomEvent('ws:switch', { detail: ids[i] })); // e.g. the graph's day popup closes
 
     if (reduce.matches) {
@@ -152,14 +166,14 @@
   /* ------------------------------------------------------------------
      Input: wheel / trackpad, keys, touch, bar, hash
      ------------------------------------------------------------------ */
-  // Can `el` (or an ancestor inside the workspace) still scroll in direction dy?
-  function canScroll(el, dy) {
+  // Is `el` in a box that scrolls? Scrolling there only ever moves the box: at
+  // its end you stay on this workspace, so reading to the bottom of a list
+  // can't throw you onto the next one.
+  function inScrollBox(el) {
     for (let n = el; n && n !== document.body && !n.classList?.contains('ws'); n = n.parentElement) {
       if (n.scrollHeight <= n.clientHeight + 1) continue;
       const oy = getComputedStyle(n).overflowY;
-      if (oy !== 'auto' && oy !== 'scroll') continue;
-      if (dy > 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 1) return true;
-      if (dy < 0 && n.scrollTop > 0) return true;
+      if (oy === 'auto' || oy === 'scroll') return true;
     }
     return false;
   }
@@ -170,7 +184,7 @@
     if (root.classList.contains('overview')) { e.preventDefault(); return; }
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
     if (Math.abs(e.deltaX) > Math.abs(dy)) return;
-    if (canScroll(e.target, dy)) return;
+    if (inScrollBox(e.target)) { acc = 0; return; }
     e.preventDefault();
 
     const now = performance.now();
@@ -204,7 +218,7 @@
     if (!deskMode || touchY === null) return;
     const dy = touchY - e.changedTouches[0].clientY;
     touchY = null;
-    if (Math.abs(dy) < 60 || canScroll(touchT, dy)) return;
+    if (Math.abs(dy) < 60 || inScrollBox(touchT)) return;
     dy > 0 ? next() : prev();
   }, { passive: true });
 
@@ -229,7 +243,7 @@
       return;
     }
     const scrollable = document.activeElement && document.activeElement !== document.body
-      && canScroll(document.activeElement, k === 'ArrowUp' || k === 'PageUp' ? -1 : 1);
+      && inScrollBox(document.activeElement);
     if (scrollable && (k === 'ArrowDown' || k === 'ArrowUp' || k === 'PageDown' || k === 'PageUp' || k === ' ')) return;
     if (k === 'j' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) {
       if (e.target.closest('a, button') && k === ' ') return;
@@ -247,14 +261,20 @@
     e.preventDefault();
     if (deskMode) switchTo(i);
     else {
-      history.replaceState(null, '', `#${id}`);
+      address(id);
       wss[i].scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
     }
   }));
 
   addEventListener('hashchange', () => {
     const i = hashIndex();
-    if (i >= 0) switchTo(i);
+    if (i < 0) return;
+    switchTo(i);
+    address(ids[i]);
+  });
+  // back and forward between two workspaces
+  addEventListener('popstate', () => {
+    if (deskMode && !location.hash) switchTo(Math.max(0, linkIndex()));
   });
 
   /* ------------------------------------------------------------------
@@ -442,7 +462,7 @@
         back.scrollIntoView({ block: 'center' });
         back.classList.add('is-returned');
         setTimeout(() => back.classList.remove('is-returned'), 1600);
-      } else if (!location.hash) {
+      } else if (!location.hash && linkIndex() < 0) {
         const i = ids.indexOf(flag.ws);
         if (i >= 0) wss[i].scrollIntoView({ block: 'start' });
       }
@@ -455,7 +475,7 @@
       let target = null;
       if (flag.ws === 'projects' && selectBySlugPath(flag.from)) target = previewWin;
       else target = wss[cur].querySelector(`:scope > a.win[href="${flag.from}"]`);
-      history.replaceState(null, '', `#${ids[cur]}`);
+      address(ids[cur]);
 
       if (vt && target) {
         focusWin(target);
@@ -515,16 +535,28 @@
   }
 
   // initial state, before the first paint
-  const startIdx = hashIndex();
+  const startIdx = linkIndex();
   cur = startIdx >= 0 ? startIdx : 0;
   const flag0 = Desk.readFlag();
-  if (flag0 && flag0.type === 'close' && !location.hash && ids.includes(flag0.ws)) cur = ids.indexOf(flag0.ws);
+  if (flag0 && flag0.type === 'close' && !location.hash && startIdx < 0 && ids.includes(flag0.ws)) cur = ids.indexOf(flag0.ws);
   wss.forEach((w) => w.setAttribute('tabindex', '-1'));
   applyMode();
   mq.addEventListener('change', () => {
     applyMode();
     if (!deskMode) wss[cur].scrollIntoView({ block: 'start' });
   });
+  // stacked: the browser scrolls to a #hash by itself, but not to ?ws=
+  const land = () => wss[startIdx].scrollIntoView({ block: 'start', behavior: 'instant' });
+  const landing = !deskMode && startIdx > 0 && !location.hash && flag0?.type !== 'close'
+    && performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+  let landedAt = 0;
+  if (landing) { land(); landedAt = scrollY; }
+  // not before the page has loaded, or the jump to the #hash is lost
+  addEventListener('load', () => setTimeout(() => {
+    if (landing && Math.abs(scrollY - landedAt) < 2) land(); // what loaded above it may have moved it
+    const i = hashIndex();
+    if (i >= 0) address(ids[i]);
+  }, 0), { once: true });
 
   if (Desk.crossDocVT) {
     addEventListener('pagereveal', (e) => arrive(e.viewTransition), { once: true });
@@ -603,7 +635,7 @@
     get cur() { return cur; },
     get deskMode() { return deskMode; },
     get busy() { return busy; },
-    wss, ids, switchTo, setActive, focusWin, windowsOf, enter,
+    wss, ids, switchTo, setActive, focusWin, windowsOf, enter, address,
   };
 
   // first visit on a desktop-sized screen: a one-off hello from "mako"

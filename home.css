@@ -94,7 +94,7 @@ a.win { text-decoration: none; color: inherit; cursor: pointer; }
 .desk-mode .ws-activity {
   grid-template-columns: 1.3fr 1fr 1fr;
   grid-template-rows: auto 1fr;
-  grid-template-areas: "graph graph graph" "feed stats oss";
+  grid-template-areas: "graph graph graph" "feed stats nums";
 }
 .desk-mode .ws-elsewhere {
   /* an intro window and nine pages: 5 × 2. The page after shelf in the
@@ -118,7 +118,7 @@ a.win { text-decoration: none; color: inherit; cursor: pointer; }
 .desk-mode .win-preview { grid-area: preview; }
 .desk-mode .win-graph { grid-area: graph; }
 .desk-mode .win-feed { grid-area: feed; }
-.desk-mode .win-oss { grid-area: oss; }
+.desk-mode .win-nums { grid-area: nums; }
 .desk-mode .win-stats { grid-area: stats; }
 .desk-mode .win-stats .stt-body { height: 100%; }
 .desk-mode .win-contact { grid-area: contact; }
@@ -584,6 +584,65 @@ html:not(.desk-mode) .pr-tag { max-width: none; text-align: left; white-space: n
 .contrib-layout { display: flex; gap: 1.75rem; align-items: stretch; }
 .contrib-main { flex: 1 1 auto; min-width: 0; }
 .contrib-wrapper { min-height: 118px; }
+/* the heatmap and the line graph lie on top of each other, so the window
+   keeps its size when you switch */
+.contrib-stage { display: grid; min-height: clamp(150px, 23vh, 250px); }
+.contrib-stage > * { grid-area: 1 / 1; min-width: 0; transition: opacity 0.25s, visibility 0s; }
+.contrib-wrapper { align-self: center; }
+[data-view="heat"] .contrib-line, [data-view="line"] .contrib-wrapper { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+/* on the scrolling page the heatmap can be three rows tall: the line graph
+   doesn't need all that */
+html:not(.desk-mode) [data-view="line"] .contrib-stage { min-height: 260px; }
+html:not(.desk-mode) [data-view="line"] .contrib-wrapper { height: 0; min-height: 0; overflow: hidden; }
+[data-view="heat"] .cv-ranges, [data-view="line"] .contrib-legend { display: none; }
+.cv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: 1.8rem; margin-bottom: 0.7rem; }
+.cv-views { margin-left: auto; }
+.seg { display: flex; gap: 2px; }
+.seg[hidden] { display: none; }
+.seg button {
+  padding: 0.36rem 0.75rem; border: 0; border-radius: 4px;
+  background: var(--surface); color: var(--muted);
+  font: 500 0.72rem/1.2 var(--font-mono); white-space: nowrap; cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+.seg button:first-child { border-radius: 9px 4px 4px 9px; }
+.seg button:last-child { border-radius: 4px 9px 9px 4px; }
+.seg button:hover { background: var(--surface-strong); color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.seg button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+
+.contrib-line { display: flex; flex-direction: column; gap: 0.35rem; }
+.cl-sum { margin: 0; font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.4; color: var(--muted); }
+.cl-plot { position: relative; flex: 1; min-height: 120px; touch-action: pan-y; }
+.cl-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cl-grid line { stroke: var(--border); }
+.cl-plot text { fill: var(--muted-soft); font-family: var(--font-mono); font-size: 10.5px; }
+.cl-line { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cl-area { fill: var(--accent); opacity: 0.16; }
+.cl-guide { stroke: var(--border-strong); }
+.cl-dot { fill: var(--accent); stroke: var(--win-bg-strong); stroke-width: 2; }
+.cl-hover { opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+.cl-hover.on { opacity: 1; }
+.cl-tip {
+  position: absolute; top: 0; left: 0; z-index: 2; padding: 0.3rem 0.55rem; border-radius: 7px;
+  background: rgba(12, 12, 18, 0.94); border: 1px solid var(--border-strong);
+  font-family: var(--font-mono); font-size: 0.7rem; color: var(--text); white-space: nowrap;
+}
+/* the line draws itself from the left; the labels fade in under it */
+.ws.is-entering .cl-reveal, .play .cl-reveal { animation: cl-draw 0.95s 0.1s var(--ease-out) both; }
+@keyframes cl-draw { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px -12px -12px -12px); } }
+.ws.is-entering .cl-axis, .play .cl-axis, .cl-axis.is-new { animation: cl-fade 0.45s var(--ease-out) both; }
+@keyframes cl-fade { from { opacity: 0; } }
+.play .contrib-cell { animation: cell-in 0.4s var(--ease-out) both; animation-delay: calc(var(--ci, 0) * 1.4ms); }
+@media (prefers-reduced-motion: reduce) {
+  .contrib-stage > *, .cl-hover { transition: none !important; }
+  .cl-reveal, .cl-axis, .play .contrib-cell { animation: none !important; }
+}
+@media (max-width: 560px) {
+  .seg { flex: 1 1 100%; }
+  .seg button { flex: 1 1 auto; padding: 0.55rem 0.3rem; }
+  .cv-views { margin-left: 0; }
+}
 .contrib-row { display: flex; flex-direction: column; }
 .contrib-row-divider { height: 1px; margin: 0.8rem 0; background: var(--border); }
 .contrib-months-wrap { display: flex; margin-bottom: 6px; }
@@ -673,7 +732,6 @@ html:not(.desk-mode) .pr-tag { max-width: none; text-align: left; white-space: n
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: 0.7rem;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--muted-soft);
@@ -745,24 +803,30 @@ html:not(.desk-mode) .pr-tag { max-width: none; text-align: left; white-space: n
 .activity-toggle:hover { color: var(--accent); border-color: var(--accent); }
 .activity-offline { padding: 0.8rem 0.7rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted-soft); }
 
-.oss-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: clamp(1.2rem, 2vw, 1.8rem);
+/* GitHub numbers, one tile each; the tiles share out the window's height */
+.win-nums { container-type: inline-size; }
+.nums-body { display: flex; padding: 0.8rem; }
+.gn-grid {
+  flex: 1; min-width: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(min-content, 1fr); gap: 0.5rem;
+  margin: 0; padding: 0; list-style: none;
 }
-.oss-kicker { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); }
-.oss-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.3vw, 2.2rem);
-  font-weight: 800;
-  font-stretch: 118%;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+.gn {
+  display: flex; flex-direction: column; justify-content: center; gap: 0.2rem;
+  min-width: 0; padding: 0.55rem 0.9rem;
+  background: var(--surface); border-radius: 10px;
 }
-.oss-title code { font-size: 0.8em; }
-.oss-desc { max-width: 46ch; color: var(--muted); line-height: 1.55; }
-.win-oss .stamp { right: 1.4rem; bottom: 1.3rem; font-size: 0.9rem; }
+.gn.gn-top { background: var(--accent-soft); }
+.gn svg { width: 1.05rem; height: 1.05rem; margin-bottom: 0.1rem; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gn b {
+  font-family: var(--font-display); font-size: clamp(1.15rem, 1.7vw, 1.65rem);
+  font-weight: 800; font-stretch: 115%; line-height: 1.05; color: var(--text); white-space: nowrap;
+}
+.gn > span { font-family: var(--font-mono); font-size: 0.68rem; line-height: 1.35; color: var(--muted); }
+.gn-bar { height: 4px; margin-top: 0.25rem; border-radius: 2px; background: var(--surface-strong); overflow: hidden; }
+.gn-bar i { display: block; height: 100%; width: var(--w, 0%); border-radius: 2px; background: var(--accent); }
+@container (min-width: 620px) { .gn-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-height: 800px) { .desk-mode .gn svg { display: none; } .desk-mode .gn { padding-block: 0.35rem; } }
 
 /* ~/stats: a teaser for /stats/ — headline numbers, the hour-of-day
    chart in miniature, and a button that reads as a button */
@@ -959,7 +1023,6 @@ html:not(.desk-mode) .graph-body { overflow-x: auto; }
 @media (max-width: 560px) {
   .hello-title, .contact-title { font-size: clamp(2.4rem, 12.5vw, 3.4rem); }
 }
-html:not(.desk-mode) .win-oss .oss-body { padding-bottom: 5rem; }
 
 /* keep yazi rows on one line; drop the tags when the list window is narrow */
 .desk-mode .win-plist { container-type: inline-size; }
@@ -1188,11 +1251,6 @@ html:not(.desk-mode) .win-oss .oss-body { padding-bottom: 5rem; }
 @keyframes returned {
   0%, 35% { box-shadow: inset 0 0 0 2px var(--accent); background-color: var(--accent-soft); }
 }
-
-/* the MERGED stamp sits in the flow at the bottom of the oss window, so a
-   short window pushes it down (and scrolls) instead of stamping over text */
-.win-oss .stamp { position: static; align-self: flex-end; margin-top: auto; flex: none; }
-html:not(.desk-mode) .win-oss .oss-body { padding-bottom: clamp(1.2rem, 2vw, 1.8rem); }
 
 /* ---------------------------------------------------------------------
    contact: a compose form that really sends, via the visitor's mail app

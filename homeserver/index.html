@@ -24,7 +24,7 @@
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=26">
-  <script src="/theme.js?v=14"></script>
+  <script src="/theme.js?v=15"></script>
   <style>
     /* ---------- Page-local styles (hs- prefix) ---------- */
     .hs-fanout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.1rem 0; }
@@ -376,9 +376,11 @@
               <p class="hs-lesson-title">Pin your base images.</p>
               <p class="hs-lesson-body">
                 <code>:latest</code> is a time bomb. A silent upstream bump broke
-                the reverse proxy config one evening while I was out. Everything is
-                pinned to a specific tag now, and Renovate opens a PR when a new
-                one appears so upgrades are deliberate.
+                the reverse proxy config one evening while I was out. The other
+                services are pinned to a specific tag now, and Renovate opens a PR
+                when a new one appears so upgrades are deliberate. This site is the
+                exception: the server pulls its <code>:latest</code> every morning,
+                but an image only gets that tag after it passes a smoke test.
               </p>
             </li>
             <li>

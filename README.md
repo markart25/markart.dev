@@ -46,7 +46,7 @@ Window title bars show only a path (`~/projects`, `~/research`, …), and the ba
 ├── term.js               # home: the terminal (incl. snake, blackjack, tree, git log, man, fortune, cowsay)
 ├── stack.js              # home: tools → projects (data lives in #stack-map in index.html)
 ├── theme.js              # wallpaper + accent + 8-colour palette pulled from it (window.__wall API)
-├── github.js             # contribution graph, stats and activity feed (sorted, same-day runs merged)
+├── github.js             # contributions (heatmap or line graph, 7 days to lifetime), GitHub tiles and activity feed (sorted, same-day runs merged)
 ├── badges.js             # auto-scrolling 88x31 badge strip
 ├── effects.js            # image fades, copy-to-clipboard, lightbox, back-to-top, Konami, contact form
 ├── transition.js         # bfcache safety net (transitions themselves live in desk.js)
@@ -155,9 +155,9 @@ tools/glare/build.sh               # GLARE=/path/to/glare if it isn't next to th
 ```
 It copies `eye.rs` and `noise.rs` from the glare repo unchanged, cuts `Brain` out of its `main.rs`, and builds them with the small browser wrapper in `tools/glare/src/lib.rs`.
 
-**A link preview:** every page has `og:image` pointing at `/og/<slug>.jpg` (research pages use `research-<slug>`). nginx changes that to `/og/<wallpaper>/<slug>.jpg` as it sends the page: the wallpaper in the link (`?wall=`), or a random one per page that changes daily (`docker/walls.conf`, written by `tools/site/build.mjs`). A new wallpaper needs both build scripts run. The local Python server doesn't do this part. After adding a page, or changing a title, description, tags or screenshot, regenerate its card with the local server running:
+**A link preview:** every page has `og:image` pointing at `/og/<slug>.jpg` (research pages use `research-<slug>`). nginx changes that to `/og/<wallpaper>/<slug>.jpg` as it sends the page: the wallpaper in the link (`?wall=`), or a random one per page that changes daily (`docker/walls.conf`, written by `tools/site/build.mjs`). A new wallpaper needs both build scripts run. The home page's workspaces have their own: `/?ws=projects` gets `/og/<wallpaper>/home-projects.jpg`, with a title and description from `WORKSPACES` in `tools/site/build.mjs`. The local Python server doesn't do this part. After adding a page, or changing a title, description, tags or screenshot, regenerate its card with the local server running:
 ```sh
-node tools/og/build.mjs <slug>     # or no argument for every page
+node tools/og/build.mjs <slug>     # or no argument for every page; home for the home page and its workspaces
 ```
 It reads the page's `<title>`, description and `.meta` line, renders `tools/og/card.html` over one of the wallpapers, and uses the project's screenshot (`SHOTS` in `build.mjs`) or its preview art from the home page. Needs Playwright (`PLAYWRIGHT_MODULE` / `CHROMIUM` env vars if it isn't installed globally).
 
@@ -171,7 +171,7 @@ It reads the page's `<title>`, description and `.meta` line, renders `tools/og/c
 - The most vibrant colour becomes `--accent-r/g/b`, which drives the focus border, selection, links, the contribution grid and so on.
 - The strongest hues become `--pal-0..7`, which are the colour blocks under fastfetch.
 
-A `?wall=<name>` parameter (the filename without its extension; case, spaces and `_` don't matter, and a unique part like `?wall=totoro` works) overrides the random pick. The accent is worked out from the image the same way every time, so the same name always gives the same colours. `theme.js` keeps the current wallpaper's name in the address bar, so a link copied from there opens with the same one and its link preview shows it. Going back to a page doesn't bring back an old wallpaper. Unknown names are ignored. Other query parameters and the `#workspace` hash are kept.
+A `?wall=<name>` parameter (the filename without its extension; case, spaces and `_` don't matter, and a unique part like `?wall=totoro` works) overrides the random pick. The accent is worked out from the image the same way every time, so the same name always gives the same colours. `theme.js` keeps the current wallpaper's name in the address bar, so a link copied from there opens with the same one and its link preview shows it. Going back to a page doesn't bring back an old wallpaper. Unknown names are ignored. Other query parameters are kept. On the home page the address also names the workspace, as `?ws=projects`: a `#projects` link still opens it, but browsers never send that part to the server, so it couldn't have a preview.
 
 ## Deployment
 

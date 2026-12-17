@@ -9,6 +9,8 @@
 //   npm i -g playwright && npx playwright install chromium   # once
 //   node tools/og/build.mjs                # all pages
 //   node tools/og/build.mjs mste tennis    # just these
+//   node tools/og/build.mjs home           # the home page and its workspaces
+//   node tools/og/build.mjs home-projects  # one workspace (/?ws=projects)
 //
 // Env: BASE (default http://127.0.0.1:4173), PLAYWRIGHT_MODULE (path to
 // playwright or playwright-core if it isn't resolvable), CHROMIUM (binary).
@@ -61,6 +63,19 @@ const HOME_WALL = '/wallpapers/bluelake.jpg';
 // the same short names as slugOf() in theme.js; nginx puts them in og:image
 const slugOf = (u) => u.split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-');
 
+// the home page's workspaces: each card is a picture of that workspace
+const WORKSPACES = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<section class="ws [^"]*" id="([^"]+)"/g)].map((m) => m[1]).slice(1)
+  .filter((id) => !only.length || only.includes('home') || only.includes(`home-${id}`));
+// The activity feed, fetched once and given to every wallpaper: GitHub only
+// allows 60 of these an hour.
+const EVENTS_URL = 'https://api.github.com/users/markart25/events/public';
+let events = null;
+if (WORKSPACES.includes('activity')) {
+  const res = await fetch(EVENTS_URL);
+  if (!res.ok) throw new Error(`GitHub's event feed: ${res.status}. Try again later, or the activity card would have an empty feed.`);
+  events = await res.text();
+}
+
 const dataUrl = (buf, type) => `data:${type};base64,${buf.toString('base64')}`;
 const fileUrl = (rel) => dataUrl(readFileSync(join(ROOT, rel)), rel.endsWith('.webp') ? 'image/webp' : 'image/png');
 
@@ -80,9 +95,17 @@ await dp.goto(`${BASE}/`, { waitUntil: 'networkidle' });
 await dp.waitForFunction(() => sessionStorage.getItem('accent'), null, { timeout: 8000 }).catch(() => {});
 await dp.waitForTimeout(1500);
 const homeShot = await dp.screenshot({ type: 'png', scale: 'css' });
+const wsShots = {};
+for (const id of WORKSPACES) {
+  if (events) await dp.route(EVENTS_URL, (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: events }));
+  await dp.goto(`${BASE}/?ws=${id}`, { waitUntil: 'networkidle' });
+  await dp.waitForFunction((x) => document.getElementById(x).classList.contains('is-active'), id);
+  await dp.waitForTimeout(2500); // the windows, numbers and graph have settled
+  wsShots[id] = await dp.screenshot({ type: 'png', scale: 'css' });
+}
 const art = {};
 for (const slug of PREVIEW_ART.filter((x) => pages.some((pg) => pg.slug === x))) {
-  await dp.goto(`${BASE}/#projects`, { waitUntil: 'networkidle' });
+  await dp.goto(`${BASE}/?ws=projects`, { waitUntil: 'networkidle' });
   await dp.waitForTimeout(500);
   // ask until that project's own art is the one on screen
   await dp.waitForFunction((s) => {
@@ -156,6 +179,7 @@ async function card(name, data, isDefault) {
   if (isDefault) writeFileSync(join(ROOT, 'og', `${name}.jpg`), jpg);
 }
 if (!only.length || only.includes('home')) await card('home', { raw: dataUrl(homeShot, 'image/png') }, wall === HOME_WALL);
+for (const id of WORKSPACES) await card(`home-${id}`, { raw: dataUrl(wsShots[id], 'image/png') }, wall === HOME_WALL);
 for (const pg of pages) {
   let img = null;
   if (SHOTS[pg.slug]) img = fileUrl(SHOTS[pg.slug]);

@@ -89,8 +89,10 @@ Hard-earned lessons
   isn't. The rule now: every volume is rsynced nightly to an off-site
   target, and I test a restore once a quarter. Pin your base images.:latest
   is a time bomb. A silent upstream bump broke the reverse proxy config one
-  evening while I was out. Everything is pinned to a specific tag now, and
-  Renovate opens a PR when a new one appears so upgrades are deliberate.
+  evening while I was out. The other services are pinned to a specific tag
+  now, and Renovate opens a PR when a new one appears so upgrades are
+  deliberate. This site is the exception: the server pulls its:latest every
+  morning, but an image only gets that tag after it passes a smoke test.
   Terminate TLS somewhere you control. Cloudflare only does DNS here, so TLS
   ends at Nginx Proxy Manager on my own box. If it breaks I want the errors
   to be mine to fix, not a cert chain mystery. Compose files live in git.

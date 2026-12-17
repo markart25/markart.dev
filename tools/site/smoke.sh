@@ -80,6 +80,15 @@ check "part of a name"       "$BROWSER" "/now/?wall=totoro" 200 text/html 'conte
 check "name with _ and .png" "$BROWSER" "/now/?wall=Beach_landscape.png" 200 text/html 'content="https://markart.dev/og/beach-landscape/now.jpg"'
 check "name with spaces"     "$BROWSER" "/now/?wall=my%20neighbor" 200 text/html 'content="https://markart.dev/og/my-neighbor-totoro-sunflowers/now.jpg"'
 check "unknown wallpaper"    "$BROWSER" "/now/?wall=nope" 200 text/html 'content="https://markart.dev/og/[a-z-][a-z-]*/now.jpg"'
+check "workspace preview"    "$BROWSER" "/?wall=sakura&ws=projects" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home-projects.jpg"'
+check "workspace, the other way round" "$BROWSER" "/?ws=research&wall=totoro" 200 text/html 'og:image" content="https://markart.dev/og/my-neighbor-totoro-sunflowers/home-research.jpg"'
+check "workspace in og:url"  "$BROWSER" "/?wall=sakura&ws=projects" 200 text/html 'og:url" content="https://markart.dev/?wall=sakura&amp;ws=projects"'
+check "workspace title"      "$BROWSER" "/?ws=projects"    200 text/html 'og:title" content="Things I’ve built · markart.dev"'
+check "workspace text"       "$BROWSER" "/?ws=contact"     200 text/html 'twitter:description" content="Say hi by email'
+check "unknown workspace"    "$BROWSER" "/?wall=sakura&ws=nope" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home.jpg"'
+check "home preview"         "$BROWSER" "/?wall=sakura"    200 text/html 'og:title" content="Mark · markart.dev"'
+check "ws on another page"   "$BROWSER" "/now/?wall=sakura&ws=projects" 200 text/html 'og:url" content="https://markart.dev/now/?wall=sakura"'
+check "workspace image"      "$BROWSER" /og/sakura/home-projects.jpg 200 image/jpeg
 check "preview image"        "$BROWSER" /og/sakura/now.jpg 200 image/jpeg
 check "preview not made yet" "$BROWSER" /og/no-such-wall/now.jpg 200 image/jpeg
 check "missing preview"      "$BROWSER" /og/sakura/no-such-page.jpg 404

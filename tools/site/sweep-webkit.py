@@ -378,7 +378,7 @@ def main():
         b.focus()
         b.press('4')
         b.pause(0.3)
-        where = b.value('location.hash')
+        where = b.value("'#' + (new URLSearchParams(location.search).get('ws') || '')")
         b.press('question')
         sheet = b.value("[...document.querySelectorAll('.overlay.visible, .overlay.open, [class*=\"overlay\"].visible')].length > 0")
         b.press('Escape', '1')
