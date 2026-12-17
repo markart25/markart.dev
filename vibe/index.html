@@ -104,8 +104,8 @@
             <li>curses</li>
             <li>Linux + macOS</li>
             <li>standard library only</li>
-            <li>~3k LOC</li>
-            <li>74 tests</li>
+            <li>~3.5k LOC</li>
+            <li>77 tests</li>
           </ul>
 
           <figure class="screenshot">
@@ -254,17 +254,26 @@ vibe 378118   tui       awake · until Claude Code is done
               Give vibe an <a href="https://ntfy.sh">ntfy</a> topic URL (<code>push</code> in the
               config) and it sends session-end and battery alerts to your phone. With the
               Claude hooks installed, your phone also gets a message for each Claude the moment
-              it finishes or stops at a permission prompt or question, naming it by folder:
+              it finishes or stops at a permission prompt or question, naming the chat and
+              its folder:
             </p>
             <ul class="vb-msgs" aria-label="Example phone messages">
-              <li>Claude in ~/coding/site is done — waiting for you</li>
-              <li>Claude in ~/coding/site needs your permission</li>
-              <li>All 2 Claude sessions (site, api) are waiting for you</li>
+              <li>Claude “Fix the nav” in ~/coding/site is done — waiting for you</li>
+              <li>Claude “Fix the nav” in ~/coding/site needs your permission</li>
+              <li>All 2 Claude sessions (site: Fix the nav, api: Auth) are waiting for you</li>
             </ul>
             <p>
-              This works in any mode, as long as vibe is open. At the computer anyway? The
-              <strong>phone</strong> button (<code>n</code>) turns the per-Claude messages off,
-              and SAVE keeps them off. <code>vibe test-push</code> checks the setup.
+              The name is the one Claude Code shows, which <code>/rename</code> changes. This
+              works in any mode, as long as vibe is open, and <code>vibe test-push</code> checks
+              the setup.
+            </p>
+            <p>
+              At the computer anyway? The <strong>phone</strong> button (<code>n</code>) turns
+              the messages off for every Claude, and SAVE keeps them off. To silence just one
+              chat, press <code>a</code> for the list of Claudes, pick it and press enter. It
+              stays muted when you resume it or restart vibe, until you unmute it;
+              <code>/clear</code> starts a new, unmuted chat. Messages about vibe itself, like
+              a session ending or a low battery, still come.
             </p>
           </section>
 
@@ -328,14 +337,14 @@ Mon 14 Dec                                            awake 14m 52s
             <ul>
               <li><strong>Battery guard:</strong> on battery power it stops below a limit (15% by default), so a long run can’t drain the laptop flat.</li>
               <li><strong>At the end:</strong> optionally put the machine to sleep or lock the screen when a session ends by itself, after a 10-second countdown you can cancel.</li>
-              <li><strong>Alerts:</strong> desktop notifications when a session ends, and <a href="#phone">phone messages</a> through an ntfy topic. Both say which Claude, by folder.</li>
+              <li><strong>Alerts:</strong> desktop notifications when a session ends, and <a href="#phone">phone messages</a> through an ntfy topic. Both say which Claude, by chat name and folder.</li>
               <li><strong>Scripting:</strong> <code>--headless</code> prints one line per event, and <code>vibe status</code> / <code>vibe stop</code> find and control every running vibe.</li>
             </ul>
 
             <ul class="stat-tiles" aria-label="Project at a glance">
-              <li><span class="st-num">3,406</span><span class="st-lbl">lines of Python</span></li>
+              <li><span class="st-num">3,563</span><span class="st-lbl">lines of Python</span></li>
               <li><span class="st-num">0</span><span class="st-lbl">deps beyond stdlib</span></li>
-              <li><span class="st-num">74</span><span class="st-lbl">unittest tests</span></li>
+              <li><span class="st-num">77</span><span class="st-lbl">unittest tests</span></li>
               <li><span class="st-num">2</span><span class="st-lbl">platforms</span></li>
             </ul>
           </section>
@@ -350,16 +359,16 @@ Mon 14 Dec                                            awake 14m 52s
               never your real config. Here’s vibe keeping the machine awake for its own test
               suite:
             </p>
-            <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 74 tests and passes.">
+            <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 77 tests and passes.">
               <div class="tm-bar"><span class="tm-title">~/coding/vibe</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe -- python3 -m unittest discover tests
-<span class="tm-dim">..........................................................................</span>
+<span class="tm-dim">.............................................................................</span>
 ----------------------------------------------------------------------
-Ran 74 tests in 8.679s
+Ran 77 tests in 10.416s
 
 <span class="tm-good">OK</span>
 <span class="tm-dim">vibe: `python3 -m unittest discover tests` finished — your machine can sleep again
-vibe: kept your machine awake for 9s. sleep is allowed again.</span></div>
+vibe: kept your machine awake for 11s. sleep is allowed again.</span></div>
             </div>
           </section>
 

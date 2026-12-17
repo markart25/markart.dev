@@ -9,7 +9,7 @@ vibe
   done, until a process exits, or for as long as a command runs. It can
   message your phone when a Claude finishes or needs your OK. One Python
   file, no dependencies. View on GitHub How the lock works ↓ Python curses
-  Linux + macOS standard library only ~3k LOC 74 tests A 1h 30m timer. The
+  Linux + macOS standard library only ~3.5k LOC 77 tests A 1h 30m timer. The
   Claude Code session in the table is the one that was updating this page.
 
 The problem
@@ -77,12 +77,17 @@ Phone messages
   Give vibe an ntfy topic URL ( push in the config) and it sends session-end
   and battery alerts to your phone. With the Claude hooks installed, your
   phone also gets a message for each Claude the moment it finishes or stops
-  at a permission prompt or question, naming it by folder: Claude in
-  ~/coding/site is done — waiting for you Claude in ~/coding/site needs your
-  permission All 2 Claude sessions (site, api) are waiting for you This
-  works in any mode, as long as vibe is open. At the computer anyway? The
-  phone button ( n ) turns the per-Claude messages off, and SAVE keeps them
-  off. vibe test-push checks the setup.
+  at a permission prompt or question, naming the chat and its folder: Claude
+  “Fix the nav” in ~/coding/site is done — waiting for you Claude “Fix the
+  nav” in ~/coding/site needs your permission All 2 Claude sessions (site:
+  Fix the nav, api: Auth) are waiting for you The name is the one Claude
+  Code shows, which /rename changes. This works in any mode, as long as vibe
+  is open, and vibe test-push checks the setup. At the computer anyway? The
+  phone button ( n ) turns the messages off for every Claude, and SAVE keeps
+  them off. To silence just one chat, press a for the list of Claudes, pick
+  it and press enter. It stays muted when you resume it or restart vibe,
+  until you unmute it; /clear starts a new, unmuted chat. Messages about
+  vibe itself, like a session ending or a low battery, still come.
 
 History
 -------
@@ -118,9 +123,9 @@ Safety and alerts
   machine to sleep or lock the screen when a session ends by itself, after a
   10-second countdown you can cancel. Alerts: desktop notifications when a
   session ends, and phone messages through an ntfy topic. Both say which
-  Claude, by folder. Scripting: --headless prints one line per event, and
-  vibe status / vibe stop find and control every running vibe. 3,406 lines
-  of Python 0 deps beyond stdlib 74 unittest tests 2 platforms
+  Claude, by chat name and folder. Scripting: --headless prints one line per
+  event, and vibe status / vibe stop find and control every running vibe.
+  3,563 lines of Python 0 deps beyond stdlib 77 unittest tests 2 platforms
 
 Tests
 -----
@@ -131,11 +136,11 @@ Tests
   runs in temp dirs, never your real config. Here’s vibe keeping the machine
   awake for its own test suite: ~/coding/vibe $ vibe -- python3 -m unittest
   discover
-  tests..........................................................................
+  tests.............................................................................
   ---------------------------------------------------------------------- Ran
-  74 tests in 8.679s OK vibe: `python3 -m unittest discover tests` finished
-  — your machine can sleep again vibe: kept your machine awake for 9s. sleep
-  is allowed again.
+  77 tests in 10.416s OK vibe: `python3 -m unittest discover tests` finished
+  — your machine can sleep again vibe: kept your machine awake for 11s.
+  sleep is allowed again.
 
 Install
 -------
