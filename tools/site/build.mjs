@@ -196,6 +196,9 @@ for (const page of index) {
   const said = (prop) => home.match(new RegExp(`<meta property="og:${prop}" content="([^"$\\\\]*)">`))[1];
   const inHome = [...home.matchAll(/<section class="ws [^"]*" id="([^"]+)"/g)].map((m) => m[1]).slice(1);
   if (inHome.join() !== Object.keys(WORKSPACES).join()) throw new Error(`walls.conf: the home page has the workspaces ${inHome.join(', ')}: update WORKSPACES, then run tools/og/build.mjs home`);
+  // The Action remakes the activity picture from each day's stats. Apps keep a
+  // preview picture by its address, so the address has the day in it.
+  const statsDay = JSON.parse(readFileSync(join(ROOT, 'stats.json'), 'utf8')).generated.slice(0, 10);
   const perWs = (name, normal, value) => `map $ws_asked ${name} {
     default "${normal}";
 ${inHome.map((id) => `    ${id} "${value(id, ...WORKSPACES[id])}";`).join('\n')}
@@ -242,7 +245,7 @@ map "$wall_page?$arg_ws" $ws_asked {
     default "";
 ${inHome.map((id) => `    "/?${id}" ${id};`).join('\n')}
 }
-${perWs('$ws_card', 'home', (id) => `home-${id}`)}
+${perWs('$ws_card', 'home.jpg', (id) => `home-${id}.jpg${id === 'activity' ? `?v=${statsDay}` : ''}`)}
 ${perWs('$ws_query', '', (id) => `&amp;ws=${id}`)}
 ${perWs('$ws_title', said('title'), (id, title) => `${title} · markart.dev`)}
 ${perWs('$ws_text', said('description'), (id, title, text) => text)}

@@ -71,7 +71,8 @@ const WORKSPACES = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/
 const EVENTS_URL = 'https://api.github.com/users/markart25/events/public';
 let events = null;
 if (WORKSPACES.includes('activity')) {
-  const res = await fetch(EVENTS_URL);
+  const token = process.env.GITHUB_TOKEN; // in the Action, whose address is shared with other people's builds
+  const res = await fetch(EVENTS_URL, token ? { headers: { authorization: `Bearer ${token}` } } : {});
   if (!res.ok) throw new Error(`GitHub's event feed: ${res.status}. Try again later, or the activity card would have an empty feed.`);
   events = await res.text();
 }

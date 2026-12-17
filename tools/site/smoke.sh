@@ -82,6 +82,7 @@ check "name with spaces"     "$BROWSER" "/now/?wall=my%20neighbor" 200 text/html
 check "unknown wallpaper"    "$BROWSER" "/now/?wall=nope" 200 text/html 'content="https://markart.dev/og/[a-z-][a-z-]*/now.jpg"'
 check "workspace preview"    "$BROWSER" "/?wall=sakura&ws=projects" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home-projects.jpg"'
 check "workspace, the other way round" "$BROWSER" "/?ws=research&wall=totoro" 200 text/html 'og:image" content="https://markart.dev/og/my-neighbor-totoro-sunflowers/home-research.jpg"'
+check "activity picture has its day" "$BROWSER" "/?wall=sakura&ws=activity" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home-activity.jpg?v=20[0-9-]*"'
 check "workspace in og:url"  "$BROWSER" "/?wall=sakura&ws=projects" 200 text/html 'og:url" content="https://markart.dev/?wall=sakura&amp;ws=projects"'
 check "workspace title"      "$BROWSER" "/?ws=projects"    200 text/html 'og:title" content="Things I’ve built · markart.dev"'
 check "workspace text"       "$BROWSER" "/?ws=contact"     200 text/html 'twitter:description" content="Say hi by email'

@@ -44,6 +44,24 @@ jobs:
       - name: Refresh search.json, updated.json, txt/ and deploy.json
         run: |
           node tools/site/build.mjs || echo "site: kept the committed files"
+      - name: Remake the activity workspace's link previews
+        # They show today's numbers. If this fails, the committed pictures
+        # are used. Runs in the runner's own Chrome; playwright-core goes
+        # outside the repo so it can't end up in the image.
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright-core/index.mjs
+          CHROMIUM: /usr/bin/google-chrome
+          TZ: Europe/London
+        run: |
+          npm install --silent --no-audit --no-fund --prefix /tmp/pw playwright-core@1.66.0
+          python3 -m http.server 4173 --bind 127.0.0.1 > /dev/null 2>&1 &
+          server=$!
+          trap 'kill $server' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:4173/
+          node tools/og/build.mjs home-activity
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
