@@ -210,10 +210,8 @@ const LineGraph = (() => {
     const rate = (n) => (n >= 10 ? fmt(Math.round(n)) : n.toFixed(1));
     const top = (pts) => pts.reduce((a, b) => (b.value > a.value ? b : a));
     if (range === 'all') {
-      // Every contribution since the first one, when the build has fetched
-      // them; until then every commit, which /stats.json has always had.
-      const what = stats?.history?.length ? 'contribution' : 'commit';
-      const list = what === 'contribution' ? stats.history : Object.entries(stats?.commits?.byDay || {}).map(([d, l]) => [d, l.length]);
+      // every contribution since the first one, from the stats build
+      const what = 'contribution', list = stats.history;
       const months = new Map();
       const sorted = [...list].sort((a, b) => (a[0] < b[0] ? -1 : 1));
       const end = [days[days.length - 1].date, sorted[sorted.length - 1][0]].sort().pop().slice(0, 7);
@@ -354,8 +352,9 @@ const LineGraph = (() => {
     const all = main.querySelector('[data-range="all"]');
     const ready = STATS.then((s) => {
       stats = s;
-      // nothing to draw a lifetime from
-      if (!s?.history?.length && !Object.keys(s?.commits?.byDay || {}).length) { all.hidden = true; if (range === 'all') range = 'year'; }
+      // the button is hidden until there is a whole history to draw
+      all.hidden = !s?.history?.length;
+      if (all.hidden && range === 'all') range = 'year';
     });
     if (range === 'all') await ready;
     main.querySelector('.cv-views').hidden = false;

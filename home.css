@@ -598,7 +598,8 @@ html:not(.desk-mode) [data-view="line"] .contrib-wrapper { height: 0; min-height
 .cv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: 1.8rem; margin-bottom: 0.7rem; }
 .cv-views { margin-left: auto; }
 .seg { display: flex; gap: 2px; }
-.seg[hidden] { display: none; }
+.seg[hidden], .seg button[hidden] { display: none; }
+.seg button:nth-last-child(2):has(+ [hidden]) { border-radius: 4px 9px 9px 4px; }
 .seg button {
   padding: 0.36rem 0.75rem; border: 0; border-radius: 4px;
   background: var(--surface); color: var(--muted);
