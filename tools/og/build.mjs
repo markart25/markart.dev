@@ -51,6 +51,7 @@ if (only.length) pages = pages.filter((p) => only.includes(p.slug) || only.inclu
 const SHOTS = {
   mste: 'projects/thumbs/mste.webp',
   vibe: 'projects/thumbs/vibe.webp',
+  labscreen: 'projects/thumbs/labscreen.webp',
   glare: 'projects/thumbs/glare.webp',
   'unixporn-dots': 'projects/thumbs/unixporn-dots.webp',
   'blackjack-rust': 'projects/thumbs/blackjack.webp',

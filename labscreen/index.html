@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>labscreen · markart.dev</title>
+  <meta name="description" content="A status screen for a home lab: a Raspberry Pi with a 3.5-inch display shows the health of your Docker stacks from Portainer, drawn straight onto the framebuffer.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/labscreen/">
+  <link rel="canonical" href="https://markart.dev/labscreen/">
+  <meta property="og:title" content="labscreen · markart.dev">
+  <meta property="og:description" content="A status screen for a home lab: a Raspberry Pi with a 3.5-inch display shows the health of your Docker stacks from Portainer, drawn straight onto the framebuffer.">
+  <meta property="og:image" content="https://markart.dev/og/labscreen.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/labscreen.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=26">
+  <script src="/theme.js?v=15"></script>
+  <style>
+    /* the screen is 480x320: show its pixels as they are, never wider than 3x */
+    .ls-screen { max-width: 720px; margin-left: auto; margin-right: auto; }
+    .ls-screen img { image-rendering: pixelated; background: #000; }
+    /* the panel drawing is a plot on white paper */
+    .ls-case img { background: #fff; }
+    /* the four states a stack can be in, in the screen's own colours */
+    .ls-states { list-style: none; padding: 0 !important; margin: 1.2rem 0 1.5rem; display: grid; gap: 0.45rem; }
+    .ls-states li {
+      margin: 0; padding: 0.7rem 0.95rem 0.7rem 2.5rem; position: relative;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--muted); font-size: 0.92rem; line-height: 1.5;
+    }
+    .ls-states li::before {
+      content: ""; position: absolute; left: 0.9rem; top: 0.98rem;
+      width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--dot);
+    }
+    .ls-states strong { color: var(--text); }
+    .ls-ok { --dot: rgb(0, 220, 90); }
+    .ls-warn { --dot: rgb(255, 180, 0); }
+    .ls-bad { --dot: rgb(255, 55, 55); }
+    .ls-off { --dot: rgb(120, 128, 138); }
+    /* settings and commands in the tables never break mid-word */
+    .compare-table th code, #settings td:first-child code { white-space: nowrap; }
+    .compare-table table { width: 100%; border-collapse: collapse; }
+    /* the settings table keeps readable columns on phones and scrolls sideways */
+    @media (max-width: 560px) { .compare-table { overflow-x: auto; } #settings table { min-width: 34rem; } }
+  </style>
+</head>
+<body class="sub" data-ws="projects">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-title="~/projects/labscreen/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/labscreen/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+        <article>
+          <h1>labscreen</h1>
+          <p class="meta">Python · Raspberry Pi · Portainer · 3D print</p>
+
+          <p>
+            A status screen for a home lab. A Raspberry Pi with a 3.5-inch SPI
+            touchscreen shows the health of your Docker stacks, read from Portainer,
+            plus the host’s uptime, CPU, RAM and disk, read from Glances. It sits in a
+            3D-printed 1U panel for a 10-inch rack. There is no desktop, browser or X
+            server on the Pi: one Python file draws the page and writes it straight to
+            the screen’s framebuffer, every 10 seconds.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/labscreen">View on GitHub</a>
+            <a class="btn-ghost" href="#framebuffer">How it draws ↓</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Project tags">
+            <li>Python</li>
+            <li>Raspberry Pi 3B</li>
+            <li>480×320 SPI display</li>
+            <li>Pillow + NumPy</li>
+            <li>Portainer API</li>
+            <li>Glances</li>
+            <li>systemd</li>
+            <li>3D-printed 1U mount</li>
+          </ul>
+
+          <figure class="screenshot ls-screen">
+            <img src="/projects/labscreen.png" alt="The labscreen dashboard: the title homelab, a red 1 DOWN badge and the time; 6 of 8 stacks healthy, 18 of 23 containers running, uptime 6d 3h; CPU 12%, RAM 58%, DISK 71% bars; then a two-column list of stacks with coloured dots, password-manager in red at 0/1 and mail in amber at 5/6 listed first." width="1440" height="960">
+            <figcaption>The whole screen, 480×320 pixels, drawn with the program’s built-in demo data. These aren’t my real stacks.</figcaption>
+          </figure>
+
+          <section class="anchor" id="shows">
+            <h2>What it shows</h2>
+            <ul>
+              <li><strong>Header:</strong> your title, one badge for the whole lab (<code>ALL GOOD</code>, <code>N WARN</code> or <code>N DOWN</code>) and the time.</li>
+              <li><strong>Stacks:</strong> how many of your running stacks are healthy.</li>
+              <li><strong>Running:</strong> containers running out of the total.</li>
+              <li><strong>Uptime, CPU, RAM and disk:</strong> from Glances. This part is optional and the row is left out if Glances isn’t set up. Each bar is green under 70%, amber under 90% and red from there.</li>
+              <li><strong>Stack list:</strong> two columns, problems first, so nothing broken gets hidden. If there are more stacks than fit, the last line says <code>+N more</code>.</li>
+              <li><strong>Footer:</strong> the Pi’s IP address and when it last updated.</li>
+            </ul>
+          </section>
+
+          <section class="anchor" id="colours">
+            <h2>How a stack gets its colour</h2>
+            <p>
+              Each stack is judged from the state of its containers, and the worst
+              container wins:
+            </p>
+            <ul class="ls-states">
+              <li class="ls-ok"><strong>Green.</strong> Every container is running, and healthy if it has a healthcheck.</li>
+              <li class="ls-warn"><strong>Amber.</strong> Something is paused, created or still starting its healthcheck, or part of the stack has exited with an error code while the rest runs.</li>
+              <li class="ls-bad"><strong>Red.</strong> A container is unhealthy, restarting in a loop or dead.</li>
+              <li class="ls-off"><strong>Grey.</strong> The stack is stopped. It shows as <code>off</code> and isn’t counted as a problem.</li>
+            </ul>
+            <p>
+              A container that exited with code 0 doesn’t count against its stack: one-shot
+              jobs finish that way. Containers that don’t belong to any Portainer stack are
+              grouped into one row called <code>other</code>, which is left out of the
+              stacks count.
+            </p>
+          </section>
+
+          <section class="anchor" id="data">
+            <h2>Where the numbers come from</h2>
+            <p>
+              Portainer is what manages the Docker stacks on
+              <a href="/homeserver/">my home server</a>, so labscreen asks its API, with
+              an access token, for three things: the environments, the stacks and every
+              container. Containers are matched to their stack by the
+              <code>com.docker.compose.project</code> label that Compose puts on them.
+            </p>
+            <p>
+              The host figures come from a Glances container’s web API. labscreen tries
+              API version 5, then 4, then 3, and uses the first one that answers. If
+              Glances fails, only that row disappears; the stacks still show.
+            </p>
+            <p>
+              All of the HTTP is Python’s own <code>urllib</code>. The only things
+              installed on the Pi beyond Python are Pillow, NumPy and the DejaVu fonts.
+            </p>
+            <figure class="screenshot ls-screen">
+              <img src="/projects/labscreen-offline.png" alt="The labscreen error page: a red OFFLINE badge in the header, Can't reach Portainer in large red text, the error urlopen error Errno 101 Network is unreachable, and retrying every 10s." width="1440" height="960" loading="lazy">
+              <figcaption>If Portainer can’t be reached, the screen says so, prints the error and keeps retrying. This one was made by pointing it at an address it can’t reach.</figcaption>
+            </figure>
+          </section>
+
+          <section class="anchor" id="framebuffer">
+            <h2>Straight to the framebuffer</h2>
+            <p>
+              The display shows up on the Pi as <code>/dev/fb1</code>, a file where every
+              two bytes are one pixel. labscreen draws the page as a normal image with
+              Pillow, packs it into the screen’s pixel format with NumPy, and writes the
+              bytes to that file. The screen’s size, bits per pixel and row length are
+              read from <code>/sys/class/graphics</code>, not assumed.
+            </p>
+<pre><code>def to_pixels(img, bpp, swap, bgr):
+    """PIL RGB image -&gt; numpy array in the framebuffer's pixel format."""
+    a = np.asarray(img.convert("RGB"), dtype=np.uint16)
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    if bgr:
+        r, b = b, r
+    if bpp == 16:
+        px = ((r &gt;&gt; 3) &lt;&lt; 11) | ((g &gt;&gt; 2) &lt;&lt; 5) | (b &gt;&gt; 3)
+        return px.astype("&gt;u2" if swap else "&lt;u2")
+    alpha = np.full(r.shape, 255, dtype=np.uint16)
+    return np.dstack([b, g, r, alpha]).astype(np.uint8)</code></pre>
+            <p>
+              At 16 bits per pixel that is RGB565: 5 bits of red, 6 of green and 5 of
+              blue. Cheap panels disagree about the order of those bytes and about
+              whether red or blue comes first, which is what the two flags are for.
+              <code>labscreen.py --test</code> fills the screen with four rows of red,
+              green, blue and white blocks, each row packed a different way, and you
+              pick the row that looks right:
+            </p>
+            <div class="compare-table">
+              <table>
+                <thead>
+                  <tr><th scope="col">Row that looks right</th><th scope="col">Add to <code>/etc/labscreen.env</code></th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">A</th><td>nothing</td></tr>
+                  <tr><th scope="row">B</th><td><code>FB_SWAP_BYTES=1</code></td></tr>
+                  <tr><th scope="row">C</th><td><code>FB_BGR=1</code></td></tr>
+                  <tr><th scope="row">D</th><td><code>FB_SWAP_BYTES=1</code> and <code>FB_BGR=1</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Before it draws anything, it unbinds the kernel’s text console from the
+              framebuffer and turns off the blinking cursor, so boot text doesn’t print
+              over the dashboard. A systemd unit starts it on every boot and restarts it
+              if it ever exits.
+            </p>
+          </section>
+
+          <section class="anchor" id="hardware">
+            <h2>Hardware</h2>
+            <div class="compare-table">
+              <table>
+                <thead>
+                  <tr><th scope="col">Part</th><th scope="col">Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Raspberry Pi 3B</th><td>Other Pis with the 40-pin header should work too.</td></tr>
+                  <tr><th scope="row">3.5" 480×320 SPI display</th><td>ILI9486 display driver and XPT2046 touch: the common “3.5inch RPi LCD” type that plugs onto the GPIO pins.</td></tr>
+                  <tr><th scope="row">microSD card</th><td>8 GB or more, with Raspberry Pi OS Lite (64-bit).</td></tr>
+                  <tr><th scope="row">Power supply</th><td>5 V 2.5 A micro-USB. A right-angle cable makes the rack mount much easier.</td></tr>
+                  <tr><th scope="row">Network</th><td>Ethernet (recommended) or Wi-Fi.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The display is turned on with one <code>fbtft</code> overlay line in
+              <code>/boot/firmware/config.txt</code>. The vendor’s <code>LCD-show</code>
+              scripts and the old <code>waveshare35a</code> overlay break current
+              Raspberry Pi OS, so the README says to leave them alone.
+            </p>
+<pre><code>dtparam=spi=on
+dtoverlay=fbtft,spi0-0,ili9486,width=320,height=480,regwidth=16,reset_pin=25,dc_pin=24,led_pin=18,speed=32000000,rotate=90,bgr=1</code></pre>
+            <div class="callout warn">
+              <p>
+                Avoid “HDMI” 3.5-inch screens and ones with an ST7796S or ILI9488 chip.
+                They need different settings, and some mount underneath the Pi, so they
+                won’t fit the case either.
+              </p>
+            </div>
+          </section>
+
+          <section class="anchor" id="rack">
+            <h2>Rack mount</h2>
+            <p>
+              The repo’s <code>case/</code> folder has a 1U panel for 10-inch racks. The
+              ears and mounting slots are standard 1U, and the screen sits in a tab that
+              sticks up about 28 mm above the 1U. It is designed for the top slot of a
+              rack, where there is nothing above it.
+            </p>
+            <figure class="screenshot ls-case">
+              <img src="/projects/labscreen-case.png" alt="Front view drawing of the panel, with a scale in millimetres: a strip about 254 mm wide with two mounting slots at each end, and a taller tab in the middle with a rectangular window for the screen." width="830" height="290" loading="lazy">
+              <figcaption>The panel from the front, in millimetres. The window is where the screen shows through.</figcaption>
+            </figure>
+            <div class="compare-table">
+              <table>
+                <thead>
+                  <tr><th scope="col">File</th><th scope="col">What it is</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><code>pi_panel_1u.stl</code></th><td>The faceplate: the screen window, plus four screw posts on the back.</td></tr>
+                  <tr><th scope="row"><code>pi_carrier.stl</code></th><td>The plate the Pi screws onto, which then screws to the panel.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li><strong>Printing:</strong> both files are already oriented. The panel prints front face down for a clean front, with no supports. It is 254 mm long, so the bed has to be at least that size. PLA or PETG, 0.2 mm layers, 3–4 walls, 20–30% infill.</li>
+              <li><strong>Screws:</strong> four M2.5 × 6 mm hold the Pi to the carrier, and four M3 × 10 mm hold the carrier to the panel. Both kinds cut their own thread in the plastic.</li>
+              <li><strong>Assembly:</strong> screw the Pi to the carrier before plugging the screen on, then hold the stack against the back of the panel and screw the carrier to the four posts from behind. Ethernet exits to the right and power exits downwards.</li>
+            </ul>
+            <div class="callout warn">
+              <p>
+                The posts are sized for a 19 mm stack, measured from the front of the
+                screen glass to the back of the Pi’s circuit board. If your screen and
+                header are thicker, the carrier will press the screen into the panel.
+                Check before tightening, and add washers if you need to.
+              </p>
+            </div>
+          </section>
+
+          <section class="anchor" id="install">
+            <h2>Install</h2>
+            <p>
+              The <a href="https://github.com/markart25/labscreen#installation">README</a>
+              walks through all of it, from flashing the SD card to the colour test. Once
+              the Pi boots and the screen works, the install itself is short. The settings
+              all go in <code>/etc/labscreen.env</code>:
+            </p>
+<pre><code>sudo apt install -y git python3-pil python3-numpy fonts-dejavu-core
+git clone https://github.com/markart25/labscreen.git
+cd labscreen
+
+sudo mkdir -p /opt/labscreen
+sudo cp labscreen.py /opt/labscreen/
+sudo cp labscreen.service /etc/systemd/system/
+sudo cp labscreen.env.example /etc/labscreen.env
+
+sudo nano /etc/labscreen.env        # PORTAINER_URL and PORTAINER_TOKEN
+sudo chmod 600 /etc/labscreen.env   # only root can read the token
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now labscreen</code></pre>
+            <div class="compare-table" id="settings">
+              <table>
+                <thead>
+                  <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>PORTAINER_URL</code></td><td>required</td><td>For example <code>https://192.168.1.10:9443</code>. Self-signed certificates are fine.</td></tr>
+                  <tr><td><code>PORTAINER_TOKEN</code></td><td>required</td><td>A Portainer access token.</td></tr>
+                  <tr><td><code>TITLE</code></td><td><code>homelab</code></td><td>The text in the top-left.</td></tr>
+                  <tr><td><code>GLANCES_URL</code></td><td>off</td><td>For example <code>http://192.168.1.10:61208</code>. Turns on uptime, CPU, RAM and disk.</td></tr>
+                  <tr><td><code>DISK_MOUNT</code></td><td><code>/</code></td><td>Which filesystem the DISK bar shows.</td></tr>
+                  <tr><td><code>ENDPOINT_ID</code></td><td>first environment</td><td>The Portainer environment, if you have more than one.</td></tr>
+                  <tr><td><code>REFRESH_SECONDS</code></td><td><code>10</code></td><td>How often it updates.</td></tr>
+                  <tr><td><code>FB_DEVICE</code></td><td><code>/dev/fb1</code></td><td>The screen’s framebuffer.</td></tr>
+                  <tr><td><code>FB_BGR</code>, <code>FB_SWAP_BYTES</code></td><td>off</td><td>The colour fixes from the test above.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="anchor" id="limits">
+            <h2>Things to know</h2>
+            <div class="callout warn">
+              <ul>
+                <li>The access token has the same permissions as your Portainer user. It lives only in <code>/etc/labscreen.env</code> on the Pi, readable by root, and the repo’s <code>.gitignore</code> keeps real <code>.env</code> files out.</li>
+                <li>labscreen doesn’t check Portainer’s certificate, because on a home network it is usually self-signed.</li>
+                <li>Glances serves its stats without a password. Keep port 61208 on your local network and don’t forward it on your router.</li>
+                <li>The display has a touch layer, but labscreen doesn’t use it: the page is read-only.</li>
+              </ul>
+            </div>
+          </section>
+
+          <p><a href="https://github.com/markart25/labscreen">View on GitHub</a></p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=24"></script>
+  <script src="/copy.js?v=3"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=12"></script>
+  <script src="/reading.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

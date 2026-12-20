@@ -36,6 +36,7 @@
     ['/markdots/', 'markdots', 'Hyprland dotfiles'],
     ['/dice-bot/', 'dice-bot', 'Discord dice bot'],
     ['/homeserver/', 'home server', 'self-hosted home lab'],
+    ['/labscreen/', 'labscreen', 'home lab status screen on a Raspberry Pi'],
     ['/blackjack-rust/', 'blackjack-rust', 'terminal blackjack in Rust, very little AI'],
     ['/glare/', 'glare', 'ASCII eye that watches your cursor, in Rust'],
     ['/facial-sentiment/', 'facial sentiment', 'webcam emotion CNN'],

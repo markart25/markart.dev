@@ -306,7 +306,7 @@
   let statsP = null;
   const getStats = () => (statsP ||= (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   // project page -> its repo on GitHub, where there is one
-  const REPO_OF = { mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot', 'blackjack-rust': 'blackjack-rust', glare: 'glare', 'facial-sentiment': 'facial_sentiment_analisys', 'markart-dev': 'markart.dev', markfolio: 'markart25.github.io', tennis: 'tennis' };
+  const REPO_OF = { mste: 'mste', vibe: 'vibe', labscreen: 'labscreen', markdots: 'markdots', 'dice-bot': 'dice-bot', 'blackjack-rust': 'blackjack-rust', glare: 'glare', 'facial-sentiment': 'facial_sentiment_analisys', 'markart-dev': 'markart.dev', markfolio: 'markart25.github.io', tennis: 'tennis' };
   const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 
   async function longList(dir) {

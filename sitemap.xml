@@ -30,6 +30,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://markart.dev/labscreen/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://markart.dev/facial-sentiment/</loc>
     <priority>0.8</priority>
   </url>

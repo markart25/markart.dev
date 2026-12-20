@@ -44,6 +44,11 @@ projects
     A self-hosted home lab running my sites, Nextcloud and more, all in
     Docker behind Nginx Proxy Manager.
 
+  labscreen         https://markart.dev/labscreen/
+    A status screen for a home lab: a Raspberry Pi with a 3.5-inch
+    display shows the health of your Docker stacks, in a 3D-printed rack
+    panel.
+
   blackjack-rust    https://markart.dev/blackjack-rust/
     A realistic terminal blackjack game, written with very little AI.
     Full casino rules: split, double down, dealer peek and a six-deck

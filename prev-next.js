@@ -7,6 +7,7 @@
     { slug: 'markdots',         title: 'markdots',         tag: 'Dotfiles' },
     { slug: 'dice-bot',         title: 'dice-bot',         tag: 'Discord bot' },
     { slug: 'homeserver',       title: 'home server',      tag: 'Home lab' },
+    { slug: 'labscreen',        title: 'labscreen',        tag: 'Pi status screen' },
     { slug: 'blackjack-rust',   title: 'blackjack-rust',   tag: 'Rust game' },
     { slug: 'glare',            title: 'glare',            tag: 'ASCII eye · Rust' },
     { slug: 'facial-sentiment', title: 'facial sentiment', tag: 'CNN · webcam' },
@@ -32,7 +33,7 @@
   // Only for projects with a public repo of mine.
   const REPO = {
     mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot',
-    'blackjack-rust': 'blackjack-rust', glare: 'glare',
+    'blackjack-rust': 'blackjack-rust', glare: 'glare', labscreen: 'labscreen',
     'facial-sentiment': 'facial_sentiment_analisys',
     'markart-dev': 'markart.dev', markfolio: 'markart25.github.io',
   }[path];

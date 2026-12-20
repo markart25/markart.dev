@@ -32,7 +32,7 @@
   <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=26">
-  <link rel="stylesheet" href="/home.css?v=28">
+  <link rel="stylesheet" href="/home.css?v=29">
   <script src="/theme.js?v=15"></script>
   <script type="speculationrules">
     { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
@@ -115,7 +115,7 @@
                 <div><dt>Terminal</dt><dd>kitty</dd></div>
                 <div><dt>Uptime</dt><dd id="sys-uptime">—</dd></div>
                 <div><dt>Local</dt><dd><span id="fetch-time">--:--</span> · UK</dd></div>
-                <div><dt>Projects</dt><dd id="fetch-projects">12 built · 2 PRs merged upstream</dd></div>
+                <div><dt>Projects</dt><dd id="fetch-projects">13 built · 2 PRs merged upstream</dd></div>
                 <div><dt>Research</dt><dd id="fetch-research">6 write-ups</dd></div>
                 <div><dt>GitHub</dt><dd><a class="fetch-link" href="/stats/"><span id="fetch-commits">345</span> commits · /stats →</a></dd></div>
               </dl>
@@ -173,6 +173,7 @@
           <div class="tl">
             <p class="tl-cap">timeline <span>· when each repo started, or the PR merged</span></p>
             <ol class="tl-list" reversed>
+              <li><time datetime="2026-12">dec 2026</time><a href="/labscreen/">labscreen</a></li>
               <li><time datetime="2026-12">dec 2026</time><a href="/vibe/">vibe</a></li>
               <li><time datetime="2026-12">dec 2026</time><a href="/tennis/">tennis <span>PR #95 merged</span></a></li>
               <li><time datetime="2026-12">dec 2026</time><a href="/glare/">glare</a></li>
@@ -218,7 +219,7 @@
             <ul class="tr-list"></ul>
             <button class="win-btn tr-back" type="button"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>all tools <kbd>esc</kbd></button>
           </div>
-          <script type="application/json" id="stack-map">{"python": [["/mste/", "mste", "the whole editor, about a thousand lines"], ["/vibe/", "vibe", "one file, standard library only"], ["/dice-bot/", "dice-bot", "discord.py, self-hosted in Docker"], ["/facial-sentiment/", "facial sentiment", "a PyTorch CNN + OpenCV"], ["/research/shannon-entropy/", "How compressible is English?", "character model + arithmetic coder"], ["/research/nbody/", "n-body simulation", "the first prototype"], ["/pico-adblocker/", "pico-adblocker", "MicroPython on a Pico 2 W"]], "rust": [["/blackjack-rust/", "blackjack-rust", "one main.rs, US rules"], ["/glare/", "glare", "a ray-cast ASCII eye, with crossterm and rayon"], ["/tennis/", "tennis", "added --sigs, PR #95 merged"], ["/research/nbody/", "n-body simulation", "the rewrite"]], "cpp": [["/handheld-gps/", "handheld GPS", "Arduino firmware on a XIAO ESP32-C3"]], "bash": [["/markdots/", "markdots", "the wallpaper swap is a 20-line shell script"], ["/vibe/", "vibe", "install.sh puts it on your PATH"]], "git": [["/homeserver/", "home server", "compose files live in git"], ["/markart-dev/", "markart.dev", "every edit is one git push away"], ["/tennis/", "tennis", "a PR into someone else’s repo"], ["/unixporn-dots/", "unixporn-dots", "a PR into a community gallery"]], "linux": [["/markdots/", "markdots", "Arch Linux + Hyprland"], ["/homeserver/", "home server", "Linux + Docker and a reverse proxy"], ["/dice-bot/", "dice-bot", "always on, on the home server"], ["/handheld-gps/", "handheld GPS", "built and flashed from Arch"], ["/vibe/", "vibe", "holds a systemd-inhibit sleep lock"], ["/unixporn-dots/", "unixporn-dots", "my Arch + Hyprland rice, in the gallery"]], "esp32": [["/handheld-gps/", "handheld GPS", "XIAO ESP32-C3 reading an Air530 GNSS module"]], "pico": [["/pico-adblocker/", "pico-adblocker", "a DNS ad blocker for the whole network, in MicroPython"], ["https://github.com/markart25/Marks-RP-Pico", "Marks-RP-Pico", "small MicroPython scripts: an LED sequence and a DHT11 temperature sensor"]], "rpi": [], "_notes": {"pico": "Mostly small builds, like LEDs and a soil-moisture sensor. The repo below has two of the early scripts.", "rpi": "Small builds only so far, like LEDs and sensors. Nothing big enough to write up."}}</script>
+          <script type="application/json" id="stack-map">{"python": [["/mste/", "mste", "the whole editor, about a thousand lines"], ["/vibe/", "vibe", "one file, standard library only"], ["/labscreen/", "labscreen", "one file, drawing with Pillow and NumPy"], ["/dice-bot/", "dice-bot", "discord.py, self-hosted in Docker"], ["/facial-sentiment/", "facial sentiment", "a PyTorch CNN + OpenCV"], ["/research/shannon-entropy/", "How compressible is English?", "character model + arithmetic coder"], ["/research/nbody/", "n-body simulation", "the first prototype"], ["/pico-adblocker/", "pico-adblocker", "MicroPython on a Pico 2 W"]], "rust": [["/blackjack-rust/", "blackjack-rust", "one main.rs, US rules"], ["/glare/", "glare", "a ray-cast ASCII eye, with crossterm and rayon"], ["/tennis/", "tennis", "added --sigs, PR #95 merged"], ["/research/nbody/", "n-body simulation", "the rewrite"]], "cpp": [["/handheld-gps/", "handheld GPS", "Arduino firmware on a XIAO ESP32-C3"]], "bash": [["/markdots/", "markdots", "the wallpaper swap is a 20-line shell script"], ["/vibe/", "vibe", "install.sh puts it on your PATH"]], "git": [["/homeserver/", "home server", "compose files live in git"], ["/markart-dev/", "markart.dev", "every edit is one git push away"], ["/tennis/", "tennis", "a PR into someone else’s repo"], ["/unixporn-dots/", "unixporn-dots", "a PR into a community gallery"]], "linux": [["/markdots/", "markdots", "Arch Linux + Hyprland"], ["/homeserver/", "home server", "Linux + Docker and a reverse proxy"], ["/labscreen/", "labscreen", "writes straight to the framebuffer, started by systemd"], ["/dice-bot/", "dice-bot", "always on, on the home server"], ["/handheld-gps/", "handheld GPS", "built and flashed from Arch"], ["/vibe/", "vibe", "holds a systemd-inhibit sleep lock"], ["/unixporn-dots/", "unixporn-dots", "my Arch + Hyprland rice, in the gallery"]], "esp32": [["/handheld-gps/", "handheld GPS", "XIAO ESP32-C3 reading an Air530 GNSS module"]], "pico": [["/pico-adblocker/", "pico-adblocker", "a DNS ad blocker for the whole network, in MicroPython"], ["https://github.com/markart25/Marks-RP-Pico", "Marks-RP-Pico", "small MicroPython scripts: an LED sequence and a DHT11 temperature sensor"]], "rpi": [["/labscreen/", "labscreen", "a Pi 3B with a 3.5-inch screen, in a 1U rack panel"]], "_notes": {"pico": "Mostly small builds, like LEDs and a soil-moisture sensor. The repo below has two of the early scripts.", "rpi": "Before this, only small builds like LEDs and sensors."}}</script>
         </div>
       </div>
     </section>
@@ -251,6 +252,7 @@
             <li><a class="prow" href="/markdots/" data-slug="markdots" data-repo="markdots"><span class="pr-name">markdots</span><span class="pr-tag">Hyprland · Arch · pywal16</span><span class="pr-desc">My Hyprland dotfiles for Arch Linux, themed from the wallpaper with pywal.</span></a></li>
             <li><a class="prow" href="/dice-bot/" data-slug="dice-bot" data-repo="dice-bot"><span class="pr-name">dice-bot</span><span class="pr-tag">Python · Discord · Docker</span><span class="pr-desc">A Discord dice-rolling bot, self-hosted in Docker on my home server.</span></a></li>
             <li><a class="prow" href="/homeserver/" data-slug="homeserver"><span class="pr-name">home server</span><span class="pr-tag">Docker · Linux · Self-hosted</span><span class="pr-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Nginx Proxy Manager.</span></a></li>
+            <li><a class="prow" href="/labscreen/" data-slug="labscreen" data-repo="labscreen"><span class="pr-name">labscreen</span><span class="pr-tag">Python · Raspberry Pi · Portainer</span><span class="pr-desc">A status screen for a home lab: a Raspberry Pi with a 3.5-inch display shows the health of your Docker stacks, in a 3D-printed rack panel.</span></a></li>
             <li><a class="prow" href="/blackjack-rust/" data-slug="blackjack-rust" data-repo="blackjack-rust"><span class="pr-name">blackjack-rust</span><span class="pr-tag">Rust · Terminal</span><span class="pr-desc">A realistic terminal blackjack game, written with very little AI. Full casino rules: split, double down, dealer peek and a six-deck shoe.</span></a></li>
             <li><a class="prow" href="/glare/" data-slug="glare" data-repo="glare"><span class="pr-name">glare</span><span class="pr-tag">Rust · Terminal · ASCII</span><span class="pr-desc">A 3D-shaded ASCII eye that lives in your terminal and watches your cursor. The real Rust runs on its page as WebAssembly.</span></a></li>
             <li><a class="prow" href="/facial-sentiment/" data-slug="facial-sentiment" data-repo="facial_sentiment_analisys"><span class="pr-name">facial sentiment</span><span class="pr-tag">Python · PyTorch · OpenCV</span><span class="pr-desc">A real-time webcam emotion classifier: a custom PyTorch CNN labels faces happy or sad, with OpenCV Haar for detection.</span></a></li>
@@ -325,6 +327,15 @@ browser            <span class="t-dim">address from Cloudflare DNS</span>
               <h3 class="pv-title">home server</h3>
               <p class="pv-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Nginx Proxy Manager. This page is served from it.</p>
               <p class="pv-tags">Docker · Linux · Self-hosted</p>
+            </div>
+          </article>
+
+          <article class="pv" data-slug="labscreen">
+            <div class="pv-media pv-screen"><img src="/projects/thumbs/labscreen.webp" alt="labscreen's dashboard on its 480 by 320 screen: 6 of 8 stacks healthy, 18 of 23 containers running, CPU, RAM and disk bars, and a list of stacks with coloured dots" width="1440" height="960" loading="lazy" decoding="async"></div>
+            <div class="pv-text">
+              <h3 class="pv-title">labscreen</h3>
+              <p class="pv-desc">A Raspberry Pi with a 3.5-inch screen that shows the health of your Docker stacks from Portainer, plus the host’s CPU, RAM, disk and uptime. One Python file draws straight onto the framebuffer, with no desktop.</p>
+              <p class="pv-tags">Python · Raspberry Pi · Portainer · 3D print</p>
             </div>
           </article>
 
@@ -759,12 +770,12 @@ browser            <span class="t-dim">address from Cloudflare DNS</span>
   </main>
 
   <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=23"></script>
+  <script src="/desk.js?v=24"></script>
   <script src="/boot.js?v=3"></script>
   <script src="/workspaces.js?v=24"></script>
   <script src="/tiling.js?v=6"></script>
   <script src="/stack.js?v=2"></script>
-  <script src="/term.js?v=13"></script>
+  <script src="/term.js?v=14"></script>
   <script src="/github.js?v=32"></script>
   <script src="/badges.js?v=5"></script>
   <script src="/effects.js?v=11"></script>
