@@ -23,9 +23,9 @@ Gaming PC
 ---------
   OS Windows — kept around for games and anti-cheat that won't run on Linux
 
-HP Envy — home server
+HP Omen — home server
 ---------------------
-  Hardware an older HP Envy laptop from around 2020, sitting on a shelf with
+  Hardware an older HP Omen laptop from around 2020, sitting on a shelf with
   the lid shut OS Debian Services Docker managed with Portainer — Nextcloud,
   Vaultwarden, nginx-proxy-manager, Cloudflare DDNS, a mail server, the dice
   bot and markart.dev more on the home server page →

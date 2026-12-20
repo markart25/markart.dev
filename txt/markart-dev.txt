@@ -74,7 +74,7 @@ Pipeline
   push goes live the next morning, not the next minute. The workflow also
   runs on its own once a day, so the contribution graph on the activity
   workspace keeps up even when I haven’t pushed anything. The home server is
-  an old HP Envy laptop from around 2020, behind my home router, which
+  an old HP Omen laptop from around 2020, behind my home router, which
   forwards ports 80 and 443 to Nginx Proxy Manager on it. If the box is off,
   the site is off, a tradeoff I’m fine with.
 

@@ -35,7 +35,7 @@ Timeline
   picks its palette from the wallpaper, and deploys straight to GitHub
   Pages. Single commit, no history before it. 10 Jun 2026 · 16:58 Added a
   LICENSE That's it. No further commits to the repo after this one. Jul–Sep
-  2026 Home server grows up alongside it Envy laptop running Debian +
+  2026 Home server grows up alongside it Omen laptop running Debian +
   Docker, dice-bot moves onto it, then Nextcloud, Vaultwarden, mail, Nginx
   Proxy Manager and cloudflare-ddns end up on it, under artyukhov.co.uk.
   markfolio keeps sitting on GitHub Pages, untouched. 14 Oct 2026 · 15:24

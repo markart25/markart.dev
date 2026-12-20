@@ -4,7 +4,7 @@ home server
   https://markart.dev/homeserver/
 
   home server Docker · Linux · Self-hosted A small home lab sitting on a
-  shelf in my flat: an old HP Envy laptop from around 2020, running Linux +
+  shelf in my flat: an old HP Omen laptop from around 2020, running Linux +
   Docker, a reverse proxy, and a handful of services I don't want to pay a
   cloud bill for. This very site is served from it. Cloudflare only handles
   the DNS: my router forwards ports 80 and 443 straight to Nginx Proxy
