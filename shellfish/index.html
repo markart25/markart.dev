@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="expect" href="#desk-ready" blocking="render">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>shellfish · markart.dev</title>
+  <meta name="description" content="A split-screen terminal in Rust: a local AI model suggests shell commands on the left, next to your real shell on the right. It types them for you to review and never runs anything.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/shellfish/">
+  <link rel="canonical" href="https://markart.dev/shellfish/">
+  <meta property="og:title" content="shellfish · markart.dev">
+  <meta property="og:description" content="A split-screen terminal in Rust: a local AI model suggests shell commands on the left, next to your real shell on the right. It types them for you to review and never runs anything.">
+  <meta property="og:image" content="https://markart.dev/og/shellfish.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/shellfish.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=26">
+  <script src="/theme.js?v=15"></script>
+  <style>
+    /* keys and settings in the tables never break mid-word */
+    .compare-table table { width: 100%; border-collapse: collapse; }
+    .compare-table th kbd, .compare-table td:first-child code { white-space: nowrap; }
+    @media (max-width: 560px) { .compare-table { overflow-x: auto; } #keys table, #integration table { min-width: 30rem; } }
+    /* the three risk badges, in the app's own words */
+    .sf-badges { list-style: none; padding: 0 !important; margin: 1.2rem 0 1.5rem; display: grid; gap: 0.45rem; }
+    .sf-badges li {
+      margin: 0; padding: 0.7rem 0.95rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--muted); font-size: 0.92rem; line-height: 1.5;
+    }
+    .sf-badges b {
+      display: inline-block; margin-right: 0.6rem; padding: 0.05rem 0.5rem; border-radius: 4px;
+      font: 700 0.7rem/1.5 var(--font-mono); letter-spacing: 0.06em; color: #0b0b10; background: var(--c);
+    }
+    .sf-safe { --c: #7be3b4; } .sf-warn { --c: #f3c969; } .sf-danger { --c: #f58a8a; }
+  </style>
+</head>
+<body class="sub" data-ws="projects">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <div class="bar-left">
+      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg></a>
+      <nav class="bar-ws" aria-label="Workspaces">
+        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
+        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
+        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
+        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
+        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
+        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
+        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
+      </nav>
+    </div>
+    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <div class="bar-right">
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main" data-title="~/projects/shellfish/README.md">
+    <div class="win-head">
+      <span class="wh-path">~/projects/shellfish/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+        <article>
+          <h1>shellfish</h1>
+          <p class="meta">Rust · TUI · Ollama · local AI</p>
+
+          <p>
+            A split-screen terminal for people who know what they want but not the
+            exact flags. On the left, a chat with a local AI model, run by
+            <a href="https://ollama.com">Ollama</a>, that turns plain-English requests
+            into shell commands. On the right, your real shell (zsh, fish or bash),
+            with colours, <code>vim</code>, <code>less</code> and Ctrl+C all behaving
+            normally. The AI never runs anything: it types the command at your prompt,
+            and you read it and press Enter yourself.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/shellfish">View on GitHub</a>
+            <a class="btn-ghost" href="#never-runs">Why it can’t run anything ↓</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Project tags">
+            <li>Rust</li>
+            <li>ratatui</li>
+            <li>tokio</li>
+            <li>Ollama</li>
+            <li>portable-pty + vt100</li>
+            <li>zsh · fish · bash</li>
+            <li>~7.6k LOC</li>
+            <li>79 tests</li>
+            <li>MIT</li>
+          </ul>
+
+          <figure class="screenshot">
+            <img src="/projects/shellfish.png" alt="shellfish in kitty. Left pane: the request find the biggest file inside of Downloads, and a suggestion card with the command du -sh Downloads/* | sort -hr | head -n 1, a short explanation and a SAFE badge. Right pane: a bash shell showing fastfetch, then the same command typed and run, printing a 2.9G Linux Mint ISO." width="2482" height="1484">
+            <figcaption>Asked in plain English on the left, with the model qwen3:4b. The command was typed into bash on the right, and I pressed Enter.</figcaption>
+          </figure>
+
+          <section class="anchor" id="use">
+            <h2>How you use it</h2>
+            <p>
+              Focus starts in the shell, and while it is there every key goes to the
+              shell. App actions sit behind a tmux-style prefix, Ctrl+Space by default.
+              The quick way through is four steps:
+            </p>
+            <ol>
+              <li>Press <kbd>Ctrl+Space</kbd> then <kbd>Tab</kbd> to move to the AI pane.</li>
+              <li>Type a request, such as <em>show disk usage of this folder</em>, and press <kbd>Enter</kbd>. The reply streams in as a card: the command, a short explanation and a risk badge.</li>
+              <li>Press <kbd>Enter</kbd> on the empty input. The command is typed at your prompt and focus moves to the shell.</li>
+              <li>Read it, then press <kbd>Enter</kbd> to run it, or <kbd>Ctrl+C</kbd> to drop it.</li>
+            </ol>
+            <p>
+              From a card you can also edit the command first, copy it, or ask again for
+              a different one.
+            </p>
+          </section>
+
+          <section class="anchor" id="never-runs">
+            <h2>Why it can’t run anything</h2>
+            <p>
+              “Send to shell” writes the command into the shell’s terminal and never a
+              carriage return, so Enter is always yours. Before anything is typed, every
+              control character is stripped out, so a model can’t smuggle in an Enter, an
+              Escape, or an early end to a paste:
+            </p>
+<pre><code>/// Make a command safe to type at a prompt: no control characters (which
+/// could press Enter or end a bracketed paste), and newlines only inside a
+/// bracketed paste, where the shell inserts them without running anything.
+pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt; {
+    let cleaned: String = command
+        .trim()
+        .chars()
+        .map(|c| if c == '\t' { ' ' } else { c })
+        .filter(|c| *c == '\n' || !c.is_control())
+        .collect();
+    if bracketed {
+        let mut v = b"\x1b[200~".to_vec();
+        v.extend_from_slice(cleaned.as_bytes());
+        v.extend_from_slice(b"\x1b[201~");
+        v
+    } else {
+        // Join lines so nothing is executed: continuation lines get a space,
+        // separate commands get "; ".
+        …
+    }
+}</code></pre>
+            <p>
+              When the shell has bracketed paste on, a multi-line command goes in as a
+              paste, which the shell inserts without running. Without it, the lines are
+              joined into one. The prompt line is cleared with Ctrl+U first, and if a
+              command is already running in the shell, typing needs an extra
+              confirmation.
+            </p>
+          </section>
+
+          <section class="anchor" id="danger">
+            <h2>Risky commands</h2>
+            <p>
+              The model gives its own opinion of the risk, and the card shows it
+              (“model: low risk”). But the badge and the confirmation come only from
+              rules that run locally, whatever the model claims:
+            </p>
+            <ul class="sf-badges">
+              <li class="sf-safe"><b>SAFE</b>Nothing matched. Typed as soon as you ask.</li>
+              <li class="sf-warn"><b>WARNING</b>For example <code>sudo</code> on its own.</li>
+              <li class="sf-danger"><b>DANGER</b>Needs a second confirmation before it is even typed.</li>
+            </ul>
+            <p>
+              The danger rules cover <code>rm -rf</code> on <code>/</code>,
+              <code>~</code>, system paths or wildcards, <code>dd of=</code>,
+              <code>mkfs</code>, writes to disk devices, <code>chmod -R 777</code>, fork
+              bombs, <code>curl … | sh</code>, <code>git push --force</code>,
+              <code>git reset --hard</code> and more.
+            </p>
+            <p>
+              It isn’t one big regex. The checker splits the line into simple commands
+              the way a shell would, respecting quotes, then peels off wrappers such as
+              <code>sudo</code>, <code>env</code> and <code>xargs</code>, and looks inside
+              <code>sh -c '…'</code>, <code>find -exec</code> and <code>$(…)</code>.
+              Anything dangerous inside <code>sudo</code> stays dangerous. A command you
+              edit is checked again, and you can add your own patterns in the config:
+            </p>
+<pre><code>[[danger.rules]]
+pattern = '\bterraform\s+destroy\b'
+level = "danger"
+reason = "destroys infrastructure"</code></pre>
+          </section>
+
+          <section class="anchor" id="shell">
+            <h2>A real shell</h2>
+            <p>
+              The right pane is not a text box that pretends. Your shell runs in a
+              pseudo-terminal (<code>portable-pty</code>), its output is parsed by a
+              terminal emulator (<code>vt100</code>) and drawn with
+              <code>tui-term</code>: colours, cursor shapes, the mouse, full-screen
+              programs, resizing and 10,000 lines of scrollback.
+            </p>
+            <p>Some of what that took:</p>
+            <ul>
+              <li><strong>Answering questions.</strong> Programs ask the terminal where the cursor is and what it supports. Without answers, fish, ncurses and crossterm programs stall or time out, so shellfish replies to those queries itself.</li>
+              <li><strong>A missing escape code.</strong> The <code>vt100</code> crate lacks REP, “repeat the last character”, which ncurses programs rely on. shellfish tracks the last printed character and expands it.</li>
+              <li><strong>Floods.</strong> Shell output reaches the UI through a small bounded channel. A program that floods output, like <code>yes</code>, blocks on its terminal as it would in a real one, so Ctrl+C takes effect at once.</li>
+              <li><strong>Keys.</strong> What reaches the shell is byte for byte what kitty would send. Pressing the prefix twice sends it through.</li>
+            </ul>
+          </section>
+
+          <section class="anchor" id="integration">
+            <h2>Knowing what you ran</h2>
+            <p>
+              shellfish starts your shell with tiny hooks that print
+              <a href="https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md">OSC 133</a>
+              markers around each command, so it knows the command line, its exit code
+              and its output. Your dotfiles are never modified:
+            </p>
+            <div class="compare-table">
+              <table>
+                <thead>
+                  <tr><th scope="col">Shell</th><th scope="col">How the hooks get in</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">zsh</th><td>A temporary <code>ZDOTDIR</code> whose startup files each source your real one first. Then the hooks are added and <code>ZDOTDIR</code> is put back.</td></tr>
+                  <tr><th scope="row">fish</th><td><code>--init-command</code>, which runs after your <code>config.fish</code>. fish 4’s own OSC 133 markers are understood too.</td></tr>
+                  <tr><th scope="row">bash</th><td><code>--rcfile</code> with a file that sources <code>~/.bashrc</code> first.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              That is what makes <strong>explain last error</strong> work. When a command
+              fails, a hint appears; <kbd>Ctrl+Space</kbd> <kbd>e</kbd> sends the failed
+              command, its exit code and its recent output to the model, and the fix
+              comes back as a normal suggestion card. With any other shell it falls back
+              to the text visible on screen.
+            </p>
+          </section>
+
+          <section class="anchor" id="model">
+            <h2>The model</h2>
+            <p>
+              Everything runs through Ollama, on your own machine or another one on your
+              network. The default model is <code>qwen3:4b</code>, and any chat model in
+              Ollama works. Replies are constrained to a small JSON shape (command,
+              explanation, risk), which keeps a model that small reliable, and the
+              partial JSON is decoded as it streams so the command appears token by
+              token. Thinking is switched off, and any <code>&lt;think&gt;</code> text is
+              stripped anyway.
+            </p>
+            <p>
+              If Ollama is down, the shell keeps working and the chat tells you how to
+              start it.
+            </p>
+<pre><code>shellfish                       # uses $SHELL and the config file
+shellfish --model llama3.2:3b   # another model for this session
+shellfish --host 192.168.1.50   # a remote Ollama (port 11434 is implied)
+shellfish --shell /usr/bin/fish</code></pre>
+          </section>
+
+          <section class="anchor" id="keys">
+            <h2>Keys</h2>
+            <div class="compare-table">
+              <table>
+                <thead>
+                  <tr><th scope="col">Prefix, then</th><th scope="col">Action</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row"><kbd>Tab</kbd></th><td>Switch between the AI and shell panes</td></tr>
+                  <tr><th scope="row"><kbd>e</kbd></th><td>Explain the last failed command</td></tr>
+                  <tr><th scope="row"><kbd>m</kbd></th><td>Pick a model</td></tr>
+                  <tr><th scope="row"><kbd>z</kbd></th><td>Zoom the focused pane to full width</td></tr>
+                  <tr><th scope="row"><kbd>&lt;</kbd> <kbd>&gt;</kbd></th><td>Shrink or grow the AI pane</td></tr>
+                  <tr><th scope="row"><kbd>PgUp</kbd></th><td>Scroll back through shell output</td></tr>
+                  <tr><th scope="row"><kbd>c</kbd></th><td>Clear the chat and the model’s memory of it</td></tr>
+                  <tr><th scope="row"><kbd>?</kbd></th><td>Show the whole key list</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              In the AI pane, <kbd>Alt+e</kbd> edits the selected command before typing
+              it, <kbd>Alt+y</kbd> copies it and <kbd>Alt+r</kbd> asks again. The prefix,
+              the split, the colours and the rest live in
+              <code>~/.config/shellfish/config.toml</code>, written with comments on the
+              first run. <code>theme = "pywal"</code> makes the accents and borders
+              follow your wallpaper.
+            </p>
+          </section>
+
+          <section class="anchor" id="tests">
+            <h2>Tests</h2>
+            <p>
+              <code>cargo test</code> runs 72 unit tests and 7 tests that drive a real
+              pseudo-terminal. The unit tests cover the danger checker, the reply
+              parser, the config, key and paste encoding, the double confirmation for
+              dangerous commands, and drawing every dialog at many terminal sizes, down
+              to 1×1. The terminal tests start real zsh, bash and fish sessions, where
+              they are installed, and check exit codes, captured output, that your own
+              startup files still load, and Ctrl+C.
+            </p>
+            <p>
+              <code>examples/drive.rs</code> runs any program, shellfish included, inside
+              a scripted terminal, feeds it keys and prints the screen. That is how the
+              end-to-end checks were done.
+            </p>
+          </section>
+
+          <section class="anchor" id="install">
+            <h2>Install</h2>
+            <p>It builds from source with Rust 1.88 or newer:</p>
+<pre><code>git clone https://github.com/markart25/shellfish.git
+cd shellfish
+cargo build --release
+install -Dm755 target/release/shellfish ~/.local/bin/shellfish
+
+ollama pull qwen3:4b    # or any other chat model
+shellfish</code></pre>
+            <p>
+              It needs Ollama with a model pulled, and <code>wl-clipboard</code> for
+              copying on Wayland (<code>xclip</code> or <code>xsel</code> on X11).
+            </p>
+          </section>
+
+          <section class="anchor" id="limits">
+            <h2>Limits</h2>
+            <div class="callout warn">
+              <ul>
+                <li>The inner terminal has no kitty graphics, kitty keyboard protocol or sixel.</li>
+                <li>Selecting text uses kitty’s own selection (hold Shift). There is no in-app copy mode for scrollback yet.</li>
+                <li>The bash hooks use a <code>DEBUG</code> trap, which conflicts with bash-preexec. zsh and fish don’t have this problem.</li>
+                <li>“Explain last error” can’t see the output of full-screen programs.</li>
+                <li>Chat history and the model you picked last only for the session.</li>
+                <li>Ollama has no authentication, so only expose a remote one on a network you trust.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="anchor" id="next">
+            <h2>What's next</h2>
+            <div class="callout tip">
+              <p><strong>Ideas for later.</strong> Nothing promised:</p>
+              <ul>
+                <li>A fine-tuned model of its own, trained on the same command, explanation and risk shape.</li>
+                <li><code>tldr</code> pages next to suggestions.</li>
+                <li>An in-app copy mode, and explaining selected scrollback text.</li>
+                <li>Remembering the model choice, and optionally the chat, between sessions.</li>
+              </ul>
+            </div>
+          </section>
+
+          <p><a href="https://github.com/markart25/shellfish">View on GitHub</a></p>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/transition.js?v=2"></script>
+  <script src="/desk.js?v=25"></script>
+  <script src="/copy.js?v=3"></script>
+  <script src="/effects.js?v=11"></script>
+  <script src="/prev-next.js?v=13"></script>
+  <script src="/reading.js?v=2"></script>
+  <div id="desk-ready" hidden></div>
+</body>
+</html>

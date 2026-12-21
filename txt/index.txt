@@ -33,6 +33,11 @@ projects
     Keeps your machine awake while Claude Code works: on a timer, until
     a time of day, or until Claude is done.
 
+  shellfish         https://markart.dev/shellfish/
+    A split-screen terminal: a local AI model suggests shell commands
+    next to your real shell. It types them for you to review and never
+    runs anything.
+
   markdots          https://markart.dev/markdots/
     My Hyprland dotfiles for Arch Linux, themed from the wallpaper with
     pywal.

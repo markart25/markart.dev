@@ -33,6 +33,7 @@
   const PROJECTS = [
     ['/mste/', 'mste', 'nano-style terminal editor'],
     ['/vibe/', 'vibe', 'keeps the machine awake for Claude Code'],
+    ['/shellfish/', 'shellfish', 'local AI suggests commands beside a real shell'],
     ['/markdots/', 'markdots', 'Hyprland dotfiles'],
     ['/dice-bot/', 'dice-bot', 'Discord dice bot'],
     ['/homeserver/', 'home server', 'self-hosted home lab'],

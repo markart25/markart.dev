@@ -4,6 +4,7 @@
   const ORDER = [
     { slug: 'mste',             title: 'mste',             tag: 'Terminal editor' },
     { slug: 'vibe',             title: 'vibe',             tag: 'Sleep lock TUI' },
+    { slug: 'shellfish',        title: 'shellfish',        tag: 'AI + shell TUI · Rust' },
     { slug: 'markdots',         title: 'markdots',         tag: 'Dotfiles' },
     { slug: 'dice-bot',         title: 'dice-bot',         tag: 'Discord bot' },
     { slug: 'homeserver',       title: 'home server',      tag: 'Home lab' },
@@ -33,7 +34,7 @@
   // Only for projects with a public repo of mine.
   const REPO = {
     mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot',
-    'blackjack-rust': 'blackjack-rust', glare: 'glare', labscreen: 'labscreen',
+    'blackjack-rust': 'blackjack-rust', glare: 'glare', labscreen: 'labscreen', shellfish: 'shellfish',
     'facial-sentiment': 'facial_sentiment_analisys',
     'markart-dev': 'markart.dev', markfolio: 'markart25.github.io',
   }[path];

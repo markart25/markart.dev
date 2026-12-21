@@ -52,6 +52,7 @@ const SHOTS = {
   mste: 'projects/thumbs/mste.webp',
   vibe: 'projects/thumbs/vibe.webp',
   labscreen: 'projects/thumbs/labscreen.webp',
+  shellfish: 'projects/thumbs/shellfish.webp',
   glare: 'projects/thumbs/glare.webp',
   'unixporn-dots': 'projects/thumbs/unixporn-dots.webp',
   'blackjack-rust': 'projects/thumbs/blackjack.webp',
