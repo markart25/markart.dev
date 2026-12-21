@@ -323,7 +323,11 @@ shellfish --shell /usr/bin/fish</code></pre>
 
           <section class="anchor" id="install">
             <h2>Install</h2>
-            <p>It builds from source with Rust 1.88 or newer:</p>
+            <p>On Arch, the repo has a <code>PKGBUILD</code> that builds the latest <code>main</code> as a package:</p>
+<pre><code>git clone https://github.com/markart25/shellfish.git
+cd shellfish/packaging
+makepkg -si</code></pre>
+            <p>Anywhere else, it builds from source with Rust 1.88 or newer:</p>
 <pre><code>git clone https://github.com/markart25/shellfish.git
 cd shellfish
 cargo build --release

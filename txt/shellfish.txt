@@ -135,12 +135,14 @@ Tests
 
 Install
 -------
-  It builds from source with Rust 1.88 or newer: git clone
-  https://github.com/markart25/shellfish.git cd shellfish cargo build
-  --release install -Dm755 target/release/shellfish ~/.local/bin/shellfish
-  ollama pull qwen3:4b # or any other chat model shellfish It needs Ollama
-  with a model pulled, and wl-clipboard for copying on Wayland ( xclip or
-  xsel on X11).
+  On Arch, the repo has a PKGBUILD that builds the latest main as a package:
+  git clone https://github.com/markart25/shellfish.git cd
+  shellfish/packaging makepkg -si Anywhere else, it builds from source with
+  Rust 1.88 or newer: git clone https://github.com/markart25/shellfish.git
+  cd shellfish cargo build --release install -Dm755 target/release/shellfish
+  ~/.local/bin/shellfish ollama pull qwen3:4b # or any other chat model
+  shellfish It needs Ollama with a model pulled, and wl-clipboard for
+  copying on Wayland ( xclip or xsel on X11).
 
 Limits
 ------
