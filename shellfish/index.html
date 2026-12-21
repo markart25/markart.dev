@@ -330,11 +330,14 @@ makepkg -si</code></pre>
             <p>Anywhere else, it builds from source with Rust 1.88 or newer:</p>
 <pre><code>git clone https://github.com/markart25/shellfish.git
 cd shellfish
-cargo build --release
-install -Dm755 target/release/shellfish ~/.local/bin/shellfish
+cargo install --path . --locked   # installs to ~/.cargo/bin/shellfish
 
 ollama pull qwen3:4b    # or any other chat model
 shellfish</code></pre>
+            <p>
+              Run the same <code>cargo install</code> again after pulling updates;
+              <code>cargo uninstall shellfish</code> removes it.
+            </p>
             <p>
               It needs Ollama with a model pulled, and <code>wl-clipboard</code> for
               copying on Wayland (<code>xclip</code> or <code>xsel</code> on X11).
