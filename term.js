@@ -33,7 +33,8 @@
   };
 
   /* ---------- output ---------- */
-  const scrollDown = () => { scroller.scrollTop = scroller.scrollHeight; };
+  // on small screens the terminal is as long as what it says, and the page scrolls
+  const scrollDown = () => { if (Desk.roomy()) scroller.scrollTop = scroller.scrollHeight; else if (document.activeElement === input) input.scrollIntoView({ block: 'center' }); };
   function line(text = '', cls = '') {
     const p = document.createElement('p');
     p.className = `term-o ${cls}`.trim();

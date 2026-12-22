@@ -15,7 +15,12 @@
   const ROOMY = matchMedia('(min-width: 900px) and (min-height: 540px) and (min-aspect-ratio: 1/1)');
   const layout = () => root.classList.toggle('desk', ROOMY.matches);
   layout();
-  ROOMY.addEventListener('change', () => { layout(); document.dispatchEvent(new CustomEvent('layout-change')); });
+  // The first section shows before the scripts are in, unless the link asks for another
+  if (/[?&]ws=./.test(location.search) || location.hash.length > 1) root.classList.add('to-section');
+  // If one of them never arrives, home is simply all of its sections, one after another
+  let whole = true;
+  addEventListener('DOMContentLoaded', () => { if (document.querySelector('main.home') && !window.Desk?.home) { whole = false; root.classList.remove('js', 'desk'); } });
+  ROOMY.addEventListener('change', () => { if (!whole) return; layout(); document.dispatchEvent(new CustomEvent('layout-change')); });
   const WALLPAPERS = [
     '/wallpaper.jpg',
     '/wallpapers/a_building_with_a_flag_on_the_roof.jpg',

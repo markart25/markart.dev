@@ -137,7 +137,6 @@
     benching = true;
     // a new start in the middle would be overwritten when the bodies are put back
     btnBench.disabled = slider.disabled = btnReset.disabled = true;
-    const wasRunning = running;
     const keep = { n, px, py, pz, vx, vy, vz, ax, ay, az, mass };
     const sizes = [100, 200, 400, 800, 1600];
     const results = [];
@@ -162,7 +161,7 @@
     benchNote.textContent = `${fmt(last.size / first.size)}× the bodies took ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× as long in this browser. n² predicts ${fmt((last.size / first.size) ** 2)}×. Each size was run for about a tenth of a second and averaged.`;
     benching = false;
     btnBench.disabled = slider.disabled = btnReset.disabled = false;
-    if (wasRunning && !raf) raf = requestAnimationFrame(frame);
+    if (running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
   });
   function renderBars(results) {
     const max = Math.max(...results.map((r) => r.t), 1e-6);

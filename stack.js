@@ -64,7 +64,7 @@
       list.appendChild(li);
     });
     if (path) path.textContent = `Made with ${name}`;
-    if (hint) hint.textContent = 'esc to go back';
+    if (hint) hint.textContent = matchMedia('(pointer: coarse)').matches ? '' : 'esc to go back';
     tools.forEach((t) => t.setAttribute('aria-pressed', String(t === tool)));
     const wasOpen = !panel.hidden;
     panel.hidden = false;

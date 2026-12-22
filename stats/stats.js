@@ -15,7 +15,8 @@
   const load = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [stats, contribs] = await Promise.all([window.Desk?.stats?.() ?? load('/stats.json'), load('/contributions.json')]);
   if (signal?.aborted) return;
-  if (!stats && !contribs) { $('stats-offline').hidden = false; return; }
+  if (!stats) $('stats-offline').hidden = false;
+  if (!stats && !contribs) return;
 
   /* ---------- tooltip: one element shared by every mark ---------- */
   const tip = el('div', 'stats-tip');

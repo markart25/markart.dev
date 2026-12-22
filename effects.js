@@ -138,10 +138,12 @@ function initBackToTop(doc, signal) {
     else window.scrollTo({ top: 0, behavior: smooth });
   });
 
-  let ticking = false;
+  let ticking = false, was = 0, up = false;
   const update = () => {
     const y = inner() ? scroller.scrollTop : window.scrollY;
-    btn.classList.toggle('visible', y > 600);
+    // on a phone it would lie over the words: only once you turn back up
+    if (Math.abs(y - was) > 6) { up = y < was; was = y; }
+    btn.classList.toggle('visible', y > 600 && (up || innerWidth > 720));
     ticking = false;
   };
   const onScroll = () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } };

@@ -88,11 +88,15 @@ body {
 }
 html.desk, html.desk body { height: 100%; overflow: hidden; }
 #dust { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; height: 100lvh; touch-action: pan-y; cursor: grab; }
+#dust { opacity: 0; transition: opacity 0.4s; }
+.dusted #dust { opacity: 1; } /* until something is drawn it would be a black window */
 #dust:active { cursor: grabbing; }
 html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
+/* on phones the dust lies under the page, so the page hands sideways swipes on to it; not once you have zoomed in, when they move the view */
+html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
 /* no WebGL: the wallpaper as a picture, darkened so words can stand on it */
 .no-dust body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(color-mix(in oklab, var(--bg) 80%, transparent), color-mix(in oklab, var(--bg) 80%, transparent)), var(--picture, none) center / cover; }
-html:not(.js) #dust { display: none; }
+html:not(.js) :is(#dust, .bar button) { display: none; } /* they do nothing without it */
 
 ::selection { background: var(--accent); color: var(--on-accent); }
 ::highlight(found) { background: var(--accent); color: var(--on-accent); }
@@ -153,8 +157,9 @@ kbd, .kbd { display: inline-block; min-width: 1.6em; padding: 0.08em 0.42em; bor
 @media (max-width: 1240px) { .bar-nav a, .bar-mod { padding: 0 8px; } .wc-name, .bl-label { display: none; } }
 html:not(.desk) .bar { gap: 0; background: color-mix(in oklab, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); --bar-h: 50px; padding: 0 14px; }
 html:not(.desk) { --bar-h: 50px; }
-html:not(.desk) .bar-nav { flex: 1; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 22px), transparent); mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 22px), transparent); padding: 0 14px; }
-html:not(.desk) .bar-nav a { flex: none; }
+html:not(.desk) .bar-nav { flex: 1; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 22px), transparent); mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 22px), transparent); padding: 0 24px 0 14px; }
+html:not(.desk) .bar-nav a { flex: none; position: relative; }
+html:not(.desk) .bar-nav a::after { content: ""; position: absolute; inset: -9px 0; } /* easier to hit than it looks */
 html:not(.desk) :is(.bar-clock, .bar-logo span) { display: none; }
 html:not(.desk) .bar-mod { padding: 0 7px; }
 @media (max-width: 460px) { .wc-dots b:nth-child(even) { display: none; } }
@@ -209,7 +214,7 @@ html.desk .doc-toc { display: block; position: fixed; z-index: 21; left: var(--m
 
 .doc-foot { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; margin-top: 3.2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted-soft); }
 .doc-foot a { color: var(--muted); }
-html:not(.desk) .doc-foot { padding-right: 4rem; } /* room for the button back to the top */
+html:not(.desk) .doc { padding-bottom: 5.2rem; } /* room for the button back to the top */
 
 /* ---------- The words ---------- */
 article { font-size: 16.5px; line-height: 1.62; }
@@ -245,7 +250,7 @@ article :not(pre) > code { overflow-wrap: anywhere; }
 .btn-primary, .btn-ghost, .demo-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 42px; padding: 0.5rem 1rem; border: 0; border-radius: 8px; font: 600 15.5px/1.2 var(--font-body); letter-spacing: -0.012em; text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .btn-primary, .demo-btn.is-primary, .demo-btn.primary { background: var(--accent); color: var(--on-accent); }
 .btn-ghost, .demo-btn { background: var(--surface-strong); color: var(--text); }
-:is(.btn-primary, .btn-ghost, .demo-btn):hover { background: var(--text); color: var(--bg); }
+@media (hover: hover) { :is(.btn-primary, .btn-ghost, .demo-btn):hover { background: var(--text); color: var(--bg); } } /* a tap would leave it like that */
 .demo-btn { min-height: 36px; padding: 0.4rem 0.85rem; font-size: 14px; }
 .demo-btn[disabled] { opacity: 0.5; cursor: default; background: var(--surface-strong); color: var(--text); }
 .wb-ico { width: 1em; height: 1em; flex: none; }
@@ -298,7 +303,9 @@ html.desk .stat-tiles:has(> :nth-child(6):last-child) { grid-template-columns: r
 .compare-table, .sigs-table { width: 100%; margin: 1.5rem 0; border-collapse: collapse; font-size: 15px; }
 :is(.compare-table, .sigs-table) :is(th, td) { padding: 0.55rem 1rem 0.55rem 0; border-top: 1px solid var(--border); text-align: left; vertical-align: top; font-weight: 400; }
 :is(.compare-table, .sigs-table) thead th { border-top: 0; color: var(--muted-soft); font-size: 13.5px; }
+div.compare-table { overflow-x: auto; }
 .compare-table table { width: 100%; border-collapse: collapse; }
+.compare-table :is(th, td):last-child { padding-right: 0; }
 .compare-table tbody th { font-weight: 600; }
 .compare-table td { color: var(--muted); }
 .compare-table td.yes { color: var(--good); }
@@ -406,7 +413,9 @@ article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .demo-btn[aria-pressed="true"][data-act="rage"] { box-shadow: inset 0 0 0 2px var(--bad); color: var(--bad); }
 .demo-field { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--muted); font-size: 14px; }
 .demo-field output { min-width: 4ch; color: var(--text); font-weight: 600; }
-.demo input[type="range"] { accent-color: var(--accent); width: min(16rem, 46vw); }
+.demo input[type="range"] { accent-color: var(--accent); width: min(13rem, 46vw); }
+.demo-body > .compare-table { margin: 0; }
+html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .sigs-table, .demo-input, .demo-text, .tp-screen { font-variant-ligatures: none; } /* -- and // are two characters */
 .demo-input, .demo-text { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--well); color: var(--text); font: 14px/1.5 var(--font-mono); letter-spacing: 0; }
 .demo-text { min-height: 7.5rem; resize: vertical; }
@@ -425,7 +434,7 @@ article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* entropy: every character tinted by how many bits it cost */
 .ent-heat { margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--well); font: 14px/1.75 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
-.ent-heat span { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), calc(var(--a, 0) * 0.8)); border-radius: 2px; }
+.ent-heat span { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), calc(var(--a, 0) * 0.5)); border-radius: 2px; }
 
 /* handheld GPS: the 16x2 screen and its one button */
 .gps-demo .demo-note { text-align: center; text-wrap: balance; }
@@ -459,17 +468,26 @@ article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .glare-hud { margin: 0; padding: 0.3rem 1.1rem; font: 11.5px var(--font-mono); color: #8d8d8d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .demo.glare .demo-body { background: var(--bg); }
 .fp-table td:nth-child(2) { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 560px) { /* what, its value, and what it gives away underneath */
+  .fp-table thead { display: none; }
+  .fp-table tr { display: grid; grid-template-columns: 5.2rem 1fr; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+  .fp-table tbody :is(th, td) { padding: 0; border: 0; }
+  .fp-table td:nth-child(3) { grid-column: 2; font-size: 14px; }
+}
 
 /* recorded terminal sessions (demos/termplay.js) */
 .demo.tp .demo-body { container-type: inline-size; }
 .tp-screen { position: relative; margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); font: min(12.8px, calc((100cqw - 1.6rem) / (var(--cols, 80) * 0.6)))/1.2 var(--font-mono); letter-spacing: 0; white-space: pre; overflow: hidden; }
 .tp-screen div { height: 1.2em; }
+@media (max-width: 560px) { .tp-screen { font-size: max(9px, min(12.8px, calc((100cqw - 1.6rem) / (var(--cols, 80) * 0.6)))); overflow-x: auto; } } /* readable, and it slides */
 .tp-cursor { position: absolute; left: calc(0.75rem + var(--x, 0) * 1ch); top: calc(0.75rem + var(--y, 0) * 1.2em); width: 1ch; height: 1.2em; background: var(--text); opacity: 0.55; pointer-events: none; }
 .tp-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--border-strong); overflow: hidden; }
 .tp-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 
 /* numbers in tables */
 .pb-table td, .pb-table thead th:not(:first-child) { text-align: right; white-space: nowrap; }
+@media (max-width: 560px) { .pb-table:not(.sc-table) tbody th { min-width: 8.5rem; } }
+.pb-table td, .demo-stats b, .demo-bar > span:last-child, .demo-field output { font-variant-numeric: tabular-nums; }
 .pb-u { color: var(--muted-soft); font-size: 13px; }
 .sc-table :is(th:first-child, tbody th) { text-align: right; }
 .sc-bar { width: 30%; min-width: 5rem; }
@@ -598,7 +616,7 @@ article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .wp-foot { display: flex; align-items: center; gap: 0.6rem; flex: none; padding: 0.7rem 1.2rem; border-top: 1px solid var(--border); }
 .wp-hint { margin-left: auto; color: var(--muted-soft); font-size: 13.5px; }
 @media (pointer: coarse) { .wp-hint, .wp-random kbd, .wp-share kbd { display: none; } }
-@media (max-width: 560px) { .wp-grid { grid-template-columns: repeat(2, 1fr); } .launch-item { grid-template-columns: 4.6rem 1fr; } .li-desc { grid-column: 2; text-align: left; } }
+@media (max-width: 560px) { .wp-grid { grid-template-columns: repeat(2, 1fr); } .launch-item { grid-template-columns: 4.6rem 1fr; row-gap: 0; } .li-desc { grid-column: 2; text-align: left; } .overlay:not(.wp-overlay) { padding-top: 58px; } }
 
 .lightbox { position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center; padding: 3rem; background: color-mix(in oklab, var(--bg) 90%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .lightbox.visible { opacity: 1; pointer-events: auto; cursor: zoom-out; }

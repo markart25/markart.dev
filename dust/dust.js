@@ -26,13 +26,13 @@
   canvas.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !trial });
 
+  const picture = () => {
+    const u = window.__wall.current(), copy = u.startsWith('/wallpapers/') ? `/wallpapers/screen/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp` : u;
+    document.body.style.setProperty('--picture', `url("${copy}")`);
+  };
   function plain() { // no dust: the wallpaper, as a picture
     root.classList.add('no-dust');
     canvas.remove();
-    const picture = () => {
-      const u = window.__wall.current(), copy = u.startsWith('/wallpapers/') ? `/wallpapers/screen/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp` : u;
-      document.body.style.setProperty('--picture', `url("${copy}")`);
-    };
     picture();
     document.addEventListener('wallpaper-change', picture);
     const nothing = () => {};
@@ -49,7 +49,27 @@
   }
   if (!gl || !readable()) { plain(); return; }
   document.body.prepend(canvas);
-  canvas.addEventListener('webglcontextlost', () => { stopped = true; plain(); });
+  // The graphics card can take the canvas away (a driver restart, waking up, a phone
+  // short of memory). The wallpaper stands in until it gives it back.
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); // or it never comes back
+    stopped = true;
+    picture();
+    document.addEventListener('wallpaper-change', picture);
+    root.classList.add('no-dust');
+    canvas.hidden = true;
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    canvas.hidden = false;
+    root.classList.remove('no-dust');
+    equip();
+    W = H = read = 0;
+    stopped = false;
+    if (!first) { upload(false); cancelAnimationFrame(loop); loop = requestAnimationFrame(frame); }
+    const name = asked; // it may have been asked for something else in between
+    asked = null;
+    if (name !== null) show(name);
+  });
   let stopped = false;
 
   /* ------------------------------------------------------------------
@@ -135,7 +155,7 @@
     vec2 p = (uv * 2. - 1.) * vec2(aspect, 1.);
     float a = spot(p, vec2(sin(T * .07) * aspect * .7, .55), .75), b = spot(p, vec2(cos(T * .05) * aspect * .8, -.8), .7);
     if (light > .5) {
-      vec3 g = mix(mix(ground, c1, a * .12), c2, b * .12);
+      vec3 g = mix(mix(ground, c1, a * .07), c2, b * .07);
       c = vec4(g * (1. - min(s.a, 1.)) + s.rgb, 1.);
     } else {
       vec3 g = ground + (c1 * a + c2 * b) * .085, h = s.rgb * .9 + texture(glow, uv).rgb * .95;
@@ -160,7 +180,23 @@
     const at = {};
     return { p, u: (name) => (at[name] ??= gl.getUniformLocation(p, name)) };
   }
-  const move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour']), dots = program(DOTS, DOT), blur = program(SCREEN, BLUR), finish = program(SCREEN, FINISH);
+  let move, dots, blur, finish, state, toPlace, toColour, seeds, arrays, empty, feedback, wide;
+  function equip() { // everything that lives on the graphics card
+    frames = [];
+    move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour']); dots = program(DOTS, DOT); blur = program(SCREEN, BLUR); finish = program(SCREEN, FINISH);
+    state = [buffer(begin, gl.DYNAMIC_COPY), buffer(begin, gl.DYNAMIC_COPY)];
+    toPlace = buffer(new Float32Array(N * 4)); toColour = buffer(new Float32Array(N * 4)); seeds = buffer(new Float32Array(N * 4).map(Math.random), gl.STATIC_DRAW);
+    arrays = state.map((b) => {
+      const v = gl.createVertexArray();
+      gl.bindVertexArray(v);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
+      [toPlace, toColour, seeds].forEach((x, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 0, 0); });
+      return v;
+    });
+    empty = gl.createVertexArray(); feedback = gl.createTransformFeedback();
+    wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+  }
 
   /* ------------------------------------------------------------------
      Buffers: two copies of the dots, one read while the other is written
@@ -173,20 +209,8 @@
   };
   const spread = (k) => (Math.random() * 2 - 1) * k, begin = new Float32Array(N * 9);
   for (let i = 0; i < N; i++) { begin[i * 9] = spread(3); begin[i * 9 + 1] = spread(2); begin[i * 9 + 2] = spread(1.7); }
-  const state = [buffer(begin, gl.DYNAMIC_COPY), buffer(begin, gl.DYNAMIC_COPY)];
-  const toPlace = buffer(new Float32Array(N * 4)), toColour = buffer(new Float32Array(N * 4)), seeds = buffer(new Float32Array(N * 4).map(Math.random), gl.STATIC_DRAW);
-  const arrays = state.map((b) => {
-    const v = gl.createVertexArray();
-    gl.bindVertexArray(v);
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
-    [toPlace, toColour, seeds].forEach((x, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 0, 0); });
-    return v;
-  });
-  const empty = gl.createVertexArray(), feedback = gl.createTransformFeedback();
-
-  const wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
-  let frames = [], W = 0, H = 0, ratio = Math.min(innerWidth < 900 ? 2 : 1.5, devicePixelRatio);
+  let frames = [], W = 0, H = 0, ratio = 1, less = 1; // less: how many of the pixels pace() leaves
+  equip();
   const target = (w, h) => {
     const t = gl.createTexture(), f = gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D, t);
@@ -198,6 +222,7 @@
     return { t, f, w, h };
   };
   function fit() {
+    ratio = Math.min(innerWidth < 900 ? 2 : 1.5, devicePixelRatio) * less;
     const w = Math.max(4, Math.floor(canvas.clientWidth * ratio)), h = Math.max(4, Math.floor(canvas.clientHeight * ratio));
     if (w === W && h === H) return;
     W = canvas.width = w;
@@ -229,8 +254,9 @@
   const WORDS = new Set(['hello', 'contact']); // drawn to fit the room, with the wallpaper across the whole window
   const FROM_WALL = ['hello', 'contact', '/wallpapers/'];
   const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.95, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
-  const aspect = () => innerWidth / innerHeight;
-  const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / innerHeight * 2];
+  const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
+  const aspect = () => innerWidth / tall();
+  const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
   let scene = null, askRoom = () => ({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }), askQuiet = () => [];
   let offset = [0, 0, 0], offsetTo = [0, 0, 0], size = 1, sizeTo = 1, seen = true, builtAt = 0;
   const quiet = new Float32Array(20);
@@ -240,13 +266,17 @@
     const [x0, y0] = toDust(r.left, r.top), [x1, y1] = toDust(r.right, r.bottom);
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(0.2, x1 - x0), h: Math.max(0.2, y0 - y1) };
   }
-  const wordRoom = (r) => { const w = Math.min(r.w, 2.5, r.h * 2.3); return { x: root.classList.contains('desk') ? r.x - r.w / 2 + w / 2 : r.x, y: r.y, w }; };
+  const wordRoom = (r) => { const w = Math.min(r.w, 2.5, r.h * 2.3); return { x: root.classList.contains('desk') && !root.classList.contains('bare') ? r.x - r.w / 2 + w / 2 : r.x, y: r.y, w }; };
   function settle(jump) {
     const r = scene && measure(scene);
     seen = !!r;
     if (!r) return;
-    if (WORDS.has(scene)) { offsetTo = [0, r.y - builtAt, 0]; sizeTo = 1; }
-    else { offsetTo = [r.x, r.y, 0]; sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (SIZE[scene] || 1), (r.w - 0.16) / 2 / shapeOf(scene).reach); }
+    if (WORDS.has(scene)) {
+      const was = shapeOf(scene).room, now = wordRoom(r); // the room is another size now: draw them again
+      if (Math.abs(was.w - now.w) > 0.04 || Math.abs(was.x - now.x) > 0.04) { shapes.delete(scene); upload(true); }
+      offsetTo = [0, r.y - builtAt, 0];
+      sizeTo = 1;
+    } else { offsetTo = [r.x, r.y, 0]; sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (SIZE[scene] || 1), (r.w - 0.16) / 2 / shapeOf(scene).reach); }
     if (jump) { offset = [...offsetTo]; size = sizeTo; }
     quiet.fill(0);
     for (let i = 0; i < 5; i++) quiet[i * 4] = quiet[i * 4 + 1] = 99;
@@ -254,7 +284,7 @@
     for (const e of askQuiet(scene)) {
       const b = e?.getBoundingClientRect();
       if (!b || !b.width || !b.height || i === 5) continue;
-      quiet.set([(b.left + b.right) / innerWidth - 1, 1 - (b.top + b.bottom) / innerHeight, b.width / innerWidth + 0.012, b.height / innerHeight + 0.014], i++ * 4);
+      quiet.set([(b.left + b.right) / innerWidth - 1, 1 - (b.top + b.bottom) / tall(), b.width / innerWidth + 0.012, b.height / tall() + 0.014], i++ * 4);
     }
     redraw = 3;
   }
@@ -275,7 +305,7 @@
     if (!s) {
       const room = WORDS.has(name) ? wordRoom(measure(name) || { x: 0, y: 0, w: 2, h: 1 }) : null;
       s = make(name, room);
-      if (room) s.at = room.y; else s.reach = reachOf(s.place);
+      if (room) { s.at = room.y; s.room = room; } else s.reach = reachOf(s.place);
       shapes.set(name, s);
       if (shapes.size > 9) shapes.delete([...shapes.keys()].find((k) => k !== name && k !== scene));
     }
@@ -330,23 +360,26 @@
     return Promise.all(list);
   };
 
-  let first = true, asked = null, startedAt = 0;
+  let first = true, asked = null, startedAt = 0, loop = 0;
   const lacking = new Set(); // shapes made without what they are made from
   async function show(name) {
     if (name === asked) return;
     asked = name;
     try { await needs(name); if (lacking.delete(name)) shapes.delete(name); } catch (e) { lacking.add(name); console.warn('dust:', e); }
     if (asked !== name || stopped) return;
-    if (!ready(name)) name = 'none';
+    if (WORDS.has(name)) root.classList.toggle('no-words', !ready(name)); // then the heading is shown as text
+    if (!ready(name)) { name = 'none'; asked = null; }
     scene = name;
+    if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     const r = measure(name);
     seen = !!r;
     upload(false);
     settle(first);
-    if (first) { first = false; startedAt = performance.now(); if (trial) age = 9; requestAnimationFrame(frame); }
+    if (first) { first = false; startedAt = performance.now(); if (trial) age = 9; loop = requestAnimationFrame(frame); }
   }
   const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  const warm = (name) => { if (!shapes.has(name) && has(name)) needs(name).then(() => later(() => { if (!shapes.has(name) && ready(name)) shapeOf(name); }, { timeout: 1200 })).catch(() => {}); };
+  // the words are drawn to fit a room that is only known once their section is up, so only their pictures are fetched early
+  const warm = (name) => { if (WORDS.has(name)) { needs(name).catch(() => {}); return; } if (!shapes.has(name) && has(name)) needs(name).then(() => later(() => { if (!shapes.has(name) && ready(name)) shapeOf(name); }, { timeout: 1200 })).catch(() => {}); };
 
   document.addEventListener('colours', () => { readColours(); if (scene) upload(true); redraw = 3; });
   document.addEventListener('wallpaper-change', () => getWall().then(() => {
@@ -376,9 +409,11 @@
   let mouse = null, wind = [0, 0], yaw = 0, pitch = 0, spin = 0, drag = null, gaze = [0, 0], onSwipe = null, awake = performance.now();
   const wake = () => { awake = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(ev, wake, { passive: true, capture: true });
-  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), id: e.pointerId }; });
+  document.addEventListener('visibilitychange', wake);
+  addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary && e.target.matches?.('#dust, html, body, main, .ws')) drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), id: e.pointerId }; });
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' && !drag) return;
+    if (drag && !e.buttons) drag = null; // let go where the page couldn't see it
     const p = toDust(e.clientX, e.clientY);
     if (mouse) wind = [wind[0] * 0.5 + (p[0] - mouse[0]) * 12, wind[1] * 0.5 + (p[1] - mouse[1]) * 12];
     mouse = p;
@@ -393,7 +428,7 @@
   const letGo = (e) => {
     if (drag && e.type === 'pointerup' && e.pointerType === 'touch') {
       const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-      if (onSwipe && Math.max(Math.abs(dx), Math.abs(dy)) > 60 && performance.now() - drag.t < 420) { yaw = 0; onSwipe(Math.abs(dx) > Math.abs(dy) ? -Math.sign(dx) : -Math.sign(dy), Math.abs(dx) > Math.abs(dy)); }
+      if (onSwipe && Math.max(Math.abs(dx), Math.abs(dy)) > 60 && performance.now() - drag.t < 800) { yaw = 0; onSwipe(Math.abs(dx) > Math.abs(dy) ? -Math.sign(dx) : -Math.sign(dy), Math.abs(dx) > Math.abs(dy)); }
     }
     if (e.pointerType === 'touch') mouse = null;
     drag = null;
@@ -454,21 +489,24 @@
   let read = 0, last = 0, T = 0, skip = false;
   // Too slow for this many dots? Draw fewer, then fewer pixels. If that didn't
   // help it wasn't the dust (a browser saving battery, say), so put it back.
-  let slow = 16, watched = 0, before = null;
+  let slow = 16, watched = 0, before = null, left = ['dots', 'pixels'];
   function pace(ms) {
-    if (trial || calm.matches) return;
+    if (trial || calm.matches || !left.length) return;
     slow += (Math.min(ms, 120) - slow) * 0.04;
     if (++watched < 110) return;
-    if (before && slow > before.slow * 0.88) { ({ count, ratio } = before); watched = -1e9; return; }
+    watched = 0; // every step is judged once
+    if (before && slow > before.slow * 0.88) { ({ count, less } = before); left.shift(); before = null; return; } // no help: put it back, try the next thing
+    before = null;
     if (slow < 25) return;
-    before = { slow, count, ratio };
-    if (count > 30000) count = Math.floor(count * 0.55); else if (ratio > 0.7) ratio *= 0.7; else { watched = -1e9; return; }
-    watched = 0;
+    if (left[0] === 'dots' && count <= 30000) left.shift();
+    if (left[0] === 'pixels' && less < 0.5) { left = []; return; }
+    before = { slow, count, less };
+    if (left[0] === 'dots') count = Math.floor(count * 0.55); else less *= 0.7;
   }
 
   function frame(now) {
     if (stopped) return;
-    requestAnimationFrame(frame);
+    loop = requestAnimationFrame(frame);
     const ms = now - last, still = calm.matches;
     if (document.hidden || !seen) { last = now; return; }
     if (still && redraw <= 0) { last = now; return; }

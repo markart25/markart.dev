@@ -11,12 +11,12 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=32">
-  <script src="/theme.js?v=18"></script>
+  <link rel="stylesheet" href="/style.css?v=33">
+  <script src="/theme.js?v=19"></script>
   <style>
     .err-body { max-width: 34rem; padding: 0 var(--m); }
     .err-term { font: 14px/1.7 var(--font-mono); letter-spacing: 0; }
-    .err-body p { margin: 0; }
+    .err-body p { max-width: 34rem; margin: 0; }
     .err-cmd .p-user { color: var(--accent); font-weight: 600; }
     .err-cmd .p-path { color: var(--accent-2); }
     .err-cmd .p-sym { color: var(--muted-soft); }
@@ -30,7 +30,7 @@
     @keyframes err-blink { 50% { opacity: 0; } }
     .desk .err-win { position: fixed; z-index: 20; right: 0; top: var(--bar-h); bottom: 0; width: min(46vw, 640px); display: flex; flex-direction: column; justify-content: center; }
     html:not(.desk) .err-win { position: relative; padding-top: 44vh; }
-    html:not(.desk) .err-body { padding: 1.4rem 18px 3rem; background: linear-gradient(transparent, var(--bg) 2.4rem); }
+    html:not(.desk) .err-body { max-width: none; padding: 1.4rem 18px 3rem; background: linear-gradient(transparent, var(--bg) 2.4rem); }
   </style>
 </head>
 <body class="sub" data-ws="home">
@@ -80,8 +80,8 @@
     })();
   </script>
   <script src="/dust/shapes.js?v=3"></script>
-  <script src="/dust/dust.js?v=3"></script>
-  <script src="/desk.js?v=30"></script>
-  <script src="/effects.js?v=12"></script>
+  <script src="/dust/dust.js?v=4"></script>
+  <script src="/desk.js?v=31"></script>
+  <script src="/effects.js?v=13"></script>
 </body>
 </html>

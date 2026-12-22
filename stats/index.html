@@ -21,14 +21,15 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=32">
-  <script src="/theme.js?v=18"></script>
+  <link rel="stylesheet" href="/style.css?v=33">
+  <script src="/theme.js?v=19"></script>
   <style>
     /* only this page: the charts */
     .stats-offline { color: var(--muted); }
     .chart { margin: 1.5rem 0 2.2rem; }
     .chart-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; margin-bottom: 0.9rem; color: var(--muted-soft); font-size: 14px; }
     .chart-note { color: var(--text); }
+    .js .vchart:empty { min-height: 14.5rem; } .js .hchart:empty { min-height: 13rem; } /* their room, until they are drawn */
     .vchart { position: relative; padding: 0.7rem 2.2rem 0 0; }
     .vc-plot { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; height: 190px; border-bottom: 1px solid var(--border-strong); }
     .vc-grid { position: absolute; left: 0; right: -2.2rem; height: 0; border-top: 1px solid var(--border); pointer-events: none; }
@@ -52,7 +53,7 @@
     .chart-table :is(th, td) { padding: 0.1rem 1.4rem 0.1rem 0; text-align: left; font-weight: 400; }
     .chart-table td { color: var(--text); }
     .stats-repos .num { text-align: right; white-space: nowrap; }
-    .stats-repos .repo-tag, .repo-page { margin-left: 0.45rem; color: var(--muted-soft); font-size: 13px; }
+    .stats-repos .repo-tag, .repo-page { margin-left: 0.45rem; color: var(--muted-soft); font-size: 13px; white-space: nowrap; }
     .upstream-list { padding: 0 !important; list-style: none; }
     .upstream-list li { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--border); }
     .upstream-list .up-meta { display: block; color: var(--muted); font-size: 15px; }
@@ -170,9 +171,9 @@
   </main>
 
   <script src="/dust/shapes.js?v=3"></script>
-  <script src="/dust/dust.js?v=3"></script>
-  <script src="/desk.js?v=30"></script>
-  <script src="/effects.js?v=12"></script>
-  <script src="/stats/stats.js?v=12"></script>
+  <script src="/dust/dust.js?v=4"></script>
+  <script src="/desk.js?v=31"></script>
+  <script src="/effects.js?v=13"></script>
+  <script src="/stats/stats.js?v=13"></script>
 </body>
 </html>

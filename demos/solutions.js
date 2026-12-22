@@ -39,8 +39,11 @@
       d.addEventListener('toggle', async () => {
         if (!d.open || d.dataset.loaded) return;
         d.dataset.loaded = '1';
-        try { pre.textContent = (await (await fetch(`/solutions/files/${r.file}`)).text()).replace(/\s+$/, ''); }
-        catch { pre.textContent = 'could not load this file'; }
+        try {
+          const got = await fetch(`/solutions/files/${r.file}`);
+          if (!got.ok) throw new Error(got.status);
+          pre.textContent = (await got.text()).replace(/\s+$/, '');
+        } catch { pre.textContent = 'could not load this file'; delete d.dataset.loaded; } // opening it again tries again
       });
       box.appendChild(d);
     }

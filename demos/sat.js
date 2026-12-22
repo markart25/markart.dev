@@ -97,15 +97,15 @@
     ctx.textAlign = 'center';
     RATIOS.forEach((r, i) => { if (Number.isInteger(r)) ctx.fillText(String(r), x(i), H - 22); });
     ctx.fillText('clauses ÷ variables', L + pw / 2, H - 6);
-    // the known threshold
-    const tx = L + ((4.26 - (RATIOS[0] - 0.125)) / (RATIOS[RATIOS.length - 1] - RATIOS[0] + 0.25)) * pw;
-    ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-    ctx.beginPath(); ctx.moveTo(tx, T); ctx.lineTo(tx, T + ph); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillText('4.26', tx, T + 9);
     // bars: mean decisions
     const bw = Math.max(3, (pw / RATIOS.length) * 0.62);
     ctx.fillStyle = accent;
     results.forEach((r, i) => { const h = (r.mean / max) * (ph - 14); ctx.fillRect(x(i) - bw / 2, T + ph - h, bw, h); });
+    // the known threshold
+    const tx = L + ((4.26 - (RATIOS[0] - 0.125)) / (RATIOS[RATIOS.length - 1] - RATIOS[0] + 0.25)) * pw;
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath(); ctx.moveTo(tx, T + 14); ctx.lineTo(tx, T + ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = muted; ctx.fillText('4.26', tx, T + 9);
     // line: fraction satisfiable
     if (results.length) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath();
@@ -119,19 +119,24 @@
   }
 
   let running = false, token = 0;
+  const signal = window.Desk?.page?.signal;
+  signal?.addEventListener('abort', () => { token++; }); // the page was closed: stop working
+  document.addEventListener('colours', () => draw(), { signal });
   async function run() {
     const my = ++token;
     running = true; btn.textContent = 'stop'; results = [];
     const n = Number(selN.value);
     let solved = 0;
     const t0 = performance.now();
+    let last = t0;
+    sPeak.textContent = sHalf.textContent = '–';
     for (const ratio of RATIOS) {
       const m = Math.round(ratio * n);
       let sum = 0, sat = 0;
       for (let k = 0; k < PER; k++) {
         const r = dpll(n, instance(n, m));
         sum += r.decisions; sat += r.sat ? 1 : 0; solved++;
-        if (k % 5 === 4) { await new Promise((res) => setTimeout(res)); if (my !== token) return; }
+        if (performance.now() - last > 12) { await new Promise((res) => setTimeout(res)); if (my !== token) return; last = performance.now(); } // let the page breathe
       }
       results.push({ ratio, mean: sum / PER, satFrac: sat / PER });
       draw();

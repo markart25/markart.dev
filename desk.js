@@ -15,7 +15,8 @@
 (() => {
   const root = document.documentElement, body = document.body;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const Dust = window.Dust;
+  // the page has to work without the dust too, should its file not arrive
+  const Dust = window.Dust ||= (() => { root.classList.add('no-dust'); const nothing = () => {}; return { ok: false, has: nothing, show: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }; })();
   const Desk = (window.Desk = window.Desk || {});
   const roomy = () => root.classList.contains('desk'); // the big-screen layout, see theme.js
 
@@ -96,7 +97,7 @@
     document.querySelector('.bar .status-dot')?.classList.toggle('sleeping', asleep);
     // how far the visitor's clock is from mine, from the two wall-clock times
     const wall = (tz) => new Date(now.toLocaleString('en-US', tz ? { timeZone: tz } : {})).getTime();
-    const h = Math.round((wall() - wall('Europe/London')) / 36e5 * 2) / 2;
+    const h = Math.round((wall() - wall('Europe/London')) / 36e5 * 4) / 4;
     const n = Math.abs(h), hrs = `${n} hour${n === 1 ? '' : 's'}`;
     const gap = h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
     const barClock = document.querySelector('.bar-clock');
@@ -137,7 +138,8 @@
       return { left: 0, top, right: innerWidth - (page.el.offsetWidth || 0), bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
     }
     const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0, tall = alone ? innerHeight * 0.34 - top * 0.5 : innerHeight * 0.38;
-    return sheet < top + 20 ? null : { left: 0, top: sheet - tall + top * 0.6, right: innerWidth, bottom: sheet };
+    const row = page.el.querySelector(':scope > .win-head')?.offsetHeight || 0; // the path and the buttons, over the end of the gap
+    return sheet < top + 20 ? null : { left: 0, top: sheet - tall + (row ? top - row : top * 0.6), right: innerWidth, bottom: sheet - row * 0.6 };
   }
   Dust.room(room);
   Dust.dim(() => (roomy() ? [barEl, ...(page ? [page.el.querySelector('.doc-toc, .err-body') || (alone ? page.el : null)] : Desk.homeQuiet?.() || [])] : [])); // on phones the words have solid ground
@@ -145,14 +147,15 @@
   const texts = new Map(); // path → its HTML, fetched once
   const fetchPage = (path) => {
     if (!texts.has(path)) {
-      texts.set(path, fetch(path).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${path}: ${r.status}`)))));
+      texts.set(path, fetch(location.origin + path).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${path}: ${r.status}`)))));
       texts.get(path).catch(() => texts.delete(path));
     }
     return texts.get(path);
   };
 
-  // a link this file can follow by itself: a page of this site, not a file
-  const mine = (url) => url.origin === location.origin && !alone && /\/$|\/index\.html$/.test(url.pathname) && url.pathname !== '/start/';
+  // a link this file can follow by itself: a page of this site, not a file. A path
+  // that starts with // would be read as another site's address, so never those.
+  const mine = (url) => url.origin === location.origin && !alone && /\/$|\/index\.html$/.test(url.pathname) && url.pathname !== '/start/' && !url.pathname.startsWith('//');
 
   const EVERYWHERE = /^\/(theme|desk|effects)\.js$|^\/dust\//; // already running
   // Scripts that came in as text don't run, so they are made again, in order
@@ -246,6 +249,7 @@
       if (!url.hash) scrollBack(pop && history.state?.y);
     } catch (e) {
       if (id !== going) return;
+      if (!navigator.onLine && !pop) { notify({ title: 'you’re offline', body: 'that page needs the internet; this one still works' }); return; }
       console.warn('opening it the ordinary way:', e);
       location.href = url.href;
     } finally {
@@ -291,6 +295,7 @@
       body.classList.add('home');
       barEl.after(home);
       hideHome(false);
+      root.classList.add('to-section'); // home.js says which one shows
       Desk.arriveAt = { section, from };
       document.title = homeTitle = doc.title;
       setHead(homeHead = headOf(doc));
@@ -504,13 +509,18 @@
       el.prepend(toc);
 
       const links = [...toc.querySelectorAll('a')];
+      // the one you clicked stays marked until you move, even if it can't reach the top
+      let went = '';
+      toc.addEventListener('click', (e) => { went = e.target.closest('a')?.hash.slice(1) || ''; mark(); });
+      for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, (e) => { if (!e.target.closest?.('.doc-toc')) went = ''; }, { passive: true, signal });
       const mark = () => {
-        const s = scrollEl(), line =  s.clientHeight * 0.3;
+        const s = scrollEl(), line = Math.min(s.clientHeight * 0.3, 200);
         // a short last section can never reach the line, so at the very bottom it counts
         const end = s.scrollHeight > s.clientHeight + 4 && s.scrollTop + s.clientHeight >= s.scrollHeight - 4;
         let on = heads[0];
         for (const h of heads) if (h.getBoundingClientRect().top < line) on = h;
         if (end) on = heads.at(-1);
+        if (went) on = heads.find((h) => h.id === went) || on;
         links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${on.id}`));
       };
       onScroll(mark);
@@ -660,14 +670,15 @@
   // headings (tools/site/build.mjs). Fetched the first time the launcher
   // opens. A hit links to the page with a text fragment, so browsers that
   // support them scroll to the words and highlight them.
-  let pageText = null;
+  let pageText = null, textFailed = false;
   function loadPageText() {
     if (pageText) return;
     pageText = [];
+    textFailed = false;
     fetch('/search.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((d) => {
       pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, body.toLowerCase()]) }));
       if (launcher?.classList.contains('visible') && input.value.trim().length >= 3) renderLauncher();
-    }).catch(() => { pageText = null; }); // try again the next time it opens
+    }).catch(() => { pageText = null; textFailed = true; }); // try again the next time it opens
   }
   function inPages(q) {
     if (q.length < 3 || !pageText) return [];
@@ -707,7 +718,7 @@
     if (!shown.length) {
       const li = document.createElement('li');
       li.className = 'launch-empty';
-      li.textContent = `nothing matches “${input.value}”`;
+      li.textContent = `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}`;
       list.appendChild(li);
       input.setAttribute('aria-activedescendant', '');
       return;
@@ -1025,5 +1036,6 @@
     // so that closing this page is as quick as closing any other
     if (!alone) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => fetchPage('/').catch(() => {})), 2500);
   }
+  window.visualViewport?.addEventListener('resize', () => root.classList.toggle('zoomed', visualViewport.scale > 1.05));
   document.addEventListener('layout-change', () => { if (!roomy()) root.classList.remove('bare'); setTimeout(() => Dust.settle(), 0); }); // f only works on big screens
 })();

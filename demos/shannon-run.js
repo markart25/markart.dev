@@ -17,7 +17,10 @@
     return (await new Response(stream).arrayBuffer()).byteLength;
   }
 
+  window.Desk?.page?.signal?.addEventListener('abort', () => { run++; }); // the page was closed: stop working
+
   async function go() {
+    if (text.value.length < 2) { status.textContent = 'type at least two characters'; return; } // and leave a run alone
     const mine = ++run;
     if (!model) {
       btn.disabled = true; status.textContent = 'downloading the weights (1.3 MB)…';
@@ -27,6 +30,7 @@
     }
     let swapped = 0;
     const chars = [...text.value.slice(0, 300)].map((c) => model.stoi.has(c) ? c : (swapped++, '?'));
+    if (mine !== run) return;
     if (chars.length < 2) { status.textContent = 'type at least two characters'; return; }
     const ids = chars.map((c) => model.stoi.get(c));
     for (const k of ['heat', 'key', 'stats', 'hex']) $(k).hidden = false;

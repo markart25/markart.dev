@@ -30,6 +30,9 @@ window.Share = (() => {
     return btn;
   }
   // a shared link names its demo in the hash: scroll there once the page has settled
-  if (location.hash && [...params.keys()].some((k) => k !== 'wall')) addEventListener('load', () => setTimeout(() => document.querySelector(location.hash)?.scrollIntoView({ block: 'center' }), 600));
+  if (location.hash && [...params.keys()].some((k) => k !== 'wall')) addEventListener('load', () => setTimeout(() => {
+    const demo = document.getElementById(location.hash.slice(1));
+    demo?.scrollIntoView({ block: demo.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
+  }, 600));
   return { get, button };
 })();

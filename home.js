@@ -116,7 +116,8 @@
     const section = (steps[cur] || steps[0]).section, top = bar.offsetHeight;
     if (!Desk.roomy()) {
       const y = section.getBoundingClientRect().top, tall = innerHeight * GAP;
-      return y + tall < top + 10 || y > innerHeight ? null : { left: 14, top: y + top * 0.7, right: innerWidth - 14, bottom: y + tall };
+      // drawn a little longer than you see it, or the last piece of it stays behind
+      return y + tall < -innerHeight * 0.6 || y > innerHeight ? null : { left: 14, top: y + top + 8, right: innerWidth - 14, bottom: y + tall };
     }
     const floor = (section.id === 'activity' ? side(section, 'b') : year?.offsetHeight ? year : null)?.getBoundingClientRect().top ?? innerHeight;
     if (root.classList.contains('bare')) return { left: 40, top, right: innerWidth - 40, bottom: innerHeight - 20 };
@@ -124,6 +125,8 @@
     if (name === 'hello' || name === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
     return { left: l ? l.right + 22 : 0, top, right: r ? r.left - 22 : innerWidth, bottom: floor };
   };
+  // the terminal takes more room once you use it, so the name moves over
+  main.querySelector('.ws-home .side-r')?.addEventListener('transitionend', (e) => { if (e.propertyName === 'width') Dust.settle(); });
   Desk.homeQuiet = () => {
     if (root.classList.contains('bare')) return [];
     const { section } = steps[cur] || steps[0];
@@ -227,7 +230,7 @@
       waiting = 0;
       if (Desk.roomy() || Desk.reading) return; // the layout may have changed since the scroll that asked
       let on = sections[0];
-      for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.62) on = s;
+      for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.72) on = s;
       if (steps[cur]?.section !== on) {
         const i = steps.findIndex((s) => s.section === on && (!last[on.id] || s.shape === last[on.id]));
         show(i);
