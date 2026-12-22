@@ -222,6 +222,7 @@
     clear() {
       out.textContent = '';
       fetchBlock.forEach((el) => { el.hidden = true; });
+      if (!session && !game) win.classList.remove('term-on');
       return 'noscroll';
     },
     hyprctl(args) {
@@ -885,7 +886,7 @@
 
   function run(raw) {
     const cmdline = raw.trim();
-    win.classList.add('term-on');
+    if (cmdline) win.classList.add('term-on');
     echo(cmdline);
     if (!cmdline) return scrollDown();
     history.push(cmdline);

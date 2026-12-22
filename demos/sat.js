@@ -85,7 +85,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const cs = getComputedStyle(host);
-    const accent = cs.getPropertyValue('--accent').trim() || '#8fb4ff';
+    const accent = cs.getPropertyValue('--ac-dark').trim() || '#8fb4ff';
     const muted = 'rgba(255,255,255,0.45)';
     const L = 38, R = 38, T = 12, B = 38;
     const pw = W - L - R, ph = H - T - B;

@@ -10,7 +10,7 @@ My personal portfolio site. The whole thing is made of dust: 160,000 dots on one
 
 **Every other page** opens beside the dust without a reload: `desk.js` fetches it, puts its `<main>` next to the canvas and updates the address, so the dust can turn from one shape into the next. Each page is still a real file that works by itself. If anything goes wrong (or there is no JavaScript), the link is an ordinary link.
 
-**Without a graphics card** (no WebGL 2, or only a software renderer) there is no canvas: the wallpaper itself is shown behind the words. With reduced motion the dust stands still and changes at once.
+**Without a graphics card** (no WebGL 2, or only a software renderer), or in a browser that keeps pages from reading a canvas (Tor Browser), there is no canvas: the wallpaper itself is shown behind the words. With reduced motion the dust stands still and changes at once.
 
 ### Things you can do
 

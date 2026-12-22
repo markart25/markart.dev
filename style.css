@@ -163,7 +163,8 @@ html:not(.desk) .bar-mod { padding: 0 7px; }
 @media (max-width: 460px) { .wc-dots b:nth-child(even) { display: none; } }
 
 /* words out of the way (f) */
-.bare :is(.bar, .side, .year, .win-doc) { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+html.desk.bare :is(.bar, .side, .year, .win-doc) { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+html.desk.bare :is(.bar, .side, .year, .win-doc, .side > .in) { pointer-events: none !important; } /* the dust is what you drag now */
 
 /* =====================================================================
    A page: on big screens a panel on the right, with the dust beside it;
@@ -635,6 +636,7 @@ article .terminal-mock pre { background: none; padding: 0.8rem 1.1rem 1rem; marg
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  #dust, .bar, .doc-toc, .to-top, .notify-stack { display: none; }
-  html, body, html.desk .win-doc, html.desk .win-scroll { position: static; width: auto; height: auto; overflow: visible; }
+  :root { --text: #14161d; --muted: #3c414d; --muted-soft: #565c6a; }
+  #dust, .skip-link, .bar, .doc-toc, .win-head, .win-progress, .to-top, .notify-stack { display: none !important; }
+  html, body, .win-doc, .win-scroll { background: #fff !important; position: static !important; display: block !important; width: auto !important; height: auto !important; padding-top: 0 !important; overflow: visible !important; }
 }

@@ -56,8 +56,10 @@
     here.hash = '';
     if (id === ids[0]) here.searchParams.delete('ws'); else here.searchParams.set('ws', id);
     const state = { ...history.state, item: step.row ? step.shape : undefined };
-    if (push && here.href !== location.href) history.pushState(state, '', here);
-    else history.replaceState(state, '', here);
+    try { // Safari throws after 100 of these in ten seconds: an arrow key held down can get there
+      if (push && here.href !== location.href) history.pushState(state, '', here);
+      else history.replaceState(state, '', here);
+    } catch { /* the next step writes it */ }
   }
 
   function show(i, { push, focus, quiet } = {}) {
@@ -88,6 +90,7 @@
   // to a section, by name. `from` is the page you came from, `item` the project
   // or write-up you were on
   function showSection(id, { from, item, y, push, focus, now } = {}) {
+    if (push) Desk.stay();
     let i = steps.findIndex((s) => s.shape === (from || item) && (s.section.id === id || from));
     if (i < 0) i = steps.findIndex((s) => s.section.id === id && s.shape === last[id]);
     if (i < 0) i = Math.max(0, firstOf(id));
@@ -98,6 +101,8 @@
     scrollTo({ top, behavior: now || from || typeof y === 'number' || calm.matches ? 'instant' : 'smooth' });
     if (push) address(id, steps[i], true);
     spy(true);
+    const { row } = steps[i];
+    if (from && row) { row.classList.add('is-returned'); setTimeout(() => row.classList.remove('is-returned'), 1600); }
   }
 
   /* ------------------------------------------------------------------
@@ -111,7 +116,7 @@
       const y = section.getBoundingClientRect().top, tall = innerHeight * GAP;
       return y + tall < top + 10 || y > innerHeight ? null : { left: 14, top: y + top * 0.7, right: innerWidth - 14, bottom: y + tall };
     }
-    const floor = (section.id === 'activity' ? side(section, 'b') : year)?.getBoundingClientRect().top ?? innerHeight;
+    const floor = (section.id === 'activity' ? side(section, 'b') : year?.offsetHeight ? year : null)?.getBoundingClientRect().top ?? innerHeight;
     if (root.classList.contains('bare')) return { left: 40, top, right: innerWidth - 40, bottom: innerHeight - 20 };
     const l = side(section, 'l')?.getBoundingClientRect(), r = side(section, 'r')?.getBoundingClientRect();
     if (name === 'hello' || name === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
@@ -176,10 +181,11 @@
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     const row = e.target.closest('.prow');
     if (!row) return;
-    const i = steps.findIndex((s) => s.row === row);
-    if (i === cur || steps[i].section !== steps[cur].section) return; // the chosen one opens its page (desk.js)
+    if (row.hasAttribute('aria-current')) return; // the chosen one opens its page (desk.js)
     e.preventDefault();
-    show(i);
+    const i = steps.findIndex((s) => s.row === row);
+    if (steps[i].section === steps[cur].section) show(i);
+    else { pick(steps[i]); last[steps[i].section.id] = steps[i].shape; } // small screens: a list you can see before its section counts as reached
   });
   main.querySelectorAll('.prow').forEach((r) => r.addEventListener('focus', () => { if (Desk.roomy() && r.matches(':focus-visible')) show(steps.findIndex((s) => s.row === r)); }));
   document.querySelector('.bar-nav')?.addEventListener('click', (e) => {
@@ -208,7 +214,7 @@
     if (now) run(); else if (!waiting) waiting = requestAnimationFrame(run);
   }
   addEventListener('scroll', () => spy(), { passive: true });
-  addEventListener('hashchange', () => { const id = Desk.sectionIn(new URL(location.href)); if (id && !Desk.reading) showSection(id); });
+  addEventListener('hashchange', () => { const id = Desk.sectionIn(new URL(location.hash, location.origin)); if (id && !Desk.reading) showSection(id); });
 
   /* ------------------------------------------------------------------
      Elsewhere: point at a page and the dust becomes it
@@ -247,7 +253,7 @@
     svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); say.textContent = sum; });
     year.addEventListener('click', () => showSection('activity', { push: true }));
     Dust.settle();
-  }).catch(() => { year.hidden = true; });
+  }).catch(() => { year.hidden = true; Dust.settle(); });
 
   /* ------------------------------------------------------------------
      Counts come from the markup, so adding a project or a write-up is

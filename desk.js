@@ -122,6 +122,7 @@
   // The home page stays in the document while you read, so going back is instant.
   let home = body.classList.contains('home') ? document.querySelector('main') : null;
   let page = home ? null : { path: location.pathname, el: document.querySelector('main') };
+  if (page) page.el.prepend(...document.head.querySelectorAll('style')); // its own styles, so they leave with it
   const alone = 'alone' in body.dataset; // /start/: a page for a browser's home button, nothing swaps in or out
   const clean = (path) => path.replace(/index\.html$/, '');
   const shapeFor = (el, path) => el?.dataset.shape || clean(path);
@@ -175,25 +176,44 @@
   }));
 
   let going = 0; // counts visits, so a slow one can't land on top of a newer one
-  const saveScroll = () => { if (!roomy()) history.replaceState({ ...history.state, y: scrollY }, ''); };
+  // Where you were goes into the history entry you are leaving, so Back can put you there again
+  const saveScroll = () => {
+    const y = !roomy() ? scrollY : page?.el.querySelector('.win-scroll')?.scrollTop;
+    if (y !== undefined) history.replaceState({ ...history.state, y }, '');
+  };
+  // held there for a moment, since a page is still growing while its pictures and demos start
+  let held = 0;
+  function scrollBack(y) {
+    const id = ++held, on = page, box = (roomy() && on.el.querySelector('.win-scroll')) || window, until = performance.now() + 900;
+    const hold = () => {
+      if (id !== held || page !== on) return;
+      box.scrollTo({ top: y || 0, behavior: 'instant' });
+      if (y && performance.now() < until) requestAnimationFrame(hold);
+    };
+    hold();
+  }
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, () => { held++; }, { passive: true, capture: true });
+  // you went somewhere else on the home page: a page still on its way shouldn't open over it
+  const stay = () => { going++; root.classList.remove('loading'); };
 
   async function visit(href, { pop = false, back = false } = {}) {
     const url = new URL(href, location.href), path = clean(url.pathname), id = ++going;
     if (!mine(url)) { location.href = url.href; return; }
+    const words = url.hash.startsWith('#:~:') && plain(url.hash.split('text=')[1] || ''); // a search hit: go to these words
     if (page && path === clean(page.path)) { // somewhere else on the same page
-      if (!pop && url.hash !== location.hash) history.pushState(null, '', url.hash || path);
+      if (words) { held++; root.classList.remove('bare'); showWords(page.el.querySelector('article') || page.el, words); return; }
+      if (!pop && url.hash !== location.hash) { saveScroll(); history.pushState({ from: 'page' }, '', url.hash || path); }
       if (url.hash) page.land?.(url.hash.slice(1)); else page.el.querySelector('.win-scroll')?.scrollTo({ top: 0 });
       return;
     }
     try { history.scrollRestoration = 'manual'; } catch {}
-    const slow = setTimeout(() => root.classList.add('loading'), 250);
+    const slow = setTimeout(() => { if (id === going) root.classList.add('loading'); }, 250);
     try {
       if (path === '/') { await goHome(url, { pop, back, id }); return; }
       const doc = new DOMParser().parseFromString(await fetchPage(path), 'text/html'), el = doc.querySelector('main');
       if (!el) throw new Error('no <main>');
       await sheets(doc);
       if (id !== going) return;
-      const words = url.hash.startsWith('#:~:');
       if (!pop) {
         saveScroll();
         history.pushState({ from: page ? 'page' : 'home' }, '', path + url.search + (words ? '' : url.hash));
@@ -201,6 +221,7 @@
       }
       const beside = !!page;
       leave();
+      root.classList.remove('bare'); // a page you can't see is no use
       const styles = [...doc.querySelectorAll('style')].filter((s) => !el.contains(s));
       const scripts = [...doc.querySelectorAll('script')].filter((s) => doc.body.contains(s) && !el.contains(s));
       const inside = [...el.querySelectorAll('script')];
@@ -212,11 +233,10 @@
       (home || barEl).after(el);
       page = { path, el };
       runScripts(inside.filter((s) => !s.type || s.type === 'text/javascript'), el);
-      start(page, { words: words && decodeURIComponent(url.hash.split('text=')[1] || '') });
+      start(page, { words });
       runScripts(scripts, el);
       enter(el, beside);
-      if (!url.hash && !roomy()) scrollTo({ top: (pop && history.state?.y) || 0, behavior: 'instant' });
-      else if (!url.hash && !roomy()) scrollTo(0, 0);
+      if (!url.hash) scrollBack(pop && history.state?.y);
     } catch (e) {
       if (id !== going) return;
       console.warn('opening it the ordinary way:', e);
@@ -314,17 +334,31 @@
   }, { passive: true });
   addEventListener('popstate', () => {
     if (alone) return;
+    overlays.forEach(closeOverlay); // search or a picture belongs to the page you are leaving
+    document.querySelector('.lightbox.visible .lb-close')?.click();
     const path = clean(location.pathname);
-    if (path === '/' && !page) { Desk.home?.show(Desk.sectionIn(new URL(location.href)) || 'home', { item: history.state?.item }); return; }
-    if (page && path === clean(page.path)) { if (location.hash) page.land?.(location.hash.slice(1)); return; }
+    if (path === '/' && !page) {
+      stay();
+      if (location.hash && !sectionNamed(location.hash.slice(1))) return; // the skip link, say: the browser has gone there itself
+      Desk.home?.show(Desk.sectionIn(new URL(location.href)) || 'home', { item: history.state?.item });
+      return;
+    }
+    if (page && path === clean(page.path)) {
+      stay();
+      if (location.hash) page.land?.(location.hash.slice(1));
+      else if (roomy() || history.scrollRestoration === 'manual') scrollBack(history.state?.y);
+      return;
+    }
     visit(location.href, { pop: true });
   });
   // /#projects, /?ws=projects and a few old names for them
   const OLD_NAMES = { intro: 'home', stack: 'about', contributions: 'activity', resources: 'elsewhere', badges: 'contact' };
-  const sectionIn = (url) => {
-    const name = decodeURIComponent(url.hash.slice(1)) || url.searchParams.get('ws') || '', id = OLD_NAMES[name] || name;
+  const plain = (text) => { try { return decodeURIComponent(text); } catch { return ''; } }; // a bad escape throws, and that would stop the page
+  const sectionNamed = (text) => {
+    const name = plain(text).toLowerCase(), id = Object.hasOwn(OLD_NAMES, name) ? OLD_NAMES[name] : name;
     return SECTIONS.some((s) => s.id === id) ? id : '';
   };
+  const sectionIn = (url) => sectionNamed(url.hash.slice(1)) || sectionNamed(url.searchParams.get('ws') || '');
 
   /* ------------------------------------------------------------------
      A page in its panel: run once for every page that opens
@@ -380,13 +414,14 @@
       clearTimeout(lit);
       lit = setTimeout(() => h.classList.remove('is-landed'), 1400);
     };
-    const named = (hash) => { try { return decodeURIComponent(hash); } catch { return ''; } };
+    const find = (hash) => { const id = plain(hash); return id ? el.querySelector(`#${CSS.escape(id)}`) : null; };
     p.land = (hash) => {
-      const t = el.querySelector(`#${CSS.escape(named(hash))}`);
+      held++;
+      const t = find(hash);
       t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       light(t?.id);
     };
-    const here = named(location.hash.slice(1));
+    const here = plain(location.hash.slice(1));
     if (here && (!first || performance.getEntriesByType('navigation')[0]?.type === 'navigate')) {
       const late = (!first || !idsBefore.has(here)) && el.querySelector(`#${CSS.escape(here)}`);
       if (late) {
@@ -404,9 +439,9 @@
       const a = e.target.closest('a[href^="#"]:not(.h-link)');
       if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const id = a.getAttribute('href').slice(1);
-      if (!el.querySelector(`#${CSS.escape(named(id))}`)) return;
+      if (!find(id)) return;
       e.preventDefault();
-      if (location.hash !== `#${id}`) history.pushState({ ...history.state, from: 'page' }, '', `#${id}`);
+      if (location.hash !== `#${id}`) { saveScroll(); history.pushState({ ...history.state, from: 'page', y: undefined }, '', `#${id}`); }
       p.land(id);
     }, { signal });
 
@@ -957,7 +992,7 @@
     since, sinceData, seenUpdated, sawUpdated, stats,
     reduceMotion, roomy, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
     SITE: { PROJECTS, RESEARCH, PAGES }, SECTIONS,
-    visit, closePage, goSection, markSection, sectionIn, tick,
+    visit, closePage, goSection, markSection, sectionIn, stay, tick,
     overlayOpen: () => !!openOverlayEl() || !!document.querySelector('dialog[open], .lightbox.visible'),
     get reading() { return !!page; },
   }));

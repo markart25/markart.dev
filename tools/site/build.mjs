@@ -112,9 +112,9 @@ const elsewhere = all(/<a class="rrow" href="([^"]+)"[^>]*><span class="r-title"
   .filter((m) => !unlisted.has(m[1])).map((m) => `  ${m[1].padEnd(18)}${text(m[2])}`).join('\n');
 const contact = all(/<span class="cr-label">([\s\S]*?)<\/span><span class="cr-value">([\s\S]*?)<\/span>/g).map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
 const rule = (t) => `\n${t}\n${'-'.repeat(t.length)}\n`;
+for (const [name, got] of Object.entries({ about, facts, projects, research, elsewhere, contact })) if (!got) throw new Error(`txt/: nothing found for ${name}: has the home page's HTML changed?`); // before the old files go
 rmSync(join(ROOT, 'txt'), { recursive: true, force: true });
 mkdirSync(join(ROOT, 'txt'), { recursive: true });
-for (const [name, got] of Object.entries({ about, facts, projects, research, elsewhere, contact })) if (!got) throw new Error(`txt/: nothing found for ${name}: has the home page's HTML changed?`);
 writeFileSync(join(ROOT, 'txt', 'index.txt'), [
   'markart.dev',
   '===========',

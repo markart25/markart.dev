@@ -13,8 +13,9 @@
 //   Dust.settle()           something moved: ask both again
 //   Dust.warm(name)         work a shape out ahead of time
 //
-// Without WebGL 2 (or with a software renderer, which would crawl) there is no
-// canvas: <html> gets the class no-dust and the wallpaper itself is shown.
+// Without WebGL 2 (or with a software renderer, which would crawl), or in a
+// browser that keeps pages from reading a canvas, there is no dust: <html> gets
+// the class no-dust and the wallpaper itself is shown.
 
 (() => {
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,9 +36,18 @@
     picture();
     document.addEventListener('wallpaper-change', picture);
     const nothing = () => {};
-    window.Dust = { ok: false, has, show: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing };
+    window.Dust = Object.assign(window.Dust || {}, { ok: false, has, show: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }); // the same object, if the context went away later: others hold on to it
   }
-  if (!gl) { plain(); return; }
+  // Words and pictures are turned into dots by reading a canvas. Tor Browser, and
+  // Firefox with fingerprinting protection, answer that with made-up pixels
+  function readable() {
+    const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = 'rgb(200,100,50)';
+    g.fillRect(0, 0, 8, 16);
+    const near = (x, want) => { const d = g.getImageData(x, 8, 1, 1).data; return want.every((v, i) => Math.abs(d[i] - v) < 40); };
+    return near(3, [200, 100, 50, 255]) && near(12, [0, 0, 0, 0]);
+  }
+  if (!gl || !readable()) { plain(); return; }
   document.body.prepend(canvas);
   canvas.addEventListener('webglcontextlost', () => { stopped = true; plain(); });
   let stopped = false;
@@ -257,6 +267,7 @@
   function reachOf(place) {
     const far = [];
     for (let i = 0; i < N; i += 19) { const x = place[i * 4], z = place[i * 4 + 2]; if (place[i * 4 + 3] !== 9) far.push(Math.abs(x) * 0.95 + Math.abs(z) * 0.32); }
+    if (!far.length) return 1; // nothing but loose dots: no shape, or what it is made from didn't load
     return Math.max(0.3, far.sort((a, b) => a - b)[Math.floor(far.length * 0.995)] * 1.05);
   }
   function shapeOf(name) {
@@ -305,22 +316,26 @@
     img.onerror = fail;
     img.src = src;
   });
-  const once = {};
-  const getWall = () => { const u = window.__wall.current(); if (once.wallOf !== u) { once.wallOf = u; once.wall = pixels(window.__wall.thumb(u)).then((wall) => use({ wall })); } return once.wall; };
+  const once = {}, load = (key, get) => { // one that failed is tried again next time
+    if (!once[key]) { const p = once[key] = get(); p.catch(() => { if (once[key] === p) once[key] = null; }); }
+    return once[key];
+  };
+  const getWall = () => { const u = window.__wall.current(); if (once.wallOf !== u) { once.wallOf = u; once.wall = null; } return load('wall', () => pixels(window.__wall.thumb(u)).then((wall) => { if (once.wallOf === u) use({ wall }); })); };
   const fonts = () => (once.fonts ||= Promise.all(['800 100px Onest', '700 30px Onest', '600 30px "JetBrains Mono"', '800 30px "JetBrains Mono"'].map((f) => document.fonts.load(f))).catch(() => {}));
   const needs = (name) => {
     const list = [fonts()];
     if (FROM_WALL.includes(name)) list.push(getWall());
-    if (name === 'about' || name === '/handheld-gps/') list.push(once.land ||= pixels('/dust/land.png').then((land) => use({ land })));
-    if (name === 'activity' || name === '/stats/') list.push(once.days ||= fetch('/contributions.json').then((r) => r.json()).then((d) => use({ days: d.contributions })));
+    if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
+    if (name === 'activity' || name === '/stats/') list.push(load('days', () => fetch('/contributions.json').then((r) => r.json()).then((d) => use({ days: d.contributions }))));
     return Promise.all(list);
   };
 
   let first = true, asked = null, startedAt = 0;
+  const lacking = new Set(); // shapes made without what they are made from
   async function show(name) {
     if (name === asked) return;
     asked = name;
-    try { await needs(name); } catch (e) { console.warn('dust:', e); }
+    try { await needs(name); if (lacking.delete(name)) shapes.delete(name); } catch (e) { lacking.add(name); console.warn('dust:', e); }
     if (asked !== name || stopped) return;
     if (!ready(name)) name = 'none';
     scene = name;
@@ -457,11 +472,12 @@
     const ms = now - last, still = calm.matches;
     if (document.hidden || !seen) { last = now; return; }
     if (still && redraw <= 0) { last = now; return; }
-    if (now - awake > 30000 && (skip = !skip)) return; // nobody has touched anything for a while: half the frames
+    const idle = now - awake > 30000;
+    if (idle && (skip = !skip)) return; // nobody has touched anything for a while: half the frames
     last = now;
     redraw--;
     const dt = Math.min(0.033, ms / 1000 || 0.016);
-    if (now - startedAt > 3000 && ms < 400) pace(ms);
+    if (now - startedAt > 3000 && ms < 400 && !idle) pace(ms); // half the frames is not a slow graphics card
     if (!still) T += dt;
     age += dt;
     fit();

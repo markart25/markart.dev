@@ -18,7 +18,7 @@
 
   function swatches(host, colours) {
     host.textContent = '';
-    if (!colours) { host.textContent = 'no strong colour in this one: the site uses its default accent'; return; }
+    if (!colours) { host.textContent = 'no strong colour in this one to build a palette from'; return; }
     const add = (c, label, cls) => {
       const i = document.createElement('i');
       i.className = cls;
