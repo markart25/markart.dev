@@ -211,10 +211,13 @@ html.desk .doc-toc { display: block; position: fixed; z-index: 21; left: var(--m
 
 .doc-foot { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; margin-top: 3.2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted-soft); }
 .doc-foot a { color: var(--muted); }
+html:not(.desk) .doc-foot { padding-right: 4rem; } /* room for the button back to the top */
 
 /* ---------- The words ---------- */
 article { font-size: 16.5px; line-height: 1.62; }
 article h1 { font-size: clamp(2.4rem, 4.6vw, 4.1rem); line-height: 1; letter-spacing: -0.05em; }
+.h1-sep { display: none; } /* only in the plain text: the second half has a line of its own */
+.h1-sub { display: block; margin-top: 0.3em; color: var(--muted-soft); font-size: 0.5em; font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; }
 .meta { margin: 0.8rem 0 2rem; color: var(--muted); font-size: 15px; }
 article h2 { margin: 2.9rem 0 0.8rem; font-size: 1.55rem; color: var(--c, var(--accent)); scroll-margin-top: 1.4rem; transition: color 0.7s; }
 article h2.is-landed { color: var(--text); transition-duration: 0.1s; }
@@ -257,6 +260,7 @@ article .repo-link > a:hover { background: var(--text); color: var(--bg); }
 /* ---------- Numbers, lists of tags, meters ---------- */
 .pill-row { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; list-style: none; padding: 0 !important; margin: 0 0 1.8rem; color: var(--muted); font-size: 15px; }
 .pill-row li { margin: 0; }
+html.desk .stat-tiles:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); } /* not five and one */
 .stat-tiles, .demo-stats, .st { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); gap: 1rem 1.2rem; margin: 1.6rem 0; padding: 0 !important; list-style: none; }
 :is(.stat-tiles, .demo-stats, .st) > li { margin: 0; padding-top: 0.5rem; border-top: 2px solid var(--c, var(--accent)); }
 .st-num, .demo-stats b, .st b { display: block; font-size: 1.72rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1.1; color: var(--c, var(--accent)); }
@@ -322,7 +326,11 @@ pre[data-lang]::before { content: attr(data-lang); position: absolute; top: 0.5r
 .tm-bar { display: flex; gap: 0.5rem; padding: 0.6rem 1.1rem 0; color: var(--muted-soft); font-size: 12.5px; }
 .tm-dot { display: none; }
 .tm-body { padding: 0.8rem 1.1rem 1rem; white-space: pre-wrap; overflow-x: auto; }
-article .terminal-mock pre { background: none; padding: 0.8rem 1.1rem 1rem; margin: 0; }
+article .terminal-mock pre, html:not([data-theme="light"]) article .terminal-mock pre { background: none; padding: 0.8rem 1.1rem 1rem; margin: 0; }
+article .terminal-mock .pre-wrap { margin: 0; }
+html:not([data-theme="light"]) article .terminal-mock { background-color: color-mix(in oklab, var(--text) 5%, transparent); } /* like a code block */
+/* a command is no use with its end cut off; source code (.src) keeps its lines and scrolls */
+article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tm-prompt { color: var(--accent); }
 .tm-dim { color: var(--muted-soft); }
 .tm-good { color: var(--good); }
@@ -440,6 +448,12 @@ article .terminal-mock pre { background: none; padding: 0.8rem 1.1rem 1rem; marg
 .sigs-table td:nth-child(3) { color: var(--accent); font-weight: 700; }
 .sigs-table td:last-child { color: var(--muted-soft); }
 .demo-body:has(.sigs-table) { overflow-x: auto; }
+@media (max-width: 560px) { /* the column that changes has to be on the screen */
+  .sigs-table { font-size: 12px; }
+  .sigs-table :is(th, td) { padding-left: 0.6rem; }
+  .sigs-table thead th { white-space: normal; vertical-align: bottom; }
+  .sigs-table :is(th, td):last-child { display: none; }
+}
 
 /* glare: the canvas is the terminal, black from edge to edge */
 .demo.glare, .glare-screen, .glare-hud { background: #000; }
@@ -626,7 +640,7 @@ article .terminal-mock pre { background: none; padding: 0.8rem 1.1rem 1rem; marg
    zoomed: this has to beat every component's own size */
 @media (pointer: coarse) {
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
-  .doc-foot span:last-child, .hello-hint, .launch-foot { display: none; } /* keyboard hints mean nothing here */
+  .doc-foot > span:last-child, .hello-hint, .launch-foot { display: none; } /* keyboard hints mean nothing here */
 }
 @media (prefers-contrast: more) {
   :root { --muted: var(--text); --muted-soft: var(--text); --border: color-mix(in oklab, var(--text) 45%, transparent); }

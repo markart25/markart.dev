@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=29">
+  <link rel="stylesheet" href="/style.css?v=30">
   <script src="/theme.js?v=17"></script>
   <style>
     /* the screen is 480x320: show its pixels as they are, never wider than 3x */
@@ -180,7 +180,7 @@
               bytes to that file. The screen’s size, bits per pixel and row length are
               read from <code>/sys/class/graphics</code>, not assumed.
             </p>
-<pre><code>def to_pixels(img, bpp, swap, bgr):
+<pre class="src"><code>def to_pixels(img, bpp, swap, bgr):
     """PIL RGB image -&gt; numpy array in the framebuffer's pixel format."""
     a = np.asarray(img.convert("RGB"), dtype=np.uint16)
     r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
@@ -364,6 +364,6 @@ sudo systemctl enable --now labscreen</code></pre>
   <script src="/copy.js?v=4"></script>
   <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>
-  <script src="/reading.js?v=2"></script>
+  <script src="/reading.js?v=3"></script>
 </body>
 </html>

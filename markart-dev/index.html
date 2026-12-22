@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=29">
+  <link rel="stylesheet" href="/style.css?v=30">
   <script src="/theme.js?v=17"></script>
   <style>
     /* only this page (prefix: mad-) */
@@ -188,9 +188,9 @@
             <li class="mad-egg">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Wallpaper theming</span>
-                <span class="mad-egg-where">every new tab · <span class="kbd">w</span> for a new one</span>
+                <span class="mad-egg-where">a new one every day · <span class="kbd">w</span> for another</span>
               </div>
-              <p class="mad-egg-desc"><code>theme.js</code> picks a random wallpaper, looks up the colours worked out from it beforehand, and sets them on <code>:root</code>. The dust, the headings, the links and the contribution graph all follow.</p>
+              <p class="mad-egg-desc"><code>theme.js</code> takes the wallpaper this page has today, looks up the colours worked out from it beforehand, and sets them on <code>:root</code>. The dust, the headings, the links and the contribution graph all follow.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
@@ -246,15 +246,15 @@
           </p>
           <div class="stack-diagram" role="list" aria-label="Deployment pipeline">
             <div class="sd-layer" role="listitem"><span class="sd-label">local edit</span><span class="sd-note">plain files, no build</span></div>
-            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer" role="listitem"><span class="sd-label">git push to main</span><span class="sd-note">triggers the workflow</span></div>
-            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer" role="listitem"><span class="sd-label">GitHub Actions</span><span class="sd-note">refreshes contributions.json · builds nginx:alpine + the files</span></div>
-            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer" role="listitem"><span class="sd-label">push to GHCR</span><span class="sd-note">ghcr.io/markart25/markart.dev:latest</span></div>
-            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer" role="listitem"><span class="sd-label">home server pulls the image</span><span class="sd-note">checks for a new one every morning around 5am · restarts on it</span></div>
-            <div class="sd-arrow" aria-hidden="true">▼</div>
+            <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer mad-you-are-here" role="listitem"><span class="sd-label">you load the page</span><span class="sd-note">router, ports 80/443 → Nginx Proxy Manager → this container · hi</span></div>
           </div>
           <p>
@@ -290,8 +290,8 @@
           </p>
           <p>
             The wallpaper used to be the heaviest thing here by far. Now the dust only
-            needs a small WebP copy of it, 8 to 72 KB, and the originals, several
-            megabytes each, are only loaded if you ask for one. The fonts (Onest and
+            needs a small WebP copy of it, 8 to 72 KB, and the originals, up to
+            11 MB each, are only loaded if you ask for one. The fonts (Onest and
             JetBrains Mono) are self-hosted <code>woff2</code> files, split by
             alphabet so you only download the letters a page uses.
           </p>
@@ -393,6 +393,6 @@
   <script src="/copy.js?v=4"></script>
   <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>
-  <script src="/reading.js?v=2"></script>
+  <script src="/reading.js?v=3"></script>
 </body>
 </html>

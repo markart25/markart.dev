@@ -17,6 +17,6 @@
   const minutes = Math.max(1, Math.round(words / 220));
   const sep = document.createTextNode(' · ');
   const span = document.createElement('span');
-  span.textContent = `${minutes} min read`;
+  span.textContent = `${minutes}\u00a0min\u00a0read`;
   meta.append(sep, span);
 })();

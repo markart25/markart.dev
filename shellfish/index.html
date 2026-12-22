@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=29">
+  <link rel="stylesheet" href="/style.css?v=30">
   <script src="/theme.js?v=17"></script>
   <style>
     /* keys and settings in the tables never break mid-word */
@@ -134,7 +134,7 @@
               control character is stripped out, so a model can’t smuggle in an Enter, an
               Escape, or an early end to a paste:
             </p>
-<pre><code>/// Make a command safe to type at a prompt: no control characters (which
+<pre class="src"><code>/// Make a command safe to type at a prompt: no control characters (which
 /// could press Enter or end a bracketed paste), and newlines only inside a
 /// bracketed paste, where the shell inserts them without running anything.
 pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt; {
@@ -381,6 +381,6 @@ shellfish</code></pre>
   <script src="/copy.js?v=4"></script>
   <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>
-  <script src="/reading.js?v=2"></script>
+  <script src="/reading.js?v=3"></script>
 </body>
 </html>

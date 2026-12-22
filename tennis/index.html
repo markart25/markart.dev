@@ -21,21 +21,19 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=29">
+  <link rel="stylesheet" href="/style.css?v=30">
   <script src="/theme.js?v=17"></script>
 
   <style>
     /* only this page (prefix: tn-) */
     .tn-tagline { margin: 0.75rem 0 1.5rem; font-size: 1.15rem; line-height: 1.5; }
     .tn-twin { display: grid; gap: 1.2rem; margin: 1.25rem 0 1.5rem; }
-    /* left and right, a little wider than the text */
-    .desk .tn-twin { --w: min(100% + 210px, var(--page-w) - 2rem); grid-template-columns: 1fr 1fr; width: var(--w); margin-left: calc((100% - var(--w)) / 2); }
     .tn-twin figure { margin: 0; }
     .tn-twin figcaption { padding: 0 0 0.4rem; color: var(--accent); font-weight: 600; }
     .tn-twin figcaption.tn-before { color: var(--muted); }
     .tn-twin .tn-dot { display: none; }
     .tn-twin .terminal-mock { margin: 0; font-size: 12.5px; }
-    .tn-flag { color: var(--accent); font-family: var(--font-mono); font-size: 0.88em; }
+    .tn-flag { color: var(--accent); white-space: nowrap; font-family: var(--font-mono); font-size: 0.88em; }
     .tn-note-small { margin-top: 0.4rem; color: var(--muted-soft); font-size: 14.5px; }
     .tn-credit { margin: 2rem 0 0; color: var(--muted); font-size: 15px; }
     .tn-pr-link { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.25rem; }
@@ -80,7 +78,7 @@
 
 
         <article>
-          <h1>tennis · <span style="color: var(--muted-soft); font-weight: 500;">gurgeous/tennis</span></h1>
+          <h1>tennis<span class="h1-sep"> · </span><span class="h1-sub">gurgeous/tennis</span></h1>
           <p class="meta">Rust · CLI · Pull request #95 · Merged</p>
 
           <p class="tn-tagline">
@@ -119,8 +117,8 @@
           <h2>What it does</h2>
 
           <p>
-            Here's the same CSV printed twice — the default on the left, the same command with
-            <span class="tn-flag">--sigs 3</span> on the right.
+            Here's the same CSV printed twice: the default first, then the same command with
+            <span class="tn-flag">--sigs 3</span>.
           </p>
 
           <div class="tn-twin">
@@ -129,16 +127,16 @@
                 <span class="tn-dot" aria-hidden="true"></span> Before · <code>tennis measurements.csv</code>
               </figcaption>
               <div class="terminal-mock" role="img" aria-label="Terminal output without the sigs flag: every mass_kg and conc_mol_L value has collapsed to 0.000 because the default is three decimal places.">
-    <pre>$ tennis measurements.csv
-    ╭──────────────┬─────────┬─────────────────┬────────────╮
-    │ sample       │ mass_kg │ half_life_s     │ conc_mol_L │
-    ├──────────────┼─────────┼─────────────────┼────────────┤
-    │ carbon-14    │   0.000 │ 180,972,000,000 │      0.000 │
-    │ potassium-40 │   0.000 │  39,456,000,000 │      0.000 │
-    │ uranium-238  │   0.000 │ 141,120,000,000 │      0.000 │
-    │ tritium      │   0.000 │     388,800,000 │      0.000 │
-    │ radium-226   │   0.000 │  50,467,680,000 │      0.000 │
-    ╰──────────────┴─────────┴─────────────────┴────────────╯</pre>
+<pre>$ tennis measurements.csv
+╭──────────────┬─────────┬─────────────────┬────────────╮
+│ sample       │ mass_kg │ half_life_s     │ conc_mol_L │
+├──────────────┼─────────┼─────────────────┼────────────┤
+│ carbon-14    │   0.000 │ 180,972,000,000 │      0.000 │
+│ potassium-40 │   0.000 │  39,456,000,000 │      0.000 │
+│ uranium-238  │   0.000 │ 141,120,000,000 │      0.000 │
+│ tritium      │   0.000 │     388,800,000 │      0.000 │
+│ radium-226   │   0.000 │  50,467,680,000 │      0.000 │
+╰──────────────┴─────────┴─────────────────┴────────────╯</pre>
               </div>
               <p class="tn-note-small">Default <code>--digits 3</code> wipes out everything below 10⁻³.</p>
             </figure>
@@ -148,16 +146,16 @@
                 <span class="tn-dot" aria-hidden="true"></span> After · <code>tennis measurements.csv --sigs 3</code>
               </figcaption>
               <div class="terminal-mock" role="img" aria-label="Terminal output with --sigs 3: the tiny values now show three significant figures, and the whole-number half-life column is untouched.">
-    <pre>$ tennis measurements.csv --sigs 3
-    ╭──────────────┬───────────────┬─────────────────┬────────────╮
-    │ sample       │ mass_kg       │ half_life_s     │ conc_mol_L │
-    ├──────────────┼───────────────┼─────────────────┼────────────┤
-    │ carbon-14    │  0.0000000234 │ 180,972,000,000 │   0.000123 │
-    │ potassium-40 │  0.0000000665 │  39,456,000,000 │  0.0000988 │
-    │ uranium-238  │   0.000000395 │ 141,120,000,000 │ 0.00000456 │
-    │ tritium      │ 0.00000000501 │     388,800,000 │   0.000235 │
-    │ radium-226   │   0.000000226 │  50,467,680,000 │  0.0000313 │
-    ╰──────────────┴───────────────┴─────────────────┴────────────╯</pre>
+<pre>$ tennis measurements.csv --sigs 3
+╭──────────────┬───────────────┬─────────────────┬────────────╮
+│ sample       │ mass_kg       │ half_life_s     │ conc_mol_L │
+├──────────────┼───────────────┼─────────────────┼────────────┤
+│ carbon-14    │  0.0000000234 │ 180,972,000,000 │   0.000123 │
+│ potassium-40 │  0.0000000665 │  39,456,000,000 │  0.0000988 │
+│ uranium-238  │   0.000000395 │ 141,120,000,000 │ 0.00000456 │
+│ tritium      │ 0.00000000501 │     388,800,000 │   0.000235 │
+│ radium-226   │   0.000000226 │  50,467,680,000 │  0.0000313 │
+╰──────────────┴───────────────┴─────────────────┴────────────╯</pre>
               </div>
               <p class="tn-note-small">Tiny values get detail; the whole-number half-life column (an <em>int</em> column) is left alone.</p>
             </figure>
@@ -193,7 +191,7 @@
                 <label class="demo-field">--sigs <input type="range" min="1" max="6" step="1" value="3" aria-label="Significant figures"> <output>3</output></label>
               </div>
               <table class="sigs-table">
-                <thead><tr><th scope="col">in the CSV</th><th scope="col">default (--digits 3)</th><th scope="col">with --sigs</th><th scope="col">decimals used</th></tr></thead>
+                <thead><tr><th scope="col">in the CSV</th><th scope="col">default <span class="nw">(--digits 3)</span></th><th scope="col">with --sigs</th><th scope="col">decimals used</th></tr></thead>
                 <tbody></tbody>
               </table>
               <form class="demo-row">
@@ -365,7 +363,7 @@
   <script src="/desk.js?v=28"></script>
   <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>
-  <script src="/reading.js?v=2"></script>
+  <script src="/reading.js?v=3"></script>
   <script src="/demos/sigs.js?v=1"></script>
 </body>
 </html>
