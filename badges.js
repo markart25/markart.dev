@@ -40,8 +40,9 @@ if (wrap && strip && still.matches) {
   wrap.addEventListener('mouseleave', () => paused = false);
 
   wrap.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // up and down belongs to the page
     e.preventDefault();
-    pos += (e.deltaX || e.deltaY) * 0.4;
+    pos += e.deltaX * 0.4;
     if (pos < 0) pos += halfWidth;
     if (pos >= halfWidth) pos -= halfWidth;
   }, { passive: false });

@@ -72,7 +72,7 @@
     if (Desk.roomy()) {
       if (moved) {
         sections.forEach((s) => { s.classList.toggle('is-active', s === section); s.inert = s !== section; });
-        ['l', 'r', 'b'].forEach((k) => { const b = side(section, k); if (b) { b.scrollTop = 0; rise(b); } });
+        ['l', 'r', 'b'].forEach((k) => { const b = side(section, k); if (b) { if (k !== 'l' || !step.row) b.scrollTop = 0; rise(b); } });
         section.classList.remove('is-entering');
         void section.offsetWidth;
         section.classList.add('is-entering');
@@ -82,7 +82,8 @@
       if (!Desk.reading) address(section.id, step, push);
     }
     if (!Desk.reading) { Desk.markSection(section.id); document.body.dataset.ws = section.id; Dust.show(step.shape); }
-    if (focus) section.focus({ preventScroll: true });
+    // the keys stay with what is shown: the row, so Tab goes on from there
+    if (focus || (Desk.roomy() && document.activeElement?.matches('.prow'))) ((Desk.roomy() && step.row) || section).focus({ preventScroll: true });
     clearTimeout(show.t);
     show.t = setTimeout(() => { if (Desk.roomy() && !Desk.reading) [i + 1, i - 1].forEach((n) => steps[n] && Dust.warm(steps[n].shape)); Dust.settle(); }, 700);
   }
@@ -91,7 +92,7 @@
   // or write-up you were on
   function showSection(id, { from, item, y, push, focus, now } = {}) {
     if (push) Desk.stay();
-    let i = steps.findIndex((s) => s.shape === (from || item) && (s.section.id === id || from));
+    let i = steps.findIndex((s) => s.shape === (from || item) && s.section.id === id);
     if (i < 0) i = steps.findIndex((s) => s.section.id === id && s.shape === last[id]);
     if (i < 0) i = Math.max(0, firstOf(id));
     if (Desk.roomy()) { show(i, { push, focus, quiet: true }); return; }
@@ -100,6 +101,7 @@
     const top = typeof y === 'number' ? y : id === ids[0] ? 0 : steps[i].section.offsetTop;
     scrollTo({ top, behavior: now || from || typeof y === 'number' || calm.matches ? 'instant' : 'smooth' });
     if (push) address(id, steps[i], true);
+    if (from || typeof y === 'number') cur = -1; // a page had the dust and the bar: take them back
     spy(true);
     const { row } = steps[i];
     if (from && row) { row.classList.add('is-returned'); setTimeout(() => row.classList.remove('is-returned'), 1600); }
@@ -141,25 +143,46 @@
     }
     return false;
   }
-  let sum = 0, lockUntil = 0, inBox = 0, lastWheel = 0;
+  // A trackpad goes on sending events for a second or two after the fingers have
+  // left. That tail may run on down a list, but not into or past a section:
+  // that takes a new push (after a pause, or growing again) or a wheel's notch.
+  let sum = 0, lockUntil = 0, inBox = 0, lastWheel = 0, size = 0, tail = 0; // tail: 1 after a row, 2 after a section
   addEventListener('wheel', (e) => {
     if (!Desk.roomy() || busy() || e.defaultPrevented || e.ctrlKey) return;
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY, now = performance.now();
     if (Math.abs(e.deltaX) > Math.abs(dy)) return;
-    const pause = now - lastWheel;
+    const pause = now - lastWheel, a = Math.abs(dy), notch = e.deltaMode === 1 || (a >= 100 && (pause > 40 || a === size));
+    const push = notch || pause > 150 || a > size * 1.25 + 3;
     lastWheel = now;
-    if (boxAt(e.target, dy)) { inBox = now; sum = 0; return; }
-    if (now - inBox < 500) { inBox = now; return; } // reading to the end of a box doesn't throw you onto the next step
-    if (now < lockUntil) return;
-    if (pause > 260 || Math.sign(dy) !== Math.sign(sum)) sum = 0;
+    size = a;
+    if (boxAt(e.target, dy)) { inBox = now; sum = 0; tail = 2; return; }
+    if (now - inBox < 500 || now < lockUntil) return; // reading to the end of a box doesn't throw you onto the next step
+    if (push && tail) { sum = 0; tail = 0; }
+    const d = Math.sign(dy), was = steps[cur].section;
+    if (tail === 2 || (tail && steps[cur + d]?.section !== was)) return;
+    if (pause > 260 || d !== Math.sign(sum)) sum = 0;
     sum += dy;
     if (Math.abs(sum) < 36) return;
-    const was = steps[cur].section;
-    step(Math.sign(sum));
+    step(d);
     sum = 0;
-    lockUntil = now + (steps[cur].section === was ? 230 : 620);
+    const same = steps[cur].section === was;
+    tail = same ? 1 : 2;
+    lockUntil = now + (same ? 230 : notch ? 330 : 500);
   }, { passive: true });
   Dust.swipe((d) => { if (!busy() && (Desk.roomy() || steps[cur]?.row)) { const to = steps[cur + d]; if (Desk.roomy() || to?.section === steps[cur].section) show(cur + d); } });
+
+  // the same swipe over the words, unless it is for a box that can still scroll that way
+  let touch = null;
+  main.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    touch = e.touches.length > 1 || e.target.closest('input, textarea, select, .snake-board, .cl-plot') ? null : { x: t.clientX, y: t.clientY, at: performance.now(), up: boxAt(e.target, -1), down: boxAt(e.target, 1) };
+  }, { passive: true });
+  main.addEventListener('touchend', (e) => {
+    if (!touch || !Desk.roomy() || busy()) return;
+    const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y, across = Math.abs(dx) > Math.abs(dy);
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 60 && performance.now() - touch.at < 800 && (across || !(dy < 0 ? touch.down : touch.up))) step(-Math.sign(across ? dx : dy));
+    touch = null;
+  }, { passive: true });
 
   addEventListener('keydown', (e) => {
     if (busy() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
@@ -167,7 +190,7 @@
     if (/^[1-7]$/.test(k)) { e.preventDefault(); showSection(ids[k - 1], { push: true, focus: true }); return; }
     if (!Desk.roomy()) return;
     if (k === 'Enter' && steps[cur].row && !e.target.closest('a, button')) { e.preventDefault(); Desk.visit(steps[cur].row.href); return; }
-    if (k === ' ' && e.target.closest('a, button')) return;
+    if (k === ' ' && e.target.closest('button, summary')) return;
     const box = document.activeElement?.closest?.('.in');
     const down = k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey), up = k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey);
     if ((down || up) && box === document.activeElement && boxAt(box, down ? 1 : -1)) return; // a box that has the focus scrolls first
@@ -202,6 +225,7 @@
     if (Desk.roomy() || Desk.reading) return;
     const run = () => {
       waiting = 0;
+      if (Desk.roomy() || Desk.reading) return; // the layout may have changed since the scroll that asked
       let on = sections[0];
       for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.62) on = s;
       if (steps[cur]?.section !== on) {
@@ -219,15 +243,17 @@
   /* ------------------------------------------------------------------
      Elsewhere: point at a page and the dust becomes it
      ------------------------------------------------------------------ */
-  let hover = 0;
+  let hover = 0, over = null;
   const ew = main.querySelector('.ew');
-  ew?.addEventListener('pointerover', (e) => {
+  ew?.addEventListener('pointermove', (e) => { // not pointerover: that also comes when the list arrives under a pointer at rest
     const a = e.target.closest('a');
-    if (!a || e.pointerType !== 'mouse' || !Desk.roomy()) return;
+    if (!a || a === over || e.pointerType !== 'mouse' || !Desk.roomy()) return;
+    over = a;
     clearTimeout(hover);
     hover = setTimeout(() => { if (!Desk.reading) Dust.show(new URL(a.href).pathname); }, 110);
   });
   ew?.addEventListener('pointerleave', () => {
+    over = null;
     clearTimeout(hover);
     hover = setTimeout(() => { if (!Desk.reading && steps[cur].section.id === 'elsewhere') Dust.show('elsewhere'); }, 500);
   });
@@ -248,7 +274,7 @@
       on?.classList.remove('hit');
       on = svg.children[i];
       on.classList.add('hit');
-      say.textContent = `${d.count} contribution${d.count === 1 ? '' : 's'} on ${new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}`;
+      say.textContent = `${d.count} contribution${d.count === 1 ? '' : 's'} on ${new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
     });
     svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); say.textContent = sum; });
     year.addEventListener('click', () => showSection('activity', { push: true }));
@@ -328,7 +354,9 @@
       stars: (r) => `${r.stars} star${r.stars === 1 ? '' : 's'}`,
       bytes: (r) => `${kb(r.bytes)} of code`,
     };
-    let statsP = null;
+    let statsP = null, byMouse = false;
+    sortSel.addEventListener('pointerdown', () => { byMouse = true; });
+    sortSel.addEventListener('keydown', () => { byMouse = false; });
     sortSel.addEventListener('change', async () => {
       const key = sortSel.value;
       const stats = key && key !== 'name' ? await (statsP ||= (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null))) : null;
@@ -345,6 +373,7 @@
         tag.textContent = SHOW[key] && stats ? (r ? SHOW[key](r) : 'no public repo') : tag.dataset.tag;
       });
       listSteps(); // the scenes follow the list
+      if (byMouse) sortSel.blur(); // so the arrow keys move through the list, not the menu
     });
   }
 
@@ -380,12 +409,14 @@
   Desk.home = { show: showSection, step, get section() { return steps[cur]?.section.id; } };
   Desk.goWorkspace = (id) => showSection(id, { push: true, focus: true });
 
+  // stacked, every list shows its details, also one you haven't been to
+  const fillLists = () => steps.forEach((s) => { if (s.row && !last[s.section.id]) { last[s.section.id] = s.shape; pick(s); } });
   const { section: at, from } = Desk.arriveAt || {};
   const start = at || Desk.sectionIn(new URL(location.href)) || ids[0];
   if (Desk.roomy()) showSection(start, { from, item: history.state?.item });
   else {
     sections.forEach((s) => s.classList.add('is-active'));
-    steps.forEach((s) => { if (s.row && !last[s.section.id]) { last[s.section.id] = s.shape; pick(s); } });
+    fillLists();
     if (Desk.arriveAt) showSection(start, { from });
     else if (start !== ids[0] && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
       const jump = () => document.getElementById(start).scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -399,7 +430,7 @@
     sections.forEach((s) => { s.inert = Desk.roomy() && s !== section; });
     cur = -1;
     if (Desk.reading) return;
-    if (Desk.roomy()) scrollTo(0, 0);
+    if (Desk.roomy()) scrollTo(0, 0); else fillLists();
     const stay = () => showSection(section.id, { item: shape, now: true });
     stay();
     if (Desk.roomy()) return;
