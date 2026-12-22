@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=30">
-  <script src="/theme.js?v=17"></script>
+  <link rel="stylesheet" href="/style.css?v=31">
+  <script src="/theme.js?v=18"></script>
   <style>
     /* only this page: the table */
     .bj-table { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 1.6rem; margin: 1.4rem 0 1.4rem; padding: 1.3rem 1.4rem; border-radius: var(--radius-lg); background: var(--surface); }
@@ -41,7 +41,9 @@
     .bj-action.focus { background: var(--accent); color: var(--on-accent); }
     .bj-hint { color: var(--muted-soft); font-size: 13.5px; line-height: 1.45; }
     .bj-caption { margin: -0.6rem 0 1.5rem; color: var(--muted-soft); font-size: 14px; }
-    .bj-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 1.8rem; }
+    .bj-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .bj-grid-2 .callout { margin: 0; }
+    @media (min-width: 561px) { .compare-table thead th { white-space: nowrap; } }
     @media (max-width: 720px) { .bj-table { grid-template-columns: 1fr; } .bj-panel { order: 2; } }
   </style>
 </head>
@@ -453,14 +455,14 @@ Keep Playing: 1
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=1"></script>
+  <script src="/dust/shapes.js?v=2"></script>
   <script src="/dust/dust.js?v=2"></script>
-  <script src="/desk.js?v=28"></script>
+  <script src="/desk.js?v=29"></script>
   <script src="/copy.js?v=4"></script>
   <script src="/effects.js?v=12"></script>
-  <script src="/prev-next.js?v=13"></script>
+  <script src="/prev-next.js?v=14"></script>
   <script src="/reading.js?v=3"></script>
-  <script src="/demos/termplay.js?v=1"></script>
-  <script src="/demos/os.js?v=1"></script>
+  <script src="/demos/termplay.js?v=2"></script>
+  <script src="/demos/os.js?v=2"></script>
 </body>
 </html>

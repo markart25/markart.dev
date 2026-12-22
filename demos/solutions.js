@@ -19,8 +19,12 @@
   stats.querySelector('[data-sets]').textContent = groups.size;
   stats.hidden = false;
 
+  let turn = 0;
   for (const [name, list] of groups) {
     const h = document.createElement('h2'); h.textContent = name; host.appendChild(h);
+    h.id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    h.style.setProperty('--c', `var(--c${++turn % 5})`);
+    if (location.hash === `#${h.id}`) requestAnimationFrame(() => h.scrollIntoView());
     const box = document.createElement('div'); box.className = 'sol-group'; host.appendChild(box);
     for (const r of list) {
       const d = document.createElement('details'); d.className = 'sol';

@@ -91,7 +91,7 @@ try {
   console.log(`updated.json: kept the previous one (${String(e.message).split('\n')[0]})`);
 }
 
-/* ---------- curl.txt ---------- */
+/* ---------- txt/: what curl gets ---------- */
 const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
 const all = (re, s = home) => [...s.matchAll(re)];
 const wrap = (s, width = 72, indent = '    ') => {

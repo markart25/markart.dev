@@ -7,7 +7,7 @@ html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; backgrou
 .st-page p { margin: 0; }
 
 .st-now { display: grid; gap: 1.2rem; }
-.st-time { display: block; font-size: clamp(5rem, 11vw, 10rem); font-weight: 700; letter-spacing: -0.065em; line-height: 0.9; }
+.st-time { display: block; font-size: clamp(5rem, 11vw, 10rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.9; }
 .st-date { display: block; margin-top: 0.6rem; color: var(--accent); font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-weight: 600; letter-spacing: -0.03em; }
 
 .st-search { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; margin: 0; }
@@ -42,7 +42,8 @@ html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; backgrou
 .st-link kbd { justify-self: end; }
 .st-empty p { margin: 0 0 1.1rem; max-width: 46ch; }
 
-.st-edit { display: flex; flex-direction: column; gap: 0.8rem; }
+.st-view, .st-edit { padding-top: 0.5rem; }
+.st-edit { display: flex; flex-direction: column; gap: 0.8rem; scroll-margin-bottom: 2rem; }
 .st-edit label { color: var(--muted); font-size: 15px; }
 .st-edit textarea { width: 100%; min-height: 15rem; padding: 0.9rem 1rem; font: 14px/1.7 var(--font-mono); letter-spacing: 0; resize: none; white-space: pre; overflow: auto; }
 .st-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -50,4 +51,10 @@ html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; backgrou
 .st-errors:empty { display: none; }
 
 @media (max-width: 560px) { .st-search { grid-template-columns: 1fr; } .st-search select { padding-block: 0.7rem; } .st-link { grid-template-columns: 1fr auto; } .st-link kbd { display: none; } .st-host { max-width: 9rem; } }
-@media (pointer: coarse) { .st-link kbd { visibility: hidden; } }
+@media (pointer: coarse) { .st-link kbd { visibility: hidden; } .st-ghost { font-size: 16px; } } /* what is typed is 16px there too (style.css) */
+@media (max-height: 800px) { /* a laptop: the editor has to fit under the clock */
+  .desk .st-page { gap: 1.2rem; }
+  .desk .st-now { gap: 0.9rem; }
+  .desk .st-time { font-size: clamp(4.5rem, 8vw, 7rem); }
+  .st-edit textarea { min-height: 11rem; }
+}

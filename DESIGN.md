@@ -1,6 +1,6 @@
 # markart.dev design system
 
-**Thesis:** everything is made of dust. One canvas of dots sits behind the whole site and turns into whatever you are looking at: my name, a globe, a server rack, two galaxies, a year of commits. The colours come from one of my wallpapers, and so does everything printed on top. It should feel like moving through one place, not like opening pages.
+**Thesis:** everything is made of dust. One canvas of dots sits behind the whole site and turns into whatever you are looking at: my name, a globe, a server rack, a galaxy, a year of commits. The colours come from one of my wallpapers, and so does everything printed on top. It should feel like moving through one place, not like opening pages.
 
 There's no build step: plain HTML, `style.css` (shared), `home.css` (home only), and a few small scripts.
 

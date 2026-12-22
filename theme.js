@@ -240,6 +240,8 @@
       return c && row ? { ...c, accent: hex(row[1 + row[6]]) } : c; // the accent the site really uses
     }).catch(() => null),
     find: findWall,
+    // the colours the site takes from it: five and the accent, as [r, g, b]
+    pal: (u) => { const r = COLOURS[slugOf(u)]?.dark; return r ? { accent: hex(r[1 + r[6]]), palette: r.slice(1, 6).map(hex) } : null; },
     keep: () => keepInAddress(current()), // after an address change
     slug: slugOf,
     // a link to this page that opens with this wallpaper

@@ -25,6 +25,7 @@
     x = mod.instance.exports;
   } catch (e) {
     status.textContent = 'This needs WebAssembly, and it did not load here. The repo has the real thing.';
+    host.querySelectorAll('.demo-btn').forEach((b) => { b.disabled = true; });
     return;
   }
 
@@ -128,7 +129,6 @@
     running = on;
     const b = host.querySelector('[data-act="run"]');
     b.textContent = on ? 'pause' : 'run';
-    b.setAttribute('aria-pressed', String(on));
     kick();
   }
 

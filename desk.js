@@ -175,6 +175,12 @@
     return new Promise((done) => { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = href; n.onload = n.onerror = done; document.head.append(n); });
   }));
 
+  // what a share button reads: these change with the page
+  const HEAD = [['link[rel="canonical"]', 'href'], ['meta[name="description"]', 'content'], ['meta[property="og:url"]', 'content']];
+  const headOf = (d) => HEAD.map(([q, a]) => d.querySelector(q)?.getAttribute(a));
+  const setHead = (v) => HEAD.forEach(([q, a], i) => { if (v?.[i]) document.querySelector(q)?.setAttribute(a, v[i]); });
+  let homeHead = home ? headOf(document) : null;
+
   let going = 0; // counts visits, so a slow one can't land on top of a newer one
   // Where you were goes into the history entry you are leaving, so Back can put you there again
   const saveScroll = () => {
@@ -227,6 +233,7 @@
       const inside = [...el.querySelectorAll('script')];
       el.prepend(...styles);
       document.title = doc.title;
+      setHead(headOf(doc));
       for (const k of Object.keys(body.dataset)) delete body.dataset[k];
       Object.assign(body.dataset, doc.body.dataset);
       hideHome(true);
@@ -285,7 +292,8 @@
       barEl.after(home);
       hideHome(false);
       Desk.arriveAt = { section, from };
-      document.title = doc.title;
+      document.title = homeTitle = doc.title;
+      setHead(homeHead = headOf(doc));
       document.dispatchEvent(new CustomEvent('page', { detail: { el: home } }));
       runScripts(scripts, home);
       tick();
@@ -294,6 +302,7 @@
       leave(true);
       hideHome(false);
       document.title = homeTitle;
+      setHead(homeHead);
       Desk.home?.show(section, { from, y: pop ? history.state?.y : null });
     }
     body.dataset.ws = section;
@@ -305,7 +314,7 @@
   // Close the open page. Back is really "back" if that is where you came from
   function closePage() {
     if (!page) return;
-    if (alone) { location.href = '/'; return; }
+    if (alone) { location.href = `/?ws=${body.dataset.ws || 'home'}`; return; }
     if (history.state?.from === 'home') { history.back(); return; }
     visit(body.dataset.back || `/?ws=${body.dataset.ws || sectionFor(clean(page.path))}`);
   }
@@ -939,9 +948,9 @@
       if (id) { e.stopImmediatePropagation(); goSection(id); }
       return;
     }
+    if (e.key === 'd') { window.__theme.toggle(); return; }
     if (alone) return;
-    if (e.key === 'd') window.__theme.toggle();
-    else if (e.key === 'f' && Dust.ok && roomy()) bare(!root.classList.contains('bare'));
+    if (e.key === 'f' && Dust.ok && roomy()) bare(!root.classList.contains('bare'));
     else if (e.key === 't') { e.preventDefault(); toTerminal(); }
     else if (page && /^[1-7]$/.test(e.key)) goSection(SECTIONS[e.key - 1].id);
   });

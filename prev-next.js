@@ -63,10 +63,11 @@
         if (g.length >= 3) {
           const W = 600, H = 70, t0 = Date.parse(g[0][0]), t1 = Date.parse(g[g.length - 1][0]) || t0 + 1;
           const top = Math.max(...g.map((p) => p[1])) || 1;
-          const x = (day) => ((Date.parse(day) - t0) / (t1 - t0 || 1)) * W, y = (n) => H - 2 - (n / top) * (H - 8);
+          const x = (day) => ((Date.parse(day) - t0) / (t1 - t0 || 1)) * (W - 24), y = (n) => H - 2 - (n / top) * (H - 8);
           // a step line: the count holds until the next day with commits
           let path = `M0,${y(g[0][1]).toFixed(1)}`;
           for (let i = 1; i < g.length; i++) path += `H${x(g[i][0]).toFixed(1)}V${y(g[i][1]).toFixed(1)}`;
+          path += `H${W}`; // and on to today
           svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lines in the repo over time, from ${g[0][1].toLocaleString('en-GB')} to ${last.toLocaleString('en-GB')}"><path class="cs-area" d="${path}V${H}H0Z"/><path class="cs-line" d="${path}"/></svg>`;
         }
         fig.innerHTML = `<p class="clog-head"><span><b>size</b> · ${last.toLocaleString('en-GB')} lines now</span><span>${g.length >= 3 ? `from ${g[0][1].toLocaleString('en-GB')} on ${fmt(g[0][0])}` : 'lines added minus lines removed, over every commit'}</span></p>${svg}`;

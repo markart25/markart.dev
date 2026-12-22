@@ -11,7 +11,7 @@
   if (!host) return;
   let s;
   try { const r = await fetch('/server.json', { cache: 'no-cache' }); if (!r.ok) return; s = await r.json(); } catch { return; }
-  if (!s || !s.boot || !s.started) return;
+  if (!(s?.boot > 0 && s?.started > 0)) return;
   const $ = (k) => host.querySelector(`[data-${k}]`);
   const span = (sec) => {
     sec = Math.max(0, Math.floor(sec));

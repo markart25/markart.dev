@@ -68,7 +68,13 @@
       if (!/^https?:\/\/[^\s/]+/.test(v('push'))) problems.push('push needs an http(s) URL'); else { parts.push('--push', quote(v('push'))); says.push('also sends end and battery alerts to that ntfy topic'); }
     }
     const ok = !problems.length;
-    out.textContent = ok ? parts.join(' ') + tail : '…';
+    out.textContent = '';
+    (ok ? parts.join(' ') + tail : '…').split(' ').forEach((word, i) => { // a flag stays in one piece at the end of a line
+      const w = document.createElement('span');
+      w.textContent = word;
+      if (word.startsWith('--')) w.className = 'nw';
+      out.append(i ? ' ' : '', w);
+    });
     $('copy').disabled = !ok;
     note.textContent = ok ? `This ${says.join('; ')}.` : problems.join(' · ');
     note.classList.toggle('is-bad', !ok);

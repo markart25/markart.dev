@@ -29,6 +29,7 @@
     const cursor = document.createElement('i'); cursor.className = 'tp-cursor'; screen.appendChild(cursor);
 
     let at = 0, next = 0, playing = false, raf = 0, last = 0;
+    let started = false, away = false; // away: it stopped because it was scrolled off, not by hand
     const paint = () => {
       for (; next < frames.length && frames[next][0] <= at; next++) {
         const [, changed, cur] = frames[next];
@@ -48,7 +49,8 @@
       raf = requestAnimationFrame(tick);
     };
     const play = () => {
-      if (at >= total) reset();
+      if (!started || at >= total) reset();
+      started = true; away = false;
       playing = true; btn.textContent = 'pause'; last = performance.now(); raf = requestAnimationFrame(tick);
     };
     const pause = () => { playing = false; cancelAnimationFrame(raf); btn.textContent = 'play'; };
@@ -57,11 +59,10 @@
     // show the last frame of the first second as a poster, so it is never blank
     at = Math.min(1.7, total); paint(); at = 0; next = 0;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let started = false;
       new IntersectionObserver((es) => {
         const vis = es[0].isIntersecting;
-        if (vis && !started) { started = true; reset(); play(); }
-        else if (!vis && playing) pause();
+        if (vis && !playing && (!started || away)) play();
+        else if (!vis && playing) { pause(); away = true; }
       }, { threshold: 0.4 }).observe(host);
     }
   });

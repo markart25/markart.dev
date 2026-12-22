@@ -1002,10 +1002,10 @@ window.DustShapes = (() => {
           else dot(...put([(Math.floor(rnd() * 12) - 5.5) * 0.085 + fuzz() * 0.03, -0.49, -0.22 + Math.floor(rnd() * 4) * 0.095 + fuzz() * 0.03]), 0.9, 1, 0.1);
         };
       };
-      const at = ([x, y, z]) => [x + 0.78, y - 0.02, z - 0.35];
+      const at = ([x, y, z]) => [x + 0.9, y - 0.02, z - 0.4];
       return build([
-        [38, laptop(1.0, -0.28, 0.2, 0.22, 0.75)],
-        [18, laptop(0.72, -0.62, -0.62, 0.5, 0.35)],
+        [37, laptop(0.92, -0.14, 0.1, 0.2, 0.75)],
+        [19, laptop(0.58, -0.93, 0.34, 0.42, 0.35)],
         [22, () => dot(...at(box(0.44, 1.04, 0.86, 0.75)), 0.5, 0.95, 0.1)],
         [12, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.15, s = rnd() < 0.5 ? 0.22 : -0.22; dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.44]), 1, 0.7 + 0.9 * (Math.sin(a * 7) * 0.5 + 0.5), 0.15); }],
         [6, () => dot(between(-1.2, 1.2), -0.56, between(-0.9, 0.7), 0.1, 0.3)],
@@ -1097,7 +1097,7 @@ window.DustShapes = (() => {
       const p = word('404', 1.9, '800 500px Onest', -20);
       return build([
         [72, () => { const [x, y] = p(), k = rnd(); dot(x, y, k < 0.4 ? 0.13 : between(-0.13, 0.13), 0.5 + x * 0.5, k < 0.4 ? 1.5 : 0.55, 0.15); }],
-        [18, () => { const y = Math.pow(rnd(), 2); dot(between(-0.95, 0.95) + y * 0.4, 0.4 + y * 0.7, fuzz() * 0.3, rnd(), 0.8 * (1 - y), 0.1); }],
+        [18, () => { const y = Math.pow(rnd(), 2), [px, py] = p(); if (rnd() * 0.72 < 0.36 - py) return; dot(px + y * 0.55 + fuzz() * y * 0.2, py + y * 0.75, fuzz() * 0.3 * y, 0.5 + px * 0.5, 0.9 * (1 - y), 0.1); }], // blowing off the top of the numbers
       ], 0.2);
     },
   };

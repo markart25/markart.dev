@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=30">
-  <script src="/theme.js?v=17"></script>
+  <link rel="stylesheet" href="/style.css?v=31">
+  <script src="/theme.js?v=18"></script>
 </head>
 <body class="sub" data-ws="projects">
 
@@ -118,7 +118,7 @@
     .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; color: #000; font: 11px var(--font-mono); }
     .mste-sw:first-child { color: #fff; } /* 0 and 8 are the dark ones */
     .mste-palette-cap { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--muted-soft); font-size: 13.5px; }
-    @media (max-width: 560px) { .mste-editor { font-size: 12px; } .mste-ed-row { grid-template-columns: 1.4rem 1fr; padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
+    @media (max-width: 560px) { .mste-editor { font-size: 10.5px; } .mste-ed-row { grid-template-columns: 1.2rem 1fr; column-gap: 0.5rem; padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
   </style>
 
           <div class="terminal-mock mste-editor" role="img"
@@ -359,18 +359,16 @@ modified_marker    = 11</code></pre>
                 <span class="tm-dot g"></span>
                 <span class="tm-title">install</span>
               </div>
-              <div class="tm-body">
-    <span class="tm-prompt">$</span> yay -S mste
-    <span class="tm-dim">:: Resolving dependencies...</span>
-    <span class="tm-dim">:: Cloning mste build files...</span>
-    <span class="tm-dim">==&gt; Making package: mste 0.4.2-1</span>
-    <span class="tm-dim">==&gt; Checking runtime dependencies...</span>
-    <span class="tm-good">==&gt; Package built: mste-0.4.2-1-any.pkg.tar.zst</span>
-    <span class="tm-good">==&gt; Installed: mste 0.4.2-1</span>
+              <div class="tm-body"><span class="tm-prompt">$</span> yay -S mste
+<span class="tm-dim">:: Resolving dependencies...</span>
+<span class="tm-dim">:: Cloning mste build files...</span>
+<span class="tm-dim">==&gt; Making package: mste 0.4.2-1</span>
+<span class="tm-dim">==&gt; Checking runtime dependencies...</span>
+<span class="tm-good">==&gt; Package built: mste-0.4.2-1-any.pkg.tar.zst</span>
+<span class="tm-good">==&gt; Installed: mste 0.4.2-1</span>
 
-    <span class="tm-prompt">$</span> mste notes.txt
-    <span class="tm-dim">(opens the editor)</span>
-              </div>
+<span class="tm-prompt">$</span> mste notes.txt
+<span class="tm-dim">(opens the editor)</span></div>
             </div>
 
             <p>Prefer pip? The repo installs cleanly too:</p>
@@ -409,14 +407,14 @@ mste notes.txt</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=1"></script>
+  <script src="/dust/shapes.js?v=2"></script>
   <script src="/dust/dust.js?v=2"></script>
-  <script src="/desk.js?v=28"></script>
+  <script src="/desk.js?v=29"></script>
   <script src="/copy.js?v=4"></script>
   <script src="/effects.js?v=12"></script>
-  <script src="/prev-next.js?v=13"></script>
+  <script src="/prev-next.js?v=14"></script>
   <script src="/reading.js?v=3"></script>
-  <script src="/demos/termplay.js?v=1"></script>
-  <script src="/demos/os.js?v=1"></script>
+  <script src="/demos/termplay.js?v=2"></script>
+  <script src="/demos/os.js?v=2"></script>
 </body>
 </html>

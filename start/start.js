@@ -104,24 +104,26 @@
     }
   }
 
+  // the whole editor on the screen, with its buttons and what went wrong
+  const show = () => { box.focus({ preventScroll: true }); edit.scrollIntoView({ block: 'nearest' }); };
   function setEditing(on) {
     edit.hidden = !on;
     view.hidden = on;
     editBtn.hidden = on;
     errors.textContent = '';
-    if (on) { box.value = before = store.get(KEY) || ''; box.focus(); } else editBtn.focus({ preventScroll: true });
+    if (on) { box.value = before = store.get(KEY) || ''; show(); } else editBtn.focus({ preventScroll: true });
   }
   function save() {
     const { errors: bad } = parse(box.value);
-    if (bad.length) { errors.textContent = bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : ''); box.focus(); return; }
+    if (bad.length) { errors.textContent = bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : ''); show(); return; }
     const now = store.get(KEY) || '';
     if (now !== before && now !== box.value.trim()) { // another tab saved while this one was open
       before = now; // told once: saving again goes ahead
       errors.textContent = 'your links were changed in another tab while this was open.\nsave again to replace them with these, or cancel to keep them';
-      box.focus();
+      show();
       return;
     }
-    if (!store.set(KEY, box.value.trim())) { errors.textContent = 'this browser won’t let the page save anything (private mode, or site data is blocked)'; return; }
+    if (!store.set(KEY, box.value.trim())) { errors.textContent = 'this browser won’t let the page save anything (private mode, or site data is blocked)'; show(); return; }
     render();
     setEditing(false);
   }

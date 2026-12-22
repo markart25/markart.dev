@@ -4,7 +4,7 @@ My personal portfolio site. The whole thing is made of dust: 160,000 dots on one
 
 ## How it works
 
-**The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback), so the page's own thread only has to work out a new shape now and then. The shapes are code too, in `dust/shapes.js`: a rack for the home server, two galaxies for the n-body write-up, my year of commits for the activity section. Drag one to turn it. Phones get 70,000 dots.
+**The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback), so the page's own thread only has to work out a new shape now and then. The shapes are code too, in `dust/shapes.js`: a rack for the home server, a galaxy for the n-body write-up, my year of commits for the activity section. Drag one to turn it. Phones get 70,000 dots.
 
 **The home page** has seven sections: `~`, about, projects, research, activity, elsewhere and contact. On a big screen one of them fills the window at a time, and scrolling, the arrow keys, `j`/`k`, `1`–`7` or the bar move between them; projects and research have a step for every row in their list. On phones and small windows the sections stack into a normal scrolling page with the dust above each one.
 
@@ -67,7 +67,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ├── fonts/                # self-hosted Onest + JetBrains Mono (variable woff2, both SIL Open Font License)
 ├── icons/                # Simple Icons SVGs for the tools in the about section
 ├── badges/               # 88x31 web badges
-├── projects/             # screenshots; projects/thumbs/ holds webp copies
+├── projects/             # screenshots; projects/thumbs/ holds small webp copies
 ├── wallpaper.jpg         # the original wallpaper (still in the rotation)
 ├── wallpapers/           # the rest of the pool theme.js picks from; thumbs/ = 480×300 webp for the picker;
 │                         #   also the /wallpapers/ page: index.html + gallery.js + palettes.json
@@ -75,7 +75,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ├── tools/og/             # generator for og/ (not deployed): card.html template + build.mjs
 ├── tools/stats/          # build.mjs: writes stats.json from the GitHub API (not deployed)
 ├── tools/wallpapers/     # build.mjs: writes wallpapers/palettes.json (not deployed)
-├── tools/site/           # build.mjs: writes search.json, updated.json and curl.txt from the pages (run in CI and by hand);
+├── tools/site/           # build.mjs: writes search.json, updated.json and txt/ from the pages (run in CI and by hand);
 │                         # smoke.sh tests the built image; sweep.mjs, sweep-checks.js and sweep-webkit.py compare browsers
 ├── tools/record/         # rec.py + one script per program: records a real terminal session into demos/casts/*.json
 ├── tools/research/       # probe.py, scaling.py: the experiments behind two research pages; results/ has their output (not deployed)
@@ -96,7 +96,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
    <a class="prow" href="/<slug>/" data-slug="<slug>" data-repo="<repo>">…</a>
    ```
 3. Add a matching `<div class="pv" data-slug="<slug>">` beside it: the title, a few facts and the links shown when the row is chosen.
-4. Give it a shape: `SHAPES['/<slug>/'] = () => build([...])` in `dust/shapes.js` (the top of that file explains how). A page without one gets loose dust.
+4. Give it a shape: `SHAPES['/<slug>/'] = () => build([...])` in `dust/shapes.js` (the top of that file explains how). A page without one gets loose dust, but its link preview can't be drawn.
 5. Add it to `PROJECTS` in `desk.js` so search and the terminal know about it, and to `ORDER` in `prev-next.js`.
 6. If it uses one of the tools in the about section, add it to `#stack-map` in `index.html`. Add a line to the timeline there, and, if it has a public repo, map it in `REPO_OF` in `term.js` (for `ls -l projects`) and in the repo → page table in `stats/stats.js`.
 7. Copy the `og:` meta lines from the template, add the page to `sitemap.xml`, then make its link preview (see below).
@@ -155,7 +155,7 @@ tools/glare/build.sh               # GLARE=/path/to/glare if it isn't next to th
 ```
 It copies `eye.rs` and `noise.rs` from the glare repo unchanged, cuts `Brain` out of its `main.rs`, and builds them with the small browser wrapper in `tools/glare/src/lib.rs`.
 
-**A link preview:** every page has `og:image` pointing at `/og/<slug>.jpg` (research pages use `research-<slug>`). nginx changes that to `/og/<wallpaper>/<slug>.jpg` as it sends the page: the wallpaper in the link (`?wall=`), or a random one per page that changes daily (`docker/walls.conf`, written by `tools/site/build.mjs`). A new wallpaper needs both build scripts run. The home page's sections have their own: `/?ws=projects` gets `/og/<wallpaper>/home-projects.jpg`, with a title and description from `WORKSPACES` in `tools/site/build.mjs`. The Action remakes the activity ones on every build, so their numbers are never more than about a day old. The local Python server doesn't do this part. After adding a page, or changing a title, description, tags or screenshot, regenerate its card with the local server running:
+**A link preview:** every page has `og:image` pointing at `/og/<slug>.jpg` (research pages use `research-<slug>`). nginx changes that to `/og/<wallpaper>/<slug>.jpg` as it sends the page: the wallpaper in the link (`?wall=`), or a random one per page that changes daily (`docker/walls.conf`, written by `tools/site/build.mjs`). A new wallpaper needs both build scripts run. The home page's sections have their own: `/?ws=projects` gets `/og/<wallpaper>/home-projects.jpg`, with a title and description from `SECTIONS` in `tools/site/build.mjs`. The Action remakes the activity ones on every build, so their numbers are never more than about a day old. The local Python server doesn't do this part. After adding a page, or changing a title, description, tags or screenshot, regenerate its card with the local server running:
 ```sh
 node tools/og/build.mjs <slug>     # or no argument for every page; home for the home page and its sections
 ```

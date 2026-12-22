@@ -21,12 +21,13 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=30">
-  <script src="/theme.js?v=17"></script>
+  <link rel="stylesheet" href="/style.css?v=31">
+  <script src="/theme.js?v=18"></script>
 
   <style>
     /* only this page: the working blocker (prefix: ab-) */
     .ab-verdict { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); background: var(--well); }
+    .ab-verdict > span { min-width: 0; overflow-wrap: anywhere; }
     .ab-led { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
     .ab-led.blip { animation: ab-blip 0.35s steps(1); }
     @keyframes ab-blip { 0%, 60% { background: var(--border-strong); } }
@@ -205,12 +206,12 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=1"></script>
+  <script src="/dust/shapes.js?v=2"></script>
   <script src="/dust/dust.js?v=2"></script>
-  <script src="/desk.js?v=28"></script>
+  <script src="/desk.js?v=29"></script>
   <script src="/copy.js?v=4"></script>
   <script src="/effects.js?v=12"></script>
-  <script src="/prev-next.js?v=13"></script>
+  <script src="/prev-next.js?v=14"></script>
   <script src="/reading.js?v=3"></script>
   <script src="/demos/share.js?v=2"></script>
   <script src="/demos/adblock.js?v=2"></script>

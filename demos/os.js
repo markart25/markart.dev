@@ -29,7 +29,7 @@
       options.filter((o) => o.dataset.os !== os).forEach((o, i, list) => {
         const b = document.createElement('button');
         b.type = 'button'; b.textContent = NAMES[o.dataset.os];
-        b.addEventListener('click', () => show(o.dataset.os, false));
+        b.addEventListener('click', () => { show(o.dataset.os, false); switcher.querySelector('button')?.focus(); }); // the pressed one is gone
         switcher.append(b, i < list.length - 1 ? ' · ' : '');
       });
     };
