@@ -273,12 +273,14 @@ html:not(.desk) .pv-title { font-size: 40px; }
 .contrib-row-divider { height: 1px; margin: 0.8rem 0; background: var(--border); }
 .contrib-months-wrap { display: flex; margin-bottom: 3px; }
 .contrib-side-spacer { width: 34px; flex-shrink: 0; }
-.contrib-months { display: flex; color: var(--muted-soft); font-size: 13px; }
-.contrib-months span { flex: 0 0 calc(var(--cell-w, 12px) + 3px); white-space: nowrap; }
+/* the names of the months stand in the same columns as the squares */
+.contrib-months, .contrib-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--weeks, 53), minmax(0, 1fr)); gap: 3px; }
+.contrib-months { color: var(--muted-soft); font-size: 13px; }
+.contrib-months span { min-width: 0; white-space: nowrap; }
 .contrib-content { display: flex; gap: 4px; }
 .contrib-days { display: grid; grid-template-rows: repeat(7, var(--cell, 12px)); gap: 3px; width: 30px; flex: none; color: var(--muted-soft); font-size: 12px; }
 .contrib-days span { display: flex; align-items: center; line-height: 1; }
-.contrib-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell, 12px)); grid-auto-columns: var(--cell-w, 12px); gap: 3px; }
+.contrib-grid { grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell, 12px)); }
 .contrib-cell { border-radius: min(3px, calc(var(--cell, 12px) * 0.25)); }
 .contrib-cell[data-date] { cursor: pointer; }
 :is(.contrib-cell, .contrib-legend .cell, .dp-sq) { background: color-mix(in oklab, var(--text) 9%, var(--bg)); }

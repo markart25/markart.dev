@@ -132,55 +132,49 @@ function buildGraph(days) {
   // Pad to a whole number of weeks with "future" placeholders
   while (cells.length % 7 !== 0) cells.push({ future: true });
 
-  const render = () => {
+  const totalWeeks = cells.length / 7;
+  let weeksEach = 0; // weeks in one row, as drawn now
+
+  const render = (weeks) => {
+    weeksEach = weeks;
     wrapper.innerHTML = '';
-
-    // Minimum cell pitch: 9px cell + 3px gap. Day-label column eats ~30px.
-    const CELL_PITCH = 12;
-    const DAY_COL = 34;
-    // on big screens the graph runs along the bottom, so its height is what is
-    // short: the cells are as wide as the year allows and only as tall as fits
-    const wide = window.Desk?.roomy(), TALL = Math.max(12, Math.min(20, Math.floor(innerHeight * 0.125 / 7)));
-    const MAX_PITCH = wide ? 60 : 34;
-    const available = Math.max(wrapper.clientWidth, 280) - DAY_COL;
-    const weeksPerRow = Math.max(8, Math.floor(available / CELL_PITCH));
-
-    const totalWeeks = cells.length / 7;
-    const rowCount = Math.ceil(totalWeeks / weeksPerRow);
-    // If it fits in one row, just render it, with no divider.
-    // Otherwise, balance the rows so they're roughly equal width.
-    const weeksEach = Math.ceil(totalWeeks / rowCount);
-    // Stretch the cells so the year fills the width
-    const pitch = Math.max(CELL_PITCH, Math.min(MAX_PITCH, Math.floor(available / weeksEach)));
-    wrapper.style.setProperty('--cell-w', `${pitch - 3}px`);
-    wrapper.style.setProperty('--cell', `${(wide ? TALL : pitch) - 3}px`);
-    if (wide) document.querySelector('.ws-activity')?.style.setProperty('--graph-h', `${TALL * 7 + 92}px`); // the sides end above it
-
+    wrapper.style.setProperty('--weeks', weeks);
     let lastMonth = -1;
-    for (let r = 0; r < rowCount; r++) {
-      const start = r * weeksEach;
-      const end = Math.min(start + weeksEach, totalWeeks);
-      const chunk = cells.slice(start * 7, end * 7);
-      if (r > 0) {
+    for (let start = 0; start < totalWeeks; start += weeks) {
+      if (start) {
         const divider = document.createElement('div');
         divider.className = 'contrib-row-divider';
         wrapper.appendChild(divider);
       }
-      const built = renderRow(chunk, lastMonth);
+      const built = renderRow(cells.slice(start * 7, (start + weeks) * 7), lastMonth);
       wrapper.appendChild(built.row);
       lastMonth = built.lastMonth;
     }
+    DayPop.wire(wrapper, days);
   };
 
-  render();
-  DayPop.wire(wrapper, days);
+  // The columns share whatever width there is (home.css). What is worked out
+  // here is how many rows the year needs, and how tall a square is.
+  const fit = () => {
+    if (!wrapper.clientWidth) return; // a page is open over the home page on a phone
+    const PITCH = 12, DAY_COL = 34; // the narrowest a week gets; the names of the days
+    const wide = window.Desk?.roomy(), room = wrapper.clientWidth - DAY_COL;
+    // in equal rows, so a phone gets three short years rather than two and a bit
+    const rows = wide ? 1 : Math.ceil(totalWeeks / Math.max(8, Math.floor(room / PITCH)));
+    const weeks = Math.ceil(totalWeeks / rows), pitch = (room + 3) / weeks;
+    // on big screens the graph runs along the bottom, where height is short
+    const tall = wide ? Math.min(pitch, Math.max(12, Math.min(26, innerHeight * 0.018))) : Math.min(pitch, 26);
+    if (weeks !== weeksEach) render(weeks);
+    wrapper.style.setProperty('--cell', `${(tall - 3).toFixed(2)}px`);
+    if (wide) document.querySelector('.ws-activity')?.style.setProperty('--graph-h', `${Math.round(tall * 7 + 92)}px`); // the sides end above it
+  };
 
-  // Re-render on resize so the row count adapts (debounced)
-  let timer;
-  window.addEventListener('resize', () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => { render(); DayPop.wire(wrapper, days); }, 120);
-  });
+  fit();
+  if (!weeksEach) render(totalWeeks);
+  // whenever its own width changes, or the window's height or layout
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(wrapper);
+  addEventListener('resize', fit);
+  document.addEventListener('layout-change', fit);
 }
 
 /* ---------- The line graph: the same days over a range you pick ---------- */
