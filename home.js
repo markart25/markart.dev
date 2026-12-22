@@ -87,7 +87,7 @@
 
   // to a section, by name. `from` is the page you came from, `item` the project
   // or write-up you were on
-  function showSection(id, { from, item, y, push, focus } = {}) {
+  function showSection(id, { from, item, y, push, focus, now } = {}) {
     let i = steps.findIndex((s) => s.shape === (from || item) && (s.section.id === id || from));
     if (i < 0) i = steps.findIndex((s) => s.section.id === id && s.shape === last[id]);
     if (i < 0) i = Math.max(0, firstOf(id));
@@ -95,7 +95,7 @@
     pick(steps[i]);
     last[id] = steps[i].shape;
     const top = typeof y === 'number' ? y : id === ids[0] ? 0 : steps[i].section.offsetTop;
-    scrollTo({ top, behavior: from || typeof y === 'number' || calm.matches ? 'instant' : 'smooth' });
+    scrollTo({ top, behavior: now || from || typeof y === 'number' || calm.matches ? 'instant' : 'smooth' });
     if (push) address(id, steps[i], true);
     spy(true);
   }
@@ -394,7 +394,14 @@
     cur = -1;
     if (Desk.reading) return;
     if (Desk.roomy()) scrollTo(0, 0);
-    showSection(section.id, { item: shape });
+    const stay = () => showSection(section.id, { item: shape, now: true });
+    stay();
+    if (Desk.roomy()) return;
+    // what stands above it is still changing height: hold on to the place until
+    // that is over, or until you move
+    const hold = new AbortController(), letGo = () => hold.abort();
+    for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'layout-change']) addEventListener(e, letGo, { signal: hold.signal, passive: true, capture: true });
+    for (const t of [50, 250, 600]) setTimeout(() => { if (!hold.signal.aborted && !Desk.reading) stay(); if (t === 600) letGo(); }, t);
   });
   document.fonts?.ready.then(() => Dust.settle());
 
