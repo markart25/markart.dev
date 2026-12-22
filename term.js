@@ -93,6 +93,9 @@
   const history = [];
   let hIdx = 0;
 
+  // every shape the dust knows, by the last part of its address: glare → /glare/
+  const shapes = () => new Map((window.Dust?.names || []).filter((n) => n !== '404' && n !== '/start/').map((n) => [n.split('/').filter(Boolean).pop(), n]));
+
   const COMMANDS = {
     help() {
       table([
@@ -105,6 +108,7 @@
         ['man markart', 'the manual for this site'],
         ['fastfetch', 'the system info again'],
         ['wal [-p | -l | -s | name]', 'new wallpaper · picker · list · share link · set one'],
+        ['dust <name>', 'turn the dust into something else (dust glare)'],
         ['snake · blackjack', 'snake (arrows / wasd / hjkl) · my Rust blackjack, same rules'],
         ['fortune · cowsay', 'lines from around the site · a cow'],
         ['whoami · date · uptime', 'the usual'],
@@ -165,6 +169,29 @@
       if (args[0] === 'log') return gitLog();
       if (args[0] === 'status') return line('nothing to commit: you are looking at the deployed copy.', 'dim');
       line('git: only `git log` does anything here.', 'dim');
+    },
+    dust(args) {
+      const D = window.Dust, all = shapes();
+      if (!D?.ok) return line('dust: this browser is showing the picture instead', 'err');
+      const q = (args[0] || '').toLowerCase().replace(/^\/|\/$/g, '');
+      if (!q || q === '-l') {
+        const p = document.createElement('p');
+        p.className = 'term-o term-ls';
+        for (const n of all.keys()) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'term-link';
+          b.textContent = n;
+          b.addEventListener('click', () => D.show(all.get(n)));
+          p.appendChild(b);
+        }
+        out.appendChild(p);
+        return line('click one, or dust <name> · dust hello puts it back', 'dim');
+      }
+      const name = q === 'random' ? [...all.keys()][Math.floor(Math.random() * all.size)] : [...all.keys()].find((n) => n === q) || [...all.keys()].find((n) => n.startsWith(q));
+      if (!name) return line(`dust: no shape called ${args[0]} (dust -l lists them)`, 'err');
+      D.show(all.get(name));
+      line(name === 'hello' ? 'back to hello' : `that is ${name}. dust hello puts it back`, 'dim');
     },
     blackjack() { return blackjack(); },
     grep(args) { return grep(args); },
@@ -917,7 +944,7 @@
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'man', 'fastfetch', 'wal', 'snake', 'blackjack', 'grep', 'fortune', 'cowsay', 'whoami', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'man', 'fastfetch', 'wal', 'snake', 'blackjack', 'grep', 'fortune', 'cowsay', 'whoami', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   function complete() {
     const v = input.value;
     const parts = v.split(/\s+/);
@@ -931,6 +958,7 @@
       if (cmd === 'ls') pool = ['projects/', 'research/'];
       else if (cmd === 'cd') pool = [...WORKSPACES.map((d) => `${d}/`), ...projects.map((p) => `projects/${p.slug}`)];
       else if (cmd === 'man') pool = ['markart'];
+      else if (cmd === 'dust') pool = ['-l', 'random', ...shapes().keys()];
       else if (cmd === 'git') pool = ['log'];
       else if (cmd === 'wal') pool = ['-p', '-l', '--link', ...(window.__wall?.list || []).map((u) => window.__wall.name(u).replace(/ /g, '-'))];
       else pool = [...projects.map((p) => p.slug), ...research.map((p) => p.slug), ...pages.map((p) => p.slug)];

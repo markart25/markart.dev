@@ -12,6 +12,7 @@
 //   Dust.dim(fn)            fn gives the elements the dust should fade behind
 //   Dust.settle()           something moved: ask both again
 //   Dust.warm(name)         work a shape out ahead of time
+//   Dust.light(names)       light up the parts with these names, dim the rest
 //
 // Without WebGL 2 (or with a software renderer, which would crawl), or in a
 // browser that keeps pages from reading a canvas, there is no dust: <html> gets
@@ -19,7 +20,7 @@
 
 (() => {
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const { N, make, has, use, ready } = window.DustShapes;
+  const { N, make, has, use, ready, names } = window.DustShapes;
   const trial = new URLSearchParams(location.search).has('dots'); // the preview tool draws without a graphics card
   const canvas = document.createElement('canvas');
   canvas.id = 'dust';
@@ -36,7 +37,7 @@
     picture();
     document.addEventListener('wallpaper-change', picture);
     const nothing = () => {};
-    window.Dust = Object.assign(window.Dust || {}, { ok: false, has, show: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }); // the same object, if the context went away later: others hold on to it
+    window.Dust = Object.assign(window.Dust || {}, { ok: false, has, names, show: nothing, light: nothing, hold: nothing, peek: nothing, roll: nothing, drop: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }); // the same object, if the context went away later: others hold on to it
   }
   // Words and pictures are turned into dots by reading a canvas. Tor Browser, and
   // Firefox with fingerprinting protection, answer that with made-up pixels
@@ -380,7 +381,7 @@
     if (asked !== name || stopped) return;
     if (WORDS.has(name)) root.classList.toggle('no-words', !ready(name)); // then the heading is shown as text
     if (!ready(name)) { name = 'none'; asked = null; }
-    if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
+    if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } held = null; glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
     scene = name;
     if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     const r = measure(name);
@@ -478,12 +479,12 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, toLit);
     gl.bufferData(gl.ARRAY_BUFFER, lit, gl.DYNAMIC_DRAW);
   }
-  let pointedAt = null;
+  let pointedAt = null, held = null;
   const pointAt = (e) => {
     const el = e?.target.closest?.('[data-dust]') || null;
     if (el === pointedAt) return;
     pointedAt = el;
-    light(el?.dataset.dust.split(' '));
+    light(el?.dataset.dust.split(' ') || held);
   };
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
   document.addEventListener('pointerleave', () => pointAt());
@@ -704,7 +705,8 @@
 
   window.Dust = {
     ok: true,
-    has, show, warm, settle, light, peek,
+    has, names, show, warm, settle, light, peek,
+    hold: (list) => { held = list; light(list); }, // stays lit while nothing is pointed at
     roll: (list) => { die.throws = [...list]; if (die.rest > 0 && !die.now) die.rest = 0; redraw = 3; },
     drop: (blocked) => { if (calm.matches) return; drop = { blocked, t: performance.now() }; jump = 1; },
     room: (fn) => { askRoom = fn; },

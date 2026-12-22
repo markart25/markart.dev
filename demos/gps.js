@@ -80,7 +80,7 @@
   btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
   btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
   btn.addEventListener('blur', () => release(false));
-  fixBox.addEventListener('change', drawScreen);
+  fixBox.addEventListener('change', () => { drawScreen(); window.Dust?.hold?.(fixBox.checked ? ['satellites'] : null); }); // a fix comes from the satellites
 
   applyColour();
   drawScreen();

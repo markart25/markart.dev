@@ -11,6 +11,8 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 - **Shapes are code**, not pictures or models, so they stay small, sharp at any size, and take any wallpaper's colours.
 - The dust knows where the words are. `Dust.room()` gives it the free part of the window to stand in, and it fades behind anything in `Dust.dim()`. Words are never set on top of a bright shape.
 - **The dust answers the page.** Parts of a shape can have names (`piece = named('gaming-pc')` in shapes.js). Anything on the page with `data-dust="gaming-pc"` (several names with spaces between) lights those parts up while it is pointed at or has the keyboard focus, and dims the rest. Contribution days are named by their date. `Dust.roll()`, `Dust.drop()` and `Dust.peek()` do the same for the die, the ad blocker's board and the wallpapers page. It has to show something true: the number that was rolled, the days a bar counts.
+- `Dust.hold(names)` keeps parts lit while something is open (a day's popup) or switched on (the GPS fix). It ends when the shape changes.
+- Resting the pointer on a link to another page shows that page's shape, and leaving it brings the old one back (`desk.js`, big layout only). `dust <name>` in the terminal shows any of them.
 - The globes have day and night where they are now, from the sun's real position.
 - A shape sways a little and turns when dragged. Give it a way to move in `TURN` only if the default sway doesn't suit it.
 - **No canvas** (no WebGL 2, a software renderer, or a browser that keeps pages from reading a canvas): `html.no-dust`, and the wallpaper itself is shown, darkened. The site has to be complete without the dust.

@@ -112,6 +112,7 @@ html:not(.desk) .hello-hint { display: none; }
 .term-link { color: var(--accent-2); text-decoration: none; }
 .term-link.term-dir { color: var(--accent); font-weight: 700; }
 .term-link:hover { text-decoration: underline; }
+button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .term-table { display: grid; grid-template-columns: max-content 1fr; gap: 0.1rem 1.4rem; }
 .term-table dt { color: var(--accent); }
 .term-table dd { color: var(--muted); }

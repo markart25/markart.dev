@@ -194,7 +194,7 @@ html.desk.bare :is(.bar, .side, .year, .win-doc, .side > .in) { pointer-events: 
 html.desk .win-doc { position: fixed; top: 0; right: 0; bottom: 0; width: var(--page-w); display: flex; flex-direction: column; padding-top: var(--bar-h); background: var(--bg); transition: background-color 0.5s; }
 html.desk .win-doc::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 40px; background: linear-gradient(90deg, transparent, var(--bg)); pointer-events: none; } /* the dust fades out into the page */
 html.desk .win-doc > .win-head { flex: none; width: 100%; height: 46px; margin: 0 auto; padding: 0 clamp(20px, 3.4vw, 56px); }
-html.desk .win-progress { top: calc(var(--bar-h) + 45px); }
+html.desk .win-progress { top: calc(var(--bar-h) + 45px); left: max(clamp(20px, 3.4vw, 56px), calc(50% - 21rem)); right: max(clamp(20px, 3.4vw, 56px), calc(50% - 21rem)); } /* as wide as the text */
 html.desk .win-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 html.desk :is(.doc, .win-doc > .win-head) { max-width: calc(42rem + 2 * clamp(20px, 3.4vw, 56px)); } /* the text is as wide on every big screen */
 html.desk .doc { padding: clamp(1.4rem, 3.4vh, 2.6rem) clamp(20px, 3.4vw, 56px) 4rem; }
@@ -270,6 +270,7 @@ article .repo-link > a:hover { background: var(--text); color: var(--bg); }
 .pill-row li { margin: 0; }
 html.desk .stat-tiles:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); } /* not five and one */
 .stat-tiles, .demo-stats, .st { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); gap: 1rem 1.2rem; margin: 1.6rem 0; padding: 0 !important; list-style: none; }
+@media (max-width: 391px) { :is(.stat-tiles, .demo-stats, .st) > li:last-child:nth-child(odd) { grid-column: 1 / -1; } } /* two to a row: no gap after the last one */
 :is(.stat-tiles, .demo-stats, .st) > li { margin: 0; padding-top: 0.5rem; border-top: 2px solid var(--c, var(--accent)); }
 .st-num, .demo-stats b, .st b { display: block; font-size: 1.72rem; font-weight: 700; letter-spacing: -0.045em; line-height: 1.1; color: var(--c, var(--accent)); }
 .st-lbl, .demo-stats span, .st span { display: block; margin-top: 0.15rem; font-size: 13.5px; line-height: 1.3; color: var(--muted); }
@@ -553,6 +554,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 
 /* ---------- /solutions/ ---------- */
 .sol-stats { margin: 1.5rem 0 0.5rem !important; }
+.sol-stats b { font-variant-numeric: normal; }
 .sol { border-top: 1px solid var(--border); }
 .sol summary { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; cursor: pointer; list-style: none; }
 .sol summary::-webkit-details-marker { display: none; }

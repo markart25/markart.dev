@@ -843,6 +843,8 @@ const DayPop = (() => {
     if (cell !== c) return; // another square was picked while this loaded
     fill(date, stats);
     pop.hidden = false;
+    pop.dataset.dust = date;
+    window.Dust?.hold?.([date]); // its tower stays lit while this is open
     place(c);
     requestAnimationFrame(() => pop.classList.add('on'));
   }
@@ -852,6 +854,7 @@ const DayPop = (() => {
     const inside = pop.contains(document.activeElement);
     pop.classList.remove('on');
     pop.hidden = true;
+    window.Dust?.hold?.(null);
     io?.disconnect();
     cell?.classList.remove('is-picked');
     if ((refocus || inside) && cell?.isConnected) cell.focus();

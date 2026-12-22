@@ -143,7 +143,7 @@
     const floor = (section.id === 'activity' ? side(section, 'b') : year?.offsetHeight ? year : null)?.getBoundingClientRect().top ?? innerHeight;
     if (root.classList.contains('bare')) return { left: 40, top, right: innerWidth - 40, bottom: innerHeight - 20 };
     const l = side(section, 'l')?.getBoundingClientRect(), r = side(section, 'r')?.getBoundingClientRect();
-    if (name === 'hello' || name === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
+    if (section.id === 'home' || section.id === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
     return { left: l ? l.right + 22 : Desk.wide(), top, right: r ? r.left - 22 : innerWidth - Desk.wide(), bottom: floor };
   };
   // the terminal takes more room once you use it, so the name moves over
@@ -292,16 +292,25 @@
     year.querySelector('.year-bars').innerHTML = `<svg viewBox="0 0 ${W} 36" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
     say.textContent = sum;
     const svg = year.querySelector('svg');
-    let on = null;
+    let on = null, day = null;
     svg.addEventListener('pointermove', (e) => {
       const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(W - 1, Math.floor((e.clientX - b.left) / b.width * W))), d = days[i];
       on?.classList.remove('hit');
       on = svg.children[i];
+      day = d.date;
       on.classList.add('hit');
       say.textContent = `${d.count} contribution${d.count === 1 ? '' : 's'} on ${new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
     });
-    svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); say.textContent = sum; });
-    year.addEventListener('click', () => showSection('activity', { push: true }));
+    svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); day = null; say.textContent = sum; });
+    year.addEventListener('click', () => {
+      const picked = day;
+      showSection('activity', { push: true });
+      if (picked) setTimeout(() => { // and open the day you clicked
+        const square = document.querySelector(`.contrib-cell[data-date="${picked}"]`);
+        if (steps[cur].section.id !== 'activity' || Desk.reading) return;
+        if (square?.offsetParent) square.click(); else Dust.hold?.([picked]); // the line graph has no squares
+      }, 1100);
+    });
     Dust.settle();
   }).catch(() => { year.hidden = true; Dust.settle(); });
 

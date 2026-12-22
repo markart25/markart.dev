@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=36">
+  <link rel="stylesheet" href="/style.css?v=37">
   <script src="/theme.js?v=20"></script>
   <style>
     /* only this page (prefix: hs-) */
@@ -160,7 +160,7 @@
             </div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
 
-            <div class="sd-layer">
+            <div class="sd-layer" data-dust="nginx-proxy-manager">
               <span class="sd-label">Nginx Proxy Manager</span>
               <span class="sd-note">terminates TLS, routes by Host header</span>
             </div>
@@ -169,15 +169,15 @@
             <div class="hs-ticks" aria-hidden="true"><span></span></div>
 
             <div class="hs-fanout" aria-hidden="true">
-              <div class="sd-layer">
+              <div class="sd-layer" data-dust="markart.dev">
                 <span class="sd-label">markart.dev</span>
                 <span class="sd-note">nginx:alpine · static site</span>
               </div>
-              <div class="sd-layer">
+              <div class="sd-layer" data-dust="nextcloud">
                 <span class="sd-label">Nextcloud</span>
                 <span class="sd-note">files, calendar, contacts</span>
               </div>
-              <div class="sd-layer">
+              <div class="sd-layer" data-dust="dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail">
                 <span class="sd-label">other containers</span>
                 <span class="sd-note">bots, utilities, side projects</span>
               </div>
@@ -210,42 +210,42 @@
           </p>
 
           <ul class="hs-services" aria-label="Running services">
-            <li class="hs-service">
+            <li class="hs-service" data-dust="markart.dev">
               <span class="hs-service-badge" aria-hidden="true">M</span>
               <div class="hs-service-name">markart.dev <span class="hs-tag public">public</span></div>
               <p class="hs-service-desc">This site. A tiny nginx container serving static HTML, rebuilt on every push to <code>main</code>.</p>
             </li>
-            <li class="hs-service">
+            <li class="hs-service" data-dust="artyukhov.co.uk">
               <span class="hs-service-badge" aria-hidden="true">A</span>
               <div class="hs-service-name">artyukhov.co.uk <span class="hs-tag public">public</span></div>
               <p class="hs-service-desc">A second domain I own, also served from this box — handy as a scratch space for subdomains.</p>
             </li>
-            <li class="hs-service">
+            <li class="hs-service" data-dust="nextcloud">
               <span class="hs-service-badge" aria-hidden="true">N</span>
               <div class="hs-service-name">Nextcloud</div>
               <p class="hs-service-desc">Self-hosted file sync, calendar and contacts. Replaced my previous cloud storage subscription.</p>
             </li>
-            <li class="hs-service">
+            <li class="hs-service" data-dust="password-manager">
               <span class="hs-service-badge" aria-hidden="true">V</span>
               <div class="hs-service-name">Password manager</div>
               <p class="hs-service-desc">A self-hosted password vault, reached through the reverse proxy on a private subdomain.</p>
             </li>
-            <li class="hs-service">
+            <li class="hs-service" data-dust="dice-bot">
               <span class="hs-service-badge" aria-hidden="true">D</span>
               <div class="hs-service-name">dice-bot</div>
               <p class="hs-service-desc">A Discord dice-rolling bot, idling in the background 24/7 and burning almost no CPU.</p>
             </li>
-            <li class="hs-service">
+            <li class="hs-service" data-dust="nginx-proxy-manager">
               <span class="hs-service-badge" aria-hidden="true">P</span>
               <div class="hs-service-name">Nginx Proxy Manager</div>
               <p class="hs-service-desc">The front door. Terminates TLS and routes by hostname to the right container, with a UI for managing the proxy hosts.</p>
             </li>
-            <li class="hs-service">
+            <li class="hs-service" data-dust="cloudflare-ddns">
               <span class="hs-service-badge" aria-hidden="true">C</span>
               <div class="hs-service-name">cloudflare-ddns</div>
               <p class="hs-service-desc">Tiny container that pokes Cloudflare whenever my home IP changes so the A records stay honest.</p>
             </li>
-            <li class="hs-service">
+            <li class="hs-service" data-dust="mail">
               <span class="hs-service-badge" aria-hidden="true">@</span>
               <div class="hs-service-name">Mail</div>
               <p class="hs-service-desc">A self-hosted mail stack so I'm not relying on a third party for inbound.</p>
@@ -407,9 +407,9 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=5"></script>
-  <script src="/dust/dust.js?v=7"></script>
-  <script src="/desk.js?v=33"></script>
+  <script src="/dust/shapes.js?v=6"></script>
+  <script src="/dust/dust.js?v=8"></script>
+  <script src="/desk.js?v=34"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>
   <script src="/reading.js?v=3"></script>

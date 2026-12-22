@@ -480,17 +480,20 @@ window.DustShapes = (() => {
       ]);
     },
     '/homeserver/'() {
-      const scr = ink(1.42, 0.86, (g, W, H) => {
-          g.font = '600 34px "JetBrains Mono"';
-          ['~ docker ps', '', 'nginx proxy manager', 'markart.dev', 'nextcloud', 'dice-bot'].forEach((s, i) => {
-            g.fillStyle = i ? tint(0.5, 0.95) : tint(1, 1.3);
-            g.fillText(s, i ? 96 : 50, 72 + i * 86);
-            if (i > 1) {
-              g.fillStyle = tint(0.85, 1.4);
-              g.beginPath();
-              g.arc(62, 72 + i * 86, 12, 0, 7);
-              g.fill();
-            }
+      // what the page says runs on it, in two columns
+      const LIST = ['nginx proxy manager', 'markart.dev', 'nextcloud', 'dice-bot', 'password manager', 'artyukhov.co.uk', 'cloudflare-ddns', 'mail'];
+      const scr = ink(1.42, 0.86, (g) => {
+          g.font = '600 33px "JetBrains Mono"';
+          g.fillStyle = tint(1, 1.3);
+          g.fillText('~ docker ps', 40, 70);
+          LIST.forEach((s, i) => {
+            const x = i < 4 ? 40 : 560, y = 210 + (i % 4) * 100;
+            g.fillStyle = tint(0.5, 0.95);
+            g.fillText(s, x + 40, y);
+            g.fillStyle = tint(0.85, 1.4);
+            g.beginPath();
+            g.arc(x + 12, y, 12, 0, 7);
+            g.fill();
           });
         }),
         up = ([x, y, z]) => {
@@ -504,7 +507,8 @@ window.DustShapes = (() => {
         };
       return build([
         [34, () => {
-          const q = scr();
+          const q = scr(), y = (0.43 - q[1]) / 0.86 * 605;
+          if (y > 150) piece = named(LIST[Math.min(3, Math.floor((y - 160) / 100)) + (q[0] > 0.06 ? 4 : 0)].replace(/ /g, '-'));
           dot(...up([q[0], q[1], 0.012]), q[2], q[3] * 1.25, 0.12);
         }],
         [12, () => dot(...up(box(1.56, 1, 0.03, 0.85)), 0.6, 0.9, 0.1)],
@@ -680,6 +684,7 @@ window.DustShapes = (() => {
       const sat = (g, t, ph) => () => {
         const k = rnd();
         const c = [Math.cos(ph) * 1.08, 0, Math.sin(ph) * 1.08];
+        piece = named('satellites');
         if (k < 0.45) {
           const p = box(0.1, 0.1, 0.1, 0.4);
           dot(c[0] + p[0], p[1], c[2] + p[2], t, 1.5, 0.2, g);
@@ -1147,6 +1152,7 @@ window.DustShapes = (() => {
     N,
     make: (name, room) => (SHAPES[name] || (() => build([], 1)))(room),
     has: (name) => name in SHAPES,
+    names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days
     // of /contributions.json
     use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; },

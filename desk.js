@@ -279,6 +279,7 @@
   function leave(slide) {
     if (!page) return;
     const { el, stop } = page;
+    restingOn = '';
     stop?.abort();
     el.querySelectorAll('script').forEach((s) => nowhere.adoptNode(s)); // one still on its way must not run on the next page
     page = null;
@@ -364,6 +365,17 @@
     if (path === '/' || !mine(url) || path === location.pathname) return;
     fetchPage(path).catch(() => {});
     if (page) Dust.warm(path);
+  }, { passive: true });
+  // rest on a link to another page and the dust becomes that page, as in the list under Elsewhere
+  let resting = 0, restingOn = '';
+  document.addEventListener('pointerover', (e) => {
+    if (!page || !roomy() || e.pointerType !== 'mouse') return;
+    const a = e.target.closest?.('article a[href], .prev-next a[href]'), url = a && a.target !== '_blank' && new URL(a.href, location.href), path = url && mine(url) ? clean(url.pathname) : '', at = page;
+    const to = path && path !== clean(page.path) && Dust.has(path) ? path : '';
+    if (to === restingOn) return;
+    restingOn = to;
+    clearTimeout(resting);
+    resting = setTimeout(() => { if (page === at) Dust.show(to || shapeFor(at.el, at.path)); }, to ? 260 : 420);
   }, { passive: true });
   addEventListener('popstate', () => {
     if (alone) return;
