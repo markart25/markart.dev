@@ -627,7 +627,7 @@ article .terminal-mock pre { background: none; padding: 0.8rem 1.1rem 1rem; marg
   a { text-decoration-color: currentColor; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print {
   #dust, .bar, .doc-toc, .to-top, .notify-stack { display: none; }

@@ -201,7 +201,7 @@
       }
       const beside = !!page;
       leave();
-      const styles = [...doc.head.querySelectorAll('style')];
+      const styles = [...doc.querySelectorAll('style')].filter((s) => !el.contains(s));
       const scripts = [...doc.querySelectorAll('script')].filter((s) => doc.body.contains(s) && !el.contains(s));
       const inside = [...el.querySelectorAll('script')];
       el.prepend(...styles);

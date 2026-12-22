@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>markart.dev · markart.dev</title>
-  <meta name="description" content="This site: a Hyprland-style desktop in a browser tab. Plain HTML, CSS and vanilla JS, no build step, themed from a random wallpaper and deployed via Actions to a home server.">
+  <meta name="description" content="This site: a cloud of dust that takes a new shape for every page, in the colours of a random wallpaper. Plain HTML, CSS and vanilla JS, no build step, deployed via Actions to a home server.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="markart.dev">
   <meta property="og:url" content="https://markart.dev/markart-dev/">
   <link rel="canonical" href="https://markart.dev/markart-dev/">
   <meta property="og:title" content="markart.dev · markart.dev">
-  <meta property="og:description" content="This site: a Hyprland-style desktop in a browser tab. Plain HTML, CSS and vanilla JS, no build step, themed from a random wallpaper and deployed via Actions to a home server.">
+  <meta property="og:description" content="This site: a cloud of dust that takes a new shape for every page, in the colours of a random wallpaper. Plain HTML, CSS and vanilla JS, no build step, deployed via Actions to a home server.">
   <meta property="og:image" content="https://markart.dev/og/markart-dev.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -23,6 +23,20 @@
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=27">
   <script src="/theme.js?v=16"></script>
+  <style>
+    /* only this page (prefix: mad-) */
+    .mad-you-are-here { border-top-color: var(--accent) !important; }
+    .mad-you-are-here .sd-label { color: var(--accent); }
+    .mad-fine-print { color: var(--muted-soft); font-size: 14px; }
+    .mad-table-wrap { overflow-x: auto; }
+    .compare-table th[scope="row"] { white-space: nowrap; }
+    .mad-egg-list { margin: 1.5rem 0; padding: 0; list-style: none; }
+    .mad-egg { margin: 0; padding: 0.8rem 0; border-top: 1px solid var(--border); }
+    .mad-egg-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
+    .mad-egg-name { color: var(--c); font-weight: 650; }
+    .mad-egg-where { color: var(--muted-soft); font-size: 14px; }
+    .mad-egg-desc { margin: 0.1rem 0 0 !important; }
+  </style>
 </head>
 <body class="sub" data-ws="projects">
 
@@ -64,10 +78,10 @@
           <p class="meta">HTML · CSS · JavaScript · Docker · nginx · GH Actions</p>
 
           <p>
-            You’re already using it. The home page is a pretend Linux desktop: a
-            Hyprland-style tiling setup running in a browser tab, with workspaces, a
-            status bar, windows that open into pages and a terminal you can type into.
-            This page is one of those windows.
+            You’re already using it. Behind every page is a cloud of dust, about
+            160,000 dots of it on a big screen, that takes a new shape for each
+            section, project and write-up. Its colours come out of a wallpaper, and
+            the rest of the page is painted with the same ones.
           </p>
           <p>
             Same site, two domains:
@@ -79,14 +93,14 @@
 
           <div class="cta-row">
             <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">View source on GitHub</a>
-            <a class="btn-ghost" href="/">Back to the desktop</a>
+            <a class="btn-ghost" href="/">Back home</a>
           </div>
 
           <ul class="pill-row" aria-label="Stack">
             <li>HTML</li>
             <li>CSS</li>
             <li>JavaScript</li>
-            <li>View Transitions</li>
+            <li>WebGL 2</li>
             <li>Docker</li>
             <li>nginx</li>
             <li>GitHub Actions</li>
@@ -95,63 +109,71 @@
             <li>0 build steps</li>
           </ul>
 
-          <h2 id="desktop" class="anchor">The desktop</h2>
+          <h2 id="dust" class="anchor">The dust</h2>
           <p>
-            The idea is that the site should look like the computer it was made on. My
-            daily driver is Arch with Hyprland (<a href="/markdots/">dotfiles here</a>),
-            so the home page borrows its shape: a bar along the top, numbered
-            workspaces, and tiled windows with a spinning accent border on the one in
-            focus. On a phone it falls back to a normal scrolling page with the same
-            windows stacked.
+            The idea is that the site should take its colours the way my computer does.
+            My daily driver is Arch with Hyprland (<a href="/markdots/">dotfiles here</a>),
+            and there the whole desktop is themed from the wallpaper. Here the wallpaper
+            becomes the dust: the first and the last section are laid out like the
+            picture itself, and every other shape borrows its five strongest colours. On
+            a phone it is a normal scrolling page, with the dust in the gaps between
+            the sections.
           </p>
-          <p>Everything you can do on it:</p>
-          <ul class="mad-egg-list" aria-label="Things the desktop does">
+          <p>Everything you can do with it:</p>
+          <ul class="mad-egg-list" aria-label="Things the site does">
             <li class="mad-egg">
               <div class="mad-egg-head">
-                <span class="mad-egg-name">Workspaces</span>
-                <span class="mad-egg-where">scroll · <span class="kbd">1</span>–<span class="kbd">7</span> · swipe on phones</span>
+                <span class="mad-egg-name">Sections</span>
+                <span class="mad-egg-where">scroll · <span class="kbd">1</span>–<span class="kbd">7</span> · just scroll on phones</span>
               </div>
-              <p class="mad-egg-desc">The home page is seven workspaces: hello, about, projects, research, activity, elsewhere, contact. One scroll flick is one workspace, and the windows close and reopen as you go, like switching desktops in Hyprland.</p>
+              <p class="mad-egg-desc">The home page is seven sections: hello, about, projects, research, activity, elsewhere, contact. One scroll flick is one step, and the dust flies from the old shape into the next one.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
-                <span class="mad-egg-name">Windows that open into pages</span>
-                <span class="mad-egg-where">click any window that links somewhere</span>
+                <span class="mad-egg-name">Pages that open beside the dust</span>
+                <span class="mad-egg-where">click anything that links somewhere</span>
               </div>
-              <p class="mad-egg-desc">The tile you click grows into the full page, and the other windows on that workspace shrink away. Press <span class="kbd">q</span> and the page shrinks back into the tile it came from.</p>
+              <p class="mad-egg-desc">A project opens next to its own shape, without loading a new page. Press <span class="kbd">q</span> and you are back where you were.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Shapes you can push around</span>
+                <span class="mad-egg-where">move the pointer · drag</span>
+              </div>
+              <p class="mad-egg-desc">The pointer pushes the dots aside and dragging turns the shape. The eye on <a href="/glare/">glare</a> watches the pointer instead.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Shapes that mean something</span>
+                <span class="mad-egg-where">activity · vibe</span>
+              </div>
+              <p class="mad-egg-desc">The towers on the activity section are my GitHub contributions over the last year, and the clock on <a href="/vibe/">vibe</a> tells the right time.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Only the dust</span>
+                <span class="mad-egg-where">press <span class="kbd">f</span></span>
+              </div>
+              <p class="mad-egg-desc">Hides the words, so there is only the shape and its colours. <span class="kbd">Esc</span> brings them back.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Project preview</span>
-                <span class="mad-egg-where">workspace 3</span>
+                <span class="mad-egg-where">section 3</span>
               </div>
-              <p class="mad-egg-desc">Moving down the project list scrolls a strip of previews alongside it. <span class="kbd">Enter</span> opens the selected one.</p>
-            </li>
-            <li class="mad-egg">
-              <div class="mad-egg-head">
-                <span class="mad-egg-name">Overview</span>
-                <span class="mad-egg-where">press <span class="kbd">o</span> or the grid button in the bar</span>
-              </div>
-              <p class="mad-egg-desc">Zooms out to every workspace at once. Arrow keys or a click to pick one.</p>
-            </li>
-            <li class="mad-egg">
-              <div class="mad-egg-head">
-                <span class="mad-egg-name">Fullscreen</span>
-                <span class="mad-egg-where"><span class="kbd">f</span> or double-click a title</span>
-              </div>
-              <p class="mad-egg-desc">Any window on the home page can take over its workspace. <span class="kbd">Esc</span> puts it back.</p>
+              <p class="mad-egg-desc">Moving down the project list changes the preview and the dust with it. <span class="kbd">Enter</span> opens the selected one.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">A terminal that answers</span>
-                <span class="mad-egg-where">press <span class="kbd">t</span>, workspace 1</span>
+                <span class="mad-egg-where">press <span class="kbd">t</span>, section 1</span>
               </div>
               <p class="mad-egg-desc">Type <code>help</code>. It knows <code>ls</code>, <code>cd</code>, <code>open</code>, <code>fastfetch</code>, <code>wal</code>, <code>hyprctl dispatch workspace</code> and a few jokes. Tab completes, arrow keys go through history.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Tools that point at projects</span>
-                <span class="mad-egg-where">workspace 2</span>
+                <span class="mad-egg-where">section 2</span>
               </div>
               <p class="mad-egg-desc">Click a tool icon (Rust, Python, ESP32…) and it lists every project and write-up that uses it.</p>
             </li>
@@ -167,14 +189,14 @@
                 <span class="mad-egg-name">Wallpaper theming</span>
                 <span class="mad-egg-where">every new tab · <span class="kbd">w</span> for a new one</span>
               </div>
-              <p class="mad-egg-desc"><code>theme.js</code> picks a random wallpaper, looks up the accent and eight-colour palette worked out from it beforehand, and sets them on <code>:root</code>. Borders, links, the bar and the contribution graph all follow.</p>
+              <p class="mad-egg-desc"><code>theme.js</code> picks a random wallpaper, looks up the colours worked out from it beforehand, and sets them on <code>:root</code>. The dust, the headings, the links and the contribution graph all follow.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Notifications</span>
                 <span class="mad-egg-where">copy an address, change the wallpaper</span>
               </div>
-              <p class="mad-egg-desc">Little mako-style popups instead of alerts. The contact window’s email and Discord rows copy on click.</p>
+              <p class="mad-egg-desc">Little mako-style popups instead of alerts. The email and Discord rows on the contact section copy on click.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
@@ -185,22 +207,35 @@
             </li>
           </ul>
 
-          <h2 id="transition" class="anchor">How the window opening works</h2>
+          <h2 id="how" class="anchor">How the dust works</h2>
           <p>
-            Every page is a separate HTML file, so “opening a window” is really a
-            normal page load. The trick is the browser’s cross-document
-            <code>@view-transition</code>. Before leaving the home page, the tile you
-            clicked gets <code>view-transition-name: win-main</code>, and the
-            document window on the next page has the same name. The browser sees one
-            element in two places and morphs it from the tile’s size to full screen.
-            The other windows get their own names and a class that shrinks them away.
+            <code>dust/shapes.js</code> is about forty small functions, one for each
+            shape. There are no 3D models: a function says where a dot goes, what colour
+            it is and how bright, and it is called until the dots run out.
+            <code>dust/dust.js</code> does the moving, on the graphics card, with plain
+            WebGL 2 and no library. Every dot hangs on a spring to its place in the
+            shape. When the shape changes the springs go slack for a moment and a
+            swirl of wind carries the dots over, which is all the animation there is.
           </p>
           <p>
-            The page you came from, and where its tile was, go into
-            <code>sessionStorage</code>. Closing a page reads that back, so the window
-            shrinks into the exact tile it came out of, on the right workspace.
-            Browsers without cross-document view transitions get a fallback: a
-            stand-in window animated with the Web Animations API.
+            If your computer can’t keep up it draws fewer dots. If your system asks for
+            less motion, the shapes appear in place and hold still. Without WebGL 2 you
+            get the wallpaper itself, darkened, and everything else works the same.
+          </p>
+
+          <h2 id="transition" class="anchor">How pages open</h2>
+          <p>
+            Every page is still a separate HTML file, and every link still works with
+            JavaScript turned off. When you click one, <code>desk.js</code> fetches that
+            file, takes the <code>&lt;main&gt;</code> out of it, puts it beside the dust
+            and changes the address with <code>history.pushState</code>. The dust
+            itself is never taken off the page, so it can fly into the new shape
+            instead of starting again.
+          </p>
+          <p>
+            The home page stays underneath, which is why closing a page is instant and
+            puts you back on the same project. If anything goes wrong on the way, the
+            browser just loads the page the normal way.
           </p>
 
           <h2 id="pipeline" class="anchor">Pipeline</h2>
@@ -224,7 +259,7 @@
           <p>
             So a push goes live the next morning, not the next minute. The
             workflow also runs on its own once a day, so the contribution graph on
-            the activity workspace keeps up even when I haven’t pushed anything.
+            the activity section keeps up even when I haven’t pushed anything.
           </p>
           <p class="mad-fine-print">
             The home server is an old HP Omen laptop from around 2020, behind
@@ -238,24 +273,26 @@
             <li><span class="st-num">0</span><span class="st-lbl">build steps</span></li>
             <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">stylesheets</span></li>
-            <li><span class="st-num">15</span><span class="st-lbl">shared JS files</span></li>
-            <li><span class="st-num">~60 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
+            <li><span class="st-num">14</span><span class="st-lbl">shared JS files</span></li>
+            <li><span class="st-num">~88 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">self-hosted font families</span></li>
           </ul>
           <p>
             <code>style.css</code> is shared by every page; <code>home.css</code> is
-            the desktop. Each JS file does one job: <code>desk.js</code> runs the
-            bar, search, notifications and the open/close transitions,
-            <code>workspaces.js</code> switches workspaces, <code>tiling.js</code> does
-            fullscreen and the overview, <code>term.js</code> is the terminal,
-            <code>stack.js</code> the tool filter, <code>github.js</code> the activity
-            workspace and <code>theme.js</code> the wallpaper colours. The rest are
-            small helpers, and each demo has a script of its own.
+            the home page. Each JS file does one job: <code>desk.js</code> runs the
+            bar, search, notifications and opening pages, <code>home.js</code> moves
+            between the sections, <code>dust/</code> is the dust,
+            <code>term.js</code> is the terminal, <code>stack.js</code> the tool
+            filter, <code>github.js</code> the activity section and
+            <code>theme.js</code> the wallpaper colours. The rest are small helpers,
+            and each demo has a script of its own.
           </p>
           <p>
-            The heaviest thing by far is the wallpaper, one per tab: a WebP copy
-            no wider than 2560px, because the originals run to several megabytes each. The fonts (Mona Sans and JetBrains Mono) are self-hosted
-            <code>woff2</code> files, preloaded, with the Latin subset only.
+            The wallpaper used to be the heaviest thing here by far. Now the dust only
+            needs a small WebP copy of it, 8 to 72 KB, and the originals, several
+            megabytes each, are only loaded if you ask for one. The fonts (Onest and
+            JetBrains Mono) are self-hosted <code>woff2</code> files, split by
+            alphabet so you only download the letters a page uses.
           </p>
 
           <h2 id="design-decisions" class="anchor">Design decisions</h2>
@@ -273,7 +310,7 @@
                 <tr><th scope="row">Framework</th><td>React / Next / SvelteKit</td><td class="ct-highlight">None. Plain HTML.</td></tr>
                 <tr><th scope="row">Styling</th><td>Tailwind, utility classes</td><td class="ct-highlight">Two hand-written CSS files</td></tr>
                 <tr><th scope="row">Build step</th><td>Vite, webpack, esbuild</td><td class="ct-highlight">None. Files are the deployable.</td></tr>
-                <tr><th scope="row">Page transitions</th><td>A single-page-app router</td><td class="ct-highlight">Real pages + view transitions</td></tr>
+                <tr><th scope="row">Page transitions</th><td>A single-page-app router</td><td class="ct-highlight">Real pages, plus a small router of my own</td></tr>
                 <tr><th scope="row">Deploy</th><td>Vercel / Netlify push-on-commit</td><td class="ct-highlight">GH Actions → GHCR → home server</td></tr>
                 <tr><th scope="row">Colour</th><td>Fixed brand palette</td><td class="ct-highlight">Picked from a random wallpaper</td></tr>
                 <tr><th scope="row">Fonts</th><td>Google Fonts</td><td class="ct-highlight">Self-hosted, subset, preloaded</td></tr>
@@ -287,7 +324,7 @@
             <p>
               The “no analytics” line is a choice, not an accident. I’d rather have a
               slow page than a page that quietly phones home. If someone wants to tell
-              me they liked a project, the contact workspace has my email.
+              me they liked a project, the contact section has my email.
             </p>
           </div>
 
@@ -328,8 +365,8 @@
 
           <h2 id="try-it" class="anchor">Try it</h2>
           <ul class="mad-try-list">
-            <li>Press <span class="kbd">q</span> and watch this window shrink back into its tile.</li>
-            <li>On the home page, press <span class="kbd">o</span> for the overview.</li>
+            <li>Press <span class="kbd">q</span> to close this page.</li>
+            <li>Press <span class="kbd">f</span> to hide the words, then drag the shape around.</li>
             <li>Press <span class="kbd">t</span>, then type <code>fastfetch</code>.</li>
             <li>Press <span class="kbd">w</span> a few times and watch the whole palette follow the wallpaper.</li>
             <li>Press <span class="kbd">?</span> for every shortcut.</li>
@@ -349,20 +386,6 @@
   </main>
 
 
-  <style>
-    /* only this page (prefix: mad-) */
-    .mad-you-are-here { border-top-color: var(--accent) !important; }
-    .mad-you-are-here .sd-label { color: var(--accent); }
-    .mad-fine-print { color: var(--muted-soft); font-size: 14px; }
-    .mad-table-wrap { overflow-x: auto; }
-    .compare-table th[scope="row"] { white-space: nowrap; }
-    .mad-egg-list { margin: 1.5rem 0; padding: 0; list-style: none; }
-    .mad-egg { margin: 0; padding: 0.8rem 0; border-top: 1px solid var(--border); }
-    .mad-egg-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
-    .mad-egg-name { color: var(--c); font-weight: 650; }
-    .mad-egg-where { color: var(--muted-soft); font-size: 14px; }
-    .mad-egg-desc { margin: 0.1rem 0 0 !important; }
-  </style>
   <script src="/dust/shapes.js?v=1"></script>
   <script src="/dust/dust.js?v=1"></script>
   <script src="/desk.js?v=26"></script>
