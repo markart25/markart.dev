@@ -155,7 +155,7 @@
     vec2 p = (uv * 2. - 1.) * vec2(aspect, 1.);
     float a = spot(p, vec2(sin(T * .07) * aspect * .7, .55), .75), b = spot(p, vec2(cos(T * .05) * aspect * .8, -.8), .7);
     if (light > .5) {
-      vec3 g = mix(mix(ground, c1, a * .07), c2, b * .07);
+      vec3 g = mix(mix(ground, c1, a * .04), c2, b * .04);
       c = vec4(g * (1. - min(s.a, 1.)) + s.rgb, 1.);
     } else {
       vec3 g = ground + (c1 * a + c2 * b) * .085, h = s.rgb * .9 + texture(glow, uv).rgb * .95;

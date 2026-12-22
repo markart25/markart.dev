@@ -100,6 +100,7 @@ function initLightbox(root) {
         if (e.target === box || e.target.closest('.lb-close')) close();
       });
       document.addEventListener('keydown', e => {
+        if (e.key === 'Tab' && box.classList.contains('visible')) { e.preventDefault(); box.querySelector('.lb-close').focus(); }
         if (e.key === 'Escape' && box.classList.contains('visible')) { e.stopImmediatePropagation(); close(); }
       }, true);
     }
@@ -115,7 +116,8 @@ function initLightbox(root) {
     img.style.cursor = 'zoom-in';
     img.tabIndex = 0;
     img.addEventListener('click', () => open(img));
-    img.addEventListener('keydown', e => { if (e.key === 'Enter') open(img); });
+    img.setAttribute('role', 'button');
+    img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img); } }); // or the same Enter presses Close
   });
 }
 

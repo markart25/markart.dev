@@ -102,6 +102,7 @@ html:not(.js) :is(#dust, .bar button) { display: none; } /* they do nothing with
 ::highlight(found) { background: var(--accent); color: var(--on-accent); }
 ::target-text { background: var(--accent); color: var(--on-accent); } /* a search result's words */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+article [tabindex="-1"]:focus { outline: none; } /* a heading you jumped to: it lights up instead */
 a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--accent-line); text-underline-offset: 0.2em; transition: color 0.15s, text-decoration-color 0.15s; }
 a:hover { text-decoration-color: currentColor; }
 h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -0.035em; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
@@ -135,6 +136,8 @@ kbd, .kbd { display: inline-block; min-width: 1.6em; padding: 0.08em 0.42em; bor
 .m-logo path:nth-child(2) { fill: color-mix(in srgb, var(--accent) 70%, var(--bg)); }
 .m-logo path:nth-child(3) { fill: var(--accent); }
 .bar-nav { display: flex; gap: 2px; min-width: 0; }
+.desk .bar-nav { overflow-x: auto; scrollbar-width: none; padding: 6px; margin: -6px; } /* with bigger text */
+.desk .bar-right { flex: none; }
 .bar-nav a, .bar-mod { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 11px; border: 0; border-radius: var(--radius-sm); background: none; white-space: nowrap; cursor: pointer; transition: color 0.2s, background-color 0.25s; }
 .bar-nav a:hover, .bar-mod:hover { color: var(--text); }
 .bar-nav a[aria-current] { color: var(--on-accent); background: var(--accent); }
@@ -419,6 +422,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .sigs-table, .demo-input, .demo-text, .tp-screen { font-variant-ligatures: none; } /* -- and // are two characters */
 .demo-input, .demo-text { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--well); color: var(--text); font: 14px/1.5 var(--font-mono); letter-spacing: 0; }
 .demo-text { min-height: 7.5rem; resize: vertical; }
+:is(.demo-input, .demo-text)::placeholder { color: var(--muted-soft); opacity: 1; }
 .demo-input:focus-visible, .demo-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .demo-input[aria-invalid="true"] { border-color: var(--bad); }
 .demo-stats { margin: 0; gap: 0.8rem 1.2rem; }
@@ -627,8 +631,8 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 
 .copy-toast { position: fixed; left: 50%; bottom: 1.6rem; z-index: 330; transform: translate(-50%, 1rem); padding: 0.6rem 1rem; border-radius: 8px; background: var(--bg-elev); font-size: 14.5px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.35s var(--ease-out); }
 .copy-toast.visible { opacity: 1; transform: translate(-50%, 0); }
-.to-top { position: fixed; right: 24px; bottom: 24px; z-index: 70; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); cursor: pointer; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.25s, transform 0.35s var(--ease-out), background-color 0.2s; }
-.to-top.visible { opacity: 1; transform: none; pointer-events: auto; }
+.to-top { position: fixed; right: 24px; bottom: 24px; z-index: 70; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); cursor: pointer; opacity: 0; transform: translateY(10px); visibility: hidden; transition: opacity 0.25s, transform 0.35s var(--ease-out), background-color 0.2s, visibility 0s 0.25s; }
+.to-top.visible { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 body:has(:is(input:not([type="range"]), textarea):focus) .to-top { opacity: 0; pointer-events: none; } /* not over what you are typing */
 .to-top:hover { background: var(--text); }
 .konami-overlay { position: fixed; inset: 0; z-index: 500; pointer-events: none; overflow: hidden; }
@@ -657,6 +661,11 @@ body:has(:is(input:not([type="range"]), textarea):focus) .to-top { opacity: 0; p
 @media (pointer: coarse) {
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
   .doc-foot > span:last-child, .hello-hint, .launch-foot { display: none; } /* keyboard hints mean nothing here */
+}
+/* Windows' high contrast: what says something with colour keeps its own */
+@media (forced-colors: active) {
+  :is(.contrib-grid, .contrib-legend .cell, .dp-sq, .wc-dots, .status-dot, .lp-dot, .m-bar, .gn-bar, .stt-lt, .stt-bars, .fb-track, .hc-track, .vc-bar, .hc-bar, .demo-bar i),
+  :is(.bar-nav a[aria-current], .seg button[aria-pressed="true"], .launch-item[aria-selected="true"], .wgd-tabs .win-btn[aria-selected="true"]) { forced-color-adjust: none; }
 }
 @media (prefers-contrast: more) {
   :root { --muted: var(--text); --muted-soft: var(--text); --border: color-mix(in oklab, var(--text) 45%, transparent); }

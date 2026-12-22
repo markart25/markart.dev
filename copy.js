@@ -1,5 +1,6 @@
 // a copy button on every block of code of the page that is open
 (window.Desk?.page?.el || document).querySelectorAll('pre').forEach(pre => {
+  if (pre.closest('[role="img"]')) return; // part of a drawing
   const wrap = document.createElement('div');
   wrap.className = 'pre-wrap';
   pre.parentNode.insertBefore(wrap, pre);

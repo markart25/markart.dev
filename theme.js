@@ -219,6 +219,7 @@
     if (!el) return;
     el.querySelector('.wc-name').textContent = name;
     el.title = `Wallpaper: ${name}. Click to pick another`;
+    el.setAttribute('aria-label', `Wallpaper: ${name}`);
   }
   const wire = () => {
     label();

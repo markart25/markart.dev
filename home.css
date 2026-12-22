@@ -19,8 +19,11 @@ a.t-more:hover { color: var(--accent); }
 .desk .ws { visibility: hidden; opacity: 0; }
 .desk:not(.to-section) main.home:not([data-at]) .ws-home { visibility: visible; opacity: 1; } /* before home.js is in */
 .desk .ws.is-active { visibility: visible; opacity: 1; transition: opacity 0.2s; }
+/* Chromium can lose the inherited `visible` on whatever home.js is animating when a section
+   comes back, and then those words stay gone: so it is said to them directly */
+.desk:not(.reading) .ws.is-active :is(.side > .in, .pv.is-shown) > * { visibility: visible; }
 .desk .side { position: fixed; z-index: 3; top: 78px; bottom: 92px; display: flex; flex-direction: column; justify-content: center; pointer-events: none; transition: opacity 0.25s; }
-.desk .side > .in { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 2px; }
+.desk .side > .in { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 6px; margin: 0 -4px; } /* room for a focus ring */
 .desk .ws.is-active .side > .in { pointer-events: auto; }
 .desk .side > .in::-webkit-scrollbar { display: none; }
 .desk .side > .in.is-cut { -webkit-mask: linear-gradient(#000 calc(100% - 56px), transparent); mask: linear-gradient(#000 calc(100% - 56px), transparent); }
@@ -69,7 +72,7 @@ html:not(.desk).reading :where(main).home { display: none; }
 .hello-hint { color: var(--muted-soft); font-size: 14px; }
 html:not(.desk) .hello-hint { display: none; }
 
-.now-list li { display: grid; grid-template-columns: 82px 1fr; padding: 4px 0; border-top: 1px solid var(--border); font-size: 15.5px; line-height: 1.4; }
+.now-list li { display: grid; grid-template-columns: minmax(82px, max-content) 1fr; padding: 4px 0; border-top: 1px solid var(--border); font-size: 15.5px; line-height: 1.4; }
 .now-tag { color: var(--c); }
 
 /* the terminal: it works. It gets wider and solid once it is used */
@@ -85,7 +88,9 @@ html:not(.desk) .hello-hint { display: none; }
 .sys-host { color: var(--accent-2); }
 .fetch-flags { display: inline-flex; gap: 0.35em; margin-left: 0.7em; vertical-align: -0.08em; }
 .fetch-flags .flag { height: 0.78em; width: auto; border-radius: 1.5px; box-shadow: 0 0 0 1px var(--border); }
-.fetch-list > div { display: grid; grid-template-columns: 9ch 1fr; }
+.fetch-list > div { display: grid; grid-template-columns: minmax(9ch, max-content) 1fr; }
+.fetch-list dt { padding-right: 1ch; }
+:is(.now-tag, .facts dt, .cr-label, .mf-k) { padding-right: 10px; } /* with bigger text too */
 .fetch-list dt { color: var(--accent); font-weight: 600; }
 .fetch-list .alt { color: var(--muted-soft); }
 .fetch-link { color: inherit; }
@@ -94,8 +99,12 @@ html:not(.desk) .hello-hint { display: none; }
 .term-line label { flex: none; cursor: text; }
 .term-input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; caret-color: var(--accent); outline: none; }
 .term-input::placeholder { color: var(--muted-soft); opacity: 1; }
-.term-input:focus::placeholder { opacity: 0; }
-.term-out { display: grid; gap: 0.15rem; }
+.term-input[placeholder="type help"]:focus::placeholder { opacity: 0; } /* a game's hints stay */
+.term-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+.term-out .fetch-cmd { overflow-wrap: anywhere; }
+.term-grep mark { background: none; color: var(--accent); font-weight: 700; }
+.term-para { padding-left: min(7ch, 6vw); }
+.term-man { display: flex; justify-content: space-between; }
 .term-o { white-space: pre-wrap; overflow-wrap: anywhere; }
 .term-o.dim { color: var(--muted-soft); }
 .term-o.err { color: var(--bad); }
@@ -127,7 +136,7 @@ html:not(.desk) .hello-hint { display: none; }
 .about-body p { font-size: 17px; line-height: 1.5; margin-top: 14px; }
 .about-body .currently { color: var(--muted); font-size: 15.5px; }
 .facts { margin-top: 20px !important; }
-.facts > div { display: grid; grid-template-columns: 96px 1fr; padding: 4px 0; border-top: 1px solid var(--border); }
+.facts > div { display: grid; grid-template-columns: minmax(96px, max-content) 1fr; padding: 4px 0; border-top: 1px solid var(--border); }
 .facts dt { color: var(--c); }
 .meters li { display: grid; grid-template: "name pct" "bar bar" / 1fr auto; gap: 4px 12px; padding: 4px 0; font-weight: 500; }
 .m-name { grid-area: name; }
@@ -373,11 +382,11 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .ck-date { align-self: end; font-weight: 500; }
 .ck-diff { align-self: start; color: var(--muted); font-size: 14.5px; line-height: 1.4; }
 .contact-list { border-bottom: 1px solid var(--border); }
-.contact-row { display: grid; grid-template-columns: 96px 1fr auto; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--border); color: var(--text); font-size: 18px; text-decoration: none; cursor: pointer; }
+.contact-row { display: grid; grid-template-columns: minmax(96px, max-content) 1fr auto; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--border); color: var(--text); font-size: 18px; text-decoration: none; cursor: pointer; }
 .cr-label, .cr-act { color: var(--muted); font-size: 15px; }
 .cr-value { font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; transition: color 0.2s; }
 .contact-row:hover :is(.cr-value, .cr-act) { color: var(--accent); }
-.mf-row { display: grid; grid-template-columns: 82px 1fr; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--border); transition: border-color 0.2s; }
+.mf-row { display: grid; grid-template-columns: minmax(82px, max-content) 1fr; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--border); transition: border-color 0.2s; }
 .mf-k { color: var(--muted); }
 .mf-row:focus-within { border-top-color: var(--accent); }
 .mf-row:focus-within .mf-k { color: var(--accent); }

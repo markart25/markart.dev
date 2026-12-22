@@ -45,7 +45,10 @@
   function pick(step) {
     if (!step.row) return;
     const { section, row } = step, slug = row.dataset.slug;
-    section.querySelectorAll('.prow').forEach((r) => { if (r === row) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
+    section.querySelectorAll('.prow').forEach((r) => {
+      if (r === row) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current');
+      r.tabIndex = r === row || !Desk.roomy() ? 0 : -1; // Tab goes from the chosen row on to its links; the arrows change the row
+    });
     section.querySelectorAll('.pv').forEach((p) => p.classList.toggle('is-shown', p.dataset.slug === slug));
     const list = row.closest('.in');
     if (!Desk.roomy()) row.parentNode.parentNode.scrollTo?.({ left: row.offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
@@ -90,7 +93,14 @@
 
   // to a section, by name. `from` is the page you came from, `item` the project
   // or write-up you were on
-  function showSection(id, { from, item, y, push, focus, now } = {}) {
+  function showSection(id, how = {}) {
+    toSection(id, how);
+    const a = document.activeElement;
+    if (!how.from || (a && a !== document.body && !a.closest('[inert]'))) return;
+    // a page was closed: the keys go on from the link that opened it
+    (document.querySelector(`#${id} a[href="${how.from}"]`) || document.getElementById(id)).focus({ preventScroll: true });
+  }
+  function toSection(id, { from, item, y, push, focus, now } = {}) {
     if (push) Desk.stay();
     let i = steps.findIndex((s) => s.shape === (from || item) && s.section.id === id);
     if (i < 0) i = steps.findIndex((s) => s.section.id === id && s.shape === last[id]);
@@ -414,13 +424,18 @@
 
   // stacked, every list shows its details, also one you haven't been to
   const fillLists = () => steps.forEach((s) => { if (s.row && !last[s.section.id]) { last[s.section.id] = s.shape; pick(s); } });
-  const { section: at, from } = Desk.arriveAt || {};
+  const { section: at, from, y: at0 } = Desk.arriveAt || {}, again = performance.getEntriesByType('navigation')[0]?.type !== 'navigate';
   const start = at || Desk.sectionIn(new URL(location.href)) || ids[0];
   if (Desk.roomy()) showSection(start, { from, item: history.state?.item });
   else {
     sections.forEach((s) => s.classList.add('is-active'));
     fillLists();
-    if (Desk.arriveAt) showSection(start, { from });
+    if (Desk.arriveAt) showSection(start, { from, y: at0 });
+    else if (again && history.scrollRestoration === 'manual' && typeof history.state?.y === 'number') {
+      const { y } = history.state, back = () => scrollTo({ top: y, behavior: 'instant' });
+      back();
+      addEventListener('load', () => setTimeout(back, 0), { once: true });
+    }
     else if (start !== ids[0] && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
       const jump = () => document.getElementById(start).scrollIntoView({ block: 'start', behavior: 'instant' });
       jump();

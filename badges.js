@@ -38,6 +38,14 @@ if (wrap && strip && still.matches) {
 
   wrap.addEventListener('mouseenter', () => paused = true);
   wrap.addEventListener('mouseleave', () => paused = false);
+  // the keyboard: hold still, with the badge in view
+  wrap.addEventListener('focusin', (e) => {
+    paused = true;
+    wrap.scrollLeft = 0;
+    const a = e.target.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    if (a.left < w.left + 24 || a.right > w.right - 24) pos = Math.max(0, pos + a.left - w.left - 24);
+  });
+  wrap.addEventListener('focusout', () => { paused = false; });
 
   wrap.addEventListener('wheel', e => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // up and down belongs to the page

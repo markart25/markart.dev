@@ -66,7 +66,8 @@
     if (path) path.textContent = `Made with ${name}`;
     if (hint) hint.textContent = matchMedia('(pointer: coarse)').matches ? '' : 'esc to go back';
     tools.forEach((t) => t.setAttribute('aria-pressed', String(t === tool)));
-    const wasOpen = !panel.hidden;
+    const wasOpen = !panel.hidden, box = win.closest('.in');
+    if (!wasOpen && document.documentElement.classList.contains('desk')) box.style.height = `${box.offsetHeight}px`; // the tools stay under the pointer
     panel.hidden = false;
     if (!reduce.matches) {
       list.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
@@ -80,6 +81,7 @@
     if (hint) hint.textContent = hint0;
     tools.forEach((t) => t.removeAttribute('aria-pressed'));
     panel.hidden = true;
+    win.closest('.in').style.height = '';
     opener?.focus({ preventScroll: true });
     return true;
   }
@@ -88,6 +90,14 @@
     if (t.getAttribute('aria-pressed') === 'true') close(); else open(t);
   }));
   back.addEventListener('click', close);
+
+  addEventListener('resize', () => { win.closest('.in').style.height = ''; });
+  // Esc goes back from anywhere on the section, not only from inside the list
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || panel.hidden || e.defaultPrevented || window.Desk?.reading || document.querySelector('.overlay.visible, dialog[open]') || !win.closest('.ws.is-active')) return;
+    e.preventDefault();
+    close();
+  });
 
   // arrow keys move through the result list, Esc goes back
   win.addEventListener('keydown', (e) => {

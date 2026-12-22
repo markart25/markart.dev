@@ -186,14 +186,18 @@
 
   let going = 0; // counts visits, so a slow one can't land on top of a newer one
   // Where you were goes into the history entry you are leaving, so Back can put you there again
+  let saving = 0, moving = false; // moving: the address is the next page's already, the screen still the last one's
   const saveScroll = () => {
+    clearTimeout(saving);
     const y = !roomy() ? scrollY : page?.el.querySelector('.win-scroll')?.scrollTop;
-    if (y !== undefined) history.replaceState({ ...history.state, y }, '');
+    if (y !== undefined && !moving) try { history.replaceState({ ...history.state, y: Math.round(y) }, ''); } catch { /* Safari allows 100 of these in ten seconds */ }
   };
+  document.addEventListener('scroll', () => { clearTimeout(saving); saving = setTimeout(saveScroll, 250); }, { passive: true, capture: true });
+  addEventListener('pagehide', saveScroll);
   // held there for a moment, since a page is still growing while its pictures and demos start
   let held = 0;
   function scrollBack(y) {
-    const id = ++held, on = page, box = (roomy() && on.el.querySelector('.win-scroll')) || window, until = performance.now() + 900;
+    const id = ++held, on = page, box = (roomy() && on.el.querySelector('.win-scroll')) || window, until = performance.now() + 2500;
     const hold = () => {
       if (id !== held || page !== on) return;
       box.scrollTo({ top: y || 0, behavior: 'instant' });
@@ -211,8 +215,8 @@
     const words = url.hash.startsWith('#:~:') && plain(url.hash.split('text=')[1] || ''); // a search hit: go to these words
     if (page && path === clean(page.path)) { // somewhere else on the same page
       if (words) { held++; root.classList.remove('bare'); showWords(page.el.querySelector('article') || page.el, words); return; }
-      if (!pop && url.hash !== location.hash) { saveScroll(); history.pushState({ from: 'page' }, '', url.hash || path); }
-      if (url.hash) page.land?.(url.hash.slice(1)); else page.el.querySelector('.win-scroll')?.scrollTo({ top: 0 });
+      if (!pop && url.hash !== location.hash) { saveScroll(); history.pushState({ from: 'page' }, '', path + url.search + url.hash); window.__wall?.keep(); }
+      if (url.hash) page.land?.(url.hash.slice(1)); else scrollBack(0);
       return;
     }
     try { history.scrollRestoration = 'manual'; } catch {}
@@ -225,7 +229,7 @@
       if (id !== going) return;
       if (!pop) {
         saveScroll();
-        history.pushState({ from: page ? 'page' : 'home' }, '', path + url.search + (words ? '' : url.hash));
+        history.pushState({ from: page ? clean(page.path) : 'home' }, '', path + url.search + (words ? '' : url.hash));
         window.__wall?.keep();
       }
       const beside = !!page;
@@ -242,16 +246,18 @@
       hideHome(true);
       (home || barEl).after(el);
       page = { path, el };
+      moving = false;
       runScripts(inside.filter((s) => !s.type || s.type === 'text/javascript'), el);
       start(page, { words });
       runScripts(scripts, el);
       enter(el, beside);
-      if (!url.hash) scrollBack(pop && history.state?.y);
+      if (pop && typeof history.state?.y === 'number') scrollBack(history.state.y);
+      else if (!page.landed) scrollBack(0);
     } catch (e) {
       if (id !== going) return;
       if (!navigator.onLine && !pop) { notify({ title: 'you’re offline', body: 'that page needs the internet; this one still works' }); return; }
       console.warn('opening it the ordinary way:', e);
-      location.href = url.href;
+      if (url.href === location.href) location.reload(); else location.href = url.href; // the same address with a # in it would do nothing
     } finally {
       clearTimeout(slow);
       if (id === going) root.classList.remove('loading');
@@ -265,10 +271,12 @@
     if (yes) home.removeAttribute('id'); else home.id = 'main'; // the skip link goes to whichever is open
   }
   // take the open page away: its listeners and timers stop with its signal
+  const nowhere = document.implementation.createHTMLDocument('');
   function leave(slide) {
     if (!page) return;
     const { el, stop } = page;
     stop?.abort();
+    el.querySelectorAll('script').forEach((s) => nowhere.adoptNode(s)); // one still on its way must not run on the next page
     page = null;
     if (!slide || reduceMotion.matches || !roomy() || !el.animate) { el.remove(); return; }
     el.inert = true;
@@ -296,7 +304,8 @@
       barEl.after(home);
       hideHome(false);
       root.classList.add('to-section'); // home.js says which one shows
-      Desk.arriveAt = { section, from };
+      Desk.arriveAt = { section, from, y: pop ? history.state?.y : null };
+      moving = false;
       document.title = homeTitle = doc.title;
       setHead(homeHead = headOf(doc));
       document.dispatchEvent(new CustomEvent('page', { detail: { el: home } }));
@@ -308,7 +317,9 @@
       hideHome(false);
       document.title = homeTitle;
       setHead(homeHead);
-      Desk.home?.show(section, { from, y: pop ? history.state?.y : null });
+      const y = pop ? history.state?.y : null;
+      moving = false;
+      Desk.home?.show(section, { from, y });
     }
     body.dataset.ws = section;
     delete body.dataset.back;
@@ -320,7 +331,8 @@
   function closePage() {
     if (!page) return;
     if (alone) { location.href = `/?ws=${body.dataset.ws || 'home'}`; return; }
-    if (history.state?.from === 'home') { history.back(); return; }
+    const from = history.state?.from;
+    if (from && (from === 'home' || from === body.dataset.back)) { history.back(); return; }
     visit(body.dataset.back || `/?ws=${body.dataset.ws || sectionFor(clean(page.path))}`);
   }
 
@@ -334,7 +346,10 @@
     if (!mine(url)) return;
     e.preventDefault();
     const section = url.pathname === '/' && Desk.sectionIn(url);
-    if (url.pathname === '/' && !page) Desk.home?.show(section || 'home', { push: true });
+    if (url.pathname === '/' && !page) {
+      if (Desk.home) Desk.home.show(section || 'home', { push: true });
+      else Desk.arriveAt = { ...Desk.arriveAt, section: section || 'home' }; // home.js is still on its way
+    }
     else visit(section ? `/?ws=${section}` : url.href);
   });
   // fetched when the pointer reaches the link, so it is usually there by the click
@@ -348,6 +363,7 @@
   }, { passive: true });
   addEventListener('popstate', () => {
     if (alone) return;
+    moving = false;
     overlays.forEach(closeOverlay); // search or a picture belongs to the page you are leaving
     document.querySelector('.lightbox.visible .lb-close')?.click();
     const path = clean(location.pathname);
@@ -363,6 +379,8 @@
       else if (roomy() || history.scrollRestoration === 'manual') scrollBack(history.state?.y);
       return;
     }
+    moving = true;
+    clearTimeout(saving);
     visit(location.href, { pop: true });
   });
   // /#projects, /?ws=projects and a few old names for them
@@ -392,7 +410,8 @@
     markSection(body.dataset.ws || sectionFor(clean(p.path)));
     Dust.show(shapeFor(el, p.path));
     // so Space and Page Down scroll it right away
-    if (scroller && roomy() && !location.hash) scroller.focus({ preventScroll: true });
+    if (scroller) { scroller.setAttribute('role', 'region'); scroller.setAttribute('aria-label', el.querySelector('h1')?.textContent.trim() || document.title); }
+    if (scroller && (roomy() ? !first || !location.hash : !first)) scroller.focus({ preventScroll: true });
 
     const prog = el.querySelector('.win-progress');
     if (prog) onScroll(() => {
@@ -444,6 +463,7 @@
       held++;
       const t = find(hash);
       t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); } // so the keys go on from there
       light(t?.id);
     };
     const here = plain(location.hash.slice(1));
@@ -459,6 +479,7 @@
       }
       light(here);
     }
+    p.landed = !!(words || (here && find(here)));
     if (words) showWords(article || el, words);
     el.addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="#"]:not(.h-link)');
@@ -920,6 +941,14 @@
   }
 
   document.addEventListener('click', (e) => { if (e.target.closest('.bar [data-launch]')) openLauncher(); });
+  // to what is open or showing, without a #main in the address
+  document.querySelector('.skip-link')?.addEventListener('click', (e) => {
+    const to = page ? page.el.querySelector('.win-scroll') || page.el : (roomy() && home?.querySelector('.ws.is-active')) || home;
+    if (!to) return;
+    e.preventDefault();
+    if (!to.hasAttribute('tabindex')) to.tabIndex = -1;
+    to.focus({ preventScroll: roomy() });
+  });
 
   /* ------------------------------------------------------------------
      Keys that work everywhere
@@ -941,6 +970,10 @@
       if (ov === walls && e.key === 'w' && !typing(e.target)) { e.preventDefault(); window.__wall?.reroll(); }
       if (ov === walls && e.key === 'c' && !e.ctrlKey && !e.metaKey && !typing(e.target)) { e.preventDefault(); copyWallLink(); }
       if (e.key === 'Tab' && ov === keys) e.preventDefault();
+      if (e.key === 'Tab' && ov === walls) { // stays among its own buttons
+        const all = [...ov.querySelectorAll('button, input, a[href]')].filter((b) => b.offsetWidth), at = all.indexOf(document.activeElement), to = (at + (e.shiftKey ? -1 : 1) + all.length) % all.length;
+        if (at < 0 || Math.abs(to - at) !== 1) { e.preventDefault(); all[at < 0 ? 0 : to]?.focus(); }
+      }
       return;
     }
     if (e.altKey) return;
@@ -1033,6 +1066,7 @@
   if (page) {
     if (!roomy() && location.hash) try { history.scrollRestoration = 'auto'; } catch {}
     start(page, { first: true });
+    if (typeof history.state?.y === 'number' && performance.getEntriesByType('navigation')[0]?.type !== 'navigate' && (roomy() || history.scrollRestoration === 'manual')) scrollBack(history.state.y);
     // so that closing this page is as quick as closing any other
     if (!alone) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => fetchPage('/').catch(() => {})), 2500);
   }

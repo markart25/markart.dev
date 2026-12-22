@@ -24,9 +24,9 @@
   const everything = [...projects, ...research, ...pages];
 
   const findFile = (arg) => {
-    let a = arg.toLowerCase().replace(/^~\//, '').replace(/\/+$/, '');
-    a = a.replace(/^(projects|research)\//, '').replace(/\/readme\.md$/, '').replace(/\.md$/, '');
-    if (!a) return null;
+    let a = arg.toLowerCase().replace(/\/+$/, '').replace(/\/readme\.md$/, '').replace(/\.md$/, '');
+    a = a.split('/').pop(); // any path to it will do, also the ones ls and grep print
+    if (!/[a-z0-9]/.test(a)) return null;
     return everything.find((f) => f.slug.replace(/\.md$/, '') === a)
       || everything.find((f) => f.slug.startsWith(a))
       || everything.find((f) => f.name.toLowerCase().includes(a));
@@ -34,7 +34,14 @@
 
   /* ---------- output ---------- */
   // on small screens the terminal is as long as what it says, and the page scrolls
-  const scrollDown = () => { if (Desk.roomy()) scroller.scrollTop = scroller.scrollHeight; else if (document.activeElement === input) input.scrollIntoView({ block: 'center' }); };
+  const scrollDown = () => {
+    if (Desk.roomy()) { scroller.scrollTop = scroller.scrollHeight; return; }
+    // the prompt just above the keyboard, but never past the command you typed
+    const r = input.getBoundingClientRect(), v = window.visualViewport, over = r.bottom + 14 - (v ? v.offsetTop + v.height : innerHeight);
+    if (over <= 0 && r.top > 64) return;
+    const top = [...out.querySelectorAll('.fetch-cmd')].pop()?.getBoundingClientRect().top ?? 0;
+    scrollBy({ top: session || over < 0 ? over : Math.max(0, Math.min(over, top - 64)), behavior: 'instant' });
+  };
   function line(text = '', cls = '') {
     const p = document.createElement('p');
     p.className = `term-o ${cls}`.trim();
@@ -129,9 +136,9 @@
       line(`ls: cannot access '${a}': No such file or directory`, 'err');
     },
     cd(args) {
+      if (args[0] === '/') return line('cd: permission denied: /', 'err');
       const raw = (args[0] || '~').toLowerCase().replace(/^~\/?/, '').replace(/\/$/, '');
       if (raw === '' || raw === '..' || raw === '.' || raw === 'home') return Desk.goWorkspace?.('home');
-      if (raw === '/') return line('cd: permission denied: /', 'err');
       if (WORKSPACES.includes(raw)) return Desk.goWorkspace?.(raw);
       const f = raw.includes('/') || !WORKSPACES.includes(raw) ? findFile(raw) : null;
       if (f) return openPage(f);
@@ -172,6 +179,7 @@
       out.textContent = '';
       win.classList.remove('term-on');
       scroller.scrollTop = 0;
+      if (!Desk.roomy()) scrollDown();
       return 'noscroll';
     },
     neofetch() { line('neofetch was archived in 2024. running fastfetch instead.', 'dim'); setTimeout(() => COMMANDS.fastfetch(), 500); },
@@ -224,6 +232,7 @@
       out.textContent = '';
       fetchBlock.forEach((el) => { el.hidden = true; });
       if (!session && !game) win.classList.remove('term-on');
+      if (!Desk.roomy()) scrollDown();
       return 'noscroll';
     },
     hyprctl(args) {
@@ -267,7 +276,10 @@
   function catFile(f) {
     const row = document.querySelector(`.plist .prow[href="${f.href}"]`);
     const tile = document.querySelector(`.rrow[href="${f.href}"]`);
-    if (row) {
+    if (f.slug === 'now.md') {
+      heading('# now');
+      table([...document.querySelectorAll('.now-list li')].map((li) => [li.querySelector('.now-tag')?.textContent || '', li.querySelector('.now-what')?.textContent || '']));
+    } else if (row) {
       heading(`# ${row.querySelector('.pr-name')?.textContent || f.name}`);
       line(row.querySelector('.pr-tag')?.textContent || '', 'dim');
       line(row.querySelector('.pr-desc')?.textContent || f.desc || '');
@@ -275,9 +287,6 @@
       heading(`# ${tile.querySelector('.r-title')?.textContent || f.name}`);
       line(tile.querySelector('.r-tags')?.textContent || '', 'dim');
       line(tile.querySelector('.r-q')?.textContent || f.desc || '');
-    } else if (f.slug === 'now.md') {
-      heading('# now');
-      table([...document.querySelectorAll('.now-list li')].map((li) => [li.querySelector('.now-tag')?.textContent || '', li.querySelector('.now-what')?.textContent || '']));
     } else {
       heading(`# ${f.name}`);
       line(f.desc || '');
@@ -388,16 +397,16 @@
   /* ---------- man markart ---------- */
   function manPage() {
     const sec = (t) => line(t, 'term-h');
-    line('MARKART(1)                 User Commands                 MARKART(1)', 'dim');
+    const para = (t) => line(t, 'term-para');
+    const top = line('', 'dim term-man');
+    ['MARKART(1)', 'User Commands', 'MARKART(1)'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; top.append(s); });
     sec('NAME');
-    line('       markart.dev - Mark’s portfolio, drawn in dust');
+    para('markart.dev - Mark’s portfolio, drawn in dust');
     sec('SYNOPSIS');
-    line('       scroll | 1-7 | f | d | t | / | w | W | ?');
+    para('scroll | 1-7 | f | d | t | / | w | W | ?');
     sec('DESCRIPTION');
-    line('       Seven sections. Every project and page has a shape, made of dust in');
-    line('       the wallpaper’s colours. Scrolling goes through them, dragging turns');
-    line('       one, clicking a name opens its page and q closes it again.');
-    line('       Plain HTML, CSS and vanilla JS. No build step, no framework.');
+    para('Seven sections. Every project and page has a shape, made of dust in the wallpaper’s colours. Scrolling goes through them, dragging turns one, clicking a name opens its page and q closes it again.');
+    para('Plain HTML, CSS and vanilla JS. No build step, no framework.');
     sec('KEYS');
     table([
       ['1-7', 'go to a section'],
@@ -410,8 +419,7 @@
       ['?', 'every shortcut'],
     ]);
     sec('SHARING');
-    line('       Add ?wall=<name> to any link and it opens with that wallpaper,');
-    line('       and so the same accent. wal -s or the picker copies one.');
+    para('Add ?wall=<name> to any link and it opens with that wallpaper, and so the same accent. wal -s or the picker copies one.');
     sec('SEE ALSO');
     links([...projects.filter((p) => p.slug === 'markart-dev' || p.slug === 'markdots')], (p) => `${p.slug}(7)`);
   }
@@ -474,7 +482,10 @@
     out.appendChild(wrap);
 
     const CELL = touch ? 18 : 16;
+    const side = win.closest('.side');
+    side.style.transition = 'none'; // it is still getting wider: measure where it ends up
     const w = Math.max(240, out.clientWidth || scroller.clientWidth - 40);
+    side.style.transition = '';
     const roomH = Desk.roomy() ? innerHeight - 330 : CELL * 16;
     const cols = Math.max(12, Math.min(44, Math.floor(w / CELL)));
     const rows = Math.max(8, Math.min(26, Math.floor(roomH / CELL)));
@@ -575,6 +586,7 @@
       clearInterval(timer);
       game = null;
       input.readOnly = false;
+      input.removeEventListener('click', quit);
       input.placeholder = 'type help';
       win.classList.remove('is-playing');
       input.removeEventListener('blur', onBlur);
@@ -602,6 +614,8 @@
 
     game = {
       key(e) {
+        if (e.ctrlKey && (e.key === 'c' || e.key === 'l')) { e.preventDefault(); if (e.key === 'c') quit(); return true; }
+        if (e.key === 'Tab') return false;
         if (e.ctrlKey || e.metaKey || e.altKey) return false;
         const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         e.preventDefault();
@@ -615,7 +629,8 @@
     win.classList.add('is-playing');
     input.value = '';
     input.readOnly = true;
-    input.placeholder = 'playing snake · q quits';
+    input.placeholder = touch ? 'tap here to quit' : 'playing snake · q quits';
+    if (touch) input.addEventListener('click', quit); // there is no q without a keyboard
     if (touch) input.blur(); else input.focus({ preventScroll: true });
     reset();
     scroller.scrollTop = 0;
@@ -629,20 +644,20 @@
      pattern has a capital in it, like ripgrep's smart case. */
   let pageText = null;
   async function grep(args) {
-    const flags = args.filter((a) => /^-[a-z]+$/i.test(a)), q = args.filter((a) => !/^-[a-z]+$/i.test(a)).join(' ').replace(/^["']|["']$/g, '');
+    const flags = args.filter((a) => /^-[a-z]+$/i.test(a)), q = args.filter((a) => !/^-[a-z]+$/i.test(a)).join(' ').replace(/^["']|["']$/g, ''), same = (t) => t.replace(/[’‘]/g, "'"); // don't finds don’t
     if (!q) return line('usage: grep <words>   (searches every page; -c counts per page)', 'dim');
     if (!pageText) {
       try { pageText = await (await fetch('/search.json')).json(); }
       catch { return line('grep: could not read the index', 'err'); }
     }
-    const exact = /[A-Z]/.test(q), needle = exact ? q : q.toLowerCase(), count = flags.some((f) => f.includes('c'));
+    const exact = /[A-Z]/.test(q), needle = same(exact ? q : q.toLowerCase()), count = flags.some((f) => f.includes('c'));
     let hits = 0, files = 0, shown = 0;
     const MAX = 24;
     for (const page of pageText) {
       const path = `~${page.u.replace(/\/$/, '')}.md`;
       let inPage = 0;
       for (const [h, body] of page.s) {
-        const hay = exact ? body : body.toLowerCase();
+        const hay = same(exact ? body : body.toLowerCase());
         for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + needle.length)) {
           hits++; inPage++;
           if (count || shown >= MAX) continue;
@@ -913,7 +928,8 @@
     } else {
       word = parts[parts.length - 1];
       const cmd = parts[0];
-      if (cmd === 'cd' || cmd === 'ls') pool = [...WORKSPACES.map((d) => `${d}/`), ...projects.map((p) => `projects/${p.slug}`)];
+      if (cmd === 'ls') pool = ['projects/', 'research/'];
+      else if (cmd === 'cd') pool = [...WORKSPACES.map((d) => `${d}/`), ...projects.map((p) => `projects/${p.slug}`)];
       else if (cmd === 'man') pool = ['markart'];
       else if (cmd === 'git') pool = ['log'];
       else if (cmd === 'wal') pool = ['-p', '-l', '--link', ...(window.__wall?.list || []).map((u) => window.__wall.name(u).replace(/ /g, '-'))];
@@ -933,6 +949,7 @@
       parts[parts.length - 1] = pre;
       input.value = parts.join(' ');
     } else {
+      win.classList.add('term-on');
       line(hits.join('   '), 'dim');
       scrollDown();
     }
@@ -945,20 +962,24 @@
       // a program (blackjack) is reading the prompt: Enter answers it, Ctrl+C / Esc ends it
       if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; line(`> ${v}`, 'dim'); scrollDown(); answer(v.trim()); }
       else if (e.key === 'Escape' || (e.key === 'c' && e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); input.value = ''; answer(null); }
-      else if (e.key === 'Tab') e.preventDefault();
       return;
     }
     if (e.key === 'Enter') { e.preventDefault(); run(input.value); input.value = ''; return; }
-    if (e.key === 'Tab') { e.preventDefault(); complete(); return; }
+    if (e.key === 'Tab') { // with nothing typed it goes on to the next thing on the page, as everywhere
+      if (e.shiftKey || !input.value.trim()) return;
+      e.preventDefault();
+      complete();
+      return;
+    }
     if (e.key === 'ArrowUp') { e.preventDefault(); if (hIdx > 0) input.value = history[--hIdx]; return; }
     if (e.key === 'ArrowDown') { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ''; return; }
     if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); COMMANDS.clear(); return; }
-    if (e.key === 'c' && e.ctrlKey && !window.getSelection()?.toString()) { e.preventDefault(); echo(`${input.value}^C`); input.value = ''; scrollDown(); return; }
+    if (e.key === 'c' && e.ctrlKey && !window.getSelection()?.toString()) { e.preventDefault(); win.classList.add('term-on'); echo(`${input.value}^C`); input.value = ''; scrollDown(); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); input.blur(); }
   });
 
   // clicking anywhere in the terminal focuses the prompt (unless selecting text)
-  scroller.addEventListener('mouseup', (e) => {
+  win.addEventListener('mouseup', (e) => {
     if (e.target.closest('a, button, input') || window.getSelection()?.toString()) return;
     input.focus({ preventScroll: true });
   });
