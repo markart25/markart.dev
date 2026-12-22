@@ -12,12 +12,13 @@
   const input = form.querySelector('input');
   const ME = '@you';
   const randint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const show = (...rolled) => window.Dust?.roll?.(rolled); // the die beside the page lands on the same numbers
   // Python's int(): optional sign, digits, nothing else
   const toInt = (s) => (/^[+-]?\d+$/.test(s) ? Number(s) : null);
 
   const COMMANDS = {
-    dice: () => `${ME} mate you rolled a **${randint(1, 6)}** nice one`,
-    twodice: () => { const a = randint(1, 6), b = randint(1, 6); return `${ME} rolled 2 dices,  mate you rolled a **${a + b}** nice one, ei ${a} + ${b}`; },
+    dice: () => { const n = randint(1, 6); show(n); return `${ME} mate you rolled a **${n}** nice one`; },
+    twodice: () => { const a = randint(1, 6), b = randint(1, 6); show(a, b); return `${ME} rolled 2 dices,  mate you rolled a **${a + b}** nice one, ei ${a} + ${b}`; },
     dicesides: (msg) => {
       const sides = toInt(msg.trim());
       if (sides === null) return null;
@@ -25,7 +26,9 @@
       if (sides < 0) return `${ME} i cant roll a negative sided dice bro, lock tf in`;
       if (sides === 1) return `${ME} i cant roll a 1 sided dice bro`;
       if (sides > 1000000) return `${ME} too many sides`;
-      return `${ME} rolled a ${sides} sided dice, mate you rolled a **${randint(1, sides)}** nice one`;
+      const n = randint(1, sides);
+      if (sides === 6) show(n);
+      return `${ME} rolled a ${sides} sided dice, mate you rolled a **${n}** nice one`;
     },
     dicemm: (msg) => {
       const parts = msg.trim().split(' ');

@@ -177,6 +177,17 @@
       li.querySelector('.wg-use').textContent = on ? 'in use' : 'use it';
     });
   };
+  // point at one and the dust beside the page shows it before you pick it
+  let peeking = 0;
+  const peek = (e, wait) => {
+    const url = e?.target.closest?.('.wg-item')?.dataset.url;
+    clearTimeout(peeking);
+    peeking = setTimeout(() => window.Dust?.peek?.(url), wait);
+  };
+  grid.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') peek(e, 140); });
+  grid.addEventListener('pointerleave', () => peek(null, 300));
+  grid.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) peek(e, 140); });
+  grid.addEventListener('focusout', () => peek(null, 300));
   document.addEventListener('wallpaper-change', mark, { signal });
   signal?.addEventListener('abort', () => dialog?.remove());
   mark();

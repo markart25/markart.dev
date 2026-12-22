@@ -215,7 +215,7 @@ const LineGraph = (() => {
         months.set(id, 0);
       }
       for (const [d, n] of sorted) months.set(d.slice(0, 7), months.get(d.slice(0, 7)) + n);
-      const pts = [...months].map(([m, value]) => ({ value, label: date(`${m}-01`, MY), tip: `${date(`${m}-01`, MY)} · ${many(value, what)}` }));
+      const pts = [...months].map(([m, value]) => ({ value, dust: days.filter((d) => d.date.startsWith(m)).map((d) => d.date), label: date(`${m}-01`, MY), tip: `${date(`${m}-01`, MY)} · ${many(value, what)}` }));
       const n = pts.reduce((a, p) => a + p.value, 0), best = top(pts);
       return { pts, text: `${many(n, what)} since ${pts[0].label} · ${rate(n / pts.length)} a month · busiest ${best.label} with ${fmt(best.value)}` };
     }
@@ -224,13 +224,13 @@ const LineGraph = (() => {
       const pts = [];
       for (let i = days.length; i >= 7; i -= 7) {
         const week = days.slice(i - 7, i), value = total(week);
-        pts.unshift({ value, label: date(week[0].date, DM), tip: `${date(week[0].date, DM)} – ${date(week[6].date, DM)} · ${many(value, 'contribution')}` });
+        pts.unshift({ value, dust: week.map((d) => d.date), label: date(week[0].date, DM), tip: `${date(week[0].date, DM)} – ${date(week[6].date, DM)} · ${many(value, 'contribution')}` });
       }
       const n = total(days), best = top(pts);
       return { pts, text: `${many(n, 'contribution')} over the last year · ${rate(n / pts.length)} a week · busiest week ${fmt(best.value)}, from ${best.label}` };
     }
     const list = days.slice(-Number(range)), n = total(list);
-    const pts = list.map((d) => ({ value: d.count, label: date(d.date, DM), tip: `${date(d.date, { weekday: 'short', ...DM })} · ${many(d.count, 'contribution')}` }));
+    const pts = list.map((d) => ({ value: d.count, dust: [d.date], label: date(d.date, DM), tip: `${date(d.date, { weekday: 'short', ...DM })} · ${many(d.count, 'contribution')}` }));
     const best = top(pts);
     const name = range === '90' ? '3 months' : `${range} days`;
     return { pts, text: `${many(n, 'contribution')} over the last ${name} · ${rate(n / list.length)} a day${n ? ` · peak ${fmt(best.value)} on ${best.label}` : ''}` };
@@ -327,12 +327,17 @@ const LineGraph = (() => {
     parts.guide.setAttribute('x1', x); parts.guide.setAttribute('x2', x);
     parts.dot.setAttribute('cx', x); parts.dot.setAttribute('cy', y);
     parts.tip.textContent = pts[i].tip;
+    if (parts.at !== i) { parts.at = i; window.Dust?.light?.(pts[i].dust); }
     const tw = parts.tip.offsetWidth;
     const tx = x + 12 + tw > w ? x - 12 - tw : x + 12;
     parts.tip.style.transform = `translate(${Math.max(0, tx)}px, ${Math.max(0, y - 34)}px)`;
     parts.hover.classList.add('on'); parts.tip.classList.add('on');
   }
-  const unpoint = () => { parts?.hover.classList.remove('on'); parts?.tip.classList.remove('on'); };
+  const unpoint = () => {
+    parts?.hover.classList.remove('on'); parts?.tip.classList.remove('on');
+    if (parts) parts.at = null;
+    window.Dust?.light?.();
+  };
 
   async function start(list) {
     if (!main || !plot) return;
@@ -442,7 +447,7 @@ function renderRow(cells, startingLastMonth = -1) {
       el.dataset.future = '1';
     } else {
       el.dataset.level = cell.level ?? 0;
-      el.dataset.date = cell.date;
+      el.dataset.date = el.dataset.dust = cell.date; // pointing at it lights up its day in the dust
       const what = `${dayName(cell.date)} · ${cell.count || 'no'} contribution${cell.count !== 1 ? 's' : ''}`;
       el.title = what;
       el.setAttribute('role', 'button');
@@ -656,6 +661,7 @@ function buildFeed(events) {
 
     const item = document.createElement('div');
     item.className = 'activity-item';
+    item.dataset.dust = [...new Set(g.items.map((x) => new Date(x.created_at).toLocaleDateString('en-CA', { timeZone: 'Europe/London' })))].join(' ');
     item.style.setProperty('--ai', i);
 
     const header = document.createElement('div');

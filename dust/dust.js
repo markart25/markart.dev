@@ -78,7 +78,7 @@
   const MOVE = `#version 300 es
   layout(location=0) in vec3 aPlace; layout(location=1) in vec3 aSpeed; layout(location=2) in vec3 aColour;
   layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed;
-  uniform float dt, T, age, size, calm;
+  uniform float dt, T, age, size, calm, jump;
   uniform mat3 view, part1, part2, part3;
   uniform vec3 offset, pointer, wind;
   out vec3 vPlace, vSpeed, vColour;
@@ -111,14 +111,14 @@
     pull.z += near * 6. * (seed.y - .3);
     vSpeed = aSpeed + pull * dt;
     vPlace = aPlace + vSpeed * dt;
-    if (calm > .5 || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
+    if (calm > .5 || (jump > .5 && (group == 1 || group == 2)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
     vColour = calm > .5 ? toColour.rgb : mix(aColour, toColour.rgb, 1. - exp(-dt * (2. + seed.w * 3.)));
   }`;
   const NOTHING = `#version 300 es
   precision lowp float; out vec4 c; void main() { c = vec4(0); }`;
   const DOTS = `#version 300 es
-  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed;
-  uniform float aspect, px, T, light, depth;
+  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=6) in float lit;
+  uniform float aspect, px, T, light, depth, glow;
   uniform vec4 quiet[5];
   out vec4 vColour;
   void main() {
@@ -127,9 +127,10 @@
     p.x /= aspect;
     gl_Position = vec4(p, 0., 1.);
     float big = step(1.9, toColour.a);
-    gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.);
+    gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.) * (1. + lit * glow * .3);
     float a = mix(.8, .1, big) * (.82 + .18 * sin(T * (1. + seed.x * 2.) + seed.y * 6.3)) * clamp(.35 + z * .6, 0., 1.35);
     a *= depth > 0. ? mix(.22, 1.12, smoothstep(-.3, .3, aPlace.z / depth)) : 1.;
+    a *= mix(1., mix(.3, 1.9, lit), glow); // one part lit up, the rest dimmed
     for (int i = 0; i < 5; i++) { // fainter behind the words
       vec2 e = abs(p - quiet[i].xy) - quiet[i].zw;
       a *= mix(.09, 1., smoothstep(-.03, .1, max(e.x, e.y)));
@@ -184,18 +185,19 @@
     const at = {};
     return { p, u: (name) => (at[name] ??= gl.getUniformLocation(p, name)) };
   }
-  let move, dots, blur, finish, state, toPlace, toColour, seeds, arrays, empty, feedback, wide;
+  let move, dots, blur, finish, state, toPlace, toColour, seeds, toLit, arrays, empty, feedback, wide;
   function equip() { // everything that lives on the graphics card
     frames = [];
     move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour']); dots = program(DOTS, DOT); blur = program(SCREEN, BLUR); finish = program(SCREEN, FINISH);
     state = [buffer(begin, gl.DYNAMIC_COPY), buffer(begin, gl.DYNAMIC_COPY)];
-    toPlace = buffer(new Float32Array(N * 4)); toColour = buffer(new Float32Array(N * 4)); seeds = buffer(new Float32Array(N * 4).map(Math.random), gl.STATIC_DRAW);
+    toPlace = buffer(new Float32Array(N * 4)); toColour = buffer(new Float32Array(N * 4)); seeds = buffer(new Float32Array(N * 4).map(Math.random), gl.STATIC_DRAW); toLit = buffer(new Uint8Array(N));
     arrays = state.map((b) => {
       const v = gl.createVertexArray();
       gl.bindVertexArray(v);
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
       for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
       [toPlace, toColour, seeds].forEach((x, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 0, 0); });
+      gl.bindBuffer(gl.ARRAY_BUFFER, toLit); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 1, gl.UNSIGNED_BYTE, true, 0, 0);
       return v;
     });
     empty = gl.createVertexArray(); feedback = gl.createTransformFeedback();
@@ -257,6 +259,7 @@
      ------------------------------------------------------------------ */
   const WORDS = new Set(['hello', 'contact']); // drawn to fit the room, with the wallpaper across the whole window
   const SOLID = new Set(['about', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
+  const GLOBES = new Set(['about', '/handheld-gps/']); // drawn with day and night as they are now
   const FROM_WALL = ['hello', 'contact', '/wallpapers/'];
   const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.95, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
@@ -307,9 +310,11 @@
   }
   function shapeOf(name) {
     let s = shapes.get(name);
+    if (s && GLOBES.has(name) && name !== scene && Date.now() - s.made > 6e5) s = null; // the sun has moved on
     if (!s) {
       const room = WORDS.has(name) ? wordRoom(measure(name) || { x: 0, y: 0, w: 2, h: 1 }) : null;
       s = make(name, room);
+      s.made = Date.now();
       if (room) { s.at = room.y; s.room = room; } else s.reach = reachOf(s.place);
       shapes.set(name, s);
       if (shapes.size > 9) shapes.delete([...shapes.keys()].find((k) => k !== name && k !== scene));
@@ -355,7 +360,8 @@
     if (!once[key]) { const p = once[key] = get(); p.catch(() => { if (once[key] === p) once[key] = null; }); }
     return once[key];
   };
-  const getWall = () => { const u = window.__wall.current(); if (once.wallOf !== u) { once.wallOf = u; once.wall = null; } return load('wall', () => pixels(window.__wall.thumb(u)).then((wall) => { if (once.wallOf === u) use({ wall }); })); };
+  let ownWall = null, peeked = null;
+  const getWall = () => { const u = window.__wall.current(); if (once.wallOf !== u) { once.wallOf = u; once.wall = null; } return load('wall', () => pixels(window.__wall.thumb(u)).then((wall) => { if (once.wallOf === u) use({ wall: (ownWall = wall) }); })); };
   const fonts = () => (once.fonts ||= Promise.all(['800 100px Onest', '700 30px Onest', '600 30px "JetBrains Mono"', '800 30px "JetBrains Mono"'].map((f) => document.fonts.load(f))).catch(() => {}));
   const needs = (name) => {
     const list = [fonts()];
@@ -374,6 +380,7 @@
     if (asked !== name || stopped) return;
     if (WORDS.has(name)) root.classList.toggle('no-words', !ready(name)); // then the heading is shown as text
     if (!ready(name)) { name = 'none'; asked = null; }
+    if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
     scene = name;
     if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     const r = measure(name);
@@ -392,6 +399,19 @@
     if (FROM_WALL.includes(scene)) upload(true);
     redraw = 3;
   }).catch(() => {}));
+  // the wallpapers page: point at one and the dust shows it, before you pick it
+  const PICTURE = '/wallpapers/', peeks = {};
+  async function peek(url) {
+    if (scene !== PICTURE || (url || null) === peeked) return;
+    peeked = url || null;
+    try { if (url) await (peeks[url] ||= pixels(window.__wall.thumb(url))); } catch { delete peeks[url]; return; }
+    if (peeked !== (url || null) || scene !== PICTURE) return; // the pointer has moved on
+    shapes.delete(PICTURE);
+    if (url) use({ wall: await peeks[url] });
+    upload(true);
+    use({ wall: ownWall });
+    redraw = 3;
+  }
   let resizing = 0;
   addEventListener('resize', () => {
     clearTimeout(resizing);
@@ -444,6 +464,70 @@
   addEventListener('pointerout', (e) => { if (!e.relatedTarget) mouse = null; }); // Safari says it this way
 
   /* ------------------------------------------------------------------
+     Lighting up a part of the shape: point at anything with data-dust="name
+     name …" on it and the parts with those names (dust/shapes.js) stand out
+     ------------------------------------------------------------------ */
+  let glow = 0, glowTo = 0;
+  function light(names) {
+    const { pieces, names: known } = (scene && names?.length && shapeOf(scene)) || {}, on = new Set((known?.size ? names : []).map((n) => known.get(n)).filter(Boolean));
+    glowTo = on.size ? 1 : 0;
+    redraw = 3;
+    if (!on.size) return;
+    const lit = new Uint8Array(N);
+    for (let i = 0; i < N; i++) if (on.has(pieces[i])) lit[i] = 255;
+    gl.bindBuffer(gl.ARRAY_BUFFER, toLit);
+    gl.bufferData(gl.ARRAY_BUFFER, lit, gl.DYNAMIC_DRAW);
+  }
+  let pointedAt = null;
+  const pointAt = (e) => {
+    const el = e?.target.closest?.('[data-dust]') || null;
+    if (el === pointedAt) return;
+    pointedAt = el;
+    light(el?.dataset.dust.split(' '));
+  };
+  document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
+  document.addEventListener('pointerleave', () => pointAt());
+  document.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) pointAt(e); });
+  document.addEventListener('focusout', () => pointAt());
+
+  /* ------------------------------------------------------------------
+     Two pages talk to their shape: the die lands on what dice-bot rolled, and
+     the domain you type falls onto the ad blocker's board
+     ------------------------------------------------------------------ */
+  const HALF = Math.PI / 2, FACE = { 1: [0, 0], 2: [HALF, 0], 3: [0, -HALF], 4: [0, HALF], 5: [-HALF, 0], 6: [0, Math.PI] };
+  const die = { at: [0.5, 0, 0], throws: [], now: null, rest: 0, square: 0, shows: 0 }; // square: how much it is turned to show one face
+  function tumble(dt, still) {
+    const land = (n, turns) => (die.shows = n, [...FACE[n], 0].map((v, i) => v + Math.PI * 2 * Math.ceil((die.at[i] + turns[i] * Math.PI * 2 - v) / (Math.PI * 2))));
+    if (still) { if (die.throws.length) { die.at = land(die.throws.pop(), [0, 0, 0]); die.throws = []; die.square = 1; light([`face-${die.shows}`]); } return; }
+    if (!die.now && die.throws.length && die.rest <= (die.square > 0.99 ? 0 : 9)) die.now = { from: [...die.at], to: land(die.throws.shift(), [0.8, 0.7, 0.3]), t: 0, square: die.square, lit: light() };
+    if (die.now) {
+      const n = die.now, e = 1 - (1 - (n.t = Math.min(1, n.t + dt / 1.5))) ** 3;
+      die.at = n.from.map((v, i) => v + (n.to[i] - v) * e);
+      die.square = n.square + (1 - n.square) * e;
+      if (n.t > 0.8 && !n.lit) { n.lit = true; light([`face-${die.shows}`]); }
+      if (n.t === 1) { die.now = null; die.rest = die.throws.length ? 1.1 : 6; }
+    } else if ((die.rest -= dt) <= 0) {
+      if (die.shows) { die.shows = 0; light(); }
+      const go = Math.min(1, -die.rest / 2);
+      die.square *= 1 - Math.min(1, dt * go * 1.5);
+      [0.42, 0.55, 0.2].forEach((v, i) => { die.at[i] += v * dt * go; });
+    }
+  }
+  let drop = null, jump = 0;
+  function falling(blocked) { // where that drop is: falling, then spread over the board, or through it and out below
+    const chip = [0.12, 0, 0, 0, 0, 0.12, 0.02, 0.1, 0];
+    if (!drop || drop.blocked !== blocked) return chip;
+    const s = (performance.now() - drop.t) / 1000, y = 1.15 - 1.5 * s * s - 0.3 * s;
+    if (y > (blocked ? 0.1 : -1.3)) return [0.035, 0, 0, 0, 0.085, 0, 0.02, y, 0.04];
+    if (!blocked) { drop = null; jump = 1; return chip; }
+    if (!drop.hit) { drop.hit = performance.now(); light(['board']); } // stopped: the whole board lights up for a moment
+    const k = (performance.now() - drop.hit) / 1000, wide = 0.12 + 0.62 * Math.min(1, k / 0.3) * Math.max(0, 1 - Math.max(0, k - 0.5) / 0.9);
+    if (k > 0.7 && !drop.off) { drop.off = true; light(); }
+    if (k > 1.4) drop = null;
+    return [wide, 0, 0, 0, 0, Math.min(0.3, wide), 0.02, 0.1, 0];
+  }
+
+  /* ------------------------------------------------------------------
      How each shape turns, and what its moving parts do
      ------------------------------------------------------------------ */
   const mul = (a, b) => { const r = []; for (let c = 0; c < 3; c++) for (let i = 0; i < 3; i++) r.push(a[i] * b[c * 3] + a[3 + i] * b[c * 3 + 1] + a[6 + i] * b[c * 3 + 2]); return r; };
@@ -457,7 +541,7 @@
     activity: terrain,
     '/stats/': terrain,
     elsewhere: (t) => mul(rx(0.42), ry(t * 0.16)),
-    '/dice-bot/': (t) => mul(rx(0.5 + t * 0.42), mul(ry(t * 0.55), rz(t * 0.2))),
+    '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
     '/tennis/': (t) => mul(rx(t * 0.35), ry(t * 0.5)),
     '/unixporn-dots/': sway(0.62, 0, 0.4, 0.14),
     '/pico-adblocker/': sway(0.42, -0.4, 0.3, 0.2),
@@ -487,6 +571,7 @@
     '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7) * 3)); return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.4, 1], STILL]; }, // happy, sad
     '/handheld-gps/': (t) => [mul(rx(0.9), ry(t * 0.45)), mul(rx(-0.7), mul(rz(0.5), ry(-t * 0.36)))],
     '/solutions/': (t) => [ry(quarter(t)), STILL],
+    '/pico-adblocker/': () => [falling(true), falling(false)],
   };
 
   /* ------------------------------------------------------------------
@@ -528,6 +613,8 @@
     const ease = still ? 1 : 1 - Math.exp(-dt * (root.classList.contains('desk') ? 4.5 : 14));
     for (let i = 0; i < 3; i++) { offset[i] += (offsetTo[i] - offset[i]) * ease; ground[i] += (groundTo[i] - ground[i]) * (still ? 1 : 1 - Math.exp(-dt * 4.5)); }
     size += (sizeTo - size) * ease;
+    glow += (glowTo - glow) * (still ? 1 : 1 - Math.exp(-dt * 12));
+    if (scene === '/dice-bot/') tumble(dt, still);
     if (!drag) { yaw += spin; spin *= 0.94; yaw *= 1 - dt * 0.35; pitch *= 1 - dt * 0.6; }
     wind[0] *= 0.86;
     wind[1] *= 0.86;
@@ -535,7 +622,7 @@
     for (let i = 0; i < 2; i++) gaze[i] += (Math.max(-1, Math.min(1, look[i])) - gaze[i]) * (1 - Math.exp(-dt * 7));
     const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
     const view = WORDS.has(scene) ? mul(rx(-my * 0.04), ry(mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
-    const [part1, part2, part3 = STILL] = PART[scene]?.(T) || [STILL, STILL], light = isLight() ? 1 : 0;
+    const [part1, part2, part3 = STILL] = PART[scene]?.(T) || [STILL, STILL], paper = isLight() ? 1 : 0;
 
     gl.useProgram(move.p);
     gl.uniform1f(move.u('dt'), dt);
@@ -543,6 +630,8 @@
     gl.uniform1f(move.u('age'), age);
     gl.uniform1f(move.u('size'), size);
     gl.uniform1f(move.u('calm'), still || trial ? 1 : 0);
+    gl.uniform1f(move.u('jump'), jump);
+    jump = 0;
     gl.uniformMatrix3fv(move.u('view'), false, view);
     gl.uniformMatrix3fv(move.u('part1'), false, part1);
     gl.uniformMatrix3fv(move.u('part2'), false, part2);
@@ -567,20 +656,21 @@
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
-    if (light) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
+    if (paper) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(dots.p);
     gl.uniform1f(dots.u('aspect'), aspect());
     gl.uniform1f(dots.u('px'), H / 900 * (innerWidth < 900 ? 1.25 : 1.45) * Math.min(1.7, Math.sqrt(160000 / Math.max(count, innerWidth < 900 ? 160000 : 0))));
     gl.uniform1f(dots.u('T'), T);
     gl.uniform1f(dots.u('depth'), SOLID.has(scene) ? size : 0);
-    gl.uniform1f(dots.u('light'), light);
+    gl.uniform1f(dots.u('light'), paper);
+    gl.uniform1f(dots.u('glow'), glow);
     gl.uniform4fv(dots.u('quiet'), quiet);
     gl.bindVertexArray(arrays[read]);
     gl.drawArrays(gl.POINTS, 0, count);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(empty);
 
-    if (!light) { // the glow: blurred twice, wider the second time
+    if (!paper) { // the glow: blurred twice, wider the second time
       gl.useProgram(blur.p);
       gl.uniform1i(blur.u('image'), 0);
       gl.viewport(0, 0, frames[1].w, frames[1].h);
@@ -603,7 +693,7 @@
     gl.uniform3f(finish.u('ground'), ...ground);
     gl.uniform3f(finish.u('c1'), ...palette[1]);
     gl.uniform3f(finish.u('c2'), ...palette[3]);
-    gl.uniform1f(finish.u('light'), light);
+    gl.uniform1f(finish.u('light'), paper);
     gl.uniform1f(finish.u('T'), T);
     gl.uniform1f(finish.u('aspect'), aspect());
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -614,7 +704,9 @@
 
   window.Dust = {
     ok: true,
-    has, show, warm, settle,
+    has, show, warm, settle, light, peek,
+    roll: (list) => { die.throws = [...list]; if (die.rest > 0 && !die.now) die.rest = 0; redraw = 3; },
+    drop: (blocked) => { if (calm.matches) return; drop = { blocked, t: performance.now() }; jump = 1; },
     room: (fn) => { askRoom = fn; },
     dim: (fn) => { askQuiet = fn; },
     swipe: (fn) => { onSwipe = fn; },

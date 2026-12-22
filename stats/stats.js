@@ -84,6 +84,7 @@
       const col = el('div', 'vc-col' + (d.value ? '' : ' zero'));
       col.style.setProperty('--h', `${(d.value / top) * 100}%`);
       col.dataset.tip = `${d.long} · ${fmt(d.value)} ${d.value === 1 ? unit.replace(/s$/, '') : unit}`;
+      if (d.dust?.length) col.dataset.dust = d.dust.join(' ');
       col.appendChild(el('div', 'vc-bar'));
       plot.appendChild(col);
     });
@@ -106,6 +107,7 @@
     data.forEach((d) => {
       const r = el('div', 'hc-row' + (d.value ? '' : ' zero'));
       r.dataset.tip = d.tip;
+      if (d.dust?.length) r.dataset.dust = d.dust.join(' ');
       r.appendChild(el('span', 'hc-lbl', d.name));
       const track = el('span', 'hc-track');
       const bar = el('span', 'hc-bar');
@@ -119,6 +121,8 @@
 
   const ukDate = (iso, withYear) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'Europe/London' });
   const thisYear = new Date().getFullYear();
+  // the days with a commit that passes `test`: pointing at a bar lights them up in the dust (data-dust, see dust.js)
+  const daysWith = (test) => Object.entries(stats.commits.byDay).filter(([day, list]) => list.some((c) => test(c, day))).map(([day]) => day);
   const dateFor = (iso) => ukDate(iso, new Date(iso).getFullYear() !== thisYear);
 
   /* ---------- tiles ---------- */
@@ -165,6 +169,7 @@
     const pad = (n) => String(n).padStart(2, '0');
     columns($('hour-chart'), h.map((v, i) => ({
       value: v,
+      dust: daysWith((c) => Number(c[2].slice(0, 2)) === i),
       long: `${pad(i)}:00–${pad((i + 1) % 24)}:00`,
       tick: i % 6 === 0 ? pad(i) : '',
     })), { label: 'Commits by hour of the day, UK time', unit: 'commits' });
@@ -176,6 +181,7 @@
     const wTotal = w.reduce((a, b) => a + b, 0) || 1;
     rows($('dow-chart'), w.map((v, i) => ({
       name: names[i].slice(0, 3), value: v,
+      dust: daysWith((c, day) => (new Date(`${day}T12:00Z`).getUTCDay() + 6) % 7 === i),
       tip: `${names[i]} · ${fmt(v)} commit${v === 1 ? '' : 's'} (${Math.round((v / wTotal) * 100)}%)`,
     })), { label: 'Commits by day of the week', valueText: (d) => fmt(d.value), head: ['day', 'commits'] });
     $('dow-note').textContent = `${names[w.indexOf(Math.max(...w))]}s are the busiest`;
@@ -192,6 +198,7 @@
       const dt = new Date(`${k}-15T12:00:00Z`);
       return {
         value: v,
+        dust: days.filter((d) => d.count && d.date.startsWith(k)).map((d) => d.date),
         long: dt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
         tick: dt.toLocaleDateString('en-GB', { month: 'short' }).slice(0, 3),
         tick2: i === 0 || k.endsWith('-01') ? `’${k.slice(2, 4)}` : '',
@@ -228,7 +235,8 @@
   if (stats) {
     const tb = $('repo-rows');
     [...stats.repos].sort((a, b) => (a.pushed < b.pushed ? 1 : -1)).forEach((r) => {
-      const tr = el('tr');
+      const tr = el('tr'), on = daysWith((c) => c[0].split('/')[1] === r.name);
+      if (on.length) tr.dataset.dust = on.join(' ');
       const name = el('td');
       const a = el('a', null, r.name);
       a.href = r.url; a.target = '_blank'; a.rel = 'noopener';

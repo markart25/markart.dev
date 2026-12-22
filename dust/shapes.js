@@ -11,6 +11,9 @@
 //                  (PART in dust.js); 3 orbits, 4 falls, 5 is a wave, 6 falls
 //                  and is stopped, 9 drifts about as loose dust
 //
+// Parts can have a name: set `piece = named('gaming-pc')` before a dot. Pointing
+// at anything on the page with data-dust="gaming-pc" then lights that part up.
+//
 // To add one for a new page: SHAPES['/its/path/'] = () => build([...]). A page
 // without a shape gets loose dust. Try it on the page itself, and give it a way
 // to turn in TURN (dust.js) if the slow sway doesn't suit it.
@@ -36,10 +39,12 @@ window.DustShapes = (() => {
     order[j] = v;
   }
 
-  let place, look, next = 0;
+  let place, look, next = 0, pieces, names, piece = 0;
+  const named = (name) => { let n = names.get(name); if (!n) names.set(name, (n = names.size + 1)); return n; };
   function dot(x, y, z, colour = 0.5, bright = 1, size = 0, group = 0, own = -1) {
     const k = order[next++] * 4;
     place[k] = x; place[k + 1] = y; place[k + 2] = z; place[k + 3] = group;
+    pieces[k / 4] = piece;
     look[k] = colour; look[k + 1] = bright; look[k + 2] = size; look[k + 3] = own; // own: a colour of its own, 0xrrggbb
   }
   function loose() {
@@ -50,14 +55,17 @@ window.DustShapes = (() => {
   function build(parts, air = 0.13) {
     place = new Float32Array(N * 4);
     look = new Float32Array(N * 4);
+    pieces = new Uint16Array(N);
+    names = new Map();
     next = 0;
     const used = Math.floor(N * (1 - air)), total = parts.reduce((s, p) => s + p[0], 0);
     for (const [weight, put] of parts) {
       const until = Math.min(used, Math.floor(next + used * weight / total));
-      while (next < until) put();
+      while (next < until) { piece = 0; put(); }
     }
+    piece = 0;
     while (next < N) loose();
-    return { place, look };
+    return { place, look, pieces, names };
   }
 
   /* ---------- building blocks: each gives back one random point ---------- */
@@ -157,6 +165,20 @@ window.DustShapes = (() => {
     };
   }
 
+  // where the sun is overhead right now, as a direction from the middle of the
+  // earth (the short formula from the Astronomical Almanac, good to 0.01°)
+  function sun() {
+    const rad = Math.PI / 180, n = Date.now() / 864e5 - 10957.5, g = (357.529 + 0.98560028 * n) * rad;
+    const l = (280.459 + 0.98564736 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = 23.439 * rad;
+    const b = Math.asin(Math.sin(e) * Math.sin(l)), a = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) - (18.697375 + 24.06570983 * n) * 15 * rad;
+    return [Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a)];
+  }
+  // 1 in daylight, 0 at night, for a point on a globe
+  function daylight() {
+    const s = sun();
+    return (p) => { const k = Math.max(0, Math.min(1, ((p[0] * s[0] + p[1] * s[1] + p[2] * s[2]) / Math.hypot(...p) + 0.12) / 0.3)); return k * k * (3 - 2 * k); };
+  }
+
   // the world, a dot of land at a time. Russia and the UK are marked in land.png,
   // which was drawn from Natural Earth's public domain map
   function world(radius, mark) {
@@ -201,13 +223,13 @@ window.DustShapes = (() => {
         [52, relief(0.85, -0.6, { ...f, h: p.h })],
       ], 0.06);
     },
-    // the globe, with the UK and Russia raised
+    // the globe, with the UK and Russia raised, and day and night where they are now
     about() {
-      const earth = world(0.86);
+      const earth = world(0.86), day = daylight();
       return build([
-        [48, () => { const p = earth.far(); dot(...p, 0.25 + p[1] * 0.25, 0.7, 0.1); }],
-        [15, () => dot(...earth.home(), 1, 1.15, 0.25)],
-        [16, () => dot(...ball(0.85), 0.05, 0.24)],
+        [48, () => { const p = earth.far(), d = day(p); dot(...p, 0.16 + p[1] * 0.2 + d * 0.22, 0.34 + d * 0.76, 0.08 + d * 0.12); }],
+        [15, () => { const p = earth.home(); dot(...p, 1, 1.05 + day(p) * 0.25, 0.25); }],
+        [16, () => { const p = ball(0.85), d = day(p); dot(...p, 0.05 + d * 0.1, 0.13 + d * 0.29); }],
         [9, () => { const a = rnd() * TAU, r = between(1.04, 1.2); dot(...tilt([Math.cos(a) * r, fuzz() * 0.012, Math.sin(a) * r], 0.32), 0.6 + rnd() * 0.3, 0.55, 0.1, 3); }],
       ]);
     },
@@ -441,6 +463,7 @@ window.DustShapes = (() => {
       return build([
         [40, () => {
           const n = 1 + ((rnd() * 6) | 0);
+          piece = named(`face-${n}`);
           dot(...soft(face(n, between(-s, s), between(-s, s))), n / 7, 0.42);
         }],
         [22, () => {
@@ -451,6 +474,7 @@ window.DustShapes = (() => {
           const [n, [a, b]] = all[(rnd() * 21) | 0],
             r = Math.sqrt(rnd()) * 0.105,
             q = rnd() * TAU;
+          piece = named(`face-${n}`);
           dot(...face(n, a * 0.29 + Math.cos(q) * r, b * 0.29 + Math.sin(q) * r).map((x) => x * 1.01), 1, 1.6, 0.35);
         }],
       ]);
@@ -668,9 +692,9 @@ window.DustShapes = (() => {
           dot(Math.cos(a) * 1.08, fuzz() * 0.004, Math.sin(a) * 1.08, t, 0.8, 0.05, g);
         }
       };
-      const earth = world(0.58);
+      const earth = world(0.58), day = daylight();
       return build([
-        [38, () => dot(...earth.any(), 0.45, 1, 0.05)],
+        [38, () => { const p = earth.any(), d = day(p); dot(...p, 0.32 + d * 0.18, 0.55 + d * 0.6, 0.05); }],
         [8, () => dot(...ball(0.575), 0.1, 0.35, 0.05)],
         ...[0, 1.6, 3.1, 4.5].map((p, i) => [11, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
       ]);
@@ -679,6 +703,7 @@ window.DustShapes = (() => {
       return build([
         [24, () => {
           const p = box(1.5, 0.07, 0.62, 0.6);
+          piece = named('board');
           dot(p[0], p[1], p[2], 0.45, 0.95, 0.08);
         }],
         [12, () => {
@@ -689,6 +714,7 @@ window.DustShapes = (() => {
         }],
         [10, () => {
           const p = box(0.26, 0.07, 0.26, 0.6);
+          piece = named('board');
           dot(p[0] + 0.02, p[1] + 0.06, p[2], 0.75, 1.3, 0.1);
         }],
         [8, () => {
@@ -697,6 +723,8 @@ window.DustShapes = (() => {
         }],
         [8, drops(70, () => [between(-0.7, 0.7), between(-0.28, 0.28)], -1.1, 1.1, () => 0.95, 4)],
         [9, drops(80, () => [between(-0.7, 0.7), between(-0.28, 0.28)], 0.08, 1.1, () => 0.12, 6)],
+        // the domain typed on the page: one drop that is stopped, one that gets through (PART in dust.js)
+        ...[[0.3, 1], [1, 2]].map(([colour, group]) => [2, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); piece = named('board'); dot(Math.cos(a) * r, Math.sin(a) * r, 1, colour, 1.2, 0.2, group); }]),
       ]);
     },
     '/markart-dev/'() {
@@ -853,7 +881,7 @@ window.DustShapes = (() => {
       ]);
     },
     '/research/scaling-laws/'() {
-      const D = [
+      const WIDTHS = ['16', '32', '64', '128'], D = [
         [15024, 3.81],
         [48480, 3.63],
         [170688, 3.56],
@@ -861,8 +889,8 @@ window.DustShapes = (() => {
       ].map(([n, b]) => [((Math.log10(n) - 4.99) / 0.82) * 0.82, ((b - 3.48) / 0.33) * 0.6, 0]);
       return build([
         [30, () => {
-          const p = ball(0.075, 0.4),
-            c = D[(rnd() * 4) | 0];
+          const i = (rnd() * 4) | 0, p = ball(0.075, 0.4), c = D[i];
+          piece = named(WIDTHS[i]);
           dot(c[0] + p[0], c[1] + p[1], p[2], 1, 1.5, 0.2);
         }],
         [20, () => {
@@ -870,7 +898,8 @@ window.DustShapes = (() => {
           dot(...strand(D[i], D[i + 1], 0.01), 0.75, 1.4, 0.15);
         }],
         [14, () => {
-          const c = D[(rnd() * 4) | 0];
+          const i = (rnd() * 4) | 0, c = D[i];
+          piece = named(WIDTHS[i]);
           dot(c[0] + fuzz() * 0.004, between(-0.78, c[1]), fuzz() * 0.004, 0.5, 0.8);
         }],
         [14, () => dot(...(rnd() < 0.5 ? strand([-1, -0.78, 0], [1.05, -0.78, 0], 0.005) : strand([-1, -0.78, 0], [-1, 0.82, 0], 0.005)), 0.6, 1.2, 0.1)],
@@ -919,7 +948,7 @@ window.DustShapes = (() => {
       const C0 = days,
         of = (new Date(C0[0].date + 'T12:00Z').getUTCDay() + 6) % 7,
         mx = Math.max(...C0.map((d) => d.count)),
-        D = C0.map((d, i) => [((((i + of) / 7) | 0) / 52) * 2.3 - 1.15, (((i + of) % 7) - 3) * 0.0445 * 1.9, Math.sqrt(d.count / mx), d.level]),
+        D = C0.map((d, i) => [((((i + of) / 7) | 0) / 52) * 2.3 - 1.15, (((i + of) % 7) - 3) * 0.0445 * 1.9, Math.sqrt(d.count / mx), d.level, d.date]),
         B = D.filter((d) => d[2]);
       let w = B.map((d) => d[2] + 0.12),
         s = w.reduce((a, b) => a + b);
@@ -928,12 +957,14 @@ window.DustShapes = (() => {
           let k = rnd() * s,
             i = 0;
           while ((k -= w[i]) > 0 && i < B.length - 1) i++;
-          const [x, z, h, l] = B[i],
+          const [x, z, h, l, date] = B[i],
             p = box(0.034, h * 1.05, 0.066, 0.55);
+          piece = named(date);
           dot(x + p[0], p[1] + h * 0.525 - 0.42, z + p[2], 0.1 + l * 0.225, 0.6 + h * 0.9, 0.05);
         }],
         [20, () => {
-          const [x, z] = D[(rnd() * D.length) | 0];
+          const [x, z, , , date] = D[(rnd() * D.length) | 0];
+          piece = named(date);
           dot(x + between(-0.016, 0.016), -0.43, z + between(-0.034, 0.034), 0.25, 0.5);
         }],
       ]);
@@ -996,10 +1027,11 @@ window.DustShapes = (() => {
     },
     // a laptop, a second one behind it, and the tower
     '/devices/'() {
-      const laptop = (s, x, z, a, colour) => {
+      const laptop = (name, s, x, z, a, colour) => {
         const put = ([px, py, pz]) => { const q = turn([px * s, (py + 0.54) * s - 0.54, pz * s], a); return [q[0] + x, q[1], q[2] + z]; };
         return () => {
           const k = rnd();
+          piece = named(name);
           if (k < 0.45) { const p = box(1.1, 0.7, 0.02, 0.6), q = tilt([p[0], p[1] + 0.35, p[2]], -0.24); dot(...put([q[0], q[1] - 0.5, q[2] - 0.34]), colour, 1.05, 0.1); }
           else if (k < 0.62) { const q = tilt([between(-0.5, 0.5), between(0.05, 0.65), 0.02], -0.24); dot(...put([q[0], q[1] - 0.5, q[2] - 0.34]), colour + 0.1, 0.4 + 0.5 * (Math.floor(q[1] * 14) % 2), 0.05); }
           else if (k < 0.85) { const p = box(1.1, 0.045, 0.72, 0.7); dot(...put([p[0], p[1] - 0.52, p[2]]), colour - 0.1, 0.8, 0.05); }
@@ -1008,10 +1040,14 @@ window.DustShapes = (() => {
       };
       const at = ([x, y, z]) => [x + 0.9, y - 0.02, z - 0.4];
       return build([
-        [37, laptop(0.92, -0.14, 0.1, 0.2, 0.75)],
-        [19, laptop(0.58, -0.93, 0.34, 0.42, 0.35)],
-        [22, () => dot(...at(box(0.44, 1.04, 0.86, 0.75)), 0.5, 0.95, 0.1)],
-        [12, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.15, s = rnd() < 0.5 ? 0.22 : -0.22; dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.44]), 1, 0.7 + 0.9 * (Math.sin(a * 7) * 0.5 + 0.5), 0.15); }],
+        [36, laptop('main-laptop', 0.92, -0.14, 0.1, 0.2, 0.75)],
+        [18, laptop('macbook-air', 0.58, -0.93, 0.34, 0.42, 0.35)],
+        [21, () => { piece = named('gaming-pc'); dot(...at(box(0.44, 1.04, 0.86, 0.75)), 0.5, 0.95, 0.1); }],
+        [12, () => { piece = named('gaming-pc'); const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.15, s = rnd() < 0.5 ? 0.22 : -0.22; dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.44]), 1, 0.7 + 0.9 * (Math.sin(a * 7) * 0.5 + 0.5), 0.15); }],
+        // the home server: lid shut, on its shelf
+        [9, () => { piece = named('home-server'); const p = box(0.62, 0.055, 0.42, 0.7); dot(p[0] - 0.52, p[1] + 0.62, p[2] - 0.35, 0.65, 1, 0.1); }],
+        [5, () => { piece = named('home-server'); const p = box(0.86, 0.02, 0.5, 0.7); dot(p[0] - 0.52, p[1] + 0.57, p[2] - 0.35, 0.3, 0.75, 0.05); }],
+        [1, () => { piece = named('home-server'); const p = ball(0.014, 0.2); dot(p[0] - 0.27, p[1] + 0.62, p[2] - 0.13, 1, 2, 0.3); }],
         [6, () => dot(between(-1.2, 1.2), -0.56, between(-0.9, 0.7), 0.1, 0.3)],
       ]);
     },

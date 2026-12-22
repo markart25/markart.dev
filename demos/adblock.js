@@ -35,13 +35,16 @@
   const $ = (k) => host.querySelector(`[data-${k}]`);
   const input = host.querySelector('input'), led = $('led');
   const hex = (bytes) => bytes.map((b) => b.toString(16).padStart(2, '0')).join(' ');
-  function check() {
+  let typing = 0;
+  function check(wait) { // wait: how long to go without typing before it falls onto the board beside the page
+    clearTimeout(typing);
     const name = input.value.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/[/?#].*$/, '').replace(/\.+$/, '');
     const ok = /^([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)*[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$/.test(name);
     input.setAttribute('aria-invalid', String(!ok && name !== ''));
     $('hex').hidden = $('hexnote').hidden = true;
     if (!ok) { $('verdict').textContent = name ? 'that is not a domain name' : 'type a domain'; $('why').textContent = ''; return; }
     const hit = isBlocked(name);
+    if (wait >= 0) typing = setTimeout(() => window.Dust?.drop?.(!!hit), wait);
     const v = $('verdict'); v.textContent = '';
     const b = document.createElement('b');
     if (hit) {
@@ -60,8 +63,8 @@
       $('why').textContent = `Tried ${tried.map((t) => `“${t}”`).join(', ')}: none of them is on the list.`;
     }
   }
-  input.addEventListener('input', check);
-  host.querySelectorAll('[data-try]').forEach((btn) => btn.addEventListener('click', () => { input.value = btn.dataset.try; check(); }));
+  input.addEventListener('input', () => check(600));
+  host.querySelectorAll('[data-try]').forEach((btn) => btn.addEventListener('click', () => { input.value = btn.dataset.try; check(0); }));
   {
     const d = window.Share?.get('domain');
     if (d) input.value = d.slice(0, 253);

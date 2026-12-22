@@ -30,26 +30,32 @@ The dust
   to its own shape, without loading a new page. Press q and you are back
   where you were. Shapes you can push around move the pointer · drag The
   pointer pushes the dots aside and dragging turns the shape. The eye on
-  glare watches the pointer instead. Shapes that mean something activity ·
-  vibe The towers on the activity section are my GitHub contributions over
-  the last year, and the clock on vibe tells the right time. Only the dust
-  press f Hides the words, so there is only the shape and its colours. Esc
-  brings them back. Project preview section 3 Moving down the project list
-  changes the preview and the dust with it. Enter opens the selected one. A
-  terminal that answers press t, section 1 Type help. It knows ls, cd, open,
-  fastfetch, wal, hyprctl dispatch workspace and a few jokes. Tab completes,
-  arrow keys go through history. Tools that point at projects section 2
-  Click a tool icon (Rust, Python, ESP32…) and it lists every project and
-  write-up that uses it. Search / or Ctrl + K, on every page A launcher over
-  every project, write-up and page, plus a few actions. Wallpaper theming a
-  new one every day · w for another theme.js takes the wallpaper this page
-  has today, looks up the colours worked out from it beforehand, and sets
-  them on :root. The dust, the headings, the links and the contribution
-  graph all follow. Notifications copy an address, change the wallpaper
-  Little mako-style popups instead of alerts. The email and Discord rows on
-  the contact section copy on click. Konami code anywhere · ↑ ↑ ↓ ↓ ← → ← →
-  B A Confetti in the palette colours and an achievement notification.
-  That’s the whole payoff.
+  glare watches the pointer instead. Shapes that mean something about ·
+  activity · vibe The towers on the activity section are my GitHub
+  contributions over the last year, the clock on vibe tells the right time,
+  and it is day and night on the globe where it is day and night right now.
+  Shapes that answer the page activity · stats · devices · wallpapers Point
+  at a day on the graph and its tower lights up. On stats a bar lights up
+  every day it counts, and wallpapers shows the one you point at. Roll on
+  dice-bot and the die lands on the same number. Type a domain on
+  pico-adblocker and it falls onto the board, which stops it or lets it
+  through. Only the dust press f Hides the words, so there is only the shape
+  and its colours. Esc brings them back. Project preview section 3 Moving
+  down the project list changes the preview and the dust with it. Enter
+  opens the selected one. A terminal that answers press t, section 1 Type
+  help. It knows ls, cd, open, fastfetch, wal, hyprctl dispatch workspace
+  and a few jokes. Tab completes, arrow keys go through history. Tools that
+  point at projects section 2 Click a tool icon (Rust, Python, ESP32…) and
+  it lists every project and write-up that uses it. Search / or Ctrl + K, on
+  every page A launcher over every project, write-up and page, plus a few
+  actions. Wallpaper theming a new one every day · w for another theme.js
+  takes the wallpaper this page has today, looks up the colours worked out
+  from it beforehand, and sets them on :root. The dust, the headings, the
+  links and the contribution graph all follow. Notifications copy an
+  address, change the wallpaper Little mako-style popups instead of alerts.
+  The email and Discord rows on the contact section copy on click. Konami
+  code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A Confetti in the palette colours and an
+  achievement notification. That’s the whole payoff.
 
 How the dust works
 ------------------
