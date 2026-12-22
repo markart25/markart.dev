@@ -186,7 +186,7 @@
   const empty = gl.createVertexArray(), feedback = gl.createTransformFeedback();
 
   const wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
-  let frames = [], W = 0, H = 0, ratio = Math.min(innerWidth <= 900 ? 2 : 1.5, devicePixelRatio);
+  let frames = [], W = 0, H = 0, ratio = Math.min(innerWidth < 900 ? 2 : 1.5, devicePixelRatio);
   const target = (w, h) => {
     const t = gl.createTexture(), f = gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D, t);
@@ -525,7 +525,7 @@
     if (light) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(dots.p);
     gl.uniform1f(dots.u('aspect'), aspect());
-    gl.uniform1f(dots.u('px'), H / 900 * (innerWidth <= 900 ? 1.25 : 1.45) * Math.min(1.7, Math.sqrt(160000 / Math.max(count, innerWidth <= 900 ? 160000 : 0))));
+    gl.uniform1f(dots.u('px'), H / 900 * (innerWidth < 900 ? 1.25 : 1.45) * Math.min(1.7, Math.sqrt(160000 / Math.max(count, innerWidth < 900 ? 160000 : 0))));
     gl.uniform1f(dots.u('T'), T);
     gl.uniform1f(dots.u('light'), light);
     gl.uniform4fv(dots.u('quiet'), quiet);

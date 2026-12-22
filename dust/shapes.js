@@ -24,7 +24,7 @@ window.DustShapes = (() => {
 
   // How many dots. ?dots=5000 tries another number.
   const asked = Number(new URLSearchParams(location.search).get('dots'));
-  const N = asked > 0 ? Math.min(400000, asked) : innerWidth <= 900 ? 70000 : 160000;
+  const N = asked > 0 ? Math.min(400000, asked) : innerWidth < 900 ? 70000 : 160000;
 
   // The dots are filled in a shuffled order, so drawing only the first half of
   // them still shows every shape whole, just thinner (dust.js does that when a

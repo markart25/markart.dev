@@ -395,6 +395,17 @@
       prog.style.setProperty('--progress', Math.min(1, s.scrollTop / max).toFixed(4));
     });
 
+    // Turning a tablet or tiling the window swaps what scrolls (the panel or the
+    // whole document): what stood at the top goes back there
+    let at = null, off = 0;
+    const under = () => barEl.offsetHeight + (roomy() ? 46 : 0);
+    if (article) onScroll(() => {
+      const line = under();
+      at = scrollEl().scrollTop > 60 ? [...article.querySelectorAll('h1, h2, h3, p, li, pre, tr, figure')].find((e) => e.getBoundingClientRect().bottom > line + 4) : null;
+      off = at ? at.getBoundingClientRect().top - line : 0;
+    });
+    document.addEventListener('layout-change', () => { if (at) scrollEl().scrollTop += at.getBoundingClientRect().top - under() - off; }, { signal });
+
     const heads = article ? [...article.querySelectorAll('h2')] : [];
     // Every section can be linked to. Ids made here come too late for the
     // browser's own jump to a #section, so the page finishes that itself.
@@ -1014,5 +1025,5 @@
     // so that closing this page is as quick as closing any other
     if (!alone) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => fetchPage('/').catch(() => {})), 2500);
   }
-  document.addEventListener('layout-change', () => setTimeout(() => Dust.settle(), 0));
+  document.addEventListener('layout-change', () => { if (!roomy()) root.classList.remove('bare'); setTimeout(() => Dust.settle(), 0); }); // f only works on big screens
 })();

@@ -192,7 +192,7 @@ html.desk .doc { padding: clamp(1.4rem, 3.4vh, 2.6rem) clamp(20px, 3.4vw, 56px) 
 html:not(.desk) .win-doc { padding-top: 38vh; padding-top: 38svh; pointer-events: none; }
 html:not(.desk):is(.no-dust, :not(.js)) .win-doc { padding-top: 5rem; } /* nothing to leave room for */
 html:not(.desk) .win-doc > * { pointer-events: auto; }
-html:not(.desk) .win-doc > .win-head { height: 58px; padding: 0 18px; background: linear-gradient(transparent, var(--bg) 88%); }
+html:not(.desk) .win-doc > .win-head { height: 58px; padding: 0 max(18px, calc((100% - 47rem) / 2 + 18px)); background: linear-gradient(transparent, var(--bg) 88%); }
 html:not(.desk) .win-progress { position: fixed; top: var(--bar-h); }
 html:not(.desk) .doc { padding: 0.6rem 18px 3rem; }
 

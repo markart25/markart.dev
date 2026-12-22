@@ -208,6 +208,7 @@ html:not(.desk) :is(.plist, .rlist) li { flex: none; }
 html:not(.desk) :is(.plist, .rlist) .prow { display: block; padding: 7px 0; font-weight: 500; white-space: nowrap; border-bottom: 3px solid transparent; }
 html:not(.desk) .prow[aria-current] { color: var(--text); font-weight: 700; border-color: var(--accent); }
 html:not(.desk) :is(.plist-group, .plist-tools, .pr-spark) { display: none; }
+@media (min-width: 720px) { html:not(.desk) :is(.plist, .rlist) { flex-wrap: wrap; gap: 0 20px; overflow: visible; } } /* a tablet has room for them all */
 html:not(.desk) :is(.ws-projects, .ws-research) .side-l { padding-bottom: 1.2rem; }
 html:not(.desk) .rlist + .r-note { margin-top: 1rem; }
 html:not(.desk) .pv-title { font-size: 40px; }
@@ -236,6 +237,8 @@ html:not(.desk) .pv-title { font-size: 40px; }
 .stt-n b { display: block; color: var(--text); font-size: 26px; line-height: 1.15; letter-spacing: -0.045em; transition: color 0.2s; }
 .stt-body:hover .stt-n b, .stt-body:hover .stt-go { color: var(--accent); }
 .stt-caprow, .stt-axis { display: flex; justify-content: space-between; gap: 1rem; }
+.stt-caprow { flex-wrap: wrap; gap: 0 1rem; }
+.stt-caprow > * { white-space: nowrap; }
 .stt-note { color: var(--muted); }
 .stt-bars { display: flex; align-items: flex-end; gap: 2px; height: clamp(44px, 9vh, 84px); margin-top: 5px; }
 .stt-bars i { flex: 1; height: max(2px, var(--h, 0%)); border-radius: 2px 2px 0 0; background: color-mix(in oklab, var(--accent) 45%, var(--bg)); }
@@ -400,6 +403,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .desk .side:not(.side-b) { top: 62px; bottom: 76px; }
   .desk .side > .in > * + * { margin-top: 15px; }
   .desk .ws-activity :is(.side-l, .side-r) { bottom: calc(var(--graph-h, 200px) - 8px); }
+  .desk .cl-plot { min-height: 84px; }
   .desk :is(.hello-lede, .about-body p, .pv-desc) { font-size: 16px; line-height: 1.45; }
   .desk .hello-lede-ru { font-size: 14px; }
   .desk .tl-list li { line-height: 1.34; }
@@ -424,6 +428,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .desk .ws-home { --rw: 33vw; }
   .desk .ws-about { --lw: 37vw; --rw: 33vw; }
 }
+@media (max-width: 1240px) and (min-height: 681px) { .desk .ws-about { --lw: 32vw; } } /* room for the globe */
 @media (max-width: 560px) {
   .big, .pv-title { font-size: 38px; }
   .ew .rrow { grid-template-columns: 1fr; }
@@ -434,7 +439,19 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .cr-act { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .contrib-cell, .cl-reveal, .cl-axis { animation: none !important; } }
+@media (min-height: 801px) and (max-height: 900px) { /* all nine rows, on a tablet too */
+  .desk .ew .rrow { padding: 5px 0; }
+  .desk .ws-elsewhere .in > .ew { margin-top: 12px; }
+}
 @media (max-height: 680px) {
   .desk .ws-activity .side > .in > * + * { margin-top: 9px; }
   .desk .ws-activity .gn-grid { row-gap: 2px; }
+}
+@media (max-height: 620px) { /* very short: the words and the shape before the extras */
+  .desk :is(.year-say, .hello-hint) { display: none; }
+  .desk .side:not(.side-b) { bottom: 58px; }
+  .desk .ws-activity :is(.side-l, .side-r) { bottom: calc(var(--graph-h, 200px) - 8px); }
+  .desk .pv-desc, .desk .pv-tags { margin-top: 10px !important; }
+  .desk .pv .st { gap: 6px 22px; margin-top: 12px !important; }
+  .desk .pv .go { margin-top: 12px; }
 }
