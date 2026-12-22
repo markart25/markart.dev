@@ -45,8 +45,11 @@ check "clean URL, no slash"  "$BROWSER" /mste             "200|301"
 check "nested page"          "$BROWSER" /research/nbody/  200 text/html
 check "stylesheet"           "$BROWSER" /style.css        200 text/css
 check "script"               "$BROWSER" /desk.js          200
+check "the dust"             "$BROWSER" /dust/dust.js     200 "" "webgl2"
+check "the dust's shapes"    "$BROWSER" /dust/shapes.js   200 "" "DustShapes"
 check "stats data"           "$BROWSER" /stats.json       200 application/json
 check "search index"         "$BROWSER" /search.json      200 application/json
+check "wallpaper thumbnail"  "$BROWSER" /wallpapers/thumbs/bluelake.webp 200 image/webp
 check "wallpaper copy"       "$BROWSER" /wallpapers/screen/bluelake.webp 200 image/webp
 check "the eye's WebAssembly" "$BROWSER" /glare/glare.wasm  200
 # Browsers only start a WebAssembly file while it downloads if it arrives with this
@@ -80,16 +83,16 @@ check "part of a name"       "$BROWSER" "/now/?wall=totoro" 200 text/html 'conte
 check "name with _ and .png" "$BROWSER" "/now/?wall=Beach_landscape.png" 200 text/html 'content="https://markart.dev/og/beach-landscape/now.jpg"'
 check "name with spaces"     "$BROWSER" "/now/?wall=my%20neighbor" 200 text/html 'content="https://markart.dev/og/my-neighbor-totoro-sunflowers/now.jpg"'
 check "unknown wallpaper"    "$BROWSER" "/now/?wall=nope" 200 text/html 'content="https://markart.dev/og/[a-z-][a-z-]*/now.jpg"'
-check "workspace preview"    "$BROWSER" "/?wall=sakura&ws=projects" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home-projects.jpg"'
-check "workspace, the other way round" "$BROWSER" "/?ws=research&wall=totoro" 200 text/html 'og:image" content="https://markart.dev/og/my-neighbor-totoro-sunflowers/home-research.jpg"'
+check "section preview"    "$BROWSER" "/?wall=sakura&ws=projects" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home-projects.jpg"'
+check "section, the other way round" "$BROWSER" "/?ws=research&wall=totoro" 200 text/html 'og:image" content="https://markart.dev/og/my-neighbor-totoro-sunflowers/home-research.jpg"'
 check "activity picture has its day" "$BROWSER" "/?wall=sakura&ws=activity" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home-activity.jpg?v=20[0-9-]*"'
-check "workspace in og:url"  "$BROWSER" "/?wall=sakura&ws=projects" 200 text/html 'og:url" content="https://markart.dev/?wall=sakura&amp;ws=projects"'
-check "workspace title"      "$BROWSER" "/?ws=projects"    200 text/html 'og:title" content="Things I’ve built · markart.dev"'
-check "workspace text"       "$BROWSER" "/?ws=contact"     200 text/html 'twitter:description" content="Say hi by email'
-check "unknown workspace"    "$BROWSER" "/?wall=sakura&ws=nope" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home.jpg"'
+check "section in og:url"  "$BROWSER" "/?wall=sakura&ws=projects" 200 text/html 'og:url" content="https://markart.dev/?wall=sakura&amp;ws=projects"'
+check "section title"      "$BROWSER" "/?ws=projects"    200 text/html 'og:title" content="Things I’ve built · markart.dev"'
+check "section text"       "$BROWSER" "/?ws=contact"     200 text/html 'twitter:description" content="Say hi by email'
+check "unknown section"    "$BROWSER" "/?wall=sakura&ws=nope" 200 text/html 'og:image" content="https://markart.dev/og/sakura/home.jpg"'
 check "home preview"         "$BROWSER" "/?wall=sakura"    200 text/html 'og:title" content="Mark · markart.dev"'
 check "ws on another page"   "$BROWSER" "/now/?wall=sakura&ws=projects" 200 text/html 'og:url" content="https://markart.dev/now/?wall=sakura"'
-check "workspace image"      "$BROWSER" /og/sakura/home-projects.jpg 200 image/jpeg
+check "section image"      "$BROWSER" /og/sakura/home-projects.jpg 200 image/jpeg
 check "preview image"        "$BROWSER" /og/sakura/now.jpg 200 image/jpeg
 check "preview not made yet" "$BROWSER" /og/no-such-wall/now.jpg 200 image/jpeg
 check "missing preview"      "$BROWSER" /og/sakura/no-such-page.jpg 404

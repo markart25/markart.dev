@@ -68,16 +68,18 @@ const updated = {};
 try {
   // a shallow clone has no history to read the dates from
   if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new Error('shallow clone');
+  // how it is dressed doesn't count either: classes, styles, comments, line breaks
+  const said = (html) => article(html).replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '').replace(/\?v=\d+/g, '').replace(/ (class|style)="[^"]*"/g, '').replace(/\s*[→↗]<\/a>/g, '</a>').replace(/\s+/g, ' ').replace(/ </g, '<');
   for (const rel of rels.filter((r) => !unlisted.has(`/${r}/`))) {
     const file = `${rel}/index.html`;
-    const now = article(readFileSync(join(ROOT, file), 'utf8')).replace(/\?v=\d+/g, '').replace(/\s*[→↗]<\/a>/g, '</a>').replace(/\s+/g, ' ');
+    const now = said(readFileSync(join(ROOT, file), 'utf8'));
     const log = git('log', '--format=%H %cs', '--', file).trim().split('\n').filter(Boolean);
     let date = null;
     // newest first: walk back while the article is still what it is today
     for (const line of log) {
       const [sha, day] = line.split(' ');
       let then = '';
-      try { then = article(git('show', `${sha}:${file}`)).replace(/\?v=\d+/g, '').replace(/\s*[→↗]<\/a>/g, '</a>').replace(/\s+/g, ' '); } catch { break; }
+      try { then = said(git('show', `${sha}:${file}`)); } catch { break; }
       if (then !== now) break;
       date = day;
     }
@@ -103,20 +105,22 @@ const about = all(/<p>([\s\S]*?)<\/p>/g, aboutHtml).map((m) => wrap(text(m[1]), 
 const facts = all(/<div><dt\b[^>]*>([\s\S]*?)<\/dt><dd\b[^>]*>([\s\S]*?)<\/dd><\/div>/g, home.match(/<dl class="facts">[\s\S]*?<\/dl>/)?.[0] || '').map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
 const projects = all(/<a class="prow" href="([^"]+)"[^>]*><span class="pr-name">([\s\S]*?)<\/span><span class="pr-tag">([\s\S]*?)<\/span><span class="pr-desc">([\s\S]*?)<\/span>/g)
   .map((m) => `  ${text(m[2]).padEnd(18)}https://markart.dev${m[1]}\n${wrap(text(m[4]))}`).join('\n\n');
-const research = all(/<a class="win win-r" href="(\/research\/[^"]+)"[\s\S]*?<span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>[\s\S]*?<span class="r-title">([\s\S]*?)<\/span>/g)
-  .map((m) => `  ${text(m[3])}\n${wrap(text(m[2]))}\n    https://markart.dev${m[1]}`).join('\n\n');
-const elsewhere = all(/<a class="win win-r win-e[^"]*" href="([^"]+)"[\s\S]*?<span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
+const question = (slug) => text(home.match(new RegExp(`<div class="pv[^"]*" data-slug="${slug}">\\s*<h2 class="pv-q">([\\s\\S]*?)</h2>`))?.[1] || '');
+const research = all(/<a class="prow rrow" href="(\/research\/[^"]+)" data-slug="([^"]+)"[^>]*><span class="r-title">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
+  .map((m) => `  ${text(m[3])}\n${wrap(question(m[2]))}\n    https://markart.dev${m[1]}`).join('\n\n');
+const elsewhere = all(/<a class="rrow" href="([^"]+)"[^>]*><span class="r-title">[^<]*<\/span><span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
   .filter((m) => !unlisted.has(m[1])).map((m) => `  ${m[1].padEnd(18)}${text(m[2])}`).join('\n');
 const contact = all(/<span class="cr-label">([\s\S]*?)<\/span><span class="cr-value">([\s\S]*?)<\/span>/g).map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
 const rule = (t) => `\n${t}\n${'-'.repeat(t.length)}\n`;
 rmSync(join(ROOT, 'txt'), { recursive: true, force: true });
 mkdirSync(join(ROOT, 'txt'), { recursive: true });
+for (const [name, got] of Object.entries({ about, facts, projects, research, elsewhere, contact })) if (!got) throw new Error(`txt/: nothing found for ${name}: has the home page's HTML changed?`);
 writeFileSync(join(ROOT, 'txt', 'index.txt'), [
   'markart.dev',
   '===========',
   '',
   '  hi, i\'m mark. you asked with curl, so here is the site as text.',
-  '  the real thing is a desktop in your browser: https://markart.dev',
+  '  the real thing is made of dust, in your browser: https://markart.dev',
   rule('about'), about, '', facts,
   rule('projects'), projects,
   rule('research'), research,
@@ -182,9 +186,9 @@ for (const page of index) {
   const asked = `([a-z0-9]+)${more.map(() => `(?:${sep}+([a-z0-9]+))?`).join('')}`;
   const again = `\\1${more.map((n) => `(?(${n})-\\${n})`).join('')}`;
   const loose = `~*^${sep}*${asked}${sep}*(?:\\.[a-z]+)? walls: (?:[a-z0-9-]+ )*?(?<wall_found>[a-z0-9-]*${again}[a-z0-9-]*) `;
-  // The home page's workspaces have previews of their own: /?ws=projects. The
+  // The home page's sections have previews of their own: /?ws=projects. The
   // picture is /og/<wallpaper>/home-projects.jpg, the words are these.
-  const WORKSPACES = {
+  const SECTIONS = {
     about: ['A bit about me', 'What I’m studying, what I run, and what I’m reading and playing right now.'],
     projects: ['Things I’ve built', 'Terminal apps, my dotfiles, electronics and more, each with its own page.'],
     research: ['Research projects', 'Experiments and write-ups on information theory, machine learning and complexity.'],
@@ -195,13 +199,13 @@ for (const page of index) {
   const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
   const said = (prop) => home.match(new RegExp(`<meta property="og:${prop}" content="([^"$\\\\]*)">`))[1];
   const inHome = [...home.matchAll(/<section class="ws [^"]*" id="([^"]+)"/g)].map((m) => m[1]).slice(1);
-  if (inHome.join() !== Object.keys(WORKSPACES).join()) throw new Error(`walls.conf: the home page has the workspaces ${inHome.join(', ')}: update WORKSPACES, then run tools/og/build.mjs home`);
+  if (inHome.join() !== Object.keys(SECTIONS).join()) throw new Error(`walls.conf: the home page has the sections ${inHome.join(', ')}: update SECTIONS, then run tools/og/build.mjs home`);
   // The Action remakes the activity picture from each day's stats. Apps keep a
   // preview picture by its address, so the address has the day in it.
   const statsDay = JSON.parse(readFileSync(join(ROOT, 'stats.json'), 'utf8')).generated.slice(0, 10);
   const perWs = (name, normal, value) => `map $ws_asked ${name} {
     default "${normal}";
-${inHome.map((id) => `    ${id} "${value(id, ...WORKSPACES[id])}";`).join('\n')}
+${inHome.map((id) => `    ${id} "${value(id, ...SECTIONS[id])}";`).join('\n')}
 }`;
   writeFileSync(join(ROOT, 'docker', 'walls.conf'), `# Written by tools/site/build.mjs from the list in theme.js: don't edit.
 
@@ -239,7 +243,7 @@ map $wall_asked $wall {
     "" $wall_today;
 }
 
-# The workspace named in a link to the home page (/?ws=projects), and what its
+# The section named in a link to the home page (/?ws=projects), and what its
 # preview says. Without one, or on any other page, nothing changes.
 map "$wall_page?$arg_ws" $ws_asked {
     default "";

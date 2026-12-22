@@ -4,63 +4,76 @@ markart.dev
   https://markart.dev/markart-dev/
 
   markart.dev HTML · CSS · JavaScript · Docker · nginx · GH Actions You’re
-  already using it. The home page is a pretend Linux desktop: a
-  Hyprland-style tiling setup running in a browser tab, with workspaces, a
-  status bar, windows that open into pages and a terminal you can type into.
-  This page is one of those windows. Same site, two domains: markart.dev and
-  artyukhov.co.uk. Both point at the same container on my home server, with
-  Cloudflare handling only the DNS: the nicer-looking one and the one with
-  my actual name on it. View source on GitHub Back to the desktop HTML CSS
-  JavaScript View Transitions Docker nginx GitHub Actions GHCR Cloudflare
-  DNS 0 build steps
+  already using it. Behind every page is a cloud of dust, about 160,000 dots
+  of it on a big screen, that takes a new shape for each section, project
+  and write-up. Its colours come out of a wallpaper, and the rest of the
+  page is painted with the same ones. Same site, two domains: markart.dev
+  and artyukhov.co.uk. Both point at the same container on my home server,
+  with Cloudflare handling only the DNS: the nicer-looking one and the one
+  with my actual name on it. View source on GitHub Back home HTML CSS
+  JavaScript WebGL 2 Docker nginx GitHub Actions GHCR Cloudflare DNS 0 build
+  steps
 
-The desktop
------------
-  The idea is that the site should look like the computer it was made on. My
-  daily driver is Arch with Hyprland ( dotfiles here ), so the home page
-  borrows its shape: a bar along the top, numbered workspaces, and tiled
-  windows with a spinning accent border on the one in focus. On a phone it
-  falls back to a normal scrolling page with the same windows stacked.
-  Everything you can do on it: Workspaces scroll · 1 – 7 · swipe on phones
-  The home page is seven workspaces: hello, about, projects, research,
-  activity, elsewhere, contact. One scroll flick is one workspace, and the
-  windows close and reopen as you go, like switching desktops in Hyprland.
-  Windows that open into pages click any window that links somewhere The
-  tile you click grows into the full page, and the other windows on that
-  workspace shrink away. Press q and the page shrinks back into the tile it
-  came from. Project preview workspace 3 Moving down the project list
-  scrolls a strip of previews alongside it. Enter opens the selected one.
-  Overview press o or the grid button in the bar Zooms out to every
-  workspace at once. Arrow keys or a click to pick one. Fullscreen f or
-  double-click a title Any window on the home page can take over its
-  workspace. Esc puts it back. A terminal that answers press t, workspace 1
-  Type help. It knows ls, cd, open, fastfetch, wal, hyprctl dispatch
-  workspace and a few jokes. Tab completes, arrow keys go through history.
-  Tools that point at projects workspace 2 Click a tool icon (Rust, Python,
-  ESP32…) and it lists every project and write-up that uses it. Search / or
-  Ctrl + K, on every page A launcher over every project, write-up and page,
-  plus a few actions. Wallpaper theming every new tab · w for a new one
-  theme.js picks a random wallpaper, looks up the accent and eight-colour
-  palette worked out from it beforehand, and sets them on:root. Borders,
-  links, the bar and the contribution graph all follow. Notifications copy
-  an address, change the wallpaper Little mako-style popups instead of
-  alerts. The contact window’s email and Discord rows copy on click. Konami
-  code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A Confetti in the palette colours and an
-  achievement notification. That’s the whole payoff.
+The dust
+--------
+  The idea is that the site should take its colours the way my computer
+  does. My daily driver is Arch with Hyprland ( dotfiles here ), and there
+  the whole desktop is themed from the wallpaper. Here the wallpaper becomes
+  the dust: the first and the last section are laid out like the picture
+  itself, and every other shape borrows its five strongest colours. On a
+  phone it is a normal scrolling page, with the dust in the gaps between the
+  sections. Everything you can do with it: Sections scroll · 1 – 7 · just
+  scroll on phones The home page is seven sections: hello, about, projects,
+  research, activity, elsewhere, contact. One scroll flick is one step, and
+  the dust flies from the old shape into the next one. Pages that open
+  beside the dust click anything that links somewhere A project opens next
+  to its own shape, without loading a new page. Press q and you are back
+  where you were. Shapes you can push around move the pointer · drag The
+  pointer pushes the dots aside and dragging turns the shape. The eye on
+  glare watches the pointer instead. Shapes that mean something activity ·
+  vibe The towers on the activity section are my GitHub contributions over
+  the last year, and the clock on vibe tells the right time. Only the dust
+  press f Hides the words, so there is only the shape and its colours. Esc
+  brings them back. Project preview section 3 Moving down the project list
+  changes the preview and the dust with it. Enter opens the selected one. A
+  terminal that answers press t, section 1 Type help. It knows ls, cd, open,
+  fastfetch, wal, hyprctl dispatch workspace and a few jokes. Tab completes,
+  arrow keys go through history. Tools that point at projects section 2
+  Click a tool icon (Rust, Python, ESP32…) and it lists every project and
+  write-up that uses it. Search / or Ctrl + K, on every page A launcher over
+  every project, write-up and page, plus a few actions. Wallpaper theming
+  every new tab · w for a new one theme.js picks a random wallpaper, looks
+  up the colours worked out from it beforehand, and sets them on:root. The
+  dust, the headings, the links and the contribution graph all follow.
+  Notifications copy an address, change the wallpaper Little mako-style
+  popups instead of alerts. The email and Discord rows on the contact
+  section copy on click. Konami code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A Confetti
+  in the palette colours and an achievement notification. That’s the whole
+  payoff.
 
-How the window opening works
-----------------------------
-  Every page is a separate HTML file, so “opening a window” is really a
-  normal page load. The trick is the browser’s cross-document
-  @view-transition. Before leaving the home page, the tile you clicked gets
-  view-transition-name: win-main, and the document window on the next page
-  has the same name. The browser sees one element in two places and morphs
-  it from the tile’s size to full screen. The other windows get their own
-  names and a class that shrinks them away. The page you came from, and
-  where its tile was, go into sessionStorage. Closing a page reads that
-  back, so the window shrinks into the exact tile it came out of, on the
-  right workspace. Browsers without cross-document view transitions get a
-  fallback: a stand-in window animated with the Web Animations API.
+How the dust works
+------------------
+  dust/shapes.js is about forty small functions, one for each shape. There
+  are no 3D models: a function says where a dot goes, what colour it is and
+  how bright, and it is called until the dots run out. dust/dust.js does the
+  moving, on the graphics card, with plain WebGL 2 and no library. Every dot
+  hangs on a spring to its place in the shape. When the shape changes the
+  springs go slack for a moment and a swirl of wind carries the dots over,
+  which is all the animation there is. If your computer can’t keep up it
+  draws fewer dots. If your system asks for less motion, the shapes appear
+  in place and hold still. Without WebGL 2 you get the wallpaper itself,
+  darkened, and everything else works the same.
+
+How pages open
+--------------
+  Every page is still a separate HTML file, and every link still works with
+  JavaScript turned off. When you click one, desk.js fetches that file,
+  takes the <main> out of it, puts it beside the dust and changes the
+  address with history.pushState. The dust itself is never taken off the
+  page, so it can fly into the new shape instead of starting again. The home
+  page stays underneath, which is why closing a page is instant and puts you
+  back on the same project. If anything goes wrong on the way, the browser
+  just loads the page the normal way.
 
 Pipeline
 --------
@@ -73,7 +86,7 @@ Pipeline
   page router, ports 80/443 → Nginx Proxy Manager → this container · hi So a
   push goes live the next morning, not the next minute. The workflow also
   runs on its own once a day, so the contribution graph on the activity
-  workspace keeps up even when I haven’t pushed anything. The home server is
+  section keeps up even when I haven’t pushed anything. The home server is
   an old HP Omen laptop from around 2020, behind my home router, which
   forwards ports 80 and 443 to Nginx Proxy Manager on it. If the box is off,
   the site is off, a tradeoff I’m fine with.
@@ -81,17 +94,18 @@ Pipeline
 Stack
 -----
   Measured from the repo, December 2026. 0 build steps 0 npm deps 2
-  stylesheets 15 shared JS files ~60 KB home page JS, gzipped 2 self-hosted
-  font families style.css is shared by every page; home.css is the desktop.
-  Each JS file does one job: desk.js runs the bar, search, notifications and
-  the open/close transitions, workspaces.js switches workspaces, tiling.js
-  does fullscreen and the overview, term.js is the terminal, stack.js the
-  tool filter, github.js the activity workspace and theme.js the wallpaper
-  colours. The rest are small helpers, and each demo has a script of its
-  own. The heaviest thing by far is the wallpaper, one per tab: a WebP copy
-  no wider than 2560px, because the originals run to several megabytes each.
-  The fonts (Mona Sans and JetBrains Mono) are self-hosted woff2 files,
-  preloaded, with the Latin subset only.
+  stylesheets 14 shared JS files ~88 KB home page JS, gzipped 2 self-hosted
+  font families style.css is shared by every page; home.css is the home
+  page. Each JS file does one job: desk.js runs the bar, search,
+  notifications and opening pages, home.js moves between the sections, dust/
+  is the dust, term.js is the terminal, stack.js the tool filter, github.js
+  the activity section and theme.js the wallpaper colours. The rest are
+  small helpers, and each demo has a script of its own. The wallpaper used
+  to be the heaviest thing here by far. Now the dust only needs a small WebP
+  copy of it, 8 to 72 KB, and the originals, several megabytes each, are
+  only loaded if you ask for one. The fonts (Onest and JetBrains Mono) are
+  self-hosted woff2 files, split by alphabet so you only download the
+  letters a page uses.
 
 Design decisions
 ----------------
@@ -101,14 +115,14 @@ Design decisions
   markart.dev does Framework React / Next / SvelteKit None. Plain HTML.
   Styling Tailwind, utility classes Two hand-written CSS files Build step
   Vite, webpack, esbuild None. Files are the deployable. Page transitions A
-  single-page-app router Real pages + view transitions Deploy Vercel /
-  Netlify push-on-commit GH Actions → GHCR → home server Colour Fixed brand
-  palette Picked from a random wallpaper Fonts Google Fonts Self-hosted,
-  subset, preloaded Analytics GA, Plausible, Fathom… None. I don’t need to
-  know. CMS Markdown + static gen, headless CMS One.html per project The “no
-  analytics” line is a choice, not an accident. I’d rather have a slow page
-  than a page that quietly phones home. If someone wants to tell me they
-  liked a project, the contact workspace has my email.
+  single-page-app router Real pages, plus a small router of my own Deploy
+  Vercel / Netlify push-on-commit GH Actions → GHCR → home server Colour
+  Fixed brand palette Picked from a random wallpaper Fonts Google Fonts
+  Self-hosted, subset, preloaded Analytics GA, Plausible, Fathom… None. I
+  don’t need to know. CMS Markdown + static gen, headless CMS One.html per
+  project The “no analytics” line is a choice, not an accident. I’d rather
+  have a slow page than a page that quietly phones home. If someone wants to
+  tell me they liked a project, the contact section has my email.
 
 Why vanilla
 -----------
@@ -135,9 +149,9 @@ What I’d do differently
 
 Try it
 ------
-  Press q and watch this window shrink back into its tile. On the home page,
-  press o for the overview. Press t, then type fastfetch. Press w a few
-  times and watch the whole palette follow the wallpaper. Press? for every
-  shortcut. View on GitHub
+  Press q to close this page. Press f to hide the words, then drag the shape
+  around. Press t, then type fastfetch. Press w a few times and watch the
+  whole palette follow the wallpaper. Press? for every shortcut. View on
+  GitHub
 
   the front page:  curl markart.dev

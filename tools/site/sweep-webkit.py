@@ -337,7 +337,7 @@ def main():
         b.click('.wg-dialog [data-copy]')
         copied = b.value("document.querySelector('.wg-dialog [data-copy]').innerText")
         saved = saved_as('.wg-dialog [data-save]')
-        # shortcuts belong to the page behind: w picks another wallpaper, q closes the window
+        # shortcuts belong to the page behind: w picks another wallpaper, q closes the page
         wall = accent()
         b.press('w', 'q')
         b.pause(1.5)
@@ -347,7 +347,7 @@ def main():
         only_the_dialog = here() and not dialog_open()
         b.press('Escape')
         b.pause(1.5)
-        return {'copied': copied, 'saved': saved, 'shortcutsIgnored': ignored, 'escapeClosesOnlyTheDialog': only_the_dialog, 'secondEscapeClosesTheWindow': not here()}
+        return {'copied': copied, 'saved': saved, 'shortcutsIgnored': ignored, 'escapeClosesOnlyTheDialog': only_the_dialog, 'secondEscapeClosesThePage': not here()}
 
     def adblock():
         b.open('/pico-adblocker/?wall=sakura&domain=ads.criteo.com', 1440)
@@ -395,7 +395,7 @@ def main():
         'wallpapers: copy and download a colour scheme; keys stay in the dialog': wallpapers,
         'ad blocker: copy link': adblock,
         'search with the keyboard, Enter opens the result at the words': search,
-        'keys: 4 switches workspace, ? opens the shortcut sheet, typing in the terminal': keys,
+        'keys: 4 goes to the fourth section, ? opens the shortcut sheet, typing in the terminal': keys,
     }
     if not ONLY or 'clicks' in ONLY:
         why_not = b.can_click()

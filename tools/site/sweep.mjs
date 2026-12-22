@@ -49,25 +49,33 @@ const api = pw.default ?? pw;
 for (const engine of opt('engines', 'chromium,firefox').split(',')) {
   const started = Date.now();
   // CHROMIUM names the Chromium to use when Playwright's own copy isn't the one installed (as tools/og does)
-  const browser = await api[engine].launch(engine === 'chromium' && process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+  // The dust is only drawn with a graphics card (without one the page shows the
+  // wallpaper instead), so let the headless browser use it.
+  const browser = await api[engine].launch(engine === 'chromium'
+    ? { args: ['--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist'], ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) }
+    : { firefoxUserPrefs: { 'webgl.force-enabled': true } });
   const context = await browser.newContext({ viewport: SIZES[1440], acceptDownloads: true });
   const page = await context.newPage();
 
-  // everything that goes wrong on the page currently open lands in `errors`
-  let errors = [];
+  // everything that goes wrong in a tab lands in the list this gives back
   const local = (url) => url.startsWith(BASE);
-  const note = (kind, what, url = '') => errors.push(`${kind}: ${String(what).split('\n')[0].slice(0, 200)}${url && !local(url) ? ' (another site)' : ''}`);
-  page.on('pageerror', (e) => note('script error', e.message));
-  page.on('console', (m) => { if (m.type() === 'error') note('console', m.text()); });
-  page.on('response', (r) => { if (r.status() >= 400) note(`HTTP ${r.status()}`, r.url().replace(BASE, ''), r.url()); });
-  page.on('requestfailed', (r) => {
-    const why = r.failure()?.errorText || '';
-    if (/abort|cancel/i.test(why)) return; // the page moved on before the file arrived
-    note('failed to load', `${r.url().replace(BASE, '')} ${why}`, r.url());
-  });
+  const watch = (tab) => {
+    const list = [];
+    const note = (kind, what, url = '') => list.push(`${kind}: ${String(what).split('\n')[0].slice(0, 200)}${url && !local(url) ? ' (another site)' : ''}`);
+    tab.on('pageerror', (e) => note('script error', e.message));
+    tab.on('console', (m) => { if (m.type() === 'error') note('console', m.text()); });
+    tab.on('response', (r) => { if (r.status() >= 400) note(`HTTP ${r.status()}`, r.url().replace(BASE, ''), r.url()); });
+    tab.on('requestfailed', (r) => {
+      const why = r.failure()?.errorText || '';
+      if (/abort|cancel/i.test(why)) return; // the page moved on before the file arrived
+      note('failed to load', `${r.url().replace(BASE, '')} ${why}`, r.url());
+    });
+    return list;
+  };
+  const errors = watch(page);
   const open = async (path, size) => {
     await page.setViewportSize(SIZES[size]);
-    errors = [];
+    errors.length = 0;
     await page.goto(BASE + path, { waitUntil: 'load', timeout: 45000 });
     await page.evaluate(CHECKS);
   };
@@ -84,16 +92,24 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
   const meta = await page.evaluate(() => SWEEP_CHECKS.map((c) => ({ name: c.name, path: c.path, width: c.width, shot: !!c.shot, setup: c.setup ? c.setup.toString() : null })));
 
   if (!flag('no-sweep') && !ONLY.length) {
-    for (const size of [1440, 390]) {
-      result.sweep[size] = {};
-      for (const path of PATHS) {
+    // four pages at a time, each in a tab of its own
+    const jobs = [1440, 390].flatMap((size) => PATHS.map((path) => ({ size, path })));
+    for (const size of [1440, 390]) result.sweep[size] = Object.fromEntries(PATHS.map((p) => [p, null]));
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      const tab = await (await browser.newContext({ viewport: SIZES[1440] })).newPage(), bad = watch(tab);
+      while (jobs.length) {
+        const { size, path } = jobs.shift();
         try {
-          await open(`${path}?wall=sakura`, size);
-          result.sweep[size][path] = { ...(await page.evaluate('SWEEP_PAGE()')), errors: [...errors] };
+          await tab.setViewportSize(SIZES[size]);
+          bad.length = 0;
+          await tab.goto(`${BASE}${path}?wall=sakura`, { waitUntil: 'load', timeout: 45000 });
+          await tab.evaluate(CHECKS);
+          result.sweep[size][path] = { ...(await tab.evaluate('SWEEP_PAGE()')), errors: [...bad] };
         } catch (e) { result.sweep[size][path] = { errors: [`could not check: ${e.message.split('\n')[0]}`] }; }
       }
-      console.log(`${engine}: swept ${PATHS.length} pages at ${size}`);
-    }
+      await tab.context().close();
+    }));
+    console.log(`${engine}: swept ${PATHS.length} pages at 1440 and 390`);
   }
 
   for (const c of meta) {
@@ -133,18 +149,18 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
       const download = page.waitForEvent('download', { timeout: 8000 }).then((d) => d.suggestedFilename()).catch(() => 'no download');
       await page.locator('.wg-dialog [data-save]').click();
       const saved = await download;
-      // shortcuts belong to the page behind: w picks another wallpaper, q closes the window
+      // shortcuts belong to the page behind: w picks another wallpaper, q closes the page
       const wall = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent'));
       await page.keyboard.press('w');
       await page.keyboard.press('q');
-      await page.waitForTimeout(1500); // long enough for the window to have gone, if q got through
+      await page.waitForTimeout(1500); // long enough for the page to have gone, if q got through
       const shortcutsIgnored = here() && (await dialogOpen()) && wall === await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent'));
       await page.keyboard.press('Escape');
       await page.waitForTimeout(1500);
       const escapeClosesOnlyTheDialog = here() && !(await dialogOpen());
       await page.keyboard.press('Escape');
       await page.waitForTimeout(1500);
-      return { copied, saved, shortcutsIgnored, escapeClosesOnlyTheDialog, secondEscapeClosesTheWindow: !here() };
+      return { copied, saved, shortcutsIgnored, escapeClosesOnlyTheDialog, secondEscapeClosesThePage: !here() };
     },
     'ad blocker: copy link': async () => {
       await open('/pico-adblocker/?wall=sakura&domain=ads.criteo.com', 1440);
@@ -168,7 +184,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
       const scrolled = await page.evaluate(() => scrollY > 200 || [...document.querySelectorAll('body *')].some((e) => e.scrollTop > 200));
       return { opened: !!opened, rows, landedOn: new URL(page.url()).pathname, scrolledToTheWords: scrolled };
     },
-    'keys: 4 switches workspace, ? opens the shortcut sheet, typing in the terminal': async () => {
+    'keys: 4 goes to the fourth section, ? opens the shortcut sheet, typing in the terminal': async () => {
       await fresh();
       await open('/?wall=sakura', 1440);
       await page.waitForTimeout(1500);

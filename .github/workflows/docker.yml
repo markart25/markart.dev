@@ -44,7 +44,7 @@ jobs:
       - name: Refresh search.json, updated.json, txt/ and deploy.json
         run: |
           node tools/site/build.mjs || echo "site: kept the committed files"
-      - name: Remake the activity workspace's link previews
+      - name: Remake the activity section's link previews
         # They show today's numbers. If this fails, the committed pictures
         # are used. Runs in the runner's own Chrome; playwright-core goes
         # outside the repo so it can't end up in the image.

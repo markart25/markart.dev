@@ -2,7 +2,7 @@ markart.dev
 ===========
 
   hi, i'm mark. you asked with curl, so here is the site as text.
-  the real thing is a desktop in your browser: https://markart.dev
+  the real thing is made of dust, in your browser: https://markart.dev
 
 about
 -----
@@ -101,7 +101,7 @@ research
     Is the real limit of English compression nearer 40% or 90%?
     https://markart.dev/research/shannon-entropy/
 
-  Optimised n-body
+  Optimised n-body simulation
     How much speed does an O(n²) simulation get from a language rewrite
     alone?
     https://markart.dev/research/nbody/

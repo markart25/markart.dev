@@ -7,9 +7,7 @@ resources
   things I’ve made that aren’t projects of mine so much as tools or guides
   for anyone who wants them. They are all on my GitHub, all free to use, and
   all things I use myself. Each one has its own page. More stuff lives on my
-  GitHub profile, including repos I haven’t written up yet. © 2026 Mark
-  markart.dev source press q to close · / to search
-  ~/resources/prompt-expander.md github ↗
+  GitHub profile, including repos I haven’t written up yet.
 
 prompt-expander
 ---------------
@@ -17,7 +15,7 @@ prompt-expander
   idea into a detailed 500–1,000 word prompt. You review the expanded
   version, then a fresh agent runs it with only the prompt as context. It
   saves your style preferences after each run, so the next prompt fits you
-  better. Read more → ~/resources/agent-debate.md github ↗
+  better. Read more → github ↗
 
 agent-debate
 ------------
@@ -25,13 +23,13 @@ agent-debate
   argue opposite sides of a topic, round by round, until they reach a
   conclusion both accept, or until it is clear they can’t. Claude moderates
   and writes a short report: the conclusion, who conceded what, and the
-  crux. Read more → ~/resources/learn-linux.md github ↗
+  crux. Read more → github ↗
 
 learn-linux
 -----------
   Guide · markart25/learn-linux A hands-on guide to Linux from the command
   line up. No prior experience assumed. Ten Markdown chapters, from the
   filesystem and permissions to networking and shell scripting. Each one is
-  meant to be typed, not just read. Read more →
+  meant to be typed, not just read. Read more → github ↗
 
   the front page:  curl markart.dev

@@ -1,94 +1,53 @@
 # markart.dev design system
 
-**Thesis:** markart.dev is Mark's Hyprland session. The wallpaper is the ground, the waybar floats along the top, and every piece of content lives in a tiled window. On the home page, workspaces replace scrolling. On subpages, a single maximised window holds the document.
+**Thesis:** everything is made of dust. One canvas of dots sits behind the whole site and turns into whatever you are looking at: my name, a globe, a server rack, two galaxies, a year of commits. The colours come from one of my wallpapers, and so does everything printed on top. It should feel like moving through one place, not like opening pages.
 
 There's no build step: plain HTML, `style.css` (shared), `home.css` (home only), and a few small scripts.
 
-## World
+## The dust (`dust/dust.js`, `dust/shapes.js`)
 
-| Layer | What it is | Where |
-|---|---|---|
-| Wallpaper | one per tab, the same one the page's link preview shows: random per page and day, or `?wall=<name>` from a shared link (`/start/` is random per tab); blurred/dimmed while rerolling | `body::before`, `--wallpaper` set by `theme.js` |
-| Accent | worked out from the wallpaper ahead of time (`wallpapers/palettes.json`) | `--accent-r/g/b`, `--accent-2-*` (theme.js) |
-| Palette | 8 colours from the wallpaper for the fastfetch blocks | `--pal-0..7` (theme.js) |
-| Bar | floating waybar: workspaces, window title, modules | `.bar`, `view-transition-name: bar` |
-| Windows | translucent charcoal, blur, 12px radius, 1px border | `.win`, `.win-head`, `.win-body` |
-| Focus | rotating conic accent border on the focused window | `.win.is-focused::before`, `@property --border-angle` |
+- 160,000 dots on a big screen, 70,000 on a phone. Each has a target, a speed and a colour. The graphics card moves them (WebGL 2 transform feedback); JavaScript only works out new targets.
+- **A shape means something.** It shows what the page is about, drawn from what the project really is: the board and its screen for labscreen, the ray-cast eye for glare. A page without a shape gets loose dust, which is fine for a page about nothing in particular.
+- **Shapes are code**, not pictures or models, so they stay small, sharp at any size, and take any wallpaper's colours.
+- The dust knows where the words are. `Dust.room()` gives it the free part of the window to stand in, and it fades behind anything in `Dust.dim()`. Words are never set on top of a bright shape.
+- A shape sways a little and turns when dragged. Give it a way to move in `TURN` only if the default sway doesn't suit it.
+- **No canvas** (no WebGL 2, or a software renderer): `html.no-dust`, and the wallpaper itself is shown, darkened. The site has to be complete without the dust.
 
-## Tokens (style.css `:root`)
+## Colour (`theme.js`, tokens in `style.css :root`)
 
-- **Text:** `--text` #eeedf3, `--muted` #aeadbd, `--muted-soft` #8c8b9e. All of them pass AA on `--win-bg` over any wallpaper, because the window glass is dark and blurred.
-- **Windows:** `--win-bg` rgba(14,14,20,.78), `--win-bg-strong` .9, `--win-blur` blur(22px) saturate(1.35) brightness(.78), `--win-border` white 10%.
-- **Geometry:** `--gap-out` (screen edge), `--gap-in` (between windows), `--bar-h` 42px, `--desk-top` (where windows start).
-- **Type:**
-  - Mona Sans variable (weight 200–900, width 75–125%) for body and display.
-  - JetBrains Mono for anything that's "system": paths, labels, the bar, and the dt/kicker text.
-  - Big display type uses `font-stretch: 118–125%` and weight 800–900.
-- **Radius:** `--radius-sm` 7px (controls), `--radius` 12px (windows), `--radius-lg` 14px.
-- **Motion:**
-  - `--ease-hypr` cubic-bezier(.05,.9,.1,1.05): Hyprland's default overshoot curve, used for every open/morph.
-  - `--ease-in` is for closes, which are always faster than opens.
-- Old token names (`--bg`, `--surface`, `--accent-soft`, …) are kept, so the inline `<style>` blocks on subpages still work.
+| Token | What |
+|---|---|
+| `--c0..--c4` | five colours from the wallpaper, dark to light |
+| `--ac` / `--accent` | its most vibrant one: links, the main button, the selection, the chosen thing |
+| `--bg`, `--text`, `--muted`, `--muted-soft` | the ground and three strengths of text |
+| `--surface`, `--border`, `--well` | mixed from the text colour, for hovers, hairlines and sunk things (code, inputs) |
+| `--good`, `--warn`, `--bad` | the same in every wallpaper |
 
-## Window anatomy
+- Things in a row take turns with `--c0..--c4` through `--c` (one rule in `style.css` lists who does). Sections of a page do too.
+- The colours are worked out ahead of time by `tools/wallpapers/build.mjs` (with `wallpapers/extract.js`), once for dark and once for light, so they can be read on the ground in both.
+- Dark is the default for people whose system says dark, light for the others; `d` switches. Terminals, chats and glare's eye stay dark in both.
 
-```html
-<div class="win" data-title="~/hello.md">
-  <div class="win-head"><span class="wh-path">~/hello.md</span><span class="wh-right">…</span></div>
-  <div class="win-body">…</div>
-</div>
-```
+## Type
 
-- `data-title` feeds the bar title when the window is focused (focus follows the mouse). Title bars show a path only, no app names: visitors don't know what yazi or glow are.
-- No title-bar buttons on tiled windows, since Hyprland doesn't draw any. Only the document window gets "← back" and ×.
-- Window contents still borrow from real tools (fastfetch, a file list with a preview, btop-style meters, a launcher grid, a git log, a compose form), without naming them.
+- **Onest** (variable) for all words, in English and Russian. Headings are 700, tight (-0.035em), and big: `clamp(34px, 3.5vw, 54px)` on the home page.
+- **JetBrains Mono** only for what really is a terminal, code or a path. It is not decoration.
+- Nothing above a heading: no small labels in capitals, no numbers, no `//`.
 
-## Home: workspaces (`home.css`, `workspaces.js`)
+## Layout
 
-- `html.desk-mode` applies at ≥821px wide and ≥560px tall. It is set inline in `<head>`, so the first paint is already right.
-- Only `.ws.is-active` is visible. The other workspaces are `visibility:hidden` and `inert`.
-- **Switching:**
-  - wheel/trackpad (accumulated, with the inertia tail swallowed), `j`/`k`, arrows, PgUp/PgDn, Space, `1`–`7`, swipe, or the bar;
-  - current windows close (fast, ease-in), then the next ones pop open staggered (`--ease-hypr`).
-- Without desk-mode (phones, short windows, no JS), the workspaces stack as an ordinary scrolling page with a small `N name` heading each. Named `grid-area`s only apply in desk-mode.
-- Layouts per workspace are `grid-template-areas` in `home.css`. Research is the exception: `--rcols`/`--rrows` (set by `workspaces.js` from the tile count) size its grid, so more write-ups just add columns.
-- **Project preview:** every `.pv` stays rendered in one vertical strip, offset by `--i` (its row) minus `--sel`; selecting a row transitions the strip instead of swapping cards.
-- **Tiled subpages:** `.doc-tiles` (resources) is a grid of document windows instead of one maximised `.win-doc`; it carries `view-transition-name: win-main` so the open/close morph still works.
+- **No boxes.** Things are held apart by space, a hairline above (`1px solid var(--border)`), or a 2px line in their own colour for numbers. If something needs a fill, it is `--surface`, without a border.
+- `html.desk` (900×540 or more, landscape) is the big layout; `html:not(.desk)` is one scrolling column with the dust above it. `theme.js` sets the class before the first paint.
+- **Home, big:** words stand at the sides (`.side-l`, `.side-r`, `.side-b`) and the shape has the middle. One section is on screen at a time; the others are `visibility: hidden`. A year of commits runs along the bottom of every section but activity.
+- **A page, big:** the dust on the left with the outline under it, the page on the right (`--page-w`), scrolling by itself.
+- Check short screens: at 1366×768 there is not much height, and `home.css` has a `max-height: 800px` block for it.
 
-## Window → page morph (`desk.js`)
+## Motion
 
-- **Open:**
-  - clicking a window that opens a page (`a.win[data-open]`, a project row/preview) gives that window `view-transition-name: win-main` and its body `win-main-content`;
-  - the other windows get `view-transition-class: wclose`;
-  - the destination's `.win-doc` carries the same names, so the window stretches into the maximised document while its content crossfades.
-- **Close** (`q`, Esc, ×, "← back"):
-  - goes to `/#<workspace>`;
-  - `workspaces.js` reads the `desk-vt` flag in sessionStorage, re-selects the tile it came from, and names it `win-main` so the document shrinks back into it;
-  - the other windows pop back in (`wopen`).
-- **Prev/next** between documents slides the content like a workspace switch (`html[data-vt]`).
-- **Fallback:** without cross-document view transitions, a ghost window grows with WAAPI, or the page simply fades. `prefers-reduced-motion` disables all of it.
+- The dust is the transition. Words only fade and shift a few pixels, quickly, with `--ease-out`.
+- Nothing bounces, and nothing moves for its own sake.
+- `prefers-reduced-motion`: the dust stands still and changes at once, and all transitions are off.
 
-## Tiling, overview, shell (`tiling.js`, `term.js`, `stack.js`)
-
-- **No moving windows.** Drag-to-swap existed briefly and was removed: swapped tiles broke layouts designed for their spot (a graph in a tall feed slot, etc.). Every window keeps its designed tile.
-- **Fullscreen:**
-  - `.win.is-fullscreen` spans `1 / 1 / -1 / -1` and the rest of the workspace fades out;
-  - the window's path gets a `[fullscreen]` tag.
-- **Overview:**
-  - `html.overview` lays the workspaces out 4×2 (3 columns when there are six or fewer) with `translate(var(--ox), var(--oy)) scale(var(--os))`;
-  - labels and frames divide by `--os` so they stay a readable size.
-- **Shell:**
-  - the fastfetch window ends in a real `<input>`;
-  - output lines use `.term-o` (`.dim`, `.err`), and listings are `.term-link`s that open with the window morph.
-- **Tools window:**
-  - a tool is a `<button>`;
-  - picking one shrinks the grid to a strip (`.is-filtered`) above a result list built from `#stack-map`;
-  - entries only exist where the project's own page says it uses that tool.
-- **Wallpaper picker:** an overlay with a see-through backdrop (`.wp-overlay`), so picking a thumbnail re-themes the desktop visibly behind it. `theme.js` exposes `window.__wall` (`list`, `current`, `set`, `reroll`, `thumb`, `find`, `slug`, `link`) and fires `wallpaper-change`. "copy link" (`Desk.copyWallLink`) copies `__wall.link()`.
-- **Boot:** `html.booting` is decided in `<head>` (first page of the tab, home only, no reduced motion), so even the first paint is the dark boot layer. `boot.js` streams nine lines 42ms apart, holds 150ms, then fires `boot-done`; `workspaces.js` waits for it before popping the windows in.
-- **Notifications:** `Desk.notify({ app, title, body, timeout })` adds mako-style cards at the top right, with a life bar that pauses on hover.
-
-## Documents (every subpage)
+## A page
 
 ```html
 <body class="sub" data-ws="projects">
@@ -100,16 +59,20 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
   </main>
 ```
 
-- `.doc` is a 3-column grid with the article in the centre. `desk.js` builds the outline (`.doc-toc`) when there are 3 or more h2s, and drives reading progress.
-- Article type:
-  - h1 at 850/118%;
-  - `// ` before `.meta`;
-  - `## ` before h2.
-- No gradient text and no one-sided colour bars.
+- The class names (`win`, `ws`) are older than this design. They mean "page" and "section".
+- `desk.js` builds the outline when there are three or more h2s, and drives the reading progress.
+- `desk.js` opens a page by putting its `<main>` beside the dust, together with the page's own `<style>` and scripts. A page has to look the same opened that way as opened directly, so rules in `home.css` must start from `main.home` or a class only the home page has.
+- `data-ws` is the section it belongs to (where closing it goes), `data-back` another page to go back to, `data-alone` a page that opens without the dust staying.
+
+## Shell and overlays
+
+- The terminal on `~` ends in a real `<input>`; output lines use `.term-o` (`.dim`, `.err`), listings are `.term-link`s.
+- A tool in the about section is a `<button>`; its results come from `#stack-map`. Entries only exist where the project's own page says it uses that tool.
+- The wallpaper picker has a see-through backdrop, so picking one recolours the site visibly behind it. `theme.js` exposes `window.__wall` (`list`, `current`, `set`, `reroll`, `thumb`, `find`, `slug`, `link`) and fires `wallpaper-change`.
+- `Desk.notify({ app, title, body, timeout })` shows a notification, top right.
 
 ## Rules of thumb
 
-- New content goes in a window, and the window gets an app it would plausibly run in.
-- Use the accent for focus, selection and primary actions only. Don't use it as decoration.
-- Opens use `--ease-hypr`; closes are about 2× faster.
-- Don't add new inline `<style>` blocks for things that belong in the shared system.
+- Real words, real numbers, real pictures. No made-up ones to fill a space.
+- Page-only styles go in that page's `<style>` in `<head>`; anything used twice belongs in `style.css`.
+- Look at it in a bright wallpaper (sakura, light) and a grey one (dark-bright-mountains) before calling it done.

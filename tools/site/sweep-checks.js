@@ -115,17 +115,18 @@
         let byCommits = null, tag = null;
         if (sort) { pick(sort, 'commits'); await sleep(1000); byCommits = order(); tag = text('.prow .pr-tag'); }
         return {
-          deskMode: root.classList.contains('desk-mode'),
+          bigScreen: root.classList.contains('desk'),
+          dust: root.classList.contains('dusted') || root.classList.contains('no-dust'),
           overflow: root.scrollWidth - innerWidth,
           rows: $$('.prow').length,
           sparks: $$('.pr-spark').length,
           sparkWidth: Math.round($('.pr-spark')?.getBoundingClientRect().width || 0),
-          wallpaper: cs.getPropertyValue('--wallpaper').trim(),
-          accent: cs.getPropertyValue('--accent').trim().replace(/\s+/g, ''),
+          wallpaper: window.__wall.current(),
+          accent: cs.getPropertyValue('--ac').trim().replace(/\s+/g, ''),
           fonts: [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')))].sort(),
           sortOptions: sort ? [...sort.options].map((o) => o.value).join(',') : null,
           before, byCommits, tag,
-          workspaces: $$('section.ws').map((s) => `${s.id}:${Math.round(s.querySelectorAll('*').length / 10)}`),
+          sections: $$('section.ws').map((s) => `${s.id}:${Math.round(s.querySelectorAll('*').length / 10)}`),
           bar: $$('.bar-mod').map((b) => digits(flat(b.textContent)).slice(0, 28)),
           clock: /\d\d:\d\d/.test(text('#profile-time')),
         };
@@ -153,11 +154,9 @@
         const en = $('.hello-lede:not([lang])'), ru = $('.hello-lede[lang=ru]');
         if (!en || !ru) return { english: !!en, russian: !!ru };
         const a = en.getBoundingClientRect(), b = ru.getBoundingClientRect();
-        // how bright a text colour is, 0–255
-        const light = (el) => { const [r, g, b] = getComputedStyle(el).color.match(/[\d.]+/g).map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
         return {
-          beside: b.left > a.right && Math.abs(a.top - b.top) < 2, dimmer: light(ru) < light(en) - 20,
-          starts: flat(ru.textContent).slice(0, 30), noSwitchInAbout: !$('.win-about button'), aboutInEnglish: text('.win-about .win-h'),
+          under: b.top > a.bottom, dimmer: getComputedStyle(ru).color !== getComputedStyle(en).color,
+          starts: flat(ru.textContent).slice(0, 30), aboutInEnglish: text('#about-heading'),
         };
       },
     },
@@ -202,7 +201,8 @@
         await sleep(2600);
         const root = document.documentElement;
         return {
-          deskMode: root.classList.contains('desk-mode'),
+          bigScreen: root.classList.contains('desk'),
+          dust: root.classList.contains('dusted') || root.classList.contains('no-dust'),
           overflow: root.scrollWidth - innerWidth,
           rows: $$('.prow').length,
           sparksShown: $$('.pr-spark').filter((e) => e.getBoundingClientRect().width > 0).length,
