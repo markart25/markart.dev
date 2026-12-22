@@ -36,9 +36,9 @@ Why it can’t run anything
   bracketed paste), and newlines only inside a /// bracketed paste, where
   the shell inserts them without running anything. pub fn
   encode_for_prompt(command: &str, bracketed: bool) -> Vec<u8> { let
-  cleaned: String = command.trim().chars().map(|c| if c == '\t' { ' ' } else
-  { c }).filter(|c| *c == '\n' ||!c.is_control()).collect(); if bracketed {
-  let mut v = b"\x1b[200~".to_vec();
+  cleaned: String = command .trim() .chars() .map(|c| if c == '\t' { ' ' }
+  else { c }) .filter(|c| *c == '\n' || !c.is_control()) .collect(); if
+  bracketed { let mut v = b"\x1b[200~".to_vec();
   v.extend_from_slice(cleaned.as_bytes());
   v.extend_from_slice(b"\x1b[201~"); v } else { // Join lines so nothing is
   executed: continuation lines get a space, // separate commands get "; ". …

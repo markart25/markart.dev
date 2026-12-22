@@ -14,7 +14,7 @@ home server
   booted – since this site’s container started – the machine There is no
   backend behind this: when the container starts it writes one small file
   with these facts, and your browser does the sums. The container restarts
-  when a new version of the site is pulled, so the middle number is also how
+  when a new version of the site is pulled, so the second number is also how
   long ago the last deploy was.
 
 The request path
@@ -25,12 +25,12 @@ The request path
   80 and 443 to the box on the LAN ↓ Nginx Proxy Manager terminates TLS,
   routes by Host header markart.dev nginx:alpine · static site Nextcloud
   files, calendar, contacts other containers bots, utilities, side projects
-  ↓ Local disk bind-mounted volumes · nightly off-site backup solid box =
-  network hop accent fill = on the box dashed = persistent storage
-  Cloudflare only answers the DNS lookup; the request itself never passes
-  through it. Web traffic comes in on ports 80 and 443, the router forwards
-  both to Nginx Proxy Manager, and that decides which container gets to
-  answer based on the hostname.
+  ↓ Local disk bind-mounted volumes · nightly off-site backup line = network
+  hop colour = on the box dashed = persistent storage Cloudflare only
+  answers the DNS lookup; the request itself never passes through it. Web
+  traffic comes in on ports 80 and 443, the router forwards both to Nginx
+  Proxy Manager, and that decides which container gets to answer based on
+  the hostname.
 
 What runs on it
 ---------------
@@ -55,13 +55,13 @@ The deployment flow
   build, publish, pull, restart — happens on its own. 01 git push commit
   lands on main, triggers a workflow 02 GitHub Actions refresh the
   contribution graph, build the nginx:alpine image 03 GHCR pushed to the
-  GitHub container registry as:latest 04 docker pull the server checks for a
-  new image every morning around 5am 05 restart the container comes back up
-  on the new image push tonight → live tomorrow morning $ git push origin
+  GitHub container registry as :latest 04 docker pull the server checks for
+  a new image every morning around 5am 05 restart the container comes back
+  up on the new image push tonight → live tomorrow morning $ git push origin
   main → workflow triggered: Build image ✓ checkout ✓ refresh
   contributions.json ✓ docker push ghcr.io/markart25/markart.dev:latest …
-  overnight … ✓ ~05:00 home server pulls:latest ✓ container restarted on the
-  new image
+  overnight … ✓ ~05:00 home server pulls :latest ✓ container restarted on
+  the new image
 
 Numbers
 -------
@@ -87,11 +87,11 @@ Hard-earned lessons
   Back up before you think you need to. I lost a few weeks of Nextcloud data
   early on because I treated "it's on my own disk" as a backup strategy. It
   isn't. The rule now: every volume is rsynced nightly to an off-site
-  target, and I test a restore once a quarter. Pin your base images.:latest
+  target, and I test a restore once a quarter. Pin your base images. :latest
   is a time bomb. A silent upstream bump broke the reverse proxy config one
   evening while I was out. The other services are pinned to a specific tag
   now, and Renovate opens a PR when a new one appears so upgrades are
-  deliberate. This site is the exception: the server pulls its:latest every
+  deliberate. This site is the exception: the server pulls its :latest every
   morning, but an image only gets that tag after it passes a smoke test.
   Terminate TLS somewhere you control. Cloudflare only does DNS here, so TLS
   ends at Nginx Proxy Manager on my own box. If it breaks I want the errors

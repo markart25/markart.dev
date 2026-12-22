@@ -63,8 +63,8 @@ Straight to the framebuffer
   pixel and row length are read from /sys/class/graphics, not assumed. def
   to_pixels(img, bpp, swap, bgr): """PIL RGB image -> numpy array in the
   framebuffer's pixel format.""" a = np.asarray(img.convert("RGB"),
-  dtype=np.uint16) r, g, b = a[:,:, 0], a[:,:, 1], a[:,:, 2] if bgr: r, b =
-  b, r if bpp == 16: px = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
+  dtype=np.uint16) r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2] if bgr: r, b
+  = b, r if bpp == 16: px = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
   return px.astype(">u2" if swap else "<u2") alpha = np.full(r.shape, 255,
   dtype=np.uint16) return np.dstack([b, g, r, alpha]).astype(np.uint8) At 16
   bits per pixel that is RGB565: 5 bits of red, 6 of green and 5 of blue.
@@ -143,12 +143,11 @@ Install
 Things to know
 --------------
   The access token has the same permissions as your Portainer user. It lives
-  only in /etc/labscreen.env on the Pi, readable by root, and the
-  repo’s.gitignore keeps real.env files out. labscreen doesn’t check
-  Portainer’s certificate, because on a home network it is usually
-  self-signed. Glances serves its stats without a password. Keep port 61208
-  on your local network and don’t forward it on your router. The display has
-  a touch layer, but labscreen doesn’t use it: the page is read-only. View
-  on GitHub
+  only in /etc/labscreen.env on the Pi, readable by root, and the repo’s
+  .gitignore keeps real .env files out. labscreen doesn’t check Portainer’s
+  certificate, because on a home network it is usually self-signed. Glances
+  serves its stats without a password. Keep port 61208 on your local network
+  and don’t forward it on your router. The display has a touch layer, but
+  labscreen doesn’t use it: the page is read-only. View on GitHub
 
   the front page:  curl markart.dev

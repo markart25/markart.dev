@@ -41,15 +41,15 @@ The dust
   arrow keys go through history. Tools that point at projects section 2
   Click a tool icon (Rust, Python, ESP32…) and it lists every project and
   write-up that uses it. Search / or Ctrl + K, on every page A launcher over
-  every project, write-up and page, plus a few actions. Wallpaper theming
-  every new tab · w for a new one theme.js picks a random wallpaper, looks
-  up the colours worked out from it beforehand, and sets them on:root. The
-  dust, the headings, the links and the contribution graph all follow.
-  Notifications copy an address, change the wallpaper Little mako-style
-  popups instead of alerts. The email and Discord rows on the contact
-  section copy on click. Konami code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A Confetti
-  in the palette colours and an achievement notification. That’s the whole
-  payoff.
+  every project, write-up and page, plus a few actions. Wallpaper theming a
+  new one every day · w for another theme.js takes the wallpaper this page
+  has today, looks up the colours worked out from it beforehand, and sets
+  them on :root. The dust, the headings, the links and the contribution
+  graph all follow. Notifications copy an address, change the wallpaper
+  Little mako-style popups instead of alerts. The email and Discord rows on
+  the contact section copy on click. Konami code anywhere · ↑ ↑ ↓ ↓ ← → ← →
+  B A Confetti in the palette colours and an achievement notification.
+  That’s the whole payoff.
 
 How the dust works
 ------------------
@@ -79,10 +79,10 @@ Pipeline
 --------
   Every edit is one git push and a night’s sleep away from this tab. No
   preview URLs, no staging, no Vercel dashboard. local edit plain files, no
-  build ▼ git push to main triggers the workflow ▼ GitHub Actions refreshes
-  contributions.json · builds nginx:alpine + the files ▼ push to GHCR
-  ghcr.io/markart25/markart.dev:latest ▼ home server pulls the image checks
-  for a new one every morning around 5am · restarts on it ▼ you load the
+  build ↓ git push to main triggers the workflow ↓ GitHub Actions refreshes
+  contributions.json · builds nginx:alpine + the files ↓ push to GHCR
+  ghcr.io/markart25/markart.dev:latest ↓ home server pulls the image checks
+  for a new one every morning around 5am · restarts on it ↓ you load the
   page router, ports 80/443 → Nginx Proxy Manager → this container · hi So a
   push goes live the next morning, not the next minute. The workflow also
   runs on its own once a day, so the contribution graph on the activity
@@ -102,8 +102,8 @@ Stack
   the activity section and theme.js the wallpaper colours. The rest are
   small helpers, and each demo has a script of its own. The wallpaper used
   to be the heaviest thing here by far. Now the dust only needs a small WebP
-  copy of it, 8 to 72 KB, and the originals, several megabytes each, are
-  only loaded if you ask for one. The fonts (Onest and JetBrains Mono) are
+  copy of it, 8 to 72 KB, and the originals, up to 11 MB each, are only
+  loaded if you ask for one. The fonts (Onest and JetBrains Mono) are
   self-hosted woff2 files, split by alphabet so you only download the
   letters a page uses.
 
@@ -119,7 +119,7 @@ Design decisions
   Vercel / Netlify push-on-commit GH Actions → GHCR → home server Colour
   Fixed brand palette Picked from a random wallpaper Fonts Google Fonts
   Self-hosted, subset, preloaded Analytics GA, Plausible, Fathom… None. I
-  don’t need to know. CMS Markdown + static gen, headless CMS One.html per
+  don’t need to know. CMS Markdown + static gen, headless CMS One .html per
   project The “no analytics” line is a choice, not an accident. I’d rather
   have a slow page than a page that quietly phones home. If someone wants to
   tell me they liked a project, the contact section has my email.

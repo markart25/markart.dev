@@ -18,11 +18,10 @@ tennis
 
 What it does
 ------------
-  Here's the same CSV printed twice — the default on the left, the same
-  command with --sigs 3 on the right. Before · tennis measurements.csv $
-  tennis measurements.csv
-  ╭──────────────┬─────────┬─────────────────┬────────────╮ │ sample │
-  mass_kg │ half_life_s │ conc_mol_L │
+  Here's the same CSV printed twice: the default first, then the same
+  command with --sigs 3. Before · tennis measurements.csv $ tennis
+  measurements.csv ╭──────────────┬─────────┬─────────────────┬────────────╮
+  │ sample │ mass_kg │ half_life_s │ conc_mol_L │
   ├──────────────┼─────────┼─────────────────┼────────────┤ │ carbon-14 │
   0.000 │ 180,972,000,000 │ 0.000 │ │ potassium-40 │ 0.000 │ 39,456,000,000
   │ 0.000 │ │ uranium-238 │ 0.000 │ 141,120,000,000 │ 0.000 │ │ tritium │

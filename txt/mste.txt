@@ -76,8 +76,8 @@ Install
   Linux and macOS terminals. Run it inside WSL and follow the pip steps
   there. These are terminal programs, so there is nothing to install on this
   device. Open this page on a computer when you want to try it. On Arch,
-  it's in the AUR. Any AUR helper picks it up: install $ yay -S mste::
-  Resolving dependencies...:: Cloning mste build files... ==> Making
+  it's in the AUR. Any AUR helper picks it up: install $ yay -S mste ::
+  Resolving dependencies... :: Cloning mste build files... ==> Making
   package: mste 0.4.2-1 ==> Checking runtime dependencies... ==> Package
   built: mste-0.4.2-1-any.pkg.tar.zst ==> Installed: mste 0.4.2-1 $ mste
   notes.txt (opens the editor) Prefer pip? The repo installs cleanly too:
@@ -90,7 +90,7 @@ What's next
   up: Syntax highlighting via a pluggable rule file (still palette-indexed,
   no truecolor). Mouse support — click to move the cursor, drag to select.
   Multi-line selection and cut / copy / paste of a range, not just whole
-  lines. Soft wrap toggle for prose files. A proper:w!cmd -style "pipe
+  lines. Soft wrap toggle for prose files. A proper :w !cmd -style "pipe
   buffer through a shell command" prompt. View on GitHub
 
   the front page:  curl markart.dev

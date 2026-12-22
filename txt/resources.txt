@@ -15,7 +15,7 @@ prompt-expander
   idea into a detailed 500–1,000 word prompt. You review the expanded
   version, then a fresh agent runs it with only the prompt as context. It
   saves your style preferences after each run, so the next prompt fits you
-  better. Read more → github ↗
+  better. Read more → github
 
 agent-debate
 ------------
@@ -23,13 +23,13 @@ agent-debate
   argue opposite sides of a topic, round by round, until they reach a
   conclusion both accept, or until it is clear they can’t. Claude moderates
   and writes a short report: the conclusion, who conceded what, and the
-  crux. Read more → github ↗
+  crux. Read more → github
 
 learn-linux
 -----------
   Guide · markart25/learn-linux A hands-on guide to Linux from the command
   line up. No prior experience assumed. Ten Markdown chapters, from the
   filesystem and permissions to networking and shell scripting. Each one is
-  meant to be typed, not just read. Read more → github ↗
+  meant to be typed, not just read. Read more → github
 
   the front page:  curl markart.dev

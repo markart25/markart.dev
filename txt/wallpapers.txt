@@ -4,14 +4,14 @@ wallpapers
   https://markart.dev/wallpapers/
 
   wallpapers The pool the site picks from, and the colours each one gives it
-  Every tab gets one of these at random. The accent colour and the
-  eight-colour palette come from the image, worked out ahead of time, the
-  same way pywal themes my real desktop from its wallpaper (that setup is
-  markdots ). Pick one and the whole site re-themes; copy its link and
-  whoever opens it gets the same wallpaper and colours. “Get colours” gives
-  you a wallpaper’s scheme as a file for kitty, Hyprland or CSS, to use on
-  your own setup. This page needs JavaScript: the list is drawn in the
-  browser. On any page, w rolls a random one and Shift + W opens the quick
-  picker.
+  Every new tab gets one of these, dealt out again each day. The accent
+  colour and the eight-colour palette come from the image, worked out ahead
+  of time, the same way pywal themes my real desktop from its wallpaper
+  (that setup is markdots ). Pick one and the whole site re-themes; copy its
+  link and whoever opens it gets the same wallpaper and colours. “Get
+  colours” gives you a wallpaper’s scheme as a file for kitty, Hyprland or
+  CSS, to use on your own setup. This page needs JavaScript: the list is
+  drawn in the browser. On any page, w rolls a random one and Shift + W
+  opens the quick picker.
 
   the front page:  curl markart.dev

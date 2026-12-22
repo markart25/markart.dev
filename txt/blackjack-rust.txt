@@ -33,7 +33,7 @@ What it actually prints
   Cards are drawn one at a time as seven-line boxes of box-drawing
   characters with just the value on them — no suits (the shoe tracks values,
   not suits). Dealer's hole card stays face-down as a hatched box until the
-  player has finished their hand. $./target/debug/blackjack (a large
+  player has finished their hand. $ ./target/debug/blackjack (a large
   ASCII-art “cli blackjack” banner prints here; cut to save space) Welcome
   to CLI blakjack written in rust. - the rules are pretty simple as long as
   you know the blackjack rules. if you dont please refer to

@@ -37,6 +37,8 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 
 - **No boxes.** Things are held apart by space, a hairline above (`1px solid var(--border)`), or a 2px line in their own colour for numbers. If something needs a fill, it is `--surface`, without a border.
 - `html.desk` (900×540 or more, landscape) is the big layout; `html:not(.desk)` is one scrolling column with the dust above it. `theme.js` sets the class before the first paint.
+- Big screens show everything larger: `--z` is 1.1 from 1800×940, 1.25 from 2200×1180 and 1.6 from 3000×1750, used as `zoom` on the bar, the sides, pages and pop-ups. Windows wider than 11:5 keep the words near the middle by growing `--m`. Anything that measures in window pixels goes through `Desk.zoom()`.
+- On paper everything is black on white, all seven sections in a row, and charts keep their bars.
 - **Home, big:** words stand at the sides (`.side-l`, `.side-r`, `.side-b`) and the shape has the middle. One section is on screen at a time; the others are `visibility: hidden`. A year of commits runs along the bottom of every section but activity.
 - **A page, big:** the dust on the left with the outline under it, the page on the right (`--page-w`), scrolling by itself.
 - Check short screens: at 1366×768 there is not much height, and `home.css` has a `max-height: 800px` block for it.
@@ -70,6 +72,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 - A tool in the about section is a `<button>`; its results come from `#stack-map`. Entries only exist where the project's own page says it uses that tool.
 - The wallpaper picker has a see-through backdrop, so picking one recolours the site visibly behind it. `theme.js` exposes `window.__wall` (`list`, `current`, `set`, `reroll`, `thumb`, `find`, `slug`, `link`) and fires `wallpaper-change`.
 - `Desk.notify({ app, title, body, timeout })` shows a notification, top right.
+- What lies on top of the page (`--bg-elev`) is lighter than the page in both themes.
 
 ## Rules of thumb
 
