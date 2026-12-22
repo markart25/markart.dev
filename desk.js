@@ -1,34 +1,35 @@
-// desk.js — the shared "Hyprland session" layer, loaded on every page.
+// desk.js — what every page shares, loaded on all of them.
 //
-//  - waybar: clock + awake/asleep dot, workspace highlight, window title
-//  - wofi-style launcher (/ or Ctrl+K) and a keybinds sheet (?)
-//  - window transitions: a clicked window morphs into the page it opens
-//    (cross-document View Transitions where supported, a JS ghost-window
-//    fallback elsewhere), and closing a page shrinks it back into its tile
-//  - document windows: outline, reading progress, close button, q / Esc
+//  - the bar: clock, awake/asleep dot, which section you are in
+//  - moving about without reloading: a link to another page fetches it and
+//    puts it beside the dust, so the dust can turn into the next shape. Every
+//    page is still a real file that works by itself, and anything that goes
+//    wrong here falls back to a normal page load
+//  - the page panel: outline, reading progress, links to headings, q / Esc
+//  - search (/ or Ctrl+K), the shortcuts sheet (?), the wallpaper picker,
+//    notifications
 //
-// Home-page workspace logic lives in workspaces.js and talks to this file
-// through window.Desk.
+// The home page's own scenes live in home.js. Everything talks through
+// window.Desk.
 
 (() => {
-  const root = document.documentElement;
-  const body = document.body;
+  const root = document.documentElement, body = document.body;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const crossDocVT = 'onpagereveal' in window && CSS.supports('view-transition-name: x');
-  const isHome = body.classList.contains('home');
-  const VT_KEY = 'desk-vt';
+  const Dust = window.Dust;
+  const Desk = (window.Desk = window.Desk || {});
+  const roomy = () => root.classList.contains('desk'); // the big-screen layout, see theme.js
 
   /* ------------------------------------------------------------------
-     Site map (single source for the launcher + transitions)
+     Site map (for search, the terminal and closing a page)
      ------------------------------------------------------------------ */
-  const WORKSPACES = [
-    { id: 'home',     name: '~',        desc: 'hello · fastfetch · now' },
-    { id: 'about',    name: 'about',    desc: 'about me · learning · tools' },
+  const SECTIONS = [
+    { id: 'home', name: '~', desc: 'hello · fastfetch · now' },
+    { id: 'about', name: 'about', desc: 'about me · learning · tools' },
     { id: 'projects', name: 'projects', desc: 'things I’ve built' },
     { id: 'research', name: 'research', desc: 'experiments and write-ups' },
     { id: 'activity', name: 'activity', desc: 'GitHub graph and log' },
     { id: 'elsewhere', name: 'elsewhere', desc: 'now · uses · devices · shelf · solutions · wallpapers · stats · resources' },
-    { id: 'contact',  name: 'contact',  desc: 'say hi · my time' },
+    { id: 'contact', name: 'contact', desc: 'say hi · my time' },
   ];
   const PROJECTS = [
     ['/mste/', 'mste', 'nano-style terminal editor'],
@@ -70,295 +71,288 @@
     ['/wallpapers/', 'wallpapers', 'every wallpaper and its colours'],
   ];
 
-  // Which workspace a document "belongs" to, so closing it goes home to the right place
-  const wsForPath = (path) => {
+  // which section a page belongs to: closing it goes back there
+  const sectionFor = (path) => {
     if (path.startsWith('/research/')) return 'research';
     if (path === '/stats/') return 'activity';
     if (PROJECTS.some(([href]) => href === path)) return 'projects';
     return 'elsewhere';
   };
 
-  /* ------------------------------------------------------------------
-     Small helpers
-     ------------------------------------------------------------------ */
   const typing = (el) => el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]');
-  const readFlag = () => {
-    try { return JSON.parse(sessionStorage.getItem(VT_KEY) || 'null'); } catch { return null; }
-  };
-  const writeFlag = (v) => { try { sessionStorage.setItem(VT_KEY, JSON.stringify(v)); } catch {} };
-  const clearFlag = () => { try { sessionStorage.removeItem(VT_KEY); } catch {} };
-  const sameOrigin = (href) => {
-    try { return new URL(href, location.href).origin === location.origin; } catch { return false; }
-  };
-  const animate = (el, frames, opts) =>
-    el.animate ? el.animate(frames, { fill: 'both', ...opts }) : { finished: Promise.resolve() };
-
-  // The rectangle a maximised document window occupies (mirrors style.css)
-  const docRect = () => {
-    const cs = getComputedStyle(root);
-    const px = (v) => parseFloat(v) || 0;
-    const out = px(cs.getPropertyValue('--gap-out')) || 14;
-    const top = out + (px(cs.getPropertyValue('--bar-h')) || 42) + (px(cs.getPropertyValue('--gap-in')) || 10);
-    return { left: out, top, width: innerWidth - out * 2, height: innerHeight - top - out };
-  };
-  const deskSized = () => matchMedia('(min-width: 821px) and (min-height: 560px)').matches;
 
   /* ------------------------------------------------------------------
-     Clock + awake / asleep
+     Clock + awake / asleep. The big clock and fastfetch are on the home page,
+     which may arrive later, so they are looked up each time.
      ------------------------------------------------------------------ */
-  const clock = document.getElementById('profile-time');
-  const fetchTime = document.getElementById('fetch-time');
-  const ckTime = document.getElementById('ck-time'), ckDate = document.getElementById('ck-date'), ckDiff = document.getElementById('ck-diff');
-  const dot = document.querySelector('.bar .status-dot'), barClock = clock?.closest('.bar-clock');
+  const put = (id, text) => { const el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; };
   const tick = () => {
     const now = new Date();
     const t = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
     const hour = Number(now.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/London' }));
     const asleep = hour >= 1 && hour < 9;
-    if (clock) clock.textContent = asleep ? `${t} · asleep` : `${t} UK`;
-    if (fetchTime) fetchTime.textContent = asleep ? `${t} (asleep)` : t;
-    dot?.classList.toggle('sleeping', asleep);
+    put('profile-time', asleep ? `${t} · asleep` : `${t} UK`);
+    put('fetch-time', asleep ? `${t} (asleep)` : t);
+    document.querySelector('.bar .status-dot')?.classList.toggle('sleeping', asleep);
     // how far the visitor's clock is from mine, from the two wall-clock times
-    const wall = (tz) => { const d = new Date(now.toLocaleString('en-US', tz ? { timeZone: tz } : {})); return d.getTime(); };
+    const wall = (tz) => new Date(now.toLocaleString('en-US', tz ? { timeZone: tz } : {})).getTime();
     const h = Math.round((wall() - wall('Europe/London')) / 36e5 * 2) / 2;
     const n = Math.abs(h), hrs = `${n} hour${n === 1 ? '' : 's'}`;
     const gap = h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
+    const barClock = document.querySelector('.bar-clock');
     if (barClock) barClock.title = `${gap} I’m probably ${asleep ? 'asleep' : 'awake'}.`;
-    if (ckTime) {
-      ckTime.textContent = t;
-      ckDate.textContent = `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })} · UK time`;
-      ckDiff.textContent = `${gap} ${asleep ? 'I’m probably asleep, so I’ll see a message in the morning.' : 'I’m probably awake.'}`;
-    }
+    put('ck-time', t);
+    put('ck-date', `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })} · UK time`);
+    put('ck-diff', `${gap} ${asleep ? 'I’m probably asleep, so I’ll see a message in the morning.' : 'I’m probably awake.'}`);
+    document.querySelectorAll('#footer-year').forEach((el) => { el.textContent = now.getFullYear(); });
   };
-  tick();
   setInterval(tick, 30_000);
 
-  const year = document.getElementById('footer-year');
-  if (year) year.textContent = new Date().getFullYear();
-
-  /* ------------------------------------------------------------------
-     Bar: workspace highlight + window title on documents
-     ------------------------------------------------------------------ */
-  // only the first page of a tab can boot (boot.js clears this itself)
-  if (!root.classList.contains('booting')) { try { sessionStorage.setItem('booted', '1'); } catch {} }
-
-  const barTitle = document.getElementById('bar-title');
-  // the bar shows the focused window's title (a path, mostly), nothing else
-  const setTitle = (title) => {
-    if (barTitle) barTitle.textContent = title || 'markart.dev';
-  };
-  const markWorkspace = (id) => {
-    document.querySelectorAll('.bar-ws a').forEach((a) => {
-      if (a.dataset.ws === id) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-  };
-  if (!isHome) {
-    markWorkspace(body.dataset.ws || wsForPath(location.pathname));
-    const doc = document.querySelector('.win-doc, .doc-tiles');
-    if (doc) setTitle(doc.dataset.title || document.title.split(' · ')[0]);
-  }
-
-  /* ------------------------------------------------------------------
-     Navigation with a window transition
-     ------------------------------------------------------------------ */
-  let navigating = false;
-  let navGuard = null;
-
-  // Undo everything a leave animation left behind: view-transition names, the
-  // ghost window, and the fill:'both' fades (only our own WAAPI animations;
-  // CSS animations like the focus border are left alone).
-  function resetNav() {
-    navigating = false;
-    if (navGuard) { navGuard(); navGuard = null; }
-    document.querySelectorAll('[style*="view-transition"]').forEach((el) => {
-      el.style.viewTransitionName = '';
-      el.style.viewTransitionClass = '';
-    });
-    document.querySelectorAll('.desk-ghost').forEach((g) => g.remove());
-    document.getAnimations?.().forEach((a) => {
-      if (!(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)) a.cancel();
-    });
-    root.style.opacity = '';
-  }
-
-  // Coming back via bfcache: the page is exactly as we left it, mid-fade
-  addEventListener('pageshow', (e) => {
-    if (e.persisted) resetNav();
-    else navigating = false;
+  const markSection = (id) => document.querySelectorAll('.bar-nav a').forEach((a) => {
+    if (a.dataset.ws === id) {
+      a.setAttribute('aria-current', 'true');
+      if (!roomy()) a.parentNode.scrollTo?.({ left: a.offsetLeft - 60, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    } else a.removeAttribute('aria-current');
   });
 
-  // A navigation that never completes (Stop, Esc, a dead link) fires no
-  // pageshow. If the visitor is still interacting with this page a moment
-  // after leaving it, or 8s pass, put the page back and unlock navigation.
-  function guardNav() {
-    if (navGuard) navGuard();
-    const t0 = performance.now();
-    const onInput = () => { if (performance.now() - t0 > 1200) resetNav(); };
-    const timer = setTimeout(resetNav, 8000);
-    addEventListener('pointerdown', onInput, true);
-    addEventListener('keydown', onInput, true);
-    navGuard = () => {
-      clearTimeout(timer);
-      removeEventListener('pointerdown', onInput, true);
-      removeEventListener('keydown', onInput, true);
-    };
+  /* ------------------------------------------------------------------
+     Moving about
+     ------------------------------------------------------------------ */
+  // Two things can be on screen: the home page, and one page beside or over it.
+  // The home page stays in the document while you read, so going back is instant.
+  let home = body.classList.contains('home') ? document.querySelector('main') : null;
+  let page = home ? null : { path: location.pathname, el: document.querySelector('main') };
+  const alone = 'alone' in body.dataset; // /start/: a page for a browser's home button, nothing swaps in or out
+  const clean = (path) => path.replace(/index\.html$/, '');
+  const shapeFor = (el, path) => el?.dataset.shape || clean(path);
+
+  // the room the dust has: next to an open page, or what home.js says
+  const barEl = document.getElementById('bar');
+  function room(name) {
+    if (!page) return Desk.homeRoom?.(name) ?? { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+    const top = barEl?.offsetHeight || 0;
+    if (roomy()) { // above a long outline, not behind it
+      const list = page.el.querySelector('.doc-toc')?.getBoundingClientRect().top || innerHeight;
+      return { left: 0, top, right: innerWidth - (page.el.offsetWidth || 0), bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
+    }
+    const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0, tall = innerHeight * 0.38;
+    return sheet < top + 20 ? null : { left: 0, top: sheet - tall + top * 0.6, right: innerWidth, bottom: sheet };
   }
+  Dust.room(room);
+  Dust.dim(() => (roomy() ? [barEl, ...(page ? [page.el.querySelector('.doc-toc, .err-body') || (alone ? page.el : null)] : Desk.homeQuiet?.() || [])] : [])); // on phones the words have solid ground
 
-  function go(href) {
-    guardNav();
-    location.href = href;
+  const texts = new Map(); // path → its HTML, fetched once
+  const fetchPage = (path) => {
+    if (!texts.has(path)) {
+      texts.set(path, fetch(path).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${path}: ${r.status}`)))));
+      texts.get(path).catch(() => texts.delete(path));
+    }
+    return texts.get(path);
+  };
+
+  // a link this file can follow by itself: a page of this site, not a file
+  const mine = (url) => url.origin === location.origin && !alone && /\/$|\/index\.html$/.test(url.pathname) && url.pathname !== '/start/';
+
+  const EVERYWHERE = /^\/(theme|desk|effects)\.js$|^\/dust\//; // already running
+  // Scripts that came in as text don't run, so they are made again, in order
+  function runScripts(from, into) {
+    for (const old of from) {
+      const s = document.createElement('script');
+      if (old.src || old.getAttribute('src')) {
+        const url = new URL(old.getAttribute('src'), location.origin);
+        if (EVERYWHERE.test(url.pathname)) continue;
+        s.src = url.href;
+        s.async = false;
+      } else if (!old.type || old.type === 'text/javascript') s.textContent = old.textContent;
+      else continue;
+      into.append(s);
+    }
   }
+  const sheets = (doc) => Promise.all([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => {
+    const href = l.getAttribute('href');
+    if (document.querySelector(`link[rel="stylesheet"][href="${CSS.escape(href)}"]`)) return null;
+    return new Promise((done) => { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = href; n.onload = n.onerror = done; document.head.append(n); });
+  }));
 
-  // Open `href` out of the window element `win` (a tile on the home desktop).
-  // `others` are the windows that should close around it.
-  function openFrom(win, href, others = []) {
-    if (navigating) return;
-    navigating = true;
-    const r = win.getBoundingClientRect();
-    const fromWs = win.closest('.ws')?.id || wsForPath(new URL(href, location.href).pathname);
-    writeFlag({ type: 'open', to: new URL(href, location.href).pathname, ws: fromWs,
-                rect: { left: r.left, top: r.top, width: r.width, height: r.height } });
+  let going = 0; // counts visits, so a slow one can't land on top of a newer one
+  const saveScroll = () => { if (!roomy()) history.replaceState({ ...history.state, y: scrollY }, ''); };
 
-    if (reduceMotion.matches || !deskSized()) { go(href); return; }
-
-    if (crossDocVT) {
-      win.style.viewTransitionName = 'win-main';
-      const content = win.querySelector('.win-body');
-      if (content) content.style.viewTransitionName = 'win-main-content';
-      others.forEach((o, i) => {
-        o.style.viewTransitionName = `wclose-${i}`;
-        o.style.viewTransitionClass = 'wclose';
-      });
-      go(href);
+  async function visit(href, { pop = false, back = false } = {}) {
+    const url = new URL(href, location.href), path = clean(url.pathname), id = ++going;
+    if (!mine(url)) { location.href = url.href; return; }
+    if (page && path === clean(page.path)) { // somewhere else on the same page
+      if (!pop && url.hash !== location.hash) history.pushState(null, '', url.hash || path);
+      if (url.hash) page.land?.(url.hash.slice(1)); else page.el.querySelector('.win-scroll')?.scrollTo({ top: 0 });
       return;
     }
-
-    // Fallback: a ghost window grows from the tile to full size, the rest close.
-    const ghost = document.createElement('div');
-    ghost.className = 'win desk-ghost is-focused';
-    Object.assign(ghost.style, {
-      position: 'fixed', zIndex: 200, margin: 0,
-      left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
-    });
-    body.appendChild(ghost);
-    const t = docRect();
-    others.forEach((o, i) => animate(o, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.92)' }],
-      { duration: 220, delay: i * 25, easing: 'cubic-bezier(.55,0,1,.45)' }));
-    animate(win.querySelector('.win-body') || win, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 });
-    animate(ghost, [
-      { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` },
-      { left: `${t.left}px`, top: `${t.top}px`, width: `${t.width}px`, height: `${t.height}px` },
-    ], { duration: 460, easing: 'cubic-bezier(.05,.9,.1,1.05)' });
-    setTimeout(() => go(href), 400);
-  }
-
-  // Close the current document window and go back to the desktop
-  function closeDoc() {
-    if (navigating) return;
-    const flag = readFlag();
-    const path = location.pathname;
-    const ws = (flag && flag.type === 'open' && flag.to === path && flag.ws) || body.dataset.ws || wsForPath(path);
-    const back = body.dataset.back || `/#${ws}`; // e.g. a resource closes to /resources/
-    const rect = flag && flag.type === 'open' && flag.to === path ? flag.rect : null;
-    writeFlag({ type: 'close', from: path, ws });
-    navigating = true;
-
-    const win = document.querySelector('.win-doc');
-    if (!win || reduceMotion.matches || crossDocVT || !deskSized()) { go(back); return; }
-
-    // Fallback: shrink the window back toward its tile, then leave
-    const r = win.getBoundingClientRect();
-    const t = rect || { left: r.left + r.width * 0.2, top: r.top + r.height * 0.2, width: r.width * 0.6, height: r.height * 0.6 };
-    animate(win.querySelector('.win-scroll') || win, [{ opacity: 1 }, { opacity: 0 }], { duration: 140 });
-    animate(win, [
-      { left: `${r.left}px`, top: `${r.top}px`, right: 'auto', bottom: 'auto', width: `${r.width}px`, height: `${r.height}px` },
-      { left: `${t.left}px`, top: `${t.top}px`, right: 'auto', bottom: 'auto', width: `${t.width}px`, height: `${t.height}px`, opacity: 0.6 },
-    ], { duration: 380, easing: 'cubic-bezier(.05,.9,.1,1.05)' });
-    setTimeout(() => go(back), 300);
-  }
-
-  // Generic internal link fallback (no cross-document VT): fade the page
-  document.addEventListener('click', (e) => {
-    if (e.defaultPrevented || crossDocVT || reduceMotion.matches) return;
-    const a = e.target.closest('a[href]');
-    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    const href = a.getAttribute('href');
-    if (!href || href.startsWith('#') || href.startsWith('mailto:')) return;
-    if (!sameOrigin(a.href)) return;
-    const url = new URL(a.href);
-    if (url.pathname === location.pathname) return;
-    e.preventDefault();
-    const target = document.querySelector('.win-doc') || document.querySelector('.ws.is-active') || body;
-    animate(target, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.97)' }], { duration: 180, easing: 'ease-in' });
-    setTimeout(() => go(a.href), 170);
-  });
-
-  /* ------------------------------------------------------------------
-     Arriving on a page
-     ------------------------------------------------------------------ */
-  function onReveal(e) {
-    const flag = readFlag();
-    const vt = e && e.viewTransition;
-    // workspaces.js owns the home arrival (it has to pick the tile first)
-    if (isHome) return;
-    if (flag && (flag.type === 'next' || flag.type === 'prev')) {
-      if (vt) {
-        root.dataset.vt = flag.type;
-        vt.finished.finally(() => delete root.dataset.vt);
+    try { history.scrollRestoration = 'manual'; } catch {}
+    const slow = setTimeout(() => root.classList.add('loading'), 250);
+    try {
+      if (path === '/') { await goHome(url, { pop, back, id }); return; }
+      const doc = new DOMParser().parseFromString(await fetchPage(path), 'text/html'), el = doc.querySelector('main');
+      if (!el) throw new Error('no <main>');
+      await sheets(doc);
+      if (id !== going) return;
+      const words = url.hash.startsWith('#:~:');
+      if (!pop) {
+        saveScroll();
+        history.pushState({ from: page ? 'page' : 'home' }, '', path + url.search + (words ? '' : url.hash));
+        window.__wall?.keep();
       }
-      clearFlag();
-      return;
+      const beside = !!page;
+      leave();
+      const styles = [...doc.head.querySelectorAll('style')];
+      const scripts = [...doc.querySelectorAll('script')].filter((s) => doc.body.contains(s) && !el.contains(s));
+      const inside = [...el.querySelectorAll('script')];
+      el.prepend(...styles);
+      document.title = doc.title;
+      for (const k of Object.keys(body.dataset)) delete body.dataset[k];
+      Object.assign(body.dataset, doc.body.dataset);
+      hideHome(true);
+      (home || barEl).after(el);
+      page = { path, el };
+      runScripts(inside.filter((s) => !s.type || s.type === 'text/javascript'), el);
+      start(page, { words: words && decodeURIComponent(url.hash.split('text=')[1] || '') });
+      runScripts(scripts, el);
+      enter(el, beside);
+      if (!url.hash && !roomy()) scrollTo({ top: (pop && history.state?.y) || 0, behavior: 'instant' });
+      else if (!url.hash && !roomy()) scrollTo(0, 0);
+    } catch (e) {
+      if (id !== going) return;
+      console.warn('opening it the ordinary way:', e);
+      location.href = url.href;
+    } finally {
+      clearTimeout(slow);
+      if (id === going) root.classList.remove('loading');
     }
-    if (flag && flag.type === 'open' && flag.to === location.pathname) {
-      // keep the flag (closeDoc reads it), but play the fallback entrance
-      if (!vt && !reduceMotion.matches) root.classList.add('no-vt-enter');
-      return;
-    }
-    if (!vt && !reduceMotion.matches) root.classList.add('no-vt-enter');
   }
-  if (crossDocVT) addEventListener('pagereveal', onReveal, { once: true });
-  else onReveal(null);
+
+  function hideHome(yes) {
+    if (!home) return;
+    root.classList.toggle('reading', yes);
+    home.inert = yes;
+    if (yes) home.removeAttribute('id'); else home.id = 'main'; // the skip link goes to whichever is open
+  }
+  // take the open page away: its listeners and timers stop with its signal
+  function leave(slide) {
+    if (!page) return;
+    const { el, stop } = page;
+    stop?.abort();
+    page = null;
+    if (!slide || reduceMotion.matches || !roomy() || !el.animate) { el.remove(); return; }
+    el.inert = true;
+    el.removeAttribute('id');
+    el.animate([{ transform: 'none' }, { transform: 'translateX(103%)' }], { duration: 380, easing: 'cubic-bezier(.5, 0, .75, .3)', fill: 'forwards' }).finished.finally(() => el.remove());
+  }
+  function enter(el, beside) {
+    if (reduceMotion.matches || !el.animate) return;
+    if (!beside && roomy()) el.animate([{ transform: 'translateX(103%)' }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.22, .9, .2, 1)' });
+    else el.querySelector('.doc, .err-body')?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  }
+
+  // the home page, brought in now if this tab started on another page
+  async function goHome(url, { pop, id }) {
+    const section = Desk.sectionIn(url) || 'home', from = page?.path;
+    if (!home) {
+      const doc = new DOMParser().parseFromString(await fetchPage('/'), 'text/html'), el = doc.querySelector('main');
+      await sheets(doc);
+      if (id !== going) return;
+      const scripts = [...doc.querySelectorAll('body > script')];
+      if (!pop) { saveScroll(); history.pushState(null, '', url.pathname + url.search); }
+      home = el;
+      leave(true);
+      body.classList.add('home');
+      barEl.after(home);
+      hideHome(false);
+      Desk.arriveAt = { section, from };
+      document.title = doc.title;
+      document.dispatchEvent(new CustomEvent('page', { detail: { el: home } }));
+      runScripts(scripts, home);
+      tick();
+    } else {
+      if (!pop) { saveScroll(); history.pushState(null, '', url.pathname + url.search); }
+      leave(true);
+      hideHome(false);
+      document.title = homeTitle;
+      Desk.home?.show(section, { from, y: pop ? history.state?.y : null });
+    }
+    body.dataset.ws = section;
+    delete body.dataset.back;
+    window.__wall?.keep();
+  }
+  let homeTitle = home ? document.title : 'Mark · markart.dev';
+
+  // Close the open page. Back is really "back" if that is where you came from
+  function closePage() {
+    if (!page) return;
+    if (alone) { location.href = '/'; return; }
+    if (history.state?.from === 'home') { history.back(); return; }
+    visit(body.dataset.back || `/?ws=${body.dataset.ws || sectionFor(clean(page.path))}`);
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    if (a.hasAttribute('data-close')) { e.preventDefault(); closePage(); return; }
+    if (a.target === '_blank' || a.hasAttribute('download') || a.getAttribute('href').startsWith('#')) return;
+    const url = new URL(a.href);
+    if (!mine(url)) return;
+    e.preventDefault();
+    const section = url.pathname === '/' && Desk.sectionIn(url);
+    if (url.pathname === '/' && !page) Desk.home?.show(section || 'home', { push: true });
+    else visit(section ? `/?ws=${section}` : url.href);
+  });
+  // fetched when the pointer reaches the link, so it is usually there by the click
+  document.addEventListener('pointerover', (e) => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || a.target === '_blank') return;
+    const url = new URL(a.href, location.href), path = clean(url.pathname);
+    if (path === '/' || !mine(url) || path === location.pathname) return;
+    fetchPage(path).catch(() => {});
+    if (page) Dust.warm(path);
+  }, { passive: true });
+  addEventListener('popstate', () => {
+    if (alone) return;
+    const path = clean(location.pathname);
+    if (path === '/' && !page) { Desk.home?.show(Desk.sectionIn(new URL(location.href)) || 'home', { item: history.state?.item }); return; }
+    if (page && path === clean(page.path)) { if (location.hash) page.land?.(location.hash.slice(1)); return; }
+    visit(location.href, { pop: true });
+  });
+  // /#projects, /?ws=projects and a few old names for them
+  const OLD_NAMES = { intro: 'home', stack: 'about', contributions: 'activity', resources: 'elsewhere', badges: 'contact' };
+  const sectionIn = (url) => {
+    const name = decodeURIComponent(url.hash.slice(1)) || url.searchParams.get('ws') || '', id = OLD_NAMES[name] || name;
+    return SECTIONS.some((s) => s.id === id) ? id : '';
+  };
 
   /* ------------------------------------------------------------------
-     Document windows (every subpage)
+     A page in its panel: run once for every page that opens
      ------------------------------------------------------------------ */
-  // .doc-tiles: a subpage made of several windows (resources)
-  const docWin = document.querySelector('.win-doc, .doc-tiles');
-  if (docWin) {
-    if (docWin.classList.contains('win')) docWin.classList.add('is-focused');
-    else docWin.addEventListener('pointerdown', (e) => {
-      // tiles: the window you touch takes the focus border
-      const w = e.target.closest('.doc-tiles > .win');
-      if (!w) return;
-      docWin.querySelectorAll(':scope > .win').forEach((o) => o.classList.toggle('is-focused', o === w));
+  function start(p, { words, first } = {}) {
+    const { el } = p, stop = (p.stop = new AbortController()), { signal } = stop;
+    const scroller = el.querySelector('.win-scroll'), article = el.querySelector('article');
+    const scrollEl = () => (roomy() && scroller ? scroller : document.scrollingElement);
+    const onScroll = (fn) => {
+      let waiting = 0;
+      const run = () => { waiting = 0; fn(); };
+      const ask = () => { if (!waiting) waiting = requestAnimationFrame(run); };
+      scroller?.addEventListener('scroll', ask, { passive: true, signal });
+      addEventListener('scroll', ask, { passive: true, signal });
+    };
+    Desk.page = { el, signal };
+    markSection(body.dataset.ws || sectionFor(clean(p.path)));
+    Dust.show(shapeFor(el, p.path));
+    // so Space and Page Down scroll it right away
+    if (scroller && roomy() && !location.hash) scroller.focus({ preventScroll: true });
+
+    const prog = el.querySelector('.win-progress');
+    if (prog) onScroll(() => {
+      const s = scrollEl(), max = Math.max(1, s.scrollHeight - s.clientHeight);
+      prog.style.setProperty('--progress', Math.min(1, s.scrollTop / max).toFixed(4));
     });
-    const scroller = docWin.querySelector('.win-scroll');
-    const scrollEl = () => (deskSized() ? scroller : document.scrollingElement);
 
-    // Let Space / PageDown scroll the window right away
-    if (scroller && deskSized() && !location.hash) scroller.focus({ preventScroll: true });
-
-    // Reading progress
-    const prog = docWin.querySelector('.win-progress');
-    if (prog) {
-      let raf = 0;
-      const upd = () => {
-        raf = 0;
-        const s = scrollEl();
-        const max = Math.max(1, s.scrollHeight - s.clientHeight);
-        prog.style.setProperty('--progress', Math.min(1, s.scrollTop / max).toFixed(4));
-      };
-      const onScroll = () => { if (!raf) raf = requestAnimationFrame(upd); };
-      scroller?.addEventListener('scroll', onScroll, { passive: true });
-      addEventListener('scroll', onScroll, { passive: true });
-      upd();
-    }
-
-    const article = docWin.querySelector('article');
     const heads = article ? [...article.querySelectorAll('h2')] : [];
-
     // Every section can be linked to. Ids made here come too late for the
     // browser's own jump to a #section, so the page finishes that itself.
     const idsBefore = new Set(heads.filter((h) => h.id).map((h) => h.id));
@@ -370,42 +364,56 @@
       if (!h.id) {
         const base = (h.textContent || `s${i}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
         let id = base, n = 2;
-        while (document.getElementById(id)) id = `${base}-${n++}`;
+        while (el.querySelector(`#${CSS.escape(id)}`)) id = `${base}-${n++}`;
         h.id = id;
       }
     });
 
+
     // the heading a link landed on lights up for a moment
-    const land = (id) => {
+    let lit = 0;
+    const light = (id) => {
       const h = heads.find((x) => x.id === id);
       if (!h) return;
       heads.forEach((x) => x.classList.remove('is-landed'));
       h.classList.add('is-landed');
-      clearTimeout(land.t);
-      land.t = setTimeout(() => h.classList.remove('is-landed'), 1400);
+      clearTimeout(lit);
+      lit = setTimeout(() => h.classList.remove('is-landed'), 1400);
     };
-    const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
-    if (hashId() && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
-      const late = !idsBefore.has(hashId()) && heads.find((h) => h.id === hashId());
+    const named = (hash) => { try { return decodeURIComponent(hash); } catch { return ''; } };
+    p.land = (hash) => {
+      const t = el.querySelector(`#${CSS.escape(named(hash))}`);
+      t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      light(t?.id);
+    };
+    const here = named(location.hash.slice(1));
+    if (here && (!first || performance.getEntriesByType('navigation')[0]?.type === 'navigate')) {
+      const late = (!first || !idsBefore.has(here)) && el.querySelector(`#${CSS.escape(here)}`);
       if (late) {
         late.scrollIntoView();
         // again once fonts and pictures have settled, unless the reader has moved on
         let moved = false;
-        for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { moved = true; }, { once: true, passive: true });
-        addEventListener('load', () => document.fonts.ready.then(() => { if (!moved) late.scrollIntoView(); }), { once: true });
+        for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { moved = true; }, { once: true, passive: true, signal });
+        const again = () => document.fonts.ready.then(() => { if (!moved && !signal.aborted) late.scrollIntoView(); });
+        if (document.readyState === 'complete') setTimeout(again, 250); else addEventListener('load', again, { once: true, signal });
       }
-      land(hashId());
+      light(here);
     }
-    addEventListener('hashchange', () => land(hashId()));
-    document.addEventListener('click', (e) => {
+    if (words) showWords(article || el, words);
+    el.addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="#"]:not(.h-link)');
-      if (a && a.getAttribute('href') === location.hash) land(hashId()); // the same link again
-    });
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const id = a.getAttribute('href').slice(1);
+      if (!el.querySelector(`#${CSS.escape(named(id))}`)) return;
+      e.preventDefault();
+      if (location.hash !== `#${id}`) history.pushState({ ...history.state, from: 'page' }, '', `#${id}`);
+      p.land(id);
+    }, { signal });
 
-    // the ## in front of a heading copies a link to it. Only for pointers: the
+    // the # in front of a heading copies a link to it. Only for pointers: the
     // outline has the same links for the keyboard and screen readers.
     heads.forEach((h) => {
-      if (!getComputedStyle(h, '::before').content.includes('##')) return;
+      if (h.closest('.no-link')) return;
       const a = document.createElement('a');
       a.className = 'h-link';
       a.href = `#${h.id}`;
@@ -416,7 +424,7 @@
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
         history.replaceState(history.state, '', `#${h.id}`);
-        land(h.id);
+        light(h.id);
         let ok = false;
         try { await navigator.clipboard.writeText(location.href); ok = true; } catch {}
         notify({ app: 'link', title: ok ? 'link copied' : 'couldn’t copy', body: ok ? location.href.replace(/^https?:\/\//, '') : 'the link is in the address bar', timeout: 2600 });
@@ -425,64 +433,85 @@
     });
 
     // Outline from the article's h2s
-    if (heads.length >= 3) {
+    if (heads.length >= 3 && !el.querySelector('.doc-toc')) {
       const toc = document.createElement('nav');
       toc.className = 'doc-toc';
       toc.setAttribute('aria-label', 'On this page');
-      const p = document.createElement('p');
-      p.textContent = 'outline';
       const ol = document.createElement('ol');
       heads.forEach((h) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
+        const li = document.createElement('li'), a = document.createElement('a');
         a.href = `#${h.id}`;
-        a.textContent = h.textContent.replace(/^#+\s*/, '');
-        li.appendChild(a);
-        ol.appendChild(li);
+        a.textContent = h.textContent;
+        li.append(a);
+        ol.append(li);
       });
-      toc.append(p, ol);
-      docWin.querySelector('.doc')?.prepend(toc);
+      toc.append(ol);
+      el.prepend(toc);
 
       const links = [...toc.querySelectorAll('a')];
-      const mark = (id) => links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`));
-      // A short last section can never scroll its heading up into the top band,
-      // so at the very bottom the last entry lights up instead.
-      const atEnd = () => {
-        const el = deskSized() ? scroller : document.scrollingElement;
-        return !!el && el.scrollHeight > el.clientHeight + 4 && el.scrollTop + el.clientHeight >= el.scrollHeight - 4;
+      const mark = () => {
+        const s = scrollEl(), line =  s.clientHeight * 0.3;
+        // a short last section can never reach the line, so at the very bottom it counts
+        const end = s.scrollHeight > s.clientHeight + 4 && s.scrollTop + s.clientHeight >= s.scrollHeight - 4;
+        let on = heads[0];
+        for (const h of heads) if (h.getBoundingClientRect().top < line) on = h;
+        if (end) on = heads.at(-1);
+        links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${on.id}`));
       };
-      const io = new IntersectionObserver((entries) => {
-        if (atEnd()) return;
-        entries.forEach((en) => { if (en.isIntersecting) mark(en.target.id); });
-      }, { root: deskSized() ? scroller : null, rootMargin: '0px 0px -70% 0px' });
-      heads.forEach((h) => io.observe(h));
-      let wasEnd = false;
-      const onEnd = () => {
-        const end = atEnd();
-        if (end && !wasEnd) mark(heads[heads.length - 1].id);
-        wasEnd = end;
-      };
-      scroller?.addEventListener('scroll', onEnd, { passive: true });
-      addEventListener('scroll', onEnd, { passive: true });
+      onScroll(mark);
+      mark();
     }
+    el.querySelectorAll('button[data-close]').forEach((b) => b.addEventListener('click', closePage));
+    el.querySelectorAll('[data-launch]').forEach((b) => b.addEventListener('click', openLauncher));
 
-    // Close button
-    docWin.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', (e) => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
-      closeDoc();
-    }));
+    // "updated <date>" in the footer, from /updated.json: the day the page's own
+    // content last changed in git (tools/site/build.mjs)
+    const foot = el.querySelector('.doc-foot');
+    if (foot) fetch('/updated.json').then((r) => (r.ok ? r.json() : {})).then((d) => {
+      const day = d[clean(p.path).replace(/\/?$/, '/')];
+      if (!day) return;
+      const span = document.createElement('span'), t = document.createElement('time');
+      t.dateTime = day;
+      t.textContent = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      span.append('updated ', t);
+      foot.insertBefore(span, foot.children[1] || null);
+    }).catch(() => {});
+    tick();
+    if (!first) document.dispatchEvent(new CustomEvent('page', { detail: { el, signal } }));
+    setTimeout(() => Dust.settle(), 60);
+  }
 
-    // Prev / next: slide like a workspace switch
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('.pn-link');
-      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      writeFlag({ type: a.classList.contains('pn-prev') ? 'prev' : 'next' });
-    }, true);
+  // Search found these words in a page that was swapped in, where the browser's
+  // own #:~:text= doesn't work: scroll to them and light them up
+  function showWords(el, words) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+    const nodes = [];
+    let all = '';
+    while (walk.nextNode()) {
+      const n = walk.currentNode;
+      for (let i = 0; i < n.data.length; i++) { // every run of white space counts as one space
+        const space = /\s/.test(n.data[i]);
+        if (space && (all.endsWith(' ') || !all)) continue;
+        all += space ? ' ' : n.data[i];
+        nodes.push([n, i]);
+      }
+    }
+    const at = all.toLowerCase().indexOf(words.toLowerCase());
+    if (at < 0) return;
+    const range = document.createRange(), last = nodes[at + words.length - 1];
+    range.setStart(...nodes[at]);
+    range.setEnd(last[0], last[1] + 1);
+    if (window.CSS?.highlights && window.Highlight) {
+      CSS.highlights.set('found', new Highlight(range));
+      setTimeout(() => CSS.highlights.delete('found'), 6000);
+    }
+    const go = () => range.startContainer.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    go();
+    setTimeout(go, 300);
   }
 
   /* ------------------------------------------------------------------
-     Notifications (mako-style, top right under the bar)
+     Notifications, top right under the bar
      ------------------------------------------------------------------ */
   let notifyStack = null;
   function notify({ app = 'markart.dev', title = '', body = '', timeout = 4200 } = {}) {
@@ -520,13 +549,13 @@
   }
 
   /* ------------------------------------------------------------------
-     Overlays: launcher + keybinds
+     Search, shortcuts and the wallpaper picker
      ------------------------------------------------------------------ */
   const overlays = [];
   function makeOverlay(label, inner) {
     const ov = document.createElement('div');
     ov.className = 'overlay';
-    ov.innerHTML = `<div class="win is-focused" role="dialog" aria-modal="true" aria-label="${label}">${inner}</div>`;
+    ov.innerHTML = `<div class="win" role="dialog" aria-modal="true" aria-label="${label}">${inner}</div>`;
     ov.addEventListener('mousedown', (e) => { if (e.target === ov) closeOverlay(ov); });
     body.appendChild(ov);
     overlays.push(ov);
@@ -545,19 +574,17 @@
   }
   const openOverlayEl = () => overlays.find((o) => o.classList.contains('visible'));
 
-  // --- Launcher ---
+  // --- Search ---
   const items = [
-    ...WORKSPACES.map((w, i) => ({ kind: `workspace ${i + 1}`, name: w.name === '~' ? '~ home' : w.name, desc: w.desc, href: `/#${w.id}`, ws: w.id })),
+    ...SECTIONS.map((s, i) => ({ kind: `section ${i + 1}`, name: s.name === '~' ? '~ home' : s.name, desc: s.desc, section: s.id })),
     ...PROJECTS.map(([href, name, desc]) => ({ kind: 'project', name, desc, href })),
     ...RESEARCH.map(([href, name, desc]) => ({ kind: 'research', name, desc, href })),
     ...PAGES.map(([href, name, desc]) => ({ kind: 'page', name, desc, href })),
-    { kind: 'action', name: 'wallpapers', desc: 'pick a wallpaper (re-themes everything)', action: () => openWallpapers() },
+    { kind: 'action', name: 'wallpapers', desc: 'pick a wallpaper (every colour comes from it)', action: () => openWallpapers() },
     { kind: 'action', name: 'new wallpaper', desc: 'roll a random wallpaper + accent', action: () => window.__reroll?.() },
+    { kind: 'action', name: 'light / dark', desc: 'switch the theme', action: () => window.__theme.toggle() },
     { kind: 'action', name: 'keybinds', desc: 'show keyboard shortcuts', action: () => openKeys() },
-    ...(isHome ? [
-      { kind: 'action', name: 'overview', desc: 'see every workspace at once', action: () => window.Desk.overview?.(true) },
-      { kind: 'action', name: 'terminal', desc: 'open the kitty prompt on ~', action: () => window.Desk.focusTerminal?.() },
-    ] : []),
+    { kind: 'action', name: 'terminal', desc: 'open the prompt on ~', action: () => toTerminal() },
     { kind: 'link', name: 'github', desc: 'github.com/markart25', href: 'https://github.com/markart25', external: true },
   ];
   let launcher = null, input, list, sel = 0, shown = [];
@@ -657,15 +684,25 @@
   }
   function run(it) {
     closeOverlay(launcher);
-    if (it.action) { it.action(); return; }
-    if (it.external) { window.open(it.href, '_blank', 'noopener'); return; }
-    if (it.ws && isHome && window.Desk.goWorkspace) { window.Desk.goWorkspace(it.ws); return; }
-    go(it.href);
+    if (it.action) it.action();
+    else if (it.external) window.open(it.href, '_blank', 'noopener');
+    else if (it.section) goSection(it.section);
+    else visit(it.href);
+  }
+  // to a section of the home page, from anywhere
+  function goSection(id) {
+    if (!page && Desk.home) Desk.home.show(id, { push: true, focus: true });
+    else visit(`/?ws=${id}`);
+  }
+  async function toTerminal() {
+    if (page) await visit('/?ws=home');
+    for (let i = 0; i < 40 && !Desk.focusTerminal; i++) await new Promise((r) => setTimeout(r, 50));
+    Desk.focusTerminal?.();
   }
   function openLauncher() {
     if (!launcher) {
       launcher = makeOverlay('Search', `
-        <input class="launch-input" type="text" placeholder="search workspaces, projects, research, pages…"
+        <input class="launch-input" type="text" placeholder="search projects, research, pages and every word in them…"
                role="combobox" aria-expanded="true" aria-controls="launch-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
         <ul class="launch-list" id="launch-list" role="listbox" aria-label="Results"></ul>
         <div class="launch-foot"><span>↑↓ move</span><span>⏎ open</span><span>esc close</span></div>`);
@@ -688,27 +725,29 @@
     requestAnimationFrame(() => input.focus());
   }
 
-  // --- Keybinds ---
+  // --- Shortcuts ---
   let keys = null;
+  const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   function openKeys() {
     if (!keys) {
       keys = makeOverlay('Keyboard shortcuts', `
         <div class="win-head"><span class="wh-path">keybinds</span>
-          <span class="wh-right"><button class="win-btn win-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
+          <span class="wh-right"><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
         <ul class="keys-list">
-          <li><kbd>1</kbd>–<kbd>7</kbd><span>switch workspace</span></li>
-          <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous workspace</span></li>
-          <li><kbd>o</kbd><span>overview of every workspace</span></li>
-          <li><kbd>f</kbd> / double-click a title<span>fullscreen a window</span></li>
+          <li><kbd>1</kbd>–<kbd>7</kbd><span>go to a section</span></li>
+          <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous</span></li>
+          <li><kbd>⏎</kbd><span>open the project or write-up on screen</span></li>
           <li><kbd>/</kbd> <kbd>Ctrl</kbd>+<kbd>K</kbd><span>search everything</span></li>
           <li><kbd>t</kbd><span>jump into the terminal</span></li>
-          <li><kbd>q</kbd> <kbd>Esc</kbd><span>close the open window</span></li>
+          <li><kbd>q</kbd> <kbd>Esc</kbd><span>close the open page</span></li>
           <li><kbd>w</kbd><span>random wallpaper</span></li>
           <li><kbd>Shift</kbd>+<kbd>W</kbd><span>pick a wallpaper</span></li>
+          <li><kbd>d</kbd><span>light / dark</span></li>
+          <li><kbd>f</kbd><span>just the dust, no words</span></li>
           <li><kbd>g</kbd> <kbd>h</kbd> / <kbd>p</kbd> / <kbd>c</kbd><span>go home / projects / contact</span></li>
           <li><kbd>?</kbd><span>this sheet</span></li>
         </ul>
-        <p class="keys-hint">also try ↑↑↓↓←→←→BA</p>`);
+        <p class="keys-hint">drag a shape to turn it. also try ↑↑↓↓←→←→BA</p>`);
       keys.querySelector('.win-close').addEventListener('click', () => closeOverlay(keys));
     }
     openOverlay(keys);
@@ -716,8 +755,8 @@
   }
 
   // --- Wallpaper picker ---
-  // Thumbnails live in /wallpapers/thumbs/. Picking one re-themes the whole
-  // desktop live behind the (see-through) picker, so you can try a few.
+  // Thumbnails live in /wallpapers/thumbs/. Picking one changes the colours
+  // right away behind the picker, so you can try a few.
   let walls = null;
   function openWallpapers() {
     const W = window.__wall;
@@ -814,10 +853,10 @@
     return ok ? url : null;
   }
 
-  document.querySelectorAll('[data-launch]').forEach((b) => b.addEventListener('click', openLauncher));
+  document.addEventListener('click', (e) => { if (e.target.closest('.bar [data-launch]')) openLauncher(); });
 
   /* ------------------------------------------------------------------
-     Global keys
+     Keys that work everywhere
      ------------------------------------------------------------------ */
   let gMode = false, gTimer = 0;
   document.addEventListener('keydown', (e) => {
@@ -846,11 +885,12 @@
       openLauncher();
       return;
     }
-    if (typing(e.target) || e.ctrlKey || e.metaKey) return;
+    if (typing(e.target) || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
     if (e.key === '?') { e.preventDefault(); openKeys(); return; }
     if (e.key === 'W') { e.preventDefault(); openWallpapers(); return; }
     if (e.key === 'w') { window.__reroll?.(); return; }
-    if (docWin && (e.key === 'q' || e.key === 'Escape')) { e.preventDefault(); closeDoc(); return; }
+    if (root.classList.contains('bare') && (e.key === 'Escape' || e.key === 'q')) { bare(false); return; }
+    if (page && (e.key === 'q' || e.key === 'Escape')) { e.preventDefault(); closePage(); return; }
 
     if (e.key === 'g' && !gMode) {
       gMode = true;
@@ -860,16 +900,20 @@
     }
     if (gMode) {
       gMode = false;
-      const map = { h: 'home', p: 'projects', c: 'contact', r: 'research', a: 'about' };
-      const ws = map[e.key];
-      if (!ws) return;
-      if (isHome && window.Desk.goWorkspace) window.Desk.goWorkspace(ws);
-      else go(`/#${ws}`);
+      const id = { h: 'home', p: 'projects', c: 'contact', r: 'research', a: 'about' }[e.key];
+      if (id) { e.stopImmediatePropagation(); goSection(id); }
+      return;
     }
+    if (alone) return;
+    if (e.key === 'd') window.__theme.toggle();
+    else if (e.key === 'f' && Dust.ok && roomy()) bare(!root.classList.contains('bare'));
+    else if (e.key === 't') { e.preventDefault(); toTerminal(); }
+    else if (page && /^[1-7]$/.test(e.key)) goSection(SECTIONS[e.key - 1].id);
   });
+  function bare(on) { root.classList.toggle('bare', on); Dust.settle(); }
 
   /* ------------------------------------------------------------------
-     Public API for workspaces.js
+     What this browser has seen before
      ------------------------------------------------------------------ */
   /* When this browser last opened the site, as 'YYYY-MM-DD HH:MM' in UK time
      (the same clock as the commit times in /stats.json), or '' on a first
@@ -909,32 +953,22 @@
   const stats = () => (statsP ||= fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
     .then((s) => { try { if (s?.generated) localStorage.setItem('seen-build', s.generated); } catch {} return s; }));
 
-  window.Desk = Object.assign(window.Desk || {}, {
-    since,
-    sinceData,
-    seenUpdated,
-    sawUpdated,
-    stats,
-    crossDocVT, reduceMotion, readFlag, clearFlag, writeFlag, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
-    SITE: { PROJECTS, RESEARCH, PAGES },
-    openFrom, closeDoc, setTitle, markWorkspace, deskSized, animate, WORKSPACES,
-  });
-})();
+  Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
+    since, sinceData, seenUpdated, sawUpdated, stats,
+    reduceMotion, roomy, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
+    SITE: { PROJECTS, RESEARCH, PAGES }, SECTIONS,
+    visit, closePage, goSection, markSection, sectionIn, tick,
+    overlayOpen: () => !!openOverlayEl() || !!document.querySelector('dialog[open], .lightbox.visible'),
+    get reading() { return !!page; },
+  }));
 
-/* "updated <date>" in every page's footer, from /updated.json: the day the
-   page's own content last changed in git (tools/site/build.mjs). */
-(() => {
-  const foot = document.querySelector('.doc-foot');
-  if (!foot) return;
-  const path = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
-  fetch('/updated.json').then((r) => (r.ok ? r.json() : {})).then((d) => {
-    const day = d[path];
-    if (!day) return;
-    const span = document.createElement('span');
-    const t = document.createElement('time');
-    t.dateTime = day;
-    t.textContent = new Date(day + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    span.append('updated ', t);
-    foot.insertBefore(span, foot.children[1] || null);
-  }).catch(() => {});
+  tick();
+  root.classList.toggle('reading', !!page);
+  if (page) {
+    if (!roomy() && location.hash) try { history.scrollRestoration = 'auto'; } catch {}
+    start(page, { first: true });
+    // so that closing this page is as quick as closing any other
+    if (!alone) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => fetchPage('/').catch(() => {})), 2500);
+  }
+  document.addEventListener('layout-change', () => setTimeout(() => Dust.settle(), 0));
 })();

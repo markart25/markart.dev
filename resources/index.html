@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script>document.documentElement.classList.add('js');</script>
-  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>resources · markart.dev</title>
@@ -21,52 +19,22 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=26">
-  <script src="/theme.js?v=15"></script>
+  <link rel="stylesheet" href="/style.css?v=27">
+  <script src="/theme.js?v=16"></script>
 
   <style>
-    /* Page-local only */
-    .rs-item h2 { margin: 0 0 0.35rem; font-size: 1.3rem; }
-    .rs-item .rs-sub { margin: 0 0 0.9rem; color: var(--muted-soft); font-family: var(--font-mono); font-size: 0.78rem; }
-    /* Undo the global "paragraph containing a sole github.com link becomes a
-       button" treatment for the repo byline + the outro paragraph, both of
-       which want the link to read as an inline link, not a CTA. */
-    .rs-item .rs-sub,
-    .rs-item .rs-sub a,
-    .rs-more a {
-      display: inline !important;
-      padding: 0 !important;
-      background: none !important;
-      border: 0 !important;
-      border-radius: 0 !important;
-      font-weight: inherit !important;
-      color: var(--accent) !important;
-    }
-    .rs-item .rs-sub a { background-image: linear-gradient(var(--accent), var(--accent)) !important; background-position: 0 100% !important; background-size: 0 1px !important; background-repeat: no-repeat !important; padding-bottom: 1px !important; transition: background-size 0.3s ease, color 0.2s !important; }
-    .rs-item .rs-sub a:hover { background-size: 100% 1px !important; color: var(--accent-2) !important; }
-    .rs-item p { margin: 0.6rem 0; color: var(--muted); line-height: 1.65; }
-    .rs-item .rs-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
-    .rs-chapters { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.82rem; }
-    .rs-chapters li { display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.6rem; align-items: baseline; padding: 0.4rem 0.75rem; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    .rs-chapters li a { color: var(--text); text-decoration: none; }
-    .rs-chapters li a:hover { color: var(--accent); }
-    .rs-chapters .rs-ch-num { color: var(--accent); }
-
-    .rs-install { margin: 1rem 0 0; }
-    .rs-install pre { margin: 0.5rem 0; }
-
-    /* tiles: an intro window, then one window per resource */
-    .rs-body { padding: clamp(1.25rem, 2.2vw, 2rem); }
-    .rs-body article { max-width: 62ch; }
-    .rs-item h2 { margin-top: 0; }
-    .rs-item h2::before { content: none; }
+    /* only this page: the list */
+    .rs-item { padding: 1.5rem 0 0.4rem; border-top: 2px solid var(--c); }
+    .rs-item h2 { margin: 0; font-size: 1.9rem; color: var(--c); }
     .rs-item h2 a { color: inherit; text-decoration: none; }
-    .rs-item h2 a:hover { color: var(--accent); }
-    .rs-intro h1 { font-size: clamp(1.9rem, 2.7vw, 2.6rem); }
-    .rs-intro .doc-foot { margin-top: 2rem; }
+    .rs-item h2 a:hover { color: var(--text); }
+    /* a paragraph with only a GitHub link in it is a button on project pages; not these */
+    .rs-item .rs-sub { margin: 0.1rem 0 0.8rem; color: var(--muted); font-size: 15px; }
+    .rs-item .rs-sub a, .rs-more a { display: inline !important; padding: 0 !important; background: none !important; color: var(--accent) !important; font: inherit !important; text-decoration: underline !important; }
+    .rs-more { margin-top: 0 !important; }
+    .rs-item .rs-actions { margin: 0.6rem 0 1.4rem; }
   </style>
 </head>
 <body class="sub" data-ws="elsewhere">
@@ -74,40 +42,36 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="bar" id="bar">
-    <div class="bar-left">
-      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg></a>
-      <nav class="bar-ws" aria-label="Workspaces">
-        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
-        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
-        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
-        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
-        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
-        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
-        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
-      </nav>
-    </div>
-    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <a class="bar-logo" href="/" data-ws="home" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg><span>mark</span></a>
+    <nav class="bar-nav" aria-label="Sections">
+        <a href="/#about" data-ws="about">about</a>
+        <a href="/#projects" data-ws="projects">projects</a>
+        <a href="/#research" data-ws="research">research</a>
+        <a href="/#activity" data-ws="activity">activity</a>
+        <a href="/#elsewhere" data-ws="elsewhere">elsewhere</a>
+        <a href="/#contact" data-ws="contact">contact</a>
+    </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <!-- One window per resource, each linking to its own page in resources/<slug>/.
-       To add one, copy a <section class="win rs-win"> block: the grid makes a new
-       column (or row) for it on its own. -->
-  <main class="doc-tiles" id="main" data-title="~/resources">
-
-    <section class="win rs-intro is-focused" aria-labelledby="rs-title">
-      <div class="win-head">
-        <span class="wh-path">~/resources</span>
-        <span class="wh-right">
-          <a class="win-btn" href="/#elsewhere" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~</a>
-          <a class="win-btn win-close" href="/#elsewhere" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
-        </span>
-      </div>
-      <div class="win-scroll rs-body" tabindex="-1">
+  <!-- One <section class="rs-item"> per resource, each linking to its own page in
+       resources/<slug>/. To add one, copy a block; its shape goes in dust/shapes.js. -->
+  <main class="win win-doc" id="main">
+    <div class="win-head">
+      <span class="wh-path">~/resources</span>
+      <span class="wh-right">
+      <a class="win-btn" href="/#elsewhere" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~</a>
+      <a class="win-btn win-close" href="/#elsewhere" data-close aria-label="Close page" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    </span>
+    </div>
+    <div class="win-progress" aria-hidden="true"></div>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
         <article>
           <h1 id="rs-title">resources</h1>
           <p class="meta">Things I’ve written for other people to use</p>
@@ -119,6 +83,50 @@
           <p class="rs-more">
             <span>More stuff lives on </span><a href="https://github.com/markart25" rel="noopener">my GitHub profile</a><span>, including repos I haven’t written up yet.</span>
           </p>
+          <div class="rs-list">
+            <section class="rs-item">
+              <h2 id="rs-prompt"><a href="/resources/prompt-expander/">prompt-expander</a></h2>
+              <p class="rs-sub">Claude skill · <a href="https://github.com/markart25/prompt-expander" rel="noopener">markart25/prompt-expander</a></p>
+              <p>
+                A Claude skill that turns a short idea into a detailed 500–1,000 word prompt. You review the expanded version, then a fresh agent runs it with only the prompt as context.
+              </p>
+              <p>
+                It saves your style preferences after each run, so the next prompt fits you better.
+              </p>
+              <div class="rs-actions">
+                <a class="btn-primary" href="/resources/prompt-expander/">Read more →</a>
+                <a class="btn-ghost" href="https://github.com/markart25/prompt-expander" rel="noopener">github ↗</a>
+              </div>
+            </section>
+            <section class="rs-item">
+              <h2 id="rs-debate"><a href="/resources/agent-debate/">agent-debate</a></h2>
+              <p class="rs-sub">Claude skill · <a href="https://github.com/markart25/agent-debate" rel="noopener">markart25/agent-debate</a></p>
+              <p>
+                A Claude skill that makes two agents argue opposite sides of a topic, round by round, until they reach a conclusion both accept, or until it is clear they can’t.
+              </p>
+              <p>
+                Claude moderates and writes a short report: the conclusion, who conceded what, and the crux.
+              </p>
+              <div class="rs-actions">
+                <a class="btn-primary" href="/resources/agent-debate/">Read more →</a>
+                <a class="btn-ghost" href="https://github.com/markart25/agent-debate" rel="noopener">github ↗</a>
+              </div>
+            </section>
+            <section class="rs-item">
+              <h2 id="rs-linux"><a href="/resources/learn-linux/">learn-linux</a></h2>
+              <p class="rs-sub">Guide · <a href="https://github.com/markart25/learn-linux" rel="noopener">markart25/learn-linux</a></p>
+              <p>
+                A hands-on guide to Linux from the command line up. No prior experience assumed.
+              </p>
+              <p>
+                Ten Markdown chapters, from the filesystem and permissions to networking and shell scripting. Each one is meant to be typed, not just read.
+              </p>
+              <div class="rs-actions">
+                <a class="btn-primary" href="/resources/learn-linux/">Read more →</a>
+                <a class="btn-ghost" href="https://github.com/markart25/learn-linux" rel="noopener">github ↗</a>
+              </div>
+            </section>
+          </div>
         </article>
         <footer class="doc-foot">
           <span>&copy; <span id="footer-year">2026</span> Mark</span>
@@ -127,80 +135,13 @@
           <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
         </footer>
       </div>
-    </section>
-
-    <section class="win rs-win" aria-labelledby="rs-prompt">
-      <div class="win-head">
-        <span class="wh-path">~/resources/prompt-expander.md</span>
-        <span class="wh-right"><a class="win-btn" href="https://github.com/markart25/prompt-expander" rel="noopener">github ↗</a></span>
-      </div>
-      <div class="win-scroll rs-body">
-        <article class="rs-item">
-          <h2 id="rs-prompt"><a href="/resources/prompt-expander/">prompt-expander</a></h2>
-          <p class="rs-sub">Claude skill · <a href="https://github.com/markart25/prompt-expander" rel="noopener">markart25/prompt-expander</a></p>
-          <p>
-            A Claude skill that turns a short idea into a detailed 500–1,000 word prompt. You review the expanded version, then a fresh agent runs it with only the prompt as context.
-          </p>
-          <p>
-            It saves your style preferences after each run, so the next prompt fits you better.
-          </p>
-          <div class="rs-actions">
-            <a class="btn-primary" href="/resources/prompt-expander/">Read more →</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="win rs-win" aria-labelledby="rs-debate">
-      <div class="win-head">
-        <span class="wh-path">~/resources/agent-debate.md</span>
-        <span class="wh-right"><a class="win-btn" href="https://github.com/markart25/agent-debate" rel="noopener">github ↗</a></span>
-      </div>
-      <div class="win-scroll rs-body">
-        <article class="rs-item">
-          <h2 id="rs-debate"><a href="/resources/agent-debate/">agent-debate</a></h2>
-          <p class="rs-sub">Claude skill · <a href="https://github.com/markart25/agent-debate" rel="noopener">markart25/agent-debate</a></p>
-          <p>
-            A Claude skill that makes two agents argue opposite sides of a topic, round by round, until they reach a conclusion both accept, or until it is clear they can’t.
-          </p>
-          <p>
-            Claude moderates and writes a short report: the conclusion, who conceded what, and the crux.
-          </p>
-          <div class="rs-actions">
-            <a class="btn-primary" href="/resources/agent-debate/">Read more →</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="win rs-win" aria-labelledby="rs-linux">
-      <div class="win-head">
-        <span class="wh-path">~/resources/learn-linux.md</span>
-        <span class="wh-right"><a class="win-btn" href="https://github.com/markart25/learn-linux" rel="noopener">github ↗</a></span>
-      </div>
-      <div class="win-scroll rs-body">
-        <article class="rs-item">
-          <h2 id="rs-linux"><a href="/resources/learn-linux/">learn-linux</a></h2>
-          <p class="rs-sub">Guide · <a href="https://github.com/markart25/learn-linux" rel="noopener">markart25/learn-linux</a></p>
-          <p>
-            A hands-on guide to Linux from the command line up. No prior experience assumed.
-          </p>
-          <p>
-            Ten Markdown chapters, from the filesystem and permissions to networking and shell scripting. Each one is meant to be typed, not just read.
-          </p>
-          <div class="rs-actions">
-            <a class="btn-primary" href="/resources/learn-linux/">Read more →</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
+    </div>
   </main>
 
-  <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=25"></script>
-  <script src="/copy.js?v=3"></script>
-  <script src="/effects.js?v=11"></script>
-  <div id="desk-ready" hidden></div>
+  <script src="/dust/shapes.js?v=1"></script>
+  <script src="/dust/dust.js?v=1"></script>
+  <script src="/desk.js?v=26"></script>
+  <script src="/copy.js?v=4"></script>
+  <script src="/effects.js?v=12"></script>
 </body>
 </html>

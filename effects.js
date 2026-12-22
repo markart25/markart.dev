@@ -1,19 +1,24 @@
-// Small effects shared by every page: image fade-in, copy-to-clipboard
-// toasts, the screenshot lightbox, back-to-top on documents, and the
-// Konami easter egg. Window / workspace motion lives in desk.js and
-// workspaces.js; keyboard shortcuts live in desk.js.
+// effects.js — small things every page shares: pictures that fade in,
+// copy-to-clipboard, the screenshot viewer, back to top, the contact form
+// and the Konami easter egg. Loaded once; a page opened in place announces
+// itself with a "page" event (desk.js) and gets the same treatment.
 
 (() => {
-  initImageFades();
-  initCopyToClipboard();
-  initLightbox();
-  initBackToTop();
+  const dress = (el, signal) => {
+    initImageFades(el);
+    initCopyToClipboard(el);
+    initLightbox(el);
+    initBackToTop(el, signal);
+    initMailForm(el);
+  };
+  dress(document.querySelector('main') || document.body, window.Desk?.page?.signal);
+  document.addEventListener('page', (e) => dress(e.detail.el, e.detail.signal));
   initKonami();
 })();
 
 /* ---------- Image fade-in once loaded ---------- */
-function initImageFades() {
-  document.querySelectorAll('img').forEach(img => {
+function initImageFades(root) {
+  root.querySelectorAll('img').forEach(img => {
     if (img.complete && img.naturalWidth) {
       img.classList.add('loaded');
     } else {
@@ -24,13 +29,12 @@ function initImageFades() {
 }
 
 /* ---------- Copy-to-clipboard with a toast ---------- */
-function initCopyToClipboard() {
-  const items = document.querySelectorAll('.js-copy[data-copy]');
+function initCopyToClipboard(root) {
+  const items = root.querySelectorAll('.js-copy[data-copy]');
   if (!items.length || !navigator.clipboard) return;
 
   let toast = null;
   const showToast = (msg) => {
-    // the desktop has mako-style notifications; use them when they're there
     if (window.Desk?.notify) {
       const ok = msg.startsWith('copied');
       window.Desk.notify({ app: 'clipboard', title: ok ? 'copied to clipboard' : 'copy failed', body: ok ? msg.replace(/^copied · /, '') : '', timeout: 2600 });
@@ -73,11 +77,11 @@ function initCopyToClipboard() {
 }
 
 /* ---------- Image lightbox for screenshots ---------- */
-function initLightbox() {
-  const imgs = document.querySelectorAll('.screenshot img, article figure img, .gallery-grid img');
+let box = null, last = null; // the viewer is made once, for the first page that needs it
+function initLightbox(root) {
+  const imgs = root.querySelectorAll('.screenshot img, article figure img, .gallery-grid img');
   if (!imgs.length) return;
 
-  let box = null, last = null;
   const close = () => {
     if (!box?.classList.contains('visible')) return;
     box.classList.remove('visible');
@@ -116,9 +120,8 @@ function initLightbox() {
 }
 
 /* ---------- Back-to-top for long documents ---------- */
-function initBackToTop() {
-  const doc = document.querySelector('.win-doc');
-  if (!doc) return;
+function initBackToTop(doc, signal) {
+  if (!doc.matches('.win-doc')) return;
   const scroller = doc.querySelector('.win-scroll');
   const btn = document.createElement('button');
   btn.className = 'to-top';
@@ -126,6 +129,7 @@ function initBackToTop() {
   btn.setAttribute('aria-label', 'Back to top');
   btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   document.body.appendChild(btn);
+  signal?.addEventListener('abort', () => btn.remove()); // the page was closed
 
   const inner = () => scroller && scroller.scrollHeight > scroller.clientHeight + 2 && getComputedStyle(scroller).overflowY !== 'visible';
   btn.addEventListener('click', () => {
@@ -142,7 +146,7 @@ function initBackToTop() {
   };
   const onScroll = () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } };
   scroller?.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
 }
 
 /* ---------- Konami code easter egg ---------- */
@@ -187,8 +191,8 @@ function triggerKonami() {
 }
 
 /* ---------- Contact form: hands a filled-in email to the visitor's mail app ---------- */
-(() => {
-  const form = document.getElementById('mail-form');
+function initMailForm(root) {
+  const form = root.querySelector('#mail-form');
   if (!form) return;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -205,4 +209,4 @@ function triggerKonami() {
       timeout: 5200,
     });
   });
-})();
+}

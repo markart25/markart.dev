@@ -1,4 +1,4 @@
-// term.js — the kitty window on ~ is a (tiny) working shell.
+// term.js — the terminal on the home page is a (tiny) working shell.
 // Type `help`. Tab completes, ↑/↓ walk history, Ctrl+L clears.
 // It only knows about this site: ls, cd, open, cat, tree, git log, man,
 // wal, fortune, cowsay, snake, blackjack and a few jokes.
@@ -9,9 +9,9 @@
   const Desk = window.Desk;
   if (!input || !out || !Desk) return;
 
-  const scroller = input.closest('.win-body');
-  const win = input.closest('.win');
-  const fetchBlock = scroller.querySelectorAll('.fetch-body > .fetch-cmd:first-child, .fetch');
+  const scroller = input.closest('.in'); // the side of the page it stands in
+  const win = input.closest('.term');     // gets .term-on (wider, solid) while it has something to show
+  const fetchBlock = win.parentNode.querySelectorAll('.fetch-body > .fetch-cmd:first-child, .fetch');
   const reduce = Desk.reduceMotion;
 
   /* ---------- what the "filesystem" holds ---------- */
@@ -76,12 +76,7 @@
     line(`opening ${f.href} …`, 'dim');
     scrollDown();
     const go = () => {
-      if (Desk.ws?.deskMode && Desk.openFrom) {
-        const others = Desk.ws.windowsOf(win.closest('.ws')).filter((w) => w !== win);
-        Desk.openFrom(win, f.href, others);
-      } else {
-        location.href = f.href;
-      }
+      Desk.visit(f.href);
     };
     setTimeout(go, reduce.matches ? 0 : 260);
   }
@@ -94,7 +89,7 @@
     help() {
       table([
         ['ls [-l] [dir]', 'list projects, research or pages (-l adds dates)'],
-        ['cd <dir>', 'jump to a workspace (cd projects)'],
+        ['cd <dir>', 'jump to a section (cd projects)'],
         ['open <name>', 'open a project or write-up (open mste)'],
         ['cat <file>', 'a quick summary (cat mste, cat about.md)'],
         ['tree · git log', 'the whole site as a tree · my latest commits'],
@@ -129,7 +124,7 @@
       }
       if (a === 'projects') return links(projects);
       if (a === 'research') return links(research);
-      if (WORKSPACES.includes(a)) return line(`(${a} is a workspace: cd ${a})`, 'dim');
+      if (WORKSPACES.includes(a)) return line(`(${a} is a section: cd ${a})`, 'dim');
       line(`ls: cannot access '${a}': No such file or directory`, 'err');
     },
     cd(args) {
@@ -174,6 +169,7 @@
     fastfetch() {
       fetchBlock.forEach((el) => { el.hidden = false; });
       out.textContent = '';
+      win.classList.remove('term-on');
       scroller.scrollTop = 0;
       return 'noscroll';
     },
@@ -230,9 +226,9 @@
     },
     hyprctl(args) {
       if (args[0] === 'dispatch' && args[1] === 'workspace' && /^[1-7]$/.test(args[2] || '')) {
-        return Desk.goWorkspace?.(Desk.ws?.ids[Number(args[2]) - 1]);
+        return Desk.goWorkspace?.(['home', ...WORKSPACES][Number(args[2]) - 1]);
       }
-      if (args[0] === 'dispatch' && args[1] === 'fullscreen') return line('focus a window and press f', 'dim');
+      if (args[0] === 'dispatch' && args[1] === 'fullscreen') return line('press f outside the prompt: just the dust', 'dim');
       line('try: hyprctl dispatch workspace 3', 'dim');
     },
     sudo() {
@@ -243,7 +239,7 @@
     pacman() { line('error: you cannot perform this operation unless you are root.', 'err'); },
     yay() { return COMMANDS.pacman(); },
     vim() { line('you’d never get back out. try `open mste`, the editor I wrote instead.', 'dim'); },
-    exit() { line('there is no exit. try another workspace: 2–7', 'dim'); },
+    exit() { line('there is no exit. try another section: 2–7', 'dim'); },
   };
   COMMANDS.nvim = COMMANDS.vim;
   COMMANDS.vi = COMMANDS.vim;
@@ -254,7 +250,7 @@
   COMMANDS.dir = COMMANDS.ls;
 
 
-  /* ---------- cat: a summary straight from the desktop's markup ---------- */
+  /* ---------- cat: a summary straight from the home page's markup ---------- */
   function heading(text) { return line(text, 'term-h'); }
   function openLink(f, label = `open ${f.slug.replace(/\.md$/, '')}`) {
     const p = document.createElement('p');
@@ -267,8 +263,8 @@
     out.appendChild(p);
   }
   function catFile(f) {
-    const row = document.querySelector(`.prow[href="${f.href}"]`);
-    const tile = document.querySelector(`.win-r[href="${f.href}"]`);
+    const row = document.querySelector(`.plist .prow[href="${f.href}"]`);
+    const tile = document.querySelector(`.rrow[href="${f.href}"]`);
     if (row) {
       heading(`# ${row.querySelector('.pr-name')?.textContent || f.name}`);
       line(row.querySelector('.pr-tag')?.textContent || '', 'dim');
@@ -311,7 +307,7 @@
 
   async function longList(dir) {
     const set = dir === 'projects' ? projects : dir === 'research' ? research : !dir ? pages : null;
-    if (!set && WORKSPACES.includes(dir)) return line(`(${dir} is a workspace: cd ${dir})`, 'dim');
+    if (!set && WORKSPACES.includes(dir)) return line(`(${dir} is a section: cd ${dir})`, 'dim');
     if (!set) return line(`ls: cannot access '${dir}': No such file or directory`, 'err');
     const stats = dir === 'projects' ? await getStats() : null;
     const pushed = new Map((stats?.repos || []).map((r) => [r.name, r.pushed]));
@@ -392,18 +388,20 @@
     const sec = (t) => line(t, 'term-h');
     line('MARKART(1)                 User Commands                 MARKART(1)', 'dim');
     sec('NAME');
-    line('       markart.dev - Mark’s portfolio, built like his Hyprland desktop');
+    line('       markart.dev - Mark’s portfolio, drawn in dust');
     sec('SYNOPSIS');
-    line('       scroll | 1-7 | o | f | t | / | w | W | ?');
+    line('       scroll | 1-7 | f | d | t | / | w | W | ?');
     sec('DESCRIPTION');
-    line('       Seven workspaces of tiled windows. Scrolling switches workspace;');
-    line('       clicking a window opens it into its page, and q shrinks it back.');
+    line('       Seven sections. Every project and page has a shape, made of dust in');
+    line('       the wallpaper’s colours. Scrolling goes through them, dragging turns');
+    line('       one, clicking a name opens its page and q closes it again.');
     line('       Plain HTML, CSS and vanilla JS. No build step, no framework.');
     sec('KEYS');
     table([
-      ['1-7, j/k, scroll', 'switch workspace'],
-      ['o', 'overview of every workspace'],
-      ['f', 'fullscreen the focused window'],
+      ['1-7', 'go to a section'],
+      ['j/k, arrows, scroll', 'next / previous'],
+      ['f', 'just the dust'],
+      ['d', 'light / dark'],
       ['t', 'this terminal'],
       ['/  Ctrl+K', 'search everything'],
       ['w / Shift+W', 'random wallpaper / pick one'],
@@ -475,7 +473,7 @@
 
     const CELL = touch ? 18 : 16;
     const w = Math.max(240, out.clientWidth || scroller.clientWidth - 40);
-    const roomH = Desk.ws?.deskMode ? scroller.clientHeight - 120 : CELL * 16;
+    const roomH = Desk.roomy() ? innerHeight - 330 : CELL * 16;
     const cols = Math.max(12, Math.min(44, Math.floor(w / CELL)));
     const rows = Math.max(8, Math.min(26, Math.floor(roomH / CELL)));
     const dpr = window.devicePixelRatio || 1;
@@ -488,7 +486,7 @@
 
     const css = getComputedStyle(document.documentElement);
     const rgb = (n) => `rgb(${css.getPropertyValue(`--${n}-r`)}, ${css.getPropertyValue(`--${n}-g`)}, ${css.getPropertyValue(`--${n}-b`)})`;
-    const C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--pal-4').trim() || '#ffd166', dot: 'rgba(255,255,255,0.06)' };
+    const C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--text').trim() || '#fff', dot: css.getPropertyValue('--border-dot').trim() || 'rgba(128,128,140,0.22)' };
 
     let best = 0;
     try { best = Number(localStorage.getItem('snake-best') || 0) || 0; } catch {}
@@ -586,7 +584,7 @@
     const onBlur = () => { if (state === 'run' && !touch) { clearInterval(timer); state = 'paused'; status(); } };
     input.addEventListener('blur', onBlur);
     canvas.addEventListener('click', () => { if (!touch) input.focus({ preventScroll: true }); if (state !== 'run') start(); });
-    // swipes steer on touchscreens (and don't switch workspaces)
+    // swipes steer on touchscreens
     let t0 = null;
     canvas.addEventListener('touchstart', (e) => { t0 = [e.touches[0].clientX, e.touches[0].clientY]; e.stopPropagation(); }, { passive: true });
     canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
@@ -619,7 +617,7 @@
     if (touch) input.blur(); else input.focus({ preventScroll: true });
     reset();
     scroller.scrollTop = 0;
-    if (!Desk.ws?.deskMode) wrap.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+    if (!Desk.roomy()) wrap.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
     return 'noscroll';
   }
 
@@ -887,6 +885,7 @@
 
   function run(raw) {
     const cmdline = raw.trim();
+    win.classList.add('term-on');
     echo(cmdline);
     if (!cmdline) return scrollDown();
     history.push(cmdline);
@@ -967,19 +966,19 @@
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (a.dataset.cd) { e.preventDefault(); return Desk.goWorkspace?.(a.dataset.cd); }
     const f = everything.find((x) => x.href === a.getAttribute('href'));
-    // site pages open with the window transition; anything else (a ?wall= share link) is a plain link
+    // site pages open in place; anything else (a ?wall= share link) is a plain link
     if (f) { e.preventDefault(); openPage(f); }
   });
 
   function focusTerminal() {
-    if (Desk.ws && Desk.ws.cur !== 0) Desk.goWorkspace?.('home');
-    setTimeout(() => input.focus({ preventScroll: true }), Desk.ws?.deskMode ? 380 : 0);
-    if (!Desk.ws?.deskMode) input.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+    if (Desk.home?.section !== 'home') Desk.goWorkspace?.('home');
+    setTimeout(() => input.focus({ preventScroll: true }), Desk.roomy() ? 120 : 0);
+    if (!Desk.roomy()) input.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   addEventListener('keydown', (e) => {
     if (e.key !== 't' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-    if (document.querySelector('.overlay.visible') || document.documentElement.classList.contains('overview')) return;
+    if (Desk.reading || Desk.overlayOpen()) return;
     e.preventDefault();
     focusTerminal();
   });

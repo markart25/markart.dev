@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script>document.documentElement.classList.add('js');</script>
-  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>labscreen · markart.dev</title>
@@ -21,10 +19,10 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=26">
-  <script src="/theme.js?v=15"></script>
+  <link rel="stylesheet" href="/style.css?v=27">
+  <script src="/theme.js?v=16"></script>
   <style>
     /* the screen is 480x320: show its pixels as they are, never wider than 3x */
     .ls-screen { max-width: 720px; margin-left: auto; margin-right: auto; }
@@ -32,17 +30,9 @@
     /* the panel drawing is a plot on white paper */
     .ls-case img { background: #fff; }
     /* the four states a stack can be in, in the screen's own colours */
-    .ls-states { list-style: none; padding: 0 !important; margin: 1.2rem 0 1.5rem; display: grid; gap: 0.45rem; }
-    .ls-states li {
-      margin: 0; padding: 0.7rem 0.95rem 0.7rem 2.5rem; position: relative;
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
-      color: var(--muted); font-size: 0.92rem; line-height: 1.5;
-    }
-    .ls-states li::before {
-      content: ""; position: absolute; left: 0.9rem; top: 0.98rem;
-      width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--dot);
-    }
-    .ls-states strong { color: var(--text); }
+    .ls-states { margin: 1.2rem 0 1.5rem; padding: 0 !important; list-style: none; }
+    .ls-states li { position: relative; margin: 0; padding: 0.65rem 0 0.65rem 2rem; border-top: 1px solid var(--border); }
+    .ls-states li::before { content: ""; position: absolute; left: 0.1rem; top: 1.02rem; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--dot); }
     .ls-ok { --dot: rgb(0, 220, 90); }
     .ls-warn { --dot: rgb(255, 180, 0); }
     .ls-bad { --dot: rgb(255, 55, 55); }
@@ -59,32 +49,29 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="bar" id="bar">
-    <div class="bar-left">
-      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg></a>
-      <nav class="bar-ws" aria-label="Workspaces">
-        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
-        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
-        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
-        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
-        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
-        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
-        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
-      </nav>
-    </div>
-    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <a class="bar-logo" href="/" data-ws="home" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg><span>mark</span></a>
+    <nav class="bar-nav" aria-label="Sections">
+        <a href="/#about" data-ws="about">about</a>
+        <a href="/#projects" data-ws="projects">projects</a>
+        <a href="/#research" data-ws="research">research</a>
+        <a href="/#activity" data-ws="activity">activity</a>
+        <a href="/#elsewhere" data-ws="elsewhere">elsewhere</a>
+        <a href="/#contact" data-ws="contact">contact</a>
+    </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="win win-doc" id="main" data-title="~/projects/labscreen/README.md">
+  <main class="win win-doc" id="main">
     <div class="win-head">
       <span class="wh-path">~/projects/labscreen/README.md</span>
       <span class="wh-right">
         <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
-        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close page" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
       </span>
     </div>
     <span class="win-progress" aria-hidden="true"></span>
@@ -358,7 +345,7 @@ sudo systemctl enable --now labscreen</code></pre>
             </div>
           </section>
 
-          <p><a href="https://github.com/markart25/labscreen">View on GitHub</a></p>
+          <p class="repo-link"><a href="https://github.com/markart25/labscreen">View on GitHub</a></p>
         </article>
 
         <footer class="doc-foot">
@@ -371,12 +358,12 @@ sudo systemctl enable --now labscreen</code></pre>
     </div>
   </main>
 
-  <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=25"></script>
-  <script src="/copy.js?v=3"></script>
-  <script src="/effects.js?v=11"></script>
+  <script src="/dust/shapes.js?v=1"></script>
+  <script src="/dust/dust.js?v=1"></script>
+  <script src="/desk.js?v=26"></script>
+  <script src="/copy.js?v=4"></script>
+  <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>
   <script src="/reading.js?v=2"></script>
-  <div id="desk-ready" hidden></div>
 </body>
 </html>

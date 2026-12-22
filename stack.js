@@ -1,10 +1,9 @@
-// stack.js — the wofi "tools I reach for" window.
-// Click a tool and the window turns into a wofi result list of the
-// projects and write-ups that use it (data: #stack-map in index.html).
-// Picking a result opens that page out of this window.
+// stack.js — "Tools I reach for", on the about section.
+// Click a tool to list the projects and write-ups that use it
+// (data: #stack-map in index.html).
 
 (() => {
-  const win = document.getElementById('stack');
+  const win = document.getElementById('tools-used');
   const mapEl = document.getElementById('stack-map');
   if (!win || !mapEl) return;
 
@@ -20,6 +19,7 @@
   const path = document.getElementById('tools-path');
   const hint = win.querySelector('.tools-hint');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const name0 = path?.textContent, hint0 = hint?.textContent;
   const tools = [...grid.querySelectorAll('.tool')];
   let opener = null;
 
@@ -31,8 +31,6 @@
     const name = t.querySelector('.tool-name').textContent;
     t.setAttribute('aria-label', n ? `${name}: used in ${n} ${n === 1 ? 'thing' : 'things'}` : `${name}: nothing written up yet`);
   });
-
-  const body = win.querySelector('.tools-body');
 
   function open(tool) {
     const key = tool.dataset.tech;
@@ -65,24 +63,22 @@
       li.appendChild(a);
       list.appendChild(li);
     });
-    if (path) path.textContent = `tools › ${name.toLowerCase()}`;
+    if (path) path.textContent = `Made with ${name}`;
     if (hint) hint.textContent = 'esc to go back';
     tools.forEach((t) => t.setAttribute('aria-pressed', String(t === tool)));
     const wasOpen = !panel.hidden;
-    body.classList.add('is-filtered');
     panel.hidden = false;
     if (!reduce.matches) {
       list.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-      if (!wasOpen) panel.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.05,.9,.1,1.05)' });
+      if (!wasOpen) panel.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
   }
 
   function close() {
     if (panel.hidden) return false;
-    if (path) path.textContent = 'tools I reach for';
-    if (hint) hint.textContent = 'click one';
+    if (path) path.textContent = name0;
+    if (hint) hint.textContent = hint0;
     tools.forEach((t) => t.removeAttribute('aria-pressed'));
-    body.classList.remove('is-filtered');
     panel.hidden = true;
     opener?.focus({ preventScroll: true });
     return true;
@@ -92,17 +88,6 @@
     if (t.getAttribute('aria-pressed') === 'true') close(); else open(t);
   }));
   back.addEventListener('click', close);
-
-  // results open out of this window (the same morph as everywhere else)
-  list.addEventListener('click', (e) => {
-    const a = e.target.closest('a.tr-item');
-    if (!a || a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
-    const Desk = window.Desk;
-    if (!Desk?.ws?.deskMode || !Desk.openFrom) return;
-    e.preventDefault();
-    const others = Desk.ws.windowsOf(win.closest('.ws')).filter((w) => w !== win);
-    Desk.openFrom(win, a.href, others);
-  });
 
   // arrow keys move through the result list, Esc goes back
   win.addEventListener('keydown', (e) => {

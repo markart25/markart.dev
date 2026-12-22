@@ -1,4 +1,4 @@
-// /stats.json (built in the GitHub Action) feeds the ~/stats window, the
+// /stats.json (built in the GitHub Action) feeds the activity section, the
 // fastfetch line and the graph's day popups: fetched once, shared
 const STATS = (window.Desk?.stats?.() ?? fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 let FEED_EVENTS = [];
@@ -37,7 +37,7 @@ let FEED_EVENTS = [];
   FEED_EVENTS = events;
 
   if (!contribs && !events.length) {
-    // Keep the workspace (it's part of the desktop); just say what happened
+    // Keep the section; just say what happened
     const feed = document.getElementById('activity-feed');
     if (feed) {
       feed.textContent = '';
@@ -46,7 +46,7 @@ let FEED_EVENTS = [];
       p.textContent = 'couldn’t reach GitHub just now. Try again in a bit.';
       feed.appendChild(p);
     }
-    const layout = document.querySelector('.win-graph .contrib-layout');
+    const layout = document.getElementById('contrib-main');
     if (layout) {
       layout.textContent = '';
       const p = document.createElement('p');
@@ -62,10 +62,8 @@ let FEED_EVENTS = [];
   if (contribs?.contributions?.length) {
     buildGraph(contribs.contributions);
     LineGraph.start(contribs.contributions);
-    buildStats(contribs, events);
   } else if (events.length) {
     buildGraphFromEvents(events);
-    buildStatsFromEvents(events);
   }
 
   if (events.length) {
@@ -140,20 +138,23 @@ function buildGraph(days) {
     // Minimum cell pitch: 9px cell + 3px gap. Day-label column eats ~30px.
     const CELL_PITCH = 12;
     const DAY_COL = 34;
-    // the largest square cell that still leaves the rest of the workspace
-    // room on short screens
-    const MAX_PITCH = Math.max(15, Math.min(34, Math.floor((innerHeight * 0.34 - 70) / 7)));
+    // on big screens the graph runs along the bottom, so its height is what is
+    // short: the cells are as wide as the year allows and only as tall as fits
+    const wide = window.Desk?.roomy(), TALL = Math.max(12, Math.min(20, Math.floor(innerHeight * 0.125 / 7)));
+    const MAX_PITCH = wide ? 60 : 34;
     const available = Math.max(wrapper.clientWidth, 280) - DAY_COL;
     const weeksPerRow = Math.max(8, Math.floor(available / CELL_PITCH));
 
     const totalWeeks = cells.length / 7;
     const rowCount = Math.ceil(totalWeeks / weeksPerRow);
-    // If it fits in one row, just render it — no divider.
+    // If it fits in one row, just render it, with no divider.
     // Otherwise, balance the rows so they're roughly equal width.
     const weeksEach = Math.ceil(totalWeeks / rowCount);
-    // Stretch the cells so the year fills the window's width
+    // Stretch the cells so the year fills the width
     const pitch = Math.max(CELL_PITCH, Math.min(MAX_PITCH, Math.floor(available / weeksEach)));
-    wrapper.style.setProperty('--cell', `${pitch - 3}px`);
+    wrapper.style.setProperty('--cell-w', `${pitch - 3}px`);
+    wrapper.style.setProperty('--cell', `${(wide ? TALL : pitch) - 3}px`);
+    if (wide) document.querySelector('.ws-activity')?.style.setProperty('--graph-h', `${TALL * 7 + 92}px`); // the sides end above it
 
     let lastMonth = -1;
     for (let r = 0; r < rowCount; r++) {
@@ -385,7 +386,7 @@ const LineGraph = (() => {
 
     // On the desktop, arriving at the workspace plays it (home.css). On the
     // scrolling phone page, play it the first time it comes into view.
-    if (!document.documentElement.classList.contains('desk-mode') && 'IntersectionObserver' in window) {
+    if (!document.documentElement.classList.contains('desk') && 'IntersectionObserver' in window) {
       new IntersectionObserver((seen, io) => {
         if (seen.some((s) => s.isIntersecting)) { io.disconnect(); play(); }
       }, { threshold: 0.4 }).observe(main);
@@ -464,46 +465,7 @@ function renderRow(cells, startingLastMonth = -1) {
   return { row, lastMonth };
 }
 
-function buildStats(contribs, events) {
-  const statsEl = document.getElementById('contrib-stats');
-  if (!statsEl) return;
-  statsEl.innerHTML = '';
-
-  const total = contribs.total?.lastYear
-    ?? contribs.contributions.reduce((n, d) => n + d.count, 0);
-  const activeDays = contribs.contributions.filter(d => d.count > 0).length;
-
-  const stats = [
-    { num: String(total),      label: 'contributions', trail: buildSparkline(contribs.contributions.slice(-30)) },
-    { num: String(activeDays), label: 'active days'   },
-  ];
-
-  stats.forEach(({ num, label, trail }) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'stat';
-    const n = document.createElement('span');
-    n.className = 'stat-num';
-    // If the target is numeric, mark for count-up; otherwise just set it.
-    const asNum = Number(num);
-    if (Number.isFinite(asNum) && /^\d+$/.test(num)) {
-      n.textContent = '0';
-      n.dataset.countTo = String(asNum);
-    } else {
-      n.textContent = num;
-    }
-    const l = document.createElement('span'); l.className = 'stat-label'; l.textContent = label;
-    wrap.append(n, l);
-    if (trail) wrap.appendChild(trail);
-    statsEl.appendChild(wrap);
-  });
-
-  statsEl.appendChild(statsMore());
-
-  // Start count-up when stats scroll into view
-  observeCountUp(statsEl);
-}
-
-/* ---------- the github.com/markart25 window: one number per tile ---------- */
+/* ---------- one number per tile ---------- */
 // The markup holds the numbers from when it was written; a tile whose data
 // didn't load keeps them.
 function buildNums(contribs, stats) {
@@ -551,67 +513,6 @@ function buildNums(contribs, stats) {
   document.getElementById('gn-bar')?.style.setProperty('--w', `${best ? Math.round((current / best) * 100) : 0}%`);
 }
 
-// the numbers panel is a link to /stats/; this line says so
-function statsMore() {
-  const more = document.createElement('span');
-  more.className = 'stat-more';
-  more.textContent = 'all stats →';
-  return more;
-}
-
-function observeCountUp(root) {
-  const targets = root.querySelectorAll('[data-count-to]');
-  if (!targets.length) return;
-  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    targets.forEach(el => { el.textContent = el.dataset.countTo; });
-    return;
-  }
-  const io = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      obs.unobserve(entry.target);
-      countUp(entry.target, Number(entry.target.dataset.countTo));
-    });
-  }, { threshold: 0.4 });
-  targets.forEach(el => io.observe(el));
-}
-
-function countUp(el, target) {
-  const duration = 900;
-  const start = performance.now();
-  const step = (now) => {
-    const t = Math.min(1, (now - start) / duration);
-    // easeOutCubic
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = Math.round(target * eased);
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-function buildSparkline(days) {
-  if (!days?.length) return null;
-  const max = Math.max(1, ...days.map(d => d.count));
-  const w = 120, h = 24, barW = w / days.length;
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  svg.setAttribute('class', 'sparkline');
-  svg.setAttribute('preserveAspectRatio', 'none');
-  days.forEach((d, i) => {
-    const barH = Math.max(1, (d.count / max) * (h - 2));
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    rect.setAttribute('x', i * barW);
-    rect.setAttribute('y', h - barH);
-    rect.setAttribute('width', Math.max(1, barW - 1));
-    rect.setAttribute('height', barH);
-    rect.setAttribute('rx', 0.5);
-    rect.setAttribute('class', d.count ? 'bar' : 'bar bar-empty');
-    svg.appendChild(rect);
-  });
-  svg.setAttribute('aria-label', 'Last 30 days of contributions');
-  return svg;
-}
-
 /* ---------- Fallback: events-only graph/stats if the contributions API is down ---------- */
 
 function buildGraphFromEvents(events) {
@@ -641,32 +542,6 @@ function buildGraphFromEvents(events) {
     days.push({ date: iso, count, level });
   }
   buildGraph(days.map(d => d.level === -1 ? { future: true } : d));
-}
-
-function buildStatsFromEvents(events) {
-  const statsEl = document.getElementById('contrib-stats');
-  if (!statsEl) return;
-
-  const dayCounts = {};
-  events.forEach(e => {
-    const day = e.created_at.slice(0, 10);
-    dayCounts[day] = (dayCounts[day] || 0) + 1;
-  });
-
-  const stats = [
-    { num: String(events.length),                 label: 'events'      },
-    { num: String(Object.keys(dayCounts).length), label: 'active days' },
-  ];
-
-  stats.forEach(({ num, label }) => {
-    const wrap = document.createElement('div');
-    wrap.className = 'stat';
-    const n = document.createElement('span'); n.className = 'stat-num'; n.textContent = num;
-    const l = document.createElement('span'); l.className = 'stat-label'; l.textContent = label;
-    wrap.append(n, l);
-    statsEl.appendChild(wrap);
-  });
-  statsEl.appendChild(statsMore());
 }
 
 /* ---------- Activity feed ---------- */

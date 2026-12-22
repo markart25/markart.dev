@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script>document.documentElement.classList.add('js');</script>
-  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>home server · markart.dev</title>
@@ -21,68 +19,45 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=26">
-  <script src="/theme.js?v=15"></script>
+  <link rel="stylesheet" href="/style.css?v=27">
+  <script src="/theme.js?v=16"></script>
   <style>
-    /* ---------- Page-local styles (hs- prefix) ---------- */
-    .hs-fanout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.1rem 0; }
-    .hs-fanout .sd-layer { flex-direction: column; align-items: flex-start; gap: 0.25rem; min-height: 4.75rem; }
-    .hs-fanout .sd-layer .sd-note { font-size: 0.7rem; }
-
-    /* Tree connector above fanout: vertical stem, then horizontal spread */
-    .hs-tree { position: relative; height: 1.4rem; margin: 0.1rem 0; }
-    .hs-tree::before, .hs-tree::after { content: ""; position: absolute; box-sizing: border-box; }
-    .hs-tree::before { top: 0; left: 50%; width: 0; height: 0.7rem; border-left: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
-    .hs-tree::after  { top: 0.7rem; left: 16.6%; right: 16.6%; height: 0.7rem; border-top: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-left: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-right: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-radius: 0.35rem 0.35rem 0 0; }
-
-    /* Three ticks dropping into each branch */
-    .hs-ticks { position: relative; height: 0.6rem; margin: -0.05rem 0 0.1rem; }
-    .hs-ticks::before, .hs-ticks::after, .hs-ticks > span { content: ""; position: absolute; top: 0; width: 0; height: 0.6rem; border-left: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
-    .hs-ticks::before { left: 16.6%; } .hs-ticks > span { left: 50%; } .hs-ticks::after { left: 83.3%; }
-
-    .hs-shared { border-style: dashed !important; background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03) !important; }
-    .hs-shared .sd-note { font-style: italic; }
-
-    .hs-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted-soft); margin: 0.6rem 0 1.25rem; }
-    .hs-legend span::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; margin-right: 0.35rem; vertical-align: middle; }
-    .hs-legend .lg-net::before  { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
-    .hs-legend .lg-host::before { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25); border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
-    .hs-legend .lg-disk::before { background: transparent; border: 1px dashed rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); }
-
-    /* Deployment flow: five horizontal stages */
-    .hs-deploy { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; align-items: stretch; margin: 1.5rem 0 0.5rem; }
-    .hs-stage { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 0.75rem 0.85rem; display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); }
-    .hs-stage + .hs-stage::before { content: "→"; position: absolute; left: -0.55rem; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 0.9rem; line-height: 1; background: var(--bg); padding: 0 0.1rem; }
-    .hs-stage-num   { font-size: 0.65rem; letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase; }
-    .hs-stage-title { font-size: 0.82rem; color: var(--text); font-weight: 600; }
-    .hs-stage-note  { font-size: 0.7rem; color: var(--muted-soft); line-height: 1.35; }
-    .hs-deploy-caption { font-size: 0.78rem; color: var(--muted-soft); font-family: var(--font-mono); margin: 0.25rem 0 1.5rem; text-align: center; }
-
-    /* Service cards grid */
-    .hs-services { list-style: none; padding: 0; margin: 1rem 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.75rem; }
-    .hs-service { display: grid; grid-template-columns: 2.25rem 1fr; grid-template-rows: auto 1fr; gap: 0.35rem 0.75rem; padding: 0.85rem 0.95rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: border-color .18s, transform .18s; }
-    .hs-service:hover { border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); transform: translateY(-1px); }
-    .hs-service-badge { grid-row: span 2; display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1); border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3); color: var(--accent); font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; }
-    .hs-service-name { font-weight: 600; color: var(--text); line-height: 1.2; }
-    .hs-service-name .hs-tag { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; margin-left: 0.4rem; padding: 0.08rem 0.35rem; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--muted-soft); vertical-align: middle; }
-    .hs-service-name .hs-tag.public { color: var(--accent); border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5); }
-    .hs-service-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.45; margin: 0; }
-
-    /* Lessons list */
-    .hs-lessons { list-style: none; padding: 0; margin: 1rem 0 1.5rem; counter-reset: lesson; display: grid; gap: 0.75rem; }
-    .hs-lessons > li { counter-increment: lesson; display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.6rem 0.9rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.55); border-radius: var(--radius-sm); }
-    .hs-lessons > li::before { content: counter(lesson, decimal-leading-zero); grid-row: span 2; align-self: start; font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); padding-top: 0.15rem; letter-spacing: 0.05em; }
-    .hs-lesson-title { font-weight: 600; color: var(--text); margin: 0; }
-    .hs-lesson-body  { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 0; line-height: 1.55; }
-
-    @media (max-width: 720px) {
-      .hs-deploy { grid-template-columns: 1fr; }
-      .hs-stage + .hs-stage::before { content: "↓"; left: 50%; top: -0.65rem; transform: translateX(-50%); }
-      .hs-fanout { grid-template-columns: 1fr; }
-      .hs-tree, .hs-ticks { display: none; }
-    }
+    /* only this page (prefix: hs-) */
+    .hs-fanout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .hs-fanout .sd-layer { flex-direction: column; justify-content: flex-start; min-height: 4.6rem; border-top: 2px solid var(--c); }
+    .hs-fanout .sd-label { color: var(--c); }
+    /* the branch from one layer into three */
+    .hs-tree { position: relative; height: 1.5rem; }
+    .hs-tree::before { content: ""; position: absolute; top: 0; left: 50%; height: 0.75rem; border-left: 1px solid var(--accent-line); }
+    .hs-tree::after { content: ""; position: absolute; top: 0.75rem; left: 16.6%; right: 16.6%; height: 0.75rem; border: 1px solid var(--accent-line); border-bottom: 0; }
+    .hs-ticks { display: none; }
+    .hs-shared { border-top-style: dashed; }
+    .hs-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.8rem 0 1.4rem; color: var(--muted); font-size: 14px; }
+    .hs-legend span::before { content: ""; display: inline-block; width: 0.8rem; height: 0; margin-right: 0.45rem; border-top: 3px solid var(--accent); vertical-align: 0.28em; }
+    .hs-legend .lg-host::before { border-color: var(--border-strong); }
+    .hs-legend .lg-disk::before { border-top-style: dashed; border-top-width: 2px; }
+    /* from a push to the page, in five steps */
+    .hs-deploy { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin: 1.5rem 0 0.7rem; }
+    .hs-stage { display: flex; flex-direction: column; padding-top: 0.5rem; border-top: 2px solid var(--c); }
+    .hs-stage-num { color: var(--c); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
+    .hs-stage-title { font-weight: 600; line-height: 1.3; }
+    .hs-stage-note { margin-top: 0.15rem; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+    .hs-deploy-caption { margin: 0 0 1.5rem; color: var(--muted-soft); font-size: 14px; }
+    .hs-services { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 1.8rem; margin: 1rem 0 1.5rem; padding: 0; list-style: none; }
+    .hs-service { display: grid; grid-template-columns: 2.6rem 1fr; align-content: start; margin: 0; padding: 0.8rem 0; border-top: 1px solid var(--border); }
+    .hs-service-badge { grid-row: span 2; color: var(--c); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
+    .hs-service-name { font-weight: 600; line-height: 1.35; }
+    .hs-service-name .hs-tag { margin-left: 0.4rem; color: var(--muted-soft); font-size: 13px; font-weight: 400; }
+    .hs-service-name .hs-tag.public { color: var(--accent); }
+    .hs-service-desc { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+    .hs-lessons { margin: 1rem 0 1.5rem; padding: 0; list-style: none; counter-reset: lesson; }
+    .hs-lessons > li { position: relative; margin: 0; padding: 0.85rem 0 0.85rem 2.6rem; border-top: 1px solid var(--border); counter-increment: lesson; }
+    .hs-lessons > li::before { content: counter(lesson); position: absolute; left: 0; top: 0.68rem; color: var(--c); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
+    .hs-lesson-title { margin: 0; font-weight: 650; }
+    .hs-lesson-body { margin: 0.15rem 0 0; }
+    @media (max-width: 720px) { .hs-deploy, .hs-fanout { grid-template-columns: 1fr; gap: 0.6rem; } .hs-tree { display: none; } }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -90,32 +65,29 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="bar" id="bar">
-    <div class="bar-left">
-      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg></a>
-      <nav class="bar-ws" aria-label="Workspaces">
-        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
-        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
-        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
-        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
-        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
-        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
-        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
-      </nav>
-    </div>
-    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <a class="bar-logo" href="/" data-ws="home" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg><span>mark</span></a>
+    <nav class="bar-nav" aria-label="Sections">
+        <a href="/#about" data-ws="about">about</a>
+        <a href="/#projects" data-ws="projects">projects</a>
+        <a href="/#research" data-ws="research">research</a>
+        <a href="/#activity" data-ws="activity">activity</a>
+        <a href="/#elsewhere" data-ws="elsewhere">elsewhere</a>
+        <a href="/#contact" data-ws="contact">contact</a>
+    </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="win win-doc" id="main" data-app="glow" data-title="~/projects/homeserver/README.md">
+  <main class="win win-doc" id="main">
     <div class="win-head">
       <span class="wh-path">~/projects/homeserver/README.md</span>
       <span class="wh-right">
         <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
-        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close page" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
       </span>
     </div>
     <span class="win-progress" aria-hidden="true"></span>
@@ -320,13 +292,13 @@
 
           <div class="terminal-mock" aria-label="Example deploy log">
             <pre class="tm-body"><span class="tm-prompt">$</span> git push origin main
-    <span class="tm-dim">→ workflow triggered: Build image</span>
-    <span class="tm-good">✓</span> checkout
-    <span class="tm-good">✓</span> refresh contributions.json
-    <span class="tm-good">✓</span> docker push ghcr.io/markart25/markart.dev:latest
-    <span class="tm-dim">… overnight …</span>
-    <span class="tm-good">✓</span> ~05:00 home server pulls :latest
-    <span class="tm-good">✓</span> container restarted on the new image</pre>
+<span class="tm-dim">→ workflow triggered: Build image</span>
+<span class="tm-good">✓</span> checkout
+<span class="tm-good">✓</span> refresh contributions.json
+<span class="tm-good">✓</span> docker push ghcr.io/markart25/markart.dev:latest
+<span class="tm-dim">… overnight …</span>
+<span class="tm-good">✓</span> ~05:00 home server pulls :latest
+<span class="tm-good">✓</span> container restarted on the new image</pre>
           </div>
 
           <h2>Numbers</h2>
@@ -434,12 +406,12 @@
     </div>
   </main>
 
-  <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=25"></script>
-  <script src="/effects.js?v=11"></script>
+  <script src="/dust/shapes.js?v=1"></script>
+  <script src="/dust/dust.js?v=1"></script>
+  <script src="/desk.js?v=26"></script>
+  <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>
   <script src="/reading.js?v=2"></script>
-  <script src="/demos/server.js?v=2"></script>
-  <div id="desk-ready" hidden></div>
+  <script src="/demos/server.js?v=3"></script>
 </body>
 </html>

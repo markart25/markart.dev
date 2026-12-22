@@ -25,7 +25,8 @@
     $('run').textContent = span(now - s.started);
   };
   tick();
-  setInterval(tick, 30000);
+  const clock = setInterval(tick, 30000);
+  window.Desk?.page?.signal.addEventListener('abort', () => clearInterval(clock)); // the page was closed
   $('up-note').textContent = `since the machine last booted, ${when(s.boot)}`;
   $('run-note').textContent = `since this site’s container started, ${when(s.started)}`;
   const gb = s.mem_kb ? `${(s.mem_kb / 1048576).toFixed(1)} GB` : '';

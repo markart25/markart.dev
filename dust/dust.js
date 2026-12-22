@@ -1,0 +1,561 @@
+// dust/dust.js — the dust. One WebGL canvas behind every page, and it stays
+// there while you move around: only what it is forming changes.
+//
+// Every dot has a place it wants to be, a speed, and a colour it is turning
+// into. The graphics card moves them all (transform feedback: a vertex shader
+// writes the next positions into a buffer), so the page's own thread only has
+// to work out a new shape now and then.
+//
+//   Dust.show('/mste/')     form this shape (see shapes.js)
+//   Dust.room(fn)           fn gives the free part of the window, in px:
+//                           { left, top, right, bottom }, or null for none
+//   Dust.dim(fn)            fn gives the elements the dust should fade behind
+//   Dust.settle()           something moved: ask both again
+//   Dust.warm(name)         work a shape out ahead of time
+//
+// Without WebGL 2 (or with a software renderer, which would crawl) there is no
+// canvas: <html> gets the class no-dust and the wallpaper itself is shown.
+
+(() => {
+  const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const { N, make, has, use, ready } = window.DustShapes;
+  const trial = new URLSearchParams(location.search).has('dots'); // the preview tool draws without a graphics card
+  const canvas = document.createElement('canvas');
+  canvas.id = 'dust';
+  canvas.setAttribute('aria-hidden', 'true');
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !trial });
+
+  function plain() { // no dust: the wallpaper, as a picture
+    root.classList.add('no-dust');
+    canvas.remove();
+    const picture = () => {
+      const u = window.__wall.current(), copy = u.startsWith('/wallpapers/') ? `/wallpapers/screen/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp` : u;
+      document.body.style.setProperty('--picture', `url("${copy}")`);
+    };
+    picture();
+    document.addEventListener('wallpaper-change', picture);
+    const nothing = () => {};
+    window.Dust = { ok: false, has, show: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing };
+  }
+  if (!gl) { plain(); return; }
+  document.body.prepend(canvas);
+  canvas.addEventListener('webglcontextlost', () => { stopped = true; plain(); });
+  let stopped = false;
+
+  /* ------------------------------------------------------------------
+     Shaders
+     ------------------------------------------------------------------ */
+  const MOVE = `#version 300 es
+  layout(location=0) in vec3 aPlace; layout(location=1) in vec3 aSpeed; layout(location=2) in vec3 aColour;
+  layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed;
+  uniform float dt, T, age, size, calm;
+  uniform mat3 view, part1, part2;
+  uniform vec3 offset, pointer, wind;
+  out vec3 vPlace, vSpeed, vColour;
+  vec3 curl(vec3 p) {
+    return vec3(sin(p.y * 1.7 + T * .31) + cos(p.z * 2.3 + p.x), sin(p.z * 1.9 - T * .27) + cos(p.x * 2.1), sin(p.x * 1.5 + T * .23) + cos(p.y * 2.6 + p.z));
+  }
+  void main() {
+    vec3 q = toPlace.xyz;
+    int group = int(toPlace.w + .5);
+    if (group == 1) q = part1 * q;
+    else if (group == 2) q = part2 * q;
+    else if (group == 3) { float r = length(q.xz), a = T * .2 / pow(max(r, .16), 1.2), c = cos(a), s = sin(a); q.xz = mat2(c, s, -s, c) * q.xz; }
+    else if (group == 4) q.y = mod(q.y + 1.1 - T * (.22 + seed.x * .16), 2.2) - 1.1;
+    else if (group == 5) q.y += sin(q.x * 3.1 + T * 1.1) * .15 + cos(q.z * 3.7 + T * .8) * .12;
+    else if (group == 6) q.y = mod(q.y - .08 - T * (.22 + seed.x * .16), 1.02) + .08;
+    if (group == 9) q += curl(q * .7 + seed.xyz * 2.) * .16;
+    else q = view * q * size + offset;
+
+    // a spring to where it belongs. Just after a change (age) it is weak and the air is rough
+    float wait = seed.z * .5, k = smoothstep(wait, wait + .55, age), rough = exp(-age * 1.5);
+    vec3 pull = (q - aPlace) * (4. + 30. * k) - aSpeed * (3.2 + 7. * k) + curl(aPlace * 1.25 + seed.xyz * .6) * (5.5 * rough + .05);
+    // the pointer pushes it aside, and drags it along
+    float z = 3.2 / (3.2 - aPlace.z);
+    vec2 d = aPlace.xy * z - pointer.xy;
+    float near = exp(-dot(d, d) * 22.) * pointer.z;
+    pull.xy += (normalize(d + 1e-4) * 13. + wind.xy * 5.) * near;
+    pull.z += near * 6. * (seed.y - .3);
+    vSpeed = aSpeed + pull * dt;
+    vPlace = aPlace + vSpeed * dt;
+    if (calm > .5) { vPlace = q; vSpeed = vec3(0); }
+    vColour = calm > .5 ? toColour.rgb : mix(aColour, toColour.rgb, 1. - exp(-dt * (2. + seed.w * 3.)));
+  }`;
+  const NOTHING = `#version 300 es
+  precision lowp float; out vec4 c; void main() { c = vec4(0); }`;
+  const DOTS = `#version 300 es
+  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed;
+  uniform float aspect, px, T, light;
+  uniform vec4 quiet[5];
+  out vec4 vColour;
+  void main() {
+    float z = 3.2 / max(.2, 3.2 - aPlace.z);
+    vec2 p = aPlace.xy * z;
+    p.x /= aspect;
+    gl_Position = vec4(p, 0., 1.);
+    float big = step(1.9, toColour.a);
+    gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.);
+    float a = mix(.8, .1, big) * (.82 + .18 * sin(T * (1. + seed.x * 2.) + seed.y * 6.3)) * clamp(.35 + z * .6, 0., 1.35);
+    for (int i = 0; i < 5; i++) { // fainter behind the words
+      vec2 e = abs(p - quiet[i].xy) - quiet[i].zw;
+      a *= mix(.09, 1., smoothstep(-.03, .1, max(e.x, e.y)));
+    }
+    vColour = vec4(aColour, a);
+  }`;
+  const DOT = `#version 300 es
+  precision highp float; in vec4 vColour; uniform float light; out vec4 c;
+  void main() {
+    float a = vColour.a * smoothstep(.5, .18, length(gl_PointCoord - .5));
+    c = light > .5 ? vec4(vColour.rgb * min(a, 1.), min(a, 1.)) : vec4(vColour.rgb * a, a);
+  }`;
+  const SCREEN = `#version 300 es
+  out vec2 uv; void main() { uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(uv * 2. - 1., 0., 1.); }`;
+  const BLUR = `#version 300 es
+  precision highp float; in vec2 uv; uniform sampler2D image; uniform vec2 dir; out vec4 c;
+  void main() {
+    c = texture(image, uv) * .2;
+    for (int i = 1; i < 5; i++) { float w = .2 * exp(-float(i * i) * .13); c += (texture(image, uv + dir * float(i)) + texture(image, uv - dir * float(i))) * w; }
+    c *= .72;
+  }`;
+  const FINISH = `#version 300 es
+  precision highp float; in vec2 uv; uniform sampler2D image, glow; uniform vec3 ground, c1, c2; uniform float light, T, aspect; out vec4 c;
+  float spot(vec2 p, vec2 at, float k) { vec2 d = p - at; return exp(-dot(d, d) * k); }
+  void main() {
+    vec4 s = texture(image, uv);
+    vec2 p = (uv * 2. - 1.) * vec2(aspect, 1.);
+    float a = spot(p, vec2(sin(T * .07) * aspect * .7, .55), .75), b = spot(p, vec2(cos(T * .05) * aspect * .8, -.8), .7);
+    if (light > .5) {
+      vec3 g = mix(mix(ground, c1, a * .12), c2, b * .12);
+      c = vec4(g * (1. - min(s.a, 1.)) + s.rgb, 1.);
+    } else {
+      vec3 g = ground + (c1 * a + c2 * b) * .085, h = s.rgb * .9 + texture(glow, uv).rgb * .95;
+      float m = max(h.r, max(h.g, h.b)) + 1e-4, k = 1. - exp(-m * 1.35);
+      h = mix(h / m, vec3(1.), smoothstep(1.6, 7., m) * .42) * k; // very bright dust goes white, but not all the way
+      c = vec4(g * (1. - k * .8) + h, 1.);
+    }
+    c.rgb += (fract(sin(dot(uv, vec2(12.98, 78.23))) * 43758.5) - .5) / 255.;
+  }`;
+  function program(vertex, fragment, outputs) {
+    const p = gl.createProgram();
+    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, source);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    if (outputs) gl.transformFeedbackVaryings(p, outputs, gl.INTERLEAVED_ATTRIBS);
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+    const at = {};
+    return { p, u: (name) => (at[name] ??= gl.getUniformLocation(p, name)) };
+  }
+  const move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour']), dots = program(DOTS, DOT), blur = program(SCREEN, BLUR), finish = program(SCREEN, FINISH);
+
+  /* ------------------------------------------------------------------
+     Buffers: two copies of the dots, one read while the other is written
+     ------------------------------------------------------------------ */
+  const buffer = (data, usage = gl.DYNAMIC_DRAW) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+    return b;
+  };
+  const spread = (k) => (Math.random() * 2 - 1) * k, begin = new Float32Array(N * 9);
+  for (let i = 0; i < N; i++) { begin[i * 9] = spread(3); begin[i * 9 + 1] = spread(2); begin[i * 9 + 2] = spread(1.7); }
+  const state = [buffer(begin, gl.DYNAMIC_COPY), buffer(begin, gl.DYNAMIC_COPY)];
+  const toPlace = buffer(new Float32Array(N * 4)), toColour = buffer(new Float32Array(N * 4)), seeds = buffer(new Float32Array(N * 4).map(Math.random), gl.STATIC_DRAW);
+  const arrays = state.map((b) => {
+    const v = gl.createVertexArray();
+    gl.bindVertexArray(v);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
+    [toPlace, toColour, seeds].forEach((x, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 0, 0); });
+    return v;
+  });
+  const empty = gl.createVertexArray(), feedback = gl.createTransformFeedback();
+
+  const wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+  let frames = [], W = 0, H = 0, ratio = Math.min(innerWidth <= 900 ? 2 : 1.5, devicePixelRatio);
+  const target = (w, h) => {
+    const t = gl.createTexture(), f = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    if (wide) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    return { t, f, w, h };
+  };
+  function fit() {
+    const w = Math.max(4, Math.floor(canvas.clientWidth * ratio)), h = Math.max(4, Math.floor(canvas.clientHeight * ratio));
+    if (w === W && h === H) return;
+    W = canvas.width = w;
+    H = canvas.height = h;
+    frames.forEach((f) => { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); });
+    frames = [target(w, h), target(w >> 2, h >> 2), target(w >> 2, h >> 2)];
+  }
+
+  /* ------------------------------------------------------------------
+     Colours, from theme.js
+     ------------------------------------------------------------------ */
+  const unit = (c) => c.map((v) => v / 255);
+  let palette, groundTo, ground;
+  const isLight = () => root.dataset.theme === 'light';
+  const readColours = () => { const c = window.__wall.colours(); if (!c) return; palette = c.pal.map(unit); groundTo = unit(c.bg); ground ||= [...groundTo]; };
+  palette = Array(5).fill([0.6, 0.7, 1]);
+  groundTo = [0.04, 0.05, 0.07];
+  readColours();
+  ground ||= [...groundTo];
+  function ramp(t, out) {
+    t = Math.max(0, Math.min(0.9999, t)) * 4;
+    const i = Math.floor(t), f = t - i, a = palette[i], b = palette[i + 1];
+    for (let j = 0; j < 3; j++) out[j] = a[j] + (b[j] - a[j]) * f;
+  }
+
+  /* ------------------------------------------------------------------
+     The shape: where it goes in the window, and how big
+     ------------------------------------------------------------------ */
+  const WORDS = new Set(['hello', 'contact']); // drawn to fit the room, with the wallpaper across the whole window
+  const FROM_WALL = ['hello', 'contact', '/wallpapers/'];
+  const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.95, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const aspect = () => innerWidth / innerHeight;
+  const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / innerHeight * 2];
+  let scene = null, askRoom = () => ({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }), askQuiet = () => [];
+  let offset = [0, 0, 0], offsetTo = [0, 0, 0], size = 1, sizeTo = 1, seen = true, builtAt = 0;
+  const quiet = new Float32Array(20);
+  function measure(name) {
+    const r = askRoom(name);
+    if (!r) return null;
+    const [x0, y0] = toDust(r.left, r.top), [x1, y1] = toDust(r.right, r.bottom);
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(0.2, x1 - x0), h: Math.max(0.2, y0 - y1) };
+  }
+  const wordRoom = (r) => { const w = Math.min(r.w, 2.5, r.h * 2.3); return { x: root.classList.contains('desk') ? r.x - r.w / 2 + w / 2 : r.x, y: r.y, w }; };
+  function settle(jump) {
+    const r = scene && measure(scene);
+    seen = !!r;
+    if (!r) return;
+    if (WORDS.has(scene)) { offsetTo = [0, r.y - builtAt, 0]; sizeTo = 1; }
+    else { offsetTo = [r.x, r.y, 0]; sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (SIZE[scene] || 1), (r.w - 0.16) / 2 / shapeOf(scene).reach); }
+    if (jump) { offset = [...offsetTo]; size = sizeTo; }
+    quiet.fill(0);
+    for (let i = 0; i < 5; i++) quiet[i * 4] = quiet[i * 4 + 1] = 99;
+    let i = 0;
+    for (const e of askQuiet(scene)) {
+      const b = e?.getBoundingClientRect();
+      if (!b || !b.width || !b.height || i === 5) continue;
+      quiet.set([(b.left + b.right) / innerWidth - 1, 1 - (b.top + b.bottom) / innerHeight, b.width / innerWidth + 0.012, b.height / innerHeight + 0.014], i++ * 4);
+    }
+    redraw = 3;
+  }
+
+  /* ------------------------------------------------------------------
+     Changing shape
+     ------------------------------------------------------------------ */
+  const shapes = new Map();
+  // how far out a shape goes to the sides when it is turned a little, without its loose dots
+  function reachOf(place) {
+    const far = [];
+    for (let i = 0; i < N; i += 19) { const x = place[i * 4], z = place[i * 4 + 2]; if (place[i * 4 + 3] !== 9) far.push(Math.abs(x) * 0.95 + Math.abs(z) * 0.32); }
+    return Math.max(0.3, far.sort((a, b) => a - b)[Math.floor(far.length * 0.995)] * 1.05);
+  }
+  function shapeOf(name) {
+    let s = shapes.get(name);
+    if (!s) {
+      const room = WORDS.has(name) ? wordRoom(measure(name) || { x: 0, y: 0, w: 2, h: 1 }) : null;
+      s = make(name, room);
+      if (room) s.at = room.y; else s.reach = reachOf(s.place);
+      shapes.set(name, s);
+      if (shapes.size > 9) shapes.delete([...shapes.keys()].find((k) => k !== name && k !== scene));
+    }
+    return s;
+  }
+  let age = 0, count = N, redraw = 3;
+  function upload(soft) {
+    const { place, look, at } = shapeOf(scene), colours = new Float32Array(N * 4), light = isLight(), c = [0, 0, 0];
+    if (at !== undefined) builtAt = at;
+    for (let i = 0; i < N * 4; i += 4) {
+      let bright = look[i + 1];
+      const own = look[i + 3];
+      if (own >= 0) { c[0] = (own >> 16) / 255; c[1] = ((own >> 8) & 255) / 255; c[2] = (own & 255) / 255; } else ramp(look[i], c);
+      if (light) { // on paper, brighter means darker ink
+        const k = own >= 0 ? Math.min(1, bright) : 0.45 + Math.min(1, bright) * 0.55, dark = own >= 0 ? 0.8 : 1;
+        for (let j = 0; j < 3; j++) c[j] = 1 - (1 - c[j] * dark) * k;
+        bright = 1;
+      }
+      colours[i] = c[0] * bright; colours[i + 1] = c[1] * bright; colours[i + 2] = c[2] * bright; colours[i + 3] = look[i + 2];
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, toPlace);
+    gl.bufferData(gl.ARRAY_BUFFER, place, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, toColour);
+    gl.bufferData(gl.ARRAY_BUFFER, colours, gl.DYNAMIC_DRAW);
+    age = soft ? Math.min(age, 0.55) : 0;
+  }
+
+  // what some shapes are made from, fetched when one of them comes up
+  const pixels = (src) => new Promise((done, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      g.drawImage(img, 0, 0);
+      done({ d: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height });
+    };
+    img.onerror = fail;
+    img.src = src;
+  });
+  const once = {};
+  const getWall = () => { const u = window.__wall.current(); if (once.wallOf !== u) { once.wallOf = u; once.wall = pixels(window.__wall.thumb(u)).then((wall) => use({ wall })); } return once.wall; };
+  const fonts = () => (once.fonts ||= Promise.all(['800 100px Onest', '700 30px Onest', '600 30px "JetBrains Mono"', '800 30px "JetBrains Mono"'].map((f) => document.fonts.load(f))).catch(() => {}));
+  const needs = (name) => {
+    const list = [fonts()];
+    if (FROM_WALL.includes(name)) list.push(getWall());
+    if (name === 'about' || name === '/handheld-gps/') list.push(once.land ||= pixels('/dust/land.png').then((land) => use({ land })));
+    if (name === 'activity' || name === '/stats/') list.push(once.days ||= fetch('/contributions.json').then((r) => r.json()).then((d) => use({ days: d.contributions })));
+    return Promise.all(list);
+  };
+
+  let first = true, asked = null, startedAt = 0;
+  async function show(name) {
+    if (name === asked) return;
+    asked = name;
+    try { await needs(name); } catch (e) { console.warn('dust:', e); }
+    if (asked !== name || stopped) return;
+    if (!ready(name)) name = 'none';
+    scene = name;
+    const r = measure(name);
+    seen = !!r;
+    upload(false);
+    settle(first);
+    if (first) { first = false; startedAt = performance.now(); if (trial) age = 9; requestAnimationFrame(frame); }
+  }
+  const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const warm = (name) => { if (!shapes.has(name) && has(name)) needs(name).then(() => later(() => { if (!shapes.has(name) && ready(name)) shapeOf(name); }, { timeout: 1200 })).catch(() => {}); };
+
+  document.addEventListener('colours', () => { readColours(); if (scene) upload(true); redraw = 3; });
+  document.addEventListener('wallpaper-change', () => getWall().then(() => {
+    FROM_WALL.forEach((k) => shapes.delete(k));
+    if (FROM_WALL.includes(scene)) upload(true);
+    redraw = 3;
+  }).catch(() => {}));
+  let resizing = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizing);
+    resizing = setTimeout(() => {
+      // phones: the address bar sliding away is not a new window size
+      if (Math.abs(innerWidth - lastWidth) > 1 || Math.abs(innerHeight - lastHeight) > 120) {
+        lastWidth = innerWidth;
+        lastHeight = innerHeight;
+        WORDS.forEach((k) => shapes.delete(k));
+        if (WORDS.has(scene)) upload(true);
+      }
+      settle();
+    }, 140);
+  });
+  let lastWidth = innerWidth, lastHeight = innerHeight;
+
+  /* ------------------------------------------------------------------
+     The pointer pushes the dust; dragging turns the shape
+     ------------------------------------------------------------------ */
+  let mouse = null, wind = [0, 0], yaw = 0, pitch = 0, spin = 0, drag = null, gaze = [0, 0], onSwipe = null, awake = performance.now();
+  const wake = () => { awake = performance.now(); };
+  for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(ev, wake, { passive: true, capture: true });
+  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), id: e.pointerId }; });
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' && !drag) return;
+    const p = toDust(e.clientX, e.clientY);
+    if (mouse) wind = [wind[0] * 0.5 + (p[0] - mouse[0]) * 12, wind[1] * 0.5 + (p[1] - mouse[1]) * 12];
+    mouse = p;
+    if (!drag || e.pointerId !== drag.id) return;
+    spin = (e.clientX - drag.x) * 0.0075;
+    yaw += spin;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch + (e.clientY - drag.y) * 0.0055));
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    redraw = 3;
+  });
+  const letGo = (e) => {
+    if (drag && e.type === 'pointerup' && e.pointerType === 'touch') {
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (onSwipe && Math.max(Math.abs(dx), Math.abs(dy)) > 60 && performance.now() - drag.t < 420) { yaw = 0; onSwipe(Math.abs(dx) > Math.abs(dy) ? -Math.sign(dx) : -Math.sign(dy), Math.abs(dx) > Math.abs(dy)); }
+    }
+    if (e.pointerType === 'touch') mouse = null;
+    drag = null;
+  };
+  addEventListener('pointerup', letGo);
+  addEventListener('pointercancel', letGo);
+  document.addEventListener('pointerleave', () => { mouse = null; });
+
+  /* ------------------------------------------------------------------
+     How each shape turns, and what its moving parts do
+     ------------------------------------------------------------------ */
+  const mul = (a, b) => { const r = []; for (let c = 0; c < 3; c++) for (let i = 0; i < 3; i++) r.push(a[i] * b[c * 3] + a[3 + i] * b[c * 3 + 1] + a[6 + i] * b[c * 3 + 2]); return r; };
+  const rx = (a) => [1, 0, 0, 0, Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a)];
+  const ry = (a) => [Math.cos(a), 0, -Math.sin(a), 0, 1, 0, Math.sin(a), 0, Math.cos(a)];
+  const rz = (a) => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1];
+  const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1], sway = (tip, mid, by, speed) => (t) => mul(rx(tip), ry(mid + Math.sin(t * speed) * by));
+  const terrain = sway(0.55, 0, 0.45, 0.13);
+  const TURN = {
+    about: sway(0.62, -0.85, 0.5, 0.16),
+    activity: terrain,
+    '/stats/': terrain,
+    elsewhere: (t) => mul(rx(0.42), ry(t * 0.16)),
+    '/dice-bot/': (t) => mul(rx(0.5 + t * 0.42), mul(ry(t * 0.55), rz(t * 0.2))),
+    '/tennis/': (t) => mul(rx(t * 0.35), ry(t * 0.5)),
+    '/unixporn-dots/': sway(0.62, 0, 0.4, 0.14),
+    '/pico-adblocker/': sway(0.42, -0.4, 0.3, 0.2),
+    '/handheld-gps/': (t) => mul(rx(0.25), ry(t * 0.12)),
+    '/homeserver/': sway(0.22, -0.42, 0.32, 0.22),
+    '/markart-dev/': sway(0.12, 0, 0.7, 0.35),
+    '/markfolio/': sway(0.08, -0.5, 0.22, 0.25),
+    '/shellfish/': sway(-0.1, 0, 0.62, 0.28),
+    '/glare/': () => STILL,
+    '/research/nbody/': () => rx(0.72),
+    '/research/shannon-entropy/': () => rx(0.3),
+    '/research/scaling-laws/': sway(0.2, -0.3, 0.26, 0.22),
+    '/research/p-vs-np/': (t) => mul(rx(0.3), ry(t * 0.18)),
+    '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
+    '/now/': (t) => mul(rx(0.16), ry(t * 0.2)),
+    '/devices/': sway(0.24, -0.3, 0.28, 0.2),
+    '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
+    '/solutions/': (t) => mul(rx(0.52), ry(0.7 + t * 0.14)),
+    '/wallpapers/': sway(0.04, 0, 0.3, 0.25),
+    '/resources/': sway(0.78, 0, 0.4, 0.2),
+    '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),
+  };
+  const quarter = (t) => { const k = (t / 2.2) % 1, e = k < 0.45 ? 0 : Math.min(1, (k - 0.45) / 0.4); return (Math.floor(t / 2.2) + e * e * (3 - 2 * e)) * Math.PI / 2; };
+  const PART = {
+    '/vibe/': () => { const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000; return [rz(-(d.getMinutes() + s / 60) / 60 * Math.PI * 2), rz(-s / 60 * Math.PI * 2)]; }, // the clock's hands
+    '/glare/': () => [mul(ry(gaze[0] * 0.62), rx(-gaze[1] * 0.5)), STILL], // it watches the pointer
+    '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7) * 3)); return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.18, 1], STILL]; }, // happy, sad
+    '/handheld-gps/': (t) => [mul(rx(0.9), ry(t * 0.45)), mul(rx(-0.7), mul(rz(0.5), ry(-t * 0.36)))],
+    '/solutions/': (t) => [ry(quarter(t)), STILL],
+  };
+
+  /* ------------------------------------------------------------------
+     A frame
+     ------------------------------------------------------------------ */
+  let read = 0, last = 0, T = 0, skip = false;
+  // Too slow for this many dots? Draw fewer, then fewer pixels. If that didn't
+  // help it wasn't the dust (a browser saving battery, say), so put it back.
+  let slow = 16, watched = 0, before = null;
+  function pace(ms) {
+    if (trial || calm.matches) return;
+    slow += (Math.min(ms, 120) - slow) * 0.04;
+    if (++watched < 110) return;
+    if (before && slow > before.slow * 0.88) { ({ count, ratio } = before); watched = -1e9; return; }
+    if (slow < 25) return;
+    before = { slow, count, ratio };
+    if (count > 30000) count = Math.floor(count * 0.55); else if (ratio > 0.7) ratio *= 0.7; else { watched = -1e9; return; }
+    watched = 0;
+  }
+
+  function frame(now) {
+    if (stopped) return;
+    requestAnimationFrame(frame);
+    const ms = now - last, still = calm.matches;
+    if (document.hidden || !seen) { last = now; return; }
+    if (still && redraw <= 0) { last = now; return; }
+    if (now - awake > 30000 && (skip = !skip)) return; // nobody has touched anything for a while: half the frames
+    last = now;
+    redraw--;
+    const dt = Math.min(0.033, ms / 1000 || 0.016);
+    if (now - startedAt > 3000 && ms < 400) pace(ms);
+    if (!still) T += dt;
+    age += dt;
+    fit();
+    const ease = still ? 1 : 1 - Math.exp(-dt * (root.classList.contains('desk') ? 4.5 : 14));
+    for (let i = 0; i < 3; i++) { offset[i] += (offsetTo[i] - offset[i]) * ease; ground[i] += (groundTo[i] - ground[i]) * (still ? 1 : 1 - Math.exp(-dt * 4.5)); }
+    size += (sizeTo - size) * ease;
+    if (!drag) { yaw += spin; spin *= 0.94; yaw *= 1 - dt * 0.35; pitch *= 1 - dt * 0.6; }
+    wind[0] *= 0.86;
+    wind[1] *= 0.86;
+    const look = mouse ? [(mouse[0] - offset[0]) / 1.2, mouse[1] - offset[1]] : [Math.sin(T * 0.6) * 0.7, Math.sin(T * 0.43) * 0.35];
+    for (let i = 0; i < 2; i++) gaze[i] += (Math.max(-1, Math.min(1, look[i])) - gaze[i]) * (1 - Math.exp(-dt * 7));
+    const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
+    const view = WORDS.has(scene) ? mul(rx(-my * 0.04), ry(mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
+    const [part1, part2] = PART[scene]?.(T) || [STILL, STILL], light = isLight() ? 1 : 0;
+
+    gl.useProgram(move.p);
+    gl.uniform1f(move.u('dt'), dt);
+    gl.uniform1f(move.u('T'), T);
+    gl.uniform1f(move.u('age'), age);
+    gl.uniform1f(move.u('size'), size);
+    gl.uniform1f(move.u('calm'), still || trial ? 1 : 0);
+    gl.uniformMatrix3fv(move.u('view'), false, view);
+    gl.uniformMatrix3fv(move.u('part1'), false, part1);
+    gl.uniformMatrix3fv(move.u('part2'), false, part2);
+    gl.uniform3f(move.u('offset'), ...offset);
+    gl.uniform3f(move.u('pointer'), mouse?.[0] ?? 9, mouse?.[1] ?? 9, mouse && !drag && scene !== '/glare/' ? 1 : 0);
+    gl.uniform3f(move.u('wind'), wind[0], wind[1], 0);
+    gl.bindVertexArray(arrays[read]);
+    gl.enable(gl.RASTERIZER_DISCARD);
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, feedback);
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, state[1 - read]);
+    gl.beginTransformFeedback(gl.POINTS);
+    gl.drawArrays(gl.POINTS, 0, count);
+    gl.endTransformFeedback();
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+    gl.disable(gl.RASTERIZER_DISCARD);
+    read = 1 - read;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frames[0].f);
+    gl.viewport(0, 0, W, H);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    if (light) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(dots.p);
+    gl.uniform1f(dots.u('aspect'), aspect());
+    gl.uniform1f(dots.u('px'), H / 900 * (innerWidth <= 900 ? 1.25 : 1.45) * Math.min(1.7, Math.sqrt(160000 / Math.max(count, innerWidth <= 900 ? 160000 : 0))));
+    gl.uniform1f(dots.u('T'), T);
+    gl.uniform1f(dots.u('light'), light);
+    gl.uniform4fv(dots.u('quiet'), quiet);
+    gl.bindVertexArray(arrays[read]);
+    gl.drawArrays(gl.POINTS, 0, count);
+    gl.disable(gl.BLEND);
+    gl.bindVertexArray(empty);
+
+    if (!light) { // the glow: blurred twice, wider the second time
+      gl.useProgram(blur.p);
+      gl.uniform1i(blur.u('image'), 0);
+      gl.viewport(0, 0, frames[1].w, frames[1].h);
+      for (const [from, to, x, y] of [[0, 1, 1.4, 0], [1, 2, 0, 1.4], [2, 1, 2.8, 0], [1, 2, 0, 2.8]]) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, frames[to].f);
+        gl.bindTexture(gl.TEXTURE_2D, frames[from].t);
+        gl.uniform2f(blur.u('dir'), x / frames[1].w, y / frames[1].h);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(finish.p);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, frames[2].t);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, frames[0].t);
+    gl.uniform1i(finish.u('image'), 0);
+    gl.uniform1i(finish.u('glow'), 1);
+    gl.uniform3f(finish.u('ground'), ...ground);
+    gl.uniform3f(finish.u('c1'), ...palette[1]);
+    gl.uniform3f(finish.u('c2'), ...palette[3]);
+    gl.uniform1f(finish.u('light'), light);
+    gl.uniform1f(finish.u('T'), T);
+    gl.uniform1f(finish.u('aspect'), aspect());
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!drawn && ++painted === 2) { drawn = true; root.classList.add('dusted'); }
+  }
+  let drawn = false, painted = 0;
+  addEventListener('scroll', () => { if (!root.classList.contains('desk')) settle(); }, { passive: true });
+
+  window.Dust = {
+    ok: true,
+    has, show, warm, settle,
+    room: (fn) => { askRoom = fn; },
+    dim: (fn) => { askQuiet = fn; },
+    swipe: (fn) => { onSwipe = fn; },
+    info: () => ({ scene, count, ratio, slow, age, size, reach: shapes.get(scene)?.reach }),
+  };
+})();

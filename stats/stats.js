@@ -2,6 +2,7 @@
 // the GitHub Action) and /contributions.json (the home page's graph data).
 // Both are same-origin, so a visitor never touches GitHub's rate limit.
 (async () => {
+  const signal = window.Desk?.page?.signal; // stops when this page is closed
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString('en-GB');
   const el = (tag, cls, text) => {
@@ -13,6 +14,7 @@
 
   const load = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const [stats, contribs] = await Promise.all([window.Desk?.stats?.() ?? load('/stats.json'), load('/contributions.json')]);
+  if (signal?.aborted) return;
   if (!stats && !contribs) { $('stats-offline').hidden = false; return; }
 
   /* ---------- tooltip: one element shared by every mark ---------- */
@@ -33,8 +35,9 @@
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest?.('[data-tip]');
     if (t) showTip(t); else tip.classList.remove('on');
-  });
-  document.addEventListener('scroll', () => tip.classList.remove('on'), true);
+  }, { signal });
+  document.addEventListener('scroll', () => tip.classList.remove('on'), { capture: true, signal });
+  signal?.addEventListener('abort', () => tip.remove());
 
   // every chart also gets its numbers as a small table, so nothing is hover-only
   function tableView(host, head, rows) {

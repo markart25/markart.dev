@@ -85,5 +85,6 @@
   applyColour();
   drawScreen();
   describe();
-  setInterval(() => { if (!document.hidden) drawScreen(); }, 250);
+  const clock = setInterval(() => { if (!document.hidden) drawScreen(); }, 250);
+  window.Desk?.page?.signal.addEventListener('abort', () => clearInterval(clock)); // the page was closed
 })();

@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script>document.documentElement.classList.add('js');</script>
-  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>mste · markart.dev</title>
@@ -21,42 +19,39 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=26">
-  <script src="/theme.js?v=15"></script>
+  <link rel="stylesheet" href="/style.css?v=27">
+  <script src="/theme.js?v=16"></script>
 </head>
 <body class="sub" data-ws="projects">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="bar" id="bar">
-    <div class="bar-left">
-      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg></a>
-      <nav class="bar-ws" aria-label="Workspaces">
-        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
-        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
-        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
-        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
-        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
-        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
-        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
-      </nav>
-    </div>
-    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <a class="bar-logo" href="/" data-ws="home" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg><span>mark</span></a>
+    <nav class="bar-nav" aria-label="Sections">
+        <a href="/#about" data-ws="about">about</a>
+        <a href="/#projects" data-ws="projects">projects</a>
+        <a href="/#research" data-ws="research">research</a>
+        <a href="/#activity" data-ws="activity">activity</a>
+        <a href="/#elsewhere" data-ws="elsewhere">elsewhere</a>
+        <a href="/#contact" data-ws="contact">contact</a>
+    </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="win win-doc" id="main" data-app="glow" data-title="~/projects/mste/README.md">
+  <main class="win win-doc" id="main">
     <div class="win-head">
       <span class="wh-path">~/projects/mste/README.md</span>
       <span class="wh-right">
         <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
-        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close window" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close page" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
       </span>
     </div>
     <span class="win-progress" aria-hidden="true"></span>
@@ -91,222 +86,39 @@
           <!-- ====================================================== -->
           <!-- LIVE EDITOR MOCK — the hero                              -->
           <!-- ====================================================== -->
-          <style>
-            /* Live editor mock — all scoped to .mste-editor */
-            .mste-editor {
-              margin: 2rem 0 2.5rem;
-              font-family: var(--font-mono);
-              font-size: 0.9rem;
-              line-height: 1.55;
-            }
-            .mste-editor .tm-body {
-              padding: 0;
-              font-family: var(--font-mono);
-              white-space: normal;
-            }
-            .mste-ed-title {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              padding: 0.45rem 0.9rem;
-              background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
-              color: var(--text);
-              border-bottom: 1px solid var(--border);
-              font-weight: 500;
-              letter-spacing: 0.02em;
-            }
-            .mste-ed-title .mste-ed-name {
-              color: var(--accent);
-            }
-            .mste-ed-title .mste-ed-meta {
-              color: var(--muted);
-              font-size: 0.78rem;
-            }
-            .mste-ed-pane {
-              padding: 0.65rem 0 0.75rem;
-              background: linear-gradient(
-                180deg,
-                transparent 0,
-                rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03) 100%
-              );
-              line-height: 1.55;
-              /* The shared .tm-body has white-space: pre-wrap, which was causing the
-                 HTML indentation between row divs to render as visible whitespace
-                 between every line. Reset it inside the pane. */
-              white-space: normal;
-            }
-            .mste-ed-row {
-              display: grid;
-              grid-template-columns: 3.2rem 1fr;
-              column-gap: 0.75rem;
-              padding: 0 0.9rem;
-              margin: 0;
-              white-space: pre;
-              line-height: 1.5;
-              min-height: 1.5em;
-            }
-            .mste-ed-row > span { line-height: 1.5; }
-            .mste-ed-row > span:empty::before { content: " "; display: inline-block; height: 1.5em; }
-            .mste-ed-row .mste-ed-ln {
-              color: var(--muted-soft);
-              text-align: right;
-              user-select: none;
-              opacity: 0.75;
-            }
-            .mste-ed-row.mste-ed-active {
-              background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.06);
-              border-left: 2px solid var(--accent);
-              margin-left: -2px;
-            }
-            .mste-ed-row.mste-ed-active .mste-ed-ln {
-              color: var(--accent);
-              opacity: 1;
-            }
-            .mste-ed-code .k { color: var(--accent); font-weight: 500; }      /* keyword */
-            .mste-ed-code .s { color: var(--accent-2); }                       /* string */
-            .mste-ed-code .c { color: var(--muted-soft); font-style: italic; } /* comment */
-            .mste-ed-code .f { color: var(--text); font-weight: 500; }         /* func name */
-            .mste-ed-code .n { color: var(--muted); }                          /* dim */
-
-            .mste-cursor {
-              display: inline-block;
-              width: 0.55em;
-              height: 1.15em;
-              vertical-align: -0.2em;
-              background: var(--accent);
-              margin-left: -0.05em;
-              margin-right: -0.05em;
-              box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
-              animation: mste-blink 1.05s steps(1) infinite;
-            }
-            @keyframes mste-blink {
-              0%, 55% { opacity: 1; }
-              56%, 100% { opacity: 0.1; }
-            }
-
-            .mste-ed-status {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              padding: 0.35rem 0.9rem;
-              background: var(--surface-strong);
-              color: var(--muted);
-              border-top: 1px solid var(--border);
-              font-size: 0.8rem;
-              letter-spacing: 0.03em;
-            }
-            .mste-ed-status .mste-dirty {
-              color: var(--accent-2);
-              font-weight: 600;
-            }
-            .mste-ed-help {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 0.4rem 0.75rem;
-              padding: 0.55rem 0.9rem 0.65rem;
-              background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04);
-              border-top: 1px solid var(--border);
-              font-size: 0.78rem;
-            }
-            .mste-ed-help span {
-              color: var(--muted);
-              white-space: nowrap;
-            }
-            .mste-chip {
-              display: inline-block;
-              padding: 0.05rem 0.4rem;
-              margin-right: 0.3rem;
-              border-radius: 4px;
-              background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.18);
-              color: var(--accent);
-              font-weight: 600;
-              font-family: var(--font-mono);
-              font-size: 0.75rem;
-              border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
-            }
-
-            /* Keybinding grid */
-            .mste-keys {
-              display: grid;
-              grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-              gap: 0.65rem;
-              padding: 0;
-              margin: 1.2rem 0 1.5rem;
-              list-style: none;
-            }
-            .mste-keys li {
-              display: flex;
-              align-items: center;
-              gap: 0.65rem;
-              padding: 0.65rem 0.85rem;
-              background: var(--surface);
-              border: 1px solid var(--border);
-              border-radius: var(--radius-sm);
-              transition: border-color 160ms ease, background 160ms ease;
-            }
-            .mste-keys li:hover {
-              border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.45);
-              background: var(--surface-strong);
-            }
-            .mste-keys .mste-combo {
-              display: inline-flex;
-              align-items: center;
-              gap: 0.15rem;
-              flex-shrink: 0;
-            }
-            .mste-keys .mste-combo .kbd { font-size: 0.72rem; }
-            .mste-keys .mste-plus {
-              color: var(--muted-soft);
-              font-family: var(--font-mono);
-              font-size: 0.75rem;
-            }
-            .mste-keys .mste-k-lbl {
-              color: var(--text);
-              font-size: 0.88rem;
-            }
-
-            /* Palette strip */
-            .mste-palette {
-              display: grid;
-              grid-template-columns: repeat(8, 1fr);
-              gap: 2px;
-              margin: 0.5rem 0 0.25rem;
-              border-radius: var(--radius-sm);
-              overflow: hidden;
-              border: 1px solid var(--border);
-            }
-            .mste-sw {
-              height: 2rem;
-              display: flex;
-              align-items: flex-end;
-              justify-content: center;
-              padding-bottom: 2px;
-              font-family: var(--font-mono);
-              font-size: 0.65rem;
-              color: rgba(255, 255, 255, 0.75);
-              text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-            }
-            .mste-palette.row2 { grid-template-columns: repeat(8, 1fr); }
-            .mste-palette-wrap {
-              margin: 0.75rem 0 1rem;
-            }
-            .mste-palette-cap {
-              display: flex;
-              justify-content: space-between;
-              color: var(--muted-soft);
-              font-family: var(--font-mono);
-              font-size: 0.72rem;
-              margin-top: 0.35rem;
-            }
-
-            @media (max-width: 560px) {
-              .mste-editor { font-size: 0.78rem; }
-              .mste-ed-row { grid-template-columns: 2.4rem 1fr; column-gap: 0.5rem; padding: 0 0.6rem; }
-              .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.6rem; padding-right: 0.6rem; }
-              .mste-ed-help { font-size: 0.7rem; }
-              .mste-sw { font-size: 0; height: 1.5rem; }
-            }
-          </style>
+  <style>
+    /* only this page: the editor, drawn as it looks */
+    .mste-editor { margin: 1.8rem 0 2.2rem; }
+    .mste-editor .tm-body { padding: 0; white-space: normal; }
+    .mste-ed-title, .mste-ed-status { display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 1.1rem; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+    .mste-ed-title .mste-ed-meta { font-weight: 400; }
+    .mste-ed-pane { padding: 0.7rem 0 0.8rem; }
+    .mste-ed-row { display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.9rem; min-height: 1.5em; padding: 0 1.1rem; white-space: pre; }
+    .mste-ed-row > span:empty::before { content: " "; }
+    .mste-ed-ln { color: var(--muted-soft); text-align: right; user-select: none; }
+    .mste-ed-active { background: var(--surface-strong); }
+    .mste-ed-active .mste-ed-ln { color: var(--accent); }
+    .mste-ed-code .k { color: var(--accent); }
+    .mste-ed-code .s { color: var(--accent-2); }
+    .mste-ed-code .c, .mste-ed-code .n { color: var(--muted); }
+    .mste-ed-code .c { font-style: italic; }
+    .mste-cursor { display: inline-block; width: 0.6em; height: 1.2em; margin: 0 -0.05em; background: var(--text); vertical-align: -0.22em; animation: mste-blink 1.05s steps(1) infinite; }
+    @keyframes mste-blink { 56%, 100% { opacity: 0.1; } }
+    .mste-ed-status { background: var(--surface-strong); color: var(--muted); font-weight: 400; }
+    .mste-dirty { color: var(--accent-2); font-weight: 600; }
+    .mste-ed-help { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0.6rem 1.1rem 0.8rem; color: var(--muted); font-size: 12.5px; }
+    .mste-ed-help span { white-space: nowrap; }
+    .mste-chip { margin-right: 0.3rem; color: var(--accent); font-weight: 700; }
+    .mste-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 1.8rem; margin: 1.2rem 0 1.5rem; padding: 0; list-style: none; }
+    .mste-keys li { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; margin: 0; padding: 0.45rem 0; border-top: 1px solid var(--border); }
+    .mste-keys .mste-combo { order: 1; flex: none; }
+    .mste-keys .mste-plus { color: var(--muted-soft); }
+    .mste-palette-wrap { margin: 0.8rem 0 1.1rem; }
+    .mste-palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 4px; }
+    .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; color: rgba(255, 255, 255, 0.9); font: 11px var(--font-mono); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+    .mste-palette-cap { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--muted-soft); font-size: 13.5px; }
+    @media (max-width: 560px) { .mste-editor { font-size: 12px; } .mste-ed-row { grid-template-columns: 1.4rem 1fr; padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
+  </style>
 
           <div class="terminal-mock mste-editor" role="img"
                aria-label="A live mock of the mste editor showing a Python file with a blinking cursor, a status line reading 'Ln 7, Col 14' and a nano-style help bar at the bottom.">
@@ -506,19 +318,18 @@
             </p>
 
     <pre><code># ~/.config/mste/config.conf
-    # values are 0–15 ANSI palette indices
+# values are 0–15 ANSI palette indices
 
-    [ui]
-    title_bar.fg       = 0
-    title_bar.bg       = 4     # blue 'frame'
-    status_bar.fg      = 15
-    status_bar.bg      = 8
-    help_bar.key       = 6     # ctrl-x chip
-    help_bar.label     = 7
-    line_numbers       = 8
-    cursor_line        = 12
-    modified_marker    = 11
-    </code></pre>
+[ui]
+title_bar.fg       = 0
+title_bar.bg       = 4     # blue 'frame'
+status_bar.fg      = 15
+status_bar.bg      = 8
+help_bar.key       = 6     # ctrl-x chip
+help_bar.label     = 7
+line_numbers       = 8
+cursor_line        = 12
+modified_marker    = 11</code></pre>
 
             <p>
               Swap any number, save the file, re-open mste — new look. Change your terminal
@@ -564,11 +375,10 @@
             <p>Prefer pip? The repo installs cleanly too:</p>
 
     <pre><code>git clone https://github.com/markart25/mste
-    cd mste
-    pip install --user .
+cd mste
+pip install --user .
 
-    mste notes.txt
-    </code></pre>
+mste notes.txt</code></pre>
           </section>
 
           <section class="anchor" id="next">
@@ -585,7 +395,7 @@
             </div>
           </section>
 
-          <p><a href="https://github.com/markart25/mste">View on GitHub</a></p>
+          <p class="repo-link"><a href="https://github.com/markart25/mste">View on GitHub</a></p>
         </article>
 
         <footer class="doc-foot">
@@ -598,14 +408,14 @@
     </div>
   </main>
 
-  <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=25"></script>
-  <script src="/copy.js?v=3"></script>
-  <script src="/effects.js?v=11"></script>
+  <script src="/dust/shapes.js?v=1"></script>
+  <script src="/dust/dust.js?v=1"></script>
+  <script src="/desk.js?v=26"></script>
+  <script src="/copy.js?v=4"></script>
+  <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>
   <script src="/reading.js?v=2"></script>
   <script src="/demos/termplay.js?v=1"></script>
   <script src="/demos/os.js?v=1"></script>
-  <div id="desk-ready" hidden></div>
 </body>
 </html>

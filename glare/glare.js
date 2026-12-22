@@ -14,6 +14,7 @@
   const status = host.querySelector('[data-status]');
   const hudEl = host.querySelector('[data-hud]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const signal = window.Desk?.page?.signal; // stops when this page is closed
 
   let x;
   try {
@@ -209,7 +210,7 @@
   });
 
   new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; visible = onScreen && !document.hidden; kick(); }, { threshold: 0.05 }).observe(canvas);
-  document.addEventListener('visibilitychange', () => { visible = onScreen && !document.hidden; kick(); });
+  document.addEventListener('visibilitychange', () => { visible = onScreen && !document.hidden; kick(); }, { signal });
   let lastW = 0;
   new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== lastW) { lastW = w; layout(); if (!running) draw(); } }).observe(canvas);
 

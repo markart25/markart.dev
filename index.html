@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script>document.documentElement.classList.add('js');if(matchMedia('(min-width: 821px) and (min-height: 560px) and (min-aspect-ratio: 4/5)').matches)document.documentElement.classList.add('desk-mode');try{if(!sessionStorage.getItem('booted')&&!sessionStorage.getItem('desk-vt')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('booting');window.__bootFailsafe=setTimeout(function(){var r=document.documentElement;if(!r.classList.contains('booting'))return;r.classList.remove('booting');try{sessionStorage.setItem('booted','1')}catch(e){}document.dispatchEvent(new CustomEvent('boot-done'))},4000)}}catch(e){}</script>
-  <link rel="expect" href="#desk-ready" blocking="render">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mark · markart.dev</title>
@@ -29,54 +27,42 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=26">
-  <link rel="stylesheet" href="/home.css?v=29">
-  <script src="/theme.js?v=15"></script>
-  <script type="speculationrules">
-    { "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
-  </script>
+  <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=27">
+  <link rel="stylesheet" href="/home.css?v=30">
+  <script src="/theme.js?v=16"></script>
 </head>
 <body class="home" data-ws="home">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="bar" id="bar">
-    <div class="bar-left">
-      <a class="bar-logo" href="/" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg></a>
-      <button class="bar-overview" type="button" data-overview aria-label="Show all workspaces" title="Overview (o)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="6" rx="1.5"/></svg></button>
-      <nav class="bar-ws" aria-label="Workspaces">
-        <a href="/#home" data-ws="home"><span class="ws-n">1</span><span class="ws-l">~</span></a>
-        <a href="/#about" data-ws="about"><span class="ws-n">2</span><span class="ws-l">about</span></a>
-        <a href="/#projects" data-ws="projects"><span class="ws-n">3</span><span class="ws-l">projects</span></a>
-        <a href="/#research" data-ws="research"><span class="ws-n">4</span><span class="ws-l">research</span></a>
-        <a href="/#activity" data-ws="activity"><span class="ws-n">5</span><span class="ws-l">activity</span></a>
-        <a href="/#elsewhere" data-ws="elsewhere"><span class="ws-n">6</span><span class="ws-l">elsewhere</span></a>
-        <a href="/#contact" data-ws="contact"><span class="ws-n">7</span><span class="ws-l">contact</span></a>
-      </nav>
-    </div>
-    <div class="bar-title" id="bar-title"><span class="bt-app">markart</span>.dev</div>
+    <a class="bar-logo" href="/" data-ws="home" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg><span>mark</span></a>
+    <nav class="bar-nav" aria-label="Sections">
+        <a href="/#about" data-ws="about">about</a>
+        <a href="/#projects" data-ws="projects">projects</a>
+        <a href="/#research" data-ws="research">research</a>
+        <a href="/#activity" data-ws="activity">activity</a>
+        <a href="/#elsewhere" data-ws="elsewhere">elsewhere</a>
+        <a href="/#contact" data-ws="contact">contact</a>
+    </nav>
     <div class="bar-right">
       <a class="bar-mod last-push" id="last-push" href="https://github.com/markart25?tab=overview" target="_blank" rel="noopener" hidden><span class="lp-dot" aria-hidden="true"></span><span class="lp-label">last push</span> <span id="last-push-when">—</span></a>
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span><kbd>/</kbd></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Roll a new wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
 
-  <main class="desktop" id="main" tabindex="-1">
+  <!-- Seven sections, one on screen at a time (home.js). Each has panels on the
+       left, the right or along the bottom, and the dust in between. -->
+  <main class="home" id="main" tabindex="-1">
 
-    <!-- ============================================================
-         1 · ~  (hello + fastfetch + now)
-         ============================================================ -->
-    <section class="ws ws-home" id="home" data-ws-label="~" aria-label="Workspace 1: home">
-      <h2 class="ws-heading"><span>1</span> ~</h2>
-
-      <div class="win win-hello" data-title="~/hello.md">
-        <div class="win-head"><span class="wh-path">~/hello.md</span></div>
-        <div class="win-body hello-body">
-          <h1 class="hello-title">hi, i’m <span class="nowrap"><span class="hello-name" id="hero-name" tabindex="0" role="button" aria-label="Drag my name">mark</span>.<span class="caret" aria-hidden="true"></span></span></h1>
+    <section class="ws ws-home" id="home" aria-label="Hello">
+      <div class="side side-l"><div class="in">
+          <!-- the dust writes this one out; it is shown as text when there is no dust -->
+          <h1 class="hello-title">hi, i’m mark.</h1>
           <div class="hello-ledes">
             <p class="hello-lede">
               A GCSE student from the UK who builds <strong>small, useful things</strong> with
@@ -90,23 +76,29 @@
               редакторы, <span class="nowrap">Discord-боты</span>, домашний сервер и не только.
             </p>
           </div>
-          <div class="hello-actions">
-            <a class="btn-primary" href="#projects" data-goto="projects">open ~/projects</a>
+          <p class="go">
+            <a class="btn-primary" href="/#projects" data-goto="projects">open ~/projects</a>
             <a class="btn-ghost" href="https://github.com/markart25" target="_blank" rel="noopener">github ↗</a>
+          </p>
+          <p class="hello-hint" aria-hidden="true"><kbd>scroll</kbd> to go on · <kbd>t</kbd> terminal · <kbd>/</kbd> search · <kbd>?</kbd> all keys</p>
+      </div></div>
+      <div class="side side-r"><div class="in">
+          <div class="now-body">
+            <h2 class="t">Now <a class="t-more" href="/now/">open /now →</a></h2>
+            <ul class="now-list">
+            <li><span class="now-tag">studying</span><span class="now-what">Rust, properly this time</span></li>
+            <li><span class="now-tag">school</span><span class="now-what">GCSE year: maths, CS, triple science, DT</span></li>
+            <li><span class="now-tag">reading</span><span class="now-what"><em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></span></li>
+            <li><span class="now-tag">playing</span><span class="now-what">Ultrakill and Haste</span></li>
+          </ul>
           </div>
-          <p class="hello-hint" aria-hidden="true"><kbd>scroll</kbd> or <kbd>1</kbd>–<kbd>7</kbd> workspaces · <kbd>o</kbd> overview · <kbd>t</kbd> terminal · <kbd>/</kbd> search · <kbd>?</kbd> all keys</p>
-        </div>
-      </div>
-
-      <div class="win win-fetch" data-title="terminal">
-        <div class="win-head"><span class="wh-path">mark@portfolio: ~</span></div>
-        <div class="win-body fetch-body">
-          <p class="fetch-cmd"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span> fastfetch</p>
-          <div class="fetch">
-            <img class="fetch-logo" src="/avatar-444.webp" alt="Mark's avatar" width="148" height="148">
-            <div class="fetch-info">
-              <p class="fetch-host"><span class="sys-user">mark</span>@<span class="sys-host">portfolio</span><span class="fetch-flags"><svg class="flag" viewBox="0 0 60 30" role="img" aria-label="UK flag"><title>based in the UK</title><clipPath id="fl-uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="m0 0 60 30m0-30L0 30"/><path stroke="#c8102e" stroke-width="4" clip-path="url(#fl-uk)" d="m0 0 60 30m0-30L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg><svg class="flag" viewBox="0 0 60 30" role="img" aria-label="Russian flag"><title>from Russia</title><path fill="#fff" d="M0 0h60v10H0z"/><path fill="#0039a6" d="M0 10h60v10H0z"/><path fill="#d52b1e" d="M0 20h60v10H0z"/></svg></span></p>
-              <p class="fetch-rule" aria-hidden="true">──────────────</p>
+          <div class="term fetch-body">
+            <p class="fetch-cmd"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span> fastfetch</p>
+            <div class="fetch">
+              <div class="fetch-top">
+                <img class="fetch-logo" src="/avatar-444.webp" alt="Mark's avatar" width="148" height="148">
+                <p class="fetch-host"><span class="sys-user">mark</span>@<span class="sys-host">portfolio</span><span class="fetch-flags"><svg class="flag" viewBox="0 0 60 30" role="img" aria-label="UK flag"><title>based in the UK</title><clipPath id="fl-uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="m0 0 60 30m0-30L0 30"/><path stroke="#c8102e" stroke-width="4" clip-path="url(#fl-uk)" d="m0 0 60 30m0-30L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg><svg class="flag" viewBox="0 0 60 30" role="img" aria-label="Russian flag"><title>from Russia</title><path fill="#fff" d="M0 0h60v10H0z"/><path fill="#0039a6" d="M0 10h60v10H0z"/><path fill="#d52b1e" d="M0 20h60v10H0z"/></svg></span></p>
+              </div>
               <dl class="fetch-list">
                 <div><dt>OS</dt><dd>Arch Linux · <span class="alt">Gentoo</span></dd></div>
                 <div><dt>WM</dt><dd>Hyprland · <span class="alt">vxwm</span></dd></div>
@@ -119,37 +111,16 @@
                 <div><dt>Research</dt><dd id="fetch-research">6 write-ups</dd></div>
                 <div><dt>GitHub</dt><dd><a class="fetch-link" href="/stats/"><span id="fetch-commits">345</span> commits · /stats →</a></dd></div>
               </dl>
-              <div class="fetch-palette" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             </div>
+            <div class="term-out" id="term-out" aria-live="polite"></div>
+            <p class="fetch-cmd fetch-cmd-end term-line"><label for="term-input"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span></label> <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal: type help to see commands" placeholder="type help"></p>
           </div>
-          <div class="term-out" id="term-out" aria-live="polite"></div>
-          <p class="fetch-cmd fetch-cmd-end term-line"><label for="term-input"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span></label> <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal: type help to see commands" placeholder="type help"></p>
-        </div>
-      </div>
-
-      <div class="win win-now" data-title="~/now.md">
-        <div class="win-head"><span class="wh-path">~/now.md</span><span class="wh-right"><a class="win-btn" href="/now/">open /now →</a></span></div>
-        <div class="win-body now-body">
-          <ul class="now-list">
-            <li><span class="now-tag">studying</span><span class="now-what">Rust, properly this time</span></li>
-            <li><span class="now-tag">school</span><span class="now-what">GCSE year: maths, CS, triple science, DT</span></li>
-            <li><span class="now-tag">reading</span><span class="now-what"><em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></span></li>
-            <li><span class="now-tag">playing</span><span class="now-what">Ultrakill and Haste</span></li>
-          </ul>
-        </div>
-      </div>
+      </div></div>
     </section>
 
-    <!-- ============================================================
-         2 · about
-         ============================================================ -->
-    <section class="ws ws-about" id="about" data-ws-label="about" aria-labelledby="about-heading">
-      <h2 class="ws-heading"><span>2</span> about</h2>
-
-      <div class="win win-about" data-title="~/about.md">
-        <div class="win-head"><span class="wh-path">~/about.md</span></div>
-        <div class="win-body about-body">
-          <h2 class="win-h" id="about-heading">A bit about me</h2>
+    <section class="ws ws-about" id="about" aria-labelledby="about-heading">
+      <div class="side side-l"><div class="in about-body">
+          <h2 class="big" id="about-heading">A bit about me</h2>
           <p>
             I’m taking maths, CS, DT, triple science, geography, French and English. The plan
             is A-level double maths, physics and CS, then something in that direction.
@@ -168,6 +139,36 @@
             <div><dt>hardware</dt><dd>ESP32 · RP Pico 2</dd></div>
             <div><dt>hobby</dt><dd>FPV drones</dd></div>
           </dl>
+      </div></div>
+      <div class="side side-r"><div class="in">
+          <div>
+            <h2 class="t">Currently learning <span class="t-more">dec 2026</span></h2>
+            <ul class="meters">
+            <li style="--v:72"><span class="m-name">Rust</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">72%</span></li>
+            <li style="--v:55"><span class="m-name">Neural nets</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">55%</span></li>
+            <li style="--v:40"><span class="m-name">ESP32 / electronics</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">40%</span></li>
+          </ul>
+          </div>
+          <div class="tools-body" id="tools-used">
+            <h2 class="t"><span id="tools-path">Tools I reach for</span> <span class="t-more tools-hint">click one</span></h2>
+            <ul class="tools" id="tools" aria-label="Tools. Pick one to see where I used it">
+            <li><button class="tool" type="button" data-tech="python"><img src="/icons/python.svg" alt="" width="28" height="28"><span class="tool-name">Python</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="rust"><img src="/icons/rust.svg" alt="" width="28" height="28"><span class="tool-name">Rust</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="cpp"><img src="/icons/cplusplus.svg" alt="" width="28" height="28"><span class="tool-name">C++</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="bash"><img src="/icons/gnubash.svg" alt="" width="28" height="28"><span class="tool-name">Bash</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="git"><img src="/icons/git.svg" alt="" width="28" height="28"><span class="tool-name">Git</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="linux"><img src="/icons/linux.svg" alt="" width="28" height="28"><span class="tool-name">Linux</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="esp32"><img src="/icons/espressif.svg" alt="" width="28" height="28"><span class="tool-name">ESP32</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="pico"><img src="/icons/raspberrypi.svg" alt="" width="28" height="28"><span class="tool-name">RP Pico 2</span><span class="tool-n" aria-hidden="true"></span></button></li>
+            <li><button class="tool" type="button" data-tech="rpi"><img src="/icons/raspberrypi.svg" alt="" width="28" height="28"><span class="tool-name">Raspberry Pi</span><span class="tool-n" aria-hidden="true"></span></button></li>
+          </ul>
+          <div class="tool-results" id="tool-results" hidden>
+            <p class="tr-query"><span class="tr-sym" aria-hidden="true">❯</span> <span class="tr-term"></span> <span class="tr-count"></span></p>
+            <ul class="tr-list"></ul>
+            <button class="win-btn tr-back" type="button"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>all tools <kbd>esc</kbd></button>
+          </div>
+          <script type="application/json" id="stack-map">{"python": [["/mste/", "mste", "the whole editor, about a thousand lines"], ["/vibe/", "vibe", "one file, standard library only"], ["/labscreen/", "labscreen", "one file, drawing with Pillow and NumPy"], ["/dice-bot/", "dice-bot", "discord.py, self-hosted in Docker"], ["/facial-sentiment/", "facial sentiment", "a PyTorch CNN + OpenCV"], ["/research/shannon-entropy/", "How compressible is English?", "character model + arithmetic coder"], ["/research/nbody/", "n-body simulation", "the first prototype"], ["/pico-adblocker/", "pico-adblocker", "MicroPython on a Pico 2 W"]], "rust": [["/shellfish/", "shellfish", "a split-screen terminal, with ratatui and tokio"], ["/blackjack-rust/", "blackjack-rust", "one main.rs, US rules"], ["/glare/", "glare", "a ray-cast ASCII eye, with crossterm and rayon"], ["/tennis/", "tennis", "added --sigs, PR #95 merged"], ["/research/nbody/", "n-body simulation", "the rewrite"]], "cpp": [["/handheld-gps/", "handheld GPS", "Arduino firmware on a XIAO ESP32-C3"]], "bash": [["/markdots/", "markdots", "the wallpaper swap is a 20-line shell script"], ["/vibe/", "vibe", "install.sh puts it on your PATH"]], "git": [["/homeserver/", "home server", "compose files live in git"], ["/markart-dev/", "markart.dev", "every edit is one git push away"], ["/tennis/", "tennis", "a PR into someone else’s repo"], ["/unixporn-dots/", "unixporn-dots", "a PR into a community gallery"]], "linux": [["/markdots/", "markdots", "Arch Linux + Hyprland"], ["/homeserver/", "home server", "Linux + Docker and a reverse proxy"], ["/labscreen/", "labscreen", "writes straight to the framebuffer, started by systemd"], ["/dice-bot/", "dice-bot", "always on, on the home server"], ["/handheld-gps/", "handheld GPS", "built and flashed from Arch"], ["/vibe/", "vibe", "holds a systemd-inhibit sleep lock"], ["/shellfish/", "shellfish", "runs your real shell in a pseudo-terminal"], ["/unixporn-dots/", "unixporn-dots", "my Arch + Hyprland rice, in the gallery"]], "esp32": [["/handheld-gps/", "handheld GPS", "XIAO ESP32-C3 reading an Air530 GNSS module"]], "pico": [["/pico-adblocker/", "pico-adblocker", "a DNS ad blocker for the whole network, in MicroPython"], ["https://github.com/markart25/Marks-RP-Pico", "Marks-RP-Pico", "small MicroPython scripts: an LED sequence and a DHT11 temperature sensor"]], "rpi": [["/labscreen/", "labscreen", "a Pi 3B with a 3.5-inch screen, in a 1U rack panel"]], "_notes": {"pico": "Mostly small builds, like LEDs and a soil-moisture sensor. The repo below has two of the early scripts.", "rpi": "Before this, only small builds like LEDs and sensors."}}</script>
+          </div>
           <!-- timeline: when each repo was created on GitHub, or the PR merged (dates are in /stats.json).
                A new project goes at the top: <li><time datetime="YYYY-MM">mon YYYY</time><a href="/slug/">name</a></li> -->
           <div class="tl">
@@ -187,66 +188,14 @@
               <li><time datetime="2025-11">nov 2025</time><a href="/facial-sentiment/">facial sentiment</a></li>
             </ol>
           </div>
-        </div>
-      </div>
-
-      <div class="win win-learning" data-title="currently learning">
-        <div class="win-head"><span class="wh-path">currently learning</span><span class="wh-right">dec 2026</span></div>
-        <div class="win-body learn-body">
-          <ul class="meters">
-            <li style="--v:72"><span class="m-name">Rust</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">72%</span></li>
-            <li style="--v:55"><span class="m-name">Neural nets</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">55%</span></li>
-            <li style="--v:40"><span class="m-name">ESP32 / electronics</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">40%</span></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="win win-tools" data-title="tools I reach for" id="stack">
-        <div class="win-head"><span class="wh-path" id="tools-path">tools I reach for</span><span class="wh-right tools-hint">click one</span></div>
-        <div class="win-body tools-body">
-          <ul class="tools" id="tools" aria-label="Tools. Pick one to see where I used it">
-            <li><button class="tool" type="button" data-tech="python"><img src="/icons/python.svg" alt="" width="28" height="28"><span class="tool-name">Python</span><span class="tool-n" aria-hidden="true"></span></button></li>
-            <li><button class="tool" type="button" data-tech="rust"><img src="/icons/rust.svg" alt="" width="28" height="28"><span class="tool-name">Rust</span><span class="tool-n" aria-hidden="true"></span></button></li>
-            <li><button class="tool" type="button" data-tech="cpp"><img src="/icons/cplusplus.svg" alt="" width="28" height="28"><span class="tool-name">C++</span><span class="tool-n" aria-hidden="true"></span></button></li>
-            <li><button class="tool" type="button" data-tech="bash"><img src="/icons/gnubash.svg" alt="" width="28" height="28"><span class="tool-name">Bash</span><span class="tool-n" aria-hidden="true"></span></button></li>
-            <li><button class="tool" type="button" data-tech="git"><img src="/icons/git.svg" alt="" width="28" height="28"><span class="tool-name">Git</span><span class="tool-n" aria-hidden="true"></span></button></li>
-            <li><button class="tool" type="button" data-tech="linux"><img src="/icons/linux.svg" alt="" width="28" height="28"><span class="tool-name">Linux</span><span class="tool-n" aria-hidden="true"></span></button></li>
-            <li><button class="tool" type="button" data-tech="esp32"><img src="/icons/espressif.svg" alt="" width="28" height="28"><span class="tool-name">ESP32</span><span class="tool-n" aria-hidden="true"></span></button></li>
-            <li><button class="tool" type="button" data-tech="pico"><img src="/icons/raspberrypi.svg" alt="" width="28" height="28"><span class="tool-name">RP Pico 2</span><span class="tool-n" aria-hidden="true"></span></button></li>
-            <li><button class="tool" type="button" data-tech="rpi"><img src="/icons/raspberrypi.svg" alt="" width="28" height="28"><span class="tool-name">Raspberry Pi</span><span class="tool-n" aria-hidden="true"></span></button></li>
-          </ul>
-          <div class="tool-results" id="tool-results" hidden>
-            <p class="tr-query"><span class="tr-sym" aria-hidden="true">❯</span> <span class="tr-term"></span> <span class="tr-count"></span></p>
-            <ul class="tr-list"></ul>
-            <button class="win-btn tr-back" type="button"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>all tools <kbd>esc</kbd></button>
-          </div>
-          <script type="application/json" id="stack-map">{"python": [["/mste/", "mste", "the whole editor, about a thousand lines"], ["/vibe/", "vibe", "one file, standard library only"], ["/labscreen/", "labscreen", "one file, drawing with Pillow and NumPy"], ["/dice-bot/", "dice-bot", "discord.py, self-hosted in Docker"], ["/facial-sentiment/", "facial sentiment", "a PyTorch CNN + OpenCV"], ["/research/shannon-entropy/", "How compressible is English?", "character model + arithmetic coder"], ["/research/nbody/", "n-body simulation", "the first prototype"], ["/pico-adblocker/", "pico-adblocker", "MicroPython on a Pico 2 W"]], "rust": [["/shellfish/", "shellfish", "a split-screen terminal, with ratatui and tokio"], ["/blackjack-rust/", "blackjack-rust", "one main.rs, US rules"], ["/glare/", "glare", "a ray-cast ASCII eye, with crossterm and rayon"], ["/tennis/", "tennis", "added --sigs, PR #95 merged"], ["/research/nbody/", "n-body simulation", "the rewrite"]], "cpp": [["/handheld-gps/", "handheld GPS", "Arduino firmware on a XIAO ESP32-C3"]], "bash": [["/markdots/", "markdots", "the wallpaper swap is a 20-line shell script"], ["/vibe/", "vibe", "install.sh puts it on your PATH"]], "git": [["/homeserver/", "home server", "compose files live in git"], ["/markart-dev/", "markart.dev", "every edit is one git push away"], ["/tennis/", "tennis", "a PR into someone else’s repo"], ["/unixporn-dots/", "unixporn-dots", "a PR into a community gallery"]], "linux": [["/markdots/", "markdots", "Arch Linux + Hyprland"], ["/homeserver/", "home server", "Linux + Docker and a reverse proxy"], ["/labscreen/", "labscreen", "writes straight to the framebuffer, started by systemd"], ["/dice-bot/", "dice-bot", "always on, on the home server"], ["/handheld-gps/", "handheld GPS", "built and flashed from Arch"], ["/vibe/", "vibe", "holds a systemd-inhibit sleep lock"], ["/shellfish/", "shellfish", "runs your real shell in a pseudo-terminal"], ["/unixporn-dots/", "unixporn-dots", "my Arch + Hyprland rice, in the gallery"]], "esp32": [["/handheld-gps/", "handheld GPS", "XIAO ESP32-C3 reading an Air530 GNSS module"]], "pico": [["/pico-adblocker/", "pico-adblocker", "a DNS ad blocker for the whole network, in MicroPython"], ["https://github.com/markart25/Marks-RP-Pico", "Marks-RP-Pico", "small MicroPython scripts: an LED sequence and a DHT11 temperature sensor"]], "rpi": [["/labscreen/", "labscreen", "a Pi 3B with a 3.5-inch screen, in a 1U rack panel"]], "_notes": {"pico": "Mostly small builds, like LEDs and a soil-moisture sensor. The repo below has two of the early scripts.", "rpi": "Before this, only small builds like LEDs and sensors."}}</script>
-        </div>
-      </div>
+      </div></div>
     </section>
 
-    <!-- ============================================================
-         3 · projects  (yazi-style list + preview)
-         ============================================================ -->
-    <section class="ws ws-projects" id="projects" data-ws-label="projects" aria-labelledby="projects-heading">
-      <h2 class="ws-heading"><span>3</span> projects</h2>
-
-      <div class="win win-plist" data-title="~/projects">
-        <div class="win-head"><span class="wh-path">~/projects</span><span class="wh-right" id="plist-count"></span></div>
-        <div class="win-body plist-body">
+    <!-- projects: the list on the left, the chosen one on the right. A new one is
+         an <li> here, a .pv below, and a shape in dust/shapes.js -->
+    <section class="ws ws-projects" id="projects" aria-labelledby="projects-heading">
+      <div class="side side-l"><div class="in plist-body">
           <h2 class="visually-hidden" id="projects-heading">Things I’ve built</h2>
-          <div class="plist-tools">
-            <label for="plist-sort">sort</label>
-            <select id="plist-sort" class="plist-sort">
-              <option value="">my order</option>
-              <option value="created">newest</option>
-              <option value="pushed">last updated</option>
-              <option value="commits">most commits</option>
-              <option value="stars">most stars</option>
-              <option value="bytes">most code</option>
-              <option value="name">name a–z</option>
-            </select>
-          </div>
           <ul class="plist" role="list">
             <li><a class="prow" href="/mste/" data-slug="mste" data-repo="mste"><span class="pr-name">mste</span><span class="pr-tag">Python · curses · AUR</span><span class="pr-desc">A small nano-style terminal text editor in Python, themed by your terminal colours.</span></a></li>
             <li><a class="prow" href="/vibe/" data-slug="vibe" data-repo="vibe"><span class="pr-name">vibe</span><span class="pr-tag">Python · curses · Linux · macOS</span><span class="pr-desc">Keeps your machine awake while Claude Code works: on a timer, until a time of day, or until Claude is done.</span></a></li>
@@ -266,280 +215,230 @@
             <li><a class="prow" href="/tennis/" data-slug="tennis"><span class="pr-name">tennis</span><span class="pr-tag">Rust · CLI · PR #95 merged</span><span class="pr-desc">A Rust CLI for printing stylish CSV tables. I added the <code>--sigs</code> (significant figures) flag. PR #95 merged.</span></a></li>
             <li><a class="prow" href="/unixporn-dots/" data-slug="unixporn-dots"><span class="pr-name">unixporn-dots</span><span class="pr-tag">Hyprland · dotfiles · PR #62 merged</span><span class="pr-desc">A community gallery of r/unixporn setups. I submitted markdots, my Hyprland dotfiles. PR #62 merged.</span></a></li>
           </ul>
-        </div>
-      </div>
-
-      <div class="win win-preview" data-title="preview" data-open>
-        <div class="win-head"><span class="wh-path" id="pv-path">~/projects/mste</span><span class="wh-right"><span class="pv-hint"><kbd>⏎</kbd> open</span></span></div>
-        <div class="win-body pv-body" id="pv-body">
-
-          <article class="pv is-shown" data-slug="mste">
-            <div class="pv-media"><img src="/projects/thumbs/mste.webp" alt="mste editing a Rust file in kitty, over a sunset wallpaper" width="1400" height="827" loading="lazy" decoding="async"></div>
-            <div class="pv-text">
-              <h3 class="pv-title">mste</h3>
+          <div class="plist-tools">
+            <label for="plist-sort">sort</label>
+            <select id="plist-sort" class="plist-sort">
+              <option value="">my order</option>
+              <option value="created">newest</option>
+              <option value="pushed">last updated</option>
+              <option value="commits">most commits</option>
+              <option value="stars">most stars</option>
+              <option value="bytes">most code</option>
+              <option value="name">name a–z</option>
+            </select>
+          </div>
+      </div></div>
+      <div class="side side-r"><div class="in">
+            <div class="pv" data-slug="mste">
+              <h2 class="pv-title">mste</h2>
               <p class="pv-desc">A nano-style terminal text editor that borrows its colours from your shell. Zero dependencies, about a thousand lines of Python.</p>
-              <p class="pv-tags">Python · curses · AUR · MIT</p>
+              <ul class="st"><li><b>~1k</b><span>lines of Python</span></li><li><b>0</b><span>deps beyond stdlib</span></li><li><b>16</b><span>ANSI colour slots</span></li><li><b>2</b><span>files to read</span></li></ul>
+              <p class="pv-tags">Python · curses · AUR · MIT<span class="pv-when" data-page="/mste/"></span></p>
+              <p class="go"><a class="btn-primary" href="/mste/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/mste" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="vibe">
-            <div class="pv-media"><img src="/projects/thumbs/vibe.webp" alt="vibe's TUI in kitty counting down a 1h 30m timer, with one working Claude Code session in its table" width="1400" height="828" loading="lazy" decoding="async"></div>
-            <div class="pv-text">
-              <h3 class="pv-title">vibe</h3>
+            <div class="pv" data-slug="vibe">
+              <h2 class="pv-title">vibe</h2>
               <p class="pv-desc">A terminal app that holds a sleep lock for exactly as long as Claude Code needs it, tells a working session from one waiting for you, and can message your phone when one is done. One Python file, no dependencies.</p>
-              <p class="pv-tags">Python · curses · Linux · macOS</p>
+              <ul class="st"><li><b>3,563</b><span>lines of Python</span></li><li><b>0</b><span>deps beyond stdlib</span></li><li><b>77</b><span>unittest tests</span></li><li><b>2</b><span>platforms</span></li></ul>
+              <p class="pv-tags">Python · curses · Linux · macOS<span class="pv-when" data-page="/vibe/"></span></p>
+              <p class="go"><a class="btn-primary" href="/vibe/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/vibe" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="shellfish">
-            <div class="pv-media"><img src="/projects/thumbs/shellfish.webp" alt="shellfish in kitty: a suggestion card with a du command on the left, and the same command typed and run in bash on the right" width="1400" height="837" loading="lazy" decoding="async"></div>
-            <div class="pv-text">
-              <h3 class="pv-title">shellfish</h3>
+            <div class="pv" data-slug="shellfish">
+              <h2 class="pv-title">shellfish</h2>
               <p class="pv-desc">A split-screen terminal in Rust. Ask a local AI model for a command in plain English on the left; it is typed into your real shell on the right for you to read and run. Risky commands are caught by local rules, whatever the model says.</p>
-              <p class="pv-tags">Rust · TUI · Ollama · local AI</p>
+              <p class="pv-tags">Rust · TUI · Ollama · local AI<span class="pv-when" data-page="/shellfish/"></span></p>
+              <p class="go"><a class="btn-primary" href="/shellfish/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/shellfish" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="markdots">
-            <div class="pv-media"><img src="/projects/thumbs/markdots.webp" alt="Hyprland desktop with a big clock, a pixel-art widget and a cava visualiser, from markdots" width="1400" height="875" loading="lazy" decoding="async"></div>
-            <div class="pv-text">
-              <h3 class="pv-title">markdots</h3>
+            <div class="pv" data-slug="markdots">
+              <h2 class="pv-title">markdots</h2>
               <p class="pv-desc">My Hyprland dotfiles for Arch Linux, themed from the wallpaper with pywal.</p>
-              <p class="pv-tags">Hyprland · Arch · pywal16</p>
+              <ul class="st"><li><b>4</b><span>configs</span></li><li><b>16</b><span>palette colours</span></li><li><b>1</b><span>command to re-theme</span></li><li><b>pywal16</b><span>under the hood</span></li></ul>
+              <p class="pv-tags">Hyprland · Arch · pywal16<span class="pv-when" data-page="/markdots/"></span></p>
+              <p class="go"><a class="btn-primary" href="/markdots/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/markdots" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="dice-bot">
-            <div class="pv-media pv-chat" aria-label="Example dice-bot exchange in Discord">
-              <p class="pvc-chan"># dice</p>
-              <div class="pvc-msg"><span class="pvc-av"></span><p><b>mark</b> <span>20:14</span><br>!dice</p></div>
-              <div class="pvc-msg bot"><span class="pvc-av"></span><p><b>dice-bot</b> <i>BOT</i> <span>20:14</span><br>@mark mate you rolled a 4 nice one</p></div>
-              <div class="pvc-msg"><span class="pvc-av alt"></span><p><b>elkin</b> <span>20:17</span><br>!dicesides 20</p></div>
-              <div class="pvc-msg bot"><span class="pvc-av"></span><p><b>dice-bot</b> <i>BOT</i> <span>20:17</span><br>@elkin rolled a 20 sided dice, mate you rolled a 17 nice one</p></div>
-            </div>
-            <div class="pv-text">
-              <h3 class="pv-title">dice-bot</h3>
+            <div class="pv" data-slug="dice-bot">
+              <h2 class="pv-title">dice-bot</h2>
               <p class="pv-desc">A tiny self-hosted Discord bot that rolls dice, flips coins and runs inside-joke commands for a small group of friends.</p>
-              <p class="pv-tags">Python · discord.py · Docker</p>
+              <ul class="st"><li><b>1</b><span>Python file</span></li><li><b>10</b><span>commands</span></li><li><b>0</b><span>databases</span></li><li><b>months</b><span>uptime between reboots</span></li></ul>
+              <p class="pv-tags">Python · discord.py · Docker<span class="pv-when" data-page="/dice-bot/"></span></p>
+              <p class="go"><a class="btn-primary" href="/dice-bot/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/dice-bot" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="homeserver">
-            <div class="pv-media pv-term" aria-label="The request path to this site">
-<pre><span class="t-dim"># the request path to markart.dev</span>
-browser            <span class="t-dim">address from Cloudflare DNS</span>
-  └─▶ <span class="t-acc">home router</span>    <span class="t-dim">forwards 80 / 443</span>
-       └─▶ <span class="t-acc">Nginx Proxy Manager</span>  <span class="t-dim">TLS · by Host</span>
-            ├─ markart.dev  <span class="t-dim">nginx:alpine</span>
-            ├─ Nextcloud    <span class="t-dim">files · calendar</span>
-            └─ others       <span class="t-dim">bots · utilities</span></pre>
-            </div>
-            <div class="pv-text">
-              <h3 class="pv-title">home server</h3>
+            <div class="pv" data-slug="homeserver">
+              <h2 class="pv-title">home server</h2>
               <p class="pv-desc">A self-hosted home lab running my sites, Nextcloud and more, all in Docker behind Nginx Proxy Manager. This page is served from it.</p>
-              <p class="pv-tags">Docker · Linux · Self-hosted</p>
+              <ul class="st"><li><b>8</b><span>services running</span></li><li><b>~15 W</b><span>idle draw</span></li><li><b>&lt; £3</b><span>per month in electricity</span></li><li><b>99.6 %</b><span>uptime, last 90 days</span></li></ul>
+              <p class="pv-tags">Docker · Linux · Self-hosted<span class="pv-when" data-page="/homeserver/"></span></p>
+              <p class="go"><a class="btn-primary" href="/homeserver/">read about it</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="labscreen">
-            <div class="pv-media pv-screen"><img src="/projects/thumbs/labscreen.webp" alt="labscreen's dashboard on its 480 by 320 screen: 6 of 8 stacks healthy, 18 of 23 containers running, CPU, RAM and disk bars, and a list of stacks with coloured dots" width="1440" height="960" loading="lazy" decoding="async"></div>
-            <div class="pv-text">
-              <h3 class="pv-title">labscreen</h3>
+            <div class="pv" data-slug="labscreen">
+              <h2 class="pv-title">labscreen</h2>
               <p class="pv-desc">A Raspberry Pi with a 3.5-inch screen that shows the health of your Docker stacks from Portainer, plus the host’s CPU, RAM, disk and uptime. One Python file draws straight onto the framebuffer, with no desktop.</p>
-              <p class="pv-tags">Python · Raspberry Pi · Portainer · 3D print</p>
+              <p class="pv-tags">Python · Raspberry Pi · Portainer · 3D print<span class="pv-when" data-page="/labscreen/"></span></p>
+              <p class="go"><a class="btn-primary" href="/labscreen/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/labscreen" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="blackjack-rust">
-            <div class="pv-media"><img src="/projects/thumbs/blackjack.webp" alt="blackjack-rust running in a terminal, showing dealer and player cards and chip counts" width="1400" height="826" loading="lazy" decoding="async"></div>
-            <div class="pv-text">
-              <h3 class="pv-title">blackjack-rust</h3>
+            <div class="pv" data-slug="blackjack-rust">
+              <h2 class="pv-title">blackjack-rust</h2>
               <p class="pv-desc">A realistic terminal blackjack game I wrote with very little AI: no copy-pasted chunks of code. Full casino rules: split, double down, dealer peek and a six-deck shoe.</p>
-              <p class="pv-tags">Rust · Terminal</p>
+              <ul class="st"><li><b>312</b><span>cards in the shoe (6 × 52)</span></li><li><b>3:2</b><span>natural blackjack payout</span></li><li><b>&lt; 15</b><span>cards left → reshuffle</span></li><li><b>1</b><span>source file (<code>main.rs</code>)</span></li></ul>
+              <p class="pv-tags">Rust · Terminal<span class="pv-when" data-page="/blackjack-rust/"></span></p>
+              <p class="go"><a class="btn-primary" href="/blackjack-rust/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/blackjack-rust" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="glare">
-            <div class="pv-media"><img src="/projects/thumbs/glare.webp" alt="glare: a red eye drawn entirely in ASCII characters, looking slightly to one side" width="1400" height="839" loading="lazy" decoding="async"></div>
-            <div class="pv-text">
-              <h3 class="pv-title">glare</h3>
+            <div class="pv" data-slug="glare">
+              <h2 class="pv-title">glare</h2>
               <p class="pv-desc">A 3D-shaded ASCII eye that lives in your terminal and watches your cursor. Every cell is ray-cast against a sphere behind an almond-shaped lid. Its page runs the real Rust, compiled to WebAssembly.</p>
-              <p class="pv-tags">Rust · crossterm · rayon</p>
+              <ul class="st"><li><b>~700</b><span>lines of Rust, 3 files</span></li><li><b>2</b><span>crates: crossterm, rayon</span></li><li><b>15</b><span>glyphs in the ramp</span></li><li><b>5</b><span>palettes</span></li></ul>
+              <p class="pv-tags">Rust · crossterm · rayon<span class="pv-when" data-page="/glare/"></span></p>
+              <p class="go"><a class="btn-primary" href="/glare/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/glare" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="facial-sentiment">
-            <div class="pv-media pv-term" aria-label="The classifier's pipeline">
-<pre><span class="t-dim"># one frame in, one annotated frame out</span>
-<span class="t-acc">capture</span>     cv2.VideoCapture(0)
-<span class="t-acc">detect</span>      Haar cascade → face boxes
-<span class="t-acc">preprocess</span>  crop · RGB · 128×128 · normalise
-<span class="t-acc">classify</span>    EmotionCNN → softmax
-<span class="t-acc">overlay</span>     box + label + confidence
-
-<span class="t-dim">conv ×4 → dense 512 → dense 2</span>
-<span class="t-dim">classes:</span> happy · sad</pre>
-            </div>
-            <div class="pv-text">
-              <h3 class="pv-title">facial sentiment</h3>
+            <div class="pv" data-slug="facial-sentiment">
+              <h2 class="pv-title">facial sentiment</h2>
               <p class="pv-desc">A real-time webcam emotion classifier: a PyTorch CNN I trained from scratch labels faces happy or sad, with OpenCV Haar for detection.</p>
-              <p class="pv-tags">Python · PyTorch · OpenCV</p>
+              <ul class="st"><li><b>2</b><span>classes (happy, sad)</span></li><li><b>4</b><span>conv blocks</span></li><li><b>128²</b><span>input size (RGB)</span></li><li><b>15</b><span>epochs</span></li></ul>
+              <p class="pv-tags">Python · PyTorch · OpenCV<span class="pv-when" data-page="/facial-sentiment/"></span></p>
+              <p class="go"><a class="btn-primary" href="/facial-sentiment/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/facial_sentiment_analisys" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="handheld-gps">
-            <div class="pv-media pv-lcd" aria-label="The 16 by 2 LCD on the GPS unit, showing an example screen">
-              <div class="lcd"><span>SATELLITES  4/5</span><span>searching...</span></div>
-              <p class="lcd-note">example screen · one button cycles location, speed, altitude, satellites, UTC</p>
-            </div>
-            <div class="pv-text">
-              <h3 class="pv-title">handheld GPS</h3>
+            <div class="pv" data-slug="handheld-gps">
+              <h2 class="pv-title">handheld GPS</h2>
               <p class="pv-desc">A pocket GPS unit I designed, soldered and programmed. A XIAO ESP32-C3 parses live NMEA from an Air530 module onto an RGB LCD.</p>
-              <p class="pv-tags">ESP32 · Arduino · C++ · Hardware</p>
+              <ul class="st"><li><b>5</b><span>display modes</span></li><li><b>1</b><span>button controls everything</span></li><li><b>4</b><span>GNSS constellations supported</span></li><li><b>9600</b><span>baud, GPS UART</span></li></ul>
+              <p class="pv-tags">ESP32 · Arduino · C++ · Hardware<span class="pv-when" data-page="/handheld-gps/"></span></p>
+              <p class="go"><a class="btn-primary" href="/handheld-gps/">read about it</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="pico-adblocker">
-            <div class="pv-media pv-dns" aria-label="The two lines the ad blocker prints: one for a blocked domain, one for a forwarded one">
-              <pre class="pv-dnslog"><span class="b">BLOCKED:</span> stats.g.doubleclick.net
-<span class="f">forwarded:</span> example.org
-<span class="b">BLOCKED:</span> googletagmanager.com</pre>
-              <p class="lcd-note">what the board prints · these three are real results from its list</p>
-            </div>
-            <div class="pv-text">
-              <h3 class="pv-title">pico-adblocker</h3>
+            <div class="pv" data-slug="pico-adblocker">
+              <h2 class="pv-title">pico-adblocker</h2>
               <p class="pv-desc">A DNS ad blocker on a Raspberry Pi Pico 2 W. Ad and tracker domains get 0.0.0.0; everything else is forwarded to a real resolver.</p>
-              <p class="pv-tags">MicroPython · Pico 2 W · DNS</p>
+              <p class="pv-tags">MicroPython · Pico 2 W · DNS<span class="pv-when" data-page="/pico-adblocker/"></span></p>
+              <p class="go"><a class="btn-primary" href="/pico-adblocker/">read about it</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="markart-dev">
-            <div class="pv-media pv-mini" aria-label="A tiny version of this desktop">
-              <div class="mini-desk"><i class="m-bar"></i><i class="m-a"></i><i class="m-b"></i><i class="m-c"></i></div>
-            </div>
-            <div class="pv-text">
-              <h3 class="pv-title">markart.dev</h3>
+            <div class="pv" data-slug="markart-dev">
+              <h2 class="pv-title">markart.dev</h2>
               <p class="pv-desc">This site: plain HTML, CSS and vanilla JS, no build step. Also at artyukhov.co.uk. Accent colour pulled from a random wallpaper, deployed via Actions to my own home server.</p>
-              <p class="pv-tags">HTML · CSS · Docker · Actions</p>
+              <ul class="st"><li><b>0</b><span>build steps</span></li><li><b>0</b><span>npm deps</span></li><li><b>2</b><span>stylesheets</span></li><li><b>15</b><span>shared JS files</span></li></ul>
+              <p class="pv-tags">HTML · CSS · Docker · Actions<span class="pv-when" data-page="/markart-dev/"></span></p>
+              <p class="go"><a class="btn-primary" href="/markart-dev/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="markfolio">
-            <div class="pv-media"><img src="/projects/thumbs/markfolio-2025.webp" alt="markfolio, my earlier portfolio, with a projects window over a dusk wallpaper" width="1400" height="875" loading="lazy" decoding="async"></div>
-            <div class="pv-text">
-              <h3 class="pv-title">markfolio</h3>
+            <div class="pv" data-slug="markfolio">
+              <h2 class="pv-title">markfolio</h2>
               <p class="pv-desc">My earlier portfolio: Astro + React on GitHub Pages. Pulls every public repo at build time and re-themes itself pywal-style from the wallpaper.</p>
-              <p class="pv-tags">Astro · React · TypeScript</p>
+              <p class="pv-tags">Astro · React · TypeScript<span class="pv-when" data-page="/markfolio/"></span></p>
+              <p class="go"><a class="btn-primary" href="/markfolio/">read about it</a><a class="btn-ghost" href="https://github.com/markart25/markart25.github.io" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="tennis">
-            <div class="pv-media pv-term" aria-label="tennis printing a CSV with the --sigs flag">
-<pre><span class="t-acc">$</span> tennis measurements.csv --sigs 3
-╭──────────────┬───────────────┬────────────╮
-│ sample       │ mass_kg       │ conc_mol_L │
-├──────────────┼───────────────┼────────────┤
-│ carbon-14    │  0.0000000234 │   0.000123 │
-│ potassium-40 │  0.0000000665 │  0.0000988 │
-╰──────────────┴───────────────┴────────────╯</pre>
-              <span class="stamp" aria-hidden="true">merged · #95</span>
-            </div>
-            <div class="pv-text">
-              <h3 class="pv-title">tennis</h3>
+            <div class="pv" data-slug="tennis">
+              <h2 class="pv-title">tennis</h2>
               <p class="pv-desc">A patch in someone else’s good tool: I added <code>--sigs</code> to gurgeous/tennis, a Rust CLI for stylish CSV tables, so tiny values stop collapsing to 0.000.</p>
-              <p class="pv-tags">Rust · CLI · PR #95 merged</p>
+              <ul class="st"><li><b>+99 / −9</b><span>lines, 13 files</span></li><li><b>3 → 1</b><span>commits, squash-merged</span></li><li><b>1</b><span>review round</span></li><li><b>Merged</b><span>PR #95 status</span></li></ul>
+              <p class="pv-tags">Rust · CLI · PR #95 merged<span class="pv-when" data-page="/tennis/"></span></p>
+              <p class="go"><a class="btn-primary" href="/tennis/">read about it</a><a class="btn-ghost" href="https://github.com/gurgeous/tennis/pull/95" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-          <article class="pv" data-slug="unixporn-dots">
-            <div class="pv-media"><img src="/projects/thumbs/unixporn-dots.webp" alt="The screenshot submitted to unixporn-dots: a blue Hyprland desktop with ASCII art panels, fastfetch and a large clock" width="1400" height="875" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">merged · #62</span></div>
-            <div class="pv-text">
-              <h3 class="pv-title">unixporn-dots</h3>
+            <div class="pv" data-slug="unixporn-dots">
+              <h2 class="pv-title">unixporn-dots</h2>
               <p class="pv-desc">My rice in someone else’s gallery: I submitted markdots to unixporn-dots, a collection of dotfiles and icons from the r/unixporn community.</p>
-              <p class="pv-tags">Hyprland · dotfiles · PR #62 merged</p>
+              <p class="pv-tags">Hyprland · dotfiles · PR #62 merged<span class="pv-when" data-page="/unixporn-dots/"></span></p>
+              <p class="go"><a class="btn-primary" href="/unixporn-dots/">read about it</a><a class="btn-ghost" href="https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62" target="_blank" rel="noopener">github ↗</a></p>
             </div>
-          </article>
-
-        </div>
-      </div>
+      </div></div>
     </section>
 
-    <!-- ============================================================
-         4 · research
-         ============================================================ -->
-    <section class="ws ws-research" id="research" data-ws-label="research" aria-labelledby="research-heading">
-      <h2 class="ws-heading"><span>4</span> research</h2>
-
-      <div class="win win-rreadme" data-title="~/research">
-        <div class="win-head"><span class="wh-path">~/research</span></div>
-        <div class="win-body rreadme-body">
-          <h2 class="win-h" id="research-heading">Research projects</h2>
-          <p>
-            Experiments and write-ups that grew out of questions I had. These lean
-            towards information theory, machine learning and complexity. Each one is a
-            short page on what I did and what it taught me.
-          </p>
-          <p class="r-count"><span id="r-count">6 write-ups</span> · click a window to open it</p>
-        </div>
-      </div>
-
-      <a class="win win-r" href="/research/shannon-entropy/" data-title="shannon-entropy.md" data-open>
-        <span class="win-head"><span class="wh-path">shannon-entropy.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">Is the real limit of English compression nearer 40% or 90%?</span>
-          <span class="r-foot"><span class="r-title">How compressible is English?</span><span class="r-tags">Information theory · Neural networks · Python</span></span>
-        </span>
-      </a>
-      <a class="win win-r" href="/research/nbody/" data-title="nbody.md" data-open>
-        <span class="win-head"><span class="wh-path">nbody.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">How much speed does an O(n²) simulation get from a language rewrite alone?</span>
-          <span class="r-foot"><span class="r-title">Optimised <span class="nw">n-body</span> simulation</span><span class="r-tags">Physics · Numerical methods · Python → Rust</span></span>
-        </span>
-      </a>
-      <a class="win win-r" href="/research/anti-fingerprinting/" data-title="anti-fingerprinting.md" data-open>
-        <span class="win-head"><span class="wh-path">anti-fingerprinting.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">Which fingerprinting surfaces can be made uniform without breaking sites?</span>
-          <span class="r-foot"><span class="r-title">Anti-fingerprinting browser</span><span class="r-tags">Browser privacy · Security</span></span>
-        </span>
-      </a>
-      <a class="win win-r" href="/research/tiny-lm/" data-title="tiny-lm.md" data-open>
-        <span class="win-head"><span class="wh-path">tiny-lm.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">Does a small <span class="nw">next-char</span> model pick up language structure as a side effect?</span>
-          <span class="r-foot"><span class="r-title">What do tiny LMs actually learn?</span><span class="r-tags">LLMs · Interpretability</span></span>
-        </span>
-      </a>
-      <a class="win win-r" href="/research/scaling-laws/" data-title="scaling-laws.md" data-open>
-        <span class="win-head"><span class="wh-path">scaling-laws.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">Do <span class="nw">large-scale</span> scaling trends still show up on <span class="nw">laptop-sized</span> models?</span>
-          <span class="r-foot"><span class="r-title">Scaling laws on a laptop</span><span class="r-tags">Neural networks · AI · Compression</span></span>
-        </span>
-      </a>
-      <a class="win win-r" href="/research/p-vs-np/" data-title="p-vs-np.md" data-open>
-        <span class="win-head"><span class="wh-path">p-vs-np.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">Why do some <span class="nw">NP-complete</span> instances take vastly longer to solve than others?</span>
-          <span class="r-foot"><span class="r-title">P vs NP through SAT solvers</span><span class="r-tags">Theoretical CS · Complexity</span></span>
-        </span>
-      </a>
+    <section class="ws ws-research" id="research" aria-labelledby="research-heading">
+      <div class="side side-l"><div class="in rreadme-body">
+          <h2 class="t" id="research-heading">Research projects</h2>
+          <ul class="rlist" role="list">
+            <li><a class="prow rrow" href="/research/shannon-entropy/" data-slug="shannon-entropy"><span class="r-title">How compressible is English?</span><span class="r-tags">Information theory · Neural networks · Python</span><span class="r-q">Is the real limit of English compression nearer 40% or 90%?</span></a></li>
+            <li><a class="prow rrow" href="/research/nbody/" data-slug="nbody"><span class="r-title">Optimised <span class="nw">n-body</span> simulation</span><span class="r-tags">Physics · Numerical methods · Python → Rust</span><span class="r-q">How much speed does an O(n²) simulation get from a language rewrite alone?</span></a></li>
+            <li><a class="prow rrow" href="/research/anti-fingerprinting/" data-slug="anti-fingerprinting"><span class="r-title">Anti-fingerprinting browser</span><span class="r-tags">Browser privacy · Security</span><span class="r-q">Which fingerprinting surfaces can be made uniform without breaking sites?</span></a></li>
+            <li><a class="prow rrow" href="/research/tiny-lm/" data-slug="tiny-lm"><span class="r-title">What do tiny LMs actually learn?</span><span class="r-tags">LLMs · Interpretability</span><span class="r-q">Does a small <span class="nw">next-char</span> model pick up language structure as a side effect?</span></a></li>
+            <li><a class="prow rrow" href="/research/scaling-laws/" data-slug="scaling-laws"><span class="r-title">Scaling laws on a laptop</span><span class="r-tags">Neural networks · AI · Compression</span><span class="r-q">Do <span class="nw">large-scale</span> scaling trends still show up on <span class="nw">laptop-sized</span> models?</span></a></li>
+            <li><a class="prow rrow" href="/research/p-vs-np/" data-slug="p-vs-np"><span class="r-title">P vs NP through SAT solvers</span><span class="r-tags">Theoretical CS · Complexity</span><span class="r-q">Why do some <span class="nw">NP-complete</span> instances take vastly longer to solve than others?</span></a></li>
+          </ul>
+          <p class="r-note">Experiments and write-ups that grew out of questions I had. These lean towards information theory, machine learning and complexity. Each one is a short page on what I did and what it taught me.</p>
+          <p class="r-count" id="r-count">6 write-ups</p>
+      </div></div>
+      <div class="side side-r"><div class="in">
+            <div class="pv" data-slug="shannon-entropy">
+              <h2 class="pv-q">Is the real limit of English compression nearer 40% or 90%?</h2>
+              <p class="pv-desc">Shannon's 1948 paper <em>A Mathematical Theory of Communication</em> puts a limit on how far English text can be compressed. I wanted to test that limit in practice instead of just reading about it.</p>
+              <p class="pv-tags">Information theory · Neural networks · Python<span class="pv-when" data-page="/research/shannon-entropy/"></span></p>
+              <p class="go"><a class="btn-primary" href="/research/shannon-entropy/">read the write-up</a></p>
+            </div>
+            <div class="pv" data-slug="nbody">
+              <h2 class="pv-q">How much speed does an O(n²) simulation get from a language rewrite alone?</h2>
+              <p class="pv-desc">A gravitational n-body simulator, first prototyped in Python and then rewritten in Rust for speed. Each mass pulls on every other one, every step; the number of interactions grows as O(n²), so the implementation language matters a lot.</p>
+              <p class="pv-tags">Physics · Numerical methods · Python → Rust<span class="pv-when" data-page="/research/nbody/"></span></p>
+              <p class="go"><a class="btn-primary" href="/research/nbody/">read the write-up</a></p>
+            </div>
+            <div class="pv" data-slug="anti-fingerprinting">
+              <h2 class="pv-q">Which fingerprinting surfaces can be made uniform without breaking sites?</h2>
+              <p class="pv-desc">Research into how websites fingerprint browsers, and how far a Firefox fork can go in resisting that — without breaking the web for the person using it.</p>
+              <p class="pv-tags">Browser privacy · Security<span class="pv-when" data-page="/research/anti-fingerprinting/"></span></p>
+              <p class="go"><a class="btn-primary" href="/research/anti-fingerprinting/">read the write-up</a></p>
+            </div>
+            <div class="pv" data-slug="tiny-lm">
+              <h2 class="pv-q">Does a small <span class="nw">next-char</span> model pick up language structure as a side effect?</h2>
+              <p class="pv-desc">Built on the <a href="/research/shannon-entropy/">Shannon project's</a> character-level model. I probed its hidden states to see whether it had learned to encode word boundaries, vowels versus consonants, and position in a sentence. Nobody told it about any of these.</p>
+              <p class="pv-tags">LLMs · Interpretability<span class="pv-when" data-page="/research/tiny-lm/"></span></p>
+              <p class="go"><a class="btn-primary" href="/research/tiny-lm/">read the write-up</a></p>
+            </div>
+            <div class="pv" data-slug="scaling-laws">
+              <h2 class="pv-q">Do <span class="nw">large-scale</span> scaling trends still show up on <span class="nw">laptop-sized</span> models?</h2>
+              <p class="pv-desc">Larger language models predict text better, and better prediction means better compression. I trained a series of small models of increasing size on the same data and plotted compressed size against parameter count.</p>
+              <p class="pv-tags">Neural networks · AI · Compression<span class="pv-when" data-page="/research/scaling-laws/"></span></p>
+              <p class="go"><a class="btn-primary" href="/research/scaling-laws/">read the write-up</a></p>
+            </div>
+            <div class="pv" data-slug="p-vs-np">
+              <h2 class="pv-q">Why do some <span class="nw">NP-complete</span> instances take vastly longer to solve than others?</h2>
+              <p class="pv-desc">P vs NP asks whether every problem whose answer can be checked quickly can also be <em>solved</em> quickly. It's unsolved. I set out to understand it through experiments rather than just reading about it.</p>
+              <p class="pv-tags">Theoretical CS · Complexity<span class="pv-when" data-page="/research/p-vs-np/"></span></p>
+              <p class="go"><a class="btn-primary" href="/research/p-vs-np/">read the write-up</a></p>
+            </div>
+      </div></div>
     </section>
 
-    <!-- ============================================================
-         5 · activity
-         ============================================================ -->
-    <section class="ws ws-activity" id="activity" data-ws-label="activity" aria-labelledby="activity-heading">
-      <h2 class="ws-heading"><span>5</span> activity</h2>
-
-      <div class="win win-graph" data-title="contributions">
-        <div class="win-head"><span class="wh-path">github.com/markart25 · contributions</span><span class="wh-right"><a class="win-btn" href="/stats/">open /stats →</a></span></div>
-        <div class="win-body graph-body">
-          <h2 class="visually-hidden" id="activity-heading">Recent GitHub activity</h2>
-          <div class="contrib-layout">
-            <!-- two views of the same days: github.js switches data-view -->
-            <div class="contrib-main" id="contrib-main" data-view="heat">
+    <section class="ws ws-activity" id="activity" aria-labelledby="activity-heading">
+      <div class="side side-l"><div class="in">
+          <h2 class="big" id="activity-heading">Activity</h2>
+          <ul class="gn-grid" aria-label="GitHub numbers">
+            <li class="gn gn-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M2.5 12h6M15.5 12h6"/></svg><b id="gn-total">422</b><span id="gn-total-label">contributions · all time</span></li>
+            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg><b id="gn-year">363</b><span id="gn-year-label">contributions in 2026</span></li>
+            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14.5h8"/></svg><b id="gn-week">58</b><span id="gn-week-label">commits, last 7 days</span></li>
+            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.8.3 1.4 1 2.2 1.8 2.6C10.3 8.5 10.5 5.5 12 3z"/></svg><b id="gn-streak">9 days</b><span id="gn-streak-label">current streak</span><i class="gn-bar" aria-hidden="true"><i id="gn-bar" style="--w:100%"></i></i></li>
+            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.500H4.500V7A3 3 0 0 0 8 10M16 5.500h3.500V7A3 3 0 0 1 16 10M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><b id="gn-best">9 days</b><span id="gn-best-label">longest streak</span></li>
+            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><b id="gn-stars">6</b><span id="gn-stars-label">total stars</span></li>
+            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a1.5 1.5 0 0 1 1.5-1.500H9l2 2.500h7A1.5 1.5 0 0 1 19.5 8.500V10M3 18l2.8-8H22l-2.7 8.500H4A1 1 0 0 1 3 18z"/></svg><b id="gn-repos">16</b><span id="gn-repos-label">public repos</span></li>
+            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.500c0-3.5 2.9-5.5 6.5-5.500s6.5 2 6.5 5.500M15.5 4.800a3.5 3.5 0 0 1 0 6.400M17.5 14.300c2.4.7 4 2.5 4 5.2"/></svg><b id="gn-followers">6</b><span id="gn-followers-label">followers</span></li>
+          </ul>
+          <span class="stt-langs">
+            <span class="stt-cap">top languages · by code size</span>
+            <span class="stt-lrows" id="stt-lrows"><span class="stt-lang"><span class="stt-ln">HTML</span><span class="stt-lt"><i style="--w:100%"></i></span><span class="stt-lp">40%</span></span><span class="stt-lang"><span class="stt-ln">Python</span><span class="stt-lt"><i style="--w:58%"></i></span><span class="stt-lp">23%</span></span><span class="stt-lang"><span class="stt-ln">JavaScript</span><span class="stt-lt"><i style="--w:40%"></i></span><span class="stt-lp">16%</span></span></span>
+          </span>
+      </div></div>
+      <div class="side side-r"><div class="in">
+          <a class="stt-body" href="/stats/">
+            <span class="stt-nums">
+              <span class="stt-n"><b id="stt-commits">345</b> commits</span>
+              <span class="stt-n"><b id="stt-repos">15</b> repos</span>
+              <span class="stt-n"><b id="stt-langs">10</b> languages</span>
+            </span>
+            <span class="stt-chart">
+            <span class="stt-cap stt-caprow"><span>when I commit · UK time</span><span class="stt-note" id="stt-note">peak 08:00–09:00</span></span>
+            <span class="stt-bars" id="stt-bars" role="img" aria-label="Commits by hour of the day: most between 08:00 and 09:00"><i style="--h:20%"></i><i style="--h:11%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:100%" class="pk"></i><i style="--h:64%"></i><i style="--h:29%"></i><i style="--h:29%"></i><i style="--h:5%"></i><i style="--h:2%"></i><i style="--h:9%"></i><i style="--h:5%"></i><i style="--h:12%"></i><i style="--h:16%"></i><i style="--h:10%"></i><i style="--h:40%"></i><i style="--h:55%"></i><i style="--h:21%"></i><i style="--h:2%"></i><i style="--h:0%"></i></span>
+            <span class="stt-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></span>
+          </span>
+            <span class="stt-go">open /stats <span aria-hidden="true">→</span></span>
+          </a>
+          <div class="feed-body">
+            <h2 class="t">Recent activity <span class="t-more" id="feed-count"></span></h2>
+            <div id="activity-feed" class="activity-feed">
+            <div class="feed-skeleton" aria-hidden="true">
+              <div class="fs-line"></div><div class="fs-line short"></div>
+              <div class="fs-line"></div><div class="fs-line short"></div>
+              <div class="fs-line"></div><div class="fs-line short"></div>
+            </div>
+          </div>
+          </div>
+      </div></div>
+      <div class="side side-b"><div class="in">
+          <!-- two views of the same days: github.js switches data-view -->
+          <div class="contrib-main" id="contrib-main" data-view="heat">
               <div class="cv-bar">
                 <div class="contrib-legend">
                   <span>less</span>
@@ -570,169 +469,36 @@ browser            <span class="t-dim">address from Cloudflare DNS</span>
                 </div>
               </div>
             </div>
-            <a id="contrib-stats" class="contrib-stats" href="/stats/" title="open /stats"></a>
-          </div>
-        </div>
-      </div>
-
-      <a class="win win-stats" href="/stats/" data-title="~/stats" data-open>
-        <span class="win-head"><span class="wh-path">~/stats</span><span class="wh-right">my GitHub in numbers</span></span>
-        <span class="win-body stt-body">
-          <span class="stt-nums">
-            <span class="stt-n"><b id="stt-commits">345</b> commits</span>
-            <span class="stt-n"><b id="stt-repos">15</b> repos</span>
-            <span class="stt-n"><b id="stt-langs">10</b> languages</span>
-          </span>
-          <span class="stt-chart">
-            <span class="stt-cap stt-caprow"><span>when I commit · UK time</span><span class="stt-note" id="stt-note">peak 08:00–09:00</span></span>
-            <span class="stt-bars" id="stt-bars" role="img" aria-label="Commits by hour of the day: most between 08:00 and 09:00"><i style="--h:20%"></i><i style="--h:11%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:0%"></i><i style="--h:100%" class="pk"></i><i style="--h:64%"></i><i style="--h:29%"></i><i style="--h:29%"></i><i style="--h:5%"></i><i style="--h:2%"></i><i style="--h:9%"></i><i style="--h:5%"></i><i style="--h:12%"></i><i style="--h:16%"></i><i style="--h:10%"></i><i style="--h:40%"></i><i style="--h:55%"></i><i style="--h:21%"></i><i style="--h:2%"></i><i style="--h:0%"></i></span>
-            <span class="stt-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></span>
-          </span>
-          <span class="stt-langs">
-            <span class="stt-cap">top languages · by code size</span>
-            <span class="stt-lrows" id="stt-lrows"><span class="stt-lang"><span class="stt-ln">HTML</span><span class="stt-lt"><i style="--w:100%"></i></span><span class="stt-lp">40%</span></span><span class="stt-lang"><span class="stt-ln">Python</span><span class="stt-lt"><i style="--w:58%"></i></span><span class="stt-lp">23%</span></span><span class="stt-lang"><span class="stt-ln">JavaScript</span><span class="stt-lt"><i style="--w:40%"></i></span><span class="stt-lp">16%</span></span></span>
-          </span>
-          <span class="stt-foot">
-            <span class="stt-go">open /stats <span aria-hidden="true">→</span></span>
-          </span>
-        </span>
-      </a>
-
-      <div class="win win-feed" data-title="recent activity">
-        <div class="win-head"><span class="wh-path">recent activity</span><span class="wh-right" id="feed-count"></span></div>
-        <div class="win-body feed-body">
-          <div id="activity-feed" class="activity-feed">
-            <div class="feed-skeleton" aria-hidden="true">
-              <div class="fs-line"></div><div class="fs-line short"></div>
-              <div class="fs-line"></div><div class="fs-line short"></div>
-              <div class="fs-line"></div><div class="fs-line short"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="win win-nums" data-title="github.com/markart25">
-        <div class="win-head"><span class="wh-path">github.com/markart25</span><span class="wh-right"><a class="win-btn" href="https://github.com/markart25" target="_blank" rel="noopener">since 2023 ↗</a></span></div>
-        <div class="win-body nums-body">
-          <ul class="gn-grid" aria-label="GitHub numbers">
-            <li class="gn gn-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M2.5 12h6M15.5 12h6"/></svg><b id="gn-total">422</b><span id="gn-total-label">contributions · all time</span></li>
-            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg><b id="gn-year">363</b><span id="gn-year-label">contributions in 2026</span></li>
-            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14.5h8"/></svg><b id="gn-week">58</b><span id="gn-week-label">commits, last 7 days</span></li>
-            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.8.3 1.4 1 2.2 1.8 2.6C10.3 8.5 10.5 5.5 12 3z"/></svg><b id="gn-streak">9 days</b><span id="gn-streak-label">current streak</span><i class="gn-bar" aria-hidden="true"><i id="gn-bar" style="--w:100%"></i></i></li>
-            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.500H4.500V7A3 3 0 0 0 8 10M16 5.500h3.500V7A3 3 0 0 1 16 10M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><b id="gn-best">9 days</b><span id="gn-best-label">longest streak</span></li>
-            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><b id="gn-stars">6</b><span id="gn-stars-label">total stars</span></li>
-            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a1.5 1.5 0 0 1 1.5-1.500H9l2 2.500h7A1.5 1.5 0 0 1 19.5 8.500V10M3 18l2.8-8H22l-2.7 8.500H4A1 1 0 0 1 3 18z"/></svg><b id="gn-repos">16</b><span id="gn-repos-label">public repos</span></li>
-            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.500c0-3.5 2.9-5.5 6.5-5.500s6.5 2 6.5 5.500M15.5 4.800a3.5 3.5 0 0 1 0 6.400M17.5 14.300c2.4.7 4 2.5 4 5.2"/></svg><b id="gn-followers">6</b><span id="gn-followers-label">followers</span></li>
-          </ul>
-        </div>
-      </div>
+      </div></div>
     </section>
 
-    <!-- ============================================================
-         6 · contact  (+ pages, badges, footer)
-         ============================================================ -->
-    <section class="ws ws-elsewhere" id="elsewhere" data-ws-label="elsewhere" aria-labelledby="elsewhere-heading">
-      <h2 class="ws-heading"><span>6</span> elsewhere</h2>
-
-      <div class="win win-rreadme" data-title="~/elsewhere" id="resources">
-        <div class="win-head"><span class="wh-path">~/elsewhere</span></div>
-        <div class="win-body rreadme-body">
-          <h2 class="win-h" id="elsewhere-heading">Elsewhere</h2>
-          <p>
-            The rest of the site: what I’m up to, what I use, my numbers, and
-            a few things to take with you.
-          </p>
-          <p class="r-count"><span id="e-count">9 pages</span> · click one</p>
-        </div>
-      </div>
-
-      <a class="win win-r win-e" href="/now/" data-title="now.md" data-open>
-        <span class="win-head"><span class="wh-path">now.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">What I’m working on right now</span>
-          <span class="e-peek"><span>Rust, properly this time</span><span>GCSE year</span><span>Ultrakill and Haste</span></span>
-          <span class="r-foot"><span class="r-title">now/</span><span class="r-tags">Rust · GCSEs · games</span></span>
-        </span>
-      </a>
-      <a class="win win-r win-e" href="/uses/" data-title="uses.md" data-open>
-        <span class="win-head"><span class="wh-path">uses.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">The software I use</span>
-          <span class="e-peek"><span>OS &amp; window managers</span><span>Terminal &amp; shell</span><span>Desktop bits</span><span>Apps</span><span>Dev</span><span>Home lab</span></span>
-          <span class="r-foot"><span class="r-title">uses/</span><span class="r-tags">Arch · Hyprland · kitty · neovim</span></span>
-        </span>
-      </a>
-      <a class="win win-r win-e" href="/devices/" data-title="devices.md" data-open>
-        <span class="win-head"><span class="wh-path">devices.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">The machines I use</span>
-          <span class="e-peek"><span>HP Envy, main laptop</span><span>MacBook Air A1465</span><span>Gaming PC</span><span>HP Omen, home server</span></span>
-          <span class="r-foot"><span class="r-title">devices/</span><span class="r-tags">4 machines</span></span>
-        </span>
-      </a>
-      <a class="win win-r win-e" href="/shelf/" data-title="shelf.md" data-open>
-        <span class="win-head"><span class="wh-path">shelf.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">What I’m reading and playing</span>
-          <span class="e-peek"><span>The Rust Programming Language</span><span>Chainsaw Man</span><span>Ultrakill</span><span>Haste</span></span>
-          <span class="r-foot"><span class="r-title">shelf/</span><span class="r-tags">books · games</span></span>
-        </span>
-      </a>
-      <a class="win win-r win-e" href="/start/" data-title="start.md" data-open>
-        <span class="win-head"><span class="wh-path">start.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">A start page for your browser</span>
-          <span class="e-peek"><span>the time</span><span>a search box</span><span>your own links</span></span>
-          <span class="r-foot"><span class="r-title">start/</span><span class="r-tags">saved in your browser only</span></span>
-        </span>
-      </a>
-      <a class="win win-r win-e" href="/stats/" data-title="stats.md" data-open>
-        <span class="win-head"><span class="wh-path">stats.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">My GitHub in numbers</span>
-          <span class="e-peek"><span><span id="e-commits">345</span> commits</span><span><span id="e-repos">15</span> repos</span><span><span id="e-langs">10</span> languages</span></span>
-          <span class="r-foot"><span class="r-title">stats/</span><span class="r-tags">from the GitHub API</span></span>
-        </span>
-      </a>
-      <a class="win win-r win-e" href="/resources/" data-title="resources.md" data-open>
-        <span class="win-head"><span class="wh-path">resources.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">Things I’ve made for other people</span>
-          <span class="e-peek"><span>prompt-expander</span><span>agent-debate</span><span>learn-linux</span></span>
-          <span class="r-foot"><span class="r-title">resources/</span><span class="r-tags">2 Claude skills · 1 guide</span></span>
-        </span>
-      </a>
-      <a class="win win-r win-e" href="/solutions/" data-title="solutions.md" data-open>
-        <span class="win-head"><span class="wh-path">solutions.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">Puzzles and contest problems I’ve solved</span>
-          <span class="e-peek"><span>Advent of Code 2026</span><span>Codeforces</span><span>CSES</span><span>British Informatics Olympiad</span></span>
-          <span class="r-foot"><span class="r-title">solutions/</span><span class="r-tags"><span id="e-solutions">13</span> solutions · Python</span></span>
-        </span>
-      </a>
-      <a class="win win-r win-e" href="/wallpapers/" data-title="wallpapers.md" data-open>
-        <span class="win-head"><span class="wh-path">wallpapers.md</span></span>
-        <span class="win-body r-body">
-          <span class="r-q">Every wallpaper and its colours</span>
-          <span class="e-walls" aria-hidden="true"><img src="/wallpapers/thumbs/bluelake.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/sakura.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/snowy-house.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/foggy-green.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/japan-car.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/clouds.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/trees.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><img src="/wallpapers/thumbs/beach_landscape.webp" alt="" width="480" height="300" loading="lazy" decoding="async"></span>
-          <span class="r-foot"><span class="r-title">wallpapers/</span><span class="r-tags"><span id="e-wall-count">15</span> wallpapers · click one to use it</span></span>
-        </span>
-      </a>
+    <section class="ws ws-elsewhere" id="elsewhere" aria-labelledby="elsewhere-heading">
+      <div class="side side-r"><div class="in">
+          <h2 class="big" id="elsewhere-heading">Elsewhere</h2>
+          <p class="r-note">The rest of the site: what I’m up to, what I use, my numbers, and a few things to take with you. <span id="e-count" class="visually-hidden">9 pages</span></p>
+          <nav class="ew" aria-label="Pages">
+            <a class="rrow" href="/now/"><span class="r-title">now/</span><span class="r-q">What I’m working on right now</span><span class="r-more"><span class="r-tags">Rust · GCSEs · games</span><span class="e-peek"><span>Rust, properly this time</span><span>GCSE year</span><span>Ultrakill and Haste</span></span></span></a>
+            <a class="rrow" href="/uses/"><span class="r-title">uses/</span><span class="r-q">The software I use</span><span class="r-more"><span class="r-tags">Arch · Hyprland · kitty · neovim</span><span class="e-peek"><span>OS &amp; window managers</span><span>Terminal &amp; shell</span><span>Desktop bits</span><span>Apps</span><span>Dev</span><span>Home lab</span></span></span></a>
+            <a class="rrow" href="/devices/"><span class="r-title">devices/</span><span class="r-q">The machines I use</span><span class="r-more"><span class="r-tags">4 machines</span><span class="e-peek"><span>HP Envy, main laptop</span><span>MacBook Air A1465</span><span>Gaming PC</span><span>HP Omen, home server</span></span></span></a>
+            <a class="rrow" href="/shelf/"><span class="r-title">shelf/</span><span class="r-q">What I’m reading and playing</span><span class="r-more"><span class="r-tags">books · games</span><span class="e-peek"><span>The Rust Programming Language</span><span>Chainsaw Man</span><span>Ultrakill</span><span>Haste</span></span></span></a>
+            <a class="rrow" href="/start/"><span class="r-title">start/</span><span class="r-q">A start page for your browser</span><span class="r-more"><span class="r-tags">saved in your browser only</span><span class="e-peek"><span>the time</span><span>a search box</span><span>your own links</span></span></span></a>
+            <a class="rrow" href="/stats/"><span class="r-title">stats/</span><span class="r-q">My GitHub in numbers</span><span class="r-more"><span class="r-tags">from the GitHub API</span><span class="e-peek"><span><span id="e-commits">345</span> commits</span><span><span id="e-repos">15</span> repos</span><span><span id="e-langs">10</span> languages</span></span></span></a>
+            <a class="rrow" href="/resources/"><span class="r-title">resources/</span><span class="r-q">Things I’ve made for other people</span><span class="r-more"><span class="r-tags">2 Claude skills · 1 guide</span><span class="e-peek"><span>prompt-expander</span><span>agent-debate</span><span>learn-linux</span></span></span></a>
+            <a class="rrow" href="/solutions/"><span class="r-title">solutions/</span><span class="r-q">Puzzles and contest problems I’ve solved</span><span class="r-more"><span class="r-tags"><span id="e-solutions">13</span> solutions · Python</span><span class="e-peek"><span>Advent of Code 2026</span><span>Codeforces</span><span>CSES</span><span>British Informatics Olympiad</span></span></span></a>
+            <a class="rrow" href="/wallpapers/"><span class="r-title">wallpapers/</span><span class="r-q">Every wallpaper and its colours</span><span class="r-more"><span class="r-tags"><span id="e-wall-count">15</span> wallpapers · click one to use it</span></span></a>
+          </nav>
+      </div></div>
     </section>
 
-    <section class="ws ws-contact" id="contact" data-ws-label="contact" aria-labelledby="contact-heading">
-      <h2 class="ws-heading"><span>7</span> contact</h2>
-
-      <div class="win win-contact" data-title="~/contact">
-        <div class="win-head"><span class="wh-path">~/contact</span></div>
-        <div class="win-body contact-body">
-          <form class="mail-form" id="mail-form" action="mailto:mark@artyukhov.co.uk" method="get" enctype="text/plain">
-            <div class="mf-row"><span class="mf-k">to</span><span class="mf-v">mark@artyukhov.co.uk</span></div>
-            <label class="mf-row"><span class="mf-k">subject</span><input class="mf-input" name="subject" type="text" placeholder="hi mark" autocomplete="off"></label>
-            <label class="mf-row mf-msg"><span class="mf-k">message</span><textarea class="mf-input" name="body" rows="3" placeholder="write something, it opens in your mail app"></textarea></label>
-            <div class="mf-actions"><button class="btn-primary mf-send" type="submit">send ↗</button><span class="mf-note">opens your mail app with this filled in</span></div>
-          </form>
-          <h2 class="contact-title" id="contact-heading">say hi.</h2>
+    <section class="ws ws-contact" id="contact" aria-labelledby="contact-heading">
+      <div class="side side-l"><div class="in">
+          <h2 class="hello-title" id="contact-heading">say hi.</h2>
+          <div class="ck">
+            <p class="ck-k">my time right now</p>
+            <p class="ck-time" id="ck-time">--:--</p>
+            <p class="ck-date" id="ck-date">UK time</p>
+            <p class="ck-diff" id="ck-diff">I’m in the UK, so that’s when I’ll see your message.</p>
+          </div>
           <ul class="contact-list">
             <li><a class="contact-row" href="https://github.com/markart25" target="_blank" rel="noopener">
               <span class="cr-label">github</span><span class="cr-value">markart25</span><span class="cr-act">open ↗</span>
@@ -744,23 +510,17 @@ browser            <span class="t-dim">address from Cloudflare DNS</span>
               <span class="cr-label">discord</span><span class="cr-value">markart25</span><span class="cr-act">copy</span>
             </span></li>
           </ul>
-        </div>
-      </div>
-
-      <div class="win win-clock" data-title="~/clock">
-        <div class="win-head"><span class="wh-path">~/clock</span></div>
-        <div class="win-body clock-body">
-          <p class="ck-k">my time right now</p>
-          <p class="ck-time" id="ck-time">--:--</p>
-          <p class="ck-date"><span id="ck-date">UK time</span></p>
-          <p class="ck-diff" id="ck-diff">I’m in the UK, so that’s when I’ll see your message.</p>
-        </div>
-      </div>
-
-      <div class="win win-badges" data-title="web buttons I like" id="badges">
-        <div class="win-head"><span class="wh-path">web buttons I like</span></div>
-        <div class="win-body badges-body">
-          <div class="badge-strip-wrap" id="badge-strip-wrap">
+      </div></div>
+      <div class="side side-r"><div class="in">
+          <form class="mail-form" id="mail-form" action="mailto:mark@artyukhov.co.uk" method="get" enctype="text/plain">
+            <div class="mf-row"><span class="mf-k">to</span><span class="mf-v">mark@artyukhov.co.uk</span></div>
+            <label class="mf-row"><span class="mf-k">subject</span><input class="mf-input" name="subject" type="text" placeholder="hi mark" autocomplete="off"></label>
+            <label class="mf-row mf-msg"><span class="mf-k">message</span><textarea class="mf-input" name="body" rows="3" placeholder="write something, it opens in your mail app"></textarea></label>
+            <div class="mf-actions"><button class="btn-primary mf-send" type="submit">send ↗</button><span class="mf-note">opens your mail app with this filled in</span></div>
+          </form>
+          <div id="badges">
+            <h2 class="t">Web buttons I like</h2>
+            <div class="badge-strip-wrap" id="badge-strip-wrap">
             <div class="badge-strip" id="badge-strip">
               <a href="https://en.wikipedia.org/wiki/Apple_Inc." target="_blank" rel="noopener"><img src="/badges/apple.gif" alt="Apple" width="88" height="31"></a>
               <a href="https://en.wikipedia.org/wiki/Arch_Linux" target="_blank" rel="noopener"><img src="/badges/archlinux.gif" alt="Arch Linux" width="88" height="31"></a>
@@ -773,23 +533,23 @@ browser            <span class="t-dim">address from Cloudflare DNS</span>
               <a href="https://en.wikipedia.org/wiki/Debian" target="_blank" rel="noopener"><img src="/badges/debian.gif" alt="Debian" width="88" height="31"></a>
             </div>
           </div>
+          </div>
           <p class="site-foot">© <span id="footer-year">2026</span> Mark · built with plain HTML, CSS and a little JS · <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a> · <a href="/sitemap.xml">sitemap</a></p>
-        </div>
-      </div>
+      </div></div>
     </section>
 
+    <!-- a year of commits, along the bottom of everything -->
+    <div class="year" id="year" aria-hidden="true"><div class="year-bars"></div><p class="year-say"></p></div>
   </main>
 
-  <script src="/transition.js?v=2"></script>
-  <script src="/desk.js?v=25"></script>
-  <script src="/boot.js?v=3"></script>
-  <script src="/workspaces.js?v=24"></script>
-  <script src="/tiling.js?v=6"></script>
-  <script src="/stack.js?v=2"></script>
-  <script src="/term.js?v=15"></script>
-  <script src="/github.js?v=32"></script>
-  <script src="/badges.js?v=5"></script>
-  <script src="/effects.js?v=11"></script>
-  <div id="desk-ready" hidden></div>
+  <script src="/dust/shapes.js?v=1"></script>
+  <script src="/dust/dust.js?v=1"></script>
+  <script src="/desk.js?v=26"></script>
+  <script src="/home.js?v=1"></script>
+  <script src="/stack.js?v=3"></script>
+  <script src="/term.js?v=16"></script>
+  <script src="/github.js?v=33"></script>
+  <script src="/badges.js?v=6"></script>
+  <script src="/effects.js?v=12"></script>
 </body>
 </html>

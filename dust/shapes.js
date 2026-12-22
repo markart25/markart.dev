@@ -1,0 +1,1115 @@
+// dust/shapes.js — what the dust turns into.
+//
+// Every shape is a list of [how much of the dust it gets, a function that
+// places one dot]. The functions pick a random spot on the thing they draw, so
+// the same code works for any number of dots.
+//
+//   dot(x, y, z, colour, brightness, size, group)
+//     x, y, z      about -1 to 1, y up, z towards you
+//     colour       0 to 1 along the wallpaper's five colours, dark to light
+//     group        0 stands still; 1 and 2 move with the scene's own animation
+//                  (PART in dust.js); 3 orbits, 4 falls, 5 is a wave, 6 falls
+//                  and is stopped, 9 drifts about as loose dust
+//
+// To add one for a new page: SHAPES['/its/path/'] = () => build([...]). A page
+// without a shape gets loose dust. Try it on the page itself, and give it a way
+// to turn in TURN (dust.js) if the slow sway doesn't suit it.
+
+window.DustShapes = (() => {
+  const TAU = Math.PI * 2;
+  const rnd = Math.random;
+  const between = (a, b) => a + rnd() * (b - a);
+  const fuzz = () => (rnd() + rnd() + rnd() - 1.5) / 1.5; // about -1 to 1, mostly near 0
+  const aspect = () => innerWidth / innerHeight;
+
+  // How many dots. ?dots=5000 tries another number.
+  const asked = Number(new URLSearchParams(location.search).get('dots'));
+  const N = asked > 0 ? Math.min(400000, asked) : innerWidth <= 900 ? 70000 : 160000;
+
+  // The dots are filled in a shuffled order, so drawing only the first half of
+  // them still shows every shape whole, just thinner (dust.js does that when a
+  // graphics card can't keep up).
+  const order = new Uint32Array(N).map((_, i) => i);
+  for (let i = N - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1)), v = order[i];
+    order[i] = order[j];
+    order[j] = v;
+  }
+
+  let place, look, next = 0;
+  function dot(x, y, z, colour = 0.5, bright = 1, size = 0, group = 0, own = -1) {
+    const k = order[next++] * 4;
+    place[k] = x; place[k + 1] = y; place[k + 2] = z; place[k + 3] = group;
+    look[k] = colour; look[k + 1] = bright; look[k + 2] = size; look[k + 3] = own; // own: a colour of its own, 0xrrggbb
+  }
+  function loose() {
+    const s = rnd();
+    dot(between(-1.5, 1.5) * aspect(), between(-1.35, 1.35), between(-1.8, 1.1), rnd(), between(0.12, 0.5), s > 0.985 ? between(2, 4.5) : s * 0.5, 9);
+  }
+  // the parts share the dots out by weight; `air` is how much stays loose
+  function build(parts, air = 0.13) {
+    place = new Float32Array(N * 4);
+    look = new Float32Array(N * 4);
+    next = 0;
+    const used = Math.floor(N * (1 - air)), total = parts.reduce((s, p) => s + p[0], 0);
+    for (const [weight, put] of parts) {
+      const until = Math.min(used, Math.floor(next + used * weight / total));
+      while (next < until) put();
+    }
+    while (next < N) loose();
+    return { place, look };
+  }
+
+  /* ---------- building blocks: each gives back one random point ---------- */
+  // on a ball of radius r, or inside it from `from` (0 to 1) outwards
+  const ball = (r, from = 1) => {
+    const z = between(-1, 1), a = rnd() * TAU, q = Math.sqrt(1 - z * z);
+    r *= from === 1 ? 1 : Math.cbrt(between(from, 1));
+    return [q * Math.cos(a) * r, z * r, q * Math.sin(a) * r];
+  };
+  // on the line from a to b
+  const strand = (a, b, thick = 0.006) => {
+    const k = rnd();
+    return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k + fuzz() * thick);
+  };
+  // on the outside of a box; `edges` is how much goes to its edges
+  const box = (w, h, d, edges = 0.5) => {
+    const p = [between(-1, 1), between(-1, 1), between(-1, 1)], a = Math.floor(rnd() * 3);
+    p[a] = rnd() < 0.5 ? -1 : 1;
+    if (rnd() < edges) p[(a + 1 + Math.floor(rnd() * 2)) % 3] = rnd() < 0.5 ? -1 : 1;
+    return [p[0] * w / 2, p[1] * h / 2, p[2] * d / 2];
+  };
+  const tilt = ([x, y, z], a) => [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
+  const roll = ([x, y, z], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z];
+  const turn = ([x, y, z], a) => [x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)];
+
+  // Draw something flat on a canvas, with tint(colour, brightness) as the ink,
+  // and get back a function that picks a point of it: [x, y, colour, brightness]
+  const tint = (colour, bright = 1) => `rgb(${Math.floor(colour * 255)},${Math.min(255, Math.floor(bright * 255))},0)`;
+  function ink(w, h, draw, W = 1000) {
+    const c = document.createElement('canvas'), H = (c.height = Math.floor(W * h / w));
+    c.width = W;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.textBaseline = 'middle';
+    draw(g, W, H);
+    const d = g.getImageData(0, 0, W, H).data, inked = [];
+    for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 130) inked.push(i);
+    if (!inked.length) inked.push(0);
+    return () => {
+      const i = inked[Math.floor(rnd() * inked.length)], k = i * 4;
+      return [((i % W) + rnd() - W / 2) / W * w, -(Math.floor(i / W) + rnd() - H / 2) / H * h, d[k] / 255, d[k + 1] / 255];
+    };
+  }
+  const rrect = (g, x, y, w, h, r = 18) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  // a word, w wide. .h is its height and .xh the height of its x
+  function word(s, w, font = '800 300px Onest', spacing = -14) {
+    const m = document.createElement('canvas').getContext('2d');
+    m.font = font;
+    m.letterSpacing = `${spacing}px`;
+    const b = m.measureText(s), left = b.actualBoundingBoxLeft;
+    const W = b.actualBoundingBoxRight + left + 20, H = b.actualBoundingBoxAscent + b.actualBoundingBoxDescent + 20;
+    const pick = ink(w, w * H / W, (g, wide) => {
+      g.scale(wide / W, wide / W);
+      g.font = font;
+      g.letterSpacing = `${spacing}px`;
+      g.textBaseline = 'alphabetic';
+      g.fillStyle = tint(0, 1);
+      g.fillText(s, 10 + left, 10 + b.actualBoundingBoxAscent);
+    }, 1400);
+    pick.h = w * H / W;
+    pick.xh = w * (m.measureText('x').actualBoundingBoxAscent + 10) / W;
+    return pick;
+  }
+  // the edge of a window, w by h and d deep
+  const pane = (w, h, d, colour) => () => {
+    const p = box(w, h, d, 0.8);
+    dot(p[0], p[1], p[2] - d / 2, colour, 0.75, 0.1);
+  };
+
+  /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
+  let wall = null, land = null, days = [];
+  // `size` is [w, h] for a framed picture; without it the wallpaper fills the
+  // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
+  function relief(dim = 1, z = -0.55, clear, size) {
+    const { d, w, h } = wall, tones = [];
+    for (let i = 0; i < w * h * 4; i += 388) tones.push(d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
+    tones.sort((a, b) => a - b);
+    const lo = tones[Math.floor(tones.length * 0.03)] / 255, hi = Math.max(lo + 0.15, tones[Math.floor(tones.length * 0.96)] / 255);
+    const wide = size ? size[0] / 2 : Math.max(aspect(), w / h) * 1.34, high = size ? size[1] / 2 : wide * h / w;
+    return () => {
+      let i, l;
+      do {
+        i = Math.floor(rnd() * w * h) * 4;
+        l = Math.max(0, Math.min(1, ((d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255 - lo) / (hi - lo)));
+      } while (rnd() > 0.16 + l);
+      const px = (i / 4) % w, py = Math.floor(i / 4 / w);
+      const x = (px + rnd() - w / 2) / w * 2 * wide, y = -(py + rnd() - h / 2) / h * 2 * high;
+      const away = clear ? Math.max((Math.abs(x / 1.17 - clear.x) - clear.w / 2) / 0.25, (Math.abs(y / 1.17 - clear.y) - clear.h / 2) / 0.2) : 1;
+      // its own colour, a little stronger than in the picture
+      const rgb = [d[i], d[i + 1], d[i + 2]], grey = (rgb[0] + rgb[1] + rgb[2]) / 3, lift = Math.min(3.2, (0.22 + l * 0.7) * 255 / Math.max(12, grey));
+      const own = rgb.reduce((sum, v) => (sum << 8) | Math.max(0, Math.min(255, Math.floor((grey + (v - grey) * 1.45) * lift))), 0);
+      dot(x, y, z + (l - 0.5) * (size ? 0.42 : 0.7) - (away < 1 ? 0.25 : 0), 0, dim * (0.7 + l * 0.9) * (0.2 + 0.8 * Math.max(0, Math.min(1, away))), 0.7 + l * 0.7, 0, own);
+    };
+  }
+
+  // the world, a dot of land at a time. Russia and the UK are marked in land.png,
+  // which was drawn from Natural Earth's public domain map
+  function world(radius, mark) {
+    const { d, w, h } = land, far = [], home = [];
+    for (let y = 0; y < h; y++) {
+      const wide = Math.cos((y / h - 0.5) * Math.PI);
+      for (let x = 0; x < w; x++) {
+        const v = d[(y * w + x) * 4];
+        if (v && rnd() < wide) (v > 150 ? home : far).push([x, y]);
+      }
+    }
+    const at = ([x, y], r) => {
+      const a = (x + rnd()) / w * TAU - Math.PI, b = (0.5 - (y + rnd()) / h) * Math.PI;
+      return [Math.cos(b) * Math.sin(a) * r, Math.sin(b) * r, Math.cos(b) * Math.cos(a) * r];
+    };
+    return {
+      far: () => at(far[Math.floor(rnd() * far.length)], radius),
+      home: () => at(home[Math.floor(rnd() * home.length)], radius * (1.01 + rnd() * rnd() * 0.1)),
+      any: () => { const n = Math.floor(rnd() * (far.length + home.length)); return at(n < far.length ? far[n] : home[n - far.length], radius); },
+      mark,
+    };
+  }
+
+  const SHAPES = {
+    // these two are words: `f` is the room they have, { x, y, w } in dust units
+    hello(f) {
+      const w = f.w * 0.93, mark = word('mark', w), hi = word('hi, i’m', w * 0.36), top = f.y - 0.05 - mark.h / 2 + mark.xh;
+      const put = (pick, x0, y0) => () => {
+        const [x, y] = pick(), k = rnd();
+        dot(x0 + x, y0 + y, k < 0.62 ? 0.12 + fuzz() * 0.01 : between(-0.16, 0.12), 0.5 + (x0 + x - f.x) / w * 0.95, k < 0.62 ? 2.1 : 0.55, k < 0.62 ? 0.4 : 0.1);
+      };
+      return build([
+        [50, relief(0.85, -0.6, { ...f, h: mark.h * 1.15 })],
+        [41, put(mark, f.x, f.y - 0.05)],
+        [7, put(hi, f.x - w / 2 + w * 0.18 + 0.01, top + w * 0.012 + hi.h / 2)],
+      ], 0.06);
+    },
+    contact(f) {
+      const w = f.w * 0.93, p = word('say hi.', w);
+      return build([
+        [44, () => { const [x, y] = p(), k = rnd(); dot(f.x + x, f.y + y, k < 0.62 ? 0.12 + fuzz() * 0.01 : between(-0.14, 0.12), 0.5 + x / w * 0.95, k < 0.62 ? 2.1 : 0.55, k < 0.62 ? 0.4 : 0.1); }],
+        [52, relief(0.85, -0.6, { ...f, h: p.h })],
+      ], 0.06);
+    },
+    // the globe, with the UK and Russia raised
+    about() {
+      const earth = world(0.86);
+      return build([
+        [40, () => { const p = earth.far(); dot(...p, 0.25 + p[1] * 0.25, 0.7, 0.1); }],
+        [24, () => dot(...earth.home(), 1, 1.7, 0.35)],
+        [16, () => dot(...ball(0.85), 0.05, 0.24)],
+        [9, () => { const a = rnd() * TAU, r = between(1.1, 1.34); dot(...tilt([Math.cos(a) * r, fuzz() * 0.012, Math.sin(a) * r], 0.32), 0.6 + rnd() * 0.3, 0.55, 0.1, 3); }],
+      ]);
+    },
+    '/mste/'() {
+      const src = [
+        '# hello.py — a tiny greeting',
+        'from sys import argv',
+        '',
+        'def greet(name: str) -> None:',
+        '    print(f"hello, {name}!")',
+        '',
+        'if __name__ == "__main__":',
+        '    name = argv[1] if len(argv) > 1 else "world"',
+        '    greet(name)',
+      ];
+      const p = ink(1.76, 1.14, (g, W, H) => {
+        g.fillStyle = tint(0.15, 0.55);
+        g.fillRect(0, 0, W, 46);
+        g.fillRect(0, H - 46, W, 46);
+        g.font = '600 28px "JetBrains Mono"';
+        src.forEach((s, i) => {
+          const y = 92 + i * 52;
+          g.fillStyle = tint(0.3, 0.5);
+          g.fillText(i + 1, 20, y);
+          let x = 66;
+          s.split(/(\s+|[()[\]{}:,"!>]+)/).forEach((w, j) => {
+            g.fillStyle =
+              s[0] === '#'
+                ? tint(0.35, 0.6)
+                : /^(def|from|import|if|else|print|len)$/.test(w)
+                  ? tint(1, 1.3)
+                  : /["!]|hello|world/.test(w)
+                    ? tint(0.7, 1.1)
+                    : tint(0.5, 0.95);
+            g.fillText(w, x, y);
+            x += g.measureText(w).width;
+          });
+        });
+        g.fillStyle = tint(1, 1);
+        g.fillRect(66 + 17 * 15, 92 + 8 * 52 - 20, 17, 40);
+      });
+      return build([
+        [74, () => {
+          const [x, y, t, b] = p();
+          dot(x, y, 0.06 + fuzz() * 0.012, t, b * 1.25, 0.1);
+        }],
+        [15, pane(1.86, 1.24, 0.12, 0.6)],
+        [6, () => dot(between(-0.93, 0.93), between(-0.62, 0.62), -0.12, 0.1, 0.2)],
+      ]);
+    },
+    '/vibe/'() {
+      const h = new Date(),
+        ho = (((h.getHours() % 12) + h.getMinutes() / 60) / 12) * TAU,
+        hand = (l, w, g, t) => () => {
+          const y = between(-0.1, l);
+          dot(fuzz() * w * (1 - (y / l) * 0.6), y, 0.06 + fuzz() * 0.02, t, 1.5, 0.3, g);
+        };
+      return build([
+        [30, () => {
+          const a = rnd() * TAU,
+            b = rnd() * TAU,
+            r = 0.055;
+          dot(
+            Math.cos(a) * (0.86 + Math.cos(b) * r),
+            Math.sin(a) * (0.86 + Math.cos(b) * r),
+            Math.sin(b) * r,
+            0.2 + 0.6 * (Math.sin(a) * 0.5 + 0.5),
+            0.9,
+            0.1,
+          );
+        }],
+        [13, () => {
+          const k = (rnd() * 60) | 0,
+            a = (k / 60) * TAU,
+            m = k % 5 === 0,
+            r = between(m ? 0.64 : 0.72, 0.77);
+          dot(Math.sin(a) * r + fuzz() * (m ? 0.014 : 0.004), Math.cos(a) * r + fuzz() * (m ? 0.014 : 0.004), fuzz() * 0.02, m ? 1 : 0.5, 1.2, m ? 0.3 : 0.05);
+        }],
+        [12, () => {
+          const r = Math.sqrt(rnd()) * 0.8,
+            a = rnd() * TAU;
+          dot(Math.cos(a) * r, Math.sin(a) * r, -0.08, 0.1 + r * 0.3, 0.28);
+        }],
+        [9, () => {
+          const y = between(-0.08, 0.42),
+            x = fuzz() * 0.03;
+          dot(x * Math.cos(ho) + y * Math.sin(ho), y * Math.cos(ho) - x * Math.sin(ho), 0.03, 0.75, 1.5, 0.3);
+        }],
+        [10, hand(0.64, 0.024, 1, 0.9)],
+        [5, hand(0.74, 0.008, 2, 1)],
+        [8, () => {
+          const a = rnd() * TAU,
+            r = between(1, 1.3);
+          dot(Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.2, rnd(), 0.45, 0.1, 3);
+        }],
+      ]);
+    },
+    '/shellfish/'() {
+      const B = 0.172,
+        T0 = 0,
+        T1 = TAU * 3.05,
+        mx = Math.exp(B * T1);
+      const one = () => {
+        let a;
+        do a = between(T0, T1);
+        while (rnd() > Math.exp(2 * B * (a - T1)));
+        const r = (Math.exp(B * a) / mx) * 0.86,
+          q = r * 0.49,
+          b = rnd() * TAU,
+          rib = 0.5 + 0.5 * Math.sin(a * 15),
+          c = r + q * Math.cos(b) * 0.98;
+        dot(
+          Math.cos(a) * c - 0.2,
+          Math.sin(a) * c + 0.02,
+          q * Math.sin(b) * 1.12,
+          0.15 + 0.85 * (a / T1) * (0.6 + 0.4 * Math.cos(b)),
+          0.35 + rib * 0.95,
+          rib * 0.25,
+        );
+      };
+      return build([
+        [86, one],
+        [6, () => {
+          const a = T1,
+            b = rnd() * TAU,
+            r = 0.86,
+            q = r * 0.49;
+          dot(Math.cos(a) * (r + q * Math.cos(b)) - 0.2, Math.sin(a) * (r + q * Math.cos(b)) + 0.02 + fuzz() * 0.01, q * Math.sin(b) * 1.12, 1, 1.7, 0.4);
+        }],
+      ]);
+    },
+    '/markdots/'() {
+      const tile = (x, y, w, h, z, t, draw) => {
+          const p = ink(
+            w,
+            h,
+            (g, W, H) => {
+              g.lineWidth = (W * 0.012) / w;
+              g.strokeStyle = tint(t, 1.2);
+              rrect(g, g.lineWidth, g.lineWidth, W - g.lineWidth * 2, H - g.lineWidth * 2, (W * 0.035) / w);
+              g.stroke();
+              draw(g, W, H);
+            },
+            700,
+          );
+          return [
+            w * h * 42,
+            () => {
+              const q = p();
+              dot(x + q[0], y + q[1], z + fuzz() * 0.012, q[2], q[3] * 1.15, 0.1);
+            },
+          ];
+        },
+        lines = (n, t, s) => (g, W, H) => {
+          for (let i = 0; i < n; i++) {
+            let x = W * 0.07;
+            const y = H * (0.14 + (0.76 * i) / n);
+            for (let k = 0; k < 4; k++) {
+              const w = W * (0.05 + (((i * 7 + k * 13 + s) % 9) / 9) * 0.2);
+              if (x + w > W * 0.93) break;
+              g.fillStyle = tint((t + ((i + k) % 4) * 0.2) % 1, 0.95);
+              g.fillRect(x, y, w, (H * 0.33) / n);
+              x += w + W * 0.03;
+            }
+          }
+        };
+      return build([
+        tile(-0.47, -0.06, 1.02, 1.18, 0.1, 0.9, lines(12, 0.1, 2)),
+        tile(0.57, 0.24, 0.9, 0.58, -0.06, 0.4, (g, W, H) => {
+          g.font = '800 ' + H * 0.42 + 'px "JetBrains Mono"';
+          g.textAlign = 'center';
+          g.fillStyle = tint(1, 1.3);
+          g.fillText('pywal', W / 2, H * 0.52);
+        }),
+        tile(0.57, -0.36, 0.9, 0.58, 0.16, 0.6, (g, W, H) => {
+          for (let i = 0; i < 16; i++) {
+            g.fillStyle = tint((i % 8) / 7, i > 7 ? 1.2 : 0.7);
+            rrect(g, W * (0.1 + 0.102 * (i % 8)), H * (i > 7 ? 0.52 : 0.2), W * 0.085, H * 0.24, 8);
+            g.fill();
+          }
+        }),
+        tile(0.03, 0.66, 2.0, 0.13, 0.02, 0.2, (g, W, H) => {
+          for (let i = 0; i < 7; i++) {
+            g.fillStyle = tint(i === 1 ? 1 : 0.4, i === 1 ? 1.3 : 0.6);
+            g.beginPath();
+            g.arc(W * (0.045 + i * 0.034), H / 2, H * 0.2, 0, 7);
+            g.fill();
+          }
+          g.fillRect(W * 0.42, H * 0.36, W * 0.16, H * 0.28);
+          g.fillRect(W * 0.86, H * 0.36, W * 0.1, H * 0.28);
+        }),
+      ]);
+    },
+    '/dice-bot/'() {
+      const s = 0.56,
+        pip = {
+          1: [[0, 0]],
+          2: [
+            [-1, -1],
+            [1, 1],
+          ],
+          3: [
+            [-1, -1],
+            [0, 0],
+            [1, 1],
+          ],
+          4: [
+            [-1, -1],
+            [1, 1],
+            [-1, 1],
+            [1, -1],
+          ],
+          5: [
+            [-1, -1],
+            [1, 1],
+            [-1, 1],
+            [1, -1],
+            [0, 0],
+          ],
+          6: [
+            [-1, -1],
+            [1, 1],
+            [-1, 1],
+            [1, -1],
+            [-1, 0],
+            [1, 0],
+          ],
+        },
+        face = (n, u, v) =>
+          n === 1 ? [u, v, s] : n === 6 ? [u, v, -s] : n === 2 ? [u, s, v] : n === 5 ? [u, -s, v] : n === 3 ? [s, u, v] : [-s, u, v],
+        all = Object.entries(pip).flatMap(([n, l]) => l.map((p) => [+n, p]));
+      const soft = (p) => {
+        const l = Math.hypot(...p) / (s * 1.52),
+          k = l > 1 ? 1 / l : 1;
+        return p.map((x) => x * k);
+      };
+      return build([
+        [40, () => {
+          const n = 1 + ((rnd() * 6) | 0);
+          dot(...soft(face(n, between(-s, s), between(-s, s))), n / 7, 0.42);
+        }],
+        [22, () => {
+          const p = box(s * 2, s * 2, s * 2, 1);
+          dot(...soft(p.map((x) => x + fuzz() * 0.008)), 0.8, 1.1, 0.15);
+        }],
+        [32, () => {
+          const [n, [a, b]] = all[(rnd() * 21) | 0],
+            r = Math.sqrt(rnd()) * 0.105,
+            q = rnd() * TAU;
+          dot(...face(n, a * 0.29 + Math.cos(q) * r, b * 0.29 + Math.sin(q) * r).map((x) => x * 1.01), 1, 1.6, 0.35);
+        }],
+      ]);
+    },
+    '/homeserver/'() {
+      const scr = ink(1.42, 0.86, (g, W, H) => {
+          g.font = '600 34px "JetBrains Mono"';
+          ['~ docker ps', '', 'nginx proxy manager', 'markart.dev', 'nextcloud', 'dice-bot'].forEach((s, i) => {
+            g.fillStyle = i ? tint(0.5, 0.95) : tint(1, 1.3);
+            g.fillText(s, i ? 96 : 50, 72 + i * 86);
+            if (i > 1) {
+              g.fillStyle = tint(0.85, 1.4);
+              g.beginPath();
+              g.arc(62, 72 + i * 86, 12, 0, 7);
+              g.fill();
+            }
+          });
+        }),
+        up = ([x, y, z]) => {
+          const p = tilt([x, y + 0.46, z], -0.2);
+          return [p[0], p[1] - 0.36, p[2] - 0.42];
+        },
+        key = () => {
+          const r = (rnd() * 5) | 0,
+            c = (rnd() * 14) | 0;
+          return [-0.62 + c * 0.0955 + between(-0.034, 0.034), -0.335, -0.27 + r * 0.1 + between(-0.034, 0.034)];
+        };
+      return build([
+        [34, () => {
+          const q = scr();
+          dot(...up([q[0], q[1], 0.012]), q[2], q[3] * 1.25, 0.12);
+        }],
+        [12, () => dot(...up(box(1.56, 1, 0.03, 0.85)), 0.6, 0.9, 0.1)],
+        [14, () => {
+          const p = box(1.56, 0.06, 0.96, 0.7);
+          dot(p[0], p[1] - 0.375, p[2] + 0.05, 0.35, 0.75);
+        }],
+        [15, () => dot(...key(), 0.7, 0.9, 0.08)],
+        [14, () => {
+          const a = rnd() * TAU,
+            r = between(0.95, 1.25);
+          dot(Math.cos(a) * r, between(-1.1, 1.1), Math.sin(a) * r * 0.5 - 0.2, rnd(), 0.8, 0.15, 4);
+        }],
+      ]);
+    },
+    '/labscreen/'() {
+      const p = ink(1.62, 1.06, (g, W, H) => {
+        g.font = '700 58px Onest';
+        g.fillStyle = tint(1, 1.2);
+        g.fillText('homelab', 46, 64);
+        ['CPU', 'RAM', 'DISK'].forEach((s, i) => {
+          const x = 46 + i * 312;
+          g.font = '600 34px Onest';
+          g.fillStyle = tint(0.5, 0.8);
+          g.fillText(s, x, 168);
+          g.fillStyle = tint(0.2, 0.4);
+          g.fillRect(x, 200, 270, 22);
+          g.fillStyle = tint(0.4 + i * 0.3, 1.3);
+          g.fillRect(x, 200, 270 * [0.35, 0.6, 0.75][i], 22);
+        });
+        for (let i = 0; i < 8; i++) {
+          const x = 46 + (i % 2) * 470,
+            y = 300 + ((i / 2) | 0) * 88;
+          g.fillStyle = tint(i % 3 ? 0.9 : 0.1, 1.4);
+          g.beginPath();
+          g.arc(x + 18, y, 18, 0, 7);
+          g.fill();
+          g.fillStyle = tint(0.55, 0.85);
+          g.fillRect(x + 58, y - 13, [230, 170, 280, 200, 250, 150, 210, 260][i], 26);
+        }
+      });
+      return build([
+        [66, () => {
+          const [x, y, t, b] = p();
+          dot(x, y, 0.05 + fuzz() * 0.01, t, b * 1.2, 0.12);
+        }],
+        [20, pane(1.78, 1.22, 0.3, 0.7)],
+        [8, () => {
+          const s = rnd() < 0.5 ? -1 : 1;
+          dot(s * between(0.95, 1.08), between(-0.61, 0.61), -0.02, 0.3, 0.6);
+        }],
+        [4, () => {
+          const s = rnd() < 0.5 ? -1 : 1,
+            a = rnd() * TAU;
+          dot(s * 1.015 + Math.cos(a) * 0.03, (rnd() < 0.5 ? -1 : 1) * 0.45 + Math.sin(a) * 0.03, 0, 1, 1.4, 0.2);
+        }],
+      ]);
+    },
+    '/blackjack-rust/'() {
+      const card = (v, s, t) =>
+          ink(
+            0.74,
+            1.04,
+            (g, W, H) => {
+              g.lineWidth = 14;
+              g.strokeStyle = tint(t, 1.2);
+              rrect(g, 10, 10, W - 20, H - 20, 60);
+              g.stroke();
+              g.fillStyle = tint(t, 1.35);
+              g.font = '800 190px Onest';
+              g.fillText(v, 58, 142);
+              g.font = '520px "DejaVu Sans",sans-serif';
+              g.textAlign = 'center';
+              g.fillText(s, W / 2, H * 0.56);
+              g.save();
+              g.translate(W - 58, H - 142);
+              g.rotate(Math.PI);
+              g.textAlign = 'left';
+              g.font = '800 190px Onest';
+              g.fillText(v, 0, 0);
+              g.restore();
+            },
+            700,
+          ),
+        A = card('A', '♠', 0.95),
+        B = card('K', '♥', 0.55);
+      const lay = (q, x, z, a) => {
+        const p = roll([q[0], q[1], 0], a);
+        return [p[0] + x, p[1] - Math.abs(a) * 0.16, z + fuzz() * 0.01];
+      };
+      return build([
+        [34, () => {
+          const q = A();
+          dot(...lay(q, -0.32, 0.05, 0.16), q[2], q[3] * 1.1, 0.15);
+        }],
+        [34, () => {
+          const q = B();
+          dot(...lay(q, 0.32, 0.16, -0.14), q[2], q[3] * 1.1, 0.15);
+        }],
+        [24, () => {
+          const k = (rnd() * 7) | 0,
+            p = box(0.74, 1.04, 0.004, 0.94);
+          dot(...lay([p[0], p[1]], -0.72 + k * 0.24, -0.25 - k * 0.05, 0.42 - k * 0.14), k / 7, 0.55);
+        }],
+      ]);
+    },
+    '/glare/'() {
+      const lid = (x, s) => s * 0.56 * Math.pow(Math.max(0, 1 - (x * x) / 1.21), 0.8);
+      return build([
+        [44, () => {
+          let a = rnd() * TAU,
+            r = Math.sqrt(between(0.09, 1)) * 0.42;
+          const f = 0.5 + 0.5 * Math.sin(a * 46 + Math.sin(r * 30) * 2);
+          dot(Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(0.72 * 0.72 - r * r) - 0.2, 0.35 + r * 1.5, 0.45 + f * 1.2, f * 0.25, 1);
+        }],
+        [7, () => {
+          const a = rnd() * TAU,
+            r = 0.42 + fuzz() * 0.012;
+          dot(Math.cos(a) * r, Math.sin(a) * r, 0.4, 0.95, 1.6, 0.3, 1);
+        }],
+        [20, () => {
+          let x, y;
+          do {
+            x = between(-1.08, 1.08);
+            y = between(-0.56, 0.56);
+          } while (Math.abs(y) > Math.abs(lid(x, 1)) * 0.97 || Math.hypot(x, y) < 0.44);
+          dot(x, y, Math.sqrt(Math.max(0, 1.3 - x * x - y * y)) * 0.55 - 0.33, 0.1, 0.35);
+        }],
+        [24, () => {
+          const x = between(-1.1, 1.1),
+            s = rnd() < 0.5 ? -1 : 1,
+            k = rnd() * rnd() * 0.24;
+          dot(x, lid(x, s) + s * k * (1 - x * x * 0.6), 0.2 + k * 0.3, 0.6 + k, 1.35 - k * 4, 0.15);
+        }],
+      ]);
+    },
+    '/facial-sentiment/'() {
+      const e = () => {
+        const p = ball(0.8);
+        return [p[0] * 0.86, p[1] * 1.06, p[2] * 0.8];
+      };
+      return build([
+        [54, () => {
+          let p = e();
+          if (p[2] < 0 && rnd() < 0.6) p[2] *= -1;
+          const n = Math.round((p[1] + 1) * 13) % 2;
+          dot(...p, 0.35 + p[1] * 0.4, n ? 0.95 : 0.4, n ? 0.12 : 0);
+        }],
+        [7, () => {
+          const s = rnd() < 0.5 ? -1 : 1,
+            a = rnd() * TAU,
+            r = Math.sqrt(rnd());
+          dot(s * 0.25 + Math.cos(a) * r * 0.058, 0.2 + Math.sin(a) * r * 0.092, 0.6, 0.95, 0.9, 0.2);
+        }],
+        [14, () => {
+          const x = between(-1, 1);
+          dot(x * 0.36, x * x * 0.2 - 0.1 + fuzz() * 0.026, 0.58 - x * x * 0.1, 1, 1.7, 0.3, 1);
+        }],
+        [16, () => {
+          const c = [rnd() < 0.5 ? -1 : 1, rnd() < 0.5 ? -1 : 1],
+            k = rnd() * 0.34,
+            h = rnd() < 0.5;
+          dot(c[0] * (0.86 - (h ? k : 0)) + fuzz() * 0.006, c[1] * (0.98 - (h ? 0 : k)) + fuzz() * 0.006, 0.35, 0.7, 1.5, 0.2);
+        }],
+      ]);
+    },
+    '/handheld-gps/'() {
+      const sat = (g, t, ph) => () => {
+        const k = rnd();
+        const c = [Math.cos(ph) * 1.08, 0, Math.sin(ph) * 1.08];
+        if (k < 0.45) {
+          const p = box(0.1, 0.1, 0.1, 0.4);
+          dot(c[0] + p[0], p[1], c[2] + p[2], t, 1.5, 0.2, g);
+        } else if (k < 0.8) {
+          const p = box(0.12, 0.01, 0.09, 0.3),
+            s = rnd() < 0.5 ? -1 : 1;
+          dot(c[0] + p[0], p[1] + s * 0.17 + between(-0.06, 0.06), c[2] + p[2], t, 1.1, 0.1, g);
+        } else {
+          const a = rnd() * TAU;
+          dot(Math.cos(a) * 1.08, fuzz() * 0.004, Math.sin(a) * 1.08, t, 0.8, 0.05, g);
+        }
+      };
+      const earth = world(0.58);
+      return build([
+        [38, () => dot(...earth.any(), 0.45, 1, 0.05)],
+        [8, () => dot(...ball(0.575), 0.1, 0.35, 0.05)],
+        ...[0, 1.6, 3.1, 4.5].map((p, i) => [11, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
+      ]);
+    },
+    '/pico-adblocker/'() {
+      return build([
+        [24, () => {
+          const p = box(1.5, 0.07, 0.62, 0.6);
+          dot(p[0], p[1], p[2], 0.45, 0.95, 0.08);
+        }],
+        [12, () => {
+          const k = (rnd() * 20) | 0,
+            s = rnd() < 0.5 ? -1 : 1,
+            a = rnd() * TAU;
+          dot(-0.69 + k * 0.0726 + Math.cos(a) * 0.02, 0.045, s * 0.265 + Math.sin(a) * 0.02, 1, 1.5, 0.2);
+        }],
+        [10, () => {
+          const p = box(0.26, 0.07, 0.26, 0.6);
+          dot(p[0] + 0.02, p[1] + 0.06, p[2], 0.75, 1.3, 0.1);
+        }],
+        [8, () => {
+          const p = box(0.3, 0.06, 0.36, 0.7);
+          dot(p[0] + 0.5, p[1] + 0.06, p[2], 0.6, 1, 0.1);
+        }],
+        [16, () => dot(between(-0.7, 0.7), between(-1.1, 1.1), between(-0.28, 0.28), 0.95, 1.1, 0.25, 4)],
+        [26, () => dot(between(-0.7, 0.7), between(0.08, 1.1), between(-0.28, 0.28), 0.12, 1.1, 0.25, 6)],
+      ]);
+    },
+    '/markart-dev/'() {
+      const p = word('M', 1.35, '800 600px Onest', 0);
+      return build([
+        [88, () => {
+          const [x, y] = p(),
+            k = rnd(),
+            z = k < 0.36 ? 0.24 : k < 0.6 ? -0.24 : between(-0.24, 0.24);
+          dot(x, y, z, 0.5 + (x + y) * 0.45, k < 0.36 ? 1.4 : 0.6, 0.15);
+        }],
+        [8, () => {
+          const a = rnd() * TAU,
+            r = between(1.02, 1.2);
+          dot(Math.cos(a) * r, fuzz() * 0.02, Math.sin(a) * r, rnd(), 0.8, 0.15, 3);
+        }],
+      ]);
+    },
+    '/markfolio/'() {
+      const pg = ink(
+        1,
+        1.3,
+        (g, W, H) => {
+          g.lineWidth = 12;
+          g.strokeStyle = tint(0.8, 1.1);
+          rrect(g, 8, 8, W - 16, H - 16, 36);
+          g.stroke();
+          g.fillStyle = tint(1, 1.2);
+          g.fillRect(80, 90, W * 0.5, 74);
+          g.fillStyle = tint(0.5, 0.75);
+          for (let i = 0; i < 4; i++) g.fillRect(80, 220 + i * 48, W * [0.76, 0.8, 0.7, 0.42][i], 20);
+          for (let i = 0; i < 6; i++) {
+            g.fillStyle = tint(i / 6, 0.9);
+            rrect(g, 80 + ((i % 3) * (W - 160)) / 3, 480 + ((i / 3) | 0) * 330, (W - 220) / 3, 290, 20);
+            g.fill();
+          }
+        },
+        700,
+      );
+      return build([
+        [96, () => {
+          const k = Math.min(4, (rnd() * rnd() * 6) | 0),
+            [x, y, t, b] = pg();
+          dot(x * 0.95 - 0.3 + k * 0.17, y * 0.95 + 0.05 - k * 0.03, 0.34 - k * 0.23, t, b * (1.15 - k * 0.17), 0.1);
+        }],
+      ]);
+    },
+    '/tennis/'() {
+      return build([
+        [66, () => {
+          const p = ball(0.8);
+          dot(...p.map((x) => x * (1 + rnd() * rnd() * 0.05)), 0.3 + p[1] * 0.3, 0.62);
+        }],
+        [30, () => {
+          const t = rnd() * TAU,
+            a = 0.6,
+            b = 0.2,
+            c = 2 * Math.sqrt(a * b),
+            p = [a * Math.cos(t) + b * Math.cos(3 * t), a * Math.sin(t) - b * Math.sin(3 * t), c * Math.sin(2 * t)],
+            l = Math.hypot(...p) / 0.825;
+          dot(...p.map((x) => x / l + fuzz() * 0.021), 1, 1.7, 0.3);
+        }],
+      ]);
+    },
+    '/unixporn-dots/'() {
+      return build([
+        [96, () => {
+          const n = 62,
+            x = (((rnd() * n) | 0) / n) * 2 - 1,
+            z = (((rnd() * n) | 0) / n) * 2 - 1,
+            a = rnd() * TAU,
+            r = Math.sqrt(rnd()) * 0.011;
+          dot(x * 1.35 + Math.cos(a) * r, Math.sin(a) * r - 0.05, z * 1.05, (x + z + 2) / 4, 1.15, 0.12, 5);
+        }],
+      ]);
+    },
+    '/research/shannon-entropy/'() {
+      return build([
+        [88, () => {
+          const y = rnd(),
+            r = 0.1 + 0.86 * Math.pow(y, 2.4),
+            a = (((rnd() * 7) | 0) / 7) * TAU + y * 7 + fuzz() * 0.16;
+          dot(Math.cos(a) * r, y * 1.7 - 0.85, Math.sin(a) * r, y, 0.6 + (1 - y) * 0.9, 0.15, 3);
+        }],
+        [9, () => {
+          const p = box(0.16, 0.16, 0.16, 0.6);
+          dot(p[0], p[1] - 0.93, p[2], 1, 1.6, 0.2);
+        }],
+      ]);
+    },
+    '/research/nbody/'() {
+      return build([
+        [78, () => {
+          const r = 0.12 + Math.pow(rnd(), 0.8) * 1.12,
+            a = ((rnd() * 2) | 0) * Math.PI + Math.log(r * 6) * 2.3 + fuzz() * (0.55 - 0.1 * r);
+          dot(Math.cos(a) * r, fuzz() * 0.05 * (1.3 - r), Math.sin(a) * r, 1 - r * 0.75, 1.25 - r * 0.55, rnd() * 0.4, 3);
+        }],
+        [18, () => {
+          const p = ball(0.2, 0);
+          dot(p[0], p[1] * 0.7, p[2], 1, 1.3, 0.2);
+        }],
+      ]);
+    },
+    '/research/anti-fingerprinting/'() {
+      const p = ink(
+        1.26,
+        1.7,
+        (g, W, H) => {
+          g.lineWidth = 17;
+          g.lineCap = 'round';
+          g.beginPath();
+          g.ellipse(W / 2, H / 2, W * 0.49, H * 0.49, 0, 0, 7);
+          g.clip();
+          for (let i = 0; i < 17; i++) {
+            g.strokeStyle = tint(i / 17, 1.1);
+            const r = 20 + i * 36;
+            g.setLineDash(i % 3 ? [210 + i * 22, 26] : [120 + i * 16, 30, 60, 24]);
+            g.beginPath();
+            g.ellipse(W / 2, H * 0.47, r * 0.78, r, 0, Math.PI, TAU);
+            g.lineTo(W / 2 + r * 0.78 + i * 3, H * 1.1);
+            g.stroke();
+            g.beginPath();
+            g.moveTo(W / 2 - r * 0.78, H * 0.47);
+            g.bezierCurveTo(W / 2 - r * 0.8, H * 0.7, W / 2 - r * 0.6 - 60, H * 0.85, W / 2 - r * 0.5 - 110, H * 1.05);
+            g.stroke();
+          }
+        },
+        900,
+      );
+      return build([
+        [96, () => {
+          const [x, y, t, b] = p();
+          dot(x, y, 0.34 - x * x * 0.6 - y * y * 0.28 + fuzz() * 0.015, t, b, 0.15);
+        }],
+      ]);
+    },
+    '/research/tiny-lm/'() {
+      const L = [5, 8, 8, 5],
+        at = (l, i) => [(l - 1.5) * 0.62, (i - (L[l] - 1) / 2) * (1.7 / 8), Math.sin(l * 2 + i * 1.3) * 0.24];
+      return build([
+        [46, () => {
+          const l = (rnd() * 4) | 0,
+            p = ball(0.058, 0.3),
+            c = at(l, (rnd() * L[l]) | 0);
+          dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], l / 3, 1.35, 0.15);
+        }],
+        [50, () => {
+          const l = (rnd() * 3) | 0,
+            a = (rnd() * L[l]) | 0,
+            b = (rnd() * L[l + 1]) | 0,
+            s = (a * 7 + b * 5 + l * 3) % 6;
+          dot(...strand(at(l, a), at(l + 1, b), 0.002), (l + 0.5) / 3, s ? 0.42 : 1.4);
+        }],
+      ]);
+    },
+    '/research/scaling-laws/'() {
+      const D = [
+        [15024, 3.81],
+        [48480, 3.63],
+        [170688, 3.56],
+        [636288, 3.15],
+      ].map(([n, b]) => [((Math.log10(n) - 4.99) / 0.82) * 0.82, ((b - 3.48) / 0.33) * 0.6, 0]);
+      return build([
+        [30, () => {
+          const p = ball(0.075, 0.4),
+            c = D[(rnd() * 4) | 0];
+          dot(c[0] + p[0], c[1] + p[1], p[2], 1, 1.5, 0.2);
+        }],
+        [20, () => {
+          const i = (rnd() * 3) | 0;
+          dot(...strand(D[i], D[i + 1], 0.01), 0.75, 1.4, 0.15);
+        }],
+        [14, () => {
+          const c = D[(rnd() * 4) | 0];
+          dot(c[0] + fuzz() * 0.004, between(-0.78, c[1]), fuzz() * 0.004, 0.5, 0.8);
+        }],
+        [14, () => dot(...(rnd() < 0.5 ? strand([-1, -0.78, 0], [1.05, -0.78, 0], 0.005) : strand([-1, -0.78, 0], [-1, 0.82, 0], 0.005)), 0.6, 1.2, 0.1)],
+        [18, () => {
+          const v = rnd() < 0.5,
+            a = ((rnd() * 13) | 0) / 6 - 1,
+            b = between(-1, 1);
+          dot(v ? a : b, -0.79, (v ? b : a) * 0.6, 0.2, 0.5);
+        }],
+      ]);
+    },
+    '/research/p-vs-np/'() {
+      const D = 8,
+        at = (d, i) => {
+          const a = ((i + 0.5) / 2 ** d) * TAU * (d ? 1 : 0),
+            r = d ? 0.16 + 0.9 * Math.pow(d / D, 1.15) : 0;
+          return [Math.cos(a) * r, 0.86 - d * 0.205, Math.sin(a) * r];
+        },
+        path = [0, 1, 2, 5, 11, 22, 45, 91, 182];
+      return build([
+        [64, () => {
+          const d = Math.min(D - 1, (Math.sqrt(rnd()) * D) | 0),
+            i = (rnd() * 2 ** d) | 0;
+          dot(...strand(at(d, i), at(d + 1, i * 2 + (rnd() < 0.5 ? 0 : 1)), 0.003), d / D, 0.75);
+        }],
+        [20, () => {
+          const d = 1 + ((Math.sqrt(rnd()) * D) | 0),
+            p = ball(0.017),
+            c = at(Math.min(D, d), (rnd() * 2 ** Math.min(D, d)) | 0);
+          dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 0.35 + (d / D) * 0.5, 1.2, 0.05);
+        }],
+        [9, () => {
+          const d = (rnd() * D) | 0;
+          dot(...strand(at(d, path[d]), at(d + 1, path[d + 1]), 0.008), 1, 1.5, 0.3);
+        }],
+        [3, () => {
+          const p = ball(0.05, 0.3),
+            c = at(D, path[D]);
+          dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 1, 1.5, 0.3);
+        }],
+      ]);
+    },
+    // the last year of commits as a landscape: a week across, a day deep
+    activity() {
+      if (!days.some((d) => d.count)) return build([], 1);
+      const C0 = days,
+        of = (new Date(C0[0].date + 'T12:00Z').getUTCDay() + 6) % 7,
+        mx = Math.max(...C0.map((d) => d.count)),
+        D = C0.map((d, i) => [((((i + of) / 7) | 0) / 52) * 2.3 - 1.15, (((i + of) % 7) - 3) * 0.0445 * 1.9, Math.sqrt(d.count / mx), d.level]),
+        B = D.filter((d) => d[2]);
+      let w = B.map((d) => d[2] + 0.12),
+        s = w.reduce((a, b) => a + b);
+      return build([
+        [76, () => {
+          let k = rnd() * s,
+            i = 0;
+          while ((k -= w[i]) > 0 && i < B.length - 1) i++;
+          const [x, z, h, l] = B[i],
+            p = box(0.034, h * 1.05, 0.066, 0.55);
+          dot(x + p[0], p[1] + h * 0.525 - 0.42, z + p[2], 0.1 + l * 0.225, 0.6 + h * 0.9, 0.05);
+        }],
+        [20, () => {
+          const [x, z] = D[(rnd() * D.length) | 0];
+          dot(x + between(-0.016, 0.016), -0.43, z + between(-0.034, 0.034), 0.25, 0.5);
+        }],
+      ]);
+    },
+    // its nine pages, joined up
+    elsewhere() {
+      const n = 9,
+        at = (i) => {
+          const a = (i / n) * TAU;
+          return [Math.cos(a) * 0.9, Math.sin(a * 2) * 0.28, Math.sin(a) * 0.9];
+        };
+      return build([
+        [54, () => {
+          const i = (rnd() * n) | 0,
+            p = ball(0.105, 0.55),
+            c = at(i);
+          dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], i / (n - 1), 1.15, 0.1);
+        }],
+        [26, () => {
+          const i = (rnd() * n) | 0,
+            j = (i + 1 + ((rnd() * 4) | 0)) % n;
+          dot(...strand(at(i), at(j), 0.002), i / (n - 1), 0.45);
+        }],
+        [16, () => {
+          const p = ball(0.24, 0.2);
+          dot(...p, 0.8, 0.9, 0.1);
+        }],
+      ]);
+    },
+    /* ---------- the pages under elsewhere/ ---------- */
+    // an hourglass: the sand on top runs through the neck onto the heap
+    '/now/'() {
+      const radius = (y) => 0.05 + 0.5 * Math.pow(Math.min(1, Math.abs(y) / 0.78), 0.72);
+      const round = (y, r) => { const a = rnd() * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+      return build([
+        [30, () => { const y = between(-0.8, 0.8); dot(...round(y, radius(y)), 0.35 + y * 0.2, 0.62, 0.05); }],
+        [16, () => { const s = rnd() < 0.5 ? -1 : 1, r = Math.sqrt(between(0.55, 1)) * 0.64; dot(...round(s * between(0.8, 0.9), r), 0.6, 1.1, 0.1); }],
+        [10, () => { const k = Math.floor(rnd() * 3) / 3 * TAU; dot(Math.cos(k) * 0.6 + fuzz() * 0.02, between(-0.8, 0.8), Math.sin(k) * 0.6 + fuzz() * 0.02, 0.5, 1, 0.1); }],
+        [18, () => { const y = between(0.02, 0.42); dot(...round(y, radius(y) * 0.92 * Math.sqrt(rnd())), 0.95, 1.4, 0.2); }],
+        [18, () => { const r = Math.sqrt(rnd()) * 0.5; dot(...round(-0.78 + rnd() * 0.42 * (1 - r / 0.52), r), 0.95, 1.4, 0.2); }],
+        [3, () => dot(fuzz() * 0.016, between(-0.42, 0.05), fuzz() * 0.016, 1, 1.7, 0.2)],
+        [5, () => { const a = rnd() * TAU, r = between(1, 1.25); dot(Math.cos(a) * r, fuzz() * 0.02, Math.sin(a) * r, rnd(), 0.6, 0.1, 3); }],
+      ]);
+    },
+    // a shell prompt, waiting
+    '/uses/'() {
+      const p = ink(1.5, 0.95, (g, W, H) => {
+        g.lineWidth = H * 0.13;
+        g.lineCap = g.lineJoin = 'round';
+        g.strokeStyle = tint(0.55, 1);
+        g.beginPath(); g.moveTo(W * 0.12, H * 0.2); g.lineTo(W * 0.4, H * 0.5); g.lineTo(W * 0.12, H * 0.8); g.stroke();
+        g.fillStyle = tint(1, 1);
+        g.fillRect(W * 0.54, H * 0.71, W * 0.36, H * 0.15);
+      });
+      return build([
+        [70, () => { const [x, y, c] = p(), k = rnd(); dot(x, y, k < 0.4 ? 0.12 : k < 0.6 ? -0.12 : between(-0.12, 0.12), c * 0.75 + x * 0.3 + 0.1, k < 0.4 ? 1.5 : 0.65, 0.15); }],
+        [20, pane(1.9, 1.3, 0.14, 0.4)],
+        [5, () => dot(between(-0.95, 0.95), 0.53 + fuzz() * 0.004, between(-0.07, 0.07), 0.6, 1, 0.1)],
+      ]);
+    },
+    // a laptop, a second one behind it, and the tower
+    '/devices/'() {
+      const laptop = (s, x, z, a, colour) => {
+        const put = ([px, py, pz]) => { const q = turn([px * s, py * s, pz * s], a); return [q[0] + x, q[1], q[2] + z]; };
+        return () => {
+          const k = rnd();
+          if (k < 0.45) { const p = box(1.1, 0.7, 0.02, 0.6), q = tilt([p[0], p[1] + 0.35, p[2]], -0.24); dot(...put([q[0], q[1] - 0.5, q[2] - 0.34]), colour, 1.05, 0.1); }
+          else if (k < 0.62) { const q = tilt([between(-0.5, 0.5), between(0.05, 0.65), 0.02], -0.24); dot(...put([q[0], q[1] - 0.5, q[2] - 0.34]), colour + 0.1, 0.4 + 0.5 * (Math.floor(q[1] * 14) % 2), 0.05); }
+          else if (k < 0.85) { const p = box(1.1, 0.045, 0.72, 0.7); dot(...put([p[0], p[1] - 0.52, p[2]]), colour - 0.1, 0.8, 0.05); }
+          else dot(...put([(Math.floor(rnd() * 12) - 5.5) * 0.085 + fuzz() * 0.03, -0.49, -0.22 + Math.floor(rnd() * 4) * 0.095 + fuzz() * 0.03]), 0.9, 1, 0.1);
+        };
+      };
+      const at = ([x, y, z]) => [x + 0.78, y - 0.02, z - 0.35];
+      return build([
+        [38, laptop(1.0, -0.28, 0.2, 0.22, 0.75)],
+        [18, laptop(0.72, -0.62, -0.62, 0.5, 0.35)],
+        [22, () => dot(...at(box(0.44, 1.04, 0.86, 0.75)), 0.5, 0.95, 0.1)],
+        [12, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.15, s = rnd() < 0.5 ? 0.22 : -0.22; dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.44]), 1, 0.7 + 0.9 * (Math.sin(a * 7) * 0.5 + 0.5), 0.15); }],
+        [6, () => dot(between(-1.2, 1.2), -0.56, between(-0.9, 0.7), 0.1, 0.3)],
+      ]);
+    },
+    // a shelf of books, one of them leaning
+    '/shelf/'() {
+      const books = [];
+      let x = -0.98;
+      [[0.17, 1.02], [0.12, 0.86], [0.21, 1.1], [0.1, 0.78], [0.15, 0.95], [0.13, 1.06], [0.19, 0.84], [0.12, 0.98], [0.16, 0.9]].forEach(([w, h], i) => { books.push([x + w / 2, w, h, (i * 0.29) % 1, i === 8 ? 0.24 : 0]); x += w + (i === 7 ? 0.13 : 0.022); });
+      const share = books.reduce((s, b) => s + b[2] * (b[1] + 0.3), 0);
+      return build([
+        ...books.map(([bx, w, h, colour, lean]) => [78 * h * (w + 0.3) / share, () => {
+          let p;
+          if (rnd() < 0.24) p = [between(-w / 2, w / 2) * 0.96, h * (rnd() < 0.5 ? 0.32 : 0.24) + fuzz() * 0.01, 0.33]; // the bands on the spine
+          else p = box(w, h, 0.64, 0.6);
+          p = roll([p[0], p[1] + h / 2, p[2]], lean);
+          dot(p[0] + bx + lean * 0.2, p[1] - 0.62, p[2], colour, p[2] > 0.31 ? 1.35 : 0.6, 0.1);
+        }]),
+        [16, () => { const p = box(2.3, 0.07, 0.8, 0.7); dot(p[0], p[1] - 0.665, p[2], 0.3, 0.85, 0.05); }],
+      ]);
+    },
+    // a power button
+    '/start/'() {
+      return build([
+        [62, () => { const a = between(0.42, TAU - 0.42) + Math.PI / 2, b = rnd() * TAU, r = 0.1; dot(Math.cos(a) * (0.68 + Math.cos(b) * r), Math.sin(a) * (0.68 + Math.cos(b) * r), Math.sin(b) * r, 0.5 + Math.sin(a) * 0.45, 0.7 + Math.max(0, Math.sin(b)) * 0.7, 0.1); }],
+        [20, () => { const b = rnd() * TAU; dot(Math.cos(b) * 0.1, between(0.12, 0.86), Math.sin(b) * 0.1, 1, 0.8 + Math.max(0, Math.sin(b)) * 0.8, 0.2); }],
+        [12, () => { const a = rnd() * TAU, r = between(1.02, 1.3); dot(Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.12, rnd(), 0.5, 0.1); }],
+      ]);
+    },
+    // a puzzle cube, its top layer turning
+    '/solutions/'() {
+      const s = 0.42, colours = [0.05, 0.3, 0.52, 0.76, 1, 0.42];
+      return build([
+        [92, () => {
+          const f = Math.floor(rnd() * 6), axis = f % 3, side = f < 3 ? 1 : -1, u = Math.floor(rnd() * 3) - 1, v = Math.floor(rnd() * 3) - 1;
+          const edge = rnd() < 0.42, half = s * 0.45;
+          let a = between(-half, half), b = between(-half, half);
+          if (edge) { if (rnd() < 0.5) a = rnd() < 0.5 ? -half : half; else b = rnd() < 0.5 ? -half : half; }
+          const p = [0, 0, 0];
+          p[axis] = side * s * 1.5; p[(axis + 1) % 3] = u * s + a; p[(axis + 2) % 3] = v * s + b;
+          const c = (u * 2 + v * 5 + f * 3 + 20) % 7 < 2 ? colours[(f + 2) % 6] : colours[f];
+          dot(...p, c, edge ? 1.5 : 0.72, edge ? 0.2 : 0.05, p[1] > s * 0.5 ? 1 : 0);
+        }],
+      ]);
+    },
+    // whichever wallpaper this is, framed
+    '/wallpapers/'() {
+      return build([[86, relief(1.25, 0, null, [2.1, 1.31])], [10, pane(2.2, 1.41, 0.08, 0.8)]], 0.1);
+    },
+    // an open book
+    '/resources/'() {
+      const page = (side, lift) => { const u = rnd(), v = between(-0.62, 0.62); return [side * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * lift, v]; };
+      return build([
+        [44, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0.05); dot(...p, 0.35 + Math.abs(p[0]) * 0.35, 0.55, 0.05); }],
+        [30, () => { const s = rnd() < 0.5 ? -1 : 1, row = Math.floor(rnd() * 9), u = between(0.14, row % 4 === 3 ? 0.55 : 0.86); dot(s * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * 0.05 + 0.012, -0.5 + row * 0.125 + fuzz() * 0.012, s < 0 ? 0.9 : 0.65, 1.5, 0.15); }],
+        [10, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0.05); dot(p[0], p[1], (rnd() < 0.5 ? -1 : 1) * 0.62, 0.8, 1.2, 0.1); }],
+        [8, () => { const u = rnd(), a = 0.55; dot(Math.sin(a) * u * 0.8 * (u < 0.5 ? 1 : 1.05), 0.1 + Math.cos(a) * u * 0.9, between(-0.62, 0.62), 1, 0.7, 0.05); }],
+        [6, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0); dot(p[0] * 1.03, p[1] * 0.4 - 0.1, p[2] * 1.03, 0.1, 0.8, 0.05); }],
+      ]);
+    },
+    // / and what hangs off it
+    '/resources/learn-linux/'() {
+      const dirs = [['/', 0, 0.72, 0, 0.34], ['bin', -0.88, 0.12, 0.2, 0.3], ['etc', -0.3, 0.12, -0.25, 0.3], ['home', 0.32, 0.12, 0.25, 0.44], ['var', 0.92, 0.12, -0.15, 0.3], ['mark', 0.06, -0.52, 0.42, 0.42], ['log', 0.94, -0.52, -0.1, 0.28]];
+      const links = [[0, 1], [0, 2], [0, 3], [0, 4], [3, 5], [4, 6]];
+      return build([
+        ...dirs.map(([name, x, y, z, w], i) => { const p = word(name, w * 0.8, '700 300px "JetBrains Mono"', 0); return [i ? 11 : 8, () => { const [px, py] = p(); dot(x + px, y + py, z + fuzz() * 0.02, i ? 0.35 + i * 0.1 : 1, 1.5, 0.2); }]; }),
+        [22, () => { const [a, b] = links[Math.floor(rnd() * links.length)].map((i) => dirs[i]); dot(...strand([a[1], a[2] - 0.17, a[3]], [b[1], b[2] + 0.17, b[3]], 0.004), 0.5, 0.95, 0.05); }],
+      ]);
+    },
+    // two sides, and what passes between them
+    '/resources/agent-debate/'() {
+      return build([
+        ...[-1, 1].map((s) => [27, () => { const p = ball(0.36, rnd() < 0.7 ? 1 : 0.2); dot(p[0] + s * 0.76, p[1], p[2], s < 0 ? 0.15 + p[1] * 0.3 : 0.9 + p[1] * 0.3, 0.95, 0.15); }]),
+        [34, () => { const k = rnd(), lane = Math.floor(rnd() * 7), a = lane / 7 * TAU, bow = Math.sin(k * Math.PI) * (0.3 + 0.1 * (lane % 3)); dot((k - 0.5) * 1.1, Math.cos(a) * bow + fuzz() * 0.008, Math.sin(a) * bow + fuzz() * 0.008, k, (k * 9 + lane * 0.37) % 1 < 0.5 ? 1.4 : 0.35, 0.1); }],
+        [8, () => { const a = rnd() * TAU, r = between(0.42, 0.5), s = rnd() < 0.5 ? -1 : 1; dot(s * 0.76 + fuzz() * 0.01, Math.cos(a) * r, Math.sin(a) * r, s < 0 ? 0.2 : 1, 1, 0.1); }],
+      ]);
+    },
+    // one line on the left, a page on the right
+    '/resources/prompt-expander/'() {
+      const page = ink(0.8, 1.3, (g, W, H) => { for (let i = 0; i < 17; i++) { g.fillStyle = tint((i * 0.21) % 1, 0.95); g.fillRect(0, H * (i + 0.2) / 17, W * [1, 0.94, 0.98, 0.6, 1, 0.9, 0.97, 0.88, 0.42][i % 9], H * 0.024); } }, 700);
+      return build([
+        [40, () => { const [x, y, c, b] = page(); dot(x + 0.62, y, fuzz() * 0.015, c, b * 1.3, 0.1); }],
+        [10, () => dot(between(-1.12, -0.72), fuzz() * 0.012, fuzz() * 0.012, 1, 1.8, 0.3)],
+        [40, () => { const k = Math.pow(rnd(), 0.7), a = rnd() * TAU, wide = 0.03 + k * k * 0.62; dot(-0.72 + k * 0.92, Math.sin(a) * wide, Math.cos(a) * wide * 0.5, 0.95 - k * 0.6, 0.95 - k * 0.45, 0.1); }],
+      ]);
+    },
+    404() {
+      const p = word('404', 1.9, '800 500px Onest', -20);
+      return build([
+        [72, () => { const [x, y] = p(), k = rnd(); dot(x, y, k < 0.4 ? 0.13 : between(-0.13, 0.13), 0.5 + x * 0.5, k < 0.4 ? 1.5 : 0.55, 0.15); }],
+        [18, () => { const y = Math.pow(rnd(), 2); dot(between(-0.95, 0.95) + y * 0.4, 0.4 + y * 0.7, fuzz() * 0.3, rnd(), 0.8 * (1 - y), 0.1); }],
+      ], 0.2);
+    },
+  };
+  SHAPES['/stats/'] = SHAPES.activity;
+
+  return {
+    N,
+    make: (name, room) => (SHAPES[name] || (() => build([], 1)))(room),
+    has: (name) => name in SHAPES,
+    // what some of the shapes are made from: pixels as { d, w, h }, and the days
+    // of /contributions.json
+    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; },
+    ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : true),
+  };
+})();

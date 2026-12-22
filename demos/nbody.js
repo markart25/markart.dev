@@ -191,7 +191,7 @@
   document.addEventListener('visibilitychange', () => {
     visible = onScreen && !document.hidden;
     if (visible && running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
-  });
+  }, { signal: window.Desk?.page?.signal });
   new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== W) { size(); draw(); } }).observe(canvas);
 
   size();

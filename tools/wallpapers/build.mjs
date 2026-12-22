@@ -1,16 +1,20 @@
-// tools/wallpapers/build.mjs — writes wallpapers/palettes.json for /wallpapers/.
+// tools/wallpapers/build.mjs — works out every wallpaper's colours, once, so no
+// visitor's browser has to:
 //
-// Loads the site in a browser and runs theme.js's own extraction
-// (window.__wall.inspect) over every full-size wallpaper, so the gallery shows
-// exactly the accent and palette a visitor gets, without downloading 37 MB of
-// images to work them out. Run it after adding a wallpaper:
+//   theme.js                   the COLOURS table: the five dust colours, the
+//                              accent and the ground, dark and light
+//   wallpapers/palettes.json   the accent and eight-colour palette on /wallpapers/
+//
+// It runs wallpapers/extract.js in a browser: the dust colours come from the
+// 480×300 thumbnail, the palette from the full-size picture. Run it after
+// adding a wallpaper:
 //
 //   python3 -m http.server 4173            # from the repo root, in another shell
 //   node tools/wallpapers/build.mjs
 //
 // Env: BASE, PLAYWRIGHT_MODULE, CHROMIUM (same as tools/og/build.mjs).
 
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,17 +25,28 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage();
 await page.goto(`${BASE}/404.html`, { waitUntil: 'load' });
-const out = await page.evaluate(async () => {
-  const W = window.__wall;
-  const res = {};
+await page.addScriptTag({ url: '/wallpapers/extract.js' });
+const { table, schemes } = await page.evaluate(async () => {
+  const W = window.__wall, X = window.Extract, table = {}, schemes = {};
+  const hex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
   for (const url of W.list) {
-    const c = await W.inspect(url);
-    // null = nothing saturated enough in the image; theme.js then leaves the accent alone
-    res[W.slug(url)] = c ? { accent: c.accent.map(Math.round), palette: c.palette } : null;
+    const px = await X.pixels(W.thumb(url), 480), row = {};
+    for (const theme of ['dark', 'light']) {
+      const c = X.dust(px, theme === 'light');
+      row[theme] = [hex(c.bg), ...c.pal.map(hex), c.ac];
+    }
+    table[W.slug(url)] = row;
+    // null = nothing saturated enough in the picture to build a palette from
+    const s = await X.scheme(url), ac = row.dark[1 + row.dark[6]];
+    schemes[W.slug(url)] = s && { accent: [1, 3, 5].map((i) => parseInt(ac.slice(i, i + 2), 16)), palette: s.palette };
   }
-  return res;
+  return { table, schemes };
 });
 await browser.close();
-const body = Object.entries(out).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n');
-writeFileSync(join(ROOT, 'wallpapers', 'palettes.json'), `{\n${body}\n}\n`);
-console.log(`wallpapers/palettes.json: ${Object.keys(out).length} wallpapers`);
+
+const lines = (o, pad, key) => Object.entries(o).map(([k, v]) => `${pad}${key(k)}: ${JSON.stringify(v)}`).join(',\n');
+const theme = join(ROOT, 'theme.js');
+const rows = Object.entries(table).map(([k, v]) => `    '${k}': { dark: ${JSON.stringify(v.dark)}, light: ${JSON.stringify(v.light)} },`).join('\n').replace(/"/g, "'").replace(/','/g, "', '");
+writeFileSync(theme, readFileSync(theme, 'utf8').replace(/\/\* colours:start \*\/[\s\S]*?\/\* colours:end \*\//, `/* colours:start */\n  const COLOURS = {\n${rows}\n  };\n  /* colours:end */`));
+writeFileSync(join(ROOT, 'wallpapers', 'palettes.json'), `{\n${lines(schemes, ' ', JSON.stringify)}\n}\n`);
+console.log(`theme.js and wallpapers/palettes.json: ${Object.keys(table).length} wallpapers`);

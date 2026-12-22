@@ -7,7 +7,7 @@
 // (that loads the full image, so it only happens when its tile is on screen).
 
 (async () => {
-  const W = window.__wall;
+  const W = window.__wall, signal = window.Desk?.page?.signal; // stops when this page is closed
   const grid = document.getElementById('wg');
   const count = document.getElementById('wg-count');
   if (!W || !grid) return;
@@ -174,6 +174,7 @@
       li.querySelector('.wg-use').textContent = on ? 'in use' : 'use it';
     });
   };
-  document.addEventListener('wallpaper-change', mark);
+  document.addEventListener('wallpaper-change', mark, { signal });
+  signal?.addEventListener('abort', () => dialog?.remove());
   mark();
 })();
