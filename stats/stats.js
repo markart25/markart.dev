@@ -59,7 +59,7 @@
   const niceMax = (max) => {
     if (max <= 5) return Math.max(1, max);
     const mag = 10 ** Math.floor(Math.log10(max));
-    for (const s of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (s * mag >= max) return s * mag;
+    for (const s of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (s * mag >= max) return s * mag;
     return max;
   };
 
@@ -87,9 +87,9 @@
       col.appendChild(el('div', 'vc-bar'));
       plot.appendChild(col);
     });
-    const x = el('div', 'vc-x');
-    data.forEach((d) => {
-      const t = el('span', null, d.tick || '');
+    const x = el('div', 'vc-x'), year = Math.max(0, data.findLastIndex((d) => d.tick2));
+    data.forEach((d, i) => {
+      const t = el('span', (i - year) % 2 ? 'alt' : null, d.tick || ''); // every other one, on a narrow phone
       if (d.tick2) t.appendChild(el('small', null, d.tick2)); // a year under the month where it changes
       x.appendChild(t);
     });
@@ -128,8 +128,10 @@
     $('st-contribs').textContent = fmt(total);
   }
   if (days.length) {
+    // a day counts if either file has something on it, as on the home page
+    const on = [...new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(stats?.commits?.byDay || {})])].sort();
     let best = 0, run = 0;
-    for (const d of days) { run = d.count > 0 ? run + 1 : 0; best = Math.max(best, run); }
+    on.forEach((d, i) => { run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1; best = Math.max(best, run); });
     $('st-streak').textContent = fmt(best);
   }
   if (stats) {

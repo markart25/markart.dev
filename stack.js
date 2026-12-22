@@ -54,7 +54,7 @@
       a.className = 'tr-item';
       a.href = href;
       a.style.setProperty('--i', i);
-      const kind = href.startsWith('/research/') ? 'research' : href.startsWith('http') ? 'github ↗' : 'project';
+      const kind = href.startsWith('/research/') ? 'research' : href.startsWith('http') ? 'github ↗\uFE0E' : 'project';
       if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
       a.innerHTML = '<span class="tr-kind"></span><span class="tr-title"></span><span class="tr-note"></span>';
       a.children[0].textContent = kind;

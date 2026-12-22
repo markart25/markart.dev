@@ -79,6 +79,8 @@
         section.classList.remove('is-entering');
         void section.offsetWidth;
         section.classList.add('is-entering');
+        clearTimeout(show.e);
+        show.e = setTimeout(() => section.classList.remove('is-entering'), 1800); // or it would play again when a page closes
         dispatchEvent(new CustomEvent('ws:switch', { detail: section.id })); // e.g. the graph's day popup closes
       } else { const r = section.querySelector('.side-r > .in'); if (r) { r.scrollTop = 0; rise(r.querySelector('.pv.is-shown')); } }
       main.dataset.at = section.id;
@@ -100,6 +102,14 @@
     // a page was closed: the keys go on from the link that opened it
     (document.querySelector(`#${id} a[href="${how.from}"]`) || document.getElementById(id)).focus({ preventScroll: true });
   }
+  // Stacked, what stands above a section can still grow once you are there (the
+  // activity numbers come late), and Safari doesn't make up for that by itself:
+  // keep to the section until you move
+  let held = null;
+  for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { held = null; }, { passive: true, capture: true });
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (held && !Desk.roomy() && !Desk.reading && performance.now() < held.until) scrollTo({ top: held.el.offsetTop, behavior: 'instant' });
+  }).observe(main);
   function toSection(id, { from, item, y, push, focus, now } = {}) {
     if (push) Desk.stay();
     let i = steps.findIndex((s) => s.shape === (from || item) && s.section.id === id);
@@ -109,6 +119,7 @@
     pick(steps[i]);
     last[id] = steps[i].shape;
     const top = typeof y === 'number' ? y : id === ids[0] ? 0 : steps[i].section.offsetTop;
+    held = typeof y === 'number' || id === ids[0] ? null : { el: steps[i].section, until: performance.now() + 6000 };
     scrollTo({ top, behavior: now || from || typeof y === 'number' || calm.matches ? 'instant' : 'smooth' });
     if (push) address(id, steps[i], true);
     if (from || typeof y === 'number') cur = -1; // a page had the dust and the bar: take them back
@@ -123,7 +134,7 @@
   const year = document.getElementById('year');
   const GAP = 0.44; // of the window's height, above each section on small screens
   Desk.homeRoom = (name) => {
-    const section = (steps[cur] || steps[0]).section, top = bar.offsetHeight;
+    const section = (steps[cur] || steps[0]).section, top = bar.getBoundingClientRect().height;
     if (!Desk.roomy()) {
       const y = section.getBoundingClientRect().top, tall = innerHeight * GAP;
       // drawn a little longer than you see it, or the last piece of it stays behind
@@ -133,7 +144,7 @@
     if (root.classList.contains('bare')) return { left: 40, top, right: innerWidth - 40, bottom: innerHeight - 20 };
     const l = side(section, 'l')?.getBoundingClientRect(), r = side(section, 'r')?.getBoundingClientRect();
     if (name === 'hello' || name === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
-    return { left: l ? l.right + 22 : 0, top, right: r ? r.left - 22 : innerWidth, bottom: floor };
+    return { left: l ? l.right + 22 : Desk.wide(), top, right: r ? r.left - 22 : innerWidth - Desk.wide(), bottom: floor };
   };
   // the terminal takes more room once you use it, so the name moves over
   main.querySelector('.ws-home .side-r')?.addEventListener('transitionend', (e) => { if (e.propertyName === 'width') Dust.settle(); });
@@ -390,11 +401,15 @@
     });
   }
 
+  // a line of tags breaks after a dot, never before one
+  main.querySelectorAll('.pv-tags').forEach((p) => { const t = p.firstChild; if (t?.data) t.data = t.data.replaceAll(' ·', '\u00a0·'); });
   // when each page last changed, after its tags
   fetch('/updated.json').then((r) => r.json()).then((updated) => {
     main.querySelectorAll('.pv-when[data-page]').forEach((el) => {
       const day = updated[el.dataset.page];
-      if (day) el.textContent = ` · updated ${new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+      if (!day) return;
+      const at = new Date(`${day}T12:00:00Z`), old = at.getFullYear() !== new Date().getFullYear();
+      el.textContent = `\u00a0· ${`updated ${at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(old && { year: 'numeric' }), timeZone: 'UTC' })}`.replaceAll(' ', '\u00a0')}`; // the date stays in one piece
     });
   }).catch(() => {});
 
@@ -439,6 +454,7 @@
     else if (start !== ids[0] && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
       const jump = () => document.getElementById(start).scrollIntoView({ block: 'start', behavior: 'instant' });
       jump();
+      held = { el: document.getElementById(start), until: performance.now() + 6000 };
       addEventListener('load', () => setTimeout(jump, 0), { once: true }); // what loaded above it may have moved it
     }
     spy(true);

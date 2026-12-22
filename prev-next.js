@@ -79,13 +79,13 @@
         const a = document.createElement('a');
         a.href = `https://github.com/${full}/commit/${sha}`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = sha;
         const t = document.createElement('time'); t.dateTime = day; t.textContent = fmt(day);
-        const m = document.createElement('span'); m.className = 'cl-msg'; m.textContent = msg;
+        const m = document.createElement('span'); m.className = 'cl-msg'; m.textContent = msg || '…';
         li.append(a, t, m); ol.appendChild(li);
       });
       if (rows.length > SHOW) {
         const more = document.createElement('button');
         more.type = 'button'; more.className = 'demo-btn clog-more'; more.textContent = `show all ${rows.length}`;
-        more.addEventListener('click', () => { ol.querySelectorAll('li[hidden]').forEach((li) => { li.hidden = false; }); more.remove(); });
+        more.addEventListener('click', () => { const rest = [...ol.querySelectorAll('li[hidden]')]; rest.forEach((li) => { li.hidden = false; }); more.remove(); rest[0].querySelector('a').focus({ preventScroll: true }); });
         log.appendChild(more);
       }
       log.hidden = false;

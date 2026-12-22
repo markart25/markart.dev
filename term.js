@@ -995,7 +995,9 @@
 
   function focusTerminal() {
     if (Desk.home?.section !== 'home') Desk.goWorkspace?.('home');
-    setTimeout(() => input.focus({ preventScroll: true }), Desk.roomy() ? 120 : 0);
+    const take = () => input.focus({ preventScroll: true });
+    take(); // at once, or the first letters you type are lost
+    if (document.activeElement !== input) setTimeout(take, 120); // the section is still on its way in
     if (!Desk.roomy()) input.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   addEventListener('keydown', (e) => {

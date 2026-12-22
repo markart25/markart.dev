@@ -191,7 +191,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `glare-${palettes[x.glare_palette()] || 'eye'}.png`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
       a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      setTimeout(() => URL.revokeObjectURL(a.href), 40000);
       flash(btn, 'saved');
     }, 'image/png');
   });

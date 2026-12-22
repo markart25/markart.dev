@@ -267,11 +267,9 @@ const LineGraph = (() => {
       grid.appendChild(svgEl('line', { x1: left, x2: right, y1: y(v), y2: y(v) }));
       axis.appendChild(svgEl('text', { x: left - 8, y: y(v) + 3.5, 'text-anchor': 'end' }, fmt(v)));
     }
-    const labels = Math.min(pts.length, Math.max(2, Math.floor((right - left) / 95)));
-    for (let k = 0; k < labels; k++) {
-      const i = Math.round((k / Math.max(1, labels - 1)) * (pts.length - 1));
-      axis.appendChild(svgEl('text', { x: x(i), y: h - 3, 'text-anchor': k === 0 ? 'start' : k === labels - 1 ? 'end' : 'middle' }, pts[i].label));
-    }
+    // the same number of days between every two dates, counted back from the last one
+    const end = pts.length - 1, gap = Math.max(1, Math.ceil(end / Math.max(1, Math.floor((right - left) / 95) - 1)));
+    for (let i = end; i >= 0; i -= gap) axis.appendChild(svgEl('text', { x: x(i), y: h - 3, 'text-anchor': i === end ? 'end' : i ? 'middle' : 'start' }, pts[i].label));
     const reveal = svgEl('g', { class: 'cl-reveal' }), area = svgEl('path', { class: 'cl-area' }), stroke = svgEl('path', { class: 'cl-line' });
     reveal.append(area, stroke);
     const hover = svgEl('g', { class: 'cl-hover' }), guide = svgEl('line', { class: 'cl-guide', y1: head, y2: base }), dot = svgEl('circle', { class: 'cl-dot', r: 4.5 });
@@ -439,7 +437,7 @@ function renderRow(cells, startingLastMonth = -1) {
     el.className = 'contrib-cell';
     el.style.setProperty('--ci', i);
     if (!cell) {
-      el.dataset.level = 0;
+      el.dataset.future = '1'; // before the first day
     } else if (cell.future) {
       el.dataset.future = '1';
     } else {
@@ -482,8 +480,8 @@ function buildNums(contribs, stats) {
     set('stars', own.reduce((n, r) => n + r.stars, 0));
     set('repos', own.length);
     set('followers', stats.followers);
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/London' });
-    const from = before(today, 6);
+    const upTo = new Date(stats.generated || Date.now()).toLocaleDateString('sv-SE', { timeZone: 'Europe/London' }); // the week the numbers were made in
+    const from = before(upTo, 6);
     set('week', Object.entries(byDay).reduce((n, [d, list]) => n + (d >= from ? list.length : 0), 0));
   }
   if (!days.length) return;
@@ -599,13 +597,14 @@ function feedLabel(g) {
   }
 }
 
-const titleOf = (e) =>
+const titleOf = (e) => told(
   e.payload?.commits?.[0]?.message?.split('\n')[0] ||
   e.payload?.pull_request?.title ||
-  e.payload?.issue?.title || '';
+  e.payload?.issue?.title || '');
+function told(title) { return title === 'markart25' ? '' : title; } // a pull request opened without a title gets the branch's name
 
-const stamp = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const clock = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const stamp = (d) => d.toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const clock = (d) => d.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 
 const repoLink = (name) => {
   const a = document.createElement('a');
@@ -808,7 +807,7 @@ const DayPop = (() => {
 
     // Esc closes it before anything else hears the key
     addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || !pop || pop.hidden) return;
+      if (e.key !== 'Escape' || !pop || pop.hidden || window.Desk?.overlayOpen()) return;
       e.preventDefault(); e.stopPropagation();
       close(true);
     }, true);
@@ -859,13 +858,13 @@ const DayPop = (() => {
     // other days stay clickable while it's open
     const r = c.getBoundingClientRect();
     const g = (wrapperEl || c).getBoundingClientRect();
-    const pw = pop.offsetWidth, ph = pop.offsetHeight, m = 12;
+    const z = window.Desk?.zoom() || 1, pw = pop.offsetWidth * z, ph = pop.offsetHeight * z, m = 12; // it is larger on a big screen
     const left = Math.min(innerWidth - pw - m, Math.max(m, r.left + r.width / 2 - pw / 2));
     let top = g.bottom + 10;
     if (top + ph > innerHeight - m && g.top - ph - 10 >= m) top = g.top - ph - 10;
     else if (top + ph > innerHeight - m) top = innerHeight - m - ph;
-    pop.style.left = `${left}px`;
-    pop.style.top = `${Math.max(m, top)}px`;
+    pop.style.left = `${left / z}px`;
+    pop.style.top = `${Math.max(m, top) / z}px`;
   }
 
   function fill(date, stats) {
@@ -935,7 +934,8 @@ const DayPop = (() => {
         const li = el('li');
         const body = el('div', 'activity-body');
         const a = el('a', null, u.repo); a.href = u.url; a.target = '_blank'; a.rel = 'noopener';
-        body.append(`PR #${u.number} merged into `, a, el('span', 'activity-title', `: ${u.title}`));
+        body.append(`PR #${u.number} merged into `, a);
+        if (told(u.title)) body.append(el('span', 'activity-title', `: ${u.title}`));
         li.append(el('time', null, ukClock.format(new Date(u.merged))), body);
         ul.append(li);
       }
@@ -950,7 +950,7 @@ const DayPop = (() => {
         : 'A quiet day.'));
     }
     if (day.count || listed) {
-      const gh = el('a', 'dp-gh', 'see this day on GitHub ↗');
+      const gh = el('a', 'dp-gh', 'see this day on GitHub ↗\uFE0E');
       gh.href = `https://github.com/markart25?tab=overview&from=${date}&to=${date}`;
       gh.target = '_blank'; gh.rel = 'noopener';
       pop.append(gh);

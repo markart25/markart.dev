@@ -160,7 +160,7 @@ for (const list of Object.values(byDay)) list.sort((a, b) => (a[2] < b[2] ? -1 :
 // and the count for each day that had any (the line graph's "lifetime").
 // What can't be had stays as it was: not worth failing the build for.
 const old = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
-let { followers, contributions, history } = old;
+let { followers, contributions, history } = old, heatmap = null;
 try {
   followers = (await gh(`users/${USER}`)).followers ?? followers;
 } catch (e) { console.log(`stats: kept the last follower count (${e.message})`); }
@@ -174,6 +174,9 @@ try {
   const now = ukDay.format(new Date());
   const counted = (every.contributions || []).filter((d) => d.count > 0 && d.date <= now).map((d) => [d.date, d.count]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   if (counted.length) history = counted;
+  // contributions.json (the heatmap) comes from the same answer, so the two files agree
+  const year = (every.contributions || []).filter((d) => d.date <= now).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-366);
+  if (year.length === 366) heatmap = { total: { lastYear: year.reduce((n, d) => n + d.count, 0) }, contributions: year };
 } catch (e) { console.log(`stats: kept the last all-time contributions (${e.message})`); }
 
 const total = Object.values(langBytes).reduce((a, b) => a + b, 0);
@@ -199,4 +202,5 @@ writeFileSync(CACHE, JSON.stringify(lineCache));
 const tmp = OUT + '.tmp';
 writeFileSync(tmp, JSON.stringify(stats));
 renameSync(tmp, OUT);
+if (heatmap) writeFileSync(join(dirname(OUT), 'contributions.json'), JSON.stringify(heatmap));
 console.log(`stats: ${rows.length} repos, ${seen.size} commits, ${languages.length} languages, ${upstream.length} upstream PRs → stats.json`);

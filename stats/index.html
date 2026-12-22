@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=35">
+  <link rel="stylesheet" href="/style.css?v=36">
   <script src="/theme.js?v=20"></script>
   <style>
     /* only this page: the charts */
@@ -32,8 +32,8 @@
     .js .vchart:empty { min-height: 14.5rem; } .js .hchart:empty { min-height: 13rem; } /* their room, until they are drawn */
     .vchart { position: relative; padding: 0.7rem 2.2rem 0 0; }
     .vc-plot { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; height: 190px; border-bottom: 1px solid var(--border-strong); }
-    .vc-grid { position: absolute; left: 0; right: -2.2rem; height: 0; border-top: 1px solid var(--border); pointer-events: none; }
-    .vc-grid span { position: absolute; right: 0; top: -0.7rem; color: var(--muted-soft); font-size: 12.5px; }
+    .vc-grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--border); pointer-events: none; }
+    .vc-grid span { position: absolute; right: -2.2rem; top: -0.7rem; color: var(--muted-soft); font-size: 12.5px; }
     .vc-col { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 100%; cursor: default; }
     .vc-bar { width: calc(100% - 3px); height: var(--h); min-height: 2px; border-radius: 3px 3px 0 0; background: var(--c, var(--accent)); transition: opacity 0.15s; }
     .vc-col.zero .vc-bar, .hc-row.zero .hc-bar { background: var(--border-strong); }
@@ -59,7 +59,8 @@
     .upstream-list .up-meta { display: block; color: var(--muted); font-size: 15px; }
     .stats-tip { position: fixed; z-index: 80; pointer-events: none; padding: 0.3rem 0.65rem; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 13.5px; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity 0.12s; }
     .stats-tip.on { opacity: 1; }
-    @media (max-width: 560px) { .vchart { padding-right: 1.6rem; } .vc-grid { right: -1.6rem; } .vc-plot { height: 150px; } .hc-row { grid-template-columns: 5.4rem 1fr 3rem; column-gap: 0.6rem; } .stats-repos :is(th, td):nth-child(2) { display: none; } .stats-repos :is(th, td) { padding-right: 0.6rem; } .stats-repos :is(th, td):last-child { padding-right: 0; } .stats-repos a { overflow-wrap: anywhere; } }
+    @media (max-width: 560px) { .vchart { padding-right: 1.6rem; } .vc-grid span { right: -1.6rem; } .vc-plot { height: 150px; } .hc-row { grid-template-columns: 5.4rem 1fr 3rem; column-gap: 0.6rem; } .stats-repos :is(th, td):nth-child(2) { display: none; } .stats-repos :is(th, td) { padding-right: 0.6rem; } .stats-repos :is(th, td):last-child { padding-right: 0; } .stats-repos a { overflow-wrap: anywhere; } }
+    @media (max-width: 400px) { .vc-x .alt { visibility: hidden; } }
   </style>
 </head>
 <body class="sub" data-ws="activity">
@@ -172,8 +173,8 @@
 
   <script src="/dust/shapes.js?v=4"></script>
   <script src="/dust/dust.js?v=6"></script>
-  <script src="/desk.js?v=32"></script>
-  <script src="/effects.js?v=14"></script>
-  <script src="/stats/stats.js?v=13"></script>
+  <script src="/desk.js?v=33"></script>
+  <script src="/effects.js?v=15"></script>
+  <script src="/stats/stats.js?v=14"></script>
 </body>
 </html>

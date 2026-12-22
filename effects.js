@@ -138,6 +138,7 @@ function initBackToTop(doc, signal) {
     const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     if (inner()) scroller.scrollTo({ top: 0, behavior: smooth });
     else window.scrollTo({ top: 0, behavior: smooth });
+    scroller?.focus({ preventScroll: true });
   });
 
   let ticking = false, was = 0, up = false;

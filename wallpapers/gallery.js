@@ -87,7 +87,10 @@
         <div class="wgd-acts"><button class="demo-btn primary" type="button" data-copy>copy</button><button class="demo-btn" type="button" data-save>download</button><span class="demo-note" data-file></span></div>
         <p class="demo-note">Made from the colours this page pulled out of the image. It is not pywal’s output, so <code>wal -i</code> on the same picture will give different values.</p>`;
       document.body.appendChild(dialog);
-      dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+      dialog.addEventListener('mousedown', (e) => {
+        const r = dialog.getBoundingClientRect();
+        if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+      });
     }
     let fmt = dialog.dataset.fmt || 'kitty';
     const show = () => {
@@ -109,7 +112,7 @@
       a.href = URL.createObjectURL(new Blob([dialog.querySelector('.wgd-code').textContent], { type: 'text/plain' }));
       a.download = FORMATS[fmt].file(slug);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      setTimeout(() => URL.revokeObjectURL(a.href), 40000);
     };
     show();
     dialog.showModal();
@@ -135,7 +138,7 @@
           <button class="win-btn wg-use" type="button">use it</button>
           <button class="win-btn wg-link" type="button">copy link</button>
           <button class="win-btn wg-export" type="button">get colours</button>
-          <a class="win-btn" target="_blank" rel="noopener">full size ↗</a>
+          <a class="win-btn" target="_blank" rel="noopener">full size ↗&#xFE0E;</a>
         </span>
       </div>`;
     const img = li.querySelector('img');

@@ -130,12 +130,16 @@
 
   // the room the dust has: next to an open page, or what home.js says
   const barEl = document.getElementById('bar');
+  // Big screens show everything larger (--z in style.css), and on very wide ones the
+  // sides are left empty: both are needed to measure in the window's own pixels
+  const zoom = () => (roomy() && +getComputedStyle(root).getPropertyValue('--z')) || 1;
+  const wide = () => (innerWidth >= 1800 ? Math.max(0, (innerWidth - 2.2 * innerHeight) / 2) : 0);
   function room(name) {
     if (!page) return Desk.homeRoom?.(name) ?? { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-    const top = barEl?.offsetHeight || 0;
+    const top = barEl?.getBoundingClientRect().height || 0;
     if (roomy()) { // above a long outline, not behind it
       const list = page.el.querySelector('.doc-toc')?.getBoundingClientRect().top || innerHeight;
-      return { left: 0, top, right: innerWidth - (page.el.offsetWidth || 0), bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
+      return { left: wide(), top, right: innerWidth - page.el.getBoundingClientRect().width, bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
     }
     const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0, tall = alone ? innerHeight * 0.34 - top * 0.5 : innerHeight * 0.38;
     const row = page.el.querySelector(':scope > .win-head')?.offsetHeight || 0; // the path and the buttons, over the end of the gap
@@ -209,12 +213,12 @@
   // you went somewhere else on the home page: a page still on its way shouldn't open over it
   const stay = () => { going++; root.classList.remove('loading'); };
 
-  async function visit(href, { pop = false, back = false } = {}) {
+  async function visit(href, { pop = false, back = false, part = '' } = {}) {
     const url = new URL(href, location.href), path = clean(url.pathname), id = ++going;
     if (!mine(url)) { location.href = url.href; return; }
     const words = url.hash.startsWith('#:~:') && plain(url.hash.split('text=')[1] || ''); // a search hit: go to these words
     if (page && path === clean(page.path)) { // somewhere else on the same page
-      if (words) { held++; root.classList.remove('bare'); showWords(page.el.querySelector('article') || page.el, words); return; }
+      if (words) { held++; root.classList.remove('bare'); showWords(page.el.querySelector('article') || page.el, words, part); return; }
       if (!pop && url.hash !== location.hash) { saveScroll(); history.pushState({ from: 'page' }, '', path + url.search + url.hash); window.__wall?.keep(); }
       if (url.hash) page.land?.(url.hash.slice(1)); else scrollBack(0);
       return;
@@ -248,7 +252,7 @@
       page = { path, el };
       moving = false;
       runScripts(inside.filter((s) => !s.type || s.type === 'text/javascript'), el);
-      start(page, { words });
+      start(page, { words, part });
       runScripts(scripts, el);
       enter(el, beside);
       if (pop && typeof history.state?.y === 'number') scrollBack(history.state.y);
@@ -395,7 +399,7 @@
   /* ------------------------------------------------------------------
      A page in its panel: run once for every page that opens
      ------------------------------------------------------------------ */
-  function start(p, { words, first } = {}) {
+  function start(p, { words, part, first } = {}) {
     const { el } = p, stop = (p.stop = new AbortController()), { signal } = stop;
     const scroller = el.querySelector('.win-scroll'), article = el.querySelector('article');
     const scrollEl = () => (roomy() && scroller ? scroller : document.scrollingElement);
@@ -422,13 +426,13 @@
     // Turning a tablet or tiling the window swaps what scrolls (the panel or the
     // whole document): what stood at the top goes back there
     let at = null, off = 0;
-    const under = () => barEl.offsetHeight + (roomy() ? 46 : 0);
+    const under = () => barEl.getBoundingClientRect().height + (roomy() ? 46 * zoom() : 0);
     if (article) onScroll(() => {
       const line = under();
       at = scrollEl().scrollTop > 60 ? [...article.querySelectorAll('h1, h2, h3, p, li, pre, tr, figure')].find((e) => e.getBoundingClientRect().bottom > line + 4) : null;
       off = at ? at.getBoundingClientRect().top - line : 0;
     });
-    document.addEventListener('layout-change', () => { if (at) scrollEl().scrollTop += at.getBoundingClientRect().top - under() - off; }, { signal });
+    document.addEventListener('layout-change', () => { if (at) scrollEl().scrollTop += (at.getBoundingClientRect().top - under() - off) / zoom(); }, { signal });
 
     const heads = article ? [...article.querySelectorAll('h2')] : [];
     // Every section can be linked to. Ids made here come too late for the
@@ -480,7 +484,7 @@
       light(here);
     }
     p.landed = !!(words || (here && find(here)));
-    if (words) showWords(article || el, words);
+    if (words) showWords(article || el, words, part);
     el.addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="#"]:not(.h-link)');
       if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -535,7 +539,7 @@
       toc.addEventListener('click', (e) => { went = e.target.closest('a')?.hash.slice(1) || ''; mark(); });
       for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, (e) => { if (!e.target.closest?.('.doc-toc')) went = ''; }, { passive: true, signal });
       const mark = () => {
-        const s = scrollEl(), line = Math.min(s.clientHeight * 0.3, 200);
+        const s = scrollEl(), line = Math.min(s.clientHeight * 0.3, 200) * zoom();
         // a short last section can never reach the line, so at the very bottom it counts
         const end = s.scrollHeight > s.clientHeight + 4 && s.scrollTop + s.clientHeight >= s.scrollHeight - 4;
         let on = heads[0];
@@ -569,7 +573,7 @@
 
   // Search found these words in a page that was swapped in, where the browser's
   // own #:~:text= doesn't work: scroll to them and light them up
-  function showWords(el, words) {
+  function showWords(el, words, part) {
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const nodes = [];
     let all = '';
@@ -582,8 +586,13 @@
         nodes.push([n, i]);
       }
     }
-    const at = all.toLowerCase().indexOf(words.toLowerCase());
+    // from the heading the result named, if it is there
+    const h = part && [...el.querySelectorAll('h2')].find((x) => x.textContent.replace(/^#/, '').trim() === part);
+    const from = h ? nodes.findIndex(([n]) => h.contains(n)) : 0, low = all.toLowerCase(), w = words.toLowerCase();
+    let at = low.indexOf(w, Math.max(0, from));
+    if (at < 0) at = low.indexOf(w);
     if (at < 0) return;
+    for (let d = nodes[at][0].parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     const range = document.createRange(), last = nodes[at + words.length - 1];
     range.setStart(...nodes[at]);
     range.setEnd(last[0], last[1] + 1);
@@ -675,16 +684,15 @@
   ];
   let launcher = null, input, list, sel = 0, shown = [];
 
+  const simple = (t) => t.toLowerCase().replace(/[’‘]/g, "'"); // same length, so places in the text still match
   const score = (item, q) => {
     if (!q) return 1;
-    const hay = `${item.name} ${item.kind} ${item.desc}`.toLowerCase();
-    const name = item.name.toLowerCase();
+    const name = simple(item.name), hay = simple(`${item.name} ${item.kind} ${item.desc} ${item.href || ''}`);
     if (name.startsWith(q)) return 100 - name.length;
     if (name.includes(q)) return 80 - name.indexOf(q);
     if (hay.includes(q)) return 50;
-    let i = 0;
-    for (const ch of hay) if (ch === q[i]) i++;
-    return i === q.length ? 20 : 0;
+    const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, ''), short = letters(q);
+    return short.length > 2 && letters(name).includes(short) ? 20 : 0;
   };
 
   // Search inside pages: /search.json is every page's text, split at its
@@ -697,7 +705,7 @@
     pageText = [];
     textFailed = false;
     fetch('/search.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((d) => {
-      pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, body.toLowerCase()]) }));
+      pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, simple(body)]) }));
       if (launcher?.classList.contains('visible') && input.value.trim().length >= 3) renderLauncher();
     }).catch(() => { pageText = null; textFailed = true; }); // try again the next time it opens
   }
@@ -708,6 +716,15 @@
       let perPage = 0;
       for (const [h, body, low] of page.s) {
         const at = low.indexOf(q);
+        if (at < 0 && h && simple(h).includes(q)) { // the heading itself
+          out.push({
+            kind: 'in page', part: h, name: `${page.t} › ${h}`,
+            desc: body.length > 110 ? `${body.slice(0, body.lastIndexOf(' ', 110))}…` : body,
+            href: `${page.u}#:~:text=${encodeURIComponent(h).replace(/-/g, '%2D')}`,
+          });
+          if (++perPage === 2) break;
+          continue;
+        }
         if (at < 0) continue;
         // the snippet: whole words around the match
         let a = Math.max(0, at - 40), b = Math.min(body.length, at + q.length + 70);
@@ -718,7 +735,7 @@
         if (fb < 0) fb = body.length;
         const frag = body.slice(fa, fb).replace(/[.,;:!?)”’"]+$/, '');
         out.push({
-          kind: 'in page', name: h ? `${page.t} › ${h}` : page.t,
+          kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t,
           desc: `${a > 0 ? '…' : ''}${body.slice(a, b)}${b < body.length ? '…' : ''}`,
           href: `${page.u}#:~:text=${encodeURIComponent(frag).replace(/-/g, '%2D')}`,
         });
@@ -730,7 +747,7 @@
   }
 
   function renderLauncher() {
-    const q = input.value.trim().toLowerCase();
+    const q = simple(input.value.trim());
     shown = items.map((it) => ({ it, s: score(it, q) })).filter((x) => x.s > 0)
       .sort((a, b) => b.s - a.s).map((x) => x.it);
     shown.push(...inPages(q));
@@ -774,7 +791,7 @@
     if (it.action) it.action();
     else if (it.external) window.open(it.href, '_blank', 'noopener');
     else if (it.section) goSection(it.section);
-    else visit(it.href);
+    else visit(it.href, { part: it.part });
   }
   // to a section of the home page, from anywhere
   function goSection(id) {
@@ -809,7 +826,7 @@
     renderLauncher();
     loadPageText();
     openOverlay(launcher);
-    requestAnimationFrame(() => input.focus());
+    input.focus();
   }
 
   // --- Shortcuts ---
@@ -820,7 +837,7 @@
       keys = makeOverlay('Keyboard shortcuts', `
         <div class="win-head"><span class="wh-path">keybinds</span>
           <span class="wh-right"><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
-        <ul class="keys-list">
+        <ul class="keys-list" tabindex="0">
           <li><kbd>1</kbd>–<kbd>7</kbd><span>go to a section</span></li>
           <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous</span></li>
           <li><kbd>⏎</kbd><span>open the project or write-up on screen</span></li>
@@ -895,7 +912,7 @@
       walls.querySelector('.wp-random').addEventListener('click', () => W.reroll());
       walls.querySelector('.wp-share').addEventListener('click', () => copyWallLink());
       walls.querySelector('.win-close').addEventListener('click', () => closeOverlay(walls));
-      document.addEventListener('wallpaper-change', mark);
+      document.addEventListener('wallpaper-change', () => { mark(); if (walls.classList.contains('visible')) grid.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' }); });
       // arrow keys move through the grid by its real column count
       grid.addEventListener('keydown', (e) => {
         const items = [...grid.querySelectorAll('.wp-item')];
@@ -966,12 +983,12 @@
     }
     const ov = openOverlayEl();
     if (ov) {
+      if (e.key === 'k' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (ov !== launcher) { closeOverlay(ov); openLauncher(); } return; }
       if (e.key === 'Escape') { e.preventDefault(); closeOverlay(ov); }
       if (ov === walls && e.key === 'w' && !typing(e.target)) { e.preventDefault(); window.__wall?.reroll(); }
       if (ov === walls && e.key === 'c' && !e.ctrlKey && !e.metaKey && !typing(e.target)) { e.preventDefault(); copyWallLink(); }
-      if (e.key === 'Tab' && ov === keys) e.preventDefault();
-      if (e.key === 'Tab' && ov === walls) { // stays among its own buttons
-        const all = [...ov.querySelectorAll('button, input, a[href]')].filter((b) => b.offsetWidth), at = all.indexOf(document.activeElement), to = (at + (e.shiftKey ? -1 : 1) + all.length) % all.length;
+      if (e.key === 'Tab' && ov !== launcher) { // stays among its own buttons
+        const all = [...ov.querySelectorAll('button, input, a[href], [tabindex="0"]')].filter((b) => b.offsetWidth), at = all.indexOf(document.activeElement), to = (at + (e.shiftKey ? -1 : 1) + all.length) % all.length;
         if (at < 0 || Math.abs(to - at) !== 1) { e.preventDefault(); all[at < 0 ? 0 : to]?.focus(); }
       }
       return;
@@ -1054,7 +1071,7 @@
 
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     since, sinceData, seenUpdated, sawUpdated, stats,
-    reduceMotion, roomy, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
+    reduceMotion, roomy, zoom, wide, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
     SITE: { PROJECTS, RESEARCH, PAGES }, SECTIONS,
     visit, closePage, goSection, markSection, sectionIn, stay, tick,
     overlayOpen: () => !!openOverlayEl() || !!document.querySelector('dialog[open], .lightbox.visible'),
