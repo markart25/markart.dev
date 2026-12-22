@@ -16,6 +16,8 @@
 // Then a few things that need a real click (clipboard, downloads, keys), and,
 // in Chromium only, every page again set up as a touch-screen phone.
 //
+// --only takes names of checks, and sweep, touch or clicks for the other
+// parts, so a run can be split over several terminals (with their own --out).
 // Results go to <out>/results-<engine>.json. --report reads every results
 // file there, including the one sweep-webkit.py writes for the system's
 // WebKitGTK (Safari's engine), and prints the differences from Chromium.
@@ -91,7 +93,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
   await page.evaluate(CHECKS);
   const meta = await page.evaluate(() => SWEEP_CHECKS.map((c) => ({ name: c.name, path: c.path, width: c.width, shot: !!c.shot, setup: c.setup ? c.setup.toString() : null })));
 
-  if (!flag('no-sweep') && !ONLY.length) {
+  if (!flag('no-sweep') && (!ONLY.length || ONLY.includes('sweep'))) {
     // four pages at a time, each in a tab of its own
     const jobs = [1440, 390].flatMap((size) => PATHS.map((path) => ({ size, path })));
     for (const size of [1440, 390]) result.sweep[size] = Object.fromEntries(PATHS.map((p) => [p, null]));
@@ -241,6 +243,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
     Object.assign(merged.checks, result.checks);
     Object.assign(merged.clicks ||= {}, result.clicks);
     if (result.touch) merged.touch = result.touch;
+    if (Object.keys(result.sweep).length) merged.sweep = result.sweep;
   }
   writeFileSync(file, JSON.stringify(merged, null, 1));
   console.log(`${engine} ${result.version}: done in ${Math.round((Date.now() - started) / 1000)} s → ${file}`);

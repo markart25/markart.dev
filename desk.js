@@ -135,7 +135,7 @@
       const list = page.el.querySelector('.doc-toc')?.getBoundingClientRect().top || innerHeight;
       return { left: 0, top, right: innerWidth - (page.el.offsetWidth || 0), bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
     }
-    const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0, tall = innerHeight * 0.38;
+    const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0, tall = alone ? innerHeight * 0.34 - top * 0.5 : innerHeight * 0.38;
     return sheet < top + 20 ? null : { left: 0, top: sheet - tall + top * 0.6, right: innerWidth, bottom: sheet };
   }
   Dust.room(room);

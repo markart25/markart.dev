@@ -450,14 +450,14 @@
       },
     },
     {
-      name: 'older-demos', path: '/dice-bot/?wall=sakura', width: 1440,
+      name: 'dice-bot', path: '/dice-bot/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1500);
-        const fig = $('figure.demo');
-        const btn = $('button', fig);
-        const before = flat(fig?.innerText).length;
-        btn?.click(); await sleep(700);
-        return { demo: !!fig, id: fig?.id || null, buttons: $$('button', fig).length, reacts: flat(fig?.innerText).length !== before || !!$('[aria-live]', fig) };
+        const chat = $('#dice-demo');
+        if (!chat) return { demo: false };
+        const input = $('form input', chat), before = $$('.mc-live > *', chat).length;
+        type(input, '!dicesides 1'); $('form', chat).requestSubmit(); await sleep(900);
+        return { demo: true, buttons: $$('button', chat).length, said: $$('.mc-live > *', chat).length > before, last: flat($('.mc-live', chat).innerText).slice(-60) };
       },
     },
   ];

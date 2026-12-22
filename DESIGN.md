@@ -61,7 +61,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 
 - The class names (`win`, `ws`) are older than this design. They mean "page" and "section".
 - `desk.js` builds the outline when there are three or more h2s, and drives the reading progress.
-- `desk.js` opens a page by putting its `<main>` beside the dust, together with the page's own `<style>` and scripts. A page has to look the same opened that way as opened directly, so rules in `home.css` must start from `main.home` or a class only the home page has.
+- `desk.js` opens a page by putting its `<main>` beside the dust, together with the page's own `<style>` and scripts. A page has to look the same opened that way as opened directly, so rules in `home.css` must start from `:where(main).home` or a class only the home page has.
 - `data-ws` is the section it belongs to (where closing it goes), `data-back` another page to go back to, `data-alone` a page that opens without the dust staying.
 
 ## Shell and overlays

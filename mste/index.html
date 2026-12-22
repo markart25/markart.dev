@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=27">
-  <script src="/theme.js?v=16"></script>
+  <link rel="stylesheet" href="/style.css?v=28">
+  <script src="/theme.js?v=17"></script>
 </head>
 <body class="sub" data-ws="projects">
 
@@ -115,7 +115,8 @@
     .mste-keys .mste-plus { color: var(--muted-soft); }
     .mste-palette-wrap { margin: 0.8rem 0 1.1rem; }
     .mste-palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 4px; }
-    .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; color: rgba(255, 255, 255, 0.9); font: 11px var(--font-mono); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+    .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; color: #000; font: 11px var(--font-mono); }
+    .mste-sw:first-child { color: #fff; } /* 0 and 8 are the dark ones */
     .mste-palette-cap { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--muted-soft); font-size: 13.5px; }
     @media (max-width: 560px) { .mste-editor { font-size: 12px; } .mste-ed-row { grid-template-columns: 1.4rem 1fr; padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
   </style>
@@ -294,7 +295,7 @@
                 <div class="mste-sw" style="background:#4a7fd9">4</div>
                 <div class="mste-sw" style="background:#a259d9">5</div>
                 <div class="mste-sw" style="background:#4cb4d9">6</div>
-                <div class="mste-sw" style="background:#cfcfcf;color:#222;text-shadow:none">7</div>
+                <div class="mste-sw" style="background:#cfcfcf">7</div>
               </div>
               <div class="mste-palette row2">
                 <div class="mste-sw" style="background:#4a4a4a">8</div>
@@ -304,7 +305,7 @@
                 <div class="mste-sw" style="background:#6b9bff">12</div>
                 <div class="mste-sw" style="background:#c87bff">13</div>
                 <div class="mste-sw" style="background:#6bd2f0">14</div>
-                <div class="mste-sw" style="background:#ffffff;color:#222;text-shadow:none">15</div>
+                <div class="mste-sw" style="background:#ffffff">15</div>
               </div>
               <div class="mste-palette-cap">
                 <span>normal</span>
@@ -410,7 +411,7 @@ mste notes.txt</code></pre>
 
   <script src="/dust/shapes.js?v=1"></script>
   <script src="/dust/dust.js?v=1"></script>
-  <script src="/desk.js?v=26"></script>
+  <script src="/desk.js?v=27"></script>
   <script src="/copy.js?v=4"></script>
   <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>

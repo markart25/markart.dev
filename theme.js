@@ -124,7 +124,11 @@
     style.setProperty('--bg', css(c.bg));
     c.pal.forEach((v, i) => style.setProperty(`--c${i}`, css(v)));
     style.setProperty('--ac', css([r, g, b]));
-    if (c.dark) style.setProperty('--ac-dark', css(c.dark)); // for terminals, which stay dark in the light theme
+    // terminals stay dark in the light theme, so they need the dark five too
+    const d = c.dark || c;
+    d.pal.forEach((v, i) => style.setProperty(`--d${i}`, css(v)));
+    style.setProperty('--ac-dark', css(d.pal[d.ac]));
+    style.setProperty('--ac2-dark', css(d.pal[(d.ac + 2) % 5]));
     ['r', 'g', 'b'].forEach((k, i) => {
       style.setProperty(`--accent-${k}`, [r, g, b][i]);
       style.setProperty(`--accent-2-${k}`, second[i]);
@@ -135,7 +139,7 @@
   // resolves once they are on the page: at once for a wallpaper in the table
   function colour(u) {
     const both = COLOURS[slugOf(u)], row = both?.[isLight() ? 'light' : 'dark'];
-    if (row) { paint({ bg: hex(row[0]), pal: row.slice(1, 6).map(hex), ac: row[6], dark: hex(both.dark[1 + both.dark[6]]) }); return Promise.resolve(); }
+    if (row) { paint({ bg: hex(row[0]), pal: row.slice(1, 6).map(hex), ac: row[6], dark: { pal: both.dark.slice(1, 6).map(hex), ac: both.dark[6] } }); return Promise.resolve(); }
     const bytes = (c) => c.map((v) => Math.round(v * 255));
     return extractor().then((X) => X.pixels(thumbOf(u), 480)).then((px) => {
       const c = window.Extract.dust(px, isLight());

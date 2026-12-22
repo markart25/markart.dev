@@ -274,7 +274,7 @@ def main():
     result['userAgent'] = b.value('navigator.userAgent')
     meta = b.value('SWEEP_CHECKS.map((c) => ({ name: c.name, path: c.path, width: c.width, shot: !!c.shot, setup: c.setup ? c.setup.toString() : null }))')
 
-    if '--no-sweep' not in ARGS and not ONLY:
+    if '--no-sweep' not in ARGS and (not ONLY or 'sweep' in ONLY):
         for size in (1440, 390):
             pages = result['sweep'][str(size)] = {}
             for path in PATHS:
@@ -412,6 +412,7 @@ def main():
     if ONLY and os.path.exists(file):  # a partial run updates the earlier results
         merged = json.load(open(file, encoding='utf-8'))
         merged['checks'].update(result['checks'])
+        merged['sweep'] = result['sweep'] or merged.get('sweep', {})
         merged.setdefault('clicks', {}).update(result['clicks'])
         result = merged
     json.dump(result, open(file, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)

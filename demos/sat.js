@@ -87,7 +87,7 @@
     const cs = getComputedStyle(host);
     const accent = cs.getPropertyValue('--accent').trim() || '#8fb4ff';
     const muted = 'rgba(255,255,255,0.45)';
-    const L = 38, R = 38, T = 12, B = 30;
+    const L = 38, R = 38, T = 12, B = 38;
     const pw = W - L - R, ph = H - T - B;
     const x = (i) => L + (i + 0.5) * (pw / RATIOS.length);
     const max = Math.max(1, ...results.map((r) => r.mean));
@@ -95,8 +95,8 @@
     ctx.fillStyle = muted; ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(L, T + ph + 0.5); ctx.lineTo(W - R, T + ph + 0.5); ctx.stroke();
     ctx.textAlign = 'center';
-    RATIOS.forEach((r, i) => { if (Number.isInteger(r)) ctx.fillText(String(r), x(i), H - 12); });
-    ctx.fillText('clauses ÷ variables', L + pw / 2, H - 1);
+    RATIOS.forEach((r, i) => { if (Number.isInteger(r)) ctx.fillText(String(r), x(i), H - 22); });
+    ctx.fillText('clauses ÷ variables', L + pw / 2, H - 6);
     // the known threshold
     const tx = L + ((4.26 - (RATIOS[0] - 0.125)) / (RATIOS[RATIOS.length - 1] - RATIOS[0] + 0.25)) * pw;
     ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.3)';

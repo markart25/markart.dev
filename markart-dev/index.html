@@ -21,12 +21,13 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=27">
-  <script src="/theme.js?v=16"></script>
+  <link rel="stylesheet" href="/style.css?v=28">
+  <script src="/theme.js?v=17"></script>
   <style>
     /* only this page (prefix: mad-) */
     .mad-you-are-here { border-top-color: var(--accent) !important; }
     .mad-you-are-here .sd-label { color: var(--accent); }
+    .mad-tiles { grid-template-columns: repeat(3, 1fr); }
     .mad-fine-print { color: var(--muted-soft); font-size: 14px; }
     .mad-table-wrap { overflow-x: auto; }
     .compare-table th[scope="row"] { white-space: nowrap; }
@@ -109,7 +110,7 @@
             <li>0 build steps</li>
           </ul>
 
-          <h2 id="dust" class="anchor">The dust</h2>
+          <h2 id="the-dust" class="anchor">The dust</h2>
           <p>
             The idea is that the site should take its colours the way my computer does.
             My daily driver is Arch with Hyprland (<a href="/markdots/">dotfiles here</a>),
@@ -269,7 +270,7 @@
 
           <h2 id="stack" class="anchor">Stack</h2>
           <p>Measured from the repo, December 2026.</p>
-          <ul class="stat-tiles" aria-label="Stack at a glance">
+          <ul class="stat-tiles mad-tiles" aria-label="Stack at a glance">
             <li><span class="st-num">0</span><span class="st-lbl">build steps</span></li>
             <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">stylesheets</span></li>
@@ -388,7 +389,7 @@
 
   <script src="/dust/shapes.js?v=1"></script>
   <script src="/dust/dust.js?v=1"></script>
-  <script src="/desk.js?v=26"></script>
+  <script src="/desk.js?v=27"></script>
   <script src="/copy.js?v=4"></script>
   <script src="/effects.js?v=12"></script>
   <script src="/prev-next.js?v=13"></script>
