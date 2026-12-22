@@ -79,7 +79,7 @@
   layout(location=0) in vec3 aPlace; layout(location=1) in vec3 aSpeed; layout(location=2) in vec3 aColour;
   layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed;
   uniform float dt, T, age, size, calm;
-  uniform mat3 view, part1, part2;
+  uniform mat3 view, part1, part2, part3;
   uniform vec3 offset, pointer, wind;
   out vec3 vPlace, vSpeed, vColour;
   vec3 curl(vec3 p) {
@@ -90,10 +90,13 @@
     int group = int(toPlace.w + .5);
     if (group == 1) q = part1 * q;
     else if (group == 2) q = part2 * q;
-    else if (group == 3) { float r = length(q.xz), a = T * .2 / pow(max(r, .16), 1.2), c = cos(a), s = sin(a); q.xz = mat2(c, s, -s, c) * q.xz; }
-    else if (group == 4) q.y = mod(q.y + 1.1 - T * (.22 + seed.x * .16), 2.2) - 1.1;
+    else if (group == 7) q = part3 * q;
+    else if (group == 3) { float a = T * .22, c = cos(a), s = sin(a); q.xz = mat2(c, s, -s, c) * q.xz; }
+    else if (group == 4 || group == 6) { // what is in one drop falls as one
+      float fall = T * (.22 + .16 * fract(sin(dot(floor(q.xz * 40.), vec2(12.9, 78.2))) * 437.6));
+      q.y = group == 4 ? mod(q.y + 1.1 - fall, 2.2) - 1.1 : mod(q.y - .08 - fall, 1.02) + .08;
+    }
     else if (group == 5) q.y += sin(q.x * 3.1 + T * 1.1) * .15 + cos(q.z * 3.7 + T * .8) * .12;
-    else if (group == 6) q.y = mod(q.y - .08 - T * (.22 + seed.x * .16), 1.02) + .08;
     if (group == 9) q += curl(q * .7 + seed.xyz * 2.) * .16;
     else q = view * q * size + offset;
 
@@ -108,14 +111,14 @@
     pull.z += near * 6. * (seed.y - .3);
     vSpeed = aSpeed + pull * dt;
     vPlace = aPlace + vSpeed * dt;
-    if (calm > .5) { vPlace = q; vSpeed = vec3(0); }
+    if (calm > .5 || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
     vColour = calm > .5 ? toColour.rgb : mix(aColour, toColour.rgb, 1. - exp(-dt * (2. + seed.w * 3.)));
   }`;
   const NOTHING = `#version 300 es
   precision lowp float; out vec4 c; void main() { c = vec4(0); }`;
   const DOTS = `#version 300 es
   layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed;
-  uniform float aspect, px, T, light;
+  uniform float aspect, px, T, light, depth;
   uniform vec4 quiet[5];
   out vec4 vColour;
   void main() {
@@ -126,6 +129,7 @@
     float big = step(1.9, toColour.a);
     gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.);
     float a = mix(.8, .1, big) * (.82 + .18 * sin(T * (1. + seed.x * 2.) + seed.y * 6.3)) * clamp(.35 + z * .6, 0., 1.35);
+    a *= depth > 0. ? mix(.22, 1.12, smoothstep(-.3, .3, aPlace.z / depth)) : 1.;
     for (int i = 0; i < 5; i++) { // fainter behind the words
       vec2 e = abs(p - quiet[i].xy) - quiet[i].zw;
       a *= mix(.09, 1., smoothstep(-.03, .1, max(e.x, e.y)));
@@ -145,7 +149,7 @@
   void main() {
     c = texture(image, uv) * .2;
     for (int i = 1; i < 5; i++) { float w = .2 * exp(-float(i * i) * .13); c += (texture(image, uv + dir * float(i)) + texture(image, uv - dir * float(i))) * w; }
-    c *= .72;
+    c *= .813;
   }`;
   const FINISH = `#version 300 es
   precision highp float; in vec2 uv; uniform sampler2D image, glow; uniform vec3 ground, c1, c2; uniform float light, T, aspect; out vec4 c;
@@ -222,7 +226,7 @@
     return { t, f, w, h };
   };
   function fit() {
-    ratio = Math.min(innerWidth < 900 ? 2 : 1.5, devicePixelRatio) * less;
+    ratio = Math.min(innerWidth < 900 ? 2 : 1.5, devicePixelRatio, Math.sqrt(5e6 / (innerWidth * innerHeight))) * less; // no more than five million pixels
     const w = Math.max(4, Math.floor(canvas.clientWidth * ratio)), h = Math.max(4, Math.floor(canvas.clientHeight * ratio));
     if (w === W && h === H) return;
     W = canvas.width = w;
@@ -252,8 +256,9 @@
      The shape: where it goes in the window, and how big
      ------------------------------------------------------------------ */
   const WORDS = new Set(['hello', 'contact']); // drawn to fit the room, with the wallpaper across the whole window
+  const SOLID = new Set(['about', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
   const FROM_WALL = ['hello', 'contact', '/wallpapers/'];
-  const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.95, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.95, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
@@ -266,7 +271,7 @@
     const [x0, y0] = toDust(r.left, r.top), [x1, y1] = toDust(r.right, r.bottom);
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(0.2, x1 - x0), h: Math.max(0.2, y0 - y1) };
   }
-  const wordRoom = (r) => { const w = Math.min(r.w, 2.5, r.h * 2.3); return { x: root.classList.contains('desk') && !root.classList.contains('bare') ? r.x - r.w / 2 + w / 2 : r.x, y: r.y, w }; };
+  const wordRoom = (r) => { const w = Math.min(r.w, 3.1, r.h * 2.3); return { x: root.classList.contains('desk') && !root.classList.contains('bare') ? (r.x - r.w / 2) / 1.04 + w * 0.453 : r.x, y: r.y, w }; }; // its first letter starts where the words under it do
   function settle(jump) {
     const r = scene && measure(scene);
     seen = !!r;
@@ -296,7 +301,7 @@
   // how far out a shape goes to the sides when it is turned a little, without its loose dots
   function reachOf(place) {
     const far = [];
-    for (let i = 0; i < N; i += 19) { const x = place[i * 4], z = place[i * 4 + 2]; if (place[i * 4 + 3] !== 9) far.push(Math.abs(x) * 0.95 + Math.abs(z) * 0.32); }
+    for (let i = 0; i < N; i += 19) { const x = place[i * 4], z = place[i * 4 + 2], group = place[i * 4 + 3]; if (group !== 9) far.push(group === 3 ? Math.hypot(x, z) : Math.abs(x) * 0.95 + Math.abs(z) * 0.32); }
     if (!far.length) return 1; // nothing but loose dots: no shape, or what it is made from didn't load
     return Math.max(0.3, far.sort((a, b) => a - b)[Math.floor(far.length * 0.995)] * 1.05);
   }
@@ -436,6 +441,7 @@
   addEventListener('pointerup', letGo);
   addEventListener('pointercancel', letGo);
   document.addEventListener('pointerleave', () => { mouse = null; });
+  addEventListener('pointerout', (e) => { if (!e.relatedTarget) mouse = null; }); // Safari says it this way
 
   /* ------------------------------------------------------------------
      How each shape turns, and what its moving parts do
@@ -476,9 +482,9 @@
   };
   const quarter = (t) => { const k = (t / 2.2) % 1, e = k < 0.45 ? 0 : Math.min(1, (k - 0.45) / 0.4); return (Math.floor(t / 2.2) + e * e * (3 - 2 * e)) * Math.PI / 2; };
   const PART = {
-    '/vibe/': () => { const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000; return [rz(-(d.getMinutes() + s / 60) / 60 * Math.PI * 2), rz(-s / 60 * Math.PI * 2)]; }, // the clock's hands
+    '/vibe/': () => { const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000; return [rz(-(d.getMinutes() + s / 60) / 60 * Math.PI * 2), rz(-s / 60 * Math.PI * 2), rz(-(d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2)]; }, // the clock's hands
     '/glare/': () => [mul(ry(gaze[0] * 0.62), rx(-gaze[1] * 0.5)), STILL], // it watches the pointer
-    '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7) * 3)); return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.18, 1], STILL]; }, // happy, sad
+    '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7) * 3)); return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.4, 1], STILL]; }, // happy, sad
     '/handheld-gps/': (t) => [mul(rx(0.9), ry(t * 0.45)), mul(rx(-0.7), mul(rz(0.5), ry(-t * 0.36)))],
     '/solutions/': (t) => [ry(quarter(t)), STILL],
   };
@@ -514,7 +520,7 @@
     if (idle && (skip = !skip)) return; // nobody has touched anything for a while: half the frames
     last = now;
     redraw--;
-    const dt = Math.min(0.033, ms / 1000 || 0.016);
+    const dt = Math.min(0.055, ms / 1000 || 0.016);
     if (now - startedAt > 3000 && ms < 400 && !idle) pace(ms); // half the frames is not a slow graphics card
     if (!still) T += dt;
     age += dt;
@@ -529,7 +535,7 @@
     for (let i = 0; i < 2; i++) gaze[i] += (Math.max(-1, Math.min(1, look[i])) - gaze[i]) * (1 - Math.exp(-dt * 7));
     const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
     const view = WORDS.has(scene) ? mul(rx(-my * 0.04), ry(mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
-    const [part1, part2] = PART[scene]?.(T) || [STILL, STILL], light = isLight() ? 1 : 0;
+    const [part1, part2, part3 = STILL] = PART[scene]?.(T) || [STILL, STILL], light = isLight() ? 1 : 0;
 
     gl.useProgram(move.p);
     gl.uniform1f(move.u('dt'), dt);
@@ -540,6 +546,7 @@
     gl.uniformMatrix3fv(move.u('view'), false, view);
     gl.uniformMatrix3fv(move.u('part1'), false, part1);
     gl.uniformMatrix3fv(move.u('part2'), false, part2);
+    gl.uniformMatrix3fv(move.u('part3'), false, part3);
     gl.uniform3f(move.u('offset'), ...offset);
     gl.uniform3f(move.u('pointer'), mouse?.[0] ?? 9, mouse?.[1] ?? 9, mouse && !drag && scene !== '/glare/' ? 1 : 0);
     gl.uniform3f(move.u('wind'), wind[0], wind[1], 0);
@@ -565,6 +572,7 @@
     gl.uniform1f(dots.u('aspect'), aspect());
     gl.uniform1f(dots.u('px'), H / 900 * (innerWidth < 900 ? 1.25 : 1.45) * Math.min(1.7, Math.sqrt(160000 / Math.max(count, innerWidth < 900 ? 160000 : 0))));
     gl.uniform1f(dots.u('T'), T);
+    gl.uniform1f(dots.u('depth'), SOLID.has(scene) ? size : 0);
     gl.uniform1f(dots.u('light'), light);
     gl.uniform4fv(dots.u('quiet'), quiet);
     gl.bindVertexArray(arrays[read]);
@@ -576,7 +584,7 @@
       gl.useProgram(blur.p);
       gl.uniform1i(blur.u('image'), 0);
       gl.viewport(0, 0, frames[1].w, frames[1].h);
-      for (const [from, to, x, y] of [[0, 1, 1.4, 0], [1, 2, 0, 1.4], [2, 1, 2.8, 0], [1, 2, 0, 2.8]]) {
+      for (const [from, to, x, y] of [[0, 1, 0.5, 0], [1, 2, 0, 0.5], [2, 1, 1.8, 0], [1, 2, 0, 1.8], [2, 1, 2.5, 0], [1, 2, 0, 2.5]]) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, frames[to].f);
         gl.bindTexture(gl.TEXTURE_2D, frames[from].t);
         gl.uniform2f(blur.u('dir'), x / frames[1].w, y / frames[1].h);

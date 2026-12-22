@@ -20,7 +20,7 @@ window.DustShapes = (() => {
   const rnd = Math.random;
   const between = (a, b) => a + rnd() * (b - a);
   const fuzz = () => (rnd() + rnd() + rnd() - 1.5) / 1.5; // about -1 to 1, mostly near 0
-  const aspect = () => innerWidth / innerHeight;
+  const aspect = () => innerWidth / (document.getElementById('dust')?.clientHeight || innerHeight);
 
   // How many dots. ?dots=5000 tries another number.
   const asked = Number(new URLSearchParams(location.search).get('dots'));
@@ -120,6 +120,11 @@ window.DustShapes = (() => {
     pick.xh = w * (m.measureText('x').actualBoundingBoxAscent + 10) / W;
     return pick;
   }
+  // falling drops (group 4 or 6 in dust.js): each stands on a grid of 1/40, so that its dots know they are one
+  function drops(n, at, bottom, top, colour, group) {
+    const list = Array.from({ length: n }, () => { const [x, z] = at(); return [(Math.floor(x * 40) + 0.5) / 40, between(bottom, top), (Math.floor(z * 40) + 0.5) / 40, between(0.05, 0.11), colour()]; });
+    return () => { const [x, y, z, long, c] = list[Math.floor(rnd() * n)], k = rnd(); dot(x + fuzz() * 0.006, y + k * long, z + fuzz() * 0.006, c, 1.3 - k * 0.8, 0.15, group); };
+  }
   // the edge of a window, w by h and d deep
   const pane = (w, h, d, colour) => () => {
     const p = box(w, h, d, 0.8);
@@ -141,7 +146,7 @@ window.DustShapes = (() => {
       do {
         i = Math.floor(rnd() * w * h) * 4;
         l = Math.max(0, Math.min(1, ((d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255 - lo) / (hi - lo)));
-      } while (rnd() > 0.16 + l);
+      } while (rnd() > (size ? 0.5 : 0.16) + l);
       const px = (i / 4) % w, py = Math.floor(i / 4 / w);
       const x = (px + rnd() - w / 2) / w * 2 * wide, y = -(py + rnd() - h / 2) / h * 2 * high;
       const away = clear ? Math.max((Math.abs(x / 1.17 - clear.x) - clear.w / 2) / 0.25, (Math.abs(y / 1.17 - clear.y) - clear.h / 2) / 0.2) : 1;
@@ -186,7 +191,7 @@ window.DustShapes = (() => {
       return build([
         [50, relief(0.85, -0.6, { ...f, h: mark.h * 1.15 })],
         [41, put(mark, f.x, f.y - 0.05)],
-        [7, put(hi, f.x - w / 2 + w * 0.18 + 0.01, top + w * 0.012 + hi.h / 2)],
+        [7, put(hi, f.x - w / 2 + w * 0.18 + 0.017, top + w * 0.012 + hi.h / 2)],
       ], 0.06);
     },
     contact(f) {
@@ -200,10 +205,10 @@ window.DustShapes = (() => {
     about() {
       const earth = world(0.86);
       return build([
-        [40, () => { const p = earth.far(); dot(...p, 0.25 + p[1] * 0.25, 0.7, 0.1); }],
-        [24, () => dot(...earth.home(), 1, 1.7, 0.35)],
+        [48, () => { const p = earth.far(); dot(...p, 0.25 + p[1] * 0.25, 0.7, 0.1); }],
+        [15, () => dot(...earth.home(), 1, 1.15, 0.25)],
         [16, () => dot(...ball(0.85), 0.05, 0.24)],
-        [9, () => { const a = rnd() * TAU, r = between(1.1, 1.34); dot(...tilt([Math.cos(a) * r, fuzz() * 0.012, Math.sin(a) * r], 0.32), 0.6 + rnd() * 0.3, 0.55, 0.1, 3); }],
+        [9, () => { const a = rnd() * TAU, r = between(1.04, 1.2); dot(...tilt([Math.cos(a) * r, fuzz() * 0.012, Math.sin(a) * r], 0.32), 0.6 + rnd() * 0.3, 0.55, 0.1, 3); }],
       ]);
     },
     '/mste/'() {
@@ -254,9 +259,7 @@ window.DustShapes = (() => {
       ]);
     },
     '/vibe/'() {
-      const h = new Date(),
-        ho = (((h.getHours() % 12) + h.getMinutes() / 60) / 12) * TAU,
-        hand = (l, w, g, t) => () => {
+      const hand = (l, w, g, t) => () => {
           const y = between(-0.1, l);
           dot(fuzz() * w * (1 - (y / l) * 0.6), y, 0.06 + fuzz() * 0.02, t, 1.5, 0.3, g);
         };
@@ -286,17 +289,13 @@ window.DustShapes = (() => {
             a = rnd() * TAU;
           dot(Math.cos(a) * r, Math.sin(a) * r, -0.08, 0.1 + r * 0.3, 0.28);
         }],
-        [9, () => {
-          const y = between(-0.08, 0.42),
-            x = fuzz() * 0.03;
-          dot(x * Math.cos(ho) + y * Math.sin(ho), y * Math.cos(ho) - x * Math.sin(ho), 0.03, 0.75, 1.5, 0.3);
-        }],
+        [9, hand(0.42, 0.03, 7, 0.75)],
         [10, hand(0.64, 0.024, 1, 0.9)],
         [5, hand(0.74, 0.008, 2, 1)],
         [8, () => {
           const a = rnd() * TAU,
             r = between(1, 1.3);
-          dot(Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.2, rnd(), 0.45, 0.1, 3);
+          dot(Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.12, rnd(), 0.45, 0.1);
         }],
       ]);
     },
@@ -490,11 +489,7 @@ window.DustShapes = (() => {
           dot(p[0], p[1] - 0.375, p[2] + 0.05, 0.35, 0.75);
         }],
         [15, () => dot(...key(), 0.7, 0.9, 0.08)],
-        [14, () => {
-          const a = rnd() * TAU,
-            r = between(0.95, 1.25);
-          dot(Math.cos(a) * r, between(-1.1, 1.1), Math.sin(a) * r * 0.5 - 0.2, rnd(), 0.8, 0.15, 4);
-        }],
+        [9, drops(150, () => { const a = rnd() * TAU, r = between(0.8, 1); return [Math.cos(a) * r, Math.sin(a) * r * 0.6 - 0.1]; }, -1.1, 1.1, rnd, 4)],
       ]);
     },
     '/labscreen/'() {
@@ -553,9 +548,18 @@ window.DustShapes = (() => {
               g.fillStyle = tint(t, 1.35);
               g.font = '800 190px Onest';
               g.fillText(v, 58, 142);
-              g.font = '520px "DejaVu Sans",sans-serif';
-              g.textAlign = 'center';
-              g.fillText(s, W / 2, H * 0.56);
+              g.save(); // the suit is drawn, not typed: phones would put an emoji there
+              g.translate(W / 2, H * 0.52);
+              const u = 400, flip = s === '♠' ? -1 : 1;
+              g.beginPath();
+              g.moveTo(0, 0.44 * u * flip);
+              g.bezierCurveTo(-0.66 * u, 0, -0.52 * u, -0.46 * u * flip, -0.25 * u, -0.46 * u * flip);
+              g.bezierCurveTo(-0.11 * u, -0.46 * u * flip, 0, -0.36 * u * flip, 0, -0.24 * u * flip);
+              g.bezierCurveTo(0, -0.36 * u * flip, 0.11 * u, -0.46 * u * flip, 0.25 * u, -0.46 * u * flip);
+              g.bezierCurveTo(0.52 * u, -0.46 * u * flip, 0.66 * u, 0, 0, 0.44 * u * flip);
+              g.fill();
+              if (flip < 0) { g.beginPath(); g.moveTo(0, 0); g.lineTo(0.17 * u, 0.62 * u); g.lineTo(-0.17 * u, 0.62 * u); g.fill(); }
+              g.restore();
               g.save();
               g.translate(W - 58, H - 142);
               g.rotate(Math.PI);
@@ -607,7 +611,7 @@ window.DustShapes = (() => {
           do {
             x = between(-1.08, 1.08);
             y = between(-0.56, 0.56);
-          } while (Math.abs(y) > Math.abs(lid(x, 1)) * 0.97 || Math.hypot(x, y) < 0.44);
+          } while (Math.abs(y) > Math.abs(lid(x, 1)) * 0.97 || Math.hypot(x, y) < 0.28);
           dot(x, y, Math.sqrt(Math.max(0, 1.3 - x * x - y * y)) * 0.55 - 0.33, 0.1, 0.35);
         }],
         [24, () => {
@@ -638,7 +642,7 @@ window.DustShapes = (() => {
         }],
         [14, () => {
           const x = between(-1, 1);
-          dot(x * 0.36, x * x * 0.2 - 0.1 + fuzz() * 0.026, 0.58 - x * x * 0.1, 1, 1.7, 0.3, 1);
+          dot(x * 0.34, x * x * 0.2 - 0.32 + fuzz() * 0.026, 0.58 - x * x * 0.1, 1, 1.7, 0.3, 1);
         }],
         [16, () => {
           const c = [rnd() < 0.5 ? -1 : 1, rnd() < 0.5 ? -1 : 1],
@@ -691,8 +695,8 @@ window.DustShapes = (() => {
           const p = box(0.3, 0.06, 0.36, 0.7);
           dot(p[0] + 0.5, p[1] + 0.06, p[2], 0.6, 1, 0.1);
         }],
-        [16, () => dot(between(-0.7, 0.7), between(-1.1, 1.1), between(-0.28, 0.28), 0.95, 1.1, 0.25, 4)],
-        [26, () => dot(between(-0.7, 0.7), between(0.08, 1.1), between(-0.28, 0.28), 0.12, 1.1, 0.25, 6)],
+        [8, drops(70, () => [between(-0.7, 0.7), between(-0.28, 0.28)], -1.1, 1.1, () => 0.95, 4)],
+        [9, drops(80, () => [between(-0.7, 0.7), between(-0.28, 0.28)], 0.08, 1.1, () => 0.12, 6)],
       ]);
     },
     '/markart-dev/'() {
@@ -726,7 +730,7 @@ window.DustShapes = (() => {
           for (let i = 0; i < 4; i++) g.fillRect(80, 220 + i * 48, W * [0.76, 0.8, 0.7, 0.42][i], 20);
           for (let i = 0; i < 6; i++) {
             g.fillStyle = tint(i / 6, 0.9);
-            rrect(g, 80 + ((i % 3) * (W - 160)) / 3, 480 + ((i / 3) | 0) * 330, (W - 220) / 3, 290, 20);
+            rrect(g, 80 + ((i % 3) * (W - 160)) / 3, 440 + ((i / 3) | 0) * 214, (W - 220) / 3, 190, 20);
             g.fill();
           }
         },
@@ -787,7 +791,7 @@ window.DustShapes = (() => {
       return build([
         [78, () => {
           const r = 0.12 + Math.pow(rnd(), 0.8) * 1.12,
-            a = ((rnd() * 2) | 0) * Math.PI + Math.log(r * 6) * 2.3 + fuzz() * (0.55 - 0.1 * r);
+            a = ((rnd() * 2) | 0) * Math.PI - Math.log(r * 6) * 2.3 + (rnd() < 0.25 ? rnd() * TAU : fuzz() * (0.8 - 0.2 * r));
           dot(Math.cos(a) * r, fuzz() * 0.05 * (1.3 - r), Math.sin(a) * r, 1 - r * 0.75, 1.25 - r * 0.55, rnd() * 0.4, 3);
         }],
         [18, () => {
@@ -816,7 +820,7 @@ window.DustShapes = (() => {
             g.stroke();
             g.beginPath();
             g.moveTo(W / 2 - r * 0.78, H * 0.47);
-            g.bezierCurveTo(W / 2 - r * 0.8, H * 0.7, W / 2 - r * 0.6 - 60, H * 0.85, W / 2 - r * 0.5 - 110, H * 1.05);
+            g.bezierCurveTo(W / 2 - r * 0.79, H * 0.68, W / 2 - r * 0.76 - 8, H * 0.86, W / 2 - r * 0.7 - 22, H * 1.05);
             g.stroke();
           }
         },
@@ -993,7 +997,7 @@ window.DustShapes = (() => {
     // a laptop, a second one behind it, and the tower
     '/devices/'() {
       const laptop = (s, x, z, a, colour) => {
-        const put = ([px, py, pz]) => { const q = turn([px * s, py * s, pz * s], a); return [q[0] + x, q[1], q[2] + z]; };
+        const put = ([px, py, pz]) => { const q = turn([px * s, (py + 0.54) * s - 0.54, pz * s], a); return [q[0] + x, q[1], q[2] + z]; };
         return () => {
           const k = rnd();
           if (k < 0.45) { const p = box(1.1, 0.7, 0.02, 0.6), q = tilt([p[0], p[1] + 0.35, p[2]], -0.24); dot(...put([q[0], q[1] - 0.5, q[2] - 0.34]), colour, 1.05, 0.1); }
@@ -1014,7 +1018,7 @@ window.DustShapes = (() => {
     // a shelf of books, one of them leaning
     '/shelf/'() {
       const books = [];
-      let x = -0.98;
+      let x = -0.83;
       [[0.17, 1.02], [0.12, 0.86], [0.21, 1.1], [0.1, 0.78], [0.15, 0.95], [0.13, 1.06], [0.19, 0.84], [0.12, 0.98], [0.16, 0.9]].forEach(([w, h], i) => { books.push([x + w / 2, w, h, (i * 0.29) % 1, i === 8 ? 0.24 : 0]); x += w + (i === 7 ? 0.13 : 0.022); });
       const share = books.reduce((s, b) => s + b[2] * (b[1] + 0.3), 0);
       return build([
@@ -1025,7 +1029,7 @@ window.DustShapes = (() => {
           p = roll([p[0], p[1] + h / 2, p[2]], lean);
           dot(p[0] + bx + lean * 0.2, p[1] - 0.62, p[2], colour, p[2] > 0.31 ? 1.35 : 0.6, 0.1);
         }]),
-        [16, () => { const p = box(2.3, 0.07, 0.8, 0.7); dot(p[0], p[1] - 0.665, p[2], 0.3, 0.85, 0.05); }],
+        [16, () => { const p = box(1.94, 0.07, 0.8, 0.7); dot(p[0], p[1] - 0.665, p[2], 0.3, 0.85, 0.05); }],
       ]);
     },
     // a power button
@@ -1054,7 +1058,7 @@ window.DustShapes = (() => {
     },
     // whichever wallpaper this is, framed
     '/wallpapers/'() {
-      return build([[86, relief(1.25, 0, null, [2.1, 1.31])], [10, pane(2.2, 1.41, 0.08, 0.8)]], 0.1);
+      return build([[86, relief(0.72, 0, null, [2.1, 1.31])], [10, pane(2.2, 1.41, 0.08, 0.8)]], 0.1);
     },
     // an open book
     '/resources/'() {
@@ -1081,7 +1085,7 @@ window.DustShapes = (() => {
       return build([
         ...[-1, 1].map((s) => [27, () => { const p = ball(0.36, rnd() < 0.7 ? 1 : 0.2); dot(p[0] + s * 0.76, p[1], p[2], s < 0 ? 0.15 + p[1] * 0.3 : 0.9 + p[1] * 0.3, 0.95, 0.15); }]),
         [34, () => { const k = rnd(), lane = Math.floor(rnd() * 7), a = lane / 7 * TAU, bow = Math.sin(k * Math.PI) * (0.3 + 0.1 * (lane % 3)); dot((k - 0.5) * 1.1, Math.cos(a) * bow + fuzz() * 0.008, Math.sin(a) * bow + fuzz() * 0.008, k, (k * 9 + lane * 0.37) % 1 < 0.5 ? 1.4 : 0.35, 0.1); }],
-        [8, () => { const a = rnd() * TAU, r = between(0.42, 0.5), s = rnd() < 0.5 ? -1 : 1; dot(s * 0.76 + fuzz() * 0.01, Math.cos(a) * r, Math.sin(a) * r, s < 0 ? 0.2 : 1, 1, 0.1); }],
+        [8, () => { const a = rnd() * TAU, r = between(0.41, 0.44), s = rnd() < 0.5 ? -1 : 1; dot(s * 0.76 + Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.01, s < 0 ? 0.2 : 1, 1, 0.1); }],
       ]);
     },
     // one line on the left, a page on the right
