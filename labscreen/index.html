@@ -184,8 +184,11 @@
           <section class="anchor" id="framebuffer">
             <h2>Straight to the framebuffer</h2>
             <p>
-              The display shows up on the Pi as <code>/dev/fb1</code>, a file where every
-              two bytes are one pixel. labscreen draws the page as a normal image with
+              The display shows up on the Pi as a framebuffer, a file such as
+              <code>/dev/fb0</code> or <code>/dev/fb1</code> where every two bytes are
+              one pixel. labscreen finds the right one by itself: it is the one whose
+              driver name starts with <code>fb_</code>, which is how the
+              <code>fbtft</code> driver names its screens. labscreen draws the page as a normal image with
               Pillow, packs it into the screen’s pixel format with NumPy, and writes the
               bytes to that file. The screen’s size, bits per pixel and row length are
               read from <code>/sys/class/graphics</code>, not assumed.
@@ -336,7 +339,7 @@ sudo systemctl enable --now labscreen</code></pre>
                   <tr><td><code>DISK_MOUNT</code></td><td><code>/</code></td><td>Which filesystem the DISK bar shows.</td></tr>
                   <tr><td><code>ENDPOINT_ID</code></td><td>first environment</td><td>The Portainer environment, if you have more than one.</td></tr>
                   <tr><td><code>REFRESH_SECONDS</code></td><td><code>10</code></td><td>How often it updates.</td></tr>
-                  <tr><td><code>FB_DEVICE</code></td><td><code>/dev/fb1</code></td><td>The screen’s framebuffer.</td></tr>
+                  <tr><td><code>FB_DEVICE</code></td><td>found automatically</td><td>The screen’s framebuffer, for example <code>/dev/fb0</code>.</td></tr>
                   <tr><td><code>FB_BGR</code>, <code>FB_SWAP_BYTES</code></td><td>off</td><td>The colour fixes from the test above.</td></tr>
                 </tbody>
               </table>

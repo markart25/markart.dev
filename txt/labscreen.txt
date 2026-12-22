@@ -54,27 +54,30 @@ Where the numbers come from
 
 Straight to the framebuffer
 ---------------------------
-  The display shows up on the Pi as /dev/fb1, a file where every two bytes
-  are one pixel. labscreen draws the page as a normal image with Pillow,
-  packs it into the screen’s pixel format with NumPy, and writes the bytes
-  to that file. The screen’s size, bits per pixel and row length are read
-  from /sys/class/graphics, not assumed. def to_pixels(img, bpp, swap, bgr):
-  """PIL RGB image -> numpy array in the framebuffer's pixel format.""" a =
-  np.asarray(img.convert("RGB"), dtype=np.uint16) r, g, b = a[:,:, 0],
-  a[:,:, 1], a[:,:, 2] if bgr: r, b = b, r if bpp == 16: px = ((r >> 3) <<
-  11) | ((g >> 2) << 5) | (b >> 3) return px.astype(">u2" if swap else
-  "<u2") alpha = np.full(r.shape, 255, dtype=np.uint16) return np.dstack([b,
-  g, r, alpha]).astype(np.uint8) At 16 bits per pixel that is RGB565: 5 bits
-  of red, 6 of green and 5 of blue. Cheap panels disagree about the order of
-  those bytes and about whether red or blue comes first, which is what the
-  two flags are for. labscreen.py --test fills the screen with four rows of
-  red, green, blue and white blocks, each row packed a different way, and
-  you pick the row that looks right: Row that looks right Add to
-  /etc/labscreen.env A nothing B FB_SWAP_BYTES=1 C FB_BGR=1 D
-  FB_SWAP_BYTES=1 and FB_BGR=1 Before it draws anything, it unbinds the
-  kernel’s text console from the framebuffer and turns off the blinking
-  cursor, so boot text doesn’t print over the dashboard. A systemd unit
-  starts it on every boot and restarts it if it ever exits.
+  The display shows up on the Pi as a framebuffer, a file such as /dev/fb0
+  or /dev/fb1 where every two bytes are one pixel. labscreen finds the right
+  one by itself: it is the one whose driver name starts with fb_, which is
+  how the fbtft driver names its screens. labscreen draws the page as a
+  normal image with Pillow, packs it into the screen’s pixel format with
+  NumPy, and writes the bytes to that file. The screen’s size, bits per
+  pixel and row length are read from /sys/class/graphics, not assumed. def
+  to_pixels(img, bpp, swap, bgr): """PIL RGB image -> numpy array in the
+  framebuffer's pixel format.""" a = np.asarray(img.convert("RGB"),
+  dtype=np.uint16) r, g, b = a[:,:, 0], a[:,:, 1], a[:,:, 2] if bgr: r, b =
+  b, r if bpp == 16: px = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
+  return px.astype(">u2" if swap else "<u2") alpha = np.full(r.shape, 255,
+  dtype=np.uint16) return np.dstack([b, g, r, alpha]).astype(np.uint8) At 16
+  bits per pixel that is RGB565: 5 bits of red, 6 of green and 5 of blue.
+  Cheap panels disagree about the order of those bytes and about whether red
+  or blue comes first, which is what the two flags are for. labscreen.py
+  --test fills the screen with four rows of red, green, blue and white
+  blocks, each row packed a different way, and you pick the row that looks
+  right: Row that looks right Add to /etc/labscreen.env A nothing B
+  FB_SWAP_BYTES=1 C FB_BGR=1 D FB_SWAP_BYTES=1 and FB_BGR=1 Before it draws
+  anything, it unbinds the kernel’s text console from the framebuffer and
+  turns off the blinking cursor, so boot text doesn’t print over the
+  dashboard. A systemd unit starts it on every boot and restarts it if it
+  ever exits.
 
 Hardware
 --------
@@ -134,8 +137,8 @@ Install
   Turns on uptime, CPU, RAM and disk. DISK_MOUNT / Which filesystem the DISK
   bar shows. ENDPOINT_ID first environment The Portainer environment, if you
   have more than one. REFRESH_SECONDS 10 How often it updates. FB_DEVICE
-  /dev/fb1 The screen’s framebuffer. FB_BGR, FB_SWAP_BYTES off The colour
-  fixes from the test above.
+  found automatically The screen’s framebuffer, for example /dev/fb0.
+  FB_BGR, FB_SWAP_BYTES off The colour fixes from the test above.
 
 Things to know
 --------------
