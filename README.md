@@ -148,7 +148,7 @@ The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are
 
 **A wallpaper:** drop it in `wallpapers/`, append the filename to `WALLPAPERS` in `theme.js`, make its big copy (see above), its thumbnail and its colours, then its link previews (`WALL=<name> node tools/og/build.mjs`) and `node tools/site/build.mjs`:
 ```sh
-magick wallpapers/<name>.jpg -resize 480x300^ -gravity center -extent 480x300 -quality 72 wallpapers/thumbs/<name>.webp
+magick wallpapers/<name>.jpg -resize 480x300^ -gravity center -extent 480x300 +profile '!icc,*' -quality 72 wallpapers/thumbs/<name>.webp
 node tools/wallpapers/build.mjs    # its colours, into theme.js and wallpapers/palettes.json (local server running, same env vars as the og tool)
 ```
 

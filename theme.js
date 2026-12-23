@@ -15,8 +15,11 @@
   const ROOMY = matchMedia('(min-width: 56.25em) and (min-height: 33.75em) and (min-aspect-ratio: 1/1)');
   const layout = () => root.classList.toggle('desk', ROOMY.matches);
   layout();
-  // The first section shows before the scripts are in, unless the link asks for another
-  if (/[?&]ws=./.test(location.search) || location.hash.length > 1) root.classList.add('to-section');
+  // The first section shows before the scripts are in, or the one the link asks for (home.css)
+  if (/[?&]ws=./.test(location.search) || location.hash.length > 1) {
+    root.classList.add('to-section');
+    root.dataset.to = location.hash.slice(1) || new URLSearchParams(location.search).get('ws');
+  }
   // If one of them never arrives, home is simply all of its sections, one after another
   let whole = true;
   addEventListener('DOMContentLoaded', () => { if (document.querySelector('main.home') && !window.Desk?.home) { whole = false; root.classList.remove('js', 'desk'); } });
@@ -119,6 +122,8 @@
   const nameOf = (u) => u.split('/').pop().replace(/\.(jpg|png|jpeg|webp)$/i, '').replace(/[-_]/g, ' ');
   // 480×300, about 20 KB: enough for the dust to draw the picture with
   const thumbOf = (u) => `/wallpapers/thumbs/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp`;
+  // The dust can't write "hi, i'm mark" without it: ask for it now, not after every script
+  if (location.pathname === '/' && !root.classList.contains('to-section')) Object.assign(new Image(), { fetchPriority: 'high', src: thumbOf(first) });
 
   /* ---------- its colours, onto the page ---------- */
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

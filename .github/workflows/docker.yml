@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
   packages: write
+# One build at a time, in order: two at once, and the older could finish last
+# and put its image over the newer one
+concurrency:
+  group: image
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +21,11 @@ jobs:
         with:
           # full history: tools/site/build.mjs reads each page's last change from git
           fetch-depth: 0
+      - name: Date every file by its last commit
+        # A checkout dates them all today, and browsers compare that date to
+        # know if their copy is still good. After each daily build they
+        # fetched every font and picture again
+        run: git ls-files | while read -r f; do touch -c -d "@$(git log -1 --format=%ct -- "$f")" "$f" || true; done
       - name: Refresh contributions.json
         # Keeps the committed contributions.json if that service has a bad moment
         run: |

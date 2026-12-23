@@ -19,6 +19,8 @@
   const EASE = 'cubic-bezier(.2, .8, .2, 1)';
 
   let steps = [], cur = -1;
+  // On a slow line the first section's words were up before this file: they stay, instead of fading out and in again
+  let early = !Desk.arriveAt && performance.getEntriesByName('first-contentful-paint').length > 0;
   const last = {}; // section → the step you were on there
   function listSteps() {
     const was = steps[cur];
@@ -75,10 +77,11 @@
     if (Desk.roomy()) {
       if (moved) {
         sections.forEach((s) => { s.classList.toggle('is-active', s === section); s.inert = s !== section; });
-        ['l', 'r', 'b'].forEach((k) => { const b = side(section, k); if (b) { if (k !== 'l' || !step.row) b.scrollTop = 0; rise(b); } });
+        ['l', 'r', 'b'].forEach((k) => { const b = side(section, k); if (b) { if (k !== 'l' || !step.row) b.scrollTop = 0; if (!early) rise(b); } });
         section.classList.remove('is-entering');
         void section.offsetWidth;
-        section.classList.add('is-entering');
+        section.classList.toggle('is-entering', !early);
+        early = false;
         clearTimeout(show.e);
         show.e = setTimeout(() => section.classList.remove('is-entering'), 1800); // or it would play again when a page closes
         dispatchEvent(new CustomEvent('ws:switch', { detail: section.id })); // e.g. the graph's day popup closes

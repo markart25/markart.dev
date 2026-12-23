@@ -100,6 +100,8 @@ check "missing preview"      "$BROWSER" /og/sakura/no-such-page.jpg 404
 check_header "html not cached"        /                 Cache-Control no-cache
 check_header "versioned asset cached" "/style.css?v=1"  Cache-Control max-age=604800
 check_header "plain asset revalidates" /style.css       Cache-Control no-cache
+check_header "font used while checked"  /fonts/onest-latin.woff2 Cache-Control stale-while-revalidate
+check_header "added slash keeps https"  /mste           Location "location: /mste/"
 check_header "text is compressed"     /style.css        Content-Encoding gzip -H "Accept-Encoding: gzip"
 check_header "compressed behind a proxy" /stats.json    Content-Encoding gzip -H "Accept-Encoding: gzip" -H "Via: 1.1 test"
 

@@ -17,7 +17,9 @@ a.t-more:hover { color: var(--accent); }
    Big screens: sides
    ===================================================================== */
 .desk .ws { visibility: hidden; opacity: 0; }
-.desk:not(.to-section) main.home:not([data-at]) .ws-home { visibility: visible; opacity: 1; } /* before home.js is in */
+/* before home.js is in */
+.desk:not(.to-section) main.home:not([data-at]) .ws-home,
+.desk main.home:not([data-at]) > :is([data-to="about"] .ws-about, [data-to="projects"] .ws-projects, [data-to="research"] .ws-research, [data-to="activity"] .ws-activity, [data-to="elsewhere"] .ws-elsewhere, [data-to="contact"] .ws-contact) { visibility: visible; opacity: 1; }
 .desk .ws.is-active { visibility: visible; opacity: 1; transition: opacity 0.2s; }
 /* Chromium can lose the inherited `visible` on whatever home.js is animating when a section
    comes back, and then those words stay gone: so it is said to them directly */
