@@ -53,20 +53,30 @@ window.DustShapes = (() => {
     dot(between(-1.5, 1.5) * aspect(), between(-1.35, 1.35), between(-1.8, 1.1), rnd(), between(0.12, 0.5), s > 0.985 ? between(2, 4.5) : s * 0.5, 9);
   }
   // the parts share the dots out by weight; `air` is how much stays loose
-  function build(parts, air = 0.13) {
-    place = new Float32Array(N * 4);
-    look = new Float32Array(N * 4);
-    pieces = new Uint16Array(N);
-    names = new Map();
-    next = 0;
+  function* fill(parts, air) {
     const used = Math.floor(N * (1 - air)), total = parts.reduce((s, p) => s + p[0], 0);
+    let n = 0;
     for (const [weight, put] of parts) {
       const until = Math.min(used, Math.floor(next + used * weight / total));
-      while (next < until) { piece = 0; put(); }
+      while (next < until) { piece = 0; put(); if (!(++n & 255)) yield; }
     }
     piece = 0;
-    while (next < N) loose();
-    return { place, look, pieces, names };
+    while (next < N) { loose(); if (!(++n & 255)) yield; }
+  }
+  // more(until) puts dots in place until that time, so a big shape can be made between two
+  // frames instead of holding one up. It is gone once the shape is finished
+  function build(parts, air = 0.13) {
+    const s = { place: new Float32Array(N * 4), look: new Float32Array(N * 4), pieces: new Uint16Array(N), names: new Map() }, work = fill(parts, air);
+    let at = 0;
+    s.more = (until = Infinity) => {
+      ({ place, look, pieces, names } = s);
+      next = at;
+      let done;
+      do done = work.next().done; while (!done && performance.now() < until);
+      at = next;
+      if (done) delete s.more;
+    };
+    return s;
   }
 
   /* ---------- building blocks: each gives back one random point ---------- */
@@ -1312,7 +1322,7 @@ window.DustShapes = (() => {
 
   return {
     N,
-    make: (name, room) => (SHAPES[name] || (() => build([], 1)))(room),
+    make: (name, room, slowly) => { const s = (SHAPES[name] || (() => build([], 1)))(room); if (!slowly) s.more(); return s; }, // slowly: more() is left to you
     has: (name) => name in SHAPES,
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days

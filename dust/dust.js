@@ -20,12 +20,14 @@
 
 (() => {
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const { N, make, has, use, ready, names } = window.DustShapes;
+  const { N, make, has, ready, names } = window.DustShapes;
+  let used = 0; // goes up when what the shapes are made from changes
+  const use = (what) => { used++; window.DustShapes.use(what); };
   const trial = new URLSearchParams(location.search).has('dots'); // the preview tool draws without a graphics card
   const canvas = document.createElement('canvas');
   canvas.id = 'dust';
   canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !trial });
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !trial });
 
   const picture = () => {
     const u = window.__wall.current(), copy = u.startsWith('/wallpapers/') ? `/wallpapers/screen/${u.split('/').pop().replace(/\.[a-z]+$/i, '')}.webp` : u;
@@ -174,19 +176,18 @@
     c.rgb += (fract(sin(dot(uv, vec2(12.98, 78.23))) * 43758.5) - .5) / 255.;
   }`;
   function program(vertex, fragment, outputs) {
-    const p = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+    const p = gl.createProgram(), shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
       const s = gl.createShader(type);
       gl.shaderSource(s, source);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
       gl.attachShader(p, s);
-    }
+      return s;
+    });
     if (outputs) gl.transformFeedbackVaryings(p, outputs, gl.INTERLEAVED_ATTRIBS);
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
-    const at = {};
-    return { p, u: (name) => (at[name] ??= gl.getUniformLocation(p, name)) };
+    let at = null; // asking how it went waits for the compiler, so that is left until the first frame
+    const check = () => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p), ...shaders.map((s) => gl.getShaderInfoLog(s))); return {}; };
+    return { p, u: (name) => ((at ||= check())[name] ??= gl.getUniformLocation(p, name)) };
   }
   let move, dots, blur, finish, state, toPlace, toColour, seeds, toLit, crowd, arrays, empty, feedback, wide;
   const where = new Float32Array(256 * 16 * 4); // the places of up to 4,096 bodies of a simulation
@@ -302,7 +303,7 @@
       if (!b || !b.width || !b.height || i === 5) continue;
       quiet.set([(b.left + b.right) / innerWidth - 1, 1 - (b.top + b.bottom) / tall(), b.width / innerWidth + 0.012, b.height / tall() + 0.014], i++ * 4);
     }
-    redraw = 3;
+    stir();
   }
 
   /* ------------------------------------------------------------------
@@ -317,20 +318,35 @@
     if (!far.length) return 1; // nothing but loose dots: no shape, or what it is made from didn't load
     return Math.max(0.3, far.sort((a, b) => a - b)[Math.floor(far.length * 0.995)] * 1.05);
   }
-  function shapeOf(name) {
-    let s = shapes.get(name);
-    if (s && GLOBES.has(name) && name !== scene && Date.now() - s.made > 6e5) s = null; // time has moved on
-    if (!s) {
-      const room = WORDS.has(name) ? wordRoom(measure(name) || { x: 0, y: 0, w: 2, h: 1 }) : null;
-      s = make(name, room);
-      s.made = Date.now();
-      if (room) { s.at = room.y; s.room = room; } else s.reach = reachOf(s.place);
-      shapes.set(name, s);
-      if (shapes.size > 9) shapes.delete([...shapes.keys()].find((k) => k !== name && k !== scene));
-    }
+  const made = (name) => { const s = shapes.get(name); return s && !(GLOBES.has(name) && name !== scene && Date.now() - s.made > 6e5) ? s : null; }; // time has moved on
+  const roomFor = (name) => (WORDS.has(name) ? wordRoom(measure(name) || { x: 0, y: 0, w: 2, h: 1 }) : null);
+  function keep(name, s, room) {
+    s.made = Date.now();
+    if (room) { s.at = room.y; s.room = room; } else s.reach = reachOf(s.place);
+    shapes.set(name, s);
+    if (shapes.size > 9) shapes.delete([...shapes.keys()].find((k) => k !== name && k !== scene));
     return s;
   }
+  const shapeOf = (name) => { const s = made(name); if (s) return s; const room = roomFor(name); return keep(name, make(name, room), room); };
+  // the same, a few milliseconds at a time: 160,000 dots at once would hold up two or three
+  // frames. turn() waits for a good moment and says how long it is, or 0 to give up
+  const growing = new Map();
+  async function grow(name, turn) {
+    let g = growing.get(name);
+    if (!g || g.used !== used) { const room = roomFor(name); growing.set(name, (g = { used, room, s: make(name, room, true) })); }
+    while (g.s.more) {
+      const ms = await turn();
+      if (!ms) growing.delete(name);
+      if (growing.get(name) !== g) return; // given up, or finished by the other one that asked
+      g.s.more?.(performance.now() + ms);
+    }
+    growing.delete(name);
+    if (g.used === used) keep(name, g.s, g.room);
+  }
+  const between = (wanted) => () => new Promise((go) => requestAnimationFrame(() => go(wanted() && Math.max(3, Math.min(16, every * 0.5)))));
   let age = 0, count = N, redraw = 3;
+  const stir = () => { redraw = 3; if (!loop && !first) loop = requestAnimationFrame(frame); }; // something changed: the loop may be asleep
+  calm.addEventListener?.('change', stir);
   function upload(soft) {
     const { place, look, at } = shapeOf(scene), colours = new Float32Array(N * 4), paper = isLight(), c = [0, 0, 0];
     if (at !== undefined) builtAt = at;
@@ -401,25 +417,34 @@
     if (asked !== name || stopped) return;
     if (WORDS.has(name)) root.classList.toggle('no-words', !ready(name)); // then the heading is shown as text
     if (!ready(name)) { name = 'none'; asked = null; }
-    if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } held = null; glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
+    if (!first && !made(name)) { // the old shape stays in motion until the new one is ready
+      const want = asked;
+      await grow(name, between(() => asked === want));
+      if (asked !== want || stopped) return;
+    }
+    if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } if (heldFor !== name) held = null; glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
     scene = name;
     if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     const r = measure(name);
     seen = !!r;
+    again();
     upload(false);
+    if (pointedAt?.isConnected) light(namesOf(pointedAt)); // pointed at while the shape was on its way
+    if (!glowTo && held) light(...held);
     settle(first);
     if (first) { first = false; startedAt = performance.now(); if (trial) age = 9; loop = requestAnimationFrame(frame); }
   }
-  const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const later = window.requestIdleCallback || ((f) => setTimeout(f, 30));
   // the words are drawn to fit a room that is only known once their section is up, so only their pictures are fetched early
-  const warm = (name) => { if (WORDS.has(name)) { needs(name).catch(() => {}); return; } if (!shapes.has(name) && has(name)) needs(name).then(() => later(() => { if (!shapes.has(name) && ready(name)) shapeOf(name); }, { timeout: 1200 })).catch(() => {}); };
+  const warm = (name) => { if (WORDS.has(name)) { needs(name).catch(() => {}); return; } if (!shapes.has(name) && has(name)) needs(name).then(() => { if (!made(name) && ready(name)) return grow(name, () => new Promise((go) => later((d) => go(Math.max(1, Math.min(8, d?.timeRemaining() ?? 4))), { timeout: 1200 }))); }).catch(() => {}); };
 
-  document.addEventListener('colours', () => { readColours(); if (scene) upload(true); redraw = 3; });
+  document.addEventListener('colours', () => { readColours(); if (scene) upload(true); stir(); });
   document.addEventListener('theme-change', () => { ground = [...groundTo]; }); // with the words on it, not after them
-  document.addEventListener('wallpaper-change', () => getWall().then(() => {
-    FROM_WALL.forEach((k) => shapes.delete(k));
-    if (FROM_WALL.includes(scene)) upload(true);
-    redraw = 3;
+  document.addEventListener('wallpaper-change', () => getWall().then(async () => {
+    const at = scene;
+    FROM_WALL.forEach((k) => { if (k !== at) shapes.delete(k); });
+    if (FROM_WALL.includes(at)) { await grow(at, between(() => true)); if (scene === at) { upload(true); settle(); } }
+    stir();
   }).catch(() => {}));
   // the wallpapers page: point at one and the dust shows it, before you pick it
   const PICTURE = '/wallpapers/', peeks = {};
@@ -428,11 +453,13 @@
     peeked = url || null;
     try { if (url) await (peeks[url] ||= pixels(window.__wall.thumb(url))); } catch { delete peeks[url]; return; }
     if (peeked !== (url || null) || scene !== PICTURE) return; // the pointer has moved on
-    shapes.delete(PICTURE);
+    const want = peeked, { use } = window.DustShapes; // what is growing keeps the picture it began with
     if (url) use({ wall: await peeks[url] });
-    upload(true);
+    growing.delete(PICTURE);
+    const grown = grow(PICTURE, between(() => peeked === want && scene === PICTURE));
     use({ wall: ownWall });
-    redraw = 3;
+    await grown;
+    if (peeked === want && scene === PICTURE) { upload(true); stir(); }
   }
   let resizing = 0;
   addEventListener('resize', () => {
@@ -453,27 +480,24 @@
   /* ------------------------------------------------------------------
      The pointer pushes the dust; dragging turns the shape
      ------------------------------------------------------------------ */
-  let mouse = null, wind = [0, 0], yaw = 0, pitch = 0, spin = 0, drag = null, gaze = [0, 0], onSwipe = null, awake = performance.now();
+  let mouse = null, mouseWas = null, wind = [0, 0], yaw = 0, pitch = 0, spin = 0, drag = null, gaze = [0, 0], onSwipe = null, awake = performance.now();
   const wake = () => { awake = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(ev, wake, { passive: true, capture: true });
   document.addEventListener('visibilitychange', wake);
   // back at a tab that was left open: the sun has moved on
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !stopped && GLOBES.has(scene) && Date.now() - shapeOf(scene).made > 6e5) { shapes.delete(scene); upload(true); redraw = 3; } });
-  addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary && e.target.matches?.('#dust, html, body, main, .ws')) drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), id: e.pointerId }; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !stopped && GLOBES.has(scene) && Date.now() - shapeOf(scene).made > 6e5) { shapes.delete(scene); upload(true); stir(); } });
+  addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary && e.target.matches?.('#dust, html, body, main, .ws')) drag = { yaw, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), id: e.pointerId }; });
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' && !drag) return;
     if (drag && !e.buttons) drag = null; // let go where the page couldn't see it
-    const p = toDust(e.clientX, e.clientY);
-    if (mouse) wind = [wind[0] * 0.5 + (p[0] - mouse[0]) * 12, wind[1] * 0.5 + (p[1] - mouse[1]) * 12];
-    mouse = p;
+    mouse = toDust(e.clientX, e.clientY);
     eye.moved = performance.now();
     if (!drag || e.pointerId !== drag.id) return;
-    spin = (e.clientX - drag.x) * 0.0075;
-    yaw += spin;
+    yaw += (e.clientX - drag.x) * 0.0075;
     pitch = Math.max(-1.1, Math.min(1.1, pitch + (e.clientY - drag.y) * 0.0055));
     drag.x = e.clientX;
     drag.y = e.clientY;
-    redraw = 3;
+    stir();
   });
   const letGo = (e) => {
     if (drag && e.type === 'pointerup' && e.pointerType === 'touch') {
@@ -497,7 +521,7 @@
     lastLit = names?.length ? [names, rest] : null;
     const { pieces, names: known } = (scene && names?.length && shapeOf(scene)) || {}, on = new Set((known?.size ? names : []).flatMap((n) => known.get(n)).filter(Boolean));
     glowTo = on.size ? 1 : 0;
-    redraw = 3;
+    stir();
     if (!on.size) return;
     others = rest;
     const lit = new Uint8Array(N);
@@ -505,7 +529,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, toLit);
     gl.bufferData(gl.ARRAY_BUFFER, lit, gl.DYNAMIC_DRAW);
   }
-  let pointedAt = null, pointedSince = 0, held = null, crowded = false; // crowded: the n-body shape is the demo's own bodies now
+  let pointedAt = null, pointedSince = 0, held = null, heldFor = null, crowded = false; // crowded: the n-body shape is the demo's own bodies now
   const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title')?.textContent.trim()]; // things on the shelf go by their title
   const pointAt = (e) => {
     const el = e?.target.closest?.('[data-dust], .shelf > li') || null;
@@ -551,7 +575,7 @@
     gl.bindTexture(gl.TEXTURE_2D, crowd);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, Math.ceil(n / 256), gl.RGBA, gl.FLOAT, where);
     gl.activeTexture(gl.TEXTURE0);
-    redraw = 3;
+    stir();
   }
   let drop = null, jump = 0;
   // the board's LED does what main.py makes it do: on, or as the line you point at says. That
@@ -646,36 +670,53 @@
   /* ------------------------------------------------------------------
      A frame
      ------------------------------------------------------------------ */
-  let read = 0, last = 0, T = 0, skip = false;
+  let read = 0, last = 0, T = 0, every = 16;
   // Too slow for this many dots? Draw fewer, then fewer pixels. If that didn't
   // help it wasn't the dust (a browser saving battery, say), so put it back.
-  let slow = 16, watched = 0, before = null, left = ['dots', 'pixels'];
+  let slow = 16, watched = 0, times = [], before = null, left = ['dots', 'pixels'], bad = 0, good = 0, patience = 10, fewer = null;
   function pace(ms) {
     if (trial || calm.matches || !left.length) return;
-    slow += (Math.min(ms, 120) - slow) * 0.04;
-    if (++watched < 110) return;
+    times.push(ms);
+    if ((watched += Math.min(ms, 400)) < 1800 || times.length < 9) return;
+    times = times.sort((a, b) => a - b).slice(0, Math.floor(times.length * 0.9)); // a few long ones are the page's doing
+    slow = times.reduce((a, b) => a + b) / times.length;
     watched = 0; // every step is judged once
+    times = [];
     if (before && slow > before.slow * 0.88) { ({ count, less } = before); left.shift(); before = null; return; } // no help: put it back, try the next thing
+    const helped = before;
     before = null;
-    if (slow < 25) return;
+    if (slow < 25) { good++; bad = 0; return; }
+    good = 0;
+    if (fewer && whole()) { ({ count, less } = fewer); return; }
+    if (!helped && ++bad < 2) return; // once may be the page's doing
     if (left[0] === 'dots' && count <= 30000) left.shift();
     if (left[0] === 'pixels' && less < 0.5) { left = []; return; }
     before = { slow, count, less };
     if (left[0] === 'dots') count = Math.floor(count * 0.55); else less *= 0.7;
   }
 
+  // Smooth for some time now? Then something else was busy, perhaps: the next shape gets all
+  // the dots again. If that is too much, it goes straight back, and waits longer the next time
+  const whole = () => count === N && less === 1;
+  function again() {
+    if (good < patience || whole()) return;
+    fewer = { count, less };
+    count = N; less = 1; good = 0; patience *= 6;
+  }
+
   function frame(now) {
     if (stopped) return;
     loop = requestAnimationFrame(frame);
-    const ms = now - last, still = calm.matches;
-    if (document.hidden || !seen) { last = now; return; }
-    if (still && redraw <= 0) { last = now; return; }
+    const ms = now - (last ||= now - 16), still = calm.matches;
+    if (document.hidden) { last = now; return; }
+    if (!seen || (still && redraw <= 0)) { cancelAnimationFrame(loop); loop = last = 0; return; } // nothing to draw: asleep until stir()
     const idle = now - awake > 30000;
-    if (idle && (skip = !skip)) return; // nobody has touched anything for a while: half the frames
+    if (idle && ms < 24) return; // nobody has touched anything for a while: 30 frames a second are enough
     last = now;
     redraw--;
     const dt = Math.min(0.055, ms / 1000 || 0.016);
-    if (now - startedAt > 3000 && ms < 400 && !idle) pace(ms); // half the frames is not a slow graphics card
+    every += (Math.min(ms, 40) - every) * 0.1;
+    if (now - startedAt > 3000 && !idle) pace(ms); // half the frames is not a slow graphics card
     if (!still) T += dt;
     age += dt;
     fit();
@@ -684,10 +725,12 @@
     size += (sizeTo - size) * ease;
     glow += (glowTo - glow) * (still ? 1 : 1 - Math.exp(-dt * 12));
     if (scene === '/dice-bot/') tumble(dt, still);
-    const isWord = WORDS.has(scene);
-    if (!drag) { yaw += spin; spin *= 0.94; yaw *= 1 - dt * (isWord ? 2 : 0.35); pitch *= 1 - dt * (isWord ? 2 : 0.6); } // words have to be read again soon
-    wind[0] *= 0.86;
-    wind[1] *= 0.86;
+    const n = dt * 60, isWord = WORDS.has(scene); // speeds are per frame of a 60 Hz screen, and the same on a faster one
+    if (drag) { spin = still ? 0 : yaw === drag.yaw ? spin * 0.6 ** n : (yaw - drag.yaw) / n; drag.yaw = yaw; } // held still, it has lost its speed when you let go
+    else { yaw += spin * n; spin *= 0.94 ** n; yaw *= 1 - dt * (isWord ? 2 : 0.35); pitch *= 1 - dt * (isWord ? 2 : 0.6); } // words have to be read again soon
+    const moved = mouse && mouse !== mouseWas, stays = (moved ? 0.43 : 0.86) ** n;
+    for (let i = 0; i < 2; i++) wind[i] = wind[i] * stays + (moved && mouseWas ? (mouse[i] - mouseWas[i]) / n * 18 * (1 - stays) : 0);
+    mouseWas = mouse;
     if (scene === '/glare/') watch(dt, still);
     if (scene === 'about') facing += (((glowTo && !still && FRONT[lastLit?.[0][0]]) || -0.85 + Math.sin(T * 0.16) * 0.5) - facing) * (1 - Math.exp(-dt * 2.5));
     const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
@@ -784,8 +827,8 @@
     has, names, show, warm, settle, light, peek,
     bodies,
     remake: (name, what) => { use(what); if ('masses' in what) crowded = !!what.masses; shapes.delete(name); if (scene === name) { upload(true); settle(false); } }, // made from something new
-    hold: (list, rest) => { held = list && [list, rest]; if (!pointedAt || !list) light(list, rest); }, // stays lit while nothing is pointed at
-    roll: (list) => { die.throws = [...list]; if (die.rest > 0 && !die.now) die.rest = 0; redraw = 3; },
+    hold: (list, rest) => { held = list && [list, rest]; heldFor = asked; if (!pointedAt || !list) light(list, rest); }, // stays lit while nothing is pointed at
+    roll: (list) => { die.throws = [...list]; if (die.rest > 0 && !die.now) die.rest = 0; stir(); },
     drop: (blocked) => { if (calm.matches) return; drop = { blocked, t: performance.now() }; jump = 1; },
     room: (fn) => { askRoom = fn; },
     dim: (fn) => { askQuiet = fn; },
