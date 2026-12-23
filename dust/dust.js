@@ -24,9 +24,7 @@
 
 (() => {
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const { N, make, has, ready, names } = window.DustShapes;
-  let used = 0; // goes up when what the shapes are made from changes
-  const use = (what) => { used++; window.DustShapes.use(what); };
+  const { N, make, has, use, ready, names } = window.DustShapes;
   const trial = new URLSearchParams(location.search).has('dots'); // the preview tool draws without a graphics card
   const canvas = document.createElement('canvas');
   canvas.id = 'dust';
@@ -105,7 +103,6 @@
       q.y = group == 4 ? mod(q.y + 1.1 - fall, 2.2) - 1.1 : mod(q.y - .08 - fall, 1.02) + .08;
     }
     else if (group == 8) q += texelFetch(bodies, ivec2((code / 10) % 256, code / 2560), 0).xyz;
-    else if (group == 5) q.y += sin(q.x * 3.1 + T * 1.1) * .15 + cos(q.z * 3.7 + T * .8) * .12;
     if (group == 9) q += curl(q * .7 + seed.xyz * 2.) * .16;
     else q = view * q * size + offset;
 
@@ -293,8 +290,8 @@
     seen = !!r;
     if (!r) return;
     if (WORDS.has(scene)) {
-      const was = shapeOf(scene).room, now = wordRoom(r); // the room is another size now: draw them again
-      if (Math.abs(was.w - now.w) > 0.04 || Math.abs(was.x - now.x) > 0.04) { shapes.delete(scene); upload(true); }
+      const was = shapeOf(scene).room, now = wordRoom(r); // the room is another size now: draw them again, unless they are on their way out
+      if (asked === scene && (Math.abs(was.w - now.w) > 0.04 || Math.abs(was.x - now.x) > 0.04)) { shapes.delete(scene); upload(true); }
       offsetTo = [0, r.y - builtAt, 0];
       sizeTo = 1;
     } else { offsetTo = [r.x, r.y, 0]; sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (SIZE[scene] || 1), (r.w - 0.16) / 2 / shapeOf(scene).reach); }
@@ -337,15 +334,15 @@
   const growing = new Map();
   async function grow(name, turn) {
     let g = growing.get(name);
-    if (!g || g.used !== used) { const room = roomFor(name); growing.set(name, (g = { used, room, s: make(name, room, true) })); }
+    if (!g) { const room = roomFor(name); growing.set(name, (g = { room, s: make(name, room, true) })); }
     while (g.s.more) {
       const ms = await turn();
-      if (!ms) growing.delete(name);
-      if (growing.get(name) !== g) return; // given up, or finished by the other one that asked
+      if (growing.get(name) !== g) return; // finished by the other one that asked, or out of date: whoever changes what it is made from takes it out
+      if (!ms) { growing.delete(name); return; }
       g.s.more?.(performance.now() + ms);
     }
     growing.delete(name);
-    if (g.used === used) keep(name, g.s, g.room);
+    keep(name, g.s, g.room);
   }
   const between = (wanted) => () => new Promise((go) => requestAnimationFrame(() => go(wanted() && Math.max(3, Math.min(16, every * 0.5)))));
   let age = 0, count = N, redraw = 3;
@@ -391,7 +388,7 @@
     return once[key];
   };
   let ownWall = null, peeked = null;
-  const getWall = () => { const u = window.__wall.current(); if (once.wallOf !== u) { once.wallOf = u; once.wall = null; } return load('wall', () => pixels(window.__wall.thumb(u)).then((wall) => { if (once.wallOf === u) use({ wall: (ownWall = wall) }); })); };
+  const getWall = () => { const u = window.__wall.current(); if (once.wallOf !== u) { once.wallOf = u; once.wall = null; } return load('wall', () => pixels(window.__wall.thumb(u)).then((wall) => { if (once.wallOf === u) { use({ wall: (ownWall = wall) }); FROM_WALL.forEach((k) => growing.delete(k)); } })); };
   const fonts = () => (once.fonts ||= Promise.all(['800 100px Onest', '700 30px Onest', '600 30px "JetBrains Mono"', '800 30px "JetBrains Mono"'].map((f) => document.fonts.load(f))).catch(() => {}));
   // the shapes drawn from what is written on their own page
   const text = (el, k) => (k ? el.querySelector(k) : el)?.textContent.trim() || '', words = (s) => s.split(/\s+/).filter(Boolean).length;
@@ -421,11 +418,12 @@
     asked = name;
     try { await needs(name); if (lacking.delete(name)) shapes.delete(name); } catch (e) { lacking.add(name); console.warn('dust:', e); }
     if (asked !== name || stopped) return;
+    if (!innerWidth) { addEventListener('resize', () => { if (asked === name) { asked = null; show(name); } }, { once: true }); return; } // a tab opened in the background may not have a size yet
     if (WORDS.has(name)) root.classList.toggle('no-words', !ready(name)); // then the heading is shown as text
     if (!ready(name)) { name = 'none'; asked = null; }
-    if (!first && !made(name)) { // the old shape stays in motion until the new one is ready
-      const want = asked;
-      do await grow(name, between(() => asked === want)); while (asked === want && !stopped && !made(name)); // again if what it is made from changed on the way
+    const want = asked, there = name === scene && made(name); // there: asked back before the other one was ready
+    while (!first && !made(name)) { // the old shape stays in motion until the new one is ready
+      await grow(name, between(() => asked === want));
       if (asked !== want || stopped) return;
     }
     if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } if (heldFor !== name) held = null; glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
@@ -433,16 +431,15 @@
     if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     const r = measure(name);
     seen = !!r;
-    again();
-    upload(false);
-    if (pointedAt?.isConnected) light(namesOf(pointedAt)); // pointed at while the shape was on its way
-    if (!glowTo && held) light(...held);
+    if (!there) { again(); upload(false); }
+    relight(); // it may have been pointed at while the shape was on its way
     settle(first);
     if (first) { first = false; startedAt = performance.now(); if (trial) age = 9; loop = requestAnimationFrame(frame); }
   }
   // made from something new, between frames like any other. A page that closes puts its own back: that waits until it is shown again
   async function remake(name, what) {
     use(what);
+    growing.delete(name); // half made from the old
     if ('masses' in what) crowded = !!what.masses;
     if (scene !== name) { shapes.delete(name); return; }
     const was = shapes.get(name);
@@ -472,7 +469,7 @@
     peeked = url || null;
     try { if (url) await (peeks[url] ||= pixels(window.__wall.thumb(url))); } catch { delete peeks[url]; return; }
     if (peeked !== (url || null) || scene !== PICTURE) return; // the pointer has moved on
-    const want = peeked, { use } = window.DustShapes; // what is growing keeps the picture it began with
+    const want = peeked; // what is growing keeps the picture it began with
     if (url) use({ wall: await peeks[url] });
     growing.delete(PICTURE);
     const grown = grow(PICTURE, between(() => peeked === want && scene === PICTURE));
@@ -556,8 +553,14 @@
     if (el === pointedAt) return;
     pointedAt = el;
     pointedSince = performance.now();
-    if (el) light(namesOf(el)); else light(...(held || []));
+    relight();
   };
+  // what is pointed at, or else what is held
+  function relight() {
+    glowTo = 0;
+    if (pointedAt?.isConnected) light(namesOf(pointedAt));
+    if (!glowTo) light(...(held || []));
+  }
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
   document.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') pointAt(); });
   document.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) pointAt(e); });
@@ -589,7 +592,7 @@
       if (n.t > 0.8 && !n.lit) { n.lit = true; light([`face-${die.shows}`]); }
       if (n.t === 1) { die.now = null; die.rest = die.throws.length ? 1.1 : 6; }
     } else if ((die.rest -= dt) <= 0) {
-      if (die.shows) { die.shows = 0; light(); }
+      if (die.shows) { die.shows = 0; relight(); }
       const go = Math.min(1, -die.rest / 2);
       die.square *= 1 - Math.min(1, dt * go * 1.5);
       [0.42, 0.55, 0.2].forEach((v, i) => { die.at[i] += v * dt * go; });
@@ -624,7 +627,7 @@
     if (!blocked) { drop = null; jump = 1; return chip; }
     if (!drop.hit) { drop.hit = performance.now(); light(['board']); } // stopped: the whole board lights up for a moment
     const k = (performance.now() - drop.hit) / 1000, wide = 0.12 + 0.62 * Math.min(1, k / 0.3) * Math.max(0, 1 - Math.max(0, k - 0.5) / 0.9);
-    if (k > 0.7 && !drop.off) { drop.off = true; light(); }
+    if (k > 0.7 && !drop.off) { drop.off = true; relight(); }
     if (k > 1.4) drop = null;
     return [wide, 0, 0, 0, 0, Math.min(0.3, wide), 0.02, 0.1, 0];
   }
@@ -708,7 +711,7 @@
   // help it wasn't the dust (a browser saving battery, say), so put it back.
   let slow = 16, watched = 0, times = [], before = null, left = ['dots', 'pixels'], bad = 0, good = 0, patience = 10, fewer = null;
   function pace(ms) {
-    if (trial || calm.matches || !left.length) return;
+    if (trial || calm.matches) return;
     times.push(ms);
     if ((watched += Math.min(ms, 400)) < 1800 || times.length < 9) return;
     times = times.sort((a, b) => a - b).slice(0, Math.floor(times.length * 0.9)); // a few long ones are the page's doing
@@ -721,7 +724,7 @@
     if (slow < 25) { good++; bad = 0; return; }
     good = 0;
     if (fewer && whole()) { ({ count, less } = fewer); return; }
-    if (!helped && ++bad < 2) return; // once may be the page's doing
+    if (!left.length || (!helped && ++bad < 2)) return; // once may be the page's doing
     if (left[0] === 'dots' && count <= 30000) left.shift();
     if (left[0] === 'pixels' && less < 0.5) { left = []; return; }
     before = { slow, count, less };
@@ -861,7 +864,7 @@
     has, names, show, warm, settle, light, peek,
     bodies,
     remake,
-    hold: (list, rest) => { held = list && [list, rest]; heldFor = asked; if (!pointedAt || !list) light(list, rest); }, // stays lit while nothing is pointed at
+    hold: (list, rest) => { held = list && [list, rest]; heldFor = asked; if (!list || !pointedAt?.isConnected) relight(); }, // stays lit while nothing is pointed at
     roll: (list) => { die.throws = [...list]; if (die.rest > 0 && !die.now) die.rest = 0; stir(); },
     drop: (blocked) => { if (calm.matches) return; drop = { blocked, t: performance.now() }; jump = 1; },
     room: (fn) => { askRoom = fn; },

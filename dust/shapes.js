@@ -8,8 +8,8 @@
 //     x, y, z      about -1 to 1, y up, z towards you
 //     colour       0 to 1 along the wallpaper's five colours, dark to light
 //     group        0 stands still; 1, 2 and 7 move with the scene's own animation
-//                  (PART in dust.js); 3 orbits, 4 falls, 5 is a wave, 6 falls
-//                  and is stopped, 9 drifts about as loose dust.
+//                  (PART in dust.js); 3 orbits, 4 falls, 6 falls and is
+//                  stopped, 9 drifts about as loose dust.
 //                  8 + 10 × n rides on body n of a simulation (Dust.bodies)
 //
 // Parts can have a name: set `piece = named('gaming-pc')` before a dot. Pointing
@@ -192,7 +192,7 @@ window.DustShapes = (() => {
 
   // the world, a dot of land at a time. Russia and the UK are marked in land.png,
   // which was drawn from Natural Earth's public domain map
-  function world(radius, mark) {
+  function world(radius) {
     const { d, w, h } = land, far = [], home = [];
     for (let y = 0; y < h; y++) {
       const wide = Math.cos((y / h - 0.5) * Math.PI);
@@ -209,7 +209,6 @@ window.DustShapes = (() => {
       far: () => at(far[Math.floor(rnd() * far.length)], radius),
       home: () => at(home[Math.floor(rnd() * home.length)], radius * (1.01 + rnd() * rnd() * 0.1)),
       any: () => { const n = Math.floor(rnd() * (far.length + home.length)); return at(n < far.length ? far[n] : home[n - far.length], radius); },
-      mark,
     };
   }
 
