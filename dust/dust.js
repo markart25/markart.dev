@@ -122,8 +122,8 @@
   const NOTHING = `#version 300 es
   precision lowp float; out vec4 c; void main() { c = vec4(0); }`;
   const DOTS = `#version 300 es
-  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=6) in float lit;
-  uniform float aspect, px, T, depth, solid, firm, glow, rest;
+  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=6) in vec2 parts;
+  uniform float aspect, px, T, depth, solid, firm, glow, rest, over;
   uniform mat3 view, part1;
   uniform vec4 quiet[5];
   out vec4 vColour;
@@ -132,7 +132,7 @@
     vec2 p = aPlace.xy * z;
     p.x /= aspect;
     gl_Position = vec4(p, 0., 1.);
-    float big = step(1.9, toColour.a);
+    float big = step(1.9, toColour.a), lit = mix(parts.x, parts.y, over);
     gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.) * (1. + lit * glow * .3);
     float a = mix(.8, .1, big) * (.82 + .18 * sin(T * (1. + seed.x * 2.) + seed.y * 6.3)) * clamp(.35 + z * .6, 0., 1.35);
     if (solid == 1.) a *= mix(.22, 1.12, smoothstep(-.3, .3, aPlace.z / depth));
@@ -223,14 +223,14 @@
     const chance = new Float32Array(N * 4);
     for (let i = 0; i < N * 4; i++) chance[i] = Math.random();
     const seeds = buffer(chance, gl.STATIC_DRAW);
-    toPlace = buffer(N * 16); toColour = buffer(N * 16); toLit = buffer(N);
+    toPlace = buffer(N * 16); toColour = buffer(N * 16); toLit = buffer(N * 2);
     arrays = state.map((b) => {
       const v = gl.createVertexArray();
       gl.bindVertexArray(v);
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
       for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
       [toPlace, toColour, seeds].forEach((x, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 0, 0); });
-      gl.bindBuffer(gl.ARRAY_BUFFER, toLit); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 1, gl.UNSIGNED_BYTE, true, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, toLit); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 2, gl.UNSIGNED_BYTE, true, 0, 0);
       return v;
     });
     gl.activeTexture(gl.TEXTURE2);
@@ -295,12 +295,13 @@
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
   const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const PUSH = { '/glare/': 0, elsewhere: 0.05 }; // how hard the pointer pushes the dots, where it isn't 1: the small shapes came apart under it
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
   let scene = null, shape = null, askRoom, askQuiet = () => []; // scene: the shape on screen, by name; shape: its dots, as the graphics card has them
   let offset = [0, 0, 0], offsetTo = [0, 0, 0], size = 1, sizeTo = 1, seen = true;
-  const quiet = new Float32Array(20);
+  const quiet = new Float32Array(20).fill(-0.2), quietTo = quiet.slice(); // the boxes it is fainter in: middle and half their size, less than nothing for none
   function measure(name) {
     const r = strip || askRoom(name);
     if (!r) return null;
@@ -312,11 +313,13 @@
     const r = scene && measure(scene);
     seen = !!r;
     if (!r) return;
+    r.y = Math.max(-1.5, Math.min(1.5, r.y)); // scrolled away on a phone it waits just outside the window: the next section needs it soon
     if (WORDS.has(scene)) {
-      const was = shape.room, now = wordRoom(r); // the room is another size now: draw them again, unless they are on their way out
-      if (asked === scene && (Math.abs(was.w - now.w) > 0.04 || Math.abs(was.x - now.x) > 0.04)) { shapes.delete(scene); upload(true); }
-      offsetTo = [0, r.y - shape.room.y, 0];
-      sizeTo = 1;
+      const now = wordRoom(r), stays = asked === scene; // or they are on their way out
+      if (stays && now.w < shape.room.w * 0.9) { shapes.delete(scene); upload(true); } // a much smaller room: drawn again, or the picture round them would leave the edges empty
+      const was = shape.room;
+      if (stays) { sizeTo = now.w / was.w; offsetTo[0] = now.x - was.x * sizeTo; } // else they grow and shrink with it
+      offsetTo = [offsetTo[0], r.y - was.y * sizeTo, 0];
     } else {
       const { reach, up, down } = shape, phone = !root.classList.contains('desk'), end = r.h * 0.47;
       const more = phone ? Math.max(1, Math.min(1.25, 0.82 / Math.max(up, down))) : 1; // on phones a low one may be wider
@@ -326,8 +329,9 @@
     if (jump) { offset = [...offsetTo]; size = sizeTo; }
     const boxes = askQuiet(scene).map((e) => e?.getBoundingClientRect()).filter((b) => b?.width && b.height);
     for (let i = 0; i < 5; i++) {
-      const b = boxes[i];
-      quiet.set(b ? [(b.left + b.right) / innerWidth - 1, 1 - (b.top + b.bottom) / tall(), b.width / innerWidth + 0.012, b.height / tall() + 0.014] : [99, 99, 0, 0], i * 4);
+      const b = boxes[i], k = i * 4;
+      if (b) quietTo.set([(b.left + b.right) / innerWidth - 1, 1 - (b.top + b.bottom) / tall(), b.width / innerWidth + 0.012, b.height / tall() + 0.014], k); else quietTo.fill(-0.2, k + 2, k + 4);
+      if (jump || quiet[k + 2] < 0) quiet.set(quietTo.subarray(k, k + (jump ? 4 : 2)), k); // a new one opens from its middle
     }
     stir();
   }
@@ -380,7 +384,7 @@
     keep(name, s);
   }
   const between = (wanted) => () => new Promise((go) => requestAnimationFrame(() => go(wanted() && Math.max(3, Math.min(16, every * 0.5)))));
-  let age = 0, count = N, redraw = 3;
+  let age = 0, count = N, shown = N, late = 0, redraw = 3;
   const stir = () => { redraw = 3; if (!loop && scene) loop = requestAnimationFrame(frame); }; // something changed: the loop may be asleep
   calm.addEventListener('change', stir);
   function upload(soft) {
@@ -400,7 +404,7 @@
     fill(toPlace, place);
     fill(toColour, colours);
     age = !soft ? 0 : shape.steady ? age : Math.min(age, 0.55); // in a steady one most dots are where they belong: no need to stir up all of them
-    if (glowTo) light(lit, others); // the dots may have been dealt out again
+    if (glowTo) light(lit, othersTo); // the dots may have been dealt out again
   }
 
   // what some shapes are made from, fetched when one of them comes up
@@ -477,12 +481,13 @@
       if (peeked) { peeked = null; shapes.delete(PICTURE); }
       if (held?.on !== to) held = null;
       if (tapped && !pointedAt?.href) pointedAt = null;
-      glow = glowTo = 0;
+      glowTo = 0;
       die.throws = [];
       die.rest = 0;
       drop = null;
     }
     scene = to;
+    stood = null;
     if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     if (!there) { again(); upload(false); }
     relight(); // it may have been pointed at while the shape was on its way
@@ -493,7 +498,7 @@
   async function remake(name, what) {
     use(what);
     growing.delete(name); // half made from the old
-    if ('masses' in what) crowded = !!what.masses;
+    if ('masses' in what) { crowded = !!what.masses; stood = null; }
     if (scene !== name) { shapes.delete(name); return; }
     const was = shapes.get(name);
     lacking.add(name);
@@ -558,7 +563,7 @@
   /* ------------------------------------------------------------------
      The pointer pushes the dust; dragging turns the shape
      ------------------------------------------------------------------ */
-  let mouse = null, mouseWas = null, wind = [0, 0], yaw = 0, pitch = 0, spin = 0, drag = null, onSwipe = null, awake = performance.now();
+  let mouse = null, mouseWas = null, wind = [0, 0], push = 0, lean = [0, 0], yaw = 0, pitch = 0, spin = 0, stood = null, drag = null, onSwipe = null, awake = performance.now(); // stood: how the shape was turned, where and how big, in the last frame
   const wake = () => { awake = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(ev, wake, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
@@ -582,7 +587,7 @@
   const letGo = (e) => {
     if (drag && finger && onSwipe && e.type === 'pointerup' && performance.now() - finger.t < 800) {
       const dx = e.clientX - finger.x, dy = e.clientY - finger.y, far = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-      if (Math.abs(far) > 60) { yaw = 0; onSwipe(-Math.sign(far)); }
+      if (Math.abs(far) > 60) { yaw = 0; stood = null; onSwipe(-Math.sign(far)); }
     }
     if (e.pointerType === 'touch') mouse = null;
     drag = null;
@@ -595,20 +600,26 @@
      Lighting up a part of the shape: point at anything with data-dust="name
      name …" on it and the parts with those names (dust/shapes.js) stand out
      ------------------------------------------------------------------ */
-  let glow = 0, glowTo = 0, others = 0.3, lit = []; // others: how bright the rest stays; lit: the names
+  let glow = 0, glowTo = 0, others = 0.3, othersTo = 0.3, lit = [], over = 1; // others: how bright the rest stays; lit: the names; over: how far the light has moved over to them
+  const bright = new Uint8Array(N * 2); // for each dot, before and now
   function light(names, rest = 0.3) { // and says whether this shape has any of them
     lit = names || [];
-    const { pieces, names: known } = shape || {}, on = new Set(lit.flatMap((n) => known?.get(n)).filter(Boolean));
-    glowTo = on.size ? 1 : 0;
+    const { pieces, names: known } = shape || {}, on = new Uint8Array((known?.size || 0) + 1);
+    for (const p of lit.flatMap((n) => known?.get(n) ?? [])) on[p] = 255;
+    glowTo = on.includes(255) ? 1 : 0;
     stir();
     if (!glowTo) return false;
-    others = rest;
-    const bright = new Uint8Array(N);
-    for (let i = 0; i < N; i++) if (on.has(pieces[i])) bright[i] = 255;
+    othersTo = rest;
+    for (let i = 0, k = 0; i < N; i++, k += 2) {
+      const now = on[pieces[i]];
+      bright[k] = glow < 0.05 ? now : bright[k] + (bright[k + 1] - bright[k]) * over;
+      bright[k + 1] = now;
+    }
+    over = 0;
     fill(toLit, bright);
     return true;
   }
-  let pointedAt = null, pointedSince = 0, held = null; // held: { on: the shape it is for, names, rest }
+  let pointedAt = null, pointedSince = 0, leaving = 0, held = null; // held: { on: the shape it is for, names, rest }
   const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title, h2')?.textContent.trim()]; // things on the shelf and on /now/ go by their title
   const dusty = (e) => e?.target.closest?.('[data-dust], .shelf > li, .now-item') || null;
   const pointAt = (e) => {
@@ -616,7 +627,8 @@
     if (el === pointedAt) return;
     pointedAt = el;
     pointedSince = performance.now();
-    relight();
+    clearTimeout(leaving);
+    if (el) relight(); else leaving = setTimeout(relight, 120); // or it would blink in the gaps between the lines of a list
   };
   // what is pointed at, or the line around it, or else what is held
   function relight() {
@@ -624,14 +636,14 @@
     light(held?.names, held?.rest);
   }
   // the other way round: the name of the part at a point of the window (of those that stand still). One dot in forty is enough to tell
-  let seenFrom = null; // how the last frame was turned, and where it was
+  let seenFrom = null; // how the shape is turned
   function under(x, y) {
     if (!seenFrom || !shape?.pieces) return null;
-    const [mx, my] = toDust(x, y), [view, at] = seenFrom, { place, pieces, names: known } = shape;
+    const [mx, my] = toDust(x, y), view = seenFrom, { place, pieces, names: known } = shape;
     let near = 0.09 ** 2, hit = 0;
     for (let i = 0; i < N; i += 40) {
       if (!pieces[i]) continue;
-      const q = (k) => (view[k] * place[i * 4] + view[k + 3] * place[i * 4 + 1] + view[k + 6] * place[i * 4 + 2]) * size + at[k], z = 3.2 / (3.2 - q(2));
+      const q = (k) => (view[k] * place[i * 4] + view[k + 3] * place[i * 4 + 1] + view[k + 6] * place[i * 4 + 2]) * size + offset[k], z = 3.2 / (3.2 - q(2));
       const far = (q(0) * z - mx) ** 2 + (q(1) * z - my) ** 2;
       if (far < near) { near = far; hit = pieces[i]; }
     }
@@ -891,6 +903,8 @@
     const dt = Math.min(0.055, ms / 1000 || 0.016);
     every += (Math.min(ms, 40) - every) * 0.1;
     if (now - startedAt > 3000 && !idle) pace(ms); // half the frames is not a slow graphics card
+    late = count > shown ? late + dt : 0;
+    if (count < shown || late > 1) shown = count; // dots that come back were left where they were, a ghost of the shape: first they go to their places, unseen
     if (!still) T += dt;
     age += dt;
     fit();
@@ -898,23 +912,34 @@
     for (let i = 0; i < 3; i++) { offset[i] += (offsetTo[i] - offset[i]) * ease; ground[i] += (groundTo[i] - ground[i]) * soon(4.5); }
     size += (sizeTo - size) * ease;
     glow += (glowTo - glow) * soon(12);
+    over += (1 - over) * soon(12);
+    others += (othersTo - others) * soon(12);
+    quietTo.forEach((v, i) => { quiet[i] += (v - quiet[i]) * soon(9); });
     STEP[scene]?.(dt, still);
     const n = dt * 60, isWord = WORDS.has(scene); // speeds are per frame of a 60 Hz screen, and the same on a faster one
     if (drag) { spin = still ? 0 : yaw === drag.yaw ? spin * 0.6 ** n : (yaw - drag.yaw) / n; drag.yaw = yaw; } // held still, it has lost its speed when you let go
-    else { yaw += spin * n; spin *= 0.94 ** n; yaw *= 1 - dt * (isWord ? 2 : 0.35); pitch *= 1 - dt * (isWord ? 2 : 0.6); } // words have to be read again soon
+    else { yaw += spin * n; spin *= 0.94 ** n; if (!isWord) yaw = shortest(0, yaw); yaw *= 1 - dt * (isWord ? 2 : 0.35); pitch *= 1 - dt * (isWord ? 2 : 0.6); } // words have to be read again soon
     const moved = mouse && mouse !== mouseWas, stays = (moved ? 0.43 : 0.86) ** n;
     for (let i = 0; i < 2; i++) wind[i] = wind[i] * stays + (moved && mouseWas ? (mouse[i] - mouseWas[i]) / n * 18 * (1 - stays) : 0);
     mouseWas = mouse;
-    const across = aspect(), paper = isLight() ? 1 : 0, [mx, my] = mouse && !still ? [mouse[0] / across, mouse[1]] : [0, 0];
+    const blows = mouse && !drag ? Math.max(0, Math.min(1, Math.hypot(...wind) * 15 - 0.4)) * (PUSH[scene] ?? 1) : 0;
+    push += (blows - push) * soon(drag || blows > push ? 10 : 3); // under a pointer that rests the shape is whole again
+    const across = aspect(), paper = isLight() ? 1 : 0, tip = mouse && !still ? [mouse[0] / across, mouse[1]] : [0, 0];
+    const [mx, my] = lean = lean.map((v, i) => v + (tip[i] - v) * soon(6)); // no jolt when the pointer leaves the window
     const low = root.classList.contains('desk') ? 0 : Math.atan(offset[1] / 3.2); // on phones it stands far above the eye, and would be seen from below
-    const view = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch + low - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || SWAY)(T)));
-    const room = isWord && shape.room, mid = room ? [room.x, room.y, -Math.abs(view[2]) * room.w / 2] : [0, 0, 0];
-    const at = offset.map((v, i) => v + (mid[i] - view[i] * mid[0] - view[i + 3] * mid[1]) * size); // a word turns round its own middle, and steps back so that no letter leaves the window
-    seenFrom = [view, at];
+    const turned = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch + low - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || SWAY)(T)));
     const [part1 = STILL, part2 = STILL, part3 = STILL] = PART[scene]?.(T) || [];
+    // The dust follows a third of a second behind. So it is told where its place will be 0.2 s from now: a shape turns with
+    // the hand that drags it, and on a phone it scrolls with the page. Not while it forms or is on its way out: it would fly past
+    const stands = [...turned, ...offset, size], next = still || trial || jump || !stood || asked !== scene ? stands : stands.map((v, i) => v + (v - stood[i]) * 200 * Math.min(1, age) / (ms || 16));
+    const view = next.slice(0, 9), big = next[12];
+    stood = stands;
+    seenFrom = turned;
+    const room = isWord && shape.room, mid = room ? [room.x, room.y, -Math.abs(view[2]) * room.w / 2] : [0, 0, 0];
+    const at = next.slice(9, 12).map((v, i) => v + (mid[i] - view[i] * mid[0] - view[i + 3] * mid[1]) * big); // a word turns round its own middle, and steps back so that no letter leaves the window
 
     // every dot a step further, from one buffer into the other
-    move({ dt, T, age, size, jump, view, part1, part2, part3, offset: at, wind, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), mouse && !drag ? PUSH[scene] ?? 1 : 0] });
+    move({ dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push] });
     jump = 0;
     gl.bindVertexArray(arrays[read]);
     gl.enable(gl.RASTERIZER_DISCARD);
@@ -932,12 +957,12 @@
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, paper ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
     dots({
-      aspect: across, T, glow, rest: others, light: paper, quiet,
-      px: canvas.height / 900 * (innerWidth < 900 ? 1.25 : 1.45 * Math.min(1.7, Math.sqrt(160000 / count))), // fewer dots are bigger
-      depth: size, solid: SOLID[scene] || 0, firm: still || trial ? 1 : Math.min(1, age * 2), view, part1,
+      aspect: across, T, glow, rest: others, over, light: paper, quiet,
+      px: canvas.height / 900 * (innerWidth < 900 ? 1.25 : 1.45 * Math.min(1.7, Math.sqrt(160000 / shown))), // fewer dots are bigger
+      depth: size, solid: SOLID[scene] || 0, firm: still || trial ? 1 : Math.min(1, age * 2), view: turned, part1,
     });
     gl.bindVertexArray(arrays[read]);
-    gl.drawArrays(gl.POINTS, 0, count);
+    gl.drawArrays(gl.POINTS, 0, shown);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
 
@@ -975,6 +1000,6 @@
     room: (fn) => { askRoom = fn; },
     dim: (fn) => { askQuiet = fn; },
     swipe: (fn) => { onSwipe = fn; },
-    info: () => ({ scene, count, idle: performance.now() - awake > 30000 }),
+    info: () => ({ scene, count: shown, idle: performance.now() - awake > 30000 }),
   };
 })();
