@@ -21,92 +21,74 @@
     { slug: 'unixporn-dots',    title: 'unixporn-dots',    tag: 'Open-source contribution' },
   ];
 
-  const path = location.pathname.replace(/\/+$/, '').split('/').pop();
-  const idx = ORDER.findIndex(p => p.slug === path);
-  if (idx === -1) return;
-
-  const prev = ORDER[(idx - 1 + ORDER.length) % ORDER.length];
-  const next = ORDER[(idx + 1) % ORDER.length];
-
-  const article = document.querySelector('article');
-  if (!article) return;
+  const slug = location.pathname.split('/')[1];
+  const at = ORDER.findIndex((p) => p.slug === slug);
+  if (at < 0) return; // a new page that isn't in the list yet
+  const link = (p, side, label) => `
+    <a class="pn-link pn-${side}" href="/${p.slug}/">
+      <span class="pn-label">${label}</span>
+      <span class="pn-title">${p.title}</span>
+      <span class="pn-tag">${p.tag}</span>
+    </a>`;
+  const nav = document.createElement('nav');
+  nav.className = 'prev-next';
+  nav.setAttribute('aria-label', 'More projects');
+  nav.innerHTML = link(ORDER.at(at - 1), 'prev', '← Previous') + link(ORDER[(at + 1) % ORDER.length], 'next', 'Next →');
+  document.querySelector('article').after(nav);
 
   // The project's own commit log, from /stats.json (rebuilt daily in CI).
   // Only for projects with a public repo of mine.
-  const REPO = {
+  const repo = {
     mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot',
     'blackjack-rust': 'blackjack-rust', glare: 'glare', labscreen: 'labscreen', shellfish: 'shellfish',
     'facial-sentiment': 'facial_sentiment_analisys',
     'markart-dev': 'markart.dev', markfolio: 'markart25.github.io',
-  }[path];
-  const log = document.createElement('section');
-  if (REPO) {
+  }[slug];
+  if (!repo) return;
+  (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)).then((d) => {
+    const full = `markart25/${repo}`, rows = []; // the newest first
+    for (const day of Object.keys(d?.commits.byDay || {}).sort().reverse()) {
+      for (const [of, sha, , msg] of [...d.commits.byDay[day]].reverse()) if (of === full) rows.push([day, sha, msg]);
+    }
+    if (!rows.length) return;
+    const how = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }); // made once: a long log asks a hundred times
+    const date = (day) => how.format(new Date(day)), num = (n) => n.toLocaleString('en-GB');
+    const head = (left, right) => `<p class="clog-head"><span>${left}</span><span>${right}</span></p>`;
+    const log = document.createElement('section');
     log.className = 'clog';
-    log.hidden = true;
-    (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)).then((d) => {
-      if (!d) return;
-      const full = `markart25/${REPO}`, rows = [];
-      for (const day of Object.keys(d.commits.byDay).sort().reverse()) {
-        for (const [repo, sha, , msg] of [...d.commits.byDay[day]].reverse()) if (repo === full) rows.push([day, sha, msg]);
-      }
-      if (!rows.length) return;
-      const how = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }), fmt = (day) => how.format(new Date(day + 'T12:00:00Z')); // made once: a long log asks a hundred times
-      const SHOW = 8;
-      log.innerHTML = `<p class="clog-head"><span><b>git log</b> · ${rows.length} commit${rows.length === 1 ? '' : 's'}</span><span>first ${fmt(rows[rows.length - 1][0])} · latest ${fmt(rows[0][0])}</span></p><ol></ol>`;
-      const ol = log.querySelector('ol');
-      // how the repo grew: lines of text after each day's commits (stats.json → growth)
-      const g = (d.growth || {})[REPO];
-      if (g && g.length) {
-        const fig = document.createElement('div');
-        fig.className = 'clog-size';
-        const last = g[g.length - 1][1];
-        let svg = '';
-        if (g.length >= 3) {
-          const W = 600, H = 70, t0 = Date.parse(g[0][0]), t1 = Date.parse(g[g.length - 1][0]) || t0 + 1;
-          const top = Math.max(...g.map((p) => p[1])) || 1;
-          const x = (day) => ((Date.parse(day) - t0) / (t1 - t0 || 1)) * (W - 24), y = (n) => H - 2 - (n / top) * (H - 8);
-          // a step line: the count holds until the next day with commits
-          let path = `M0,${y(g[0][1]).toFixed(1)}`;
-          for (let i = 1; i < g.length; i++) path += `H${x(g[i][0]).toFixed(1)}V${y(g[i][1]).toFixed(1)}`;
-          path += `H${W}`; // and on to today
-          svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lines in the repo over time, from ${g[0][1].toLocaleString('en-GB')} to ${last.toLocaleString('en-GB')}"><path class="cs-area" d="${path}V${H}H0Z"/><path class="cs-line" d="${path}"/></svg>`;
-        }
-        fig.innerHTML = `<p class="clog-head"><span><b>size</b> · ${last.toLocaleString('en-GB')} lines now</span><span>${g.length >= 3 ? `from ${g[0][1].toLocaleString('en-GB')} on ${fmt(g[0][0])}` : 'lines added minus lines removed, over every commit'}</span></p>${svg}`;
-        log.prepend(fig);
-      }
-      rows.forEach(([day, sha, msg], i) => {
-        const li = document.createElement('li');
-        if (i >= SHOW) li.hidden = true;
-        const a = document.createElement('a');
-        a.href = `https://github.com/${full}/commit/${sha}`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = sha;
-        const t = document.createElement('time'); t.dateTime = day; t.textContent = fmt(day);
-        const m = document.createElement('span'); m.className = 'cl-msg'; m.textContent = msg || '…';
-        li.append(a, t, m); ol.appendChild(li);
-      });
-      if (rows.length > SHOW) {
-        const more = document.createElement('button');
-        more.type = 'button'; more.className = 'demo-btn clog-more'; more.textContent = `show all ${rows.length}`;
-        more.addEventListener('click', () => { const rest = [...ol.querySelectorAll('li[hidden]')]; rest.forEach((li) => { li.hidden = false; }); more.remove(); rest[0].querySelector('a').focus({ preventScroll: true }); });
-        log.appendChild(more);
-      }
-      log.hidden = false;
-    }).catch(() => {});
-  }
+    log.innerHTML = `${size(d.growth[repo])}${head(`<b>git log</b> · ${rows.length} commit${rows.length === 1 ? '' : 's'}`, `first ${date(rows.at(-1)[0])} · latest ${date(rows[0][0])}`)}<ol></ol>`;
 
-  const nav = document.createElement('nav');
-  nav.className = 'prev-next';
-  nav.setAttribute('aria-label', 'More projects');
-  nav.innerHTML = `
-    <a class="pn-link pn-prev" href="/${prev.slug}/">
-      <span class="pn-label">← Previous</span>
-      <span class="pn-title">${prev.title}</span>
-      <span class="pn-tag">${prev.tag}</span>
-    </a>
-    <a class="pn-link pn-next" href="/${next.slug}/">
-      <span class="pn-label">Next →</span>
-      <span class="pn-title">${next.title}</span>
-      <span class="pn-tag">${next.tag}</span>
-    </a>`;
-  article.parentNode.insertBefore(nav, article.nextSibling);
-  if (REPO) article.parentNode.insertBefore(log, nav);
+    // how the repo grew: [day, lines of text after that day's commits]
+    function size(days) {
+      if (!days?.length) return '';
+      const [first, from] = days[0], [last, now] = days.at(-1), title = `<b>size</b> · ${num(now)} lines now`;
+      if (days.length < 3) return `<div class="clog-size">${head(title, 'lines added minus lines removed, over every commit')}</div>`;
+      const W = 600, H = 70, top = Math.max(1, ...days.map(([, n]) => n));
+      const x = (day) => (((Date.parse(day) - Date.parse(first)) / (Date.parse(last) - Date.parse(first))) * (W - 24)).toFixed(1);
+      const y = (n) => (H - 2 - (n / top) * (H - 8)).toFixed(1);
+      // a step line: the count holds until the next day with commits, and the last one on to today
+      const path = `M0,${y(from)}${days.slice(1).map(([day, n]) => `H${x(day)}V${y(n)}`).join('')}H${W}`;
+      return `<div class="clog-size">${head(title, `from ${num(from)} on ${date(first)}`)}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lines in the repo over time, from ${num(from)} to ${num(now)}"><path class="cs-area" d="${path}V${H}H0Z"/><path class="cs-line" d="${path}"/></svg></div>`;
+    }
+
+    const SHOW = 8, list = log.querySelector('ol');
+    rows.forEach(([day, sha, msg], i) => {
+      const li = document.createElement('li');
+      li.hidden = i >= SHOW;
+      li.innerHTML = `<a href="https://github.com/${full}/commit/${sha}" target="_blank" rel="noopener">${sha}</a><time datetime="${day}">${date(day)}</time><span class="cl-msg"></span>`;
+      li.querySelector('.cl-msg').textContent = msg || '…';
+      list.append(li);
+    });
+    if (rows.length > SHOW) {
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'demo-btn clog-more'; more.textContent = `show all ${rows.length}`;
+      more.addEventListener('click', () => {
+        for (const li of list.children) li.hidden = false;
+        more.remove();
+        list.children[SHOW].querySelector('a').focus({ preventScroll: true });
+      });
+      log.append(more);
+    }
+    nav.before(log);
+  });
 })();

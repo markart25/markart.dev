@@ -12,6 +12,7 @@
 
 (() => {
   const $ = (id) => document.getElementById(id);
+  const make = (tag, what, ...inside) => { const el = Object.assign(document.createElement(tag), what); el.append(...inside); return el; };
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -85,43 +86,38 @@
   function render() {
     const { groups } = parse(store.get(KEY) || '');
     links = groups.flatMap((g) => g.links);
-    view.textContent = '';
     if (!links.length) {
-      const d = document.createElement('div'); d.className = 'st-empty';
-      const p = document.createElement('p'); p.textContent = 'No links here yet. Add the sites you open every day and they’ll be here each time, saved in this browser only.';
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'demo-btn is-primary'; b.textContent = 'add links';
-      b.addEventListener('click', () => setEditing(true));
-      d.append(p, b); view.append(d);
+      view.replaceChildren(make('div', { className: 'st-empty' },
+        make('p', {}, 'No links here yet. Add the sites you open every day and they’ll be here each time, saved in this browser only.'),
+        make('button', { type: 'button', className: 'demo-btn is-primary', onclick: () => setEditing(true) }, 'add links')));
       return;
     }
-    let n = 0;
-    for (const g of groups) {
-      const sec = document.createElement('section'); sec.className = 'st-group';
-      if (g.name) { const h = document.createElement('h2'); h.textContent = g.name; sec.append(h); }
-      const ul = document.createElement('ul');
-      for (const l of g.links) {
-        const li = document.createElement('li'), a = document.createElement('a');
-        a.className = 'st-link'; a.href = l.url.href; a.rel = 'noreferrer';
-        const name = document.createElement('span'); name.className = 'st-name'; name.textContent = l.name;
-        const host = document.createElement('span'); host.className = 'st-host'; host.textContent = hostOf(l.url);
-        a.append(name, host);
-        if (++n <= 9) { const k = document.createElement('kbd'); k.textContent = n; k.setAttribute('aria-hidden', 'true'); a.append(k); }
-        li.append(a); ul.append(li);
+    const row = (l) => {
+      const a = make('a', { className: 'st-link', href: l.url.href, rel: 'noreferrer' },
+        make('span', { className: 'st-name' }, l.name), make('span', { className: 'st-host' }, hostOf(l.url)));
+      const n = links.indexOf(l) + 1;
+      if (n <= 9) {
+        a.append(make('kbd', {}, n));
+        a.lastChild.setAttribute('aria-hidden', 'true');
       }
-      sec.append(ul); view.append(sec);
-    }
+      return make('li', {}, a);
+    };
+    view.replaceChildren(...groups.map((g) => make('section', { className: 'st-group' },
+      ...(g.name ? [make('h2', {}, g.name)] : []), make('ul', {}, ...g.links.map(row)))));
   }
 
   // the whole editor on the screen, with its buttons and what went wrong
   const show = () => { box.focus({ preventScroll: true }); edit.scrollIntoView({ block: 'nearest' }); };
+  const say = (text) => { errors.textContent = text; show(); };
   function goToLine(n) { // selected, a third of the way down the box
-    const rows = box.value.split('\n'), from = rows.slice(0, n).join('\n').length + (n ? 1 : 0);
+    const rows = box.value.split('\n'), from = rows.slice(0, n).reduce((sum, row) => sum + row.length + 1, 0);
     box.setSelectionRange(from, from + rows[n].length);
     box.scrollTo(0, n * parseFloat(getComputedStyle(box).lineHeight) - box.clientHeight / 3);
   }
-  const warn = (about, text) => { if (told === about) return false; told = about; errors.textContent = text; show(); return true; };
+  const warn = (about, text) => { if (told === about) return false; told = about; say(text); return true; };
   const changed = () => box.value.trim() !== before.trim();
   const leaving = (e) => { if (changed()) e.preventDefault(); }; // the browser asks before it closes the tab
+  const CANT = 'this browser won’t let the page save anything (private mode, or site data is blocked)';
   function setEditing(on) {
     told = '';
     (on ? addEventListener : removeEventListener)('beforeunload', leaving); // only then: some browsers don't keep a page that has one for Back
@@ -135,20 +131,18 @@
       show();
     } else editBtn.focus({ preventScroll: true });
   }
-  const CANT = 'this browser won’t let the page save anything (private mode, or site data is blocked)';
   function save() {
     const { errors: bad, at } = parse(box.value);
-    if (bad.length) { goToLine(at); errors.textContent = bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : ''); show(); return; }
+    if (bad.length) { goToLine(at); say(bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : '')); return; }
     const now = store.get(KEY) || '';
     if (now !== before && now !== box.value.trim()) { // another tab saved while this one was open
       before = now; // told once: saving again goes ahead
       told = 'cancel';
-      errors.textContent = 'your links were changed in another tab while this was open.\nsave again to replace them with these, or cancel to keep them';
-      show();
+      say('your links were changed in another tab while this was open.\nsave again to replace them with these, or cancel to keep them');
       return;
     }
     if (now && !box.value.trim() && warn('empty', 'this removes all your links.\nsave again to go ahead, or cancel to keep them')) return;
-    if (!store.set(KEY, box.value.trim())) { errors.textContent = CANT; show(); return; }
+    if (!store.set(KEY, box.value.trim())) { say(CANT); return; }
     render();
     setEditing(false);
   }
@@ -177,8 +171,9 @@
   const form = $('st-search'), q = $('st-q'), engine = $('st-engine'), hint = $('st-hint');
   for (const [id, [name]] of Object.entries(ENGINES)) engine.add(new Option(name, id));
   const saved = store.get('start-engine');
-  engine.value = Object.hasOwn(ENGINES, saved || '') ? saved : 'duckduckgo';
+  if (ENGINES[saved]) engine.value = saved;
 
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
   // what Enter would do: one of your links by name, an address, or a search.
   // A question mark in front always searches.
   function target() {
@@ -187,40 +182,34 @@
     const [name, base] = ENGINES[engine.value];
     const search = (words) => ({ href: base + encodeURIComponent(words), says: `search ${name}` });
     if (s.startsWith('?')) return s.slice(1).trim() ? search(s.slice(1).trim()) : null;
-    const mine = links.find((l) => l.name.toLowerCase() === s.toLowerCase());
+    const mine = links.find((l) => same(l.name, s));
     if (mine) return { href: mine.url.href, says: `open ${mine.name} (${hostOf(mine.url)})` };
     const nth = /^[1-9]$/.test(s) && links[s - 1]; // its number, typed in here instead of beside the box
     if (nth) return { href: nth.url.href, nth, says: `open ${nth.name} · put ? in front to search instead` };
     const url = toUrl(s);
     return url ? { href: url.href, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
   }
-  const idle = matchMedia('(pointer: coarse)').matches ? 'a search, an address or one of your links' : 'a search, an address, or one of your links by name or number';
+  const finger = matchMedia('(pointer: coarse)').matches;
+  const idle = finger ? 'a search, an address or one of your links' : 'a search, an address, or one of your links by name or number';
   const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; suggest(); };
 
   /* ---------- remembered searches ---------- */
   // [{ t: text, n: times used, at: last used }], most used first
   const PAST = 'start-searches', KEEP = 300;
   const field = q.closest('.st-field'), ghost = $('st-ghost'), tab = $('st-tab'), past = $('st-past');
-  function readPast() {
-    try {
-      const list = JSON.parse(store.get(PAST) || '[]');
-      return Array.isArray(list) ? list.filter((x) => x && typeof x.t === 'string' && x.n > 0) : [];
-    } catch { return []; }
+  function readPast() { // none yet, or damaged: an empty list
+    try { return JSON.parse(store.get(PAST)).filter((x) => typeof x?.t === 'string' && x.n > 0); } catch { return []; }
   }
   function writePast(list) {
     list.sort((a, b) => b.n - a.n || b.at - a.at);
-    // when it is full, the least recently used go
-    if (list.length > KEEP) {
-      const oldest = new Set([...list].sort((a, b) => a.at - b.at).slice(0, list.length - KEEP));
-      list = list.filter((x) => !oldest.has(x));
-    }
+    // when it is full, the one not used for longest goes
+    if (list.length > KEEP) list.splice(list.indexOf(list.reduce((a, b) => (b.at < a.at ? b : a))), 1);
     store.set(PAST, JSON.stringify(list));
     showPast();
   }
-  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
   function remember(text) {
     const t = text.trim();
-    if (!t || t.length > 200 || links.some((l) => same(l.name, t))) return; // links are suggested anyway
+    if (t.length > 200 || links.some((l) => same(l.name, t))) return; // links are suggested anyway
     const list = readPast(), old = list.find((x) => same(x.t, t));
     if (old) { old.n++; old.at = Date.now(); old.t = t; } else list.push({ t, n: 1, at: Date.now() });
     writePast(list);
@@ -232,9 +221,8 @@
   }
   let offer = ''; // what Tab would fill in
   function suggest() {
-    const v = q.value, low = v.toLowerCase();
-    const fits = (t) => t.length > v.length && t.toLowerCase().startsWith(low);
-    offer = v.trim() ? readPast().find((x) => fits(x.t))?.t || links.find((l) => fits(l.name))?.name || '' : '';
+    const v = q.value, known = [...readPast().map((x) => x.t), ...links.map((l) => l.name)];
+    offer = (v.trim() && known.find((t) => t.length > v.length && t.toLowerCase().startsWith(v.toLowerCase()))) || '';
     field.classList.toggle('has-tab', !!offer);
     tab.hidden = !offer;
     // text too long for the box scrolls, and the grey part would no longer line up
@@ -244,7 +232,6 @@
   }
   function fill() {
     q.value = offer;
-    q.setSelectionRange(q.value.length, q.value.length);
     showHint();
   }
   q.addEventListener('keydown', (e) => {
@@ -294,5 +281,5 @@
     if (/^[1-9]$/.test(e.key) && !view.hidden && links[e.key - 1]) { e.preventDefault(); location.href = links[e.key - 1].url.href; }
   }, true);
   // straight to the box, except on phones, where that would pop the keyboard up
-  if (!matchMedia('(pointer: coarse)').matches) q.focus({ preventScroll: true });
+  if (!finger) q.focus({ preventScroll: true });
 })();

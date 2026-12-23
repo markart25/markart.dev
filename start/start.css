@@ -1,5 +1,4 @@
 /* /start/: the start page. The clock, the search box and your links, beside the dust. */
-.st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .st-page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; gap: 1.8rem; } /* never wider than the screen, or large text pushes the close button off it */
 .desk .st-page { position: fixed; z-index: 20; top: var(--bar-h); right: 0; bottom: 0; width: min(48vw, 700px); padding: 1rem calc(var(--m) + 1vw) 2rem 1rem; overflow-y: auto; scrollbar-width: none; }
 html:not(.desk) .st-page { padding: 34vh 18px 3rem; padding-top: 34svh; background: linear-gradient(transparent 26svh, var(--bg) 40svh); min-height: 100svh; align-content: start; }
@@ -12,7 +11,7 @@ html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; backgrou
 
 .st-search { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; margin: 0; }
 .st-search input, .st-search select, .st-edit textarea { min-width: 0; border: 0; border-radius: 9px; background-color: var(--bg-elev); color: var(--text); }
-.st-search input { position: relative; width: 100%; padding: 0.85rem 1rem; font-size: 1.1rem; line-height: 1.5; }
+.st-search input { width: 100%; padding: 0.85rem 1rem; font-size: 1.1rem; line-height: 1.5; }
 /* the rest of a remembered search, in grey behind what is typed */
 .st-field { position: relative; min-width: 0; }
 .st-field.has-tab input { padding-right: 4rem; }
@@ -25,7 +24,7 @@ html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; backgrou
 .st-search select { appearance: none; -webkit-appearance: none; padding: 0 2.1rem 0 0.9rem; cursor: pointer; background-image: var(--select-arrow); background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 11px; }
 .st-hint { grid-column: 1 / -1; min-height: 1.5em; color: var(--muted-soft); font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-past { color: var(--muted-soft); font-size: 0.875rem; }
-.st-past button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
+.st-past button { padding: 0; border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .st-past button:hover, .st-help summary:hover { color: var(--accent); }
 .st-help { color: var(--muted); font-size: 0.9375rem; }
 .st-help summary { width: max-content; max-width: 100%; cursor: pointer; font-size: 0.875rem; }

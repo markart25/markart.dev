@@ -15,46 +15,40 @@
   initKonami();
 })();
 
+async function toClipboard(text) { // did it work?
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+// Enter and Space press what looks like a button but isn't one
+function pressable(el) {
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+}
+
 /* ---------- Copy-to-clipboard ---------- */
 function initCopyToClipboard(root) {
-  const items = root.querySelectorAll('.js-copy[data-copy]');
-  if (!items.length || !navigator.clipboard) return;
-
-  const copyFrom = async (el, e) => {
-    const text = el.dataset.copy;
-    if (!text) return;
-    // Prevent the mailto: navigation when clicking the email row
-    if (e) e.preventDefault();
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch {}
-    const act = ok && el.querySelector('.cr-act'); // said where you pressed as well
-    if (act) { act.textContent = 'copied'; clearTimeout(act.t); act.t = setTimeout(() => { act.textContent = 'copy'; }, 2600); }
-    window.Desk?.notify?.({ app: 'clipboard', title: ok ? 'copied to clipboard' : 'copy failed', body: ok ? text : '', timeout: 2600 });
-  };
-
-  items.forEach(el => {
-    el.addEventListener('click', (e) => copyFrom(el, e));
-    el.addEventListener('keydown', (e) => {
-      if (el.tagName !== 'A' && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        copyFrom(el, null);
-      }
+  if (!navigator.clipboard) return;
+  root.querySelectorAll('.js-copy').forEach((el) => {
+    const text = el.dataset.copy, act = el.querySelector('.cr-act');
+    let back = 0;
+    el.addEventListener('click', async (e) => {
+      e.preventDefault(); // the email row is a mailto: link
+      const ok = await toClipboard(text);
+      if (ok) { act.textContent = 'copied'; clearTimeout(back); back = setTimeout(() => { act.textContent = 'copy'; }, 2600); } // said where you pressed as well
+      window.Desk?.notify?.({ app: 'clipboard', title: ok ? 'copied to clipboard' : 'copy failed', body: ok ? text : '', timeout: 2600 });
     });
+    if (el.tagName !== 'A') pressable(el);
   });
 }
 
 /* ---------- Image lightbox for screenshots ---------- */
 let box = null, last = null, back = null, all = []; // the viewer is made once, for the first page that needs it. all: the open page's pictures
 function initLightbox(root) {
-  const imgs = root.querySelectorAll('.screenshot img, article figure img, .gallery-grid img');
-  if (!imgs.length) return;
+  const imgs = [...root.querySelectorAll('article figure img')];
 
   const close = () => {
-    if (!box?.classList.contains('visible')) return;
     box.classList.remove('visible');
     back?.destroy();
-    last?.focus?.({ preventScroll: true });
-    last?.scrollIntoView({ block: 'nearest' }); // it may be a few pictures on from the one you opened
+    last.focus({ preventScroll: true });
+    last.scrollIntoView({ block: 'nearest' }); // it may be a few pictures on from the one you opened
   };
   const show = (img) => {
     last = img;
@@ -62,7 +56,7 @@ function initLightbox(root) {
     const big = box.querySelector('img'), about = img.closest('figure')?.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim();
     big.src = img.currentSrc || img.src; // the page may only have its small copy (srcset): the whole one takes its place when it is here
     if (big.src !== img.src) { const whole = new Image(); whole.onload = () => { if (last === img) big.src = whole.src; }; whole.src = img.src; }
-    big.alt = img.alt || '';
+    big.alt = img.alt;
     box.querySelector('.lb-about').textContent = [all.length > 1 && `${all.indexOf(img) + 1} of ${all.length}`, about].filter(Boolean).join(' · ');
   };
   const step = (by) => show(all[(all.indexOf(last) + by + all.length) % all.length]);
@@ -83,7 +77,7 @@ function initLightbox(root) {
       window.addEventListener('resize', () => { box.classList.remove('real'); fit(); });
       box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') look(e); }); // a finger scrolls it
       let from = null; // a finger pulls the next one in from the side. Not at real size, or zoomed in with two: there it looks around
-      box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !box.classList.contains('real') && !(window.visualViewport?.scale > 1.05) ? e.touches[0] : null; }, { passive: true });
+      box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !box.classList.contains('real') && visualViewport.scale <= 1.05 ? e.touches[0] : null; }, { passive: true });
       box.addEventListener('touchend', (e) => {
         const to = e.changedTouches[0], x = from ? to.clientX - from.clientX : 0;
         if (all.length > 1 && Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(to.clientY - from.clientY)) step(x < 0 ? 1 : -1);
@@ -96,7 +90,7 @@ function initLightbox(root) {
         box.classList.toggle('real');
         look(e);
       });
-      pic.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
+      pressable(pic);
       document.addEventListener('keydown', e => {
         if (!box.classList.contains('visible')) return;
         if (e.key === 'Tab') { // stays among its own buttons, and the picture if it can be bigger
@@ -109,7 +103,7 @@ function initLightbox(root) {
         if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); }
       }, true);
     }
-    all = [...imgs];
+    all = imgs;
     box.classList.toggle('lb-one', all.length < 2);
     show(img);
     void box.offsetWidth; // made just now, the first time: it needs somewhere to come from
@@ -118,12 +112,12 @@ function initLightbox(root) {
     box.querySelector('.lb-close').focus({ preventScroll: true });
   };
 
-  imgs.forEach(img => {
+  imgs.forEach((img) => {
     img.style.cursor = 'zoom-in';
     img.tabIndex = 0;
-    img.addEventListener('click', () => open(img));
     img.setAttribute('role', 'button');
-    img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(img); } }); // or the same Enter presses Close
+    img.addEventListener('click', () => open(img));
+    pressable(img);
   });
 }
 
@@ -139,24 +133,23 @@ function initBackToTop(doc, signal) {
   document.body.appendChild(btn);
   signal?.addEventListener('abort', () => btn.remove()); // the page was closed
 
-  const inner = () => scroller && scroller.scrollHeight > scroller.clientHeight + 2 && getComputedStyle(scroller).overflowY !== 'visible';
+  // what scrolls: the page itself on a big screen, else the window
+  const view = () => (document.documentElement.classList.contains('desk') ? scroller : document.scrollingElement);
   btn.addEventListener('click', () => {
-    const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    if (inner()) scroller.scrollTo({ top: 0, behavior: smooth });
-    else window.scrollTo({ top: 0, behavior: smooth });
-    scroller?.focus({ preventScroll: true });
+    view().scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    scroller.focus({ preventScroll: true });
   });
 
   let ticking = false, was = 0, up = false;
   const update = () => {
-    const y = inner() ? scroller.scrollTop : window.scrollY;
+    const y = view().scrollTop;
     // on a phone it would lie over the words: only once you turn back up
     if (Math.abs(y - was) > 6) { up = y < was; was = y; }
     btn.classList.toggle('visible', y > 600 && (up || innerWidth > 720));
     ticking = false;
   };
   const onScroll = () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } };
-  scroller?.addEventListener('scroll', onScroll, { passive: true });
+  scroller.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('scroll', onScroll, { passive: true, signal });
 }
 
@@ -178,11 +171,7 @@ function initKonami() {
 function triggerKonami() {
   window.Desk?.notify?.({ app: 'achievement', title: '↑↑↓↓←→←→BA', body: 'konami code accepted. you are a person of culture.', timeout: 4000 });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colours = [
-    'rgb(var(--accent-r), var(--accent-g), var(--accent-b))',
-    'rgb(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b))',
-    'var(--pal-2, #fff)', 'var(--pal-4, #ffd166)', 'var(--pal-6, #06d6a0)',
-  ];
+  const colours = ['accent', 'accent-2', 'pal-2', 'pal-4', 'pal-6'];
   const overlay = document.createElement('div');
   overlay.className = 'konami-overlay';
   document.body.appendChild(overlay);
@@ -191,7 +180,7 @@ function triggerKonami() {
     const p = document.createElement('span');
     p.className = 'konami-piece';
     p.style.left = Math.random() * 100 + 'vw';
-    p.style.background = colours[n % colours.length];
+    p.style.background = `var(--${colours[n % 5]})`;
     p.style.animationDelay = (Math.random() * 0.3) + 's';
     p.style.animationDuration = (2 + Math.random() * 1.2) + 's';
     p.style.transform = `rotate(${Math.random() * 360}deg)`;
@@ -214,7 +203,8 @@ function initMailForm(root) {
     let href = body ? `${link}&body=${encodeURIComponent(body)}` : link, copied = false;
     // Browsers on Windows drop a link of over 2,048 characters without a word, and a Russian letter takes six
     if (href.length > 2000 && /Windows/.test(navigator.userAgent)) {
-      try { await navigator.clipboard.writeText(body); copied = true; href = link; } catch {}
+      copied = await toClipboard(body);
+      if (copied) href = link;
     }
     location.href = href;
     window.Desk?.notify?.({
@@ -227,9 +217,7 @@ function initMailForm(root) {
     // no mail app: what was written can still go into webmail
     const copy = Object.assign(document.createElement('button'), { type: 'button', textContent: 'copy your message' });
     copy.addEventListener('click', async () => {
-      let ok = false;
-      try { await navigator.clipboard.writeText(form.elements.body.value.trim()); ok = true; } catch {}
-      copy.textContent = ok ? 'copied' : 'couldn’t copy';
+      copy.textContent = await toClipboard(form.elements.body.value.trim()) ? 'copied' : 'couldn’t copy';
       setTimeout(() => { copy.textContent = 'copy your message'; }, 2600);
     });
     form.querySelector('.mf-note').replaceChildren('nothing opened? ', copy);

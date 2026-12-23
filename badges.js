@@ -3,9 +3,9 @@ const wrap = document.getElementById('badge-strip-wrap');
 const strip = document.getElementById('badge-strip');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-if (wrap && strip && still.matches) {
+if (still.matches) {
   wrap.classList.add('is-still'); // no sliding: home.css lays them all out instead
-} else if (wrap && strip) {
+} else {
   const badges = [...strip.children];
   // a second copy makes the loop seamless; it is only for the eye, so keep it
   // away from the Tab key and screen readers

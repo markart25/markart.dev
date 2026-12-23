@@ -1,9 +1,9 @@
-// Working out colours from a picture. tools/wallpapers/build.mjs runs it over
-// every wallpaper; the site only loads it for one that has been added since.
+// Working out colours from a picture. The site itself doesn't load this:
+// tools/wallpapers/build.mjs runs it over every wallpaper.
 //
 //   Extract.pixels(src, w, h)      a picture as raw pixels
 //   Extract.dust(pixels, light)    the five dust colours, the accent and the ground
-//   Extract.scheme(src)            an accent and an eight-colour, pywal-ish palette
+//   Extract.scheme(src)            an eight-colour, pywal-ish palette
 
 window.Extract = (() => {
   const toHsl = (r, g, b) => {
@@ -121,10 +121,7 @@ window.Extract = (() => {
       do { c = toRgb(hh, Math.min(0.7, Math.max(0.35, s)), l); l += 0.02; } while ((luminance(c) + 0.05) / (luminance(ground) + 0.05) < 3);
       return c;
     };
-    return {
-      accent: bytes(toRgb(h, 0.65, 0.72)),
-      palette: [ground, ...hues.map(onGround), toRgb(h, 0.25, 0.9)].map(bytes),
-    };
+    return { palette: [ground, ...hues.map(onGround), toRgb(h, 0.25, 0.9)].map(bytes) };
   }
 
   return { pixels, dust, scheme };

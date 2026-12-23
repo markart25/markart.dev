@@ -1,5 +1,5 @@
-// Previous/next navigation for research pages. Same pattern as prev-next.js
-// but cycles only through research projects.
+// research-nav.js — links to the previous and next research page at the end of
+// each, as prev-next.js does for the projects.
 (() => {
   const ORDER = [
     { slug: 'shannon-entropy',     title: 'How compressible is English?', tag: 'Information theory' },
@@ -10,32 +10,18 @@
     { slug: 'p-vs-np',             title: 'P vs NP through SAT solvers',  tag: 'Complexity' },
   ];
 
-  const parts = location.pathname.replace(/\/+$/, '').split('/');
-  const slug = parts.pop();
-  if (parts[parts.length - 1] !== 'research') return;
-
-  const idx = ORDER.findIndex(p => p.slug === slug);
-  if (idx === -1) return;
-
-  const prev = ORDER[(idx - 1 + ORDER.length) % ORDER.length];
-  const next = ORDER[(idx + 1) % ORDER.length];
-
-  const article = document.querySelector('article');
-  if (!article) return;
-
+  const slug = location.pathname.split('/')[2];
+  const at = ORDER.findIndex((p) => p.slug === slug);
+  if (at < 0) return; // a new page that isn't in the list yet
+  const link = (p, side, label) => `
+    <a class="pn-link pn-${side}" href="/research/${p.slug}/">
+      <span class="pn-label">${label}</span>
+      <span class="pn-title">${p.title}</span>
+      <span class="pn-tag">${p.tag}</span>
+    </a>`;
   const nav = document.createElement('nav');
   nav.className = 'prev-next';
   nav.setAttribute('aria-label', 'More research');
-  nav.innerHTML = `
-    <a class="pn-link pn-prev" href="/research/${prev.slug}/">
-      <span class="pn-label">← Previous</span>
-      <span class="pn-title">${prev.title}</span>
-      <span class="pn-tag">${prev.tag}</span>
-    </a>
-    <a class="pn-link pn-next" href="/research/${next.slug}/">
-      <span class="pn-label">Next →</span>
-      <span class="pn-title">${next.title}</span>
-      <span class="pn-tag">${next.tag}</span>
-    </a>`;
-  article.parentNode.insertBefore(nav, article.nextSibling);
+  nav.innerHTML = link(ORDER.at(at - 1), 'prev', '← Previous') + link(ORDER[(at + 1) % ORDER.length], 'next', 'Next →');
+  document.querySelector('article').after(nav);
 })();
