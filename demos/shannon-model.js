@@ -31,7 +31,7 @@
     for (let i = 0; i < u16.length; i++) all[i] = half(u16[i]);
     const W = {};
     for (const [name, shape, off] of meta.layout) W[name] = all.subarray(off, off + shape.reduce((a, b) => a * b, 1));
-    return make(meta, W);
+    return Object.assign(make(meta, W), { bytes: buf.byteLength });
   }
 
   function make(meta, W) {
@@ -55,7 +55,7 @@
     // One position through all blocks, given the keys and values of the
     // positions before it. cache[l] = { k, v } hold B rows of E each.
     const h = new Float32Array(E), q = new Float32Array(E), a = new Float32Array(E), o = new Float32Array(E), mid = new Float32Array(4 * E), att = new Float32Array(B), logits = new Float32Array(V);
-    function step(id, pos, cache) {
+    function step(id, pos, cache, last = true) { // last = false: only the positions after it need this one
       const x = new Float32Array(E);
       for (let i = 0; i < E; i++) x[i] = W['tok.weight'][id * E + i] + W['pos.weight'][pos * E + i];
       for (let l = 0; l < L; l++) {
@@ -65,6 +65,7 @@
         lin(h, iw, ib, E, E, q, 0);
         lin(h, iw, ib, E, E, k.subarray(pos * E, pos * E + E), E);
         lin(h, iw, ib, E, E, v.subarray(pos * E, pos * E + E), 2 * E);
+        if (!last && l === L - 1) return; // they have its keys and values now
         for (let hd = 0; hd < H; hd++) {
           const d0 = hd * D; let mx = -Infinity;
           for (let t = 0; t <= pos; t++) {
@@ -108,7 +109,7 @@
           ids.push(id);
           if (ids.length <= B) return dist(step(id, ids.length - 1, cache));
           const win = ids.slice(-B); cache = fresh(); let x;
-          for (let t = 0; t < B; t++) x = step(win[t], t, cache);
+          for (let t = 0; t < B; t++) x = step(win[t], t, cache, t === B - 1);
           return dist(x);
         },
       };
@@ -145,8 +146,27 @@
         finish() { pending++; emit(low < QTR ? 0 : 1); return bits; },
       };
     }
+    function decoder(bits) { // the other end: from the bits and the same distributions, the same ids
+      const FULL = 2 ** 32, HALF = FULL / 2, QTR = FULL / 4;
+      let low = 0, high = FULL - 1, at = 0, code = 0;
+      const more = () => { code = code * 2 + (bits[at++] || 0); };
+      while (at < 32) more();
+      return {
+        decode(cum) {
+          const rng = high - low + 1, t = Math.floor(((code - low + 1) * TOTAL - 1) / rng);
+          let id = 0; while (cum[id + 1] <= t) id++;
+          high = low + Math.floor(rng * cum[id + 1] / TOTAL) - 1;
+          low = low + Math.floor(rng * cum[id] / TOTAL);
+          for (;;) {
+            const off = high < HALF ? 0 : low >= HALF ? HALF : low >= QTR && high < 3 * QTR ? QTR : -1;
+            if (off < 0) return id;
+            low = (low - off) * 2; high = (high - off) * 2 + 1; code -= off; more();
+          }
+        },
+      };
+    }
 
-    return { meta, stoi, V, B, reader, freqs, encoder };
+    return { meta, stoi, V, B, reader, freqs, encoder, decoder };
   }
 
   window.ShannonModel = { load, make };

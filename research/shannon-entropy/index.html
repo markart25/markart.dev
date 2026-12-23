@@ -103,8 +103,8 @@
                 <button class="demo-btn" type="button" data-sample="reset">the paragraph again</button>
               </div>
               <div class="demo-bars" data-bars></div>
-              <p class="demo-note">what the adaptive model paid for each character (brighter = more bits; hover for the number)</p>
-              <p class="ent-heat" data-heat aria-hidden="true"></p>
+              <p class="demo-note" data-key>what the adaptive model paid for each character (more colour = more bits; point at one for the number)</p>
+              <p class="ent-heat" data-heat></p>
               <p class="demo-note" data-note aria-live="polite"></p>
             </div>
           </figure>
@@ -125,7 +125,7 @@
                 <span class="demo-note" data-status aria-live="polite">up to 300 characters · printable ASCII</span>
               </div>
               <pre class="ent-heat" data-heat hidden></pre>
-              <p class="demo-note" data-key hidden>brighter = the model was more surprised by that character (hover for the bits and its top guess)</p>
+              <p class="demo-note" data-key hidden>more colour = the model was more surprised by that character (point at one for the bits and its top guess)</p>
               <ul class="demo-stats" data-stats hidden>
                 <li data-dust="stored"><b data-raw>–</b><span>as plain text, 8 bits a character</span></li>
                 <li data-dust="coded"><b data-out>–</b><span>after the model and coder</span></li>
@@ -133,6 +133,10 @@
                 <li><b data-gzip>–</b><span>gzip, for comparison</span></li>
               </ul>
               <p class="demo-note" data-hex hidden></p>
+              <div class="demo-row" data-back hidden>
+                <button class="demo-btn" type="button" data-decode>turn the bytes back into text</button>
+                <span class="demo-note" data-match aria-live="polite"></span>
+              </div>
               <p class="demo-note" data-note></p>
             </div>
           </figure>

@@ -457,6 +457,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 /* entropy: every character tinted by how many bits it cost */
 .ent-heat { margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--well); font: 0.875rem/1.75 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
 .ent-heat span { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), calc(var(--a, 0) * 0.5)); border-radius: 2px; }
+.ent-heat span.on { box-shadow: 0 0 0 1.5px var(--text); }
 
 /* handheld GPS: the 16x2 screen and its one button */
 .gps-demo .demo-note { text-align: center; text-wrap: balance; }

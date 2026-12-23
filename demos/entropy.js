@@ -20,6 +20,7 @@
   const note = host.querySelector('[data-note]');
   const enc = new TextEncoder();
   const ORDER = 3, V = 256; // up to three bytes of context, 256 possible byte values
+  let last = null; // the measurement on show
 
   function measure(text) {
     const bytes = enc.encode(text);
@@ -71,9 +72,12 @@
     return row;
   }
 
+  // what a reader would call one character: a flag or a family is several code points
+  const letters = window.Intl?.Segmenter ? (t) => Array.from(new Intl.Segmenter('en').segment(t), (s) => s.segment) : (t) => [...t];
+
   function render() {
     const text = box.value;
-    const m = measure(text);
+    const m = last = measure(text);
     bars.textContent = '';
     heat.textContent = '';
     if (!m) { note.textContent = 'type something above.'; return; }
@@ -83,7 +87,7 @@
     const frag = document.createDocumentFragment();
     let i = 0;
     const MAX = 4000; // keep the DOM small on a pasted chapter
-    for (const ch of text) {
+    for (const ch of letters(text.slice(0, MAX))) {
       if (i >= MAX) break;
       const len = enc.encode(ch).length;
       let bits = 0;
@@ -92,22 +96,21 @@
       const s = document.createElement('span');
       s.textContent = ch;
       s.style.setProperty('--a', Math.min(0.85, bits / (len * 11)).toFixed(3));
-      s.title = `${f2(bits)} bits`;
+      s.dataset.cost = `${f2(bits)} bits`;
       frag.appendChild(s);
     }
     heat.appendChild(frag);
     if (i < m.n) heat.appendChild(document.createTextNode(' …'));
 
-    const saved = 100 * (1 - m.h2 / 8);
+    const saved = 100 * (1 - m.h2 / 8), size = `${m.n.toLocaleString('en-GB')} byte${m.n === 1 ? '' : 's'}`;
     note.textContent = m.h2 >= 8
-      ? `${m.n.toLocaleString('en-GB')} bytes. The adaptive model needs more than 8 bits per byte here: it has not seen enough yet to predict anything, so short text grows. Paste a few paragraphs.`
-      : `${m.n.toLocaleString('en-GB')} bytes. The adaptive model would spend ${f2(m.h2)} bits per byte, ${Math.round(saved)}% smaller than stored. “Byte counts” is the entropy of how often each byte appears; it looks good on short text only because it gets to know those counts for free, which is the question this write-up is about.`;
+      ? `${size}. The adaptive model needs ${f2(m.h2)} bits per byte here: it has not seen enough yet to predict anything, so short text does not shrink. Paste a few paragraphs.`
+      : `${size}. The adaptive model would spend ${f2(m.h2)} bits per byte, ${Math.round(saved)}% smaller than stored. “Byte counts” is the entropy of how often each byte appears; it looks good on short text only because it gets to know those counts for free, which is the question this write-up is about.`;
   }
 
   // the funnel beside the page takes the shape of what you typed
   function pour() {
-    const m = measure(box.value);
-    if (m) window.Dust?.remake?.('/research/shannon-entropy/', { bits: m.h2 });
+    window.Dust?.remake?.('/research/shannon-entropy/', { bits: last && last.h2 });
   }
   window.Desk?.page?.signal.addEventListener('abort', () => window.Dust?.remake?.('/research/shannon-entropy/', { bits: null }));
 
@@ -121,4 +124,32 @@
     pour();
   }));
   render();
+
+  // Both boxes on this page: point at a character, tap it, or step along with the
+  // arrow keys, and the line that explains the colours says what that one cost.
+  for (const box of document.querySelectorAll('.ent-heat')) {
+    const line = box.parentNode.querySelector('[data-key]'), idle = line.textContent, NAMES = { ' ': 'space', '\n': 'new line', '\t': 'tab' };
+    let at = null;
+    const say = (s) => {
+      at?.classList.remove('on');
+      at = s;
+      line.style.minHeight = s ? `${line.offsetHeight}px` : ''; // or a shorter line would move the box
+      line.textContent = s ? `${NAMES[s.textContent] || `“${s.textContent}”`} · ${s.dataset.cost}` : idle;
+      box.setAttribute('aria-valuenow', s ? [...box.children].indexOf(s) + 1 : 0);
+      box.setAttribute('aria-valuetext', line.textContent);
+      s?.classList.add('on');
+    };
+    for (const [k, v] of Object.entries({ tabindex: 0, role: 'slider', 'aria-label': 'What each character cost', 'aria-valuemin': 0, 'aria-valuemax': box.childElementCount })) box.setAttribute(k, v);
+    say(null);
+    box.addEventListener('pointerover', (e) => { if (e.target !== box) say(e.target); });
+    box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') say(null); });
+    box.addEventListener('blur', () => say(null));
+    box.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: at ? at.nextElementSibling : box.firstElementChild, ArrowLeft: at?.previousElementSibling, Home: box.firstElementChild, End: box.lastElementChild };
+      if (!(e.key in to) || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      if (to[e.key]) { say(to[e.key]); at.scrollIntoView({ block: 'nearest' }); }
+    });
+    new MutationObserver(() => { box.setAttribute('aria-valuemax', box.childElementCount); if (at && !at.isConnected) say(null); }).observe(box, { childList: true }); // measured again
+  }
 })();
