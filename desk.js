@@ -96,9 +96,10 @@
     put('fetch-time', asleep ? `${t} (asleep)` : t);
     document.querySelector('.bar .status-dot')?.classList.toggle('sleeping', asleep);
     // how far the visitor's clock is from mine, from the two wall-clock times
-    const wall = (tz) => new Date(now.toLocaleString('en-US', tz ? { timeZone: tz } : {})).getTime();
+    // (both read as UTC: read as local times they are an hour out around a clock change)
+    const wall = (tz) => Date.parse(`${now.toLocaleString('sv-SE', { timeZone: tz }).replace(' ', 'T')}Z`);
     const h = Math.round((wall() - wall('Europe/London')) / 36e5 * 4) / 4;
-    const n = Math.abs(h), hrs = `${n} hour${n === 1 ? '' : 's'}`;
+    const n = Math.abs(h), hrs = `${Math.floor(n)}${['', '¼', '½', '¾'][n % 1 * 4]} hour${n === 1 ? '' : 's'}`;
     // Firefox hiding who you are gives everyone Iceland's clock (UTC before that), so there the difference isn't known
     const gap = /^UTC$|Reykjavik$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? '' : h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
     const barClock = document.querySelector('.bar-clock');

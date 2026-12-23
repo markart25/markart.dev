@@ -288,11 +288,22 @@
     clearTimeout(hover);
     hover = setTimeout(() => { if (!Desk.reading) Dust.show(new URL(a.href).pathname); }, 110);
   });
-  ew?.addEventListener('pointerleave', () => {
+  ew?.addEventListener('keyup', (e) => { // the same with Tab; keyup, so the row you come back to from its page doesn't bring that page's shape along
+    const a = e.key === 'Tab' && e.target.closest('a');
+    if (!a || Desk.reading || !Desk.roomy()) return;
+    over = null;
+    clearTimeout(hover);
+    Dust.show(new URL(a.href).pathname);
+  });
+  for (const gone of ['pointerleave', 'focusout']) ew?.addEventListener(gone, () => {
     over = null;
     clearTimeout(hover);
     hover = setTimeout(() => { if (!Desk.reading && steps[cur].section.id === 'elsewhere') Dust.show('elsewhere'); }, 500);
   });
+
+  // Contact: the message box grows as you write, and the dust keeps clear of it
+  const form = document.getElementById('mail-form');
+  if (form && window.ResizeObserver) new ResizeObserver(() => Dust.settle()).observe(form);
 
   /* ------------------------------------------------------------------
      A year of commits along the bottom, from /contributions.json

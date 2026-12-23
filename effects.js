@@ -186,19 +186,23 @@ function triggerKonami() {
 function initMailForm(root) {
   const form = root.querySelector('#mail-form');
   if (!form) return;
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const to = form.getAttribute('action').replace(/^mailto:/, '');
     const subject = form.elements.subject.value.trim() || 'hi mark';
-    const body = form.elements.body.value.trim();
-    let href = `mailto:${to}?subject=${encodeURIComponent(subject)}`;
-    if (body) href += `&body=${encodeURIComponent(body)}`;
+    const body = form.elements.body.value.trim().replace(/\r?\n/g, '\r\n'); // how a mailto: link wants its line breaks
+    const link = `mailto:${to}?subject=${encodeURIComponent(subject)}`;
+    let href = body ? `${link}&body=${encodeURIComponent(body)}` : link, copied = false;
+    // Browsers on Windows drop a link of over 2,048 characters without a word, and a Russian letter takes six
+    if (href.length > 2000 && /Windows/.test(navigator.userAgent)) {
+      try { await navigator.clipboard.writeText(body); copied = true; href = link; } catch {}
+    }
     location.href = href;
     window.Desk?.notify?.({
       app: 'mail',
       title: 'opening your mail app',
-      body: `nothing happened? email ${to} directly, it's copyable below.`,
-      timeout: 5200,
+      body: copied ? 'your message is too long to hand over, so it’s copied: paste it in.' : `nothing happened? email ${to} directly, it's copyable on this page.`,
+      timeout: copied ? 9000 : 5200,
     });
   });
 }

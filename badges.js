@@ -5,53 +5,39 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 if (wrap && strip && still.matches) {
   wrap.classList.add('is-still'); // no sliding: home.css lays them all out instead
 } else if (wrap && strip) {
+  const badges = [...strip.children];
   // a second copy makes the loop seamless; it is only for the eye, so keep it
   // away from the Tab key and screen readers
-  for (const a of [...strip.children]) {
+  for (const a of badges) {
     const copy = a.cloneNode(true);
     copy.tabIndex = -1;
     copy.setAttribute('aria-hidden', 'true');
     strip.appendChild(copy);
   }
 
-  const SPEED = 0.5;
-  let pos = 0;
-  let paused = false;
-  let halfWidth = 0;
+  const STEP = 88 + 6, SPEED = 30; // a badge and its gap in px, px a second
+  const round = badges.length * STEP, time = round / SPEED * 1000;
+  // the browser runs it: the same speed on every screen, and no work while it can't be seen
+  const slide = strip.animate({ transform: ['none', `translateX(-${round}px)`] }, { duration: time, iterations: Infinity });
+  const to = (px) => { slide.currentTime = ((px % round) + round) % round / SPEED * 1000; };
+  const at = () => slide.currentTime % time / 1000 * SPEED;
+  const go = () => { if (still.matches || wrap.matches(':hover') || strip.querySelector(':focus-visible')) slide.pause(); else slide.play(); };
 
-  // Wait for images to load so scrollWidth is correct
-  Promise.allSettled([...strip.querySelectorAll('img')].map(
-    img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
-  )).then(() => {
-    halfWidth = strip.scrollWidth / 2;
-
-    function tick() {
-      if (!paused && !still.matches) { // turned on since the page loaded: only the wheel moves it
-        pos += SPEED;
-        if (pos >= halfWidth) pos -= halfWidth;
-      }
-      strip.style.transform = `translateX(-${pos}px)`;
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  });
-
-  wrap.addEventListener('mouseenter', () => paused = true);
-  wrap.addEventListener('mouseleave', () => paused = false);
+  still.addEventListener('change', go); // turned on since the page loaded: only the wheel moves it
+  wrap.addEventListener('mouseenter', go);
+  wrap.addEventListener('mouseleave', go);
   // the keyboard: hold still, with the badge in view
   wrap.addEventListener('focusin', (e) => {
-    paused = true;
+    go();
     wrap.scrollLeft = 0;
-    const a = e.target.getBoundingClientRect(), w = wrap.getBoundingClientRect();
-    if (a.left < w.left + 24 || a.right > w.right - 24) pos = Math.max(0, pos + a.left - w.left - 24);
+    const x = badges.indexOf(e.target.closest('a')) * STEP, room = wrap.clientWidth;
+    if (x < at() + 24 || x + 88 > at() + room - 24) to(Math.max(0, x - 24));
   });
-  wrap.addEventListener('focusout', () => { paused = false; });
+  wrap.addEventListener('focusout', () => setTimeout(go));
 
   wrap.addEventListener('wheel', e => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // up and down belongs to the page
     e.preventDefault();
-    pos += e.deltaX * 0.4;
-    if (pos < 0) pos += halfWidth;
-    if (pos >= halfWidth) pos -= halfWidth;
+    to(at() + e.deltaX * 0.4);
   }, { passive: false });
 }
