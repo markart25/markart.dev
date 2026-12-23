@@ -378,7 +378,7 @@ const LineGraph = (() => {
     plot.addEventListener('keydown', keys);
     plot.addEventListener('focus', () => { if (plot.matches(':focus-visible')) pick(parts.at ?? parts.pts.length - 1); });
     plot.addEventListener('blur', unpoint);
-    new ResizeObserver(() => draw(false)).observe(plot); // the first time as well
+    new ResizeObserver(() => requestAnimationFrame(() => draw(false))).observe(plot); // the first time as well. Not at once: the line above it can change its size
 
     // On a big screen, arriving at the section plays it (home.css). On the
     // scrolling phone page, play it the first time it comes into view.
