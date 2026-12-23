@@ -415,6 +415,7 @@
   const warm = (name) => { if (WORDS.has(name)) { needs(name).catch(() => {}); return; } if (!shapes.has(name) && has(name)) needs(name).then(() => later(() => { if (!shapes.has(name) && ready(name)) shapeOf(name); }, { timeout: 1200 })).catch(() => {}); };
 
   document.addEventListener('colours', () => { readColours(); if (scene) upload(true); redraw = 3; });
+  document.addEventListener('theme-change', () => { ground = [...groundTo]; }); // with the words on it, not after them
   document.addEventListener('wallpaper-change', () => getWall().then(() => {
     FROM_WALL.forEach((k) => shapes.delete(k));
     if (FROM_WALL.includes(scene)) upload(true);

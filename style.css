@@ -77,7 +77,7 @@
   .no-dust body::before { background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), var(--picture, none) center / cover !important; }
   [data-theme="light"].no-dust body::before { background: none !important; }
 }
-.terminal-mock, .tp-screen, .demo.glare { --bg: #0b0d13; --c0: var(--d0); --c1: var(--d1); --c2: var(--d2); --c3: var(--d3); --c4: var(--d4); --accent: var(--ac-dark); --accent-2: var(--ac2-dark); --ac: var(--ac-dark); color: var(--text); background-color: var(--bg); }
+.terminal-mock, .tp-screen, .demo.glare { --bg: #0b0d13; --c0: var(--d0); --c1: var(--d1); --c2: var(--d2); --c3: var(--d3); --c4: var(--d4); --accent: var(--ac-dark); --accent-2: var(--ac2-dark); --ac: var(--ac-dark); color: var(--text); background-color: var(--bg); scrollbar-color: var(--border-strong) transparent; }
 
 /* things in a row take turns with the wallpaper's five colours, and so do the sections of a page */
 article > :is(section, h2):nth-of-type(5n + 1), :is(.stat-tiles, .demo-stats, .st, .feature-bars, .demo-bars, .now-list, .facts, .meters, .gn-grid, .stt-lrows, .ew, .bj-chips, .db-hero-dice, .dev-grid, .now-lane, .fs-pipeline, .hg-modes, .hg-debug, .hs-fanout, .hs-deploy, .hs-services, .hs-lessons, .mad-egg-list, .md-components, .mf-timeline, .rs-list) > :nth-child(5n + 1) { --c: var(--c1); }
@@ -105,8 +105,12 @@ html.desk, html.desk body { height: 100%; overflow: hidden; }
 html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
 /* on phones the dust lies under the page, so the page hands sideways swipes on to it; not once you have zoomed in, when they move the view */
 html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
-/* no WebGL: the wallpaper as a picture, darkened so words can stand on it */
-.no-dust body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(color-mix(in oklab, var(--bg) 80%, transparent), color-mix(in oklab, var(--bg) 80%, transparent)), var(--picture, none) center / cover; }
+/* no WebGL: the wallpaper as a picture, faded so words can stand on it. Big screens fade it most at the sides, where the words are, and beside a page they don't */
+.no-dust { --thin: color-mix(in oklab, var(--bg) 84%, transparent); --thick: color-mix(in oklab, var(--bg) 96%, transparent); --fade: var(--thin), var(--thin); }
+.no-dust[data-theme="light"] { --thin: color-mix(in oklab, var(--bg) 88%, transparent); }
+.desk.no-dust { --fade: var(--thick) 34%, var(--thin) 48% 54%, var(--thick) 68%; }
+.desk.no-dust:is(.reading, :has(> body:not(.home))) { --fade: var(--thin) 36%, var(--thick) 52%; }
+.no-dust body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--fade)), var(--picture, none) center / cover; }
 html:not(.js) :is(#dust, .bar button) { display: none; } /* they do nothing without it */
 
 ::selection { background: var(--accent); color: var(--on-accent); }
@@ -360,7 +364,7 @@ article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tm-err { color: var(--bad); }
 
 /* ---------- Discord, as Discord looks ---------- */
-.mock-chat { margin: 1.5rem 0; border-radius: var(--radius); background: #2b2d31; color: #dcdde0; overflow: hidden; font-size: 0.9375rem; }
+.mock-chat { margin: 1.5rem 0; border-radius: var(--radius); background: #2b2d31; color: #dcdde0; scrollbar-color: #6d6f78 transparent; overflow: hidden; font-size: 0.9375rem; }
 .mc-header { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-bottom: 1px solid #1e1f22; font-weight: 600; }
 .mc-header::before { content: "#"; color: #949ba4; font-weight: 700; }
 .mc-body { padding: 1rem; }
@@ -377,7 +381,7 @@ article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .mc-compose { display: flex; gap: 0.5rem; padding: 0 1rem 1rem; }
 .mc-compose input { flex: 1; min-width: 0; padding: 0.65rem 0.9rem; border: 0; border-radius: 8px; background: #383a40; color: #dcdde0; }
 .mc-compose input::placeholder { color: #a5abb3; }
-.mc-compose input:focus-visible { outline: 2px solid #8a94ff; }
+.mock-chat :focus-visible { outline-color: #8a94ff; }
 .mc-compose .demo-btn { background: #404249; color: #fff; }
 .mc-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0 1rem 0.7rem; }
 .mc-chips button { padding: 0.3rem 0.65rem; border: 0; border-radius: 6px; background: #383a40; color: #dcdde0; font: 0.8125rem/1.2 var(--font-mono); cursor: pointer; }
@@ -731,6 +735,8 @@ html.desk .day-pop { max-height: min(26rem, calc(62vh / var(--z, 1))); }
   :root { --muted: var(--text); --muted-soft: var(--text); --border: color-mix(in oklab, var(--text) 45%, transparent); }
   a { text-decoration-color: currentColor; }
 }
+/* light or dark (theme.js): the words and what they stand on change in the same frame */
+.at-once, .at-once *, .at-once *::before, .at-once *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
 }

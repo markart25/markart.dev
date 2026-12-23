@@ -98,11 +98,23 @@
   root.dataset.theme = chosen === 'light' || chosen === 'dark' ? chosen : DARK.matches ? 'dark' : 'light';
   DARK.addEventListener('change', () => { if (!chosen) setTheme(DARK.matches ? 'dark' : 'light', false); });
   function setTheme(to, remember = true) {
+    root.classList.add('at-once'); // or for a moment there are light words on a light page
     root.dataset.theme = to;
     if (remember) { chosen = to; try { localStorage.setItem('theme', to); } catch {} }
     colour(current());
+    void document.body?.offsetHeight; // the new colours are taken up here, while nothing may fade
+    root.classList.remove('at-once');
     document.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: to } }));
   }
+  // switched in another tab, or on the page you are coming back from
+  function follow() {
+    let to = null;
+    try { to = localStorage.getItem('theme'); } catch {}
+    if (to !== 'light' && to !== 'dark') return;
+    chosen = to;
+    if (to !== root.dataset.theme) setTheme(to, false);
+  }
+  addEventListener('storage', (e) => { if (e.key === 'theme') follow(); });
 
   /* ---------- which wallpaper ----------
      The one in the link (?wall=<name>), else this tab's, else the one the
@@ -223,14 +235,12 @@
     } catch {}
   }
   addEventListener('load', () => setTimeout(() => keepInAddress(current()), 0), { once: true });
-  // Back on a page the browser had kept as it was: both may have changed on another one since
+  // A page the browser had kept (Back to /start/, say) still has the colours it was left with
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     const u = current(), other = u !== shown;
-    let t = null;
-    try { t = localStorage.getItem('theme'); } catch {}
-    if (t && t !== root.dataset.theme) setTheme(t);
-    if (other) colour(u).then(() => { label(); keepInAddress(u); document.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { url: u } })); });
+    follow();
+    if (other) colour(u).then(() => { keepInAddress(u); label(); document.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { url: u } })); });
   });
 
   /* ---------- the button in the bar ---------- */
