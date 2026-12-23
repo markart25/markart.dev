@@ -60,7 +60,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | P vs NP | solves random 3-SAT |
 | anti-fingerprinting | reads your own browser |
 | glare | glare's Rust as WebAssembly; copy the frame as text or save it as a PNG |
-| mste | recolours an mste from its config, and plays a recording |
+| mste | is mste itself, to type in; recolours one from its config, and plays a recording |
 | blackjack-rust | plays the dealer's turn, and a recording |
 | shellfish | runs any command past its danger rules, and shows what a reply turns into before it is typed |
 | vibe | writes a `vibe …` command |
@@ -265,6 +265,7 @@ What each commit added and removed is remembered in `tools/stats/lines-cache.jso
 - The hello text on the home page is there twice, in English and in Russian (`.hello-lede-ru` in `index.html`).
 - `demos/vibe-builder.js` knows vibe's options from `build_parser` in `vibe.py`.
 - `demos/danger.js` is shellfish's `src/danger.rs` in JavaScript. When the rules change there, change them here and run `node tools/site/danger-check.mjs`. It puts the commands from shellfish's own tests through the port. It looks for shellfish in `~/coding`; otherwise give it the path to `danger.rs`.
+- `demos/mste.js` is the editor in `mste.py` in JavaScript, and what you type into on `/mste/`. When mste changes, change it here and run `node tools/site/mste-check.mjs`. It plays the same random keys to both and compares every screen (`~/coding/mste/mste.py`, or give it the path)
 
 ## Which wallpaper you get
 

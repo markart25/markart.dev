@@ -46,7 +46,7 @@ From a demo:
 - n-body: the galaxy turns into its bodies
 - Shannon: the funnel ends as narrow as the text you typed got
 - anti-fingerprinting: the print takes its breaks from your browser's own values
-- mste: its bars and numbers take the colours you set
+- mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
 - `table`: the hand being played in the terminal's blackjack
 
 From the project or the world:

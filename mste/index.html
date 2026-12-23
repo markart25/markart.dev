@@ -35,14 +35,31 @@
     .mste-ed-title { display: grid; grid-template-columns: auto 1fr; }
     .mste-ed-title > :last-child { text-align: center; }
     .mste-ed-status { background: var(--status_bg, var(--s1)); color: var(--status_fg, var(--s0)); }
-    .mste-ed-row { display: grid; grid-template-columns: 2ch 1fr; min-height: 1.5em; padding: 0 1.1rem; white-space: pre; }
+    .mste-ed-row { display: grid; grid-template-columns: var(--gutter, 2ch) 1fr; min-height: 1.5em; padding: 0 1.1rem; white-space: pre; }
     .mste-ed-row > span:empty::before { content: " "; }
     .mste-ed-ln { background: var(--gutter_bg); box-shadow: -1.1rem 0 var(--gutter_bg, transparent); color: var(--gutter_fg, var(--muted-soft)); -webkit-user-select: none; user-select: none; }
     .mste-ed-active .mste-ed-ln { color: var(--gutter_current, var(--s1)); font-weight: 700; }
-    .mste-cursor { display: inline-block; width: 0.6em; height: 1.2em; margin: 0 -0.05em; background: var(--text); vertical-align: -0.22em; animation: mste-blink 1.05s steps(1) infinite; }
-    @keyframes mste-blink { 56%, 100% { opacity: 0.1; } }
-    .mste-ed-pane + .mste-ed-status { margin-top: 3em; }
+    .mste-on { background: var(--selection_bg, var(--s6)); color: var(--selection_fg, var(--s0)); }
+    .mste-cursor { background: var(--text); color: var(--bg); animation: mste-blink 1.05s steps(1) infinite; }
+    @keyframes mste-blink { 56%, 100% { background: none; color: inherit; } }
     .mste-ed-help { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: 0 1.1rem 0.5rem; white-space: nowrap; }
+    /* the one at the top is live: demos/mste.js. Until it has loaded there is room for its 13 lines */
+    .mste-live .tm-bar { justify-content: space-between; }
+    .mste-hint b { color: var(--accent); }
+    .mste-live .tm-body { position: relative; }
+    .mste-live .mste-ed-pane { min-height: 19.5em; }
+    .mste-live .mste-ed-title { overflow: hidden; white-space: nowrap; }
+    .mste-live .mste-ed-status { white-space: pre; overflow: hidden; }
+    .mste-over { position: absolute; top: 1.5em; right: 1.1rem; left: calc(1.1rem + var(--gutter, 2ch)); height: 19.5em; overflow: hidden; }
+    .mste-field { display: block; width: calc(100% / var(--k, 1)); height: calc(100% / var(--k, 1)); padding: 0; border: 0; outline: 0; overflow: hidden; opacity: 0; resize: none; white-space: pre; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+    .mste-screen { position: absolute; inset: 0; visibility: hidden; padding: 0 1.1rem; white-space: pre-wrap; }
+    .is-covered :is(.mste-ed-title, .mste-ed-pane, .mste-ed-status, .mste-ed-help) { visibility: hidden; }
+    .is-covered .mste-screen { visibility: visible; }
+    .mste-live button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+    .mste-live button:hover { color: var(--accent); }
+    .mste-live.is-in { outline: 1px solid var(--border-strong); }
+    .is-left .mste-cursor { background: none; box-shadow: inset 0 0 0 1px var(--text); color: inherit; animation: none; }
+    @media (pointer: coarse) { .mste-live .mste-ed-help > * { padding-block: 0.4rem; } }
     .mste-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 1.8rem; margin: 1.2rem 0 1.5rem; padding: 0; list-style: none; }
     .mste-keys li { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; margin: 0; padding: 0.45rem 0; border-top: 1px solid var(--border); }
     .mste-keys .mste-combo { order: 1; flex: none; }
@@ -66,7 +83,7 @@
     [data-slot]:is(:hover, :focus-within) { background: var(--surface-strong); }
     [data-slot]:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
     [data-slot] select { position: absolute; inset: -0.2em -0.8em; width: calc(100% + 1.6em); opacity: 0; font-size: 1rem; cursor: pointer; }
-    @media (max-width: 35em) { .mste-try { grid-template-columns: minmax(0, 1fr); } .mste-editor { font-size: 0.65625rem; } .mste-ed-row { padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { height: 1.6rem; } }
+    @media (max-width: 35em) { .mste-try { grid-template-columns: minmax(0, 1fr); } .mste-editor { font-size: 0.65625rem; } .mste-ed-row { padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help, .mste-screen { padding-inline: 0.7rem; } .mste-over { right: 0.7rem; left: calc(0.7rem + var(--gutter, 2ch)); } .mste-sw { height: 1.6rem; } }
   </style>
 </head>
 <body data-ws="projects">
@@ -128,9 +145,9 @@
             <li>0 deps</li>
           </ul>
 
-          <div class="terminal-mock mste-editor" role="img"
+          <div class="terminal-mock mste-editor mste-live" id="try" role="img"
                aria-label="mste as it draws itself: a title bar with the version and 'File: hello.py [Modified]', nine numbered lines of Python, a status line reading 'Ln 7, Col 27' and a nano-style help bar at the bottom.">
-            <div class="tm-bar"><span>mark@mark ~/src/mste</span></div>
+            <div class="tm-bar"><span>mark@mark ~/src/mste</span><span class="mste-hint" hidden></span></div>
 
             <div class="tm-body">
               <div class="mste-ed-title" data-dust="title"><span>mste 0.4.0</span><span>File: hello.py [Modified]</span></div>
@@ -142,7 +159,7 @@
                 <div class="mste-ed-row"><span class="mste-ed-ln">4</span><span>def greet(name: str) -&gt; None:</span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln">5</span><span>    print(f&quot;hello, {name}!&quot;)</span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln">6</span><span></span></div>
-                <div class="mste-ed-row mste-ed-active"><span class="mste-ed-ln">7</span><span>if __name__ == &quot;__main__&quot;:<span class="mste-cursor" aria-hidden="true"></span></span></div>
+                <div class="mste-ed-row mste-ed-active"><span class="mste-ed-ln">7</span><span>if __name__ == &quot;__main__&quot;:<span class="mste-cursor"> </span></span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln">8</span><span>    name = argv[1] if len(argv) &gt; 1 else &quot;world&quot;</span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln">9</span><span>    greet(name)</span></div>
               </div>
@@ -344,7 +361,7 @@ selection_fg = <span data-slot="selection_fg">0</span></span></code></pre>
                 <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">37</span><span># Selection highlight. </span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">38</span><span>selection_bg = <span data-now="selection_bg">6</span> </span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">39</span><span>selection_fg = <span data-now="selection_fg">0</span> </span></div>
-                <div class="mste-ed-row mste-ed-active"><span class="mste-ed-ln" data-dust="current">40</span><span><span class="mste-cursor" aria-hidden="true"></span> </span></div>
+                <div class="mste-ed-row mste-ed-active"><span class="mste-ed-ln" data-dust="current">40</span><span><span class="mste-cursor"> </span></span></div>
                 <div class="mste-ed-status" data-dust="status"><span class="mste-ed-at">Ln 40, Col 1</span><span class="mste-ed-all">Selected all</span></div>
                 <div class="mste-ed-help" aria-hidden="true"><span>^S Save</span><span>^X Quit</span><span>^Z Undo</span><span>^Y Redo</span><span>^A SelAll</span></div>
               </div>
@@ -430,6 +447,7 @@ mste notes.txt</code></pre>
   <script src="/reading.js?v=4"></script>
   <script src="/demos/termplay.js?v=5"></script>
   <script src="/demos/os.js?v=4"></script>
+  <script src="/demos/mste.js?v=1"></script>
   <script src="/demos/mste-config.js?v=2"></script>
 </body>
 </html>

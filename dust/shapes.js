@@ -21,7 +21,15 @@
 
 window.DustShapes = (() => {
   const TAU = Math.PI * 2;
-  const rnd = Math.random;
+  let rnd = Math.random, seed = 0;
+  // For a shape that is made again whenever you press a key (build's `steady`): every dot has the same
+  // row of random numbers each time, so only the dots that have to move do. mulberry32
+  const again = () => {
+    let t = (seed = (seed + 0x6d2b79f5) | 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   const between = (a, b) => a + rnd() * (b - a);
   const fuzz = () => (rnd() + rnd() + rnd() - 1.5) / 1.5; // about -1 to 1, mostly near 0
   const side = () => (rnd() < 0.5 ? -1 : 1);
@@ -61,23 +69,25 @@ window.DustShapes = (() => {
     let n = 0;
     for (const [weight, put] of parts) {
       const until = Math.min(used, Math.floor(next + used * weight / total));
-      while (next < until) { piece = 0; put(); if (!(++n & 255)) yield; }
+      while (next < until) { piece = 0; seed = Math.imul(next, 0x9e3779b1); put(); if (!(++n & 255)) yield; }
     }
     piece = 0;
-    while (next < N) { loose(); if (!(++n & 255)) yield; }
+    while (next < N) { seed = Math.imul(next, 0x9e3779b1); loose(); if (!(++n & 255)) yield; }
   }
   // more(until) puts dots in place until that time, so a big shape can be made between two
   // frames instead of holding one up. It is gone once the shape is finished
-  function build(parts, air = 0.13) {
-    const s = { place: new Float32Array(N * 4), look: new Float32Array(N * 4), pieces: new Uint16Array(N), names: new Map() }, work = fill(parts, air), across = aspect(); // asked once, not for each of twenty thousand loose dots
+  function build(parts, air = 0.13, steady = false) {
+    const s = { place: new Float32Array(N * 4), look: new Float32Array(N * 4), pieces: new Uint16Array(N), names: new Map(), steady }, work = fill(parts, air), across = aspect(); // asked once, not for each of twenty thousand loose dots
     let at = 0;
     s.more = (until = Infinity) => {
       ({ place, look, pieces, names } = s);
+      rnd = steady ? again : Math.random;
       next = at;
       wide = across;
       let done;
       do done = work.next().done; while (!done && performance.now() < until);
       at = next;
+      rnd = Math.random;
       if (done) delete s.more;
     };
     return s;
@@ -125,7 +135,10 @@ window.DustShapes = (() => {
     for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 130) inked.push(i);
     if (!inked.length) inked.push(0);
     return () => {
-      const i = oneOf(inked), k = i * 4;
+      let i;
+      if (rnd === again) do i = upTo(W * H); while (d[i * 4 + 3] <= 130 && inked.length > 1); // each dot tries the same places in the same order
+      else i = oneOf(inked);
+      const k = i * 4;
       return [((i % W) + rnd() - W / 2) / W * w, -(Math.floor(i / W) + rnd() - H / 2) / H * h, d[k] / 255, d[k + 1] / 255, d[k + 2]];
     };
   }
@@ -166,7 +179,7 @@ window.DustShapes = (() => {
   const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, graph = null;
+  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there.
@@ -279,7 +292,7 @@ window.DustShapes = (() => {
     },
     '/mste/'() {
       // the real screen: title, numbered lines, status, help bar (draw() in mste.py),
-      // with the piece of blackjack-rust that is open in projects/mste.png
+      // with the piece of blackjack-rust that is open in projects/mste.png, or what is typed on its page
       const src = [
         'fn get_user_first_choice(first: i32, second: i32) -> i32 {',
         '    if first == second{',
@@ -297,7 +310,8 @@ window.DustShapes = (() => {
         '    choice',
         '}',
       ];
-      const KEYS = '^S Save  ^X Quit  ^Z Undo  ^Y Redo  ^A SelAll  ^K Cut  ^U Paste  ^W Search  ^G Help', AT = 13; // AT: the line the cursor is on
+      const KEYS = '^S Save  ^X Quit  ^Z Undo  ^Y Redo  ^A SelAll  ^K Cut  ^U Paste  ^W Search  ^G Help';
+      const { name, first, lines, at, col, says, sel = [] } = typed || { name: 'src/main.rs', first: 129, lines: src, at: 13, col: 10, says: 'Ln 142, Col 11' }; // at and col: where the cursor is
       const { title = 0.95, status = 0.95, gutter = 0.2, current = 1 } = mste || {}; // from the config on its page. null: no colour of its own
       const W = 1000, H = 660, row = H / 18, cell = W / 63, small = W / (KEYS.length + 1);
       const p = ink(1.76, 1.76 * H / W, (g) => {
@@ -306,13 +320,17 @@ window.DustShapes = (() => {
           g.fillStyle = tint(c, 0.17); if (c !== null) for (let x = 0; x < W; x += 3) g.fillRect(x, r * row + 2, 1, row - 4); // faint, with the words bright on it: as holes they fill up with glow
           words.forEach(([t, x]) => say(t, x * cell, r, (c ?? 0.45) + 0.05, 1.4, cell, 800));
         };
-        bar(0, [['mste 0.4.0', 1], ['File: src/main.rs', 27]], title);
-        src.forEach((t, i) => { say(129 + i, 0, i + 1, (i === AT ? current : gutter) ?? 0.2, i === AT ? 1.2 : 0.45); say(t, 4 * cell, i + 1, 0.5, 0.95); });
-        g.fillStyle = tint(1, 1.2); g.fillRect(14 * cell, (AT + 1) * row + 3, cell, row - 6);
-        bar(16, [['Ln 142, Col 11', 0.5]], status);
+        bar(0, [['mste 0.4.0', 1], [`File: ${name}`, 27]], title);
+        lines.forEach((t, i) => {
+          if (sel[i]) { g.fillStyle = tint(0.7, 0.45); for (let x = Math.ceil((4 + sel[i][0]) * cell); x < (4 + sel[i][1]) * cell; x += 3) g.fillRect(x, (i + 1) * row + 2, 1, row - 4); }
+          say(first + i, (3 - `${first + i}`.length) * cell, i + 1, (i === at ? current : gutter) ?? 0.2, i === at ? 1.2 : 0.45);
+          say(t, 4 * cell, i + 1, 0.5, 0.95);
+        });
+        g.fillStyle = tint(1, 1.2); g.fillRect((4 + col) * cell, (at + 1) * row + 3, cell, row - 6);
+        bar(16, [[says, 0.5]], status);
         KEYS.split('  ').forEach((k) => { const x = KEYS.indexOf(k) * small; say(k.slice(0, 2), x, 17, 1, 1.4, small, 800); say(k.slice(3), x + 3 * small, 17, 0.5, 0.95, small); });
       }, W);
-      const part = (x, r) => (r === 0 ? 'title' : r === 16 ? 'status' : r < 16 ? (x < 3.5 * cell ? (r === AT + 1 ? 'current' : 'gutter') : 'text') : `key-${KEYS[KEYS.lastIndexOf('^', x / small) + 1].toLowerCase()}`);
+      const part = (x, r) => (r === 0 ? 'title' : r === 16 ? 'status' : r < 16 ? (x < 3.5 * cell ? (r === at + 1 ? 'current' : 'gutter') : 'text') : `key-${KEYS[KEYS.lastIndexOf('^', x / small) + 1].toLowerCase()}`);
       return build([
         [80, () => {
           const [x, y, t, b] = p();
@@ -321,7 +339,7 @@ window.DustShapes = (() => {
         }],
         [13, pane(1.88, 1.28, 0.12, 0.6)],
         [5, () => dot(between(-0.94, 0.94), between(-0.64, 0.64), -0.12, 0.1, 0.2)],
-      ]);
+      ], undefined, true);
     },
     '/vibe/'() {
       const hand = (l, w, g, t) => () => {
@@ -1305,7 +1323,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, graph = graph } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];

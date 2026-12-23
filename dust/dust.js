@@ -382,7 +382,7 @@
     }
     fill(toPlace, place);
     fill(toColour, colours);
-    age = soft ? Math.min(age, 0.55) : 0;
+    age = !soft ? 0 : shape.steady ? age : Math.min(age, 0.55); // in a steady one most dots are where they belong: no need to stir up all of them
     if (glowTo) light(lit, others); // the dots may have been dealt out again
   }
 
