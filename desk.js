@@ -182,10 +182,12 @@
       into.append(s);
     }
   }
+  const styled = new Map(); // style sheet → when it is there: a second click has to wait for it as well
   const sheets = (doc) => Promise.all([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => {
     const href = l.getAttribute('href');
-    if (document.querySelector(`link[rel="stylesheet"][href="${CSS.escape(href)}"]`)) return null;
-    return new Promise((done) => { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = href; n.onload = n.onerror = done; document.head.append(n); });
+    if (!styled.has(href)) styled.set(href, document.querySelector(`link[rel="stylesheet"][href="${CSS.escape(href)}"]`) ? null
+      : new Promise((done) => { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = href; n.onload = n.onerror = done; document.head.append(n); }));
+    return styled.get(href);
   }));
 
   // what a share button reads: these change with the page
@@ -211,22 +213,23 @@
     const hold = () => {
       if (id !== held || page !== on) return;
       box.scrollTo({ top: y || 0, behavior: 'instant' });
-      if (y && performance.now() < until) requestAnimationFrame(hold);
+      if (y !== undefined && performance.now() < until) requestAnimationFrame(hold); // at the very top as well: a #part in the address would pull it down
     };
     hold();
   }
   for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, () => { held++; }, { passive: true, capture: true });
   // you went somewhere else on the home page: a page still on its way shouldn't open over it
-  const stay = () => { going++; root.classList.remove('loading'); };
+  const stay = () => { going++; moving = false; root.classList.remove('loading'); };
 
   async function visit(href, { pop = false, back = false, part = '' } = {}) {
     const url = new URL(href, location.href), path = clean(url.pathname), id = ++going;
     if (!mine(url)) { location.href = url.href; return; }
     const words = url.hash.startsWith('#:~:') && plain(url.hash.split('text=')[1] || ''); // a search hit: go to these words
     if (page && path === clean(page.path)) { // somewhere else on the same page
+      stay();
       if (words) { held++; root.classList.remove('bare'); showWords(page.el.querySelector('article') || page.el, words, part); return; }
       if (!pop && url.hash !== location.hash) { saveScroll(); history.pushState({ from: 'page' }, '', path + url.search + url.hash); window.__wall?.keep(); }
-      if (url.hash) page.land?.(url.hash.slice(1)); else scrollBack(0);
+      if (url.hash) page.land?.(url.hash.slice(1)); else scrollBack();
       return;
     }
     try { history.scrollRestoration = 'manual'; } catch {}
@@ -242,7 +245,7 @@
         history.pushState({ from: page ? clean(page.path) : 'home' }, '', path + url.search + (words ? '' : url.hash));
         window.__wall?.keep();
       }
-      const beside = !!page;
+      const beside = !!page, was = page && clean(page.path);
       leave();
       root.classList.remove('bare'); // a page you can't see is no use
       const styles = [...doc.querySelectorAll('style')].filter((s) => !el.contains(s));
@@ -262,7 +265,13 @@
       runScripts(scripts, el);
       enter(el, beside);
       if (pop && typeof history.state?.y === 'number') scrollBack(history.state.y);
-      else if (!page.landed) scrollBack(0);
+      else if (!page.landed) scrollBack();
+      if (pop && was) { // the keys go on from the link you left by, as on the home page. Previous and next come with their script
+        const seen = (a) => { const b = a.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
+        const resume = () => requestAnimationFrame(() => { if (document.activeElement?.matches('.win-scroll')) [...el.querySelectorAll(`a[href="${was}"]`)].find(seen)?.focus({ preventScroll: true }); });
+        resume();
+        el.addEventListener('load', resume, { capture: true, signal: page.stop.signal });
+      }
     } catch (e) {
       if (id !== going) return;
       if (!navigator.onLine && !pop) { notify({ title: 'you’re offline', body: 'that page needs the internet; this one still works' }); return; }
@@ -411,7 +420,7 @@
     }
     if (page && path === clean(page.path)) {
       stay();
-      if (location.hash) page.land?.(location.hash.slice(1));
+      if (location.hash) page.land?.(location.hash.slice(1), history.state?.y);
       else if (roomy() || history.scrollRestoration === 'manual') scrollBack(history.state?.y);
       return;
     }
@@ -441,6 +450,7 @@
       const ask = () => { if (!waiting) waiting = requestAnimationFrame(run); };
       scroller?.addEventListener('scroll', ask, { passive: true, signal });
       addEventListener('scroll', ask, { passive: true, signal });
+      return ask;
     };
     Desk.page = { el, signal };
     markSection(body.dataset.ws || sectionFor(clean(p.path)));
@@ -450,10 +460,11 @@
     if (scroller && (roomy() ? !first || !location.hash : !first)) scroller.focus({ preventScroll: true });
 
     const prog = el.querySelector('.win-progress');
-    if (prog) onScroll(() => {
+    const fill = prog && onScroll(() => {
       const s = scrollEl(), max = Math.max(1, s.scrollHeight - s.clientHeight);
       prog.style.setProperty('--progress', Math.min(1, s.scrollTop / max).toFixed(4));
     });
+    if (fill && window.ResizeObserver) new ResizeObserver(fill).observe(el.querySelector('.doc') || el); // reloaded halfway down, or the page grew: nothing scrolls then
 
     // Turning a tablet or tiling the window swaps what scrolls (the panel or the
     // whole document): what stood at the top goes back there
@@ -466,7 +477,7 @@
     });
     document.addEventListener('layout-change', () => { if (at) scrollEl().scrollTop += (at.getBoundingClientRect().top - under() - off) / zoom(); }, { signal });
 
-    const heads = article ? [...article.querySelectorAll('h2')] : [];
+    let heads = article ? [...article.querySelectorAll('h2')] : [];
     // Every section can be linked to. Ids made here come too late for the
     // browser's own jump to a #section, so the page finishes that itself.
     const idsBefore = new Set(heads.filter((h) => h.id).map((h) => h.id));
@@ -495,10 +506,10 @@
       lit = setTimeout(() => h.classList.remove('is-landed'), 1400);
     };
     const find = (hash) => { const id = plain(hash); return id ? el.querySelector(`#${CSS.escape(id)}`) : null; };
-    p.land = (hash) => {
+    p.land = (hash, y) => { // y: where you had read on to from there, when you come back
       held++;
       const t = find(hash);
-      t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      if (typeof y === 'number') scrollBack(y); else t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); } // so the keys go on from there
       light(t?.id);
     };
@@ -549,8 +560,10 @@
       h.prepend(a);
     });
 
-    // Outline from the article's h2s
-    if (heads.length >= 3 && !el.querySelector('.doc-toc')) {
+    // Outline from the article's h2s. A page whose headings come later asks for it then
+    const outline = Desk.page.outline = () => {
+      if (article) heads = [...article.querySelectorAll('h2')];
+      if (heads.length < 3 || el.querySelector('.doc-toc')) return;
       const toc = document.createElement('nav');
       toc.className = 'doc-toc';
       toc.setAttribute('aria-label', 'On this page');
@@ -569,7 +582,7 @@
       // the one you clicked stays marked until you move, even if it can't reach the top
       let went = '';
       toc.addEventListener('click', (e) => { went = e.target.closest('a')?.hash.slice(1) || ''; mark(); });
-      for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, (e) => { if (!e.target.closest?.('.doc-toc')) went = ''; }, { passive: true, signal });
+      for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown', 'popstate']) addEventListener(ev, (e) => { if (!e.target.closest?.('.doc-toc')) went = ''; }, { passive: true, signal });
       const mark = () => {
         const s = scrollEl(), line = Math.min(s.clientHeight * 0.3, 200) * zoom();
         // a short last section can never reach the line, so at the very bottom it counts
@@ -582,7 +595,8 @@
       };
       onScroll(mark);
       mark();
-    }
+    };
+    outline();
     el.querySelectorAll('button[data-close]').forEach((b) => b.addEventListener('click', closePage));
     el.querySelectorAll('[data-launch]').forEach((b) => b.addEventListener('click', openLauncher));
 

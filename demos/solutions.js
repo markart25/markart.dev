@@ -4,9 +4,9 @@
 // first time it is opened. /solutions/#aoc-2026-day3p2 opens that one.
 
 (async () => {
-  const host = document.getElementById('sol-list');
+  const host = document.getElementById('sol-list'), page = window.Desk?.page;
   if (!host) return;
-  const signal = window.Desk?.page?.signal; // stops when this page is closed
+  const signal = page?.signal; // stops when this page is closed
   host.innerHTML = '<p class="demo-note">loading the list…</p>';
   let rows;
   try { rows = await (await fetch('/solutions/index.json')).json(); }
@@ -79,6 +79,8 @@
       box.appendChild(d);
     }
   }
+  page?.outline?.(); // the groups are the headings of this page
+  window.Dust?.settle?.(); // which stands above that list
   openLinked();
   addEventListener('hashchange', openLinked, { signal });
 })();
