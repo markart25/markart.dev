@@ -36,7 +36,8 @@
     const have = test.filter((f) => w(`"${f}", monospace`) !== base.monospace || w(`"${f}", serif`) !== base.serif);
     return `${have.length} of ${test.length} tested: ${have.join(', ') || 'none'}`;
   }), 'which fonts are installed, found by measuring text']);
-  rows.push(['screen', safe(() => `${screen.width}×${screen.height}, window ${innerWidth}×${innerHeight}, ${devicePixelRatio}× pixels, ${screen.colorDepth}-bit`), 'screen and window size']);
+  const sizes = () => safe(() => `${screen.width}×${screen.height}, window ${innerWidth}×${innerHeight}, ${devicePixelRatio}× pixels, ${screen.colorDepth}-bit`);
+  rows.push(['screen', sizes(), 'screen and window size']);
   rows.push(['timezone', safe(() => { const off = -new Date().getTimezoneOffset(), m = Math.abs(off); return `${Intl.DateTimeFormat().resolvedOptions().timeZone} (UTC${off < 0 ? '−' : '+'}${Math.floor(m / 60)}${m % 60 ? `:${String(m % 60).padStart(2, '0')}` : ''})`; }), 'where your clock says you are']);
   rows.push(['language', safe(() => (navigator.languages?.length ? navigator.languages.join(', ') : navigator.language)), 'your preferred languages, in order']);
   rows.push(['media', safe(() => {
@@ -60,6 +61,24 @@
     const td2 = document.createElement('td'); td2.textContent = what;
     tr.append(th, td, td2); body.append(tr);
   }
-  sum.textContent = hash(rows.map((r) => r[1]).join('|'));
-  window.Dust?.remake?.('/research/anti-fingerprinting/', { print: rows.map((r) => parseInt(hash(r[1]), 16)) }); // the print beside the page is drawn from these
+  const total = () => {
+    sum.textContent = hash(rows.map((r) => r[1]).join('|'));
+    window.Dust?.remake?.('/research/anti-fingerprinting/', { print: rows.map((r) => parseInt(hash(r[1]), 16)) }); // the print beside the page is drawn from these
+  };
+  total();
+  // resizing or zooming the window changes one answer, and with it the hash and two ridges of the
+  // print. Not on a phone's height alone: that is its address bar sliding away
+  let wide = innerWidth, soon = 0;
+  const signal = window.Desk?.page?.signal, at = rows.findIndex((r) => r[0] === 'screen');
+  signal?.addEventListener('abort', () => clearTimeout(soon));
+  addEventListener('resize', () => {
+    clearTimeout(soon);
+    soon = setTimeout(() => {
+      const now = sizes();
+      if (now === rows[at][1] || (innerWidth === wide && !document.documentElement.classList.contains('desk'))) return;
+      wide = innerWidth;
+      rows[at][1] = body.rows[at].cells[1].textContent = now;
+      total();
+    }, 250);
+  }, { signal });
 })();

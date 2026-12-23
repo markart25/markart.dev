@@ -125,6 +125,10 @@
     }
     ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(results.length ? String(Math.round(max)) : '', 4, T + 22);
     ctx.textAlign = 'right'; ctx.fillText('100%', W - 4, T + 22); ctx.fillText('0%', W - 4, T + ph);
+    if (results.length && at === null) { // what each scale counts, in the colour of what it belongs to
+      ctx.fillStyle = '#fff'; ctx.fillText('solvable', W - 4, 15);
+      ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.fillText('guesses', 4, 15);
+    }
     if (results[at]) {
       const said = say(at), half = ctx.measureText(said).width / 2;
       ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(said, Math.max(half + 4, Math.min(W - half - 4, x(at))), 15);
@@ -134,7 +138,7 @@
   // point at a ratio, or step through them with the arrow keys: its numbers, and on a
   // big screen the hardest search it had
   const say = (i) => `${results[i].ratio.toFixed(2)}: ${Math.round(results[i].mean)} guesses, ${Math.round(results[i].satFrac * 100)}% solvable`;
-  let resting = 0, most = null; // most: the biggest search of the whole run
+  let resting = 0, most = null, solved = null; // most: the biggest search of the whole run; solved: the biggest that ended in an answer
   function point(i) {
     if (!results[i]) i = null;
     if (i === at) return;
@@ -158,6 +162,14 @@
     e.preventDefault(); point(Math.max(0, Math.min(last, to)));
   });
 
+  // two in three runs end on a search that found nothing: pointing at a line about the
+  // answer grows the hardest one that has an answer to light
+  for (const el of document.querySelectorAll('article [data-dust="answer"]')) {
+    const swap = (r) => { if (!running && most && !most.sat && r) grow(r.tree); };
+    el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') swap(solved); }); // over, not enter: before the dust hears of it
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') swap(most); });
+  }
+
   let running = false, token = 0;
   const signal = window.Desk?.page?.signal;
   signal?.addEventListener('abort', () => { token++; clearTimeout(resting); }); // the page was closed: stop working
@@ -165,9 +177,9 @@
   const meaning = note.textContent, grow = (tree) => window.Dust?.remake?.('/research/p-vs-np/', { tree });
   async function run() {
     const my = ++token;
-    running = true; btn.textContent = 'stop'; results = []; most = null; point(null); note.textContent = meaning;
+    running = true; btn.textContent = 'stop'; results = []; most = solved = null; point(null); note.textContent = meaning;
     const n = Number(selN.value);
-    let solved = 0;
+    let done = 0;
     let last = performance.now(), shown = last - 500, work = 0; // work: time spent solving, without the pauses and the drawing
     sPeak.textContent = sHalf.textContent = '–';
     for (const ratio of RATIOS) {
@@ -176,13 +188,14 @@
       for (let k = 0; k < PER; k++) {
         const r = dpll(n, instance(n, m));
         if (!big || r.decisions > big.decisions) big = r;
-        sum += r.decisions; sat += r.sat ? 1 : 0; solved++;
+        sum += r.decisions; sat += r.sat ? 1 : 0; done++;
+        if (r.sat && !(solved?.decisions >= r.decisions)) solved = r;
         if (performance.now() - last > 12) { work += performance.now() - last; await new Promise((res) => setTimeout(res)); if (my !== token) return; last = performance.now(); } // let the page breathe
       }
       work += performance.now() - last;
       results.push({ ratio, mean: sum / PER, satFrac: sat / PER, tree: big.tree });
       draw();
-      sCount.textContent = solved.toLocaleString('en-GB');
+      sCount.textContent = done.toLocaleString('en-GB');
       if (!most || big.decisions > most.decisions) most = big;
       if (document.documentElement.classList.contains('desk') && at === null && performance.now() - shown > 450) { grow(big.tree); shown = performance.now(); }
       last = performance.now();
@@ -197,7 +210,7 @@
     }
     sPeak.textContent = peak.ratio.toFixed(2);
     sHalf.textContent = half ? half.toFixed(2) : '–';
-    note.textContent = `${solved} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
+    note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
     running = false; btn.textContent = 'run it again';
   }
   btn.addEventListener('click', () => { if (running) { token++; running = false; btn.textContent = 'run it'; } else run(); });

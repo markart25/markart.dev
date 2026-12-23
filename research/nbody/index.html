@@ -61,7 +61,7 @@
 
         <article data-research>
           <h1>Optimised <span class="nw">n-body</span> simulation</h1>
-          <p class="meta">Physics · Numerical methods · Python → Rust</p>
+          <p class="meta">Physics&nbsp;· Numerical methods&nbsp;· Python → Rust</p>
 
           <p>
             A gravitational n-body simulator, first prototyped in Python and then rewritten
@@ -88,7 +88,9 @@
             runs here: the same brute-force loop, where every body is pulled by every
             other body on every step, with the same constants (300 bodies to start,
             G&nbsp;=&nbsp;1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step).
-            Drag the slider and watch what n² does to the time per step.
+            Drag the slider and watch what n² does to the time per step. The gravity lines
+            come from the prototype’s viewer: they join the 500 pairs that pull on each
+            other the hardest.
             On a big screen the dust beside the page turns into the same bodies, in all
             three dimensions.
           </p>
@@ -100,11 +102,12 @@
                 <label class="demo-field">bodies <input type="range" min="50" max="2000" step="50" value="300" data-n aria-label="Number of bodies"> <output data-n-out>300</output></label>
                 <button class="demo-btn" type="button" data-run>pause</button>
                 <button class="demo-btn" type="button" data-reset>new start</button>
+                <button class="demo-btn" type="button" data-lines aria-pressed="false">gravity lines</button>
               </div>
               <ul class="demo-stats" aria-live="off">
-                <li><b data-pairs>90,000</b><span>pair forces per step (n × n)</span></li>
+                <li><b data-pairs>90,000</b><span>pair forces per step (n&nbsp;×&nbsp;n)</span></li>
                 <li><b data-ms>–</b><span>to compute one step</span></li>
-                <li><b data-fps>–</b><span>frames per second</span></li>
+                <li><b data-fps>–</b><span>steps per second, 60 at most</span></li>
               </ul>
               <div class="demo-row">
                 <button class="demo-btn is-primary" type="button" data-bench>time it at 100 → 1,600 bodies</button>

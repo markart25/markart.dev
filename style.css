@@ -466,6 +466,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .demo canvas { display: block; width: 100%; border-radius: var(--radius-sm); background: #000; }
 .demo select.demo-input { width: auto; padding: 0.35rem 1.9em 0.35rem 0.6rem; -webkit-appearance: none; appearance: none; background-image: var(--select-arrow); background-position: right 0.6em center; background-size: 0.68em auto; background-repeat: no-repeat; }
 .demo-bars { display: grid; gap: 0.5rem; }
+.demo-bars:empty { display: none; } /* before the button is pressed */
 .demo-bar { display: grid; grid-template-columns: 7.5rem 1fr 9.5rem; align-items: center; column-gap: 0.8rem; font-size: 0.875rem; }
 .demo-bar > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .demo-bar i { display: block; height: 10px; width: var(--w, 0%); min-width: 2px; border-radius: 2px; background: var(--c, var(--accent)); transition: width 0.4s var(--ease-out); }

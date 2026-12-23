@@ -9,8 +9,8 @@
   const host = document.getElementById('nbody-demo');
   if (!host) return;
 
-  // constants from prototype/stages/stage5_nbody.py
-  const G = 1.0, SOFT2 = 1e-2 * 1e-2, DT = 1e-2, VIEW = 40; // world units across (800px / SCALE 20)
+  // constants from prototype/stages/stage5_nbody.py, and LINES from viewer.py beside it
+  const G = 1.0, SOFT2 = 1e-2 * 1e-2, DT = 1e-2, LINES = 500, VIEW = 40; // world units across (800px / SCALE 20)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
   const canvas = host.querySelector('canvas');
@@ -19,6 +19,7 @@
   const outN = host.querySelector('[data-n-out]');
   const btnRun = host.querySelector('[data-run]');
   const btnReset = host.querySelector('[data-reset]');
+  const btnLines = host.querySelector('[data-lines]');
   const btnBench = host.querySelector('[data-bench]');
   const sPairs = host.querySelector('[data-pairs]');
   const sMs = host.querySelector('[data-ms]');
@@ -88,14 +89,37 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  // gravity_line_pairs() from viewer.py: the pairs that pull on each other the hardest, strongest first
+  let weakest = 0; // of the pairs last drawn: the next step's are hardly different, so far weaker ones needn't be sorted
+  function hardest(cut = weakest * 0.9) {
+    const found = [];
+    const keep = () => { found.sort((a, b) => b[0] - a[0]); if (found.length > LINES) { found.length = LINES; cut = found[LINES - 1][0]; } };
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const dx = px[j] - px[i], dy = py[j] - py[i], dz = pz[j] - pz[i];
+      const m = mass[i] * mass[j], r2 = dx * dx + dy * dy + dz * dz + SOFT2; // pull is m / r2
+      if (m > cut * r2 && found.push([m / r2, i, j]) > 4 * LINES) keep(); // sorting now and then beats keeping two million pairs
+    }
+    keep();
+    if (found.length < LINES && cut) return hardest(0);
+    weakest = found[LINES - 1]?.[0] || 0;
+    return found;
+  }
   function draw() {
     dust();
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
+    const s = W / VIEW, sx = (i) => W / 2 + px[i] * s, sy = (i) => H / 2 - py[i] * s; // y flips: world-up is screen-up
+    if (lines) {
+      const found = hardest();
+      for (let k = found.length - 1; k >= 0; k--) { // the brightest on top
+        const [pull, i, j] = found[k], shade = Math.round(40 + 180 * Math.sqrt(pull / found[0][0])); // the root, or one close pair leaves all the others nearly black
+        ctx.strokeStyle = `rgb(${shade},${shade},${shade})`;
+        ctx.beginPath(); ctx.moveTo(sx(i), sy(i)); ctx.lineTo(sx(j), sy(j)); ctx.stroke();
+      }
+    }
     ctx.fillStyle = '#fff';
-    const s = W / VIEW;
     for (let i = 0; i < n; i++) {
-      const x = W / 2 + px[i] * s, y = H / 2 - py[i] * s; // y flips: world-up is screen-up
+      const x = sx(i), y = sy(i);
       if (x >= 0 && y >= 0 && x < W && y < H) ctx.fillRect(x - 1, y - 1, 2, 2);
     }
   }
@@ -103,10 +127,15 @@
   const fmt = (v) => v.toLocaleString('en-GB');
   const ms = (v) => (v < 0.1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v)) + ' ms';
 
+  let lines = false, due = 0, was = 0; // due: steps the clock says it is time for
   let running = false, onScreen = true, visible = true, raf = 0, spent = 0, steps = 0, frames = 0, told = 0, benching = false;
   function frame(t) {
     raf = 0;
     if (!running || !visible || benching) return;
+    // 60 steps a second at most, like clock.tick(60) in the prototype: on a 144 Hz screen some frames have nothing to do
+    due = Math.min(2, due + (t - was) * 0.06); was = t;
+    if (due < 0.95) { raf = requestAnimationFrame(frame); return; }
+    due--;
     const t0 = performance.now();
     step();
     spent += performance.now() - t0; steps++; frames++;
@@ -115,7 +144,7 @@
     // (Firefox) needs many steps for a true average, so older ones still count a little
     if (!told) { told = t; frames = 0; } else if (t - told > 250) {
       sMs.textContent = spent ? ms(spent / steps) : '–';
-      sFps.textContent = Math.round(frames * 1000 / (t - told));
+      sFps.textContent = Math.min(60, Math.round(frames * 1000 / (t - told))); // a late frame can push a quarter of a second to 61
       told = t; frames = 0; spent *= 0.8; steps *= 0.8;
     }
     raf = requestAnimationFrame(frame);
@@ -126,6 +155,7 @@
     told = 0;
     if (on && !raf) raf = requestAnimationFrame(frame);
   }
+  function showLines(on) { lines = on; btnLines.setAttribute('aria-pressed', String(on)); }
   function reset(count = Number(slider.value)) {
     alloc(count);
     spent = steps = 0;
@@ -140,10 +170,12 @@
   {
     const n = Number(window.Share?.get('bodies'));
     if (n >= Number(slider.min) && n <= Number(slider.max)) { slider.value = n; if (outN) outN.textContent = slider.value; }
-    window.Share?.button(btnReset.parentElement, () => ({ bodies: slider.value }), '#nbody-demo');
+    window.Share?.button(btnBench.parentElement, () => ({ bodies: slider.value, lines: lines ? 'on' : '' }), '#nbody-demo');
+    showLines(window.Share?.get('lines') === 'on');
   }
   btnRun.addEventListener('click', () => setRunning(!running));
   btnReset.addEventListener('click', () => reset());
+  btnLines.addEventListener('click', () => { showLines(!lines); draw(); });
 
   // time the force loop on its own at doubling n: if it is O(n²), each
   // doubling should cost about four times as much
