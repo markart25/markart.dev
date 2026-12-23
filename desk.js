@@ -99,15 +99,18 @@
     const wall = (tz) => new Date(now.toLocaleString('en-US', tz ? { timeZone: tz } : {})).getTime();
     const h = Math.round((wall() - wall('Europe/London')) / 36e5 * 4) / 4;
     const n = Math.abs(h), hrs = `${n} hour${n === 1 ? '' : 's'}`;
-    const gap = h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
+    // Firefox hiding who you are gives everyone Iceland's clock (UTC before that), so there the difference isn't known
+    const gap = /^UTC$|Reykjavik$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? '' : h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
     const barClock = document.querySelector('.bar-clock');
-    if (barClock) barClock.title = `${gap} I’m probably ${asleep ? 'asleep' : 'awake'}.`;
+    if (barClock) barClock.title = `${gap} I’m probably ${asleep ? 'asleep' : 'awake'}.`.trim();
     put('ck-time', t);
     put('ck-date', `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })} · UK time`);
-    put('ck-diff', `${gap} ${asleep ? 'I’m probably asleep, so I’ll see a message in the morning.' : 'I’m probably awake.'}`);
+    put('ck-diff', `${gap} ${asleep ? 'I’m probably asleep, so I’ll see a message in the morning.' : 'I’m probably awake.'}`.trim());
     document.querySelectorAll('#footer-year').forEach((el) => { el.textContent = now.getFullYear(); });
   };
-  setInterval(tick, 30_000);
+  // on the minute, and at once after the computer has slept
+  let minute = 0;
+  setInterval(() => { const m = Math.floor(Date.now() / 6e4); if (m !== minute) { minute = m; tick(); } }, 1000);
   addEventListener('pageshow', (e) => { if (e.persisted) tick(); }); // back on a page the browser had kept
 
   const markSection = (id) => document.querySelectorAll('.bar-nav a').forEach((a) => {

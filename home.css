@@ -335,6 +335,7 @@ html:not(.desk) .pv-title { font-size: 2.5rem; }
 .contrib-grid { grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell, 12px)); }
 .contrib-cell { border-radius: min(3px, calc(var(--cell, 12px) * 0.25)); }
 .contrib-cell[data-date] { cursor: pointer; }
+@supports not (color: color-mix(in oklab, red, red)) { [data-level] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), var(--k, 0.12)) !important; } [data-level="1"] { --k: 0.35; } [data-level="2"] { --k: 0.55; } [data-level="3"] { --k: 0.78; } [data-level="4"] { --k: 1; } .year-bars svg, .pr-spark svg { fill: var(--accent); } .stt-bars i { background: var(--border-strong); } }
 :is(.contrib-cell, .contrib-legend .cell, .dp-sq) { background: color-mix(in oklab, var(--text) 9%, var(--bg)); }
 .contrib-cell[data-future="1"] { background: none; }
 :is(.contrib-cell, .cell, .dp-sq)[data-level="1"] { background: color-mix(in oklab, var(--accent) 34%, var(--bg)); }

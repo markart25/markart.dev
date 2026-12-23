@@ -109,7 +109,7 @@ window.DustShapes = (() => {
       return [((i % W) + rnd() - W / 2) / W * w, -(Math.floor(i / W) + rnd() - H / 2) / H * h, d[k] / 255, d[k + 1] / 255, d[k + 2]]; // the blue is free for a mark of your own
     };
   }
-  const rrect = (g, x, y, w, h, r = 18) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  const rrect = (g, x, y, w, h, r = 18) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }; // Safari before 16 has no roundRect
   // a word, w wide. .h is its height and .xh the height of its x
   function word(s, w, font = '800 300px Onest', spacing = -14) {
     const m = document.createElement('canvas').getContext('2d');

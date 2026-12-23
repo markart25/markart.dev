@@ -8,6 +8,8 @@
 (() => {
   const root = document.documentElement;
   root.classList.add('js');
+  // Pictures fade in once they are there (style.css). Here, so none stays invisible if a later script doesn't arrive
+  for (const ev of ['load', 'error']) document.addEventListener(ev, (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('loaded'); }, true);
 
   // Two layouts. On a screen with room for it (`desk`), the home page is a set
   // of scenes that fill the window and a page opens beside the dust; otherwise
@@ -72,11 +74,11 @@
     'M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z',
   ];
   // This tab's memory. A browser that blocks site data throws on any use of
-  // sessionStorage: then it only lasts as long as the page.
+  // sessionStorage, and a full one on writing to it: then it only lasts as long as the page.
   const kept = {};
   const store = {
-    getItem: (k) => { try { return sessionStorage.getItem(k); } catch { return kept[k] ?? null; } },
-    setItem: (k, v) => { try { sessionStorage.setItem(k, v); } catch { kept[k] = v; } },
+    getItem: (k) => { try { return kept[k] ?? sessionStorage.getItem(k); } catch { return null; } },
+    setItem: (k, v) => { try { sessionStorage.setItem(k, v); delete kept[k]; } catch { kept[k] = v; } },
     removeItem: (k) => { try { sessionStorage.removeItem(k); } catch { delete kept[k]; } },
   };
 

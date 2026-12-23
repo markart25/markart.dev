@@ -15,74 +15,51 @@ let FEED_EVENTS = [];
   // `git push` and this indicator catching up. Let the browser honour that
   // max-age for the events endpoint — unauthenticated GitHub is 60 req/hr/IP,
   // and conditional requests still count against it without an auth header.
-  const [contribsRes, eventsRes] = await Promise.allSettled([
-    fetch('/contributions.json', { cache: 'no-cache' }),
-    fetch(`https://api.github.com/users/${user}/events/public`),
+  const json = (r) => (r.ok ? r.json() : null);
+  const asked = Promise.race([ // some networks never answer for GitHub
+    fetch(`https://api.github.com/users/${user}/events/public`).then(json).catch(() => null),
+    new Promise((done) => setTimeout(done, 8000)),
   ]);
+  // the graph and the numbers don't wait for GitHub
+  const contribs = await fetch('/contributions.json', { cache: 'no-cache' }).then(json).catch(() => null);
+  const stats = contribs?.contributions?.length ? null : await STATS;
+  const days = contribs?.contributions?.length ? contribs.contributions : stats?.history?.length ? yearFrom(stats) : null;
+  STATS.then((s) => buildNums(days && { contributions: days }, s));
+  const note = (text) => { const p = document.createElement('p'); p.className = 'activity-offline'; p.textContent = text; return p; };
+  if (days) {
+    buildGraph(days);
+    LineGraph.start(days);
+  } else document.getElementById('contrib-main')?.replaceChildren(note('the contribution graph couldn’t load. It’ll be back on the next visit.'));
 
-  let contribs = null;
-  if (contribsRes.status === 'fulfilled' && contribsRes.value.ok) {
-    try { contribs = await contribsRes.value.json(); } catch {}
-  }
-
-  let events = [];
-  if (eventsRes.status === 'fulfilled' && eventsRes.value.ok) {
-    try { events = await eventsRes.value.json(); } catch {}
-  }
-  if (!Array.isArray(events)) events = [];
+  const answer = await asked;
+  let events = Array.isArray(answer) ? answer : [];
   // GitHub doesn't promise an order (pushes from one day can come back
   // oldest-first), so sort newest-first before anything reads "the latest".
   events = events.filter((e) => e && e.created_at && e.repo)
     .sort((x, y) => (x.created_at < y.created_at ? 1 : x.created_at > y.created_at ? -1 : 0));
   FEED_EVENTS = events;
 
-  if (!contribs && !events.length) {
-    // Keep the section; just say what happened
-    const feed = document.getElementById('activity-feed');
-    if (feed) {
-      feed.textContent = '';
-      const p = document.createElement('p');
-      p.className = 'activity-offline';
-      p.textContent = 'couldn’t reach GitHub just now. Try again in a bit.';
-      feed.appendChild(p);
-    }
-    const layout = document.getElementById('contrib-main');
-    if (layout) {
-      layout.textContent = '';
-      const p = document.createElement('p');
-      p.className = 'activity-offline';
-      p.textContent = 'the contribution graph couldn’t load. It’ll be back on the next visit.';
-      layout.appendChild(p);
-    }
-    return;
-  }
-
-  STATS.then((stats) => buildNums(contribs, stats));
-
-  if (contribs?.contributions?.length) {
-    buildGraph(contribs.contributions);
-    LineGraph.start(contribs.contributions);
-  } else if (events.length) {
-    buildGraphFromEvents(events);
-  }
-
+  document.querySelector('.feed-skeleton')?.remove();
   if (events.length) {
     buildFeed(events);
     buildLastPush(events);
-  } else {
-    // No events (GitHub allows 60 requests an hour from one address): the
-    // commits that came with the site instead, or a note
-    const commits = commitEvents(await STATS), feed = document.getElementById('activity-feed');
-    if (commits.length) return buildFeed(commits);
-    document.querySelector('.feed-skeleton')?.remove();
-    if (feed) {
-      const p = document.createElement('p');
-      p.className = 'activity-offline';
-      p.textContent = 'no public events right now (GitHub rate-limits this feed).';
-      feed.appendChild(p);
-    }
+    return;
   }
+  // nothing from GitHub: say so, and show the commits that came with the site
+  const built = await STATS, commits = commitEvents(built);
+  const why = Array.isArray(answer) ? 'GitHub lists nothing recent' : 'GitHub isn’t answering just now';
+  document.getElementById('activity-feed')?.append(note(commits.length ? `${why}. My commits up to ${new Date(built.generated).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' })}:` : `${why}.`));
+  if (commits.length) buildFeed(commits);
 })();
+
+// the last 365 days of /stats.json's history, should /contributions.json be missing
+function yearFrom({ history, generated }) {
+  const counts = new Map(history), most = Math.max(...counts.values()), end = Date.parse(generated.slice(0, 10));
+  return Array.from({ length: 365 }, (_, i) => {
+    const date = new Date(end - (364 - i) * 864e5).toISOString().slice(0, 10), count = counts.get(date) || 0;
+    return { date, count, level: Math.ceil((count / most) * 4) };
+  });
+}
 
 function buildLastPush(events) {
   const el = document.getElementById('last-push');
@@ -90,16 +67,15 @@ function buildLastPush(events) {
   if (!el || !when) return;
   const push = events.find(e => e.type === 'PushEvent');
   if (!push) return;
-  const ago = (Date.now() - new Date(push.created_at).getTime()) / 1000;
   const label = el.querySelector('.lp-label');
-  if (ago < 3600) {
-    // Within the last hour — hot signal
-    if (label) label.textContent = 'coding now';
+  const say = () => {
+    const hot = Date.now() - new Date(push.created_at) < 36e5; // within the last hour
+    if (label) label.textContent = hot ? 'coding now' : 'last push';
     when.textContent = timeAgo(new Date(push.created_at));
-    el.classList.add('is-hot');
-  } else {
-    when.textContent = timeAgo(new Date(push.created_at));
-  }
+    el.classList.toggle('is-hot', hot);
+  };
+  say();
+  setInterval(say, 30_000); // a page can stay open for days
   el.hidden = false;
 }
 
@@ -515,37 +491,6 @@ function buildNums(contribs, stats) {
   document.getElementById('gn-bar')?.style.setProperty('--w', `${best ? Math.round((current / best) * 100) : 0}%`);
 }
 
-/* ---------- Fallback: events-only graph/stats if the contributions API is down ---------- */
-
-function buildGraphFromEvents(events) {
-  const wrapper = document.getElementById('contrib-wrapper');
-  if (!wrapper) return;
-
-  const counts = {};
-  events.forEach(e => {
-    const day = ukDate(e.created_at);
-    counts[day] = (counts[day] || 0) + 1;
-  });
-
-  const WEEKS = 26;
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const todayDow = today.getUTCDay();
-  const start = new Date(today);
-  start.setUTCDate(start.getUTCDate() - todayDow - (WEEKS - 1) * 7);
-
-  const days = [];
-  for (let i = 0; i < WEEKS * 7; i++) {
-    const d = new Date(start);
-    d.setUTCDate(d.getUTCDate() + i);
-    const iso = d.toISOString().slice(0, 10);
-    const count = counts[iso] || 0;
-    const level = d > today ? -1 : count === 0 ? 0 : count <= 2 ? 1 : count <= 4 ? 2 : 3;
-    days.push({ date: iso, count, level });
-  }
-  buildGraph(days.map(d => d.level === -1 ? { future: true } : d));
-}
-
 /* ---------- Activity feed ---------- */
 
 // the newest commits in /stats.json, in the shape of GitHub's events
@@ -848,6 +793,7 @@ const DayPop = (() => {
     addEventListener('wheel', (e) => { if (pop && !pop.hidden && !pop.contains(e.target)) close(false); }, { passive: true });
     addEventListener('resize', () => close(false));
     addEventListener('ws:switch', () => close(false));
+    document.addEventListener('page', () => close(false)); // search opens a page without a click
     // switching workspace (or scrolling the graph away) takes the square off
     // screen: the popup goes with it
     io = new IntersectionObserver((entries) => {

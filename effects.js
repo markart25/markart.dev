@@ -1,11 +1,10 @@
-// effects.js — small things every page shares: pictures that fade in,
+// effects.js — small things every page shares:
 // copy-to-clipboard, the screenshot viewer, back to top, the contact form
 // and the Konami easter egg. Loaded once; a page opened in place announces
 // itself with a "page" event (desk.js) and gets the same treatment.
 
 (() => {
   const dress = (el, signal) => {
-    initImageFades(el);
     initCopyToClipboard(el);
     initLightbox(el);
     initBackToTop(el, signal);
@@ -15,18 +14,6 @@
   document.addEventListener('page', (e) => dress(e.detail.el, e.detail.signal));
   initKonami();
 })();
-
-/* ---------- Image fade-in once loaded ---------- */
-function initImageFades(root) {
-  root.querySelectorAll('img').forEach(img => {
-    if (img.complete && img.naturalWidth) {
-      img.classList.add('loaded');
-    } else {
-      img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
-      img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
-    }
-  });
-}
 
 /* ---------- Copy-to-clipboard with a toast ---------- */
 function initCopyToClipboard(root) {

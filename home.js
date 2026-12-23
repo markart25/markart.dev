@@ -262,7 +262,8 @@
       waiting = 0;
       if (Desk.roomy() || Desk.reading) return; // the layout may have changed since the scroll that asked
       let on = sections[0];
-      for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.72) on = s;
+      const line = innerHeight * (root.classList.contains('no-dust') ? 0.45 : 0.72); // without the dust there is no gap above a section
+      for (const s of sections) if (s.getBoundingClientRect().top < line) on = s;
       if (steps[cur]?.section !== on) {
         const i = steps.findIndex((s) => s.section === on && (!last[on.id] || s.shape === last[on.id]));
         show(i);
