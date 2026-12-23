@@ -816,32 +816,45 @@ window.DustShapes = (() => {
       ]);
     },
     '/markfolio/'() {
-      // the site as projects/markfolio-2025.png shows it: the prompt, the line typed after it, 13 icons, and the repos
-      const page = ink(1.2, 1.43, (g, W) => {
-        const frame = (x, y, w, h, r, c, b, wide = 4) => { g.strokeStyle = tint(c, b); g.lineWidth = wide; rrect(g, x, y, w, h, r); g.stroke(); };
-        g.scale(W / 585, W / 585);
-        frame(4, 4, 577, 689, 18, 0.8, 1.1, 6);
-        mono(g, 'mark@arch:~/projects', 28, 30, 12, 0.4, 0.8); mono(g, 'projects  github', 440, 30, 12, 0.7, 0.8);
-        g.fillStyle = tint(0.4, 0.6); g.fillRect(18, 48, 549, 2);
-        mono(g, 'mark@arch:~$ whoami', 28, 100, 15, 0.45, 0.95);
-        mono(g, 'student · arch user · builds terminal', 28, 136, 23.5, 1, 1.35);
-        for (let i = 0; i < 13; i++) { g.fillStyle = tint((i * 5 % 13) / 12, 0.95); rrect(g, 28 + (i % 7) * 36, i < 7 ? 170 : 206, 29, 29, 7); g.fill(); }
-        frame(18, 262, 549, 460, 16, 0.6, 0.9);
-        mono(g, '~/projects', 42, 300, 20, 0.9, 1.2); mono(g, '10 repos', 478, 300, 13, 0.5, 0.8);
-        g.fillStyle = tint(0.4, 0.6); g.fillRect(42, 324, 440, 6);
-        [[42, 0.2], [300, 0.75]].forEach(([x, c]) => frame(x, 350, 242, 400, 12, c, 1.1));
-        mono(g, '11:02', 88, 520, 50, 0.3, 1.2); // markdots and mste, the first two
-        g.fillStyle = tint(0.75, 0.9); g.fillRect(302, 378, 238, 34); [150, 190, 90, 130].forEach((w, i) => g.fillRect(324, 450 + i * 52, w, 12));
-        g.clearRect(0, 696, 585, 60);
-      }, 900);
+      // the site as projects/markfolio-2025.png shows it, only its column, and older builds behind it: it was built
+      // again every day, in the colours of the wallpaper it had. What would be too small to read is a line
+      const W = 767, H = 596, u = 2 / W, UP = 0.1;
+      const frame = (g, x, y, w, h, r, c, b, wide = 3) => { g.lineWidth = wide; g.strokeStyle = tint(c, b); rrect(g, x, y, w, h, r); g.stroke(); };
+      const bar = (g, x, y, w, c, b, h = 5) => { g.fillStyle = tint(c, b); g.fillRect(x, y - h / 2, w, h); };
+      const draw = (px, h, put) => ink(W * u, h * u, (g, wide) => { g.scale(wide / W, wide / W); put(g); }, px);
+      const top = (g, c) => { // the window, and the bar at the top of the page
+        frame(g, 2, 2, W - 4, H - 4, 16, c ?? 0.8, 0.9, 3.5); frame(g, 13, 11, 741, 27, 13.5, c ?? 0.45, 0.7, 2.5);
+        bar(g, 28, 24.5, 24, c ?? 0.95, 1); bar(g, 56, 24.5, 88, c ?? 0.45, 0.8); bar(g, 632, 24.5, 48, c ?? 0.7, 1); bar(g, 694, 24.5, 40, c ?? 0.7, 1);
+      };
+      const page = draw(900, H, (g) => {
+        mono(g, 'mark@arch:~$ whoami', 30, 70, 27, 0.45, 1, 600);
+        mono(g, 'student · arch user · builds terminal', 30, 110, 31, 1, 1.3, 600); bar(g, 721, 110, 4, 0.95, 1.2, 36); // it was still being typed
+        bar(g, 30, 186, 76, 0.45, 0.7);
+        for (let i = 0; i < 13; i++) { g.fillStyle = tint((i * 5 % 13) / 12, 0.7); rrect(g, 118 + (i % 7) * 41, i < 7 ? 147 : 188, 35, 35, 8); g.fill(); }
+        frame(g, 13, 240, 741, 500, 16, 0.6, 0.85);
+        mono(g, '~/projects', 44, 274, 30, 0.9, 1.2, 600); bar(g, 678, 278, 44, 0.45, 0.8); bar(g, 44, 301, 606, 0.45, 0.5, 4);
+        bar(g, 44, 328, 45, 0.45, 0.8); frame(g, 97, 315, 112, 27, 13.5, 0.6, 0.7, 2.5); bar(g, 104, 328.5, 52, 0.95, 0.85, 19); bar(g, 169, 328, 28, 0.45, 0.8);
+        // the pictures of its first two, markdots and mste. An O for each 0, because the small dot in a 0 fills up
+        g.save(); rrect(g, 45, 352, 332, 400, 14); g.clip();
+        for (const at of [[52, 373, 158, 88], [216, 373, 200, 114], [52, 467, 158, 300], [216, 493, 200, 300]]) frame(g, ...at, 6, 0.25, 0.7, 2.5);
+        for (let i = 0; i < 5; i++) bar(g, 62, 388 + i * 14, 40 + (i * 37 % 95), 0.25, 0.65);
+        g.fillStyle = tint(0.35, 0.8); g.beginPath(); for (const at of [[294, 381], [336, 480], [294, 455], [252, 480]]) g.lineTo(...at); g.fill();
+        g.clearRect(130, 489, 165, 98); frame(g, 132, 491, 161, 94, 6, 0.6, 0.9); mono(g, '11:O2', 140, 539, 48, 1, 1.3, 700);
+        g.restore(); frame(g, 45, 352, 332, 400, 14, 0.25, 1);
+        frame(g, 391, 352, 332, 400, 14, 0.75, 1); bar(g, 392, 365, 330, 0.7, 0.9, 3);
+        for (let x = 392; x < 722; x += 3) bar(g, x, 410, 1, 0.7, 0.26, 44);
+        mono(g, 'mste O.4.O', 408, 410, 36, 0.8, 1.4, 700);
+        [150, 240, 110, 190, 90].forEach((l, i) => { bar(g, 408, 460 + i * 28, 14, 0.45, 0.6); bar(g, 434 + [0, 22, 22, 0, 22][i], 460 + i * 28, l, 0.7, 0.85, 7); });
+        g.clearRect(0, H - 3, W, 9); top(g);
+      });
+      const seen = UP / u + 3, olds = [0.1, 0.55, 0.95].map((c) => draw(700, seen, (g) => top(g, c)));
       return build([
-        [96, () => {
-          const k = rnd() < 0.55 ? 0 : 1 + Math.min(3, (rnd() * rnd() * 5) | 0);
-          let q = page();
-          while (k && q[0] < 0.38 && rnd() < 0.97) q = page(); // mostly covered by the page in front
-          piece = named(q[1] < 0.18 ? 'repos' : 'page');
-          dot(q[0] * 0.95 - 0.3 + k * 0.17, q[1] * 0.95 + 0.05 - k * 0.03, 0.34 - k * 0.23, q[2], q[3] * (1.15 - k * 0.17), 0.1);
-        }],
+        [72, () => { const [x, y, c, b] = page(); piece = named(y < (H / 2 - 238) * u ? 'repos' : 'page'); dot(x, y - UP * 1.2, 0.15, c, b); }],
+        ...olds.map((old, i) => [8, () => {
+          const [x, y, c, b] = old(), k = i + 1, s = 1 - 0.05 * k;
+          piece = named('page');
+          dot(x * s, H * u / 2 + (k - 1.2) * UP - (seen * u / 2 - y) * s, 0.15 - 0.06 * k, c, b * (1.1 - k * 0.16));
+        }]),
       ]);
     },
     '/tennis/'() {
@@ -864,29 +877,56 @@ window.DustShapes = (() => {
       ]);
     },
     '/unixporn-dots/'() {
-      // the gallery, a wall of other people's desktops, and the picture I submitted in front of its place there
-      const W = 0.4, H = 0.25, wall = ink(2.2, 2.06, (g, w) => {
-        const u = w / 2.2;
-        for (let i = 0; i < 35; i++) {
-          if (i === 17) continue;
-          const x = ((i % 5) * 0.45) * u, y = (((i / 5) | 0) * 0.302) * u, c = (i * 7 % 11) / 10;
-          g.lineWidth = 0.009 * u; g.strokeStyle = tint(c, 1);
-          rrect(g, x + 4, y + 4, W * u - 8, H * u - 8, 0.03 * u); g.stroke();
-          g.fillStyle = tint(c, 0.38);
-          [[[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]], [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]], [[0, 0, 0.62, 0.6], [0.62, 0, 0.38, 0.6], [0, 0.6, 1, 0.4]], [[0.2, 0.18, 0.6, 0.64]]][i * 5 % 4]
-            .forEach(([a, b, p, q]) => { rrect(g, x + (0.03 + a * 0.34 + 0.006) * u, y + (0.05 + b * 0.17 + 0.006) * u, (p * 0.34 - 0.012) * u, (q * 0.17 - 0.012) * u, 6); g.fill(); });
+      // the gallery, a wall of other people's desktops, and the picture I submitted in front of its place there, with the title from its manifest
+      const W = 0.58, H = 0.41, GAP = 0.04, wide = 3 * W + 2 * GAP, tall = 5 * H + 4 * GAP, some = (n) => (n * 37 % 17) / 17;
+      // what a window shows: lines, stepping in if they are code; fastfetch and its logo; the bars of cava
+      const lines = (step) => (g, x, y, w, h, n) => { for (let r = 0; r * 9 < h - 11; r++) { const by = step * [0, 1, 2, 2, 1, 1][(r + n) % 6]; g.fillRect(x + 7 + by, y + 6 + r * 9, (w - 14 - by) * (0.25 + 0.7 * some(r * 3 + n)), 3); } };
+      const info = (g, x, y, w, h, n) => {
+        const r = h * 0.27, a = x + w * 0.27, b = y + h / 2;
+        g.beginPath(); if (n % 2) g.arc(a, b, r, 0, 7); else for (const [p, q] of [[0, -1], [1, 1], [0, 0.5], [-1, 1]]) g.lineTo(a + p * r, b + q * r); g.fill();
+        for (let k = -r; k <= r; k += 9) g.fillRect(x + w * 0.55, b + k - 1, w * (0.15 + 0.22 * some(k * 2 + n + 40)), 3);
+      };
+      const bars = (g, x, y, w, h, n) => { for (let i = 7; i < w - 8; i += 7) { const up = (h - 12) * (0.2 + 0.8 * Math.abs(Math.sin(i * 0.11 + n))); g.fillRect(x + i, y + h - 6 - up, 4, up); } };
+      const code = lines(8), term = lines(0), LAYOUTS = [ // a desktop is 160 wide
+        [[8, 17, 72, 76, term], [84, 17, 68, 36, info], [84, 57, 68, 36, bars]],
+        [[8, 17, 86, 76, code], [98, 17, 54, 76, term]],
+        [[30, 28, 100, 54, info]],
+        [[8, 17, 144, 40, code], [8, 61, 70, 32, bars], [82, 61, 70, 32, term]],
+      ];
+      const wall = ink(wide, tall, (g, px) => {
+        g.scale(px / wide * W / 160, px / wide * W / 160);
+        for (let i = 0; i < 15; i++) {
+          if (i === 7) continue; // the place of mine
+          const c = (i * 7 % 11) / 14, end = H / W * 160;
+          g.save(); g.translate((i % 3) * (W + GAP) / W * 160, Math.floor(i / 3) * (H + GAP) / W * 160);
+          g.lineWidth = 2.4; g.strokeStyle = tint(c, 0.65); rrect(g, 1.2, 1.2, 157.6, end - 2.4, 6); g.stroke();
+          g.fillStyle = tint(c, 0.85); for (const [x, y, w] of [[9, 7.5, 4], [16, 7.5, 4], [23, 7.5, 4], [71, 7.5, 18], [130, 7.5, 21], [9, end - 11.5, 34 + some(i) * 44]]) g.fillRect(x, y, w, 4); // its bar, and its title
+          g.lineWidth = 2;
+          for (const [x, y, w, h, put] of LAYOUTS['012320103201032'[i]]) {
+            const left = i % 2 ? 160 - x - w : x;
+            g.strokeStyle = tint(c, 0.46); rrect(g, left, y, w, h, 4); g.stroke();
+            g.fillStyle = tint(c, 0.5); put(g, left, y, w, h, i + x);
+          }
+          g.restore();
         }
-      }, 1100);
-      const paper = document.documentElement.dataset.theme === 'light'; // there its bright parts are the ink, so they have to be dark
+      }, 900);
+      const w = 1.2, h = w * H / W, across = 1.14, title = ink(w, 0.1, (g, px) => mono(g, 'markdots', px * 0.025, px * 0.041, px * 0.061, 0.95, 1.3, 700), 700);
+      const paper = document.documentElement.dataset.theme === 'light', often = []; // in the dark its dots go to what is bright. On paper they go everywhere, so it stays the dark picture it is
+      let pic = shot;
+      if (shot && paper) { // a quarter of the size, or single bright dots would look like holes
+        pic = { w: shot.w >> 2, h: shot.h >> 2 }; pic.d = new Float32Array(pic.w * pic.h * 4);
+        for (let y = 0; y < pic.h * 4; y++) for (let x = 0; x < pic.w * 4; x++) for (let j = 0; j < 3; j++) pic.d[((y >> 2) * pic.w + (x >> 2)) * 4 + j] += shot.d[(y * shot.w + x) * 4 + j] / 16;
+      }
+      if (pic) for (let y = 0; y < pic.h; y += paper ? 1 : 2) for (let x = 0; x < pic.w; x += paper ? 1 : 2) { const p = y * pic.w + x, l = light(pic.d, p * 4) / 255; for (let n = paper ? 1 + 6 * l * l : l ** 1.5 + 0.02; n > 0; n--) if (n > rnd()) often.push(p); }
+      const behind = (x, y) => Math.min(1, (0.51 - Math.abs(x + 0.15)) / 0.12, (0.48 - Math.abs(y + 0.045)) / 0.12); // how much the picture covers this place: there the wall is thinner
       return build([
-        [40, () => { const [x, y, c, b] = wall(); piece = named('gallery'); dot(x, y, fuzz() * 0.006 - 0.2, c, b, 0.08); }],
-        [6, () => { const s = rnd() < 0.5 ? -0.5 : 0.5, k = rnd() - 0.5, flat = rnd() < 0.61; piece = named('mine'); dot((flat ? k : s) * 1.14, (flat ? s : k) * 0.72, 0.35, 0.95, 1.3, 0.15, 1); }],
-        [shot ? 50 : 0, () => {
-          let i, l;
-          do { i = Math.floor(rnd() * shot.w * shot.h) * 4; l = light(shot.d, i) / 255; } while (rnd() > (paper ? l ** 3 : l ** 1.5 + 0.02));
-          const p = i / 4, k = paper ? Math.min(1, 0.3 / l) : 1;
+        [38, () => { let q; do q = wall(); while (rnd() < behind(q[0], q[1]) * 0.85); piece = named('gallery'); dot(q[0], q[1], -0.2, q[2], q[3]); }],
+        [6, () => { const s = side() / 2, k = rnd() - 0.5, flat = rnd() < 0.6; piece = named('mine'); dot((flat ? k : s) * w, (flat ? s : k) * h, 0.35, 0.95, 1.3, 0.15, 1); }],
+        [3, () => { const [x, y, c, b] = title(); piece = named('mine'); dot(x, y + 0.048 - h / 2, 0.35, c, b, 0.05, 1); }],
+        [often.length && 53, () => {
+          const p = oneOf(often), l = light(pic.d, p * 4) / 255, one = paper ? 1 : 2;
           piece = named('mine');
-          dot(((p % shot.w) / shot.w - 0.5) * 1.1, (0.5 - Math.floor(p / shot.w) / shot.h) * 0.6875, 0.35, 0, 1.2, 0.1, 1, (shot.d[i] * k << 16) | (shot.d[i + 1] * k << 8) | shot.d[i + 2] * k);
+          dot(((p % pic.w + rnd() * one) / pic.w - 0.5) * across, h / 2 - (w - across) / 2 - (Math.floor(p / pic.w) + rnd() * one) / pic.w * across, 0.35, 0, 1.2, paper ? 1.3 - l : 0.1, 1, [0, 1, 2].reduce((sum, j) => (sum << 8) | Math.min(255, pic.d[p * 4 + j] * (paper ? 1.35 : 1)), 0));
         }],
       ]);
     },
