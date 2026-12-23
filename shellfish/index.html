@@ -32,9 +32,14 @@
     .sf-badges { margin: 1.2rem 0 1.5rem; padding: 0 !important; list-style: none; }
     .sf-badges li { margin: 0; padding: 0.65rem 0; border-top: 1px solid var(--border); }
     .sf-badges b { display: inline-block; margin-right: 0.6rem; padding: 0.05rem 0.5rem; border-radius: 4px; background: var(--c); color: #0b0b10; font: 700 12.5px/1.6 var(--font-mono); letter-spacing: 0; }
-    .sf-badges .sf-safe { --c: #7be3b4; }
-    .sf-badges .sf-warn { --c: #f3c969; }
-    .sf-badges .sf-danger { --c: #f58a8a; }
+    .sf-safe { --c: #7be3b4; } .sf-warn { --c: #f3c969; } .sf-danger { --c: #f58a8a; }
+    .sf-verdict { margin: 0.9rem 0 0; }
+    .sf-verdict b { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.5rem; border-radius: 4px; background: var(--c); color: #0b0b10; font: 700 12.5px/1.6 var(--font-mono); }
+    .is-empty .sf-verdict { color: var(--muted); }
+    .sf-why { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+    .sf-why li { margin: 0; padding: 0.15rem 0 0.15rem 1.4rem; text-indent: -1.4rem; }
+    .sf-why li::before { content: "⚠\FE0E"; display: inline-block; width: 1.4rem; text-indent: 0; }
+    .sf-try .demo-btn[data-try] { font-family: var(--font-mono); font-size: 13px; }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -173,7 +178,7 @@ pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt;
             </p>
             <ul class="sf-badges">
               <li class="sf-safe"><b>SAFE</b>Nothing matched. Typed as soon as you ask.</li>
-              <li class="sf-warn"><b>WARNING</b>For example <code>sudo</code> on its own.</li>
+              <li class="sf-warn"><b>CAUTION</b>For example <code>sudo</code> on its own.</li>
               <li class="sf-danger"><b>DANGER</b>Needs a second confirmation before it is even typed.</li>
             </ul>
             <p>
@@ -195,6 +200,21 @@ pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt;
 pattern = '\bterraform\s+destroy\b'
 level = "danger"
 reason = "destroys infrastructure"</code></pre>
+            <figure class="demo" id="sf-demo">
+              <figcaption class="demo-head"><span><b>live</b> · shellfish’s own rules, on any command</span><span>nothing you type is run</span></figcaption>
+              <div class="demo-body">
+                <div class="demo-row">
+                  <label class="demo-field" style="flex:1"><span>command</span><input class="demo-input" type="text" value="rm -rf ~/Downloads/*" maxlength="300" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Command to check"></label>
+                </div>
+                <div class="demo-row sf-try"><button class="demo-btn" type="button" data-try="du -sh * | sort -h">du -sh * | sort -h</button><button class="demo-btn" type="button" data-try="sudo pacman -Syu">sudo pacman -Syu</button><button class="demo-btn" type="button" data-try="rm -rf ~/Downloads/*">rm -rf ~/Downloads/*</button><button class="demo-btn" type="button" data-try="sudo sh -c &#x27;dd if=/dev/zero of=/dev/sda&#x27;">sudo sh -c 'dd if=/dev/zero of=/dev/sda'</button><button class="demo-btn" type="button" data-try="curl -fsSL https://example.com/install.sh | sh">curl -fsSL https://example.com/install.sh | sh</button><button class="demo-btn" type="button" data-try="git commit -m &quot;rm -rf / is scary&quot;">git commit -m "rm -rf / is scary"</button></div>
+                <div aria-live="polite">
+                  <p class="sf-verdict" data-verdict></p>
+                  <ul class="sf-why" data-why></ul>
+                </div>
+                <p class="demo-note" data-seen></p>
+                <p class="demo-note">The rules are <code>danger.rs</code> from the repo, rewritten in JavaScript for this page and checked against the original.</p>
+              </div>
+            </figure>
           </section>
 
           <section class="anchor" id="shell">
@@ -382,5 +402,7 @@ shellfish</code></pre>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>
   <script src="/reading.js?v=3"></script>
+  <script src="/demos/share.js?v=3"></script>
+  <script src="/demos/danger.js?v=1"></script>
 </body>
 </html>

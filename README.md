@@ -57,7 +57,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ├── mste/ markdots/ …     # project pages (clean URLs: each is a folder with index.html)
 ├── research/<slug>/      # research write-ups
 ├── now/ uses/ devices/ shelf/ solutions/
-├── demos/                # one small script per interactive demo (nbody, entropy, gps, dice, sigs)
+├── demos/                # one small script per interactive demo (nbody, entropy, gps, dice, sigs, danger)
 ├── glare/                # project page + glare.js + glare.wasm (built by tools/glare/build.sh)
 ├── stats/                # /stats/: index.html + stats.js, drawn from stats.json + contributions.json
 ├── resources/            # one page listing every resource; each also has its own page in resources/<slug>/
@@ -126,9 +126,11 @@ The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are
 
 **Save the eye:** `/glare/` can copy the frame on screen as plain text or save the canvas as a PNG (`glare/glare.js`).
 
-**Share links for demos:** `demos/share.js` adds a "copy link" button to the n-body, SAT, Shannon model and ad-blocker demos; the settings travel in the query string (`?bodies=800`, `?variables=30`, `?text=…`, `?domain=…`).
+**Share links for demos:** `demos/share.js` adds a "copy link" button to the n-body, SAT, Shannon model, ad-blocker and shellfish demos; the settings travel in the query string (`?bodies=800`, `?variables=30`, `?text=…`, `?domain=…`, `?cmd=…`).
 
 **vibe command builder:** `demos/vibe-builder.js` on `/vibe/` writes a `vibe …` command from the real arguments in `vibe.py` (`build_parser`). If vibe gains or loses a flag, update it by hand.
+
+**shellfish's danger rules:** `demos/danger.js` on `/shellfish/` is `src/danger.rs` in JavaScript. When the rules change there, change them here and run `node tools/site/danger-check.mjs`: it puts the commands from the tests in `danger.rs` through the port.
 
 **"We detected…":** `demos/os.js` shows the install note for the visitor's system on the mste, vibe, blackjack-rust and glare pages (`data-os-pick` blocks). It reads only what the browser reports and can't tell Linux distros apart.
 

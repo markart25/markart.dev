@@ -390,6 +390,33 @@
       },
     },
     {
+      name: 'danger', path: '/shellfish/?wall=sakura&cmd=sudo+rm+-rf+%2F', width: 1440,
+      run: async () => {
+        await sleep(1000);
+        const host = $('#sf-demo');
+        if (!host) return { demo: false };
+        const input = $('input', host), said = () => `${text('[data-verdict]', host)} · ${[...host.querySelectorAll('[data-why] li')].map((li) => li.textContent).join(' · ')}`;
+        const shared = said();
+        type(input, "echo 'rm -rf /' && ls"); await sleep(100);
+        const quoted = said(), seen = text('[data-seen]', host);
+        host.querySelectorAll('[data-try]')[1].click(); await sleep(100);
+        return { demo: true, shared, quoted, seen, tried: said() };
+      },
+    },
+    {
+      name: 'blackjack', path: '/?wall=sakura#home', width: 1440,
+      run: async () => {
+        await sleep(1200);
+        const input = $('.term-input'), send = async (s, ms) => { type(input, s); key(input, 'Enter'); await sleep(ms); };
+        const before = window.Dust?.info?.()?.scene || 'none';
+        await send('blackjack', 200); await send('1', 200); await send('10', 1200);
+        const cards = (text('.term-out').match(/PLAYER CARDS/g) || []).length, during = window.Dust?.info?.()?.scene || 'none';
+        for (let i = 0; i < 6 && !/keep playing/.test(input.placeholder); i++) await send('2', 200);
+        await send('q', 1200);
+        return { before, cards, during, after: window.Dust?.info?.()?.scene || 'none', left: /you leave with \d+ chips/.test(text('.term-out')) };
+      },
+    },
+    {
       name: 'fingerprint', path: '/research/anti-fingerprinting/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(3000);
