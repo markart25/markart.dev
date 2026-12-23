@@ -256,7 +256,7 @@
   main.addEventListener('click', (e) => {
     const row = plain(e) && e.target.closest('.prow');
     if (!row || row.hasAttribute('aria-current')) return; // the chosen one opens its page (desk.js)
-    e.preventDefault();
+    if (!Desk.noPointer(e)) e.preventDefault(); // and so does any other by Enter or a screen reader, which wouldn't say what a first press shows
     choose(steps.findIndex((s) => s.row === row));
   });
   main.querySelectorAll('.prow').forEach((r) => r.addEventListener('focus', () => { if (Desk.roomy() && r.matches(':focus-visible')) show(steps.findIndex((s) => s.row === r)); }));

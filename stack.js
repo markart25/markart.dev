@@ -91,8 +91,10 @@
   function asked() {
     const key = new URLSearchParams(location.search).get('tool'), tool = tools.find((t) => t.dataset.tech === key);
     if (!tool) return;
+    const had = document.activeElement, left = !panel.hidden && list.contains(had) && had.getAttribute('href');
     open(tool);
-    if (document.activeElement !== document.body) tool.focus({ preventScroll: true }); // the keys come along from the page you were on
+    // the keys come along from the page you were on: to the result you left by, or from a tag to the first
+    if (had !== document.body) (list.querySelector(`a[href="${left}"]`) || list.querySelector('a') || tool).focus({ preventScroll: true });
     if (window.Desk && !Desk.roomy()) Desk.home.show('about', { y: win.getBoundingClientRect().top + scrollY - 76 }); // the tools are further down there
   }
   addEventListener('home', asked);

@@ -110,6 +110,7 @@
     colour();
     void document.body?.offsetHeight; // the new colours are taken up here, while nothing may fade
     root.classList.remove('at-once');
+    label();
     tell('theme-change');
   }
   const toggleTheme = () => setTheme(isLight() ? 'dark' : 'light');
@@ -239,9 +240,10 @@
     recolour();
   });
 
-  /* ---------- the button in the bar ---------- */
+  /* ---------- the buttons in the bar ---------- */
   function label() {
     const el = document.getElementById('wallpaper-credit'), name = nameOf(current);
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => { b.setAttribute('aria-label', 'Light theme'); b.setAttribute('aria-pressed', isLight()); }); // a change of state is read out
     if (!el) return;
     el.querySelector('.wc-name').textContent = name;
     el.title = `Wallpaper: ${name}. Click to pick another`;

@@ -68,6 +68,7 @@
   function echo(cmd) {
     listed?.remove();
     const p = make('p', 'fetch-cmd');
+    p.setAttribute('aria-live', 'off'); // you know what you typed: a screen reader starts at the answer
     p.innerHTML = '<span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span> ';
     p.append(cmd);
     out.append(p);
@@ -843,7 +844,7 @@
         input.placeholder = placeholder;
         scrollDown();
       });
-      out.querySelectorAll('.term-pick').forEach((b) => b.replaceWith(b.textContent));
+      out.querySelectorAll('.term-pick').forEach((b) => { b.parentNode.setAttribute('aria-live', 'off'); b.replaceWith(b.textContent); }); // or a screen reader hears them all again
       if (v === null || /^(q|quit|exit)$/i.test(v)) throw QUIT;
       if (/^[+-]?\d+$/.test(v)) return Number(v);
       line('Please type a valid number!', 'err');

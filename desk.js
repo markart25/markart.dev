@@ -121,6 +121,8 @@
   // what speaks of clicking or pointing says it for a finger: data-tap="tap one"
   const forFinger = (el) => { if (matchMedia('(pointer: coarse)').matches) el?.querySelectorAll('[data-tap]').forEach((n) => { n.textContent = n.dataset.tap; }); };
   const clean = (path) => path.replace(/index\.html$/, '');
+  // pressed with the keys or by a screen reader: to Firefox that is no pointer, to Chromium a mouse with its button still down
+  const noPointer = (e) => e.isTrusted && (e.pointerType ? e.buttons > 0 : e.pointerType === '' || !e.detail);
   let home = body.classList.contains('home') ? document.querySelector('main') : null;
   forFinger(home);
   let page = home ? null : { path: clean(location.pathname), el: document.querySelector('main') };
@@ -383,9 +385,9 @@
     if (!mine(url)) return;
     e.preventDefault();
     const section = url.pathname === '/' && sectionIn(url);
-    if (url.pathname === '/' && !page) toSection(section || 'home', { push: true, focus: a.matches(':focus-visible') }); // by keyboard, the keys go along
+    if (url.pathname === '/' && !page) toSection(section || 'home', { push: true, focus: noPointer(e) }); // the keys, or a screen reader's place, go along
     else {
-      if (section && a.matches(':focus-visible')) a.blur(); // by keyboard: the keys go along (showSection in home.js)
+      if (section && noPointer(e)) a.blur(); // the keys go along here too (showSection in home.js)
       if (section) { url.searchParams.set('ws', section); url.hash = ''; }
       visit(url.href);
     }
@@ -469,6 +471,10 @@
     // so Space and Page Down scroll it right away
     if (scroller) { scroller.setAttribute('role', 'region'); scroller.setAttribute('aria-label', el.querySelector('h1')?.textContent.trim() || document.title); }
     if (scroller && (!first || (roomy() && !location.hash))) keysTo(scroller);
+    // the demos put in their first results now: a screen reader would read those out over the page, on shellfish “DANGER, rm -rf”
+    const says = el.querySelectorAll('[aria-live="polite"], [role="status"], output'), live = (how) => says.forEach((s) => s.setAttribute('aria-live', how));
+    live('off');
+    setTimeout(live, 2500, 'polite');
 
     const prog = el.querySelector('.win-progress');
     const fill = prog && onScroll(() => {
@@ -1323,7 +1329,7 @@
     since, sinceData, seenUpdated, sawUpdated, stats, file,
     reduceMotion, roomy, zoom, wide, notify, bare, openLauncher, openKeys, openWallpapers, copyWallLink,
     SECTIONS, SITE: { PROJECTS, RESEARCH, PAGES },
-    visit, markSection, sectionIn, stay, slips, copy, copyAddress,
+    visit, markSection, sectionIn, stay, slips, copy, copyAddress, noPointer,
     overlayOpen: () => !!(openOverlayEl() || document.querySelector('dialog[open], .lightbox.visible')),
     get reading() { return !!page; },
   }));

@@ -33,9 +33,9 @@
       });
     };
     block.appendChild(switcher);
-    lead.setAttribute('role', 'status'); // the keys go on to another button, so the change is said
     if (options.some((o) => o.dataset.os === detected)) show(detected, `We detected ${NAMES[detected]}.`, 'Not right? Show: ');
     else show(options[0].dataset.os, 'We couldn’t tell what system you’re on.');
     block.hidden = false;
+    setTimeout(() => lead.setAttribute('role', 'status'), 2500); // the keys go on to another button, so the change is said. Not this first line, as the page opens
   });
 })();
