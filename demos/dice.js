@@ -69,11 +69,12 @@
     msg.append(av, wrap);
     body.appendChild(msg);
   }
-  // Discord markdown, as far as the bot uses it: **bold** and bare links
+  // Discord markdown, as far as the bot uses it: **bold**, bare links and who it is talking to
   function rich(el, text) {
-    text.split(/(\*\*[^*]+\*\*|https?:\/\/\S+)/).forEach((part) => {
+    text.split(/(\*\*[^*]+\*\*|https?:\/\/\S+|^@\w+)/).forEach((part) => {
       if (!part) return;
-      if (part.startsWith('**')) { const b = document.createElement('span'); b.className = 'db-roll-num'; b.textContent = part.slice(2, -2); el.appendChild(b); }
+      if (part.startsWith('@')) { const at = document.createElement('span'); at.className = 'db-at'; at.textContent = part; el.appendChild(at); }
+      else if (part.startsWith('**')) { const b = document.createElement('span'); b.className = 'db-roll-num'; b.textContent = part.slice(2, -2); el.appendChild(b); }
       else if (/^https?:/.test(part)) { const a = document.createElement('a'); a.href = part; a.textContent = part; a.target = '_blank'; a.rel = 'noopener'; el.appendChild(a); }
       else el.appendChild(document.createTextNode(part));
     });
@@ -108,10 +109,19 @@
   }
 
   form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); input.value = ''; });
+  const typable = matchMedia('(hover: hover)'); // on a phone the keyboard would cover the reply
+  const fill = (text) => {
+    input.value = text; // it stays in the box with its numbers selected, to try others
+    if (typable.matches) { input.focus({ preventScroll: true }); input.setSelectionRange(text.indexOf(' ') + 1, text.length); }
+  };
   host.querySelectorAll('.mc-chips button').forEach((b) => b.addEventListener('click', () => {
     send(b.textContent);
-    if (!b.dataset.fill) return;
-    input.value = b.dataset.fill; // and it stays in the box with its numbers selected, to try others
-    if (matchMedia('(hover: hover)').matches) { input.focus(); input.setSelectionRange(input.value.indexOf(' ') + 1, input.value.length); } // on a phone the keyboard would cover the reply
+    if (b.dataset.fill) fill(b.dataset.fill);
+  }));
+  // the commands under the title are sent from up there
+  document.querySelectorAll('.db-hero-dice [data-say]').forEach((b) => b.addEventListener('click', () => {
+    send(b.dataset.say);
+    fill(b.dataset.say.includes(' ') ? b.dataset.say : '');
+    host.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }));
 })();

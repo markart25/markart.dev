@@ -38,6 +38,10 @@
     .tn-credit { margin: 2rem 0 0; color: var(--muted); font-size: 0.9375rem; }
     .tn-pr-link { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.25rem; }
     .tn-magnitude { font-family: var(--font-mono); font-size: 0.875rem; }
+    @media (min-width: 23em) { article :is(p, li) code { white-space: nowrap; } } /* 9.996 --sigs 3 in one piece */
+    @media (min-width: 75em) { .compare-table tbody th { white-space: nowrap; } }
+    .tn-add { flex-wrap: nowrap; }
+    .tn-add .demo-input { flex: 0 1 18.5rem; min-width: 0; }
     .tn-review { margin: 1rem 0 0; padding: 0; list-style: none; }
     .tn-review li { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--border); }
   </style>
@@ -194,8 +198,8 @@
                 <thead><tr><th scope="col">in the CSV</th><th scope="col">default <span class="nw">(--digits 3)</span></th><th scope="col">with --sigs</th><th scope="col">decimals used</th></tr></thead>
                 <tbody></tbody>
               </table></div>
-              <form class="demo-row">
-                <input class="demo-input" style="width: min(18.5rem, 100%);" type="text" inputmode="decimal" autocomplete="off" placeholder="a number, e.g. 0.00072981" aria-label="A number to add">
+              <form class="demo-row tn-add">
+                <input class="demo-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.00072981" aria-label="A number to add">
                 <button class="demo-btn" type="submit">add</button>
               </form>
             </div>
@@ -210,7 +214,7 @@
             </li>
             <li>
               <span class="st-num">3 → 1</span>
-              <span class="st-lbl">commits, squash-merged</span>
+              <span class="st-lbl">commits, <span class="nw">squash-merged</span></span>
             </li>
             <li>
               <span class="st-num">1</span>

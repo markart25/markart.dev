@@ -31,12 +31,14 @@
     .db-cmd-grid .db-syntax { padding: 0; background: none; color: var(--accent); font: 600 0.90625rem/1.5 var(--font-mono); letter-spacing: 0; }
     .db-cmd-grid .db-syntax-more { color: var(--muted); }
     .db-cmd-grid .db-desc { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
-    .db-error { display: inline-block; margin-top: 0.15rem; padding: 0.35rem 0.6rem; border-radius: 4px; background: rgba(255, 123, 123, 0.12); color: #ffb3b3; font-size: 0.875rem; }
+    .db-at { padding: 0 0.15em; border-radius: 3px; background: rgba(88, 101, 242, 0.3); color: #c9cdfb; font-weight: 500; }
+    .mc-live:empty { padding-bottom: 0; }
     .db-chat-divider { height: 1px; margin: 0.4rem 0; background: rgba(255, 255, 255, 0.06); }
     .db-roll-num { font-weight: 700; color: #fff; }
     .db-hero-dice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.5rem 0 1.2rem; }
-    .db-hero-dice .db-big-die { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7rem; height: 2.7rem; padding: 0 0.75rem; border-radius: 9px; background: var(--c); color: var(--bg); font-weight: 700; white-space: nowrap; }
+    .db-hero-dice .db-big-die { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7rem; height: 2.7rem; padding: 0 0.75rem; border: 0; border-radius: 9px; background: var(--c); color: var(--bg); font: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
     .db-hero-dice .db-big-die.more { background: none; color: var(--muted); font-weight: 400; }
+    @media (hover: hover) { .db-hero-dice .db-big-die:hover { background: var(--text); color: var(--bg); } .db-hero-dice .more:hover { background: none; color: var(--text); } }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -78,13 +80,13 @@
           <h1>dice-bot</h1>
           <p class="meta">Python · discord.py · Docker · Self-hosted</p>
 
-          <div class="db-hero-dice" aria-hidden="true">
-            <span class="db-big-die">!dice</span>
-            <span class="db-big-die">!twodice</span>
-            <span class="db-big-die">!coinflip</span>
-            <span class="db-big-die">!dicesides</span>
-            <span class="db-big-die">!dicemm</span>
-            <span class="db-big-die more">+ more</span>
+          <div class="db-hero-dice" role="group" aria-label="Send a command to the bot below">
+            <button type="button" class="db-big-die" data-say="!dice">!dice</button>
+            <button type="button" class="db-big-die" data-say="!twodice">!twodice</button>
+            <button type="button" class="db-big-die" data-say="!coinflip">!coinflip</button>
+            <button type="button" class="db-big-die" data-say="!dicesides 20">!dicesides</button>
+            <button type="button" class="db-big-die" data-say="!dicemm 5 10">!dicemm</button>
+            <a class="db-big-die more" href="#commands">+ more</a>
           </div>
 
           <p>
@@ -130,7 +132,7 @@
                 <div>
                   <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:14</span>
                   <div class="mc-content">
-                    @mark mate you rolled a <span class="db-roll-num">4</span> nice one
+                    <span class="db-at">@mark</span> mate you rolled a <span class="db-roll-num">4</span> nice one
                   </div>
                 </div>
               </div>
@@ -150,7 +152,7 @@
                 <div>
                   <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:15</span>
                   <div class="mc-content">
-                    @mark mate you flipped a <span class="db-roll-num">head</span> nice one
+                    <span class="db-at">@mark</span> mate you flipped a <span class="db-roll-num">head</span> nice one
                   </div>
                 </div>
               </div>
@@ -170,7 +172,7 @@
                 <div>
                   <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:17</span>
                   <div class="mc-content">
-                    @elkin rolled a 20 sided dice, mate you rolled a <span class="db-roll-num">17</span> nice one
+                    <span class="db-at">@elkin</span> rolled a 20 sided dice, mate you rolled a <span class="db-roll-num">17</span> nice one
                   </div>
                 </div>
               </div>
@@ -190,7 +192,7 @@
                 <div>
                   <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:22</span>
                   <div class="mc-content">
-                    <span class="db-error">@mark i cant roll a 0 sided dice bro</span>
+                    <span class="db-at">@mark</span> i cant roll a 0 sided dice bro
                   </div>
                 </div>
               </div>

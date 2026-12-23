@@ -698,7 +698,7 @@ window.DustShapes = (() => {
         }];
       });
       const { dealer, hands } = hand || { dealer: [10, null], hands: [[11, 10]] }, n = hands.length;
-      return build([...lay(dealer, 'dealer', 0.5, 0, 0.42, 1.9), ...hands.flatMap((h, i) => lay(h, `you-${i + 1}`, 0.95, (i - (n - 1) / 2) * 1.2, -0.42, n > 1 ? 1.08 : 1.9))]);
+      return build([...lay(dealer, 'dealer', 0.5, 0, n ? 0.42 : 0, 1.9), ...hands.flatMap((h, i) => lay(h, `you-${i + 1}`, 0.95, (i - (n - 1) / 2) * 1.2, -0.42, n > 1 ? 1.08 : 1.9))]);
     },
     '/glare/'() {
       // by the rules of eye.rs in glare: two curves for the lids, 22 spikes out of the pupil, each
