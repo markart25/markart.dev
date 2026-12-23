@@ -718,20 +718,17 @@
     n.className = 'notify';
     n.style.setProperty('--life', `${timeout}ms`);
     n.innerHTML = '<p class="nt-app"></p><p class="nt-title"></p><p class="nt-body"></p><span class="nt-life" aria-hidden="true"></span>';
-    n.querySelector('.nt-app').textContent = app;
-    n.querySelector('.nt-title').textContent = title;
-    const b = n.querySelector('.nt-body');
-    if (body) b.textContent = body; else b.remove();
-    if (!title) n.querySelector('.nt-title').remove();
+    for (const [part, text] of Object.entries({ app, title, body })) {
+      const p = n.querySelector(`.nt-${part}`);
+      if (text) p.textContent = text; else p.remove();
+    }
     shuffle(() => {
       [...notifyStack.children].find((x) => x.textContent === n.textContent)?.remove(); // said again, not twice
       while (notifyStack.children.length >= 3) notifyStack.firstElementChild.remove(); // never more than three on screen
       notifyStack.appendChild(n);
     });
-    let gone = false;
     const dismiss = () => {
-      if (gone) return;
-      gone = true;
+      if (n.classList.contains('is-leaving')) return;
       n.classList.add('is-leaving');
       setTimeout(() => shuffle(() => n.remove()), reduceMotion.matches ? 0 : 260);
     };
@@ -756,37 +753,40 @@
      Search, shortcuts and the wallpaper picker
      ------------------------------------------------------------------ */
   const overlays = [];
-  function makeOverlay(label, inner) {
+  const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function makeOverlay(label, inner) { // inner has a .win-close
     const ov = document.createElement('div');
     ov.className = 'overlay';
     ov.innerHTML = `<div class="win" role="dialog" aria-modal="true" aria-label="${label}">${inner}</div>`;
+    ov.querySelector('.win-close').addEventListener('click', () => closeOverlay(ov));
     ov.addEventListener('mousedown', (e) => { if (e.target === ov) { e.preventDefault(); closeOverlay(ov); } }); // or the click takes the focus it gives back
     body.appendChild(ov);
     overlays.push(ov);
     return ov;
   }
   let lastFocus = null, watcher = null;
-  function openOverlay(ov) {
-    overlays.forEach((o) => o !== ov && closeOverlay(o));
+  function openOverlay(ov, first) { // first: what gets the focus
+    overlays.forEach(closeOverlay);
     lastFocus = document.activeElement;
     void ov.offsetWidth; // the first time it was made just now, and has to be somewhere to come from
     ov.classList.add('visible');
     // Back on an Android phone closes it, like Esc, instead of leaving the page
     if (window.CloseWatcher) { watcher = new CloseWatcher(); watcher.onclose = () => closeOverlay(ov); }
     notifyStack.querySelectorAll('.notify').forEach((n) => n.click()); // a message would lie on top of it
+    first.focus();
   }
   function closeOverlay(ov) {
     if (!ov.classList.contains('visible')) return;
     ov.classList.remove('visible');
     watcher?.destroy();
-    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    lastFocus?.focus({ preventScroll: true });
     if (ov.contains(document.activeElement)) document.activeElement.blur(); // or the next key goes into a box you can't see
   }
   const openOverlayEl = () => overlays.find((o) => o.classList.contains('visible'));
 
   // --- Search ---
   const items = [
-    ...SECTIONS.map((s, i) => ({ kind: `section ${i + 1}`, name: s.name === '~' ? '~ home' : s.name, desc: s.desc, section: s.id })),
+    ...SECTIONS.map((s, i) => ({ kind: `section ${i + 1}`, name: s.name === '~' ? '~ home' : s.name, desc: s.desc, action: () => goSection(s.id) })),
     ...PROJECTS.map(([href, name, desc]) => ({ kind: 'project', name, desc, href })),
     ...RESEARCH.map(([href, name, desc]) => ({ kind: 'research', name, desc, href })),
     ...PAGES.map(([href, name, desc]) => ({ kind: 'page', name, desc, href })),
@@ -803,19 +803,19 @@
   const ALSO = {
     '~ home': 'neovim vim uk russia',
     elsewhere: 'start page new tab',
-    about: 'who are you who is mark old age live lives cv resume school gcse exams a-levels maths physics cs computer science geography french russia russian fpv drones learning timeline tools',
+    about: 'who are you who is mark old age live lives cv resume school gcse exams a-levels maths physics cs computer science geography french russia russian fpv drones learning timeline',
     projects: 'code work apps',
-    activity: 'heatmap commits contributions streak calendar github',
+    activity: 'heatmap commits contributions streak calendar',
     contact: 'email mail message discord time clock hire 88x31 badges buttons',
-    mste: 'python curses nano aur text editor',
-    vibe: 'python curses sleep caffeinate claude code',
-    shellfish: 'rust ai ollama llm shell',
+    mste: 'python curses aur text',
+    vibe: 'python curses sleep caffeinate code',
+    shellfish: 'rust ai ollama llm',
     markdots: 'dots hyprland linux arch rice waybar kitty wofi pywal config',
-    'dice-bot': 'python discord',
+    'dice-bot': 'python',
     'home server': 'homelab self-hosting docker portainer nginx nextcloud vaultwarden cloudflare linux',
     labscreen: 'homelab python portainer 3d printer raspberry pi rpi',
     'blackjack-rust': 'card game casino',
-    glare: 'webassembly wasm eye',
+    glare: 'webassembly wasm',
     'facial sentiment': 'python pytorch opencv face detection recognition neural network machine learning ml ai',
     'handheld GPS': 'c++ cpp arduino satellites electronics',
     'pico-adblocker': 'python micropython raspberry pi pihole pi-hole blocklist electronics',
@@ -825,39 +825,54 @@
     'unixporn-dots': 'hyprland rice open source pull request',
     'How compressible is English?': 'compression shannon entropy neural network python',
     'n-body simulation': 'nbody gravity stars galaxy',
-    'Anti-fingerprinting browser': 'fingerprinting firefox tracking',
+    'Anti-fingerprinting browser': 'firefox tracking',
     'What do tiny language models actually learn?': 'lm lms llm transformer neural network ai machine learning ml',
     'Scaling laws on a laptop': 'language model neural network',
     'P vs NP through SAT solvers': '3-sat dpll',
     now: 'school studying currently latest', shelf: 'reading books book games manga chainsaw man ultrakill haste',
-    uses: 'software linux arch os operating system', devices: 'laptop macbook pc hardware os operating system', stats: 'programming languages commits hours',
+    uses: 'linux arch os operating system', devices: 'laptop macbook pc hardware os operating system', stats: 'programming languages commits hours',
     solutions: 'aoc codeforces cses bio british informatics olympiad puzzles python', 'learn-linux': 'terminal shell bash commands',
-    wallpapers: 'colours colors color scheme palette background themes picker change', 'new wallpaper': 'change', terminal: 'snake blackjack games', 'light / dark': 'light mode dark mode theme', keybinds: 'shortcuts keys easter egg konami secret',
+    wallpapers: 'colours colors color scheme palette background themes picker change', 'new wallpaper': 'change', terminal: 'snake blackjack games', 'light / dark': 'light mode dark mode theme', keybinds: 'keys easter egg konami secret',
   };
   for (const it of items) it.also = ALSO[it.name] || '';
   let launcher = null, input, list, nothing, sel = 0, shown = [];
 
   const simple = (t) => t.toLowerCase().replace(/[’‘]/g, "'"); // same length, so places in the text still match
-  const score = (item, q) => {
-    if (!q) return item.late ? 0 : 100;
-    if (item.late) return Math.max(0, score({ ...item, late: 0 }, q) - item.late);
-    const name = simple(item.name), hay = simple(`${item.name} ${item.kind} ${item.desc} ${item.href || ''}`);
-    if (name.startsWith(q)) return 100 - name.length;
-    if (placeOf(name, q) >= 0) return 80 - placeOf(name, q);
-    if (placeOf(item.also, q, true) >= 0) return 65; // "laptop" is looking for the devices before "Scaling laws on a laptop"
-    const start = q.length > 2; // "pi" is not looking for "picker"
-    if (start && placeOf(item.also, q) >= 0) return 60;
-    if (name.includes(q)) return 55; // "arch" is not looking for "research"
-    if (placeOf(hay, q, !start) >= 0) return 50;
-    if (hay.includes(q)) return 10;
-    const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, ''), short = letters(q);
-    return short.length > 2 && letters(name).includes(short) ? 20 : 0;
+  const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, '');
+  // does the q at this place start a word? "rust" is not looking for "trust". whole: and end it too, give or take an s
+  const inWord = /^[\p{L}\p{N}]/u;
+  const isWord = (text, q, at, whole) => {
+    const before = text[at - 1] || '', after = text.slice(at + q.length).replace(q.length > 2 ? /^s/ : '', '');
+    return !inWord.test(before) && !(whole && inWord.test(after));
   };
+  // the first place where q does that
+  const placeOf = (text, q, whole) => {
+    let at = text.indexOf(q);
+    while (at >= 0 && !isWord(text, q, at, whole)) at = text.indexOf(q, at + 1);
+    return at;
+  };
+  // the best place for q: the word itself, or else the start of one, or anywhere
+  const anywhere = (text, q) => [placeOf(text, q, true), placeOf(text, q), text.indexOf(q)].find((at) => at >= 0) ?? -1;
+
+  // how well a thing fits what was typed: 0 is not at all, and up to 10 counts only when nothing else is found
+  const fit = (item, q) => {
+    const name = simple(item.name), at = placeOf(name, q), hay = simple(`${item.name} ${item.kind} ${item.desc} ${item.href || ''}`);
+    const short = q.length < 3; // "pi" is not looking for "picker"
+    if (name.startsWith(q)) return 100 - name.length;
+    if (at >= 0) return 80 - at;
+    if (placeOf(item.also, q, true) >= 0) return 65; // "laptop" is looking for the devices before "Scaling laws on a laptop"
+    if (!short && placeOf(item.also, q) >= 0) return 60;
+    if (name.includes(q)) return 55; // "arch" is not looking for "research"
+    if (placeOf(hay, q, short) >= 0) return 50;
+    if (hay.includes(q)) return 10;
+    return letters(q).length > 2 && letters(name).includes(letters(q)) ? 20 : 0;
+  };
+  const score = (item, q) => Math.max(0, fit(item, q) - (item.late || 0));
   // Several words can stand anywhere, in any order: "rust projects", "how to install mste"
   const SMALL = /^(an?|all|and|any|are|at|can|did|do|does|for|from|go|have|he|his|how|i|in|is|it|made?|mark('?s)?|my|of|on|other|she|her|the|their|there|they|this|to|use|vs|was|what('?s)?|when|where|which|who|why|with|you|your)$/;
-  const wordsOf = (q) => { const all = [...new Set(q.split(/\s+/).filter(Boolean))], big = all.filter((w) => !SMALL.test(w)); return big.length ? big : all; };
+  const wordsOf = (q) => { const all = q.split(/\s+/), big = all.filter((w) => !SMALL.test(w)); return big.length ? big : all; };
   const one = (w) => (w.length > 3 ? w.replace(/s$/, '') : w); // "projects" is looking for "project" too
-  const scoreAll = (item, words) => { const s = words.map((w) => score(item, one(w))); return s.length && s.every((x) => x > 10) ? s.reduce((a, b) => a + b) / s.length / 2 : 0; };
+  const scoreAll = (item, words) => { const s = words.map((w) => score(item, one(w))); return s.every((x) => x > 10) ? s.reduce((a, b) => a + b) / s.length / 2 : 0; };
 
   // Search inside pages: /search.json is every page's text, split at its
   // headings (tools/site/build.mjs). Fetched the first time the launcher
@@ -866,76 +881,57 @@
   let pageText = null, textFailed = false;
   function loadPageText() {
     if (pageText) return;
-    pageText = [];
     textFailed = false;
-    fetch('/search.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((d) => {
-      pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, simple(body)]) }));
-    }).catch(() => { pageText = null; textFailed = true; }) // try again the next time it opens
-      .then(() => { if (launcher?.classList.contains('visible') && input.value.trim()) renderLauncher(); });
+    file('/search.json')
+      .then((d) => { pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, simple(body)]) })); }, () => { textFailed = true; })
+      .then(() => { if (launcher.classList.contains('visible') && input.value.trim()) renderLauncher(); });
   }
-  // where q starts a word, or else anywhere: "rust" is not looking for "trust". whole: and ends it, give or take an s
-  const inWord = /^[\p{L}\p{N}]/u;
-  const placeOf = (text, q, whole) => {
-    let at = text.indexOf(q);
-    while (at >= 0 && (inWord.test(text[at - 1] || '') || (whole && inWord.test(text.slice(at + q.length).replace(q.length > 2 ? /^s/ : '', ''))))) at = text.indexOf(q, at + 1);
-    return at;
-  };
-  const anywhere = (text, q) => { const at = placeOf(text, q); return at < 0 ? text.indexOf(q) : at; };
   function inPages(q, words) {
-    if (!pageText) return [];
-    for (const [w, find] of [[[q], placeOf], [[q], anywhere], [words.map(one), placeOf]]) {
-      const hits = find === anywhere && q.length < 3 ? [] : hitsIn(w, find); // "ml" is not looking for "html"
-      if (hits.length) return hits;
-    }
-    return [];
+    let hits = hitsIn([q], placeOf);
+    if (!hits.length && q.length > 2) hits = hitsIn([q], anywhere); // "ml" is not looking for "html"
+    return hits.length ? hits : hitsIn(words.map(one), placeOf);
   }
   // how much a text is about w: a long one says everything once, and "example" is hardly "exam"
   const weight = (text, w) => {
     let n = 0;
-    for (let at = -1; (at = text.indexOf(w, at + 1)) >= 0;) n += placeOf(text.slice(Math.max(0, at - 1), at + w.length + 2), w, true) >= 0 ? 4 : 1;
+    for (let at = -1; (at = text.indexOf(w, at + 1)) >= 0;) n += isWord(text, w, at, true) ? 4 : 1;
     return n / (1 + text.length / 2000);
   };
   function hitsIn(words, find) {
-    const out = [], many = words.length > 1;
-    for (const page of pageText) for (const [h, body, low] of page.s) {
-      const head = simple(h), inHead = words.some((w) => find(head, w) >= 0);
-      // the words the heading and the page's name leave for the text
-      const rest = words.filter((w) => find(head, w) < 0 && !(many && find(simple(page.t), w) >= 0));
-      const w = rest[0] || (inHead ? '' : words.find((x) => find(low, x) >= 0));
-      if (w === undefined || rest.some((x) => find(low, x) < 0)) continue;
-      if (!w) { // the heading itself
-        out.push({
-          kind: 'in page', part: h, name: `${page.t} › ${h}`, page, s: 99,
-          desc: body.length > 110 ? `${body.slice(0, body.lastIndexOf(' ', 110))}…` : body,
-          href: `${page.u}#:~:text=${encodeURIComponent(h).replace(/-/g, '%2D')}`,
+    const out = [], best = (a, b) => b.s - a.s;
+    for (const page of pageText || []) {
+      const hits = [];
+      for (const [h, body, low] of page.s) {
+        const head = simple(h), inHead = words.some((w) => find(head, w) >= 0);
+        // the words the heading and the page's name leave for the text
+        const rest = words.filter((w) => find(head, w) < 0 && !(words.length > 1 && find(simple(page.t), w) >= 0));
+        const w = rest[0] || (inHead ? '' : words.find((x) => find(low, x) >= 0)); // '': it is the heading itself
+        if (w === undefined || rest.some((x) => find(low, x) < 0)) continue;
+        // the snippet: whole words around the match, or the beginning
+        const at = w && anywhere(low, w);
+        let a = Math.max(0, at - 40), b = Math.min(body.length, w ? at + w.length + 70 : 110);
+        if (a > 0) a = body.indexOf(' ', a) + 1;
+        if (b < body.length) b = body.lastIndexOf(' ', b);
+        // the fragment: the matched words in full, so the browser can find them
+        const from = body.lastIndexOf(' ', at) + 1, to = body.indexOf(' ', at + w.length);
+        const text = w ? body.slice(from, to < 0 ? body.length : to).replace(/[.,;:!?)”’"]+$/, '') : h;
+        hits.push({
+          kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t, s: !w ? 2000 : inHead ? 1000 : weight(low, w),
+          desc: `${a > 0 ? '…' : ''}${body.slice(a, b)}${b < body.length ? '…' : ''}`,
+          href: `${page.u}#:~:text=${encodeURIComponent(text).replace(/-/g, '%2D')}`,
         });
-        continue;
       }
-      // the snippet: whole words around the match
-      const whole = placeOf(low, w, true), at = whole < 0 ? find(low, w) : whole;
-      let a = Math.max(0, at - 40), b = Math.min(body.length, at + w.length + 70);
-      if (a > 0) a = body.indexOf(' ', a) + 1;
-      if (b < body.length) b = body.lastIndexOf(' ', b);
-      // the fragment: the matched words in full, so the browser can find them
-      let fa = body.lastIndexOf(' ', at) + 1, fb = body.indexOf(' ', at + w.length);
-      if (fb < 0) fb = body.length;
-      const frag = body.slice(fa, fb).replace(/[.,;:!?)”’"]+$/, '');
-      out.push({
-        kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t, page, s: inHead ? 98 : Math.min(97, weight(low, w)),
-        desc: `${a > 0 ? '…' : ''}${body.slice(a, b)}${b < body.length ? '…' : ''}`,
-        href: `${page.u}#:~:text=${encodeURIComponent(frag).replace(/-/g, '%2D')}`,
-      });
+      out.push(...hits.sort(best).slice(0, 2)); // two places from a page at most
     }
-    // headings first, then where it is said most; two places from a page at most
-    const from = new Map(), more = (p) => from.set(p, (from.get(p) || 0) + 1).get(p);
-    return out.sort((x, y) => y.s - x.s).filter((x) => more(x.page) <= 2).slice(0, 12);
+    return out.sort(best).slice(0, 12); // headings first, then where it is said most
   }
 
   function found(q, words) {
+    if (!q) return items.filter((it) => !it.late);
     const named = items.map((it) => ({ it, s: score(it, q) || scoreAll(it, words) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
-    const good = named.filter((x) => x.s > 10), out = good.map((x) => x.it);
-    if (q.length > 2 || (q.length > 1 && !good.length)) out.push(...inPages(q, words));
-    return out.length ? out : named.map((x) => x.it);
+    const out = named.filter((x) => x.s > 10).map((x) => x.it);
+    if (q.length > 2 || (q.length > 1 && !out.length)) out.push(...inPages(q, words));
+    return out.length ? out : named.map((x) => x.it); // "lake" finds "bluelake", but only if no page has it
   }
 
   // how many letters are wrong, missing, extra or swapped
@@ -954,7 +950,7 @@
     const off = (it, q) => {
       if (score(it, one(q)) > 10) return 0;
       if (q.length < 4) return 3;
-      const s = Math.min(...simple(`${it.name} ${it.name.replace(/\W/g, '')} ${it.kind} ${it.desc} ${it.also}`).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).map((w) => slips(q, w)));
+      const s = Math.min(...simple(`${it.name} ${letters(it.name)} ${it.kind} ${it.desc} ${it.also}`).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).map((w) => slips(q, w)));
       return s <= (q.length > 7 ? 2 : 1) ? s : 3;
     };
     return items.map((it) => ({ it, s: words.reduce((n, w) => n + off(it, w), 0) }))
@@ -965,7 +961,7 @@
   function marked(el, text, q, words) {
     const low = simple(text);
     let from = 0;
-    for (const [at, w] of (low.includes(q) ? [q] : words.map(one)).map((w) => [w ? anywhere(low, w) : -1, w]).sort((a, b) => a[0] - b[0])) {
+    for (const [at, w] of (low.includes(q) ? [q] : words.map(one)).filter(Boolean).map((w) => [anywhere(low, w), w]).sort((a, b) => a[0] - b[0])) {
       if (at < from) continue;
       const hit = document.createElement('b');
       hit.className = 'li-hit';
@@ -977,52 +973,43 @@
   }
 
   function renderLauncher() {
-    const q = simple(input.value.trim()).replace(/[?!.,]+$/, ''), words = wordsOf(q);
+    const q = simple(input.value).replace(/[?!.,\s]+$/, '').trimStart(), words = wordsOf(q);
     shown = found(q, words);
-    sel = Math.min(sel, Math.max(0, shown.length - 1));
     list.textContent = nothing.textContent = '';
     if (!shown.length) {
-      const waiting = pageText && !pageText.length; // search.json is still on its way
+      const waiting = !pageText && !textFailed; // search.json is still on its way
       if (!waiting) shown = nearly(words);
-      sel = 0;
       const li = document.createElement('li');
       li.className = 'launch-empty';
       li.textContent = waiting ? `looking for “${input.value}” inside the pages…` : `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}${shown.length ? '. close to it:' : ''}`;
       list.appendChild(li);
       nothing.textContent = li.textContent;
-      input.setAttribute('aria-activedescendant', '');
-      if (!shown.length) return;
     }
     shown.forEach((it, i) => {
-      const li = document.createElement('li');
-      li.setAttribute('role', 'presentation');
-      const row = document.createElement('div');
+      const row = document.createElement('li');
       row.className = it.kind === 'in page' ? 'launch-item launch-text' : 'launch-item';
       row.id = `launch-${i}`;
       row.setAttribute('role', 'option');
-      row.setAttribute('aria-selected', String(i === sel));
       row.innerHTML = '<span class="li-kind"></span><span class="li-name"></span><span class="li-desc"></span>';
       row.children[0].textContent = it.kind;
       marked(row.children[1], it.name, q, words);
-      marked(row.children[2], it.desc || '', q, words);
+      marked(row.children[2], it.desc, q, words);
       row.addEventListener('mousemove', () => { if (sel !== i) { sel = i; mark(); } });
       row.addEventListener('click', () => run(it));
-      li.appendChild(row);
-      list.appendChild(li);
+      list.appendChild(row);
     });
     mark();
   }
   function mark() {
-    [...list.querySelectorAll('.launch-item')].forEach((r, i) => r.setAttribute('aria-selected', String(i === sel)));
-    const cur = list.querySelector(`#launch-${sel}`);
-    input.setAttribute('aria-activedescendant', cur ? cur.id : '');
-    cur?.scrollIntoView({ block: 'nearest' });
+    const rows = list.querySelectorAll('.launch-item');
+    rows.forEach((r, i) => r.setAttribute('aria-selected', i === sel));
+    input.setAttribute('aria-activedescendant', rows[sel]?.id || '');
+    rows[sel]?.scrollIntoView({ block: 'nearest' });
   }
   function run(it) {
     closeOverlay(launcher);
     if (it.action) it.action();
     else if (it.external) window.open(it.href, '_blank', 'noopener');
-    else if (it.section) goSection(it.section);
     else visit(it.href, { part: it.part });
   }
   // to a section of the home page, from anywhere
@@ -1046,15 +1033,12 @@
         <div class="launch-foot"><span>↑↓ move</span><span>⏎ open</span><span>esc close</span></div>`);
       input = launcher.querySelector('input');
       list = launcher.querySelector('ul');
-      launcher.querySelector('.launch-close').addEventListener('click', () => closeOverlay(launcher));
       nothing = launcher.querySelector('[role="status"]'); // says it when nothing matches: the results speak for themselves
       input.addEventListener('input', () => { sel = 0; renderLauncher(); });
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown' || (/^[nj]$/.test(e.key) && e.ctrlKey)) { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); mark(); }
-        else if (e.key === 'ArrowUp' || (e.key === 'p' && e.ctrlKey) || (e.key === 'k' && e.ctrlKey && sel)) { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(1, shown.length); mark(); }
+        const down = e.key === 'ArrowDown' || (e.ctrlKey && /^[nj]$/.test(e.key)), up = e.key === 'ArrowUp' || (e.ctrlKey && (e.key === 'p' || (e.key === 'k' && sel)));
+        if (down || up) { e.preventDefault(); sel = (sel + (down ? 1 : -1) + shown.length) % (shown.length || 1); mark(); }
         else if (e.key === 'Enter') { e.preventDefault(); if (shown[sel]) run(shown[sel]); }
-        else if (e.key === 'Escape') { e.preventDefault(); closeOverlay(launcher); }
-        else if (e.key === 'Tab') { e.preventDefault(); }
       });
     }
     input.value = '';
@@ -1062,13 +1046,11 @@
     sel = 0;
     renderLauncher();
     loadPageText();
-    openOverlay(launcher);
-    input.focus();
+    openOverlay(launcher, input);
   }
 
   // --- Shortcuts ---
   let keys = null;
-  const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   function openKeys() {
     if (!keys) {
       keys = makeOverlay('Keyboard shortcuts', `
@@ -1092,10 +1074,8 @@
           <li><kbd>?</kbd><span>this sheet</span></li>`}
         </ul>
         <p class="keys-hint">drag a shape to turn it. also try <span class="keys-code">↑↑↓↓←→←→BA</span></p>`);
-      keys.querySelector('.win-close').addEventListener('click', () => closeOverlay(keys));
     }
-    openOverlay(keys);
-    requestAnimationFrame(() => keys.querySelector('.win-close').focus());
+    openOverlay(keys, keys.querySelector('.win-close'));
   }
 
   // --- Wallpaper picker ---
@@ -1108,7 +1088,7 @@
     if (!walls) {
       walls = makeOverlay('Pick a wallpaper', `
         <div class="win-head"><span class="wh-path">~/wallpapers</span>
-          <span class="wh-right"><span class="wp-count">${W.list.length} wallpapers</span><button class="win-btn win-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
+          <span class="wh-right"><span class="wp-count">${W.list.length} wallpapers</span><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
         <ul class="wp-grid" role="list"></ul>
         <div class="wp-foot">
           <button class="win-btn wp-random" type="button"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>random <kbd>w</kbd></button>
@@ -1117,83 +1097,58 @@
         </div>`);
       walls.classList.add('wp-overlay');
       const grid = walls.querySelector('.wp-grid');
-      W.list.forEach((url) => {
-        const li = document.createElement('li');
-        const b = document.createElement('button');
+      const tiles = W.list.map((url) => {
+        const li = document.createElement('li'), b = document.createElement('button');
         b.type = 'button';
         b.className = 'wp-item';
-        b.dataset.url = url;
         b.innerHTML = '<img alt="" width="480" height="300" loading="lazy" decoding="async"><span class="wp-name"></span>';
         b.querySelector('img').src = W.thumb(url);
         b.querySelector('.wp-name').textContent = W.name(url);
         b.setAttribute('aria-label', `Wallpaper: ${W.name(url)}`);
-        li.appendChild(b);
-        grid.appendChild(li);
+        b.addEventListener('click', () => {
+          tiles.forEach((x) => x.classList.toggle('is-loading', x === b));
+          W.set(url, { announce: false, done: () => b.classList.remove('is-loading') });
+        });
+        li.append(b);
+        grid.append(li);
+        return b;
       });
       grid.style.setProperty('--half', Math.ceil(W.list.length / 2)); // two even rows on a big screen
       const mark = () => {
-        const cur = W.current();
-        if (document.activeElement?.matches('.wp-item.is-current')) grid.querySelector(`[data-url="${cur}"]`)?.focus(); // w: the keys go on from the new one
-        grid.querySelectorAll('.wp-item').forEach((b) => {
-          const on = b.dataset.url === cur;
-          b.classList.toggle('is-current', on);
-          b.setAttribute('aria-pressed', on);
-        });
+        const now = tiles[W.list.indexOf(W.current())];
+        if (document.activeElement?.matches('.wp-item.is-current')) now?.focus(); // w: the keys go on from the new one
+        tiles.forEach((b) => { b.classList.toggle('is-current', b === now); b.setAttribute('aria-pressed', b === now); });
+        if (walls.classList.contains('visible')) now?.scrollIntoView({ block: 'nearest' });
       };
-      walls.markCurrent = mark;
-      grid.addEventListener('click', (e) => {
-        const b = e.target.closest('.wp-item');
-        if (!b) return;
-        grid.querySelectorAll('.wp-item').forEach((x) => x.classList.toggle('is-loading', x === b));
-        W.set(b.dataset.url, { announce: false, done: () => { b.classList.remove('is-loading'); mark(); } });
-      });
+      mark();
+      document.addEventListener('wallpaper-change', mark);
       walls.querySelector('.wp-random').addEventListener('click', () => W.reroll());
-      walls.querySelector('.wp-share').addEventListener('click', () => copyWallLink());
-      walls.querySelector('.win-close').addEventListener('click', () => closeOverlay(walls));
-      document.addEventListener('wallpaper-change', () => { mark(); if (walls.classList.contains('visible')) grid.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' }); });
+      walls.querySelector('.wp-share').addEventListener('click', copyWallLink);
       // arrow keys move through the grid by its real column count
       grid.addEventListener('keydown', (e) => {
-        const items = [...grid.querySelectorAll('.wp-item')];
-        const i = items.indexOf(document.activeElement);
-        if (i < 0) return;
-        const top = items[0].offsetTop;
-        const cols = Math.max(1, items.filter((b) => b.offsetTop === top).length);
+        const i = tiles.indexOf(document.activeElement), row = (b) => b.offsetTop;
+        const cols = tiles.filter((b) => row(b) === row(tiles[0])).length;
         const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, l: 1, h: -1, j: cols, k: -cols }[e.key];
-        if (!step || e.ctrlKey || e.metaKey) return;
+        if (i < 0 || !step || e.ctrlKey || e.metaKey) return;
         e.preventDefault();
-        const to = Math.min(items.length - 1, Math.max(0, i + step));
-        if (Math.abs(step) === 1 || items[to].offsetTop !== items[i].offsetTop) items[to].focus(); // up from the top row stays there
+        const to = tiles[Math.min(tiles.length - 1, Math.max(0, i + step))];
+        if (Math.abs(step) === 1 || row(to) !== row(tiles[i])) to.focus(); // up from the top row stays there
       });
     }
-    walls.markCurrent();
-    openOverlay(walls);
-    requestAnimationFrame(() => (walls.querySelector('.wp-item.is-current') || walls.querySelector('.wp-item'))?.focus({ preventScroll: false }));
+    openOverlay(walls, walls.querySelector('.wp-item.is-current') || walls.querySelector('.wp-item'));
   }
 
   // Copy a link to this page with the current wallpaper baked in (?wall=…)
   async function copyWallLink() {
-    const W = window.__wall;
-    if (!W?.link) return null;
-    const url = W.link();
+    const W = window.__wall, url = W.link();
     let ok = false;
-    try { await navigator.clipboard.writeText(url); ok = true; } catch {
-      // older browsers / non-secure origins
-      const t = document.createElement('textarea');
-      t.value = url;
-      t.setAttribute('readonly', '');
-      t.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-      document.body.appendChild(t);
-      t.select();
-      try { ok = document.execCommand('copy'); } catch {}
-      t.remove();
-    }
+    try { await navigator.clipboard.writeText(url); ok = true; } catch {}
     notify({
       app: 'clipboard',
       title: ok ? 'wallpaper link copied' : 'couldn’t copy the link',
       body: ok ? `anyone opening it gets ${W.name(W.current())} · ?wall=${W.slug(W.current())}` : url,
       timeout: ok ? 3200 : 8000,
     });
-    return ok ? url : null;
   }
 
   document.addEventListener('click', (e) => { if (e.target.closest('.bar [data-launch]')) openLauncher(); });
@@ -1209,7 +1164,7 @@
   /* ------------------------------------------------------------------
      Keys that work everywhere
      ------------------------------------------------------------------ */
-  let gMode = false, gTimer = 0;
+  let lastG = -1e3; // when g was pressed: it waits a second for the next key
   document.addEventListener('keydown', (e) => {
     // an open pop-up dialog (the colour export on /wallpapers) owns the keyboard:
     // its Esc closes just the dialog, and no shortcut reaches the page behind it
@@ -1222,33 +1177,32 @@
     }
     let ov = openOverlayEl();
     const plainKey = !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target);
+    // Ctrl+K works from inside a text box too; / there is just a slash
+    if ((e.key === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey) || (e.key === '/' && plainKey)) {
+      e.preventDefault();
+      if (ov !== launcher) openLauncher();
+      return;
+    }
     // the keys on the sheet work while you read it: it closes and they do what it says
-    if (ov && ov === keys && plainKey && /^[1-7jktwWdfgGpn{}/]$/.test(e.key)) {
+    if (ov === keys && plainKey && /^[1-7jktwWdfgGpn{}]$/.test(e.key)) {
       if (typing(lastFocus)) lastFocus = null; // or the letter lands in there
       closeOverlay(ov);
       ov = null;
     }
     if (ov) {
-      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && plainKey)) { e.preventDefault(); if (ov !== launcher) { closeOverlay(ov); openLauncher(); } return; }
       if (e.key === 'Escape' || (plainKey && (e.key === 'q' || (ov === keys && e.key === '?')))) { e.preventDefault(); closeOverlay(ov); }
-      if (ov === walls && e.key === 'w' && !typing(e.target)) { e.preventDefault(); window.__wall?.reroll(); }
-      if (ov === walls && e.key === 'c' && !e.ctrlKey && !e.metaKey && !typing(e.target)) { e.preventDefault(); copyWallLink(); }
-      if (e.key === 'Tab' && ov !== launcher) { // stays among its own buttons
-        const all = [...ov.querySelectorAll('button, input, a[href], [tabindex="0"]')].filter((b) => b.offsetWidth), at = all.indexOf(document.activeElement), to = (at + (e.shiftKey ? -1 : 1) + all.length) % all.length;
-        if (at < 0 || Math.abs(to - at) !== 1) { e.preventDefault(); all[at < 0 ? 0 : to]?.focus(); }
+      else if (ov === walls && plainKey && e.key === 'w') { e.preventDefault(); window.__wall.reroll(); }
+      else if (ov === walls && plainKey && e.key === 'c') { e.preventDefault(); copyWallLink(); }
+      else if (e.key === 'Tab') { // stays among its own buttons
+        e.preventDefault();
+        const all = [...ov.querySelectorAll('button, input, [tabindex="0"]')].filter((b) => b.offsetWidth);
+        all[(all.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
       }
       return;
     }
-    if (e.altKey) return;
 
-    // Ctrl+K works from inside a text box too; / there is just a slash
-    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.ctrlKey && !e.metaKey && !typing(e.target))) {
-      e.preventDefault();
-      openLauncher();
-      return;
-    }
     if (e.key === 'Escape' && !alone && typing(e.target) && !e.defaultPrevented && !e.isComposing) { e.target.blur(); return; } // out of the box: the keys are the page's again
-    if (typing(e.target) || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (!plainKey || e.defaultPrevented) return;
     // nothing has the keys (you clicked the dust, or f hid what had them): they are for the page
     if (page && roomy() && e.target === body && /^( |Arrow|Page|Home|End)/.test(e.key)) page.el.querySelector('.win-scroll')?.focus({ preventScroll: true });
     if (e.key === '?') { e.preventDefault(); openKeys(); return; }
@@ -1257,19 +1211,14 @@
     if (root.classList.contains('bare') && (e.key === 'Escape' || e.key === 'q')) { bare(false); return; }
     if (page && (e.key === 'q' || e.key === 'Escape')) { e.preventDefault(); closePage(); return; }
 
-    if (e.key === 'g' && !gMode) {
-      gMode = true;
-      clearTimeout(gTimer);
-      gTimer = setTimeout(() => (gMode = false), 1000);
-      return;
-    }
-    if (gMode) {
-      gMode = false;
+    if (performance.now() - lastG < 1000) {
+      lastG = -1e3;
       const id = { h: 'home', p: 'projects', c: 'contact', r: 'research', a: 'about' }[e.key];
       if (id) { e.stopImmediatePropagation(); goSection(id); }
       else if (e.key === 'g') toEnd(-1);
       return;
     }
+    if (e.key === 'g') { lastG = performance.now(); return; }
     if (e.key === 'd') { window.__theme.toggle(); return; }
     if (alone) return;
     if (e.key === 'f' && Dust.ok && roomy()) bare(!root.classList.contains('bare'));
@@ -1310,55 +1259,52 @@
   /* ------------------------------------------------------------------
      What this browser has seen before
      ------------------------------------------------------------------ */
+  // What localStorage held when this tab was opened. The pages go on writing to
+  // it, so the tab keeps a copy in sessionStorage until it closes.
+  const atFirst = (key, copy) => {
+    let was = null;
+    try {
+      was = sessionStorage.getItem(copy);
+      if (was === null) { was = localStorage.getItem(key) || ''; sessionStorage.setItem(copy, was); }
+    } catch {}
+    return was || '';
+  };
+  const ukTime = (date) => date.toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16);
+  const isTime = (t) => /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(t);
+
   /* When this browser last opened the site, as 'YYYY-MM-DD HH:MM' in UK time
      (the same clock as the commit times in /stats.json), or '' on a first
-     visit. Kept in localStorage and never sent anywhere. It is read once per
-     tab session, so "since you were last here" means the same thing on
-     every page until the tab closes. */
-  let since = '';
-  try {
-    const s = sessionStorage.getItem('since');
-    if (s === null) { since = localStorage.getItem('last-visit') || ''; sessionStorage.setItem('since', since); } else since = s;
-    // the start page opens all day long: it doesn't count as visiting the site
-    if (!('noVisit' in body.dataset)) localStorage.setItem('last-visit', new Date().toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16));
-  } catch {}
-  if (!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(since)) since = '';
+     visit. Never sent anywhere. */
+  let since = atFirst('last-visit', 'since');
+  if (!isTime(since)) since = '';
+  // the start page opens all day long: it doesn't count as visiting the site
+  if (!('noVisit' in body.dataset)) try { localStorage.setItem('last-visit', ukTime(new Date())); } catch {}
 
   /* The site only changes when the home server pulls a new image, so a
      commit made before the last visit can still be new to the visitor if it
      went live afterwards. So the browser also remembers which build of the
      data it last saw: when /stats.json was generated (seen-build) and the
-     page dates in /updated.json (seen-updated). Both are fixed for the tab
-     session, like `since`. sinceData is the earlier of the last visit and
-     that build's time: commits after it are new to this visitor. */
-  let sinceData = since, seenUpdated = null;
-  try {
-    let b = sessionStorage.getItem('since-build');
-    if (b === null) { b = localStorage.getItem('seen-build') || ''; sessionStorage.setItem('since-build', b); }
-    let u = sessionStorage.getItem('since-updated');
-    if (u === null) { u = localStorage.getItem('seen-updated') || ''; sessionStorage.setItem('since-updated', u); }
-    const built = b ? new Date(b).toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16) : '';
-    if (since && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(built) && built < since) sinceData = built;
-    if (u) seenUpdated = JSON.parse(u);
-  } catch {}
+     page dates in /updated.json (seen-updated). sinceData is the earlier of
+     the last visit and that build's time: commits after it are new to this
+     visitor. */
+  const built = ukTime(new Date(atFirst('seen-build', 'since-build')));
+  const sinceData = isTime(built) && built < since ? built : since;
+  let seenUpdated = null;
+  try { seenUpdated = JSON.parse(atFirst('seen-updated', 'since-updated') || 'null'); } catch {}
   const sawUpdated = (map) => { try { if (map && Object.keys(map).length) localStorage.setItem('seen-updated', JSON.stringify(map)); } catch {} };
 
-  // /stats.json, fetched once per page however many scripts want it. One that failed is asked for again
-  let statsP = null;
-  const stats = () => (statsP ||= fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-    .then((s) => { if (!s) statsP = null; try { if (s?.generated) localStorage.setItem('seen-build', s.generated); } catch {} return s; }));
-
-  // the same for /contributions.json and /updated.json
+  // A file of data, fetched once however many scripts want it. One that failed is asked for again
   const files = {};
   const file = (path) => (files[path] ||= fetch(path, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path}: ${r.status}`))))
     .catch((e) => { delete files[path]; throw e; }));
+  const stats = () => file('/stats.json').then((s) => { try { localStorage.setItem('seen-build', s.generated); } catch {} return s; }, () => null);
 
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     since, sinceData, seenUpdated, sawUpdated, stats, file,
     reduceMotion, roomy, zoom, wide, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
     SITE: { PROJECTS, RESEARCH, PAGES },
     visit, markSection, sectionIn, stay, slips,
-    overlayOpen: () => !!openOverlayEl() || !!document.querySelector('dialog[open], .lightbox.visible'),
+    overlayOpen: () => !!(openOverlayEl() || document.querySelector('dialog[open], .lightbox.visible')),
     get reading() { return !!page; },
   }));
 
