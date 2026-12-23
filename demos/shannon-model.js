@@ -23,9 +23,10 @@
   };
 
   async function load(base) {
+    const get = (file) => fetch(base + file).then((r) => (r.ok ? r : Promise.reject(new Error(`${file}: ${r.status}`)))); // an error page would be read as weights
     const [meta, buf] = await Promise.all([
-      fetch(base + 'model.json').then((r) => r.json()),
-      fetch(base + 'model.bin').then((r) => r.arrayBuffer()),
+      get('model.json').then((r) => r.json()),
+      get('model.bin').then((r) => r.arrayBuffer()),
     ]);
     const u16 = new Uint16Array(buf), all = new Float32Array(u16.length);
     for (let i = 0; i < u16.length; i++) all[i] = half(u16[i]);

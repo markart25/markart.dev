@@ -115,6 +115,7 @@ html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
 .desk.no-dust:is(.reading, :has(> body:not(.home))) { --fade: var(--thin) 36%, var(--thick) 52%; }
 .no-dust body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--fade)), var(--picture, none) center / cover; }
 html:not(.js) :is(#dust, .bar button) { display: none; } /* they do nothing without it */
+html:not(.js) .demo-head::after { content: "needs JavaScript"; color: var(--warn); }
 
 ::selection { background: var(--accent); color: var(--on-accent); }
 ::highlight(found) { background: var(--accent); color: var(--on-accent); }

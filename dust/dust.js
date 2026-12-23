@@ -411,13 +411,15 @@
     return Promise.all(list);
   };
 
-  let first = true, asked = null, startedAt = 0, loop = 0;
+  let first = true, asked = null, wanted = null, startedAt = 0, loop = 0;
   const lacking = new Set(); // shapes made without what they are made from
   async function show(name) {
     if (name === asked) return;
-    asked = name;
+    asked = wanted = name;
     bring();
-    try { await needs(name); if (lacking.delete(name)) shapes.delete(name); } catch (e) { lacking.add(name); console.warn('dust:', e); }
+    const all = needs(name), mine = name; // three seconds, then it goes on without, and is made again when the rest is there
+    try { await Promise.race([all, new Promise((_, no) => setTimeout(no, 3000, 'slow'))]); if (lacking.delete(name)) shapes.delete(name); }
+    catch (e) { lacking.add(name); if (e === 'slow') all.then(() => { if (wanted === mine) { asked = null; show(mine); } }, () => {}); else console.warn('dust:', e); }
     if (asked !== name || stopped) return;
     if (!innerWidth) { addEventListener('resize', () => { if (asked === name) { asked = null; show(name); } }, { once: true }); return; } // a tab opened in the background may not have a size yet
     if (WORDS.has(name)) root.classList.toggle('no-words', !ready(name)); // then the heading is shown as text

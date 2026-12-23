@@ -19,12 +19,10 @@ let FEED_EVENTS = [];
   // max-age for the events endpoint — unauthenticated GitHub is 60 req/hr/IP,
   // and conditional requests still count against it without an auth header.
   const json = (r) => (r.ok ? r.json() : null);
-  const asked = Promise.race([ // some networks never answer for GitHub
-    fetch(`https://api.github.com/users/${user}/events/public`).then(json).catch(() => null),
-    new Promise((done) => setTimeout(done, 8000)),
-  ]);
+  const soon = (p) => Promise.race([p, new Promise((done) => setTimeout(done, 8000))]);
+  const asked = soon(fetch(`https://api.github.com/users/${user}/events/public`).then(json).catch(() => null)); // some networks never answer for GitHub
   // the graph and the numbers don't wait for GitHub
-  const contribs = await (window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json', { cache: 'no-cache' }).then(json)).catch(() => null);
+  const contribs = await soon((window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json', { cache: 'no-cache' }).then(json)).catch(() => null));
   const stats = contribs?.contributions?.length ? null : await STATS;
   const days = contribs?.contributions?.length ? contribs.contributions : stats?.history?.length ? yearFrom(stats) : null;
   STATS.then((s) => buildNums(days && { contributions: days }, s));
@@ -38,7 +36,7 @@ let FEED_EVENTS = [];
   let events = Array.isArray(answer) ? answer : [];
   // GitHub doesn't promise an order (pushes from one day can come back
   // oldest-first), so sort newest-first before anything reads "the latest".
-  events = events.filter((e) => e && e.created_at && e.repo)
+  events = events.filter((e) => e?.type && e.repo?.name && Date.parse(e.created_at)) // one odd one would stop the whole list
     .sort((x, y) => (x.created_at < y.created_at ? 1 : x.created_at > y.created_at ? -1 : 0));
   FEED_EVENTS = events;
 
@@ -843,7 +841,7 @@ const DayPop = (() => {
     c.classList.add('is-picked');
     io.disconnect(); io.observe(c);
     const date = c.dataset.date;
-    const stats = await STATS;
+    const stats = await STATS || await window.Desk?.stats?.(); // if they failed, once more
     if (cell !== c) return; // another square was picked while this loaded
     fill(date, stats);
     pop.hidden = false;
@@ -982,7 +980,7 @@ const DayPop = (() => {
     }
 
     if (!listed) {
-      pop.append(el('p', 'dp-empty', day.count
+      pop.append(el('p', 'dp-empty', !stats ? 'The details for this day didn’t load.' : day.count
         ? 'Nothing to list here: the details for this day aren’t in the public data this site reads.'
         : 'A quiet day.'));
     }

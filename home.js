@@ -430,13 +430,14 @@
       stars: (r) => `${r.stars} star${r.stars === 1 ? '' : 's'}`,
       bytes: (r) => `${kb(r.bytes)} of code`,
     };
-    let statsP = null, byMouse = false;
+    let byMouse = false;
     sortSel.addEventListener('pointerdown', () => { byMouse = true; });
     sortSel.addEventListener('keydown', () => { byMouse = false; });
     sortSel.addEventListener('change', async () => {
-      const key = sortSel.value;
-      const stats = key && key !== 'name' ? await (statsP ||= (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null))) : null;
+      let key = sortSel.value;
+      const byNumber = key && key !== 'name', stats = byNumber ? await (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)) : null;
       if (key !== sortSel.value) return; // chosen again while the numbers were on their way
+      if (byNumber && !stats) { sortSel.value = key = ''; Desk.notify({ app: 'projects', title: 'couldn’t sort them', body: 'the numbers didn’t load, try again in a moment' }); }
       const repos = new Map((stats?.repos || []).map((r) => [r.name, r]));
       const repo = (li) => repos.get(row(li).dataset.repo);
       const val = (li) => { const r = repo(li); return !r ? null : key === 'created' || key === 'pushed' ? Date.parse(r[key]) : r[key] ?? 0; };

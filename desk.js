@@ -192,9 +192,14 @@
   const sheets = (doc) => Promise.all([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => {
     const href = l.getAttribute('href');
     if (!styled.has(href)) styled.set(href, document.querySelector(`link[rel="stylesheet"][href="${CSS.escape(href)}"]`) ? null
-      : new Promise((done) => { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = href; n.onload = n.onerror = done; document.head.append(n); }));
+      : new Promise((done, fail) => { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = href; n.onload = done; n.onerror = () => { n.remove(); styled.delete(href); fail(new Error(`${href} didn’t load`)); }; document.head.append(n); })); // no page without its styles: the one you have stays
     return styled.get(href);
   }));
+  // A tab can stay open while the site is updated. A page that comes with newer versions of these
+  // than the ones running here gets a fresh start, instead of old scripts and styles under new words
+  const shared = (doc) => [...doc.querySelectorAll('script[src], link[rel="stylesheet"]')].map((n) => n.getAttribute('src') || n.getAttribute('href')).filter((u) => /^\/(theme\.js|desk\.js|style\.css|dust\/)/.test(u)).join(' ');
+  const running = shared(document);
+  const check = (doc) => { if (shared(doc) !== running) throw new Error('the site has been updated'); };
 
   // what a share button reads: these change with the page
   const HEAD = [['link[rel="canonical"]', 'href'], ['meta[name="description"]', 'content'], ['meta[property="og:url"]', 'content']];
@@ -244,6 +249,7 @@
       if (path === '/') { await goHome(url, { pop, back, id }); return; }
       const doc = new DOMParser().parseFromString(await fetchPage(path), 'text/html'), el = doc.querySelector('main');
       if (!el) throw new Error('no <main>');
+      check(doc);
       await sheets(doc);
       if (id !== going) return;
       if (!pop) {
@@ -279,8 +285,10 @@
         el.addEventListener('load', resume, { capture: true, signal: page.stop.signal });
       }
     } catch (e) {
+      // no connection, a wifi without internet, the server starting again: the ordinary way would only swap this page for an error
+      const up = pop || (navigator.onLine && await fetch('/robots.txt', { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false));
       if (id !== going) return;
-      if (!navigator.onLine && !pop) { notify({ title: 'you’re offline', body: 'that page needs the internet; this one still works' }); return; }
+      if (!up) { notify({ title: navigator.onLine ? 'can’t reach the site' : 'you’re offline', body: 'that page needs the internet; this one still works' }); return; }
       console.warn('opening it the ordinary way:', e);
       if (url.href === location.href) location.reload(); else location.href = url.href; // the same address with a # in it would do nothing
     } finally {
@@ -334,6 +342,7 @@
     const section = Desk.sectionIn(url) || 'home', from = page?.path;
     if (!home) {
       const doc = new DOMParser().parseFromString(await fetchPage('/'), 'text/html'), el = doc.querySelector('main');
+      check(doc);
       await sheets(doc);
       if (id !== going) return;
       const scripts = [...doc.querySelectorAll('body > script')];
@@ -351,6 +360,7 @@
       setHead(homeHead = headOf(doc));
       document.dispatchEvent(new CustomEvent('page', { detail: { el: home } }));
       runScripts(scripts, home);
+      home.querySelector('script[src*="/home.js"]')?.addEventListener('error', () => location.reload()); // no section shows without it. Loaded in full, they all do (theme.js)
       tick();
     } else {
       if (!pop) { saveScroll(); history.pushState(null, '', url.pathname + url.search); }
@@ -747,6 +757,16 @@
     n.addEventListener('pointerleave', () => { n.classList.remove('is-held'); t = setTimeout(dismiss, 1600); });
     return dismiss;
   }
+
+  // a page's own script that never arrives leaves a list empty or buttons that do nothing: say so, once a page
+  let missing = null;
+  document.addEventListener('error', (e) => {
+    const on = page?.el || home;
+    if (e.target.tagName !== 'SCRIPT' || missing === on) return;
+    missing = on;
+    const bye = notify({ title: 'part of this page didn’t load', body: navigator.onLine ? 'reload it to try again. An ad blocker can be the reason too' : 'you’re offline, and the rest of it needs the internet', timeout: 9000 });
+    page?.stop?.signal.addEventListener('abort', bye);
+  }, true);
 
   /* ------------------------------------------------------------------
      Search, shortcuts and the wallpaper picker
@@ -1324,12 +1344,12 @@
   } catch {}
   const sawUpdated = (map) => { try { if (map && Object.keys(map).length) localStorage.setItem('seen-updated', JSON.stringify(map)); } catch {} };
 
-  // /stats.json, fetched once per page however many scripts want it
+  // /stats.json, fetched once per page however many scripts want it. One that failed is asked for again
   let statsP = null;
   const stats = () => (statsP ||= fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-    .then((s) => { try { if (s?.generated) localStorage.setItem('seen-build', s.generated); } catch {} return s; }));
+    .then((s) => { if (!s) statsP = null; try { if (s?.generated) localStorage.setItem('seen-build', s.generated); } catch {} return s; }));
 
-  // the same for /contributions.json and /updated.json; one that failed is asked for again
+  // the same for /contributions.json and /updated.json
   const files = {};
   const file = (path) => (files[path] ||= fetch(path, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path}: ${r.status}`))))
     .catch((e) => { delete files[path]; throw e; }));
