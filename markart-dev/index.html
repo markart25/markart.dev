@@ -37,6 +37,7 @@
     .mad-egg-name { color: var(--c); font-weight: 650; }
     .mad-egg-where { color: var(--muted-soft); font-size: 0.875rem; }
     .mad-egg-desc { margin: 0.1rem 0 0 !important; }
+    @media (pointer: coarse) { html:not(.desk) :is(#try-it, .mad-try-list) { display: none; } } /* all of it needs a keyboard */
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -201,10 +202,17 @@
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
+                <span class="mad-egg-name">The site as plain text</span>
+                <span class="mad-egg-where"><code>curl markart.dev/mste</code></span>
+              </div>
+              <p class="mad-egg-desc">Ask from a terminal and any page comes back as text instead of HTML. <code>wget</code> and <code>httpie</code> get the same.</p>
+            </li>
+            <li class="mad-egg">
+              <div class="mad-egg-head">
                 <span class="mad-egg-name">Wallpaper theming</span>
                 <span class="mad-egg-where">a new one every day · <span class="kbd">w</span> for another</span>
               </div>
-              <p class="mad-egg-desc"><code>theme.js</code> takes the wallpaper this page has today, looks up the colours worked out from it beforehand, and sets them on <code>:root</code>. The dust, the headings, the links and the contribution graph all follow.</p>
+              <p class="mad-egg-desc"><code>theme.js</code> takes the wallpaper this page has today, looks up the colours worked out from it beforehand, and sets them on <code>:root</code>. The dust, the headings, the links and the contribution graph all follow. The address keeps the wallpaper’s name, so a link you copy opens in the same colours.</p>
             </li>
             <li class="mad-egg">
               <div class="mad-egg-head">
@@ -263,7 +271,7 @@
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer" role="listitem"><span class="sd-label">git push to main</span><span class="sd-note">triggers the workflow</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" role="listitem"><span class="sd-label">GitHub Actions</span><span class="sd-note">refreshes contributions.json · builds nginx:alpine + the files</span></div>
+            <div class="sd-layer" role="listitem"><span class="sd-label">GitHub Actions</span><span class="sd-note">refreshes the GitHub data · builds nginx:alpine + the files · starts the image and tests it</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer" role="listitem"><span class="sd-label">push to GHCR</span><span class="sd-note">ghcr.io/markart25/markart.dev:latest</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
@@ -274,7 +282,9 @@
           <p>
             So a push goes live the next morning, not the next minute. The
             workflow also runs on its own once a day, so the contribution graph on
-            the activity section keeps up even when I haven’t pushed anything.
+            the activity section keeps up even when I haven’t pushed anything. An
+            image that fails its tests is never published, so the server keeps
+            running the last good one.
           </p>
           <p class="mad-fine-print">
             The home server is an old HP Omen laptop from around 2020, behind

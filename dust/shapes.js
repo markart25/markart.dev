@@ -767,6 +767,11 @@ window.DustShapes = (() => {
         [38, () => { const p = earth.any(), d = day(p); dot(...p, 0.32 + d * 0.18, 0.55 + d * 0.6, 0.05); }],
         [8, () => dot(...ball(0.575), 0.1, 0.35, 0.05)],
         ...[0, 1.6, 3.1, 4.5].map((p, i) => [11, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
+        [0.8, () => { // a pin where the demo's example fix is, the summit of Mount Everest (EXAMPLE in demos/gps.js)
+          const a = 86.925 / 360 * TAU, b = 27.9881 / 360 * TAU, k = rnd(), h = k < 0.5 ? ball(0.022) : [0, 0, 0], r = k < 0.5 ? 0.7 : between(0.58, 0.7);
+          piece = named('summit');
+          dot(Math.cos(b) * Math.sin(a) * r + h[0], Math.sin(b) * r + h[1], Math.cos(b) * Math.cos(a) * r + h[2], 1, 0.7, 0.1);
+        }],
       ]);
     },
     '/pico-adblocker/'() {

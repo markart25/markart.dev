@@ -253,7 +253,7 @@
                 </tr>
                 <tr>
                   <th scope="row">Deploy target</th>
-                  <td>GitHub Pages (<code>gh-pages</code> branch)</td>
+                  <td>GitHub Pages, from GitHub Actions</td>
                   <td>Own home server + domain</td>
                 </tr>
                 <tr>
@@ -263,8 +263,8 @@
                 </tr>
                 <tr>
                   <th scope="row">Repo list</th>
-                  <td class="yes">Pulled at build time (fresh each deploy)</td>
-                  <td class="yes">Pulled at page load (fresh every visit)</td>
+                  <td class="yes">Pulled at build time, rebuilt every day</td>
+                  <td>Written by hand; the activity feed is pulled at page load</td>
                 </tr>
                 <tr>
                   <th scope="row">Theming</th>
@@ -278,8 +278,8 @@
                 </tr>
                 <tr>
                   <th scope="row">Page weight</th>
-                  <td>~310 KB JS (hydration)</td>
-                  <td class="yes"><span data-js-size>~114 KB</span> JS, gzipped (home page, hand-rolled)</td>
+                  <td class="yes">~63 KB JS, gzipped (home page, nearly all of it React)</td>
+                  <td><span data-js-size>~114 KB</span> JS, gzipped (home page, hand-rolled)</td>
                 </tr>
                 <tr>
                   <th scope="row">Dark mode</th>
@@ -304,9 +304,10 @@
           <div class="callout tip" role="note">
             <strong>Credit where it's due.</strong>
             Two ideas from markfolio survived the rewrite and shipped here, basically
-            unchanged: pulling the repo list live from GitHub, and re-skinning the site
-            from whichever wallpaper I'm running. The new site renders them at page
-            load instead of build time, but the thinking is markfolio's.
+            unchanged: filling part of the site straight from GitHub (the activity now,
+            not the repo list), and re-skinning it from a wallpaper. The new site
+            renders them at page load instead of build time, but the thinking is
+            markfolio's.
           </div>
 
 
@@ -337,7 +338,7 @@
           <h2>Still live?</h2>
           <div class="callout note" role="note">
             <strong>As of writing, yes.</strong>
-            <code>markart25.github.io</code> was last deployed in June 2026 and is
+            <code>markart25.github.io</code> had its last commit in June 2026 and is
             intentionally kept online as a snapshot. No new commits are planned, so
             the GitHub section may drift out of date — treat it as a time capsule, not
             a mirror. If GitHub Pages ever takes it down, the

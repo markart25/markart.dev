@@ -50,6 +50,7 @@
     }
     rows[0].textContent = pad(l0);
     rows[1].textContent = pad(l1);
+    lcd.setAttribute('aria-label', `The 16 by 2 LCD: ${l0}, ${l1}`);
   }
   function describe() {
     label.textContent = `screen ${mode + 1} of 5: ${MODES[mode]} · backlight: ${PALETTE[colour][0]}`;
@@ -80,7 +81,7 @@
   btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
   btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
   btn.addEventListener('blur', () => release(false));
-  fixBox.addEventListener('change', () => { drawScreen(); window.Dust?.hold?.(fixBox.checked ? ['satellites'] : null); }); // a fix comes from the satellites
+  fixBox.addEventListener('change', () => { drawScreen(); window.Dust?.hold?.(fixBox.checked ? ['satellites', 'summit'] : null); }); // a fix comes from the satellites, and says where you are
 
   applyColour();
   drawScreen();

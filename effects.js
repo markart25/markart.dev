@@ -64,7 +64,7 @@ function initCopyToClipboard(root) {
 }
 
 /* ---------- Image lightbox for screenshots ---------- */
-let box = null, last = null; // the viewer is made once, for the first page that needs it
+let box = null, last = null, all = []; // the viewer is made once, for the first page that needs it. all: the open page's pictures
 function initLightbox(root) {
   const imgs = root.querySelectorAll('.screenshot img, article figure img, .gallery-grid img');
   if (!imgs.length) return;
@@ -73,7 +73,16 @@ function initLightbox(root) {
     if (!box?.classList.contains('visible')) return;
     box.classList.remove('visible');
     last?.focus?.({ preventScroll: true });
+    last?.scrollIntoView({ block: 'nearest' }); // it may be a few pictures on from the one you opened
   };
+  const show = (img) => {
+    last = img;
+    const big = box.querySelector('img'), about = img.closest('figure')?.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim();
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt || '';
+    box.querySelector('.lb-about').textContent = [all.length > 1 && `${all.indexOf(img) + 1} of ${all.length}`, about].filter(Boolean).join(' · ');
+  };
+  const step = (by) => show(all[(all.indexOf(last) + by + all.length) % all.length]);
   const open = (img) => {
     if (!box) {
       box = document.createElement('div');
@@ -81,20 +90,27 @@ function initLightbox(root) {
       box.setAttribute('role', 'dialog');
       box.setAttribute('aria-modal', 'true');
       box.setAttribute('aria-label', 'Image viewer');
-      box.innerHTML = '<img alt=""><button class="lb-close" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+      box.innerHTML = '<img alt=""><button class="lb-close" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="lb-foot"><button class="lb-step" type="button" data-by="-1" aria-label="Previous picture">←</button><p class="lb-about" aria-live="polite"></p><button class="lb-step" type="button" data-by="1" aria-label="Next picture">→</button></div>';
       document.body.appendChild(box);
       box.addEventListener('click', e => {
         if (e.target === box || e.target.closest('.lb-close')) close();
+        const by = e.target.closest('.lb-step')?.dataset.by;
+        if (by) step(+by);
       });
       document.addEventListener('keydown', e => {
-        if (e.key === 'Tab' && box.classList.contains('visible')) { e.preventDefault(); box.querySelector('.lb-close').focus(); }
+        if (e.key === 'Tab' && box.classList.contains('visible')) { // stays among its own buttons
+          e.preventDefault();
+          const b = [...box.querySelectorAll('button')].filter((x) => x.offsetParent);
+          b[(b.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+        }
+        const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (by && box.classList.contains('visible') && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(by); }
         if (e.key === 'Escape' && box.classList.contains('visible')) { e.stopImmediatePropagation(); close(); }
       }, true);
     }
-    last = img;
-    const big = box.querySelector('img');
-    big.src = img.currentSrc || img.src;
-    big.alt = img.alt || '';
+    all = [...imgs];
+    box.classList.toggle('lb-one', all.length < 2);
+    show(img);
     box.classList.add('visible');
     box.querySelector('.lb-close').focus({ preventScroll: true });
   };
