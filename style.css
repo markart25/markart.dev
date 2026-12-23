@@ -687,7 +687,7 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
 .keys-hint { margin: 0; padding: 0.3rem 1.2rem 1rem; color: var(--muted-soft); font-size: 0.84375rem; }
 .keys-code { letter-spacing: 0.14em; white-space: nowrap; }
 @media (max-height: 43.75em) { .overlay { padding-top: 4vh; } .overlay .win { max-height: min(92vh, calc(var(--seen, 100vh) - 4vh - 10px)); } }
-@media (max-width: 35em) { .launch-item { grid-template-columns: 4.6rem 1fr; row-gap: 0; } .li-desc { grid-column: 2; text-align: left; white-space: normal; } .overlay { padding-top: 58px; } .overlay .win { max-height: min(38rem, calc(var(--seen, 100vh) - 68px)); } } /* --seen: what the keyboard leaves */
+@media (max-width: 35em) { .launch-item { grid-template-columns: 4.6rem 1fr; row-gap: 0; } .li-desc { grid-column: 2; text-align: left; white-space: normal; } .launch-text .li-desc { -webkit-line-clamp: 3; } .overlay { padding-top: 58px; } .overlay .win { max-height: min(38rem, calc(var(--seen, 100vh) - 68px)); } } /* --seen: what the keyboard leaves */
 
 /* until --seen is measured (desk.js): 100vh on a phone is the window without the browser's bars, and the end of a tall pop-up would lie under them */
 @supports (height: 100dvh) { html { --seen: 100dvh; } }

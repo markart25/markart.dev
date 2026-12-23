@@ -243,7 +243,7 @@
   async function visit(href, { pop = false, part = '' } = {}) {
     const url = new URL(href, location.href), path = clean(url.pathname), id = ++going;
     if (!mine(url)) { location.href = url.href; return; }
-    const words = url.hash.startsWith('#:~:') && plain(url.hash.split('text=')[1] || ''); // a search hit: go to these words
+    const words = url.hash.startsWith('#:~:') && url.hash.split(/&?text=/).slice(1).map((t) => plain(t.replace(/.*-,/, ''))); // a search hit: go to these words
     if (path === page?.path) { // somewhere else on the same page
       stay();
       if (words) { held++; root.classList.remove('bare'); showWords(words, part); return; }
@@ -533,7 +533,7 @@
     p.land = (hash, y) => { // y: where you had read on to from there, when you come back
       held++;
       const t = find(plain(hash));
-      unfold(t);
+      unfold(t?.firstChild); // from inside it: a solution is folded itself
       if (typeof y === 'number') scrollBack(y); else t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       if (t) keysTo(t);
       light(t?.id);
@@ -644,7 +644,7 @@
   // Search found these words in a page that was swapped in, where the browser's
   // own #:~:text= doesn't work: scroll to them and light them up
   let foundFor = 0;
-  function showWords(words, part) {
+  function showWords(words, part, again) {
     const el = page.el.querySelector('article') || page.el;
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('script, style, noscript, [hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const nodes = [];
@@ -660,25 +660,25 @@
         nodes.push([n, i]);
       }
     }
-    // from the heading the result named, if it is there
-    const h = part && [...el.querySelectorAll('h2')].find((x) => x.textContent.trim() === part);
+    // under the heading the result named, if it is there
+    const h2 = [...el.querySelectorAll('h2')], h = part && h2.find((x) => x.textContent.trim() === part), after = h && h2[h2.indexOf(h) + 1];
     const top = h && h.matches('span:first-child + h2') ? h.previousElementSibling : h; // its label counts as part of it
-    const from = h ? Math.max(0, nodes.findIndex(([n]) => top.contains(n))) : 0, low = all.toLowerCase(), w = words.toLowerCase();
-    const place = (t) => anywhere(t, w); // "LED", not "ledger" or the end of "scheduled"
-    let at = place(low.slice(from));
-    at = at < 0 ? place(low) : at + from;
-    if (at < 0) { if (h) for (const ms of [0, 300]) setTimeout(() => h.scrollIntoView(), ms); return; }
-    unfold(nodes[at][0]);
-    const range = document.createRange(), last = nodes[at + words.length - 1];
-    const aim = () => { range.setStart(...nodes[at]); range.setEnd(last[0], last[1] + 1); };
+    const low = all.toLowerCase(), look = words.map((w) => w.toLowerCase()), place = (x) => (x ? Math.max(0, nodes.findIndex(([n]) => x.contains(n))) : 0);
+    let from = place(top), spots = together(low.slice(from, place(after) || undefined), look);
+    if (!spots.length) { from = 0; spots = together(low, look); }
+    if (!spots.length) { if (h) for (const ms of [0, 300]) setTimeout(() => h.scrollIntoView(), ms); return; }
+    const marks = spots.map(({ at, to }) => [document.createRange(), nodes[from + at], nodes[from + to - 1]]), range = marks[0][0];
+    marks.forEach(([, a]) => unfold(a[0]));
+    const aim = () => { for (const [r, a, b] of marks) { r.setStart(...a); r.setEnd(b[0], b[1] + 1); } };
     aim();
     if (window.CSS?.highlights && window.Highlight) {
-      CSS.highlights.set('found', new Highlight(range));
+      CSS.highlights.set('found', new Highlight(...marks.map(([r]) => r)));
       clearTimeout(foundFor); // or the last search's six seconds would end this one's
       foundFor = setTimeout(() => CSS.highlights.delete('found'), 6000);
     }
     const go = () => {
       aim(); // copy.js puts a box round every listing, and a range loses what is moved
+      if (marks.some(([, a]) => !a[0].isConnected)) { if (!again) showWords(words, part, true); return; } // a demo wrote its text anew
       const p = range.startContainer.parentElement, pre = p.closest('pre'), box = (roomy() && p.closest('.win-scroll')) || document.scrollingElement, z = zoom();
       if (!range.getClientRects().length) return; // a part that phones don't show
       p.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -823,13 +823,13 @@
     { kind: 'action', name: 'terminal', desc: 'open the prompt on ~', action: () => toTerminal() },
     { kind: 'link', name: 'github', desc: 'github.com/markart25', href: 'https://github.com/markart25', external: true },
     // only when one is typed, and after everything else that has the word
-    ...(window.__wall?.list || []).map((u) => ({ kind: 'wallpaper', name: window.__wall.name(u), desc: 'use this one', action: () => window.__wall.set(u), late: 45 })),
+    ...(window.__wall?.list || []).map((u) => ({ kind: 'wallpaper', name: window.__wall.name(u), desc: 'use this one', action: () => window.__wall.set(u), late: 0.17 })),
   ];
   // What people type that isn't in the name or the line beside it
   const ALSO = {
     '~ home': 'neovim vim uk russia',
     elsewhere: 'start page new tab',
-    about: 'who are you who is mark old age live lives cv resume school gcse exams a-levels maths physics cs computer science geography french russia russian fpv drones learning timeline',
+    about: 'who are you who is mark old age live lives cv resume school gcse exams a-levels maths physics cs computer science geography french russia russian fpv drones learning timeline skills experience education subjects hobbies interests tech stack who made this',
     projects: 'code work apps',
     activity: 'heatmap commits contributions streak calendar',
     contact: 'email mail message discord time clock hire 88x31 badges buttons',
@@ -860,10 +860,12 @@
     solutions: 'aoc codeforces cses bio british informatics olympiad puzzles python', 'learn-linux': 'terminal shell bash commands',
     wallpapers: 'colours colors color scheme palette background themes picker change', 'new wallpaper': 'change', terminal: 'snake blackjack games', 'light / dark': 'light mode dark mode theme', keybinds: 'keys easter egg konami secret',
   };
-  for (const it of items) it.also = ALSO[it.name] || '';
+  const RUSSIAN = { '~ home': 'привет', about: 'обо мне школа', projects: 'проекты', research: 'исследования', activity: 'активность', contact: 'контакты почта', mste: 'редактор', 'dice-bot': 'бот', 'home server': 'домашний сервер', shelf: 'игры книги', wallpapers: 'обои', terminal: 'терминал' };
+  for (const it of items) it.also = `${ALSO[it.name] || ''} ${RUSSIAN[it.name] || ''}`;
   let launcher = null, input, list, nothing, sel = 0, shown = [];
 
-  const simple = (t) => t.toLowerCase().replace(/[’‘]/g, "'"); // same length, so places in the text still match
+  // small letters, and the keys people have for ’ “ × ² –. Same length, so places in the text still match
+  const simple = (t) => t.toLowerCase().replace(/[’‘“”×²³–—−]/g, (c) => `''""x23---`['’‘“”×²³–—−'.indexOf(c)]);
   const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, '');
   // does the q at this place start a word? "rust" is not looking for "trust". whole: and end it too, give or take an s
   const inWord = /^[\p{L}\p{N}]/u;
@@ -877,8 +879,24 @@
     while (at >= 0 && !isWord(text, q, at, whole)) at = text.indexOf(q, at + 1);
     return at;
   };
-  // the best place for q: the word itself, or else the start of one, or anywhere
-  const anywhere = (text, q) => [placeOf(text, q, true), placeOf(text, q), text.indexOf(q)].find((at) => at >= 0) ?? -1;
+  // the best places for q: the word itself, or else the start of one, or anywhere
+  const places = (text, q) => {
+    const all = [];
+    for (let at = q ? text.indexOf(q) : -1; at >= 0; at = text.indexOf(q, at + 1)) all.push(at);
+    return [true, false].map((whole) => all.filter((at) => isWord(text, q, at, whole))).find((some) => some.length) || all;
+  };
+  const anywhere = (text, q) => places(text, q)[0] ?? -1;
+  // where these words stand closest together: { at, to } of each, none if one is missing
+  const together = (text, words) => {
+    const last = [];
+    let best = [], least = Infinity;
+    for (const spot of words.flatMap((w, i) => places(text, w).map((at) => ({ i, at, to: at + w.length }))).sort((a, b) => a.at - b.at)) {
+      last[spot.i] = spot;
+      const now = Object.values(last), far = spot.to - Math.min(...now.map((x) => x.at));
+      if (now.length === words.length && far < least) { least = far; best = now; }
+    }
+    return best.sort((a, b) => a.at - b.at);
+  };
 
   // how well a thing fits what was typed: 0 is not at all, and up to 10 counts only when nothing else is found
   const fit = (item, q) => {
@@ -888,17 +906,17 @@
     if (at >= 0) return 80 - at;
     if (placeOf(item.also, q, true) >= 0) return 65; // "laptop" is looking for the devices before "Scaling laws on a laptop"
     if (!short && placeOf(item.also, q) >= 0) return 60;
-    if (name.includes(q)) return 55; // "arch" is not looking for "research"
+    if (name.includes(q)) return short ? 10 : 55; // "arch" is not looking for "research"
     if (placeOf(hay, q, short) >= 0) return 50;
     if (hay.includes(q)) return 10;
     return letters(q).length > 2 && letters(name).includes(letters(q)) ? 20 : 0;
   };
-  const score = (item, q) => Math.max(0, fit(item, q) - (item.late || 0));
+  const score = (item, q) => fit(item, q) * (item.late || 1);
   // Several words can stand anywhere, in any order: "rust projects", "how to install mste"
-  const SMALL = /^(an?|all|and|any|are|at|can|did|do|does|for|from|go|have|he|his|how|i|in|is|it|made?|mark('?s)?|my|of|on|other|she|her|the|their|there|they|this|to|use|vs|was|what('?s)?|when|where|which|who|why|with|you|your)$/;
+  const SMALL = /^(an?|all|and|any|are|at|can|did|do|does|for|from|go|have|he|his|how|i|in|is|it|know|made?|many|mark('?s)?|me|much|my|of|on|other|she|her|tell|the|their|there|they|this|to|use|vs|was|what('?s)?|when|where|which|who|why|with|you|your(self)?)$/;
   const wordsOf = (q) => { const all = q.split(/\s+/), big = all.filter((w) => !SMALL.test(w)); return big.length ? big : all; };
   const one = (w) => (w.length > 3 ? w.replace(/s$/, '') : w); // "projects" is looking for "project" too
-  const scoreAll = (item, words) => { const s = words.map((w) => score(item, one(w))); return s.every((x) => x > 10) ? s.reduce((a, b) => a + b) / s.length / 2 : 0; };
+  const scoreAll = (item, words) => { const s = words.map((w) => fit(item, one(w))); return s.every((x) => x > 10) ? s.reduce((a, b) => a + b) / s.length / 2 * (item.late || 1) : 0; };
 
   // Search inside pages: /search.json is every page's text, split at its
   // headings (tools/site/build.mjs). Fetched the first time the launcher
@@ -908,8 +926,11 @@
   function loadPageText() {
     if (pageText) return;
     textFailed = false;
-    file('/search.json')
-      .then((d) => { pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, simple(body)]) })); }, () => { textFailed = true; })
+    Promise.all([file('/search.json'), file('/solutions/index.json').catch(() => [])]) // and each of the solutions, for "day3p2.py"
+      .then(([d, solved]) => {
+        if (!pageText) items.push(...solved.map((r) => ({ kind: 'solution', name: `${r.title} · ${r.group}`, desc: r.file, href: `/solutions/#${r.file.replace(/\.\w+$/, '').replace('/', '-')}`, also: '', late: 0.17 })));
+        pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, simple(body)]) }));
+      }, () => { textFailed = true; })
       .then(() => { if (launcher.classList.contains('visible') && input.value.trim()) renderLauncher(); });
   }
   function inPages(q, words) {
@@ -923,33 +944,47 @@
     for (let at = -1; (at = text.indexOf(w, at + 1)) >= 0;) n += isWord(text, w, at, true) ? 4 : 1;
     return n / (1 + text.length / 2000);
   };
-  function hitsIn(words, find) {
-    const out = [], best = (a, b) => b.s - a.s;
+  // the words in their sentence: from its start if that is near, and in pieces where they are far apart
+  function cutOut(body, spots) {
+    const parts = spots.length ? [] : [[0, 0]];
+    for (const { at, to } of spots) if (at - parts.at(-1)?.[1] < 80) parts.at(-1)[1] = to; else parts.push([at, to]);
+    const long = (innerWidth < 560 ? 100 : 150) / parts.length; // what .li-desc has lines for
+    let b = 0;
+    return parts.map(([at, to], i) => {
+      const before = body.slice(Math.max(b, at - Math.max(25, long / 2 - to + at)), at), start = before.search(/[.?!] (?!.*[.?!] )/);
+      let a = at - before.length;
+      if (start >= 0) a += start + 2; else if (a > b) a = Math.min(at, body.indexOf(' ', a) + 1);
+      b = Math.max(to + 25, a + long);
+      if (b < body.length) b = Math.max(to, body.lastIndexOf(' ', b));
+      return `${a && start < 0 && !i ? '…' : ''}${body.slice(a, b).trim()}${b < body.length ? '…' : ''}`;
+    }).join(' ');
+  }
+  function hitsIn(words, find, least = words.length) { // least: how many of the words a place has to have
+    const out = [], best = (a, b) => b.s - a.s, many = words.length > 1;
     for (const page of pageText || []) {
-      const hits = [];
+      const hits = [], title = simple(page.t);
       for (const [h, body, low] of page.s) {
-        const head = simple(h), inHead = words.some((w) => find(head, w) >= 0);
-        // the words the heading and the page's name leave for the text
-        const rest = words.filter((w) => find(head, w) < 0 && !(words.length > 1 && find(simple(page.t), w) >= 0));
-        const w = rest[0] || (inHead ? '' : words.find((x) => find(low, x) >= 0)); // '': it is the heading itself
-        if (w === undefined || rest.some((x) => find(low, x) < 0)) continue;
-        // the snippet: whole words around the match, or the beginning
-        const at = w && anywhere(low, w);
-        let a = Math.max(0, at - 40), b = Math.min(body.length, w ? at + w.length + 70 : 110);
-        if (a > 0) a = body.indexOf(' ', a) + 1;
-        if (b < body.length) b = body.lastIndexOf(' ', b);
-        // the fragment: the matched words in full, so the browser can find them
-        const from = body.lastIndexOf(' ', at) + 1, to = body.indexOf(' ', at + w.length);
-        const text = w ? body.slice(from, to < 0 ? body.length : to).replace(/[.,;:!?)”’"]+$/, '') : h;
+        const has = (text) => words.filter((w) => find(text, w) >= 0), inHead = has(simple(h)), inText = has(low), named = [...inHead, ...(many ? has(title) : [])];
+        const n = new Set([...inText, ...named]).size;
+        if (n < least || !(inHead.length + inText.length)) continue;
+        // the words the heading and the page's name leave for the text. None: it is the heading itself
+        const rest = inText.filter((w) => !named.includes(w)), look = rest.length || inHead.length ? rest : inText;
+        const spots = together(low, look), far = look.length > 1 ? spots.at(-1).to - spots[0].at - look.join('').length : 0;
+        // the fragment: the matched words in full, each with the word before it, so the browser finds this place in a new tab
+        const code = (t) => encodeURIComponent(t).replace(/-/g, '%2D'), texts = look.length ? spots.map(({ at, to }) => {
+          const a = body.lastIndexOf(' ', at) + 1, before = body.slice(body.lastIndexOf(' ', a - 2) + 1, a - 1);
+          return (a > 1 && inWord.test(before) ? `${code(before)}-,` : '') + code(`${body} `.slice(a, `${body} `.indexOf(' ', to)).replace(/[.,;:!?)”’"]+$/, ''));
+        }) : [code(h)];
         hits.push({
-          kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t, s: !w ? 2000 : inHead ? 1000 : weight(low, w),
-          desc: `${a > 0 ? '…' : ''}${body.slice(a, b)}${b < body.length ? '…' : ''}`,
-          href: `${page.u}#:~:text=${encodeURIComponent(text).replace(/-/g, '%2D')}`,
+          kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t, n,
+          s: 1e4 * n + (look.length ? (many ? 100 : 1000) * inHead.length / words.length : 2000) + 4000 / Math.max(40, far) + look.reduce((sum, w) => sum + weight(low, w) / look.length, 0),
+          desc: cutOut(body, spots),
+          href: `${page.u}#:~:${texts.map((t) => `text=${t}`).join('&')}`,
         });
       }
       out.push(...hits.sort(best).slice(0, 2)); // two places from a page at most
     }
-    return out.sort(best).slice(0, 12); // headings first, then where it is said most
+    return out.sort(best).slice(0, 12); // headings first, then where the words are close together and said most
   }
 
   function found(q, words) {
@@ -970,17 +1005,28 @@
     }
     return d[a.length][b.length];
   }
-  // only when nothing matches: the names one slip away from what was typed (two in a long word),
-  // or with most of its words: "aoc 2025"
-  function nearly(words) {
-    const off = (it, q) => {
-      if (score(it, one(q)) > 10) return 0;
-      if (q.length < 4) return 3;
-      const s = Math.min(...simple(`${it.name} ${letters(it.name)} ${it.kind} ${it.desc} ${it.also}`).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).map((w) => slips(q, w)));
-      return s <= (q.length > 7 ? 2 : 1) ? s : 3;
-    };
-    return items.map((it) => ({ it, s: words.reduce((n, w) => n + off(it, w), 0) }))
-      .filter((x) => x.s < words.length * 3).sort((a, b) => a.s - b.s).slice(0, 6).map((x) => x.it);
+  // Only when nothing matches: the same search with the nearest words the site does have, or else what has most of them.
+  // A name can be one slip away (two in a long word), and so can a longer word in the pages: "shanon", "leapfrgo"
+  const split = (t) => simple(t).split(/[^\p{L}\p{N}]+/u);
+  const stem = (w) => w.replace(/^(.{3,}?)(ings?|ions?|ies|e[drs]|ers|e|y)$/, '$1'); // "coding" is looking for "coder" too
+  const CYRILLIC = 'йцукенгшщзхъфывапролджэячсмитьбю', LATIN = "qwertyuiop[]asdfghjkl;'zxcvbnm,."; // "рнзкдфтв" is hyprland with the Russian layout on
+  let said = null; // every word in the pages
+  function nearly(words) { // → what to show, and the words in it
+    const names = split(items.map((it) => `${it.name} ${letters(it.name)} ${it.kind} ${it.desc} ${it.also}`).join(' '));
+    said ||= pageText && [...new Set(split(pageText.flatMap((p) => p.s.map(([h, , low]) => `${h} ${low}`)).join(' ')))];
+    const close = (w, list, long, most) => list.filter((k) => k.length > long && Math.abs(k.length - w.length) <= most).map((k) => [slips(w, k), k]).filter(([n]) => n <= most).sort((a, b) => a[0] - b[0])[0]?.[1];
+    const nearest = (w, a = one(w), b = stem(w)) => ([names, said || []].some((list) => list.some((k) => k.startsWith(a) || (b[3] && k.startsWith(b)))) ? w
+      : (w.length > 3 && close(w, names, 3, w.length > 7 ? 2 : 1)) || (w.length > 5 && close(w, (said || []).filter((k) => k[0] === w[0]), 4, 1)));
+    const near = words.flatMap((w) => split(w.replace(/^\d{4,}$/, (n) => n.replace(/\B(?=(\d{3})+$)/g, ',')))) // 636288 is 636,288 there
+      .map((w) => nearest(w) || (/[а-я]/.test(w) && nearest([...w].map((c) => LATIN[CYRILLIC.indexOf(c)] ?? c).join('')))).filter((w) => w && !SMALL.test(w)), some = near.map(stem);
+    if (!near.length) return [[], words];
+    for (const look of [near, some]) {
+      const rows = found(look.join(' '), look);
+      if (rows.length) return [rows.slice(0, 8), look];
+    }
+    const worth = (it) => some.reduce((n, w) => n + (score(it, w) > 10 ? 1000 + score(it, w) : 0), 0);
+    const rows = [...items, ...hitsIn(some, placeOf, 1)].map((it) => [it.n * 1000 || worth(it), it]).sort((a, b) => b[0] - a[0]);
+    return [rows.filter(([n]) => n && n >= rows[0][0] - rows[0][0] % 1000).slice(0, 8).map((x) => x[1]), some];
   }
 
   // text, with the part that was searched for marked
@@ -999,12 +1045,15 @@
   }
 
   function renderLauncher() {
-    const q = simple(input.value).replace(/[?!.,\s]+$/, '').trimStart(), words = wordsOf(q);
+    // of an address only its page, and no quotes round a phrase
+    const typed = simple(input.value), path = typed.match(/^\s*(?:https?:\/\/)?(?:www\.)?(?:(?:markart\.dev|artyukhov\.co\.uk)\/|github\.com\/markart25\/(?=\w))(?:\?.*=|#)?([\w./-]*)/)?.[1];
+    const q = (path ?? typed).replace(/["«»]|\^(?=\d)/g, '').replace(/^[\s']+|[\s'?!.,/]+$/g, '');
+    let words = wordsOf(q);
     shown = found(q, words);
     list.textContent = nothing.textContent = '';
     if (!shown.length) {
       const waiting = !pageText && !textFailed; // search.json is still on its way
-      if (!waiting) shown = nearly(words);
+      if (!waiting) [shown, words] = nearly(words);
       const li = document.createElement('li');
       li.className = 'launch-empty';
       li.textContent = waiting ? `looking for “${input.value}” inside the pages…` : `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}${shown.length ? '. close to it:' : ''}`;
@@ -1021,7 +1070,7 @@
       marked(row.children[1], it.name, q, words);
       marked(row.children[2], it.desc, q, words);
       row.addEventListener('mousemove', () => { if (sel !== i) { sel = i; mark(); } });
-      row.addEventListener('click', () => run(it));
+      for (const ev of ['click', 'auxclick']) row.addEventListener(ev, (e) => { if (e.button < 2) { sel = i; run(it, e); } });
       list.appendChild(row);
     });
     mark();
@@ -1032,7 +1081,10 @@
     input.setAttribute('aria-activedescendant', rows[sel]?.id || '');
     rows[sel]?.scrollIntoView({ block: 'nearest' });
   }
-  function run(it) {
+  let last = null; // what was typed when something was opened, and its row: the next search begins there
+  function run(it, e) {
+    if (it.href && (e.ctrlKey || e.metaKey || e.button === 1)) { window.open(it.href, '_blank', 'noopener'); return; } // like a link
+    last = input.value && [input.value, sel];
     closeOverlay(launcher);
     if (it.action) it.action();
     else if (it.external) window.open(it.href, '_blank', 'noopener');
@@ -1061,18 +1113,19 @@
       list = launcher.querySelector('ul');
       nothing = launcher.querySelector('[role="status"]'); // says it when nothing matches: the results speak for themselves
       input.addEventListener('input', () => { sel = 0; renderLauncher(); });
+      for (const ev of ['mousedown', 'mouseup']) launcher.addEventListener(ev, (e) => { if (e.target !== input) e.preventDefault(); }); // the box keeps the keys, and a middle click pastes nothing into it
       input.addEventListener('keydown', (e) => {
-        const down = e.key === 'ArrowDown' || (e.ctrlKey && /^[nj]$/.test(e.key)), up = e.key === 'ArrowUp' || (e.ctrlKey && (e.key === 'p' || (e.key === 'k' && sel)));
+        const down = e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey) || (e.ctrlKey && /^[nj]$/.test(e.key)), up = /^(ArrowUp|Tab)$/.test(e.key) || (e.ctrlKey && (e.key === 'p' || (e.key === 'k' && sel)));
         if (down || up) { e.preventDefault(); sel = (sel + (down ? 1 : -1) + shown.length) % (shown.length || 1); mark(); }
-        else if (e.key === 'Enter') { e.preventDefault(); if (shown[sel]) run(shown[sel]); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (shown[sel]) run(shown[sel], e); }
       });
     }
-    input.value = '';
+    [input.value, sel] = last || ['', 0]; last = null;
     input.placeholder = innerWidth < 560 ? 'search every page and word…' : 'search projects, research, pages and every word in them…';
-    sel = 0;
     renderLauncher();
     loadPageText();
     openOverlay(launcher, input);
+    input.select();
   }
 
   // --- Shortcuts ---
@@ -1202,8 +1255,9 @@
     }
     let ov = openOverlayEl();
     const plainKey = !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target);
-    // Ctrl+K works from inside a text box too; / there is just a slash
-    if ((e.key === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey) || (e.key === '/' && plainKey)) {
+    if (ov === launcher && plainKey && e.target === body && !/^(Escape|Tab)$/.test(e.key)) { input.focus(); return; } // the search is open but its box lost the keys (Firefox, when a result's own tab closes)
+    // Ctrl+K works from inside a text box too, and with a Russian layout; / there is just a slash
+    if (((e.key === 'k' || (e.code === 'KeyK' && e.key > '~')) && (e.ctrlKey || e.metaKey) && !e.altKey) || (e.key === '/' && plainKey)) {
       e.preventDefault();
       if (ov !== launcher) openLauncher();
       return;
@@ -1218,7 +1272,7 @@
       if (e.key === 'Escape' || (plainKey && (e.key === 'q' || (ov === keys && e.key === '?')))) { e.preventDefault(); closeOverlay(ov); }
       else if (ov === walls && plainKey && e.key === 'w') { e.preventDefault(); window.__wall.reroll(); }
       else if (ov === walls && plainKey && e.key === 'c') { e.preventDefault(); copyWallLink(); }
-      else if (e.key === 'Tab') { // stays among its own buttons
+      else if (e.key === 'Tab' && !e.defaultPrevented) { // stays among its own buttons
         e.preventDefault();
         const all = [...ov.querySelectorAll('a[href], button, input, [tabindex="0"]')].filter((b) => b.offsetWidth);
         all[(all.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
