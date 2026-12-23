@@ -170,7 +170,9 @@
         type(input, 'sanitizer');
         const rows = await until(() => $$('.launch-text').length, 6000);
         const first = $('.launch-text');
-        return { opened: true, rows: rows || 0, first: flat(first?.textContent).slice(0, 70) };
+        const tops = {};
+        for (const q of ['email', 'light mode', 'homelab', 'compression', 'balckjack', 'xyzzy']) { input.value = q; input.dispatchEvent(new Event('input', { bubbles: true })); await sleep(120); tops[q] = $('.launch-item .li-name')?.textContent ?? 'nothing'; }
+        return { tops, opened: true, rows: rows || 0, first: flat(first?.textContent).slice(0, 70) };
       },
     },
     {

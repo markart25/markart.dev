@@ -709,6 +709,39 @@
     { kind: 'action', name: 'terminal', desc: 'open the prompt on ~', action: () => toTerminal() },
     { kind: 'link', name: 'github', desc: 'github.com/markart25', href: 'https://github.com/markart25', external: true },
   ];
+  // What people type that isn't in the name or the line beside it
+  const ALSO = {
+    about: 'school gcse a-levels russia russian learning timeline tools',
+    projects: 'code work apps',
+    activity: 'heatmap commits contributions streak calendar github',
+    contact: 'email mail message discord time clock',
+    mste: 'python curses nano aur',
+    vibe: 'python curses sleep caffeinate claude code',
+    shellfish: 'rust ai ollama llm shell',
+    markdots: 'hyprland linux arch rice waybar kitty wofi pywal config',
+    'dice-bot': 'python discord',
+    'home server': 'homelab docker portainer nginx nextcloud vaultwarden cloudflare linux',
+    labscreen: 'homelab python portainer 3d print raspberry pi',
+    glare: 'webassembly wasm eye',
+    'facial sentiment': 'python pytorch opencv face neural network machine learning ai',
+    'handheld GPS': 'c++ arduino satellites electronics',
+    'pico-adblocker': 'python micropython raspberry pi blocklist electronics',
+    'markart.dev': 'website source code dust javascript webgl',
+    markfolio: 'astro react old website',
+    tennis: 'csv table rust open source',
+    'unixporn-dots': 'hyprland rice open source',
+    'How compressible is English?': 'compression shannon entropy neural network python',
+    'n-body simulation': 'nbody gravity stars',
+    'Anti-fingerprinting browser': 'fingerprinting firefox tracking',
+    'What do tiny LMs learn?': 'language model transformer neural network ai machine learning',
+    'Scaling laws on a laptop': 'language model neural network',
+    'P vs NP through SAT solvers': '3-sat dpll',
+    now: 'school reading studying', shelf: 'books book games manga chainsaw man ultrakill haste',
+    uses: 'software linux arch', devices: 'laptop macbook pc hardware', stats: 'languages commits hours',
+    solutions: 'aoc codeforces cses olympiad puzzles python', 'learn-linux': 'terminal shell bash commands',
+    wallpapers: 'colours themes', 'light / dark': 'light mode dark mode theme', keybinds: 'shortcuts keys',
+  };
+  for (const it of items) it.also = ALSO[it.name] || '';
   let launcher = null, input, list, sel = 0, shown = [];
 
   const simple = (t) => t.toLowerCase().replace(/[’‘]/g, "'"); // same length, so places in the text still match
@@ -717,6 +750,7 @@
     const name = simple(item.name), hay = simple(`${item.name} ${item.kind} ${item.desc} ${item.href || ''}`);
     if (name.startsWith(q)) return 100 - name.length;
     if (name.includes(q)) return 80 - name.indexOf(q);
+    if (placeOf(item.also, q) >= 0) return 60;
     if (hay.includes(q)) return 50;
     const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, ''), short = letters(q);
     return short.length > 2 && letters(name).includes(short) ? 20 : 0;
@@ -783,6 +817,24 @@
     return out;
   }
 
+  // how many letters are wrong, missing, extra or swapped
+  function slips(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  // only when nothing matches: the names one slip away from what was typed (two in a long word)
+  function nearly(q) {
+    if (q.length < 4) return [];
+    const most = q.length > 7 ? 2 : 1;
+    return items.map((it) => ({ it, s: Math.min(...simple(`${it.name} ${it.desc} ${it.also}`).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).map((w) => slips(q, w))) }))
+      .filter((x) => x.s <= most).sort((a, b) => a.s - b.s).slice(0, 6).map((x) => x.it);
+  }
+
   // text, with the part that was searched for marked
   function marked(el, text, q) {
     const plainText = simple(text), start = q ? placeOf(plainText, q) : -1, at = start < 0 && q ? plainText.indexOf(q) : start;
@@ -801,12 +853,14 @@
     sel = Math.min(sel, Math.max(0, shown.length - 1));
     list.textContent = '';
     if (!shown.length) {
+      shown = nearly(q);
+      sel = 0;
       const li = document.createElement('li');
       li.className = 'launch-empty';
-      li.textContent = `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}`;
+      li.textContent = `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}${shown.length ? '. close to it:' : ''}`;
       list.appendChild(li);
       input.setAttribute('aria-activedescendant', '');
-      return;
+      if (!shown.length) return;
     }
     shown.forEach((it, i) => {
       const li = document.createElement('li');
