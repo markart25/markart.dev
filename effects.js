@@ -124,6 +124,7 @@ function initLightbox(root) {
     all = [...imgs];
     box.classList.toggle('lb-one', all.length < 2);
     show(img);
+    void box.offsetWidth; // made just now, the first time: it needs somewhere to come from
     box.classList.add('visible');
     if (window.CloseWatcher) { back = new CloseWatcher(); back.onclose = close; } // Back on an Android phone, as in desk.js
     box.querySelector('.lb-close').focus({ preventScroll: true });

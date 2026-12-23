@@ -301,12 +301,25 @@
     if (!slide || reduceMotion.matches || !roomy() || !el.animate) { el.remove(); return; }
     el.inert = true;
     el.removeAttribute('id');
-    el.animate([{ transform: 'none' }, { transform: 'translateX(103%)' }], { duration: 380, easing: 'cubic-bezier(.5, 0, .75, .3)', fill: 'forwards' }).finished.finally(() => el.remove());
+    el.querySelector('.doc-toc')?.remove(); // the names of the section come back in its place
+    el.animate([{ transform: 'none' }, { transform: 'translateX(103%)' }], { duration: 300, easing: 'cubic-bezier(.55, 0, 1, .45)', fill: 'forwards' }).finished.finally(() => el.remove());
   }
   function enter(el, beside) {
     if (reduceMotion.matches || !el.animate) return;
-    if (!beside && roomy()) el.animate([{ transform: 'translateX(103%)' }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.22, .9, .2, 1)' });
+    if (!beside && roomy()) { slide = el.animate([{ transform: 'translateX(103%)' }, { transform: 'none' }], SLIDE); steady(el); }
     else el.querySelector('.doc, .err-body')?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  }
+
+  // Inside something that moves, what is fixed to the window moves along. The outline goes the
+  // other way by as much, and so comes in where it stays: not over the words, to jump at the end
+  const SLIDE = { duration: 560, easing: 'cubic-bezier(.22, .9, .2, 1)' };
+  let slide = null;
+  function steady(el) {
+    const toc = el.querySelector('.doc-toc');
+    if (!toc || slide?.playState !== 'running' || slide.effect.target !== el) return;
+    const { width } = el.getBoundingClientRect(), by = (x) => `translateX(${-(innerWidth - width + x) / zoom()}px)`;
+    const a = toc.animate([{ opacity: 0, transform: by(width * 1.03) }, { opacity: 1, transform: by(0) }], SLIDE);
+    slide.ready.then((s) => { if (a.startTime !== s.startTime) a.startTime = s.startTime; }, () => {}); // one that came later joins in half-way
   }
 
   // the home page, brought in now if this tab started on another page
@@ -340,6 +353,7 @@
       const y = pop ? history.state?.y : null;
       moving = false;
       Desk.home?.show(section, { from, y });
+      Dust.settle(); // the same shape has another place there: it goes as the page goes
     }
     body.dataset.ws = section;
     delete body.dataset.back;
@@ -583,6 +597,7 @@
       });
       toc.append(ol);
       el.prepend(toc);
+      steady(el);
 
       const links = [...toc.querySelectorAll('a')];
       // the one you clicked stays marked until you move, even if it can't reach the top
@@ -669,9 +684,16 @@
   notifyStack.setAttribute('aria-live', 'polite');
   notifyStack.setAttribute('aria-atomic', 'false');
   body.appendChild(notifyStack);
+  // one comes or goes: the others move over to their new places instead of jumping there
+  function shuffle(change) {
+    const was = [...notifyStack.children].map((n) => [n, n.getBoundingClientRect().top]);
+    change();
+    if (!reduceMotion.matches) for (const [n, y] of was) {
+      const by = n.isConnected && (y - n.getBoundingClientRect().top) / zoom();
+      if (by) n.animate?.({ translate: [`0 ${by}px`, '0 0'] }, { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)', composite: 'add' });
+    }
+  }
   function notify({ app = 'markart.dev', title = '', body = '', timeout = 4200 } = {}) {
-    // never more than three on screen
-    while (notifyStack.children.length >= 3) notifyStack.firstElementChild.remove();
     const n = document.createElement('div');
     n.className = 'notify';
     n.style.setProperty('--life', `${timeout}ms`);
@@ -681,13 +703,16 @@
     const b = n.querySelector('.nt-body');
     if (body) b.textContent = body; else b.remove();
     if (!title) n.querySelector('.nt-title').remove();
-    notifyStack.appendChild(n);
+    shuffle(() => {
+      while (notifyStack.children.length >= 3) notifyStack.firstElementChild.remove(); // never more than three on screen
+      notifyStack.appendChild(n);
+    });
     let gone = false;
     const dismiss = () => {
       if (gone) return;
       gone = true;
       n.classList.add('is-leaving');
-      setTimeout(() => n.remove(), reduceMotion.matches ? 0 : 260);
+      setTimeout(() => shuffle(() => n.remove()), reduceMotion.matches ? 0 : 260);
     };
     n.addEventListener('click', dismiss);
     let t = setTimeout(dismiss, timeout);
@@ -713,6 +738,7 @@
   function openOverlay(ov) {
     overlays.forEach((o) => o !== ov && closeOverlay(o));
     lastFocus = document.activeElement;
+    void ov.offsetWidth; // the first time it was made just now, and has to be somewhere to come from
     ov.classList.add('visible');
     // Back on an Android phone closes it, like Esc, instead of leaving the page
     if (window.CloseWatcher) { watcher = new CloseWatcher(); watcher.onclose = () => closeOverlay(ov); }

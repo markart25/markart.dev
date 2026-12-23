@@ -138,11 +138,15 @@ kbd, .kbd { display: inline-block; min-width: 1.6em; padding: 0.08em 0.42em; bor
 .nw, .nowrap { white-space: nowrap; }
 [hidden] { display: none !important; }
 .js-copy { cursor: pointer; }
+/* whatever you can press gives way while it is pressed, and a tap on a phone lights up in the wallpaper's colour */
+html { -webkit-tap-highlight-color: var(--accent-soft); }
+:is(a[href], button, summary, [role="button"], [role="option"], .js-copy, .notify, .year, .contrib-cell[data-date], .hello-hint [data-key]):active:not(:disabled, .gps-btn) { opacity: 0.65; }
+:is(.sol-title, .db-full > summary, .chart-table summary, .dp-x, .lb-step, .mc-chips button) { transition: color 0.2s, background-color 0.2s; }
 
 /* =====================================================================
    The bar
    ===================================================================== */
-.bar { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: var(--bar-h); display: flex; align-items: center; gap: 4px; padding: 0 var(--m); font-size: 0.90625rem; font-weight: 500; }
+.bar { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: var(--bar-h); display: flex; align-items: center; gap: 4px; padding: 0 var(--m); font-size: 0.90625rem; font-weight: 500; transition: opacity 0.25s; }
 .bar a, .bar button { color: var(--muted); text-decoration: none; }
 .bar-logo { display: inline-flex; align-items: center; gap: 9px; margin-right: 8px; padding: 6px 4px 6px 0; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 700; letter-spacing: -0.03em; }
 .bar .bar-logo { color: var(--text); }
@@ -210,7 +214,7 @@ html.desk.bare :is(.bar, .side, .year, .win-doc, .side > .in) { pointer-events: 
 .win-progress { position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); transform: scaleX(var(--progress, 0)); transform-origin: left; pointer-events: none; z-index: 3; }
 .doc { max-width: 47rem; margin: 0 auto; }
 
-html.desk .win-doc { position: fixed; top: 0; right: 0; bottom: 0; width: var(--page-w); display: flex; flex-direction: column; padding-top: var(--bar-h); background: var(--bg); transition: background-color 0.5s; }
+html.desk .win-doc { position: fixed; top: 0; right: 0; bottom: 0; width: var(--page-w); display: flex; flex-direction: column; padding-top: var(--bar-h); background: var(--bg); transition: opacity 0.25s; }
 html.desk .win-doc::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 40px; background: linear-gradient(90deg, transparent, var(--bg)); pointer-events: none; } /* the dust fades out into the page */
 html.desk .win-doc > .win-head { flex: none; width: 100%; height: 46px; margin: 0 auto; padding: 0 clamp(20px, 3.4vw, 56px); }
 html.desk .win-progress { top: calc(var(--bar-h) + 45px); left: max(clamp(20px, 3.4vw, 56px), calc(50% - 21rem)); right: max(clamp(20px, 3.4vw, 56px), calc(50% - 21rem)); } /* as wide as the text */
@@ -573,6 +577,11 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .wg-acts .win-btn { padding: 0 0.56rem; font-size: 0.8125rem; }
 .wg-dialog { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); padding: 1.1rem 1.2rem; border: 0; border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--text); }
 .wg-dialog::backdrop { background: color-mix(in oklab, var(--bg) 66%, transparent); }
+/* it comes and goes like the search box, where the browser can do that */
+.wg-dialog, .wg-dialog::backdrop { opacity: 0; transition: opacity 0.18s, transform 0.35s var(--ease-out), display 0.18s allow-discrete, overlay 0.18s allow-discrete; }
+.wg-dialog { transform: translateY(12px); }
+.wg-dialog[open], .wg-dialog[open]::backdrop { opacity: 1; transform: none; }
+@starting-style { .wg-dialog[open], .wg-dialog[open]::backdrop { opacity: 0; } .wg-dialog[open] { transform: translateY(12px); } }
 .wgd-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; font-weight: 600; }
 .wgd-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
 .wgd-tabs .win-btn[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }

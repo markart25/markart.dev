@@ -632,11 +632,7 @@
     out.appendChild(wrap);
 
     const CELL = touch ? 18 : 16;
-    const side = win.closest('.side');
-    side.style.transition = 'none'; // it is still getting wider: measure where it ends up
     const w = Math.max(240, out.clientWidth || scroller.clientWidth - 40);
-    side.style.transition = '';
-    setTimeout(() => window.Dust?.settle(), 500); // no transition ends on it then, so tell the name to move over
     const roomH = Desk.roomy() ? innerHeight - 330 : CELL * 16;
     const cols = Math.max(12, Math.min(44, Math.floor(w / CELL)));
     const rows = Math.max(8, Math.min(26, Math.floor(roomH / CELL)));

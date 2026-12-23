@@ -56,6 +56,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 
 - The dust is the transition. Words only fade and shift a few pixels, quickly, with `--ease-out`.
 - Nothing bounces, and nothing moves for its own sake.
+- What leaves goes at once or quickly, and nothing re-wraps while it moves. Whatever you can press dims while it is pressed (one rule in `style.css`).
 - `prefers-reduced-motion`: the dust stands still and changes at once, and all transitions are off.
 
 ## A page

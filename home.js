@@ -153,9 +153,8 @@
     return { left: l ? l.right + 22 : Desk.wide(), top, right: r ? r.left - 22 : innerWidth - Desk.wide(), bottom: floor };
   };
   // the terminal takes more room once you use it, so the name moves over
-  main.querySelector('.ws-home .side-r')?.addEventListener('transitionend', (e) => { if (e.propertyName === 'width') Dust.settle(); });
-  const termSide = main.querySelector('.ws-home .side-r'); // with reduced motion there is no transition to end
-  if (termSide) new ResizeObserver(() => { if (Desk.reduceMotion.matches) Dust.settle(); }).observe(termSide);
+  const termSide = main.querySelector('.ws-home .side-r');
+  if (termSide && window.ResizeObserver) new ResizeObserver(() => Dust.settle()).observe(termSide);
   Desk.homeQuiet = () => {
     if (root.classList.contains('bare')) return [];
     const { section } = steps[cur] || steps[0];
