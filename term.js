@@ -111,6 +111,7 @@
   const history = [];
   let hIdx = 0;
 
+  const showDust = () => setTimeout(() => Dust.near(input)); // on a phone the shape is far up the page. Once this line has scrolled
   // every shape the dust knows, by the last part of its address: glare → /glare/
   const shapes = () => new Map((Dust.names || []).filter((n) => !['404', '/start/', 'table', 'curve', 'surface'].includes(n)).map((n) => [lastPart(n), n]));
   // the letters of the options: -l -a and -la are both "la". Which ones a command knows is in OPTIONS
@@ -190,12 +191,13 @@
       if (!Dust.ok) return line('dust: this browser is showing the picture instead', 'err');
       const all = shapes(), names = [...all.keys()], q = (args[0] || '').toLowerCase().replace(/^\/|\/$/g, '');
       if (!q || q === '-l') {
-        line('', 'term-ls').append(...names.map((n) => button(n, () => Dust.show(all.get(n)))));
+        line('', 'term-ls').append(...names.map((n) => button(n, (e) => { Dust.show(all.get(n)); Dust.near(e.target); })));
         return line('click one, or dust <name> · dust hello puts it back', 'dim');
       }
       const name = q === 'random' ? names[Math.floor(Math.random() * names.length)] : all.has(q) ? q : names.find((n) => n.startsWith(q));
       if (!name) return line(`dust: no shape called ${args[0]} (dust -l lists them)`, 'err');
       Dust.show(all.get(name));
+      showDust();
       line(name === 'hello' ? 'back to hello' : `that is ${name}. dust hello puts it back`, 'dim');
     },
     async plot(args) {
@@ -211,6 +213,7 @@
       graph.formulas.forEach(({ text }, i) => { line(`${graph.surface ? 'z' : 'y'} = ${text}`).dataset.dust = graph.surface ? 'top' : `f${i + 1}`; });
       line(`${Plot.says(graph)} · drag turns it · dust hello ends it`, 'dim');
       Plot.draw(graph);
+      showDust();
     },
     blackjack,
     grep,

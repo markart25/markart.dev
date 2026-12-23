@@ -158,7 +158,7 @@ window.Plot = (() => {
   const host = document.getElementById('formula');
   if (host) {
     const input = host.querySelector('input'), says = document.getElementById('formula-says'), back = host.querySelector('[data-back]');
-    const draw = () => {
+    const draw = (from) => {
       let graph = null;
       try { graph = Plot.read(input.value); } catch (e) { says.textContent = e.message; }
       input.setAttribute('aria-invalid', String(!graph));
@@ -167,9 +167,10 @@ window.Plot = (() => {
       says.textContent = Dust.ok ? Plot.says(graph) : 'this browser shows the wallpaper instead of the dust, so there is nothing to draw it with';
       back.hidden = !Dust.ok;
       Plot.draw(graph);
+      if (from) Dust.near(from);
     };
-    host.addEventListener('submit', (e) => { e.preventDefault(); draw(); });
-    host.querySelectorAll('[data-formula]').forEach((b) => b.addEventListener('click', () => { input.value = b.textContent; draw(); }));
+    host.addEventListener('submit', (e) => { e.preventDefault(); if (matchMedia('(pointer: coarse)').matches) input.blur(); draw(input); }); // the keyboard would be in the way
+    host.querySelectorAll('[data-formula]').forEach((b) => b.addEventListener('click', () => { input.value = b.textContent; draw(b); }));
     back.addEventListener('click', () => { Dust.show('/markart-dev/'); back.hidden = true; says.textContent = ''; input.focus({ preventScroll: true }); });
     window.Share?.button(host.querySelector('.demo-row'), () => ({ formula: input.value }), '#formula');
     const shared = window.Share?.get('formula');

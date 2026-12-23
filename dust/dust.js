@@ -52,7 +52,7 @@
   if (!gl || !readable()) {
     plain();
     window.Dust = { ok: false, has, names };
-    for (const k of ['show', 'light', 'hold', 'peek', 'remake', 'bodies', 'roll', 'drop', 'room', 'dim', 'settle', 'warm', 'swipe']) window.Dust[k] = () => {};
+    for (const k of ['show', 'light', 'hold', 'peek', 'remake', 'bodies', 'roll', 'drop', 'room', 'dim', 'settle', 'warm', 'swipe', 'near']) window.Dust[k] = () => {};
     return;
   }
   document.body.prepend(canvas);
@@ -286,7 +286,7 @@
   const SOLID = new Set(['about', 'surface', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const SIZE = { '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
@@ -621,7 +621,8 @@
     bring(away && tapped && glowTo ? e.clientY : 0);
   });
   // Further down a page on a phone the shape has scrolled away: then a strip of it comes to the line you tapped,
-  // under the bar or, for a line near the top, along the bottom. The next tap or a scroll sends it back
+  // under the bar or, for a line near the top, along the bottom. The next tap or a scroll sends it back.
+  // near() does the same for a button that gave the dust something to show
   let strip = null;
   function bring(y) {
     if (!y && !strip) return;
@@ -631,6 +632,13 @@
     if (strip) { root.style.setProperty('--from', `${low ? strip.top - 16 : 0}px`); root.style.setProperty('--to', `${low ? innerHeight + 32 : tall}px`); }
     settle(true);
     if (!seen) offset = [0, 1.6, 0]; // back above the window, to come in from there
+  }
+
+  function near(el) {
+    if (root.classList.contains('desk') || (!strip && seen && Math.abs(offsetTo[1]) < 0.6)) return; // it is there to be seen
+    const r = el.getBoundingClientRect();
+    tapped = true;
+    bring((r.top + r.bottom) / 2);
   }
 
   /* ------------------------------------------------------------------
@@ -916,7 +924,7 @@
 
   window.Dust = {
     ok: true,
-    has, names, show, warm, settle, light, peek,
+    has, names, show, warm, settle, light, peek, near,
     bodies,
     remake,
     hold: (names, rest) => { held = names && { on: asked, names, rest }; if (!names || !pointedAt?.isConnected) relight(); }, // stays lit while nothing is pointed at
