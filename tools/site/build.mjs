@@ -7,6 +7,8 @@
 //   txt/          every page as plain text, for `curl markart.dev/mste`
 //                 (nginx.conf sends command-line clients here); txt/index.txt
 //                 is the front page
+//   data-js-size  how much script the home page loads, gzipped, written into the
+//                 pages that say so
 //   deploy.json   the commit being built. Not committed (a commit can't name
 //                 itself): the GitHub Action writes it just before the image
 //                 is built, and /homeserver/ shows it when it is there
@@ -21,6 +23,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SKIP = new Set(['tools', 'node_modules', 'design-audit', 'docker', 'og', 'projects', 'fonts', 'badges', 'demos']);
@@ -42,6 +45,17 @@ function pages(dir = '') {
   return out;
 }
 const rels = pages().sort();
+
+/* ---------- the size of the home page's scripts ---------- */
+{ // first, because the search text has it too
+  const files = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<script\b[^>]*\bsrc="\/([^"?]+)/g)].map((m) => m[1]);
+  const kb = Math.round(files.reduce((sum, f) => sum + gzipSync(readFileSync(join(ROOT, f)), { level: 5 }).length, 0) / 1000); // level 5, as nginx.conf has it
+  for (const rel of rels) {
+    const file = join(ROOT, rel, 'index.html'), was = readFileSync(file, 'utf8');
+    const now = was.replace(/(data-js-size>)[^<]*/g, `$1~${kb} KB`);
+    if (now !== was) writeFileSync(file, now);
+  }
+}
 
 /* ---------- search.json ---------- */
 // a page marked noindex is only reachable from where it is linked: not searched, no text copy

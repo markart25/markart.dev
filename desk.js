@@ -108,6 +108,7 @@
     document.querySelectorAll('#footer-year').forEach((el) => { el.textContent = now.getFullYear(); });
   };
   setInterval(tick, 30_000);
+  addEventListener('pageshow', (e) => { if (e.persisted) tick(); }); // back on a page the browser had kept
 
   const markSection = (id) => document.querySelectorAll('.bar-nav a').forEach((a) => {
     if (a.dataset.ws === id) {
@@ -139,7 +140,8 @@
     const top = barEl?.getBoundingClientRect().height || 0;
     if (roomy()) { // above a long outline, not behind it
       const list = page.el.querySelector('.doc-toc')?.getBoundingClientRect().top || innerHeight;
-      return { left: wide(), top, right: innerWidth - page.el.getBoundingClientRect().width, bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
+      const edge = parseFloat(getComputedStyle(barEl || body).paddingLeft) * zoom() || 0; // clear of the window's edge, like everything else
+      return { left: Math.max(wide(), edge * 0.7), top, right: innerWidth - page.el.getBoundingClientRect().width, bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
     }
     const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0, tall = alone ? innerHeight * 0.34 - top * 0.5 : innerHeight * 0.38;
     const row = page.el.querySelector(':scope > .win-head')?.offsetHeight || 0; // the path and the buttons, over the end of the gap

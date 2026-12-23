@@ -868,10 +868,17 @@ const DayPop = (() => {
     const r = c.getBoundingClientRect();
     const g = (wrapperEl || c).getBoundingClientRect();
     const z = window.Desk?.zoom() || 1, pw = pop.offsetWidth * z, ph = pop.offsetHeight * z, m = 12; // it is larger on a big screen
-    const left = Math.min(innerWidth - pw - m, Math.max(m, r.left + r.width / 2 - pw / 2));
+    const fit = (x) => Math.min(innerWidth - pw - m, Math.max(m, x));
+    let left = fit(r.left + r.width / 2 - pw / 2);
     let top = g.bottom + 10;
     if (top + ph > innerHeight - m && g.top - ph - 10 >= m) top = g.top - ph - 10;
     else if (top + ph > innerHeight - m) top = innerHeight - m - ph;
+    // a long one would hide the towers, and this day's is lit: over to the nearer side
+    const room = window.Dust?.ok && window.Desk?.roomy?.() && window.Desk.homeRoom?.('activity');
+    if (room && top < room.top + (room.bottom - room.top) * 0.7 && left < room.right && left + pw > room.left) {
+      const [a, b] = [fit(room.left - pw), fit(room.right)];
+      left = Math.abs(a - left) < Math.abs(b - left) ? a : b;
+    }
     pop.style.left = `${left / z}px`;
     pop.style.top = `${Math.max(m, top) / z}px`;
   }
