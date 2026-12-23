@@ -384,7 +384,7 @@
     '/resources/prompt-expander/': (doc) => ({ prompt: { idea: text(doc, '.px-idea'), text: text(doc, '.px-prompt') } }),
   };
   const needs = (name) => {
-    const list = [fonts()];
+    const list = [WORDS.has(name) ? document.fonts.load('800 100px Onest').catch(() => {}) : fonts()]; // the first thing you see waits for nothing it doesn't use
     if (FROM_WALL.includes(name)) list.push(getWall());
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
     if (name === 'activity' || name === '/stats/') list.push(load('days', () => fetch('/contributions.json').then((r) => r.json()).then((d) => use({ days: d.contributions }))));
@@ -684,13 +684,16 @@
     size += (sizeTo - size) * ease;
     glow += (glowTo - glow) * (still ? 1 : 1 - Math.exp(-dt * 12));
     if (scene === '/dice-bot/') tumble(dt, still);
-    if (!drag) { yaw += spin; spin *= 0.94; yaw *= 1 - dt * 0.35; pitch *= 1 - dt * 0.6; }
+    const isWord = WORDS.has(scene);
+    if (!drag) { yaw += spin; spin *= 0.94; yaw *= 1 - dt * (isWord ? 2 : 0.35); pitch *= 1 - dt * (isWord ? 2 : 0.6); } // words have to be read again soon
     wind[0] *= 0.86;
     wind[1] *= 0.86;
     if (scene === '/glare/') watch(dt, still);
     if (scene === 'about') facing += (((glowTo && !still && FRONT[lastLit?.[0][0]]) || -0.85 + Math.sin(T * 0.16) * 0.5) - facing) * (1 - Math.exp(-dt * 2.5));
     const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
-    const view = WORDS.has(scene) ? mul(rx(-my * 0.04), ry(mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
+    const view = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
+    const { room } = isWord ? shapeOf(scene) : {}, mid = room ? [room.x, builtAt, -Math.abs(view[2]) * room.w / 2] : [0, 0, 0];
+    const at = offset.map((v, i) => v + (mid[i] - view[i] * mid[0] - view[i + 3] * mid[1]) * size); // a word turns round its own middle, and steps back so that no letter leaves the window
     const [part1, part2, part3 = STILL] = PART[scene]?.(T) || [STILL, STILL], paper = isLight() ? 1 : 0;
 
     gl.useProgram(move.p);
@@ -709,7 +712,7 @@
     gl.uniformMatrix3fv(move.u('part1'), false, part1);
     gl.uniformMatrix3fv(move.u('part2'), false, part2);
     gl.uniformMatrix3fv(move.u('part3'), false, part3);
-    gl.uniform3f(move.u('offset'), ...offset);
+    gl.uniform3f(move.u('offset'), ...at);
     gl.uniform3f(move.u('pointer'), mouse?.[0] ?? 9, mouse?.[1] ?? 9, mouse && !drag && scene !== '/glare/' ? 1 : 0);
     gl.uniform3f(move.u('wind'), wind[0], wind[1], 0);
     gl.bindVertexArray(arrays[read]);

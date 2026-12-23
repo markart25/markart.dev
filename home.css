@@ -43,7 +43,7 @@ a.t-more:hover { color: var(--accent); }
 .year-bars { height: 38px; }
 .year-bars svg { display: block; width: 100%; height: 100%; fill: color-mix(in oklab, var(--accent) 72%, var(--bg)); }
 .year-bars .hit { fill: var(--text); }
-.year-say { margin-top: 4px; color: var(--muted); font-size: 0.8125rem; }
+.year-say { position: relative; left: var(--at, 0%); width: max-content; margin-top: 4px; color: var(--muted); font-size: 0.8125rem; transform: translateX(calc(-1 * var(--at, 0%))); } /* under the day it is about, never past an end */
 
 /* =====================================================================
    Small screens: stacked
@@ -73,6 +73,8 @@ html:not(.desk).reading :where(main).home { display: none; }
 :where(main).home .in > .go { margin-top: 20px; }
 :where(main).home .in > .hello-hint { margin-top: 16px; }
 .hello-hint { color: var(--muted-soft); font-size: 0.875rem; }
+.hello-hint [data-key] { cursor: pointer; transition: color 0.2s; }
+.hello-hint [data-key]:hover { color: var(--text); }
 html:not(.desk) .hello-hint { display: none; }
 
 .now-list li { display: grid; grid-template-columns: minmax(5.125rem, max-content) 1fr; padding: 4px 0; border-top: 1px solid var(--border); font-size: 0.96875rem; line-height: 1.4; }

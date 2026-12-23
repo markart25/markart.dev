@@ -263,6 +263,11 @@
     showSection(a.dataset.ws, { push: true, focus: a.matches(':focus-visible') }); // by keyboard, the keys go along
   });
   main.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); showSection(a.dataset.goto, { push: true, focus: a.matches(':focus-visible') }); }));
+  // the keys named under the buttons work with the mouse too
+  main.querySelector('.hello-hint')?.addEventListener('click', (e) => {
+    const key = e.target.closest('[data-key]')?.dataset.key;
+    ({ scroll: () => step(1), t: Desk.focusTerminal, '/': Desk.openLauncher, '?': Desk.openKeys })[key]?.();
+  });
 
   // small screens: the section you have scrolled to
   let waiting = 0;
@@ -332,9 +337,10 @@
       on = svg.children[i];
       day = d.date;
       on.classList.add('hit');
+      say.style.setProperty('--at', `${((i + 0.5) / W * 100).toFixed(2)}%`);
       say.textContent = `${d.count} contribution${d.count === 1 ? '' : 's'} on ${new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
     });
-    svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); day = null; say.textContent = sum; });
+    svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); day = null; say.textContent = sum; say.style.removeProperty('--at'); });
     year.addEventListener('click', () => {
       const picked = day;
       showSection('activity', { push: true });
@@ -526,9 +532,9 @@
   let seen = false;
   try { seen = localStorage.getItem('desk-welcomed') === '1'; localStorage.setItem('desk-welcomed', '1'); } catch {}
   const hello = () => (Desk.overlayOpen() ? setTimeout(hello, 700) : Desk.notify({ // not on top of an open search
-    app: 'markart.dev',
-    title: 'welcome to markart.dev',
-    body: matchMedia('(pointer: coarse)').matches ? 'swipe to go on, tap a name to open it.' : 'scroll to go on, drag a shape to turn it, press ? for every shortcut.',
+    app: 'welcome to markart.dev',
+    // one line on the first screen, or it lies over the words under it; the keys are named there already
+    body: matchMedia('(pointer: coarse)').matches ? 'swipe to go on, tap a name to open it.' : `scroll to go on${Dust.ok ? ', drag a shape to turn it' : ''}${steps[cur]?.section.id === ids[0] ? '' : ', press ? for every shortcut'}.`,
     timeout: 9000,
   }));
   if (!seen && !Desk.arriveAt && Desk.roomy()) setTimeout(hello, 2600);
