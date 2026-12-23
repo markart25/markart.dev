@@ -6,7 +6,7 @@
 (() => {
   const input = document.getElementById('term-input');
   const out = document.getElementById('term-out');
-  const Desk = window.Desk;
+  const { Desk, Dust } = window;
   if (!input || !out || !Desk) return;
 
   const scroller = input.closest('.in'); // the side of the page it stands in
@@ -15,25 +15,22 @@
   const reduce = Desk.reduceMotion;
 
   /* ---------- what the "filesystem" holds ---------- */
-  const slugOf = (href) => href.split('/').filter(Boolean).pop();
-  const S = Desk.SITE;
-  const projects = S.PROJECTS.map(([href, name, desc]) => ({ href, slug: slugOf(href), name, desc }));
-  const research = S.RESEARCH.map(([href, name, desc]) => ({ href, slug: slugOf(href), name, desc }));
-  const pages = S.PAGES.map(([href, name, desc]) => ({ href, slug: `${name}.md`, name, desc }));
+  const lastPart = (path) => path.split('/').filter(Boolean).pop();
+  const files = (list, end = '') => list.map(([href, name, desc]) => ({ href, id: lastPart(href), slug: lastPart(href) + end, name, desc }));
+  const projects = files(Desk.SITE.PROJECTS), research = files(Desk.SITE.RESEARCH), pages = files(Desk.SITE.PAGES, '.md');
   const WORKSPACES = ['about', 'projects', 'research', 'activity', 'elsewhere', 'contact'];
   const everything = [...projects, ...research, ...pages];
   const FOLDERS = { __proto__: null, projects, research, elsewhere: pages };
 
   // a path from the home folder however it was written: ~/projects/, ./projects, /home/mark/projects
   const bare = (path) => path.toLowerCase().replace(/^(~|\/home\/mark)(?=\/|$)/, '').replace(/^\/+/, '').replace(/^(\.\.?(\/|$))+/, '').replace(/\/+$/, '');
-  const named = (path) => { const n = bare(path).split('/').pop().replace(/\.md$/, ''); return everything.find((f) => f.slug.replace(/\.md$/, '') === n); };
-  const findFile = (arg) => {
-    let a = arg.toLowerCase().replace(/\/+$/, '').replace(/\/readme\.md$/, '').replace(/\.md$/, '');
-    a = a.split('/').pop(); // any path to it will do, also the ones ls and grep print
-    if (!/[a-z0-9]/.test(a)) return null;
-    return everything.find((f) => f.slug.replace(/\.md$/, '') === a)
-      || everything.find((f) => f.slug.startsWith(a))
-      || everything.find((f) => f.name.toLowerCase().includes(a));
+  const named = (path) => { const n = bare(path).split('/').pop().replace(/\.md$/, ''); return everything.find((f) => f.id === n); };
+  const findFile = (path) => { // any path to it will do, also the ones ls and grep print, or a part of its name
+    const n = bare(path).replace(/\/readme\.md$/, '').replace(/\.md$/, '').split('/').pop();
+    if (!/[a-z0-9]/.test(n)) return null;
+    return everything.find((f) => f.id === n)
+      || everything.find((f) => f.slug.startsWith(n))
+      || everything.find((f) => f.name.toLowerCase().includes(n));
   };
 
   /* ---------- output ---------- */
@@ -46,65 +43,68 @@
     const top = [...out.querySelectorAll('.fetch-cmd')].pop()?.getBoundingClientRect().top ?? 0;
     scrollBy({ top: session || over < 0 ? over : Math.max(0, Math.min(over, top - 64)), behavior: 'instant' });
   };
+  function make(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
   let failed = false; // for &&, || and $?
   function line(text = '', cls = '') {
     if (cls === 'err') failed = true;
-    const p = document.createElement('p');
-    p.className = `term-o ${cls}`.trim();
-    p.textContent = text;
-    out.appendChild(p);
+    const p = make('p', `term-o ${cls}`.trim(), text);
+    out.append(p);
     return p;
   }
   // letters that make a picture: a screen reader gets the words instead
   const drawing = (p, text) => { p.setAttribute('role', 'img'); p.setAttribute('aria-label', text); };
   function echo(cmd) {
     listed?.remove();
-    const p = document.createElement('p');
-    p.className = 'fetch-cmd';
+    const p = make('p', 'fetch-cmd');
     p.innerHTML = '<span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span> ';
-    p.append(document.createTextNode(cmd));
-    out.appendChild(p);
+    p.append(cmd);
+    out.append(p);
+  }
+  const link = (href, text) => Object.assign(make('a', 'term-link', text), { href });
+  function dirLink(dir, text = `${dir}/`) { // goes to a section
+    const a = link(`/#${dir}`, text);
+    a.classList.add('term-dir');
+    a.dataset.cd = dir;
+    return a;
   }
   function links(items, label = (f) => f.slug) {
-    const p = document.createElement('p');
-    p.className = 'term-o term-ls';
-    items.forEach((f) => {
-      const a = document.createElement('a');
-      a.className = 'term-link';
-      a.href = f.href;
-      a.textContent = label(f);
-      a.title = f.desc || f.name;
-      p.appendChild(a);
-    });
-    out.appendChild(p);
+    line('', 'term-ls').append(...items.map((f) => Object.assign(link(f.href, label(f)), { title: f.desc })));
   }
-  // a command to press instead of typing it; one that ends in a space waits at the prompt for the rest
-  function runButton(label, cmd = label) {
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'term-link', textContent: label });
-    b.addEventListener('click', () => {
-      if (cmd.endsWith(' ')) { input.value = cmd; scrollDown(); } else run(cmd);
-      if (Desk.roomy() || cmd.endsWith(' ')) input.focus({ preventScroll: Desk.roomy() });
-    });
+  function button(text, click) {
+    const b = Object.assign(make('button', 'term-link', text), { type: 'button' });
+    b.addEventListener('click', click);
     return b;
   }
-  function table(rows) {
-    const dl = document.createElement('dl');
-    dl.className = 'term-o term-table';
-    rows.forEach(([k, v]) => {
-      const dt = document.createElement('dt'); dt.textContent = k;
-      const dd = document.createElement('dd'); dd.textContent = v;
-      dl.append(dt, dd);
-    });
-    out.appendChild(dl);
+  // a command to press instead of typing it; one that ends in a space waits at the prompt for the rest
+  const runButton = (label, cmd = label) => button(label, () => {
+    const more = cmd.endsWith(' ');
+    if (more) { input.value = cmd; scrollDown(); } else run(cmd);
+    if (Desk.roomy() || more) input.focus({ preventScroll: Desk.roomy() });
+  });
+  function table(rows, cls = '') { // what stands on the left can also be a link, or a list of things
+    const dl = make('dl', `term-o term-table ${cls}`.trim());
+    for (const [left, right] of rows) {
+      const dt = make('dt');
+      dt.append(...[left].flat());
+      dl.append(dt, make('dd', '', right));
+    }
+    out.append(dl);
   }
+  function wipe(showFetch) { // an empty terminal, with what fastfetch says or without
+    out.textContent = '';
+    fetchBlock.forEach((el) => { el.hidden = !showFetch; });
+  }
+  const plural = (n, word, end = 's') => `${n} ${word}${n === 1 ? '' : end}`;
 
   function openPage(f) {
     line(`opening ${f.href} …`, 'dim');
     scrollDown();
-    const go = () => {
-      Desk.visit(f.href);
-    };
-    setTimeout(go, reduce.matches ? 0 : 260);
+    setTimeout(() => Desk.visit(f.href), reduce.matches ? 0 : 260);
   }
 
   /* ---------- commands ---------- */
@@ -112,11 +112,13 @@
   let hIdx = 0;
 
   // every shape the dust knows, by the last part of its address: glare → /glare/
-  const shapes = () => new Map((window.Dust?.names || []).filter((n) => n !== '404' && n !== '/start/' && n !== 'table').map((n) => [n.split('/').filter(Boolean).pop(), n]));
+  const shapes = () => new Map((Dust.names || []).filter((n) => !['404', '/start/', 'table'].includes(n)).map((n) => [lastPart(n), n]));
+  // the letters of the options: -l -a and -la are both "la". Which ones a command knows is in OPTIONS
+  const letters = (args) => args.filter((a) => /^-\w/.test(a)).join('');
 
   const COMMANDS = {
     help(args) {
-      table([
+      const name = args[0]?.toLowerCase(), rows = [
         ['ls [-l] [dir]', 'list projects, research or pages (-l adds dates)'],
         ['cd <dir>', 'jump to a section (cd projects)'],
         ['open <name>', 'open a project or write-up (or just type its name)'],
@@ -135,45 +137,24 @@
         ['history · clear', 'and Ctrl+L clears too'],
         ['head · tail · wc', 'at the end of a pipe (git log | head -3)'],
         ['fortune | cowsay', 'pipes, && and ; work too (git log | grep mste)'],
-      ]);
-      const dl = out.lastChild, name = args[0]?.toLowerCase();
-      for (const dt of dl.querySelectorAll('dt')) {
-        const cmds = dt.textContent.split(' · ');
-        if (name && !cmds.some((c) => c.split(' ')[0] === name)) { dt.nextSibling.remove(); dt.remove(); continue; }
-        dt.replaceChildren(...cmds.flatMap((c, i) => [i ? ' · ' : '', runButton(c, c.replace(/ ?[<[].*/, (rest) => (rest.includes('<') ? ' ' : '')))]));
-      }
-      if (!dl.firstChild) { dl.remove(); return line(`help: no help topics match '${args[0]}'`, 'err'); }
+      ].map(([cmds, what]) => [cmds.split(' · '), what]).filter(([cmds]) => !name || cmds.some((c) => c.split(' ')[0] === name));
+      if (!rows.length) return line(`help: no help topics match '${args[0]}'`, 'err');
+      // each can be pressed; one that needs a <word> waits for it at the prompt
+      table(rows.map(([cmds, what]) => [cmds.flatMap((c, i) => [i ? ' · ' : '', runButton(c, c.replace(/ ?[<[].*/, (rest) => (rest.includes('<') ? ' ' : '')))]), what]));
       if (!name) line('tab completes · ↑↓ history, ctrl+r searches it · esc leaves the prompt', 'dim');
     },
     async ls(args) {
-      const dirs = args.filter((x) => !x.startsWith('-')), flags = args.filter((x) => x.startsWith('-')), a = bare(dirs[0] || '~');
-      if (dirs.length > 1) { for (const d of dirs) { line(`${d}:`); await COMMANDS.ls([...flags, d]); } return; }
-      if (a && !WORKSPACES.includes(a) && !named(a)) return line(`ls: cannot access '${dirs[0]}': No such file or directory`, 'err');
-      if (flags.some((x) => /^-[a-z]*l/.test(x))) return longList(a);
-      if (!a) {
-        const p = document.createElement('p');
-        p.className = 'term-o term-ls';
-        WORKSPACES.forEach((d) => {
-          const s = document.createElement('a');
-          s.className = 'term-link term-dir';
-          s.href = `/#${d}`;
-          s.dataset.cd = d;
-          s.textContent = `${d}/`;
-          p.appendChild(s);
-        });
-        out.appendChild(p);
-        links(pages);
-        return;
+      const dirs = args.filter((a) => !a.startsWith('-')), long = letters(args).includes('l');
+      for (const d of dirs.length ? dirs : ['~']) {
+        if (dirs.length > 1) line(`${d}:`);
+        await listFolder(d, long);
       }
-      if (FOLDERS[a]) return links(FOLDERS[a]);
-      if (WORKSPACES.includes(a)) return line(`(${a} is a section: cd ${a})`, 'dim');
-      links([named(a)]);
     },
     cd(args) {
       if (args[0] === '/') return line('cd: permission denied: /', 'err');
       const raw = bare(args[0] || '~'), to = WORKSPACES.find((w) => w.startsWith(raw)); // cd pro is projects, not prompt-expander
-      if (raw === '' || raw === 'home') return Desk.home?.section === 'home' ? null : Desk.goWorkspace?.('home'); // here already: the prompt keeps the keys
-      if (to) return Desk.goWorkspace?.(to);
+      if (raw === '' || raw === 'home') return Desk.home.section === 'home' ? null : Desk.goWorkspace('home'); // here already: the prompt keeps the keys
+      if (to) return Desk.goWorkspace(to);
       const f = findFile(raw);
       if (f) return openPage(f);
       line(`cd: no such file or directory: ${args[0]}`, 'err');
@@ -192,49 +173,38 @@
       if (!args.length) return line('usage: cat <name>   (try: cat mste, cat now.md)', 'dim');
       const q = args.join(' ');
       for (const a of !q.includes('/') && findFile(q) ? [q] : args) { // cat home server is one name, cat mste vibe is two
-        const f = findFile(a), name = bare(a);
+        const f = findFile(a), name = bare(a); // '' is ~ itself
         if (/^about(\.md)?$/.test(name)) catAbout();
         else if (f) catFile(f);
-        else line(`cat: ${a}: ${WORKSPACES.includes(name) ? 'Is a directory' : 'No such file or directory'}`, 'err');
+        else line(`cat: ${a}: ${!name || WORKSPACES.includes(name) ? 'Is a directory' : 'No such file or directory'}`, 'err');
       }
     },
-    tree(args) { return tree(args[0]); },
+    tree,
     git(args) {
       if (args[0] === 'log') return gitLog(Number(args.join(' ').match(/ -(?:n ?)?(\d+)/)?.[1]) || (piping ? Infinity : 10));
       if (args[0] === 'status') return line('nothing to commit: you are looking at the deployed copy.', 'dim');
       line('git: only `git log` does anything here.', 'dim');
     },
     dust(args) {
-      const D = window.Dust, all = shapes();
-      if (!D?.ok) return line('dust: this browser is showing the picture instead', 'err');
-      const q = (args[0] || '').toLowerCase().replace(/^\/|\/$/g, '');
+      if (!Dust.ok) return line('dust: this browser is showing the picture instead', 'err');
+      const all = shapes(), names = [...all.keys()], q = (args[0] || '').toLowerCase().replace(/^\/|\/$/g, '');
       if (!q || q === '-l') {
-        const p = document.createElement('p');
-        p.className = 'term-o term-ls';
-        for (const n of all.keys()) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'term-link';
-          b.textContent = n;
-          b.addEventListener('click', () => D.show(all.get(n)));
-          p.appendChild(b);
-        }
-        out.appendChild(p);
+        line('', 'term-ls').append(...names.map((n) => button(n, () => Dust.show(all.get(n)))));
         return line('click one, or dust <name> · dust hello puts it back', 'dim');
       }
-      const name = q === 'random' ? [...all.keys()][Math.floor(Math.random() * all.size)] : [...all.keys()].find((n) => n === q) || [...all.keys()].find((n) => n.startsWith(q));
+      const name = q === 'random' ? names[Math.floor(Math.random() * names.length)] : all.has(q) ? q : names.find((n) => n.startsWith(q));
       if (!name) return line(`dust: no shape called ${args[0]} (dust -l lists them)`, 'err');
-      D.show(all.get(name));
+      Dust.show(all.get(name));
       line(name === 'hello' ? 'back to hello' : `that is ${name}. dust hello puts it back`, 'dim');
     },
-    blackjack() { return blackjack(); },
-    grep(args, piped) { return grep(args, piped); },
+    blackjack,
+    grep,
     glow(args) { return COMMANDS.open(args, null, 'glow'); },
     whoami() { line('mark'); line('GCSE student in the UK who builds small, useful things. (cd about)', 'dim'); },
     date() {
       line(new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/London', timeZoneName: 'short' }));
     },
-    cal(args) { return cal(args); },
+    cal,
     pwd() { line('/home/mark'); },
     theme(args) {
       const to = (args[0] || '').toLowerCase();
@@ -242,11 +212,10 @@
       if (to) window.__theme.set(to); else window.__theme.toggle();
       line(window.__theme.light() ? 'light' : 'dark', 'dim');
     },
-    uptime() { line(`up ${document.getElementById('sys-uptime')?.textContent || '?'}`); },
+    uptime() { line(`up ${document.getElementById('sys-uptime').textContent}`); },
     fastfetch() {
       if (piping) return table([...win.querySelectorAll('.fetch-list > div')].map((d) => [...d.children].map((c) => c.textContent)));
-      fetchBlock.forEach((el) => { el.hidden = false; });
-      out.textContent = '';
+      wipe(true);
       win.classList.remove('term-on');
       scroller.scrollTop = 0;
       if (!Desk.roomy()) scrollDown();
@@ -254,35 +223,25 @@
     },
     async neofetch() { line('neofetch was archived in 2024. running fastfetch instead.', 'dim'); await new Promise((r) => setTimeout(r, 500)); return COMMANDS.fastfetch(); },
     wal(args) {
-      const W = window.__wall;
-      if (!W) return line('wal: no wallpaper engine here', 'err');
-      const a = args.join(' ').toLowerCase();
-      if (a === '-p' || a === 'pick' || a === '--pick') { Desk.openWallpapers?.(); return line('opening the picker…', 'dim'); }
-      if (a === '-l' || a === 'ls' || a === '--list') {
+      const W = window.__wall, a = args.join(' ').toLowerCase();
+      if (/^(-p|--pick|pick)$/.test(a)) { Desk.openWallpapers(); return line('opening the picker…', 'dim'); }
+      if (/^(-l|--list|ls)$/.test(a)) {
         const cur = W.current();
         W.list.forEach((u) => line(`${u === cur ? '●' : ' '} ${W.name(u)}`, u === cur ? '' : 'dim'));
         return line('wal <name> sets one · wal -p opens the picker · wal -s copies a share link', 'dim');
       }
-      if (a === '--link' || a === '-s' || a === 'share' || a === 'link') {
+      if (/^(-s|--link|link|share)$/.test(a)) {
         const url = W.link();
-        const p = line(`${W.name(W.current())} · `, 'dim');
-        const el = document.createElement('a');
-        el.className = 'term-link';
-        el.href = url;
-        el.textContent = url.replace(/^https?:\/\//, '');
-        p.appendChild(el);
-        Desk.copyWallLink?.();
+        line(`${W.name(W.current())} · `, 'dim').append(link(url, url.replace(/^https?:\/\//, '')));
+        Desk.copyWallLink();
         return line('copied · anyone opening it gets this wallpaper and accent', 'dim');
       }
-      if (a && !a.startsWith('-')) {
-        const hit = W.find(a) || W.list.find((u) => W.name(u).toLowerCase().includes(a));
-        if (!hit) return line(`wal: no wallpaper matching '${a}' (wal -l lists them)`, 'err');
-        line(`setting ${W.name(hit)} and re-theming…`, 'dim');
-        return W.set(hit);
-      }
-      if (a) return line('usage: wal [-p | -l | -s | name]', 'dim');
-      line('rolling a new wallpaper and re-theming…', 'dim');
-      W.reroll();
+      if (a.startsWith('-')) return line('usage: wal [-p | -l | -s | name]', 'dim');
+      if (!a) { line('rolling a new wallpaper and re-theming…', 'dim'); W.reroll(); return; }
+      const hit = W.find(a);
+      if (!hit) return line(`wal: no wallpaper matching '${a}' (wal -l lists them)`, 'err');
+      line(`setting ${W.name(hit)} and re-theming…`, 'dim');
+      return W.set(hit);
     },
     man(args) {
       const page = (args[0] || '').toLowerCase();
@@ -296,12 +255,11 @@
       line(`    — ${from}`, 'dim');
     },
     cowsay(args, piped) { cowsay((args.join(' ') || piped || '').trim() || 'moo'); },
-    snake() { return snake(); },
+    snake,
     echo(args) { line(args.join(' ').replace(/^-[neE]+ /, '')); },
     history(args) { history.forEach((h, i) => i >= history.length - (Math.abs(parseInt(args[0])) || Infinity) && line(`${String(i + 1).padStart(4)}  ${h}`)); },
     clear() {
-      out.textContent = '';
-      fetchBlock.forEach((el) => { el.hidden = true; });
+      wipe(false);
       win.classList.remove('term-on');
       if (!Desk.roomy()) scrollDown();
       return 'noscroll';
@@ -315,17 +273,15 @@
     },
     sudo() {
       line('mark is not in the sudoers file. This incident will be reported.', 'err');
-      Desk.notify?.({ app: 'terminal', title: 'incident reported', body: 'someone tried sudo on a static website.', timeout: 3500 });
+      Desk.notify({ app: 'terminal', title: 'incident reported', body: 'someone tried sudo on a static website.', timeout: 3500 });
     },
     rm() { line('rm: it’s a static site. there’s nothing in here to delete.', 'err'); },
     pacman() { line('error: you cannot perform this operation unless you are root.', 'err'); },
-    yay() { return COMMANDS.pacman(); },
     vim() { line('you’d never get back out. try `open mste`, the editor I wrote instead.', 'dim'); },
     exit() { line('there is no exit. try another section: 2–7', 'dim'); },
   };
-  COMMANDS.nvim = COMMANDS.vim;
-  COMMANDS.vi = COMMANDS.vim;
-  COMMANDS.nano = COMMANDS.vim;
+  COMMANDS.nvim = COMMANDS.vi = COMMANDS.nano = COMMANDS.vim;
+  COMMANDS.yay = COMMANDS.pacman;
   COMMANDS.logout = COMMANDS.exit;
   COMMANDS['xdg-open'] = COMMANDS.open;
   COMMANDS.wallpaper = COMMANDS.wal;
@@ -338,7 +294,7 @@
   COMMANDS.wc = (args, piped) => {
     if (piped == null) return line('usage: ls projects | wc -l', 'dim');
     const text = piped && `${piped}\n`, n = { l: text.split('\n').length - 1, w: text.split(/\s+/).filter(Boolean).length, c: new Blob([text]).size };
-    line((args.join('').match(/[lwc]/g) || ['l', 'w', 'c']).map((k) => n[k]).join('  '));
+    line((letters(args).match(/[lwc]/g) || ['l', 'w', 'c']).map((k) => n[k]).join('  '));
   };
   for (const c of ['touch', 'mkdir', 'mv', 'cp']) COMMANDS[c] = () => line(`${c}: Read-only file system`, 'err');
   // the options each command knows (after a space: the ones that change nothing here); the commands not in it read their own
@@ -346,34 +302,18 @@
   const options = (fn) => [...(OPTIONS.get(fn) || '').split(' ')[0]].map((c) => `-${c}`);
 
   /* ---------- cat: a summary straight from the home page's markup ---------- */
+  const rowOf = (f) => document.querySelector(`:is(.prow, .rrow)[href="${f.href}"]`); // in the list of its section
   function heading(text) { return line(text, 'term-h'); }
-  function openLink(f, label = `open ${f.slug.replace(/\.md$/, '')}`) {
-    const p = document.createElement('p');
-    p.className = 'term-o';
-    const a = document.createElement('a');
-    a.className = 'term-link';
-    a.href = f.href;
-    a.textContent = `→ ${label}`;
-    p.appendChild(a);
-    out.appendChild(p);
-  }
+  function openLink(f, label = `open ${f.id}`) { line().append(link(f.href, `→ ${label}`)); }
   function catFile(f) {
-    const row = document.querySelector(`.plist .prow[href="${f.href}"]`);
-    const tile = document.querySelector(`.rrow[href="${f.href}"]`);
     if (f.slug === 'now.md') {
       heading('# now');
-      table([...document.querySelectorAll('.now-list li')].map((li) => [li.querySelector('.now-tag')?.textContent || '', li.querySelector('.now-what')?.textContent || '']));
-    } else if (row) {
-      heading(`# ${row.querySelector('.pr-name')?.textContent || f.name}`);
-      line(row.querySelector('.pr-tag')?.dataset.tag || row.querySelector('.pr-tag')?.textContent || '', 'dim'); // a sorted list shows something else there
-      line(row.querySelector('.pr-desc')?.textContent || f.desc || '');
-    } else if (tile) {
-      heading(`# ${tile.querySelector('.r-title')?.textContent || f.name}`);
-      line(tile.querySelector('.r-tags')?.textContent || '', 'dim');
-      line(tile.querySelector('.r-q')?.textContent || f.desc || '');
+      table([...document.querySelectorAll('.now-list li')].map((li) => [...li.children].map((c) => c.textContent)));
     } else {
-      heading(`# ${f.name}`);
-      line(f.desc || '');
+      const row = rowOf(f), text = (part) => row?.querySelector(part)?.textContent;
+      heading(`# ${text('.pr-name, .r-title') || f.name}`);
+      if (row) line(row.querySelector('.pr-tag')?.dataset.tag || text('.r-tags'), 'dim'); // data-tag: a sorted list shows something else there
+      line(text('.pr-desc, .r-q') || f.desc);
     }
     openLink(f);
   }
@@ -381,80 +321,55 @@
   function catAbout() {
     heading('# about');
     document.querySelectorAll('.about-body > p').forEach((p) => line(p.textContent.replace(/\s+/g, ' ').trim(), p.classList.contains('currently') ? 'dim' : ''));
-    table([...document.querySelectorAll('.facts > div')].map((d) => [d.querySelector('dt')?.textContent || '', d.querySelector('dd')?.textContent || '']));
-    const p = document.createElement('p');
-    p.className = 'term-o';
-    const a = document.createElement('a');
-    a.className = 'term-link term-dir';
-    a.href = '/#about';
-    a.dataset.cd = 'about';
-    a.textContent = '→ cd about';
-    p.appendChild(a);
-    out.appendChild(p);
+    table([...document.querySelectorAll('.facts > div')].map((d) => [...d.children].map((c) => c.textContent)));
+    line().append(dirLink('about', '→ cd about'));
   }
 
   /* ---------- real data: /stats.json is built from GitHub with the site ---------- */
   const soon = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 1e4))]); // a line that never gets its data would keep the next ones waiting
   const getStats = () => soon(Desk.stats());
-  // project page -> its repo on GitHub, where there is one
-  const REPO_OF = { mste: 'mste', vibe: 'vibe', labscreen: 'labscreen', shellfish: 'shellfish', markdots: 'markdots', 'dice-bot': 'dice-bot', 'blackjack-rust': 'blackjack-rust', glare: 'glare', 'facial-sentiment': 'facial_sentiment_analisys', 'markart-dev': 'markart.dev', markfolio: 'markart25.github.io', tennis: 'tennis' };
   const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 
-  async function longList(dir) {
-    const set = FOLDERS[dir] || (!dir ? pages : named(dir) ? [named(dir)] : null);
-    if (!set) return line(`(${dir} is a section: cd ${dir})`, 'dim');
-    const stats = dir === 'projects' ? await getStats() : null;
-    const pushed = new Map((stats?.repos || []).map((r) => [r.name, r.pushed]));
-    const dl = document.createElement('dl');
-    dl.className = 'term-o term-table term-long';
-    set.forEach((f) => {
-      const dt = document.createElement('dt');
-      const a = document.createElement('a');
-      a.className = 'term-link';
-      a.href = f.href;
-      a.textContent = f.slug;
-      dt.appendChild(a);
-      const dd = document.createElement('dd');
-      const when = pushed.get(REPO_OF[f.slug]);
-      dd.textContent = (dir === 'projects' ? `${when ? day(when) : '—'.padEnd(11)}  ` : '') + (f.desc || f.name);
-      dl.append(dt, dd);
-    });
-    out.appendChild(dl);
-    if (dir === 'projects') line(stats ? 'dates: last push to the repo on GitHub · — means no public repo' : 'dates need /stats.json, which did not load', 'dim');
+  const onlySection = (dir) => line(`(${dir} is a section: cd ${dir})`, 'dim');
+  async function listFolder(path, long) {
+    const dir = bare(path), file = named(dir), found = file ? [file] : dir ? FOLDERS[dir] : pages;
+    if (!found) return WORKSPACES.includes(dir) ? onlySection(dir) : line(`ls: cannot access '${path}': No such file or directory`, 'err');
+    if (!long) {
+      if (!dir) line('', 'term-ls').append(...WORKSPACES.map((d) => dirLink(d)));
+      return links(found);
+    }
+    if (dir !== 'projects') return table(found.map((f) => [link(f.href, f.slug), f.desc]), 'term-long');
+    const stats = await getStats(), pushed = new Map(stats?.repos?.map((r) => [r.name, r.pushed]));
+    table(found.map((f) => {
+      const when = pushed.get(rowOf(f)?.dataset.repo || f.slug); // tennis is a fork: its row has no repo of mine
+      return [link(f.href, f.slug), `${when ? day(when) : '—'.padEnd(11)}  ${f.desc}`];
+    }), 'term-long');
+    line(stats ? 'dates: last push to the repo on GitHub · — means no public repo' : 'dates need /stats.json, which did not load', 'dim');
   }
 
   async function gitLog(most) {
     const stats = await getStats();
     const byDay = stats?.commits?.byDay;
     if (!byDay) return line('git log: /stats.json did not load', 'err');
-    const rows = [];
-    for (const d of Object.keys(byDay).sort().reverse()) {
-      for (const [repo, sha, time, msg] of [...byDay[d]].reverse()) {
-        rows.push([`${sha}  ${d} ${time}`, `${repo.split('/').pop()}: ${msg}`]);
-        if (rows.length === most) break;
-      }
-      if (rows.length === most) break;
-    }
+    const rows = Object.keys(byDay).sort().reverse()
+      .flatMap((d) => [...byDay[d]].reverse().map(([repo, sha, time, msg]) => [`${sha}  ${d} ${time}`, `${repo.split('/').pop()}: ${msg}`]))
+      .slice(0, most);
     table(rows);
-    const p = line(`my last ${rows.length === 1 ? 'public commit' : `${rows.length} public commits`}, UK time · `, 'dim');
-    const a = document.createElement('a');
-    a.className = 'term-link';
-    a.href = '/stats/';
-    a.textContent = 'all of it on /stats';
-    p.appendChild(a);
+    line(`my last ${rows.length === 1 ? 'public commit' : `${rows.length} public commits`}, UK time · `, 'dim').append(link('/stats/', 'all of it on /stats'));
   }
 
   /* ---------- cal: laid out like the real one (weeks from Monday), each day in
      the heatmap's colour. A day the heatmap has opens its popup there. ---------- */
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const getDays = () => Promise.all([getStats(), soon((window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json').then((r) => (r.ok ? r.json() : null))).catch(() => null))]).then(([stats, year]) => {
+  async function getDays() {
+    const [stats, year] = await Promise.all([getStats(), soon(Desk.file('/contributions.json').catch(() => null))]);
     const recent = year?.contributions || [], steps = recent.filter((d) => d.count).sort((a, b) => a.count - b.count), days = new Map();
     // stats.json goes back to the first day but has no levels: they follow the last year's
     for (const [date, count] of stats?.history || []) days.set(date, { count, level: steps.find((d) => d.count >= count)?.level ?? 4 });
     for (const d of recent) if (d.count || !days.has(d.date)) days.set(d.date, d);
     days.from = recent[0]?.date ?? '9'; // the heatmap has nothing before this
     return days;
-  });
+  }
 
   async function cal(args) {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
@@ -466,40 +381,37 @@
       else if (/^\d{4}$/.test(a) && +a > 0) year = +a;
       else return line(`cal: ${a}: not a month or a year (cal may, cal 5 2026, cal 2026)`, 'err');
     }
-    const days = await getDays(), box = document.createElement('div'), list = month ? [month] : MONTHS.map((_, i) => i + 1);
+    const days = await getDays(), box = make('div', 'term-o term-cal');
     let total = 0, active = 0, best = null;
-    box.className = 'term-o term-cal';
     box.setAttribute('aria-live', 'off'); // up to 365 numbers: only the line under it is read out
-    for (const m of list) {
-      const one = document.createElement('div'), grid = document.createElement('div'), title = `${MONTHS[m - 1]} ${year}`;
-      one.innerHTML = '<p></p>';
-      one.firstChild.textContent = title;
-      grid.className = 'cal-days';
-      for (const d of ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']) grid.appendChild(document.createElement('i')).textContent = d;
-      const first = new Date(Date.UTC(2000, m - 1, 1)), last = new Date(Date.UTC(2000, m, 0));
-      first.setUTCFullYear(year); last.setUTCFullYear(year, m, 0); // Date.UTC would take 26 for 1926
-      for (let n = 1; n <= last.getUTCDate(); n++) {
-        const date = `${String(year).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(n).padStart(2, '0')}`, d = days.get(date), count = d?.count || 0;
-        const there = count && date >= days.from, cell = grid.appendChild(document.createElement(there ? 'a' : 'span'));
-        cell.textContent = n;
-        if (n === 1) cell.style.gridColumnStart = (first.getUTCDay() + 6) % 7 + 1;
+    for (const m of month ? [month] : MONTHS.map((_, i) => i + 1)) {
+      const one = make('div'), grid = make('div', 'cal-days'), title = `${MONTHS[m - 1]} ${year}`;
+      grid.append(...['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => make('i', '', d)));
+      const from = `${String(year).padStart(4, '0')}-${String(m).padStart(2, '0')}-01`;
+      for (const at = new Date(from); at.getUTCMonth() === m - 1; at.setUTCDate(at.getUTCDate() + 1)) {
+        const date = at.toISOString().slice(0, 10), n = at.getUTCDate(), d = days.get(date), count = d?.count || 0;
+        const there = count && date >= days.from, cell = make(there ? 'a' : 'span', '', n);
+        grid.append(cell);
+        if (n === 1) cell.style.gridColumnStart = (at.getUTCDay() + 6) % 7 + 1;
         if (date === today) cell.className = 'cal-today';
         if (!count) continue;
         total += count; active++;
         if (!best || count > best.count) best = { date, count };
         cell.dataset.level = d.level;
-        cell.title = `${count} contribution${count === 1 ? '' : 's'}`;
+        cell.title = plural(count, 'contribution');
         if (!there) continue;
         cell.setAttribute('aria-label', `${n} ${title}: ${cell.title}`);
         cell.href = '/#activity';
         cell.dataset.day = date;
       }
-      one.appendChild(grid);
-      box.appendChild(one);
+      one.append(make('p', '', title), grid);
+      box.append(one);
     }
-    out.appendChild(box);
+    out.append(box);
     const when = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
-    line(!days.size ? 'no colours: the contributions did not load' : !total ? 'nothing on GitHub then' : `${total} contribution${total === 1 ? '' : 's'} on ${active} day${active === 1 ? '' : 's'}${active > 1 ? `, most on ${when(best.date)} (${best.count})` : ''}${box.querySelector('a') ? '. pick a day to see it' : ''}`, 'dim');
+    if (!days.size) return line('no colours: the contributions did not load', 'dim');
+    if (!total) return line('nothing on GitHub then', 'dim');
+    line(`${plural(total, 'contribution')} on ${plural(active, 'day')}${active > 1 ? `, most on ${when(best.date)} (${best.count})` : ''}${box.querySelector('a') ? '. pick a day to see it' : ''}`, 'dim');
   }
 
   // a day in cal: over to the heatmap, and its square pressed once it has arrived
@@ -508,7 +420,7 @@
     if (!day || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     e.stopPropagation();
-    Desk.goWorkspace?.('activity');
+    Desk.goWorkspace('activity');
     const t0 = performance.now();
     let was = null, still = 0;
     (function look() {
@@ -516,60 +428,35 @@
       still = r?.width && at === was ? still + 1 : 0;
       was = at;
       if (still < 8 && performance.now() - t0 < (r?.width ? 2500 : 1100)) return requestAnimationFrame(look);
-      if (!r?.width) return window.Dust?.hold?.([day]); // the line graph has no squares, but the towers are there
+      if (!r?.width) return Dust.hold?.([day]); // the line graph has no squares, but the towers are there
       if (r.top < 70 || r.bottom > innerHeight - 20) c.scrollIntoView({ block: 'center', behavior: 'instant' });
       c.click();
     })();
   });
 
-  function tree(arg) {
-    const dir = bare(arg || ''), only = FOLDERS[dir];
-    if (dir && !only) return WORKSPACES.includes(dir) ? line(`(${dir} is a section: cd ${dir})`, 'dim') : line(`${arg}  [error opening dir]`, 'err');
-    const p = document.createElement('p');
-    p.className = 'term-o term-pre';
-    const text = (t) => p.appendChild(document.createTextNode(t));
-    const link = (f, label, cd) => {
-      const a = document.createElement('a');
-      a.className = 'term-link' + (cd ? ' term-dir' : '');
-      a.href = cd ? `/#${cd}` : f.href;
-      if (cd) a.dataset.cd = cd;
-      a.textContent = label;
-      p.appendChild(a);
-    };
-    const branch = (items, indent) => items.forEach((f, i) => {
-      text(`${indent}${i === items.length - 1 ? '└── ' : '├── '}`);
-      link(f, f.slug);
-      text('\n');
-    });
-    if (only) { text(`${dir}/\n`); branch(only, ''); out.appendChild(p); return line(`${only.length} files`, 'dim'); }
-    text('~\n');
-    text('├── '); link(null, 'about/', 'about'); text('\n');
-    text('├── '); link(null, 'projects/', 'projects'); text('\n');
-    branch(projects, '│   ');
-    text('├── '); link(null, 'research/', 'research'); text('\n');
-    branch(research, '│   ');
-    text('├── '); link(null, 'activity/', 'activity'); text('\n');
-    text('├── '); link(null, 'elsewhere/', 'elsewhere'); text('\n');
-    branch(pages, '│   ');
-    text('└── '); link(null, 'contact/', 'contact'); text('\n');
-    out.appendChild(p);
-    line(`${6} directories, ${projects.length + research.length + pages.length} files`, 'dim');
+  function tree([arg = '']) {
+    const dir = bare(arg), only = FOLDERS[dir];
+    if (dir && !only) return WORKSPACES.includes(dir) ? onlySection(dir) : line(`${arg}  [error opening dir]`, 'err');
+    const p = line(only ? `${dir}/\n` : '~\n', 'term-pre');
+    const branch = (i, all) => (i === all.length - 1 ? '└── ' : '├── ');
+    const twigs = (items, indent) => items.forEach((f, i) => p.append(indent + branch(i, items), link(f.href, f.slug), '\n'));
+    if (only) { twigs(only, ''); return line(`${only.length} files`, 'dim'); }
+    WORKSPACES.forEach((d, i) => { p.append(branch(i, WORKSPACES), dirLink(d), '\n'); twigs(FOLDERS[d] || [], '│   '); });
+    line(`${WORKSPACES.length} directories, ${everything.length} files`, 'dim');
   }
 
   /* ---------- man markart ---------- */
   function manPage() {
-    const sec = (t) => line(t, 'term-h');
     const para = (t) => line(t, 'term-para');
-    const top = line('', 'dim term-man');
-    ['MARKART(1)', 'User Commands', 'MARKART(1)'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; top.append(s, ' '); });
-    sec('NAME');
+    line('', 'dim term-man').append(...['MARKART(1)', 'User Commands', 'MARKART(1)'].flatMap((t) => [make('span', '', t), ' ']));
+    heading('NAME');
     para('markart.dev - Mark’s portfolio, drawn in dust');
-    sec('SYNOPSIS');
+    heading('SYNOPSIS');
     para('scroll | 1-7 | f | d | t | / | w | W | ?');
-    sec('DESCRIPTION');
+    heading('DESCRIPTION');
     para('Seven sections. Every project and page has a shape, made of dust in the wallpaper’s colours. Scrolling goes through them, dragging turns one, clicking a name opens its page and q closes it again.');
     para('Plain HTML, CSS and vanilla JS. No build step, no framework.');
-    sec('KEYS');
+    heading('KEYS');
     table([
       ['1-7', 'go to a section'],
       ['j/k, arrows, scroll', 'next / previous, or down / up a page'],
@@ -581,10 +468,10 @@
       ['w / Shift+W', 'random wallpaper / pick one'],
       ['?', 'every shortcut'],
     ]);
-    sec('SHARING');
+    heading('SHARING');
     para('Add ?wall=<name> to any link and it opens with that wallpaper, and so the same accent. wal -s or the picker copies one.');
-    sec('SEE ALSO');
-    links([...projects.filter((p) => p.slug === 'markart-dev' || p.slug === 'markdots')], (p) => `${p.slug}(7)`);
+    heading('SEE ALSO');
+    links(projects.filter((p) => p.slug === 'markart-dev' || p.slug === 'markdots'), (p) => `${p.slug}(7)`);
   }
 
   /* ---------- fortune: real lines from pages on this site ---------- */
@@ -602,18 +489,16 @@
 
   /* ---------- cowsay ---------- */
   function cowsay(text) {
-    const words = text.split(/\s+/);
     const rows = [];
-    let cur = '';
-    words.forEach((w) => {
-      if ((cur + ' ' + w).trim().length > 34 && cur) { rows.push(cur); cur = w; } else cur = (cur + ' ' + w).trim();
+    for (const w of text.split(/\s+/)) {
+      const longer = `${rows[rows.length - 1]} ${w}`;
+      if (rows.length && longer.length <= 34) rows[rows.length - 1] = longer; else rows.push(w);
+    }
+    const width = Math.max(...rows.map((r) => r.length)), end = rows.length - 1;
+    const body = rows.map((r, i) => {
+      const [left, right] = !end ? '<>' : i === 0 ? '/\\' : i === end ? '\\/' : '||';
+      return `${left} ${r.padEnd(width)} ${right}`;
     });
-    if (cur) rows.push(cur);
-    const width = Math.max(...rows.map((r) => r.length));
-    const pad = (r) => r + ' '.repeat(width - r.length);
-    const body = rows.length === 1
-      ? [`< ${pad(rows[0])} >`]
-      : rows.map((r, i) => `${i === 0 ? '/' : i === rows.length - 1 ? '\\' : '|'} ${pad(r)} ${i === 0 ? '\\' : i === rows.length - 1 ? '/' : '|'}`);
     drawing(line([
       ' ' + '_'.repeat(width + 2),
       ...body,
@@ -631,16 +516,10 @@
   function snake() {
     const touch = matchMedia('(pointer: coarse)').matches;
     // the game takes the whole window: hide fastfetch and old output
-    out.textContent = '';
-    fetchBlock.forEach((el) => { el.hidden = true; });
-    const wrap = document.createElement('div');
-    wrap.className = 'term-o snake';
-    const hud = document.createElement('p');
-    hud.className = 'snake-hud';
-    const canvas = document.createElement('canvas');
-    canvas.className = 'snake-board';
+    wipe(false);
+    const wrap = make('div', 'term-o snake'), hud = make('p', 'snake-hud'), canvas = make('canvas', 'snake-board');
     wrap.append(hud, canvas);
-    out.appendChild(wrap);
+    out.append(wrap);
 
     const CELL = touch ? 18 : 16;
     const w = Math.max(240, out.clientWidth || scroller.clientWidth - 40);
@@ -712,8 +591,7 @@
       if (nx === food[0] && ny === food[1]) {
         score++;
         if (!placeFood()) { draw(); return over(true); }
-        clearInterval(timer);
-        timer = setInterval(step, Math.max(55, 115 - score * 3));
+        tick();
         status();
       } else body.pop();
       draw();
@@ -721,6 +599,9 @@
     function start() {
       if (state === 'over') reset();
       state = 'run'; status();
+      tick();
+    }
+    function tick() { // faster with every bite
       clearInterval(timer);
       timer = setInterval(step, Math.max(55, 115 - score * 3));
     }
@@ -738,8 +619,8 @@
     function over(won = false) {
       clearInterval(timer);
       state = 'over';
-      if (won) Desk.notify?.({ app: 'snake', title: 'you filled the board', body: `${score}. that’s the whole game.`, timeout: 4000 });
-      if (newBest()) Desk.notify?.({ app: 'snake', title: 'new high score', body: `${score}. not bad.`, timeout: 3000 });
+      if (won) Desk.notify({ app: 'snake', title: 'you filled the board', body: `${score}. that’s the whole game.`, timeout: 4000 });
+      if (newBest()) Desk.notify({ app: 'snake', title: 'new high score', body: `${score}. not bad.`, timeout: 3000 });
       status();
       canvas.classList.add('is-over');
       setTimeout(() => canvas.classList.remove('is-over'), 400);
@@ -819,11 +700,10 @@
      /search.json is each page split at its headings (tools/site/build.mjs),
      the same index the launcher searches. Case is ignored unless the
      pattern has a capital in it, like ripgrep's smart case. */
-  let pageText = null;
   async function grep(args, piped) {
-    const flags = args.filter((a) => /^-[a-z]+$/i.test(a)).join(''), words = args.filter((a) => a && !/^--?[a-z]+$/i.test(a)), same = (t) => t.replace(/[’‘]/g, "'"); // don't finds don’t
+    const flags = letters(args), words = args.filter((a) => a && !/^--?[a-z]+(=|$)/i.test(a)), same = (t) => t.replace(/[’‘]/g, "'"); // don't finds don’t
     if (words.length > 1 && /^[.~/*]+$/.test(words[words.length - 1])) words.pop(); // grep -r rust . : it looks everywhere anyway
-    let q = words.join(' ').replace(/^["']|["']$/g, ''), only = '';
+    let q = words.join(' ').replace(/^["']|["']$/g, '');
     const exact = /[A-Z]/.test(q) && !flags.includes('i'), low = (t) => same(exact ? t : t.toLowerCase());
     // the words as they are, or else read as a pattern: ^m, rust|python
     const pattern = () => { try { return flags.includes('F') ? null : new RegExp(same(q).replace(/\\\|/g, '|'), exact ? 'g' : 'gi'); } catch { return null; } };
@@ -836,13 +716,12 @@
       return found.length || piping ? null : line(`grep: nothing matches “${q}”`, 'dim');
     }
     if (flags.includes('v')) return line('grep: -v needs a pipe here (ls projects | grep -v dots)', 'err');
-    if (!pageText) {
-      pageText = await soon(fetch('/search.json').then((r) => r.json()).catch(() => null));
-      if (!pageText) return line('grep: could not read the index', 'err');
-    }
+    const pageText = await soon(Desk.file('/search.json').catch(() => null));
+    if (!pageText) return line('grep: could not read the index', 'err');
     // grep rust glare: those words if a page has them, or else rust in glare
-    const file = words.length > 1 && named(words[words.length - 1]), there = () => pageText.some((p) => (!only || p.u === only) && p.s.some(([, body]) => low(body).includes(low(q))));
-    if (file && !there()) { only = file.href; q = words.slice(0, -1).join(' '); }
+    let where = pageText;
+    const file = words.length > 1 && named(words[words.length - 1]), there = () => where.some((p) => p.s.some(([, body]) => low(body).includes(low(q))));
+    if (file && !there()) { where = pageText.filter((p) => p.u === file.href); q = words.slice(0, -1).join(' '); }
     const needle = low(q), names = flags.includes('l'), count = names || flags.includes('c'), re = there() ? null : pattern();
     const spots = (body) => { // [where, how long]
       if (re) return [...same(body).matchAll(re)].filter((m) => m[0]).map((m) => [m.index, m[0].length]);
@@ -852,8 +731,7 @@
     };
     let hits = 0, files = 0, shown = 0;
     const MAX = piping ? Infinity : 24;
-    for (const page of pageText) {
-      if (only && page.u !== only) continue;
+    for (const page of where) {
       const path = `~${page.u.replace(/\/$/, '')}.md`;
       let inPage = 0;
       for (const [h, body] of page.s) {
@@ -863,18 +741,18 @@
           let a = Math.max(0, at - 36), b = Math.min(body.length, at + long + 44);
           if (a > 0) a = body.indexOf(' ', a) + 1;
           if (b < body.length) b = body.lastIndexOf(' ', b);
-          const p = line('', 'term-grep');
-          const file = document.createElement('span'); file.className = 'tg-file'; file.textContent = `${path}${h ? `:${h}` : ''}: `;
-          const hit = document.createElement('mark'); hit.textContent = body.slice(at, at + long);
-          p.append(file, `${a > 0 ? '…' : ''}${body.slice(a, at)}`, hit, `${body.slice(at + long, b)}${b < body.length ? '…' : ''}`);
+          line('', 'term-grep').append(
+            make('span', 'tg-file', `${path}${h ? `:${h}` : ''}: `),
+            `${a > 0 ? '…' : ''}${body.slice(a, at)}`, make('mark', '', body.slice(at, at + long)), `${body.slice(at + long, b)}${b < body.length ? '…' : ''}`,
+          );
           shown++;
         }
       }
       if (inPage) { files++; if (count) line(names ? path : `${path}: ${inPage}`); }
     }
     failed = !hits;
-    if (!hits) return piping ? null : line(`grep: nothing matches “${q}”${only && ` in ${only}`}`, 'dim');
-    line(`${hits} match${hits === 1 ? '' : 'es'} in ${files} page${files === 1 ? '' : 's'}${!count && hits > shown ? `, first ${shown} shown (grep -c ${q} counts per page)` : ''}`, 'dim');
+    if (!hits) return piping ? null : line(`grep: nothing matches “${q}”${where === pageText ? '' : ` in ${file.href}`}`, 'dim');
+    line(`${plural(hits, 'match', 'es')} in ${plural(files, 'page')}${!count && hits > shown ? `, first ${shown} shown (grep -c ${q} counts per page)` : ''}`, 'dim');
   }
 
   /* ---------- blackjack: main.rs from blackjack-rust, ported ----------
