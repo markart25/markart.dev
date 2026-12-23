@@ -1,5 +1,5 @@
 // term.js — the terminal on the home page is a (tiny) working shell.
-// Type `help`. Tab completes, ↑/↓ walk history, Ctrl+L clears.
+// Type `help`. Tab completes, ↑/↓ walk history, Ctrl+R searches it, Ctrl+L clears.
 // It only knows about this site: ls, cd, open, cat, grep, tree, git log, cal,
 // man, wal, dust, fortune, cowsay, snake, blackjack and a few jokes.
 
@@ -22,6 +22,7 @@
   const pages = S.PAGES.map(([href, name, desc]) => ({ href, slug: `${name}.md`, name, desc }));
   const WORKSPACES = ['about', 'projects', 'research', 'activity', 'elsewhere', 'contact'];
   const everything = [...projects, ...research, ...pages];
+  const FOLDERS = { __proto__: null, projects, research, elsewhere: pages };
 
   // a path from the home folder however it was written: ~/projects/, ./projects, /home/mark/projects
   const bare = (path) => path.toLowerCase().replace(/^(~|\/home\/mark)(?=\/|$)/, '').replace(/^\/+/, '').replace(/^(\.\.?(\/|$))+/, '').replace(/\/+$/, '');
@@ -45,7 +46,7 @@
     const top = [...out.querySelectorAll('.fetch-cmd')].pop()?.getBoundingClientRect().top ?? 0;
     scrollBy({ top: session || over < 0 ? over : Math.max(0, Math.min(over, top - 64)), behavior: 'instant' });
   };
-  let failed = false; // for && and ||
+  let failed = false; // for &&, || and $?
   function line(text = '', cls = '') {
     if (cls === 'err') failed = true;
     const p = document.createElement('p');
@@ -132,6 +133,7 @@
         ['fortune · cowsay', 'lines from around the site · a cow'],
         ['whoami · date · uptime', 'the usual'],
         ['history · clear', 'and Ctrl+L clears too'],
+        ['head · tail · wc', 'at the end of a pipe (git log | head -3)'],
         ['fortune | cowsay', 'pipes, && and ; work too (git log | grep mste)'],
       ]);
       const dl = out.lastChild, name = args[0]?.toLowerCase();
@@ -141,11 +143,12 @@
         dt.replaceChildren(...cmds.flatMap((c, i) => [i ? ' · ' : '', runButton(c, c.replace(/ ?[<[].*/, (rest) => (rest.includes('<') ? ' ' : '')))]));
       }
       if (!dl.firstChild) { dl.remove(); return line(`help: no help topics match '${args[0]}'`, 'err'); }
-      if (!name) line('tab completes · ↑↓ history · esc leaves the prompt', 'dim');
+      if (!name) line('tab completes · ↑↓ history, ctrl+r searches it · esc leaves the prompt', 'dim');
     },
     async ls(args) {
       const dirs = args.filter((x) => !x.startsWith('-')), flags = args.filter((x) => x.startsWith('-')), a = bare(dirs[0] || '~');
       if (dirs.length > 1) { for (const d of dirs) { line(`${d}:`); await COMMANDS.ls([...flags, d]); } return; }
+      if (a && !WORKSPACES.includes(a) && !named(a)) return line(`ls: cannot access '${dirs[0]}': No such file or directory`, 'err');
       if (flags.some((x) => /^-[a-z]*l/.test(x))) return longList(a);
       if (!a) {
         const p = document.createElement('p');
@@ -162,11 +165,9 @@
         links(pages);
         return;
       }
-      if (a === 'projects') return links(projects);
-      if (a === 'research') return links(research);
+      if (FOLDERS[a]) return links(FOLDERS[a]);
       if (WORKSPACES.includes(a)) return line(`(${a} is a section: cd ${a})`, 'dim');
-      if (named(a)) return links([named(a)]);
-      line(`ls: cannot access '${a}': No such file or directory`, 'err');
+      links([named(a)]);
     },
     cd(args) {
       if (args[0] === '/') return line('cd: permission denied: /', 'err');
@@ -187,7 +188,7 @@
       line(`${name}: ${q}: No such file or directory`, 'err');
     },
     cat(args, piped) {
-      if (!args.length && piped != null) return line(piped);
+      if (!args.length && piped != null) return say(piped.split('\n'));
       if (!args.length) return line('usage: cat <name>   (try: cat mste, cat now.md)', 'dim');
       const q = args.join(' ');
       for (const a of !q.includes('/') && findFile(q) ? [q] : args) { // cat home server is one name, cat mste vibe is two
@@ -197,7 +198,7 @@
         else line(`cat: ${a}: ${WORKSPACES.includes(name) ? 'Is a directory' : 'No such file or directory'}`, 'err');
       }
     },
-    tree() { return tree(); },
+    tree(args) { return tree(args[0]); },
     git(args) {
       if (args[0] === 'log') return gitLog(Number(args.join(' ').match(/ -(?:n ?)?(\d+)/)?.[1]) || (piping ? Infinity : 10));
       if (args[0] === 'status') return line('nothing to commit: you are looking at the deployed copy.', 'dim');
@@ -297,7 +298,7 @@
     cowsay(args, piped) { cowsay((args.join(' ') || piped || '').trim() || 'moo'); },
     snake() { return snake(); },
     echo(args) { line(args.join(' ').replace(/^-[neE]+ /, '')); },
-    history() { history.forEach((h, i) => line(`${String(i + 1).padStart(4)}  ${h}`)); },
+    history(args) { history.forEach((h, i) => i >= history.length - (Math.abs(parseInt(args[0])) || Infinity) && line(`${String(i + 1).padStart(4)}  ${h}`)); },
     clear() {
       out.textContent = '';
       fetchBlock.forEach((el) => { el.hidden = true; });
@@ -330,9 +331,19 @@
   COMMANDS.wallpaper = COMMANDS.wal;
   COMMANDS.dir = COMMANDS.ls;
   COMMANDS.less = COMMANDS.bat = COMMANDS.cat;
-  COMMANDS.wc = (args, piped) => (piped != null && /l/.test(args[0]) ? line(`${piped ? piped.split('\n').length : 0}`) : line('usage: ls projects | wc -l', 'dim'));
+  const say = (lines) => lines.forEach((l) => { const f = everything.find((x) => x.slug === l); if (f) links([f]); else line(l); });
+  for (const [c, cut] of [['head', (l, n) => l.slice(0, n)], ['tail', (l, n) => l.slice(Math.max(0, l.length - n))]]) {
+    COMMANDS[c] = (args, piped) => (piped == null ? line(`usage: git log | ${c} -3`, 'dim') : piped && say(cut(piped.split('\n'), Number(args.join(' ').match(/\d+/)?.[0] ?? 10))));
+  }
+  COMMANDS.wc = (args, piped) => {
+    if (piped == null) return line('usage: ls projects | wc -l', 'dim');
+    const text = piped && `${piped}\n`, n = { l: text.split('\n').length - 1, w: text.split(/\s+/).filter(Boolean).length, c: new Blob([text]).size };
+    line((args.join('').match(/[lwc]/g) || ['l', 'w', 'c']).map((k) => n[k]).join('  '));
+  };
   for (const c of ['touch', 'mkdir', 'mv', 'cp']) COMMANDS[c] = () => line(`${c}: Read-only file system`, 'err');
-
+  // the options each command knows (after a space: the ones that change nothing here); the commands not in it read their own
+  const OPTIONS = new Map(Object.entries({ ls: 'l aAh1', grep: 'cilv nrREF', wc: 'lwc', head: 'n 0123456789', tail: 'n 0123456789', history: ' 0123456789', uptime: ' p', cat: '', open: '', glow: '', tree: '', date: '', whoami: '', pwd: '', fortune: '', snake: '', blackjack: '', fastfetch: '', clear: '' }).map(([c, o]) => [COMMANDS[c], o]));
+  const options = (fn) => [...(OPTIONS.get(fn) || '').split(' ')[0]].map((c) => `-${c}`);
 
   /* ---------- cat: a summary straight from the home page's markup ---------- */
   function heading(text) { return line(text, 'term-h'); }
@@ -390,9 +401,8 @@
   const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 
   async function longList(dir) {
-    const set = dir === 'projects' ? projects : dir === 'research' ? research : !dir ? pages : named(dir) ? [named(dir)] : null;
-    if (!set && WORKSPACES.includes(dir)) return line(`(${dir} is a section: cd ${dir})`, 'dim');
-    if (!set) return line(`ls: cannot access '${dir}': No such file or directory`, 'err');
+    const set = FOLDERS[dir] || (!dir ? pages : named(dir) ? [named(dir)] : null);
+    if (!set) return line(`(${dir} is a section: cd ${dir})`, 'dim');
     const stats = dir === 'projects' ? await getStats() : null;
     const pushed = new Map((stats?.repos || []).map((r) => [r.name, r.pushed]));
     const dl = document.createElement('dl');
@@ -512,7 +522,9 @@
     })();
   });
 
-  function tree() {
+  function tree(arg) {
+    const dir = bare(arg || ''), only = FOLDERS[dir];
+    if (dir && !only) return WORKSPACES.includes(dir) ? line(`(${dir} is a section: cd ${dir})`, 'dim') : line(`${arg}  [error opening dir]`, 'err');
     const p = document.createElement('p');
     p.className = 'term-o term-pre';
     const text = (t) => p.appendChild(document.createTextNode(t));
@@ -529,6 +541,7 @@
       link(f, f.slug);
       text('\n');
     });
+    if (only) { text(`${dir}/\n`); branch(only, ''); out.appendChild(p); return line(`${only.length} files`, 'dim'); }
     text('~\n');
     text('├── '); link(null, 'about/', 'about'); text('\n');
     text('├── '); link(null, 'projects/', 'projects'); text('\n');
@@ -811,23 +824,32 @@
     const flags = args.filter((a) => /^-[a-z]+$/i.test(a)).join(''), words = args.filter((a) => a && !/^--?[a-z]+$/i.test(a)), same = (t) => t.replace(/[’‘]/g, "'"); // don't finds don’t
     if (words.length > 1 && /^[.~/*]+$/.test(words[words.length - 1])) words.pop(); // grep -r rust . : it looks everywhere anyway
     let q = words.join(' ').replace(/^["']|["']$/g, ''), only = '';
-    const low = (t) => same(/[A-Z]/.test(q) && !flags.includes('i') ? t : t.toLowerCase());
+    const exact = /[A-Z]/.test(q) && !flags.includes('i'), low = (t) => same(exact ? t : t.toLowerCase());
+    // the words as they are, or else read as a pattern: ^m, rust|python
+    const pattern = () => { try { return flags.includes('F') ? null : new RegExp(same(q).replace(/\\\|/g, '|'), exact ? 'g' : 'gi'); } catch { return null; } };
     if (!q) return line('usage: grep <words>   (searches every page; -c counts per page)', 'dim');
     if (piped != null) {
-      const found = piped.split('\n').filter((l) => low(l).includes(low(q)) !== flags.includes('v'));
+      const re = pattern(), found = piped.split('\n').filter((l) => (low(l).includes(low(q)) || (re && same(l).search(re) >= 0)) !== flags.includes('v'));
       failed = !found.length; // for || and &&, like the real one
       if (flags.includes('c')) return line(`${found.length}`);
-      for (const l of found) { const f = everything.find((x) => x.slug === l); if (f) links([f]); else line(l); }
+      say(found);
       return found.length || piping ? null : line(`grep: nothing matches “${q}”`, 'dim');
     }
+    if (flags.includes('v')) return line('grep: -v needs a pipe here (ls projects | grep -v dots)', 'err');
     if (!pageText) {
       pageText = await soon(fetch('/search.json').then((r) => r.json()).catch(() => null));
       if (!pageText) return line('grep: could not read the index', 'err');
     }
     // grep rust glare: those words if a page has them, or else rust in glare
-    const file = words.length > 1 && named(words[words.length - 1]);
-    if (file && !pageText.some((p) => p.s.some(([, body]) => low(body).includes(low(q))))) { only = file.href; q = words.slice(0, -1).join(' '); }
-    const needle = low(q), count = flags.includes('c');
+    const file = words.length > 1 && named(words[words.length - 1]), there = () => pageText.some((p) => (!only || p.u === only) && p.s.some(([, body]) => low(body).includes(low(q))));
+    if (file && !there()) { only = file.href; q = words.slice(0, -1).join(' '); }
+    const needle = low(q), names = flags.includes('l'), count = names || flags.includes('c'), re = there() ? null : pattern();
+    const spots = (body) => { // [where, how long]
+      if (re) return [...same(body).matchAll(re)].filter((m) => m[0]).map((m) => [m.index, m[0].length]);
+      const at = [], hay = low(body);
+      for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) at.push([i, q.length]);
+      return at;
+    };
     let hits = 0, files = 0, shown = 0;
     const MAX = piping ? Infinity : 24;
     for (const page of pageText) {
@@ -835,21 +857,20 @@
       const path = `~${page.u.replace(/\/$/, '')}.md`;
       let inPage = 0;
       for (const [h, body] of page.s) {
-        const hay = low(body);
-        for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + needle.length)) {
+        for (const [at, long] of spots(body)) {
           hits++; inPage++;
           if (count || shown >= MAX) continue;
-          let a = Math.max(0, at - 36), b = Math.min(body.length, at + q.length + 44);
+          let a = Math.max(0, at - 36), b = Math.min(body.length, at + long + 44);
           if (a > 0) a = body.indexOf(' ', a) + 1;
           if (b < body.length) b = body.lastIndexOf(' ', b);
           const p = line('', 'term-grep');
           const file = document.createElement('span'); file.className = 'tg-file'; file.textContent = `${path}${h ? `:${h}` : ''}: `;
-          const hit = document.createElement('mark'); hit.textContent = body.slice(at, at + q.length);
-          p.append(file, `${a > 0 ? '…' : ''}${body.slice(a, at)}`, hit, `${body.slice(at + q.length, b)}${b < body.length ? '…' : ''}`);
+          const hit = document.createElement('mark'); hit.textContent = body.slice(at, at + long);
+          p.append(file, `${a > 0 ? '…' : ''}${body.slice(a, at)}`, hit, `${body.slice(at + long, b)}${b < body.length ? '…' : ''}`);
           shown++;
         }
       }
-      if (inPage) { files++; if (count) line(`${path}: ${inPage}`); }
+      if (inPage) { files++; if (count) line(names ? path : `${path}: ${inPage}`); }
     }
     failed = !hits;
     if (!hits) return piping ? null : line(`grep: nothing matches “${q}”${only && ` in ${only}`}`, 'dim');
@@ -1112,19 +1133,33 @@
     }
   }
 
-  /* ---------- a line, read the way a shell does: quotes, $NAMES, | ; && || ---------- */
+  /* ---------- a line, read the way a shell does: quotes, $NAMES, $(…), < > | ; & && || ---------- */
   const VARS = { __proto__: null, USER: 'mark', HOME: '/home/mark', PWD: '/home/mark', SHELL: '/usr/bin/zsh', TERM: 'xterm-kitty', EDITOR: 'nvim' };
+  // $(…) and $? have to wait for the commands before them: \x00…\x01 marks one, \x00…\x02 one in quotes
   function parse(text) { // [{ op, words }], op being what stands before it, or what is wrong with it
-    const steps = [{ op: ';', words: [] }], fill = (w) => w.replace(/\$\{?([a-z_]\w*)\}?/gi, (_, n) => VARS[n] ?? '');
+    const steps = [{ op: ';', words: [] }], fill = (w, end) => w.replace(/\\(.)|\$\(((?:[^()]|\([^()]*\))*)\)|`([^`]*)`|\$\?|\$\{?([a-z_]\w*)\}?/gi, (t, c, a, b, n) => c ?? (n ? VARS[n] ?? '' : `\x00${a ?? b ?? '?'}${end}`));
+    let into = ''; // the < or > whose file comes next
     // a quote only counts round a whole word, so don't stays don't
-    for (const m of text.replace(/[“”]/g, '"').matchAll(/"([^"]*)"(?![^\s;|&])|'([^']*)'(?![^\s;|&])|&&|\|\|?|;|(?:\\.|&(?!&)|[^\s;|&\\])+/g)) {
-      const [t, double, single] = m, { words } = steps[steps.length - 1];
-      if (/^(;|&&|\|\|?)$/.test(t)) { if (!words.length) return `parse error near \`${t}'`; steps.push({ op: t, words: [] }); }
-      else if (t[0] === '>') return `read-only file system: ${m.input.slice(m.index).replace(/^>+\s*/, '').split(/\s/)[0]}`;
-      else words.push(single ?? fill(double ?? t.replace(/\\(.)/g, '$1')));
+    for (const [t, double, single] of text.replace(/[“”]/g, '"').matchAll(/"([^"]*)"(?![^\s;|&<>])|'([^']*)'(?![^\s;|&<>])|&&|\|\|?|;|&(?=\s|$)|[012&]?>>?(?:&\d)?|<|(?:\\.|\$\((?:[^()]|\([^()]*\))*\)|`[^`]*`|&(?![&\s]|$)|[^\s;|&\\<>])+/g)) {
+      const step = steps[steps.length - 1], { words } = step, ends = /^(;|&&?|\|\|?)$/.test(t), redirect = /^[012&]?[<>]/.test(t);
+      if ((ends || redirect) && (into || (ends && !words.length && !step.fed))) return `parse error near \`${t}'`;
+      if (ends) steps.push({ op: t === '&' ? ';' : t, words: [] });
+      else if (redirect && /\d$/.test(t)) step[step.quiet ? 'hush' : 'both'] = true; // 2>&1: errors go where the rest goes
+      else if (redirect) into = t;
+      else {
+        const w = single ?? (double != null ? fill(double.replace(/\\(?![$`\\])/g, '\\\\'), '\x02') : fill(t.replace(/^~(?=\/|$)/, VARS.HOME), '\x01'));
+        if (!into) words.push(w);
+        else if (into === '<') {
+          if (!findFile(w) && !/^about(\.md)?$/.test(bare(w))) return `no such file or directory: ${w}`;
+          steps.splice(-1, 0, { op: step.op, words: ['cat', w] });
+          Object.assign(step, { op: '|', fed: true });
+        } else if (w !== '/dev/null') return `read-only file system: ${w}`;
+        else { step.quiet ||= into[0] !== '2'; step.hush ||= /^[2&]/.test(into); }
+        into = '';
+      }
     }
-    const { op, words } = steps[steps.length - 1];
-    if (!words.length && op !== ';') return `parse error near \`${op}'`;
+    const { op, words, fed } = steps[steps.length - 1];
+    if (into || (!words.length && !fed && op !== ';')) return `parse error near \`${into ? '\\n' : op}'`;
     return steps.filter((s) => s.words.length);
   }
   function month(one) { // of cal, in letters
@@ -1133,15 +1168,15 @@
     return [one.firstChild.textContent, ...cells.flatMap((_, i) => (i % 7 ? [] : cells.slice(i, i + 7).join(' ')))].join('\n');
   }
   // what a command printed, taken off the screen again as text for the next one in the pipe
-  function take(from) {
+  function take(from, not) {
     const got = [];
     while (out.lastChild && out.lastChild !== from) { got.unshift(out.lastChild); out.lastChild.remove(); }
-    const said = got.filter((el) => !el.matches('.err, .tip')), end = said[said.length - 1];
-    out.append(...got.filter((el) => el.matches('.err, .tip')));
+    const said = got.filter((el) => !el.matches(not) && el.textContent[0] !== '→'), end = said[said.length - 1];
+    out.append(...got.filter((el) => el.matches(not)));
     if (said.length > 1 && end.matches('.dim') && /^\S/.test(end.textContent)) said.pop(); // a remark to the reader
     return said.map((el) => (el.matches('.term-ls') ? [...el.children].map((c) => c.textContent).join('\n')
       : el.matches('.term-cal') ? [...el.children].map(month).join('\n')
-      : el.matches('dl') ? [...el.querySelectorAll('dt')].map((dt) => `${dt.textContent}  ${dt.nextSibling.textContent}`).join('\n') : el.textContent)).join('\n');
+      : el.matches('dl') ? [...el.querySelectorAll('dt')].map((dt) => `${dt.textContent}  ${dt.nextSibling.textContent}`).join('\n') : el.textContent.replace(/\n$/, ''))).join('\n');
   }
 
   let piping = false; // what is running now hands its output on
@@ -1149,41 +1184,70 @@
   let last = Promise.resolve();
   const run = (raw) => { last = last.catch(() => {}).then(() => runLine(raw)); };
   async function runLine(raw) {
-    const cmdline = raw.trim().replace(/(^|\s)!!(?=\s|$)/g, (_, gap) => gap + (history[history.length - 1] ?? '!!'));
+    let lost = '';
+    const cmdline = raw.trim().replace(/(^|\s)!(!|\$|-?\d+|[a-z]\S*)(?=\s|$)/gi, (t, gap, n, at, all) => { // !! !$ !3 !cat, but not inside '…'
+      if (all.slice(0, at).split("'").length % 2 === 0) return t;
+      const before = history[history.length - 1], past = n === '!' ? before : n === '$' ? before?.split(/\s+/).pop() : Number(n) ? history[n > 0 ? n - 1 : history.length + Number(n)] : [...history].reverse().find((h) => h.startsWith(n));
+      if (past == null) lost = n;
+      return gap + past;
+    });
     if (cmdline) win.classList.add('term-on');
-    echo(cmdline);
-    if (cmdline) history.push(cmdline);
+    echo(lost ? raw.trim() : cmdline);
+    if (cmdline && !lost) history.push(cmdline);
     hIdx = history.length;
     if (!cmdline) return scrollDown();
-    const steps = parse(cmdline);
+    const steps = lost ? `event not found: ${lost}` : parse(cmdline);
     if (typeof steps === 'string') { line(`zsh: ${steps}`, 'err'); return scrollDown(); }
-    let r, piped, skip = false;
-    for (const [i, { op, words }] of steps.entries()) {
-      if (op !== '|') { skip = op === '&&' ? failed : op === '||' && !failed; piped = null; }
-      if (skip) continue;
-      const from = out.lastChild;
-      piping = steps[i + 1]?.op === '|';
-      failed = false;
-      win.classList.add('term-on'); // clear took it off
-      r = exec(words, piped);
-      if (r?.then) { if (!game) scrollDown(); r = await r; }
-      if (piping) piped = take(from);
-    }
-    piping = false;
+    const r = await runSteps(steps);
     if (out.firstChild) win.classList.add('term-on'); // Ctrl+L while it waited took it off
     if (r !== 'noscroll') scrollDown();
+  }
+  async function runSteps(steps, asText) { // asText: a $(…), so what it prints comes back instead of staying
+    let r, piped, skip = false;
+    const said = [];
+    for (const [i, { op, words, quiet, hush, both }] of steps.entries()) {
+      if (op !== '|') { skip = op === '&&' ? failed : op === '||' && !failed; piped = null; }
+      if (skip) continue;
+      const args = await expand(words), from = out.lastChild, on = steps[i + 1]?.op === '|';
+      piping = on || quiet || asText;
+      failed = false;
+      win.classList.add('term-on'); // clear took it off
+      r = args.length ? exec(args, piped) : null;
+      if (r?.then) { if (!game) scrollDown(); r = await r; }
+      if (piping) { piped = take(from, both ? '.tip' : '.err, .tip'); if (quiet) piped = ''; else if (!on) said.push(piped); }
+      if (hush) for (const el of out.querySelectorAll('.err, .tip')) if (!from?.isConnected || from.compareDocumentPosition(el) & 4) el.remove();
+    }
+    piping = false;
+    return asText ? said.join('\n') : r;
+  }
+  async function expand(words) { // the parts parse marked
+    const done = [], code = Number(failed);
+    for (let w of words) {
+      let split = false;
+      for (let m; (m = w.match(/\x00([^\x01\x02]*)([\x01\x02])/)); split ||= m[2] === '\x01') {
+        const inner = parse(m[1]), text = m[1] === '?' ? code : typeof inner === 'string' ? '' : await runSteps(inner, true);
+        if (typeof inner === 'string') line(`zsh: ${inner}`, 'err');
+        w = w.replace(m[0], () => text);
+      }
+      done.push(...(split ? w.split(/\s+/).filter(Boolean) : [w]));
+    }
+    return done;
   }
 
   function exec([cmd, ...args], piped) {
     const name = cmd.toLowerCase();
     const fn = Object.prototype.hasOwnProperty.call(COMMANDS, name) && COMMANDS[name]; // not `__proto__`
     const program = !fn && named(name); // `mste` starts mste
+    const known = OPTIONS.get(fn), odd = known != null && args.find((a) => (a[0] === '-' ? /^-+[^-]/.test(a) && !/^--colou?r/.test(a) && ![...a.slice(1)].every((c) => known.includes(c)) : a[0] === '+' && name === 'date'));
     if (/^(snake|blackjack)$/.test(name) && (piping || piped != null)) line(`${name}: needs the terminal to itself`, 'err');
     else if (fn && name !== 'echo' && /^(-h|--help)$/.test(args.join())) COMMANDS.help([name]);
+    else if (odd) line(`${name}: no option ${odd} here${options(fn).length ? `, only ${options(fn).join(' ')}` : ''}`, 'err');
     else if (fn) return fn(args, piped);
     else if (program) return openPage(program);
+    else if (!bare(name) || WORKSPACES.includes(bare(name))) return COMMANDS.cd([name]); // `projects` and .. go there
     else {
       line(`zsh: command not found: ${cmd}`, 'err');
+      failed = 127;
       const near = name.length > 2 && [...visibleCommands, ...projects.map((p) => p.slug)].filter((w) => Math.abs(w.length - name.length) < 3).map((w) => [Desk.slips(name, w), w]).filter(([n, w]) => n <= (w.length > 7 ? 2 : 1)).sort((a, b) => a[0] - b[0])[0]?.[1];
       if (near) { // one slip away from something that exists: offer that, with the rest of the line as typed
         line('close to it: ', 'dim tip').append(runButton([near, ...args.map((a) => (/[\s;|&]/.test(a) ? `"${a}"` : a))].join(' ')));
@@ -1192,27 +1256,29 @@
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'head', 'tail', 'wc', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   let listed = null; // the names Tab showed: the next Tab or Enter takes them away again
   function complete() {
     // the word the cursor is at the end of, wherever in the line, and the command it belongs to
-    const at = input.selectionStart, rest = input.value.slice(at), [, head = '', word] = input.value.slice(0, at).match(/^(.*[\s;|&])?(.*)$/);
-    const cmd = head.split(/[;|&]/).pop().trim().split(/\s+/)[0].toLowerCase(), dir = word.slice(0, word.lastIndexOf('/') + 1), where = bare(dir), name = word.slice(dir.length).toLowerCase();
+    const at = input.selectionStart, rest = input.value.slice(at), [, head = '', word] = input.value.slice(0, at).match(/^(.*[\s;|&(])?(.*)$/);
+    const typed = head.split(/[;|&(]/).pop().trim().split(/\s+/), cmd = typed[0].toLowerCase(), dir = word.slice(0, word.lastIndexOf('/') + 1), where = bare(dir), name = word.slice(dir.length).toLowerCase();
     let pool;
     if (!cmd) {
       pool = [...visibleCommands.map((c) => `${c} `), ...projects.map((p) => p.slug).filter((s) => !visibleCommands.includes(s))]; // a project's name starts it
     } else {
-      if (where) pool = (where === 'projects' ? projects : where === 'research' ? research : []).map((p) => p.slug);
-      else if (cmd === 'ls') pool = ['projects/', 'research/', ...pages.map((p) => p.slug)];
+      if (where) pool = (FOLDERS[where] || []).map((p) => p.slug);
+      else if (typed.length > 1 && /^(cd|theme|help|man|dust|git|wal)$/.test(cmd)) pool = []; // they take one
+      else if (/^-/.test(name) && OPTIONS.has(COMMANDS[cmd])) pool = options(COMMANDS[cmd]);
+      else if (/^(ls|tree)$/.test(cmd)) pool = ['projects/', 'research/', 'elsewhere/', ...(cmd === 'tree' ? [] : pages.map((p) => p.slug))];
       else if (cmd === 'cd') pool = WORKSPACES.map((d) => `${d}/`);
       else if (cmd === 'theme') pool = ['light', 'dark'];
       else if (cmd === 'help') pool = visibleCommands;
       else if (cmd === 'man') pool = ['markart'];
       else if (cmd === 'dust') pool = ['-l', 'random', ...shapes().keys()];
-      else if (cmd === 'git') pool = ['log'];
+      else if (cmd === 'git') pool = ['log', 'status'];
       else if (cmd === 'cal') pool = MONTHS.map((m) => m.toLowerCase());
       else if (cmd === 'wal') pool = ['-p', '-l', '-s', ...(window.__wall?.list || []).map((u) => window.__wall.name(u).replace(/ /g, '-'))];
-      else pool = [...(cmd === 'cat' ? ['about.md'] : []), ...projects.map((p) => p.slug), ...research.map((p) => p.slug), ...pages.map((p) => p.slug)];
+      else pool = ['projects/', 'research/', ...(cmd === 'cat' ? ['about.md'] : []), ...projects.map((p) => p.slug), ...research.map((p) => p.slug), ...pages.map((p) => p.slug)];
     }
     const hits = pool.filter((c) => c.toLowerCase().startsWith(name)), put = (end) => {
       input.value = head + dir + end + rest;
@@ -1234,13 +1300,53 @@
 
   /* ---------- wiring ---------- */
   let draft = ''; // what stood at the prompt before going up into the history
+  // Ctrl+R: the last line with what you type next in it, and again for the one before
+  let seek = null; // { q, at, was }
+  const endSeek = () => { if (seek) listed?.remove(); seek = null; };
+  input.addEventListener('blur', endSeek);
+  function seekFor(q, below) {
+    let at = q ? Math.min(below, history.length) : 0;
+    while (--at >= 0 && !history[at].includes(q));
+    seek.q = q;
+    if (at >= 0) input.value = history[seek.at = hIdx = at];
+    listed?.remove();
+    win.classList.add('term-on');
+    listed = line(`${q && at < 0 ? 'failing ' : ''}bck-i-search: ${q}`, 'dim');
+    scrollDown();
+  }
+  function seeking(e) { // whether the key was for that
+    const key = e.ctrlKey || e.metaKey ? `^${e.key}` : e.key;
+    if (!seek) {
+      if (key !== '^r' || !history.length) return false;
+      seek = { at: history.length, was: input.value };
+      seekFor('', 0);
+    } else if (/^\^?(Shift|Control|Alt|AltGraph|Meta|CapsLock)$/.test(key)) return true;
+    else if (key === '^r') seekFor(seek.q, seek.at);
+    else if (key === 'Backspace') seekFor(seek.q.slice(0, -1), history.length);
+    else if (key.length === 1) seekFor(seek.q + key, seek.at + 1);
+    else {
+      const stop = /^(Escape|\^[cg])$/.test(key);
+      if (stop) { input.value = seek.was; hIdx = history.length; }
+      endSeek();
+      if (!stop) return false;
+    }
+    e.preventDefault(); e.stopPropagation();
+    return true;
+  }
   input.addEventListener('keydown', (e) => {
     if (e.isComposing) return; // Enter picks a word there
     if (game) return game.key(e);
+    if (!session && seeking(e)) return;
+    if (e.ctrlKey && /^[aeuwd]$/.test(e.key) && (e.key !== 'd' || input.value)) { // to the start, to the end, delete back to the start, a word (Linux and Windows browsers keep Ctrl+W), the next letter
+      e.preventDefault();
+      const at = input.selectionStart, to = e.key === 'e' ? input.value.length : e.key === 'w' ? input.value.slice(0, at).replace(/\S+\s*$/, '').length : e.key === 'd' ? at : 0;
+      if (/[uwd]/.test(e.key)) input.setRangeText('', to, e.key === 'd' ? at + 1 : at);
+      return input.setSelectionRange(to, to);
+    }
     if (session) {
       // a program (blackjack) is reading the prompt: Enter answers it, Ctrl+C / Esc ends it
       if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; line(`> ${v}`, 'dim'); scrollDown(); answer(v.trim()); }
-      else if (e.key === 'Escape' || (e.key === 'c' && e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); input.value = ''; answer(null); }
+      else if (e.key === 'Escape' || (/^[cd]$/.test(e.key) && e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); input.value = ''; answer(null); }
       else if (e.key === 'l' && e.ctrlKey) e.preventDefault(); // the browser's address bar
       return;
     }
@@ -1251,14 +1357,9 @@
       complete();
       return;
     }
-    if (e.key === 'ArrowUp') { e.preventDefault(); if (hIdx === history.length) draft = input.value; if (hIdx > 0) input.value = history[--hIdx]; return; }
-    if (e.key === 'ArrowDown') { e.preventDefault(); if (hIdx < history.length) input.value = history[++hIdx] ?? draft; return; }
-    if (e.ctrlKey && /^[aeuw]$/.test(e.key) && input.value) { // to the start, to the end, delete back to the start, delete a word (Linux and Windows browsers keep Ctrl+W)
-      e.preventDefault();
-      const at = input.selectionStart, to = e.key === 'e' ? input.value.length : e.key === 'w' ? input.value.slice(0, at).replace(/\S+\s*$/, '').length : 0;
-      if (/[uw]/.test(e.key)) input.setRangeText('', to, at);
-      return input.setSelectionRange(to, to);
-    }
+    if (e.key === 'd' && e.ctrlKey) { e.preventDefault(); return run('exit'); }
+    if (e.key === 'ArrowUp' || (e.key === 'p' && e.ctrlKey)) { e.preventDefault(); if (hIdx === history.length) draft = input.value; if (hIdx > 0) input.value = history[--hIdx]; return; }
+    if (e.key === 'ArrowDown' || (e.key === 'n' && e.ctrlKey)) { e.preventDefault(); if (hIdx < history.length) input.value = history[++hIdx] ?? draft; return; }
     if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); COMMANDS.clear(); return; }
     if (e.key === 'c' && e.ctrlKey && !window.getSelection()?.toString() && input.selectionStart === input.selectionEnd) { e.preventDefault(); win.classList.add('term-on'); echo(`${input.value}^C`); input.value = ''; hIdx = history.length; scrollDown(); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); input.blur(); }
@@ -1269,7 +1370,7 @@
     const lines = (e.clipboardData?.getData('text/plain') || '').split('\n').map((l) => l.trim()).filter((l) => l);
     if (session || game || lines.length < 2) return;
     e.preventDefault();
-    input.setRangeText(lines.join('; '), input.selectionStart, input.selectionEnd, 'end');
+    input.setRangeText(lines.join('; ').replace(/\s*\\; /g, ' ').replace(/(&&?|\|\|?|;); /g, '$1 '), input.selectionStart, input.selectionEnd, 'end');
   });
 
   // clicking anywhere in the terminal focuses the prompt (unless selecting text)
