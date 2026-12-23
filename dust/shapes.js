@@ -614,63 +614,35 @@ window.DustShapes = (() => {
       ]);
     },
     '/blackjack-rust/'() {
-      const card = (v, s, t) =>
-          ink(
-            0.74,
-            1.04,
-            (g, W, H) => {
-              g.lineWidth = 14;
-              g.strokeStyle = tint(t, 1.2);
-              rrect(g, 10, 10, W - 20, H - 20, 60);
-              g.stroke();
-              g.fillStyle = tint(t, 1.35);
-              g.font = '800 190px Onest';
-              g.fillText(v, 58, 142);
-              g.save(); // the suit is drawn, not typed: phones would put an emoji there
-              g.translate(W / 2, H * 0.52);
-              const u = 400, flip = s === '♠' ? -1 : 1;
-              g.beginPath();
-              g.moveTo(0, 0.44 * u * flip);
-              g.bezierCurveTo(-0.66 * u, 0, -0.52 * u, -0.46 * u * flip, -0.25 * u, -0.46 * u * flip);
-              g.bezierCurveTo(-0.11 * u, -0.46 * u * flip, 0, -0.36 * u * flip, 0, -0.24 * u * flip);
-              g.bezierCurveTo(0, -0.36 * u * flip, 0.11 * u, -0.46 * u * flip, 0.25 * u, -0.46 * u * flip);
-              g.bezierCurveTo(0.52 * u, -0.46 * u * flip, 0.66 * u, 0, 0, 0.44 * u * flip);
-              g.fill();
-              if (flip < 0) { g.beginPath(); g.moveTo(0, 0); g.lineTo(0.17 * u, 0.62 * u); g.lineTo(-0.17 * u, 0.62 * u); g.fill(); }
-              g.restore();
-              g.save();
-              g.translate(W - 58, H - 142);
-              g.rotate(Math.PI);
-              g.textAlign = 'left';
-              g.font = '800 190px Onest';
-              g.fillText(v, 0, 0);
-              g.restore();
-            },
-            700,
-          ),
-        A = card('A', '♠', 0.95),
-        B = card('K', '♥', 0.55);
-      const lay = (q, x, z, a) => {
-        const p = roll([q[0], q[1], 0], a);
-        return [p[0] + x, p[1] - Math.abs(a) * 0.16, z + fuzz() * 0.01];
-      };
+      // a natural as the game prints it, values and no suits (a king is a 10 there), and the six decks
+      // of its shoe behind it, face down in its hatching. Each card is cut out of the ones it lies on
+      const CW = 0.8, CH = 1.12, decks = Array.from({ length: 6 }, (_, k) => { const a = 0.5 - k * 0.2; return [-1.1 * Math.sin(a), 1.1 * Math.cos(a) - 0.88, a, k / 6]; });
+      const dealt = [[-0.35, -0.23, 0.12, 0.95, 'A'], [0.33, -0.23, -0.1, 0.55, '10']];
+      const draw = (cards, over = []) => ink(2.4, 1.8, (g, W, H) => {
+        const u = W / 2.4, put = (x, y, a, f) => { g.save(); g.translate(W / 2 + x * u, H / 2 - y * u); g.rotate(-a); f(); g.restore(); };
+        const outline = (m, r) => rrect(g, (m - CW / 2) * u, (m - CH / 2) * u, (CW - m * 2) * u, (CH - m * 2) * u, r * u);
+        const cut = (gap = 0.016) => { g.globalCompositeOperation = 'destination-out'; outline(-gap, 0.09); g.fill(); g.globalCompositeOperation = 'source-over'; };
+        cards.forEach(([x, y, a, t, v], i) => put(x, y, a, () => {
+          cut(v ? 0.016 : 0.028); // or a corner of the one below looks over it
+          g.strokeStyle = g.fillStyle = tint(t, v ? 1.25 : 0.75).replace(',0)', `,${i * 30})`); // the blue says which card
+          g.lineWidth = (v ? 0.02 : 0.013) * u; outline(0.012, 0.07); g.stroke();
+          if (v) {
+            const say = (size, x, y) => { g.font = `800 ${size * u}px Onest`; g.fillText(v, x * u, y * u); };
+            g.textAlign = 'center'; say(v === 'A' ? 0.62 : 0.5, 0, 0.03);
+            g.textAlign = 'left'; say(0.17, 0.07 - CW / 2, 0.14 - CH / 2); g.rotate(Math.PI); say(0.17, 0.07 - CW / 2, 0.14 - CH / 2);
+          } else {
+            outline(0.06, 0.03); g.clip(); g.beginPath();
+            for (let n = -8; n < 9; n++) { g.moveTo((n * 0.085 - 0.35) * u, CH / 2 * u); g.lineTo((n * 0.085 + 0.35) * u, -CH / 2 * u); }
+            g.stroke();
+          }
+        }));
+        over.forEach(([x, y, a]) => put(x, y, a, () => cut()));
+      }, 900);
+      const front = draw(dealt), back = draw(decks, dealt);
       return build([
-        [34, () => {
-          const q = A();
-          piece = named('ace');
-          dot(...lay(q, -0.32, 0.05, 0.16), q[2], q[3] * 1.1, 0.15);
-        }],
-        [34, () => {
-          const q = B();
-          piece = named('king');
-          dot(...lay(q, 0.32, 0.16, -0.14), q[2], q[3] * 1.1, 0.15);
-        }],
-        [24, () => {
-          const k = (rnd() * 6) | 0, // a card for each of the six decks
-            p = box(0.74, 1.04, 0.004, 0.94);
-          piece = named('shoe');
-          dot(...lay([p[0], p[1]], -0.72 + k * 0.288, -0.25 - k * 0.06, 0.42 - k * 0.168), k / 6, 0.55);
-        }],
+        [44, () => { const [x, y, t, b, n] = front(), i = Math.round(n / 30); piece = named(i ? 'king' : 'ace'); dot(x, y, 0.1 + i * 0.09 + fuzz() * 0.01, t, b * 1.2, 0.15); }],
+        [8, () => { const i = rnd() < 0.5 ? 0 : 1, [x, y, a, t] = dealt[i], p = roll([between(-0.38, 0.38), between(-0.54, 0.54), 0], a); piece = named(i ? 'king' : 'ace'); dot(p[0] + x, p[1] + y, 0.09 + i * 0.09, t, 0.3); }], // the paper
+        [36, () => { const [x, y, t, b, n] = back(); piece = named('shoe'); dot(x, y, n / 30 * 0.06 - 0.38 + fuzz() * 0.006, t, b, 0.06); }],
       ]);
     },
     // a hand being played in the terminal: { dealer: [10, null], hands: [[5, 7, 9]] }, null for the
@@ -789,27 +761,20 @@ window.DustShapes = (() => {
       ]);
     },
     '/handheld-gps/'() {
-      const sat = (g, t, ph) => () => {
-        const k = rnd();
-        const c = [Math.cos(ph) * 1.08, 0, Math.sin(ph) * 1.08];
+      const sat = (g, t, ph) => () => { // a box between two wings of three solar panels, and its orbit
+        const k = rnd(), c = Math.cos(ph), s = Math.sin(ph), put = (out, up, along, bright) => dot(c * (1.08 + out) - s * along, up, s * (1.08 + out) + c * along, t, bright, 0.05, g);
         piece = named('satellites');
-        if (k < 0.45) {
-          const p = box(0.1, 0.1, 0.1, 0.4);
-          dot(c[0] + p[0], p[1], c[2] + p[2], t, 1.5, 0.2, g);
-        } else if (k < 0.8) {
-          const p = box(0.12, 0.01, 0.09, 0.3),
-            s = rnd() < 0.5 ? -1 : 1;
-          dot(c[0] + p[0], p[1] + s * 0.17 + between(-0.06, 0.06), c[2] + p[2], t, 1.1, 0.1, g);
-        } else {
-          const a = rnd() * TAU;
-          dot(Math.cos(a) * 1.08, fuzz() * 0.004, Math.sin(a) * 1.08, t, 0.8, 0.05, g);
-        }
+        if (k < 0.24) { const p = box(0.085, 0.1, 0.085, 0.8); put(p[0], p[1], p[2], 1); }
+        else if (k < 0.7) {
+          const p = box(0.066, 0.12, 0, 0.3), edge = Math.abs(p[0]) > 0.032 || Math.abs(p[1]) > 0.059;
+          put(0, (rnd() < 0.5 ? -1 : 1) * (0.105 + ((rnd() * 3) | 0) * 0.076 + p[0]), p[1], edge ? 1.2 : 0.5);
+        } else { const a = rnd() * TAU; dot(Math.cos(a) * 1.08, fuzz() * 0.004, Math.sin(a) * 1.08, t, 0.8, 0.05, g); }
       };
       const earth = world(0.58), day = daylight();
       return build([
         [38, () => { const p = earth.any(), d = day(p); dot(...p, 0.32 + d * 0.18, 0.55 + d * 0.6, 0.05); }],
-        [8, () => dot(...ball(0.575), 0.1, 0.35, 0.05)],
-        ...[0, 1.6, 3.1, 4.5].map((p, i) => [11, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
+        [14, () => dot(...ball(0.575), 0.1, 0.35, 0.05)],
+        ...[0, 1.6, 3.1, 4.5].map((p, i) => [9, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
         [0.8, () => { // a pin where the demo's example fix is, the summit of Mount Everest (EXAMPLE in demos/gps.js)
           const a = 86.925 / 360 * TAU, b = 27.9881 / 360 * TAU, k = rnd(), h = k < 0.5 ? ball(0.022) : [0, 0, 0], r = k < 0.5 ? 0.7 : between(0.58, 0.7);
           piece = named('summit');
@@ -819,30 +784,25 @@ window.DustShapes = (() => {
     },
     '/pico-adblocker/'() {
       const rain = (name, put) => () => { piece = named(name); put(); };
+      // a solid thing on the board: the sides you see, lit from above, and its edges
+      const part = (name, x, z, w, h, d, colour, bright, y = 0.035) => () => {
+        const k = rnd(), edge = rnd() < 0.34, p = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], a = k < 0.64 ? 1 : k < 0.84 ? 2 : 0;
+        if (edge) p[(a + (rnd() < 0.5 ? 1 : 2)) % 3] = rnd() < 0.5 ? -0.5 : 0.5;
+        p[a] = k > 0.94 ? -0.5 : 0.5;
+        piece = named(name);
+        dot(x + p[0] * w, y + (p[1] + 0.5) * h, z + p[2] * d, colour, bright * (edge ? 1.3 : [0.45, 0.8, 0.6][a]), edge ? 0.12 : 0.05);
+      };
       return build([
-        [24, () => {
-          const p = box(1.5, 0.07, 0.62, 0.6);
+        [31, part('board', 0, 0, 1.5, 0.04, 0.62, 0.42, 0.8, -0.005)],
+        [11, () => { // its 40 pins: a hole with a ring round it
+          const k = (rnd() * 20) | 0, s = rnd() < 0.5 ? -1 : 1, a = rnd() * TAU, r = between(0.013, 0.025);
           piece = named('board');
-          dot(p[0], p[1], p[2], 0.45, 0.95, 0.08);
+          dot(-0.69 + k * 0.0726 + Math.cos(a) * r, 0.04, s * 0.27 + Math.sin(a) * r, 1, 1.35, 0.12);
         }],
-        [12, () => {
-          const k = (rnd() * 20) | 0,
-            s = rnd() < 0.5 ? -1 : 1,
-            a = rnd() * TAU;
-          piece = named('board');
-          dot(-0.69 + k * 0.0726 + Math.cos(a) * 0.02, 0.045, s * 0.265 + Math.sin(a) * 0.02, 1, 1.5, 0.2);
-        }],
-        [10, () => {
-          const p = box(0.26, 0.07, 0.26, 0.6);
-          piece = named('board');
-          dot(p[0] + 0.02, p[1] + 0.06, p[2], 0.75, 1.3, 0.1);
-        }],
-        [8, () => {
-          const p = box(0.3, 0.06, 0.36, 0.7);
-          piece = named('wifi');
-          dot(p[0] + 0.5, p[1] + 0.06, p[2], 0.6, 1, 0.1);
-        }],
-        [5, () => { const p = box(0.17, 0.08, 0.23, 0.75); piece = named('board'); dot(p[0] - 0.7, p[1] + 0.07, p[2], 0.9, 1.1, 0.1); }], // USB, at the end with pin 1
+        [8, part('board', 0.02, 0, 0.25, 0.062, 0.25, 0.75, 0.9)], // the RP2350
+        [9, part('wifi', 0.5, 0, 0.3, 0.06, 0.36, 0.62, 0.9)],
+        [5, part('board', -0.7, 0, 0.17, 0.08, 0.23, 0.9, 0.95)], // USB, at the end with pin 1
+        [1.5, part('board', -0.4, -0.1, 0.09, 0.035, 0.12, 0.95, 1)], // BOOTSEL
         // the LED on GPIO 9, which is pin 12: its two legs, its dome, and its light (LED in dust.js)
         [1.2, () => { const s = rnd() < 0.5 ? -1 : 1, k = rnd(); dot(0.109 + s * 0.018 + fuzz() * 0.003, 0.04 + k * 0.1, 0.265 + k * 0.155 + fuzz() * 0.003, 0.5, 1.1); }],
         [0.8, () => { const p = ball(0.042); dot(0.109 + p[0], 0.16 + p[1], 0.42 + p[2], 0.9, 0.45); }],
@@ -850,7 +810,7 @@ window.DustShapes = (() => {
         [8, rain('passed', drops(70, () => [between(-0.7, 0.7), between(-0.28, 0.28)], -1.1, 1.1, () => 0.95, 4))],
         [9, rain('blocked', drops(80, () => [between(-0.7, 0.7), between(-0.28, 0.28)], 0.08, 1.1, () => 0.12, 6))],
         // the domain typed on the page: one drop that is stopped, one that gets through (PART in dust.js)
-        ...[[0.3, 1], [1, 2]].map(([colour, group]) => [2, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); piece = named('board'); dot(Math.cos(a) * r, Math.sin(a) * r, 1, colour, 1.2, 0.2, group); }]),
+        ...[[0.3, 1], [1, 2]].map(([colour, group]) => [1, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); piece = named('board'); dot(Math.cos(a) * r, Math.sin(a) * r, 1, colour, 1.2, 0.2, group); }]),
       ]);
     },
     '/markart-dev/'() {
