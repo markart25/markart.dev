@@ -26,7 +26,7 @@
     const was = steps[cur];
     steps = sections.flatMap((section) => {
       const rows = [...section.querySelectorAll('.prow')];
-      return rows.length ? rows.map((row) => ({ section, row, shape: new URL(row.href).pathname })) : [{ section, shape: SHAPE[section.id] }];
+      return rows.length ? rows.map((row) => ({ section, row, shape: new URL(row.href).pathname })) : [{ section, get shape() { return (section.id === 'home' && Desk.homeShape) || SHAPE[section.id]; } }];
     });
     if (was) cur = steps.findIndex((s) => s.shape === was.shape);
   }

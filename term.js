@@ -602,20 +602,23 @@
     side.style.transition = 'none'; // it is still getting wider: measure where it ends up
     const w = Math.max(240, out.clientWidth || scroller.clientWidth - 40);
     side.style.transition = '';
+    setTimeout(() => window.Dust?.settle(), 500); // no transition ends on it then, so tell the name to move over
     const roomH = Desk.roomy() ? innerHeight - 330 : CELL * 16;
     const cols = Math.max(12, Math.min(44, Math.floor(w / CELL)));
     const rows = Math.max(8, Math.min(26, Math.floor(roomH / CELL)));
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (window.devicePixelRatio || 1) * Desk.zoom(); // sharp on a big screen too
     canvas.width = cols * CELL * dpr;
     canvas.height = rows * CELL * dpr;
-    canvas.style.width = `${cols * CELL}px`;
-    canvas.style.height = `${rows * CELL}px`;
+    canvas.style.width = `${cols * CELL}px`; // the height follows, also when the window gets narrower
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
     const css = getComputedStyle(document.documentElement);
     const rgb = (n) => `rgb(${css.getPropertyValue(`--${n}-r`)}, ${css.getPropertyValue(`--${n}-g`)}, ${css.getPropertyValue(`--${n}-b`)})`;
-    const C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--text').trim() || '#fff', dot: css.getPropertyValue('--border-dot').trim() || 'rgba(128,128,140,0.22)' };
+    let C;
+    const colours = () => { C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--text').trim() || '#fff', dot: css.getPropertyValue('--border-dot').trim() || 'rgba(128,128,140,0.22)' }; };
+    const recolour = () => { colours(); draw(); }; // another wallpaper, or light, in the middle of a game
+    colours();
 
     let best = 0;
     try { best = Number(localStorage.getItem('snake-best') || 0) || 0; } catch {}
@@ -637,9 +640,10 @@
       placeFood(); draw(); status();
     };
     const status = () => {
-      const tip = touch ? 'swipe to steer · tap to start' : 'arrows / wasd / hjkl · q quits';
-      const msg = { ready: tip, run: touch ? 'swipe to steer' : 'q quits', paused: 'paused · click to resume', over: touch ? 'game over · tap to retry' : 'game over · enter retries · q quits' }[state];
-      hud.textContent = `snake  ·  score ${score}  ·  best ${best}  ·  ${msg}`;
+      const msg = (touch // short enough for one line, so the board stays where it is
+        ? { ready: 'swipe to start', run: 'swipe to steer', paused: 'paused · tap to resume', over: 'over · tap to retry' }
+        : { ready: 'arrows / wasd / hjkl', run: 'space pauses', paused: `paused · ${document.activeElement === input ? 'space' : 'click'} resumes`, over: 'game over · enter retries' })[state];
+      hud.textContent = `${touch ? '' : 'snake · '}score ${score} · best ${best} · ${msg}`;
     };
     // square corners where the browser has no roundRect (Safari before 16)
     const rr = (x, y, s, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, s, s, r); else ctx.rect(x, y, s, s); ctx.fill(); };
@@ -678,54 +682,72 @@
       clearInterval(timer);
       timer = setInterval(step, Math.max(55, 115 - score * 3));
     }
+    function pause() {
+      if (state !== 'run') return;
+      clearInterval(timer);
+      state = 'paused'; status();
+    }
+    function newBest() {
+      if (score <= best) return false;
+      best = score;
+      try { localStorage.setItem('snake-best', String(best)); } catch {}
+      return true;
+    }
     function over(won = false) {
       clearInterval(timer);
       state = 'over';
       if (won) Desk.notify?.({ app: 'snake', title: 'you filled the board', body: `${score}. that’s the whole game.`, timeout: 4000 });
-      if (score > best) {
-        best = score;
-        try { localStorage.setItem('snake-best', String(best)); } catch {}
-        if (score > 0) Desk.notify?.({ app: 'snake', title: 'new high score', body: `${score}. not bad.`, timeout: 3000 });
-      }
+      if (newBest()) Desk.notify?.({ app: 'snake', title: 'new high score', body: `${score}. not bad.`, timeout: 3000 });
       status();
       canvas.classList.add('is-over');
       setTimeout(() => canvas.classList.remove('is-over'), 400);
     }
     function turn(dx, dy) {
       const last = queue.length ? queue[queue.length - 1] : dir;
-      if (last[0] === -dx && last[1] === -dy) return; // no reversing into yourself
-      if (last[0] === dx && last[1] === dy) return;
-      if (queue.length < 2) queue.push([dx, dy]);
-      if (state === 'ready' || state === 'paused') start();
+      if (last[0] === -dx && last[1] === -dy) {
+        if (state !== 'ready') return; // no reversing into yourself
+        body.reverse(); dir = [dx, dy]; // but before the first step it can still face the other way
+      } else if (last[0] !== dx && queue.length < 2) queue.push([dx, dy]);
+      if (state !== 'run') start();
     }
     function quit() {
       clearInterval(timer);
+      newBest();
       game = null;
       input.readOnly = false;
       input.removeEventListener('click', quit);
       input.placeholder = 'type help';
       win.classList.remove('is-playing');
       input.removeEventListener('blur', onBlur);
+      ['pointerdown', 'visibilitychange'].forEach((e) => document.removeEventListener(e, away));
+      document.removeEventListener('colours', recolour);
       wrap.remove();
       line(`snake: final score ${score} · best ${best}`, 'dim');
       scrollDown();
     }
     const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], k: [0, -1], j: [0, 1], h: [-1, 0], l: [1, 0] };
-    const onBlur = () => { if (state === 'run' && !touch) { clearInterval(timer); state = 'paused'; status(); } };
+    const onBlur = () => { if (!touch) pause(); };
+    const away = (e) => { if (document.hidden || (e.type === 'pointerdown' && !wrap.contains(e.target))) pause(); }; // on a phone nothing blurs
     input.addEventListener('blur', onBlur);
-    canvas.addEventListener('click', () => { if (!touch) input.focus({ preventScroll: true }); if (state !== 'run') start(); });
-    // swipes steer on touchscreens
-    let t0 = null;
-    canvas.addEventListener('touchstart', (e) => { t0 = [e.touches[0].clientX, e.touches[0].clientY]; e.stopPropagation(); }, { passive: true });
-    canvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    ['pointerdown', 'visibilitychange'].forEach((e) => document.addEventListener(e, away));
+    document.addEventListener('colours', recolour);
+    const go = () => { if (!touch) input.focus({ preventScroll: true }); if (state !== 'run') start(); };
+    canvas.addEventListener('click', go);
+    // swipes steer on touchscreens, while the finger is still moving: one stroke can turn several times
+    let t0 = null, tapOn = null; // where the stroke is measured from; what a tap would answer
+    canvas.addEventListener('touchstart', (e) => { t0 = [e.touches[0].clientX, e.touches[0].clientY]; tapOn = state; e.stopPropagation(); }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const { clientX: x, clientY: y } = e.touches[0], dx = x - t0[0], dy = y - t0[1];
+      const [near, far] = [Math.abs(dx), Math.abs(dy)].sort((a, b) => a - b);
+      if (far < 20 || (tapOn === null && far < near * 1.5)) return; // the second turn of a stroke has to be a clear one
+      t0 = [x, y]; tapOn = null;
+      if (state !== 'over') Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy));
+    }, { passive: false });
     canvas.addEventListener('touchend', (e) => {
       e.stopPropagation();
-      if (!t0) return;
-      const dx = e.changedTouches[0].clientX - t0[0], dy = e.changedTouches[0].clientY - t0[1];
-      t0 = null;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) { if (state !== 'run') start(); return; }
-      if (state === 'over') return;
-      Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy));
+      if (e.cancelable) e.preventDefault(); // no click after it, that would start a game that has just ended
+      if (tapOn === state) go();
     });
 
     game = {
@@ -738,7 +760,7 @@
         e.stopPropagation();
         if (k === 'q' || k === 'Escape') { quit(); return true; }
         if (KEYS[k]) { if (state !== 'over') turn(...KEYS[k]); return true; }
-        if ((k === 'Enter' || k === ' ') && state !== 'run') start();
+        if ((k === 'Enter' || k === ' ') && !e.repeat) { if (state !== 'run') start(); else if (k === ' ') pause(); }
         return true;
       },
     };
@@ -809,8 +831,18 @@
   }
   async function askInt(lines, placeholder) {
     for (;;) {
-      lines.forEach((l) => line(l));
+      lines.forEach((l) => {
+        const n = l.match(/: (\d)$/)?.[1]; // "Hit: 1" can be clicked too
+        if (!n) return line(l);
+        const b = line().appendChild(document.createElement('button'));
+        b.type = 'button';
+        b.className = 'term-link term-pick';
+        b.textContent = l;
+        b.addEventListener('mousedown', (e) => e.preventDefault()); // the prompt keeps the focus, and a phone its keyboard away
+        b.addEventListener('click', () => { input.value = ''; line(`> ${n}`, 'dim'); answer(n); if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true }); });
+      });
       const v = await ask(placeholder);
+      out.querySelectorAll('.term-pick').forEach((b) => b.replaceWith(b.textContent));
       if (v === null || /^(q|quit|exit)$/i.test(v)) throw QUIT;
       if (/^[+-]?\d+$/.test(v)) return Number(v);
       line('Please type a valid number!', 'err');
@@ -821,7 +853,9 @@
     const rows = ['', '', ''];
     faces.forEach((f) => { rows[0] += '┌────┐ '; rows[1] += `│ ${f.padEnd(2)} │ `; rows[2] += '└────┘ '; });
     for (let i = 0; i < hidden; i++) { rows[0] += '┌────┐ '; rows[1] += '│////│ '; rows[2] += '└────┘ '; }
-    line(rows.join('\n'), 'term-pre');
+    const p = line(rows.join('\n'), 'term-pre');
+    p.setAttribute('role', 'img');
+    p.setAttribute('aria-label', [...faces, ...Array(hidden).fill('face down')].join(', '));
     deal();
   }
   // the same cards in dust, once the program has said all it has to say for now
@@ -831,10 +865,11 @@
     dealing = setTimeout(async () => {
       const D = window.Dust;
       if (!D?.ok || location.pathname !== '/') return;
+      Desk.homeShape = felt ? 'table' : ''; // and still there when you come back to this section
       if (!felt) { if (D.info().scene === 'table') D.show('hello'); return; }
       D.remake('table', { hand: felt });
       await D.show('table');
-      D.hold(felt?.won || null, 0.4);
+      D.hold(felt?.won || felt?.turn || null, 0.4);
     });
   }
   async function blackjack() {
@@ -849,8 +884,7 @@
     const save = () => { try { localStorage.setItem(BJ, String(chips)); } catch {} };
 
     heading('blackjack');
-    line('My Rust blackjack, running here with the same rules: one player against the dealer,');
-    line('US rules, six decks, the dealer hits a soft 17, a natural pays 3:2.');
+    line('My Rust blackjack, running here with the same rules: one player against the dealer, US rules, six decks, the dealer hits a soft 17, a natural pays 3:2.');
     line('No login here: your chips are kept in this browser. q or Ctrl+C leaves.', 'dim');
     openLink(projects.find((p) => p.slug === 'blackjack-rust'), 'the real one: open blackjack-rust');
 
@@ -891,6 +925,7 @@
         if (deck.length < 15) { line('Reshuffling deck...'); deck = fresh(); }
         shuffle(deck);
         line(`Cards remaining: ${deck.length}`);
+        line(`Amount of chips: ${chips}`);
         let bet;
         for (;;) {
           bet = await askInt(['Your Bet:'], `your bet (1–${chips})`);
@@ -959,9 +994,12 @@
               const hand1 = { total: first, aces: first === 11 ? 1 : 0, bust: false, cards: [first] };
               hand2.total = first; hand2.aces = first === 11 ? 1 : 0; hand2.cards = [first];
               felt.hands = [hand1.cards, hand2.cards];
+              felt.turn = ['dealer', 'you-1']; // the hand that has to wait is dimmer
               await splitHand(hand1);
               line('----------'); line('NEXT HAND');
+              felt.turn = ['dealer', 'you-2'];
               await splitHand(hand2);
+              felt.turn = null;
               total = hand1.total; aces = hand1.aces; bust = hand1.bust;
               break;
             } else break;
