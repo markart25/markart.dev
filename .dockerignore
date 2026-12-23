@@ -45,5 +45,5 @@ node_modules
 *.swp
 *~
 
-# Link-preview generator (its output, og/, does ship)
+# The scripts that make things (what they make, og/ say, does ship)
 tools

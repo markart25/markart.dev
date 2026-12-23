@@ -4,7 +4,7 @@ WebKit that is installed on this machine (WebKitGTK: Safari's engine, built
 for Linux).
 
     python3 tools/site/sweep-webkit.py [--base http://127.0.0.1:4173]
-                                       [--out DIR] [--only check,check] [--no-sweep]
+                                       [--out DIR] [--only check,check]
     python3 tools/site/sweep-webkit.py --eval /glare/ "document.title" [--width 390] [--wait 3] [--shot file.png]
 
 Why it exists: Playwright's own WebKit build is made for Ubuntu and does not
@@ -52,10 +52,7 @@ ARGS = sys.argv[1:]
 
 
 def opt(name, default):
-    flag = f'--{name}'
-    if flag in ARGS and ARGS.index(flag) + 1 < len(ARGS) and not ARGS[ARGS.index(flag) + 1].startswith('--'):
-        return ARGS[ARGS.index(flag) + 1]
-    return default
+    return ARGS[ARGS.index(f'--{name}') + 1] if f'--{name}' in ARGS else default
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,7 +62,7 @@ OUT = opt('out', os.path.join(tempfile.gettempdir(), 'markart-sweep'))
 ONLY = [n for n in opt('only', '').split(',') if n]
 SIZES = {1440: (1440, 900), 390: (390, 844)}
 CHECKS = open(os.path.join(HERE, 'sweep-checks.js'), encoding='utf-8').read()
-PATHS = [p or '/' for p in re.findall(r'<loc>https?://[^/]+([^<]*)</loc>', open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read())]
+PATHS = re.findall(r'<loc>https://markart\.dev([^<]*)</loc>', open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read())
 os.makedirs(OUT, exist_ok=True)
 
 # Runs at the very start of every page: reports script errors, failed files
@@ -178,7 +175,7 @@ class Browser:
             raise RuntimeError(self.failed)
         self.js(CHECKS + '\n;return 1;')
 
-    def js(self, body, seconds=240):
+    def js(self, body):
         box = {}
 
         def done(view, result, _data):
@@ -189,14 +186,14 @@ class Browser:
                 box['error'] = e.message
 
         self.view.call_async_javascript_function(body, -1, None, None, None, None, done, None)
-        if not self.wait(lambda: box, seconds):
+        if not self.wait(lambda: box, 240):
             raise RuntimeError('the page did not answer in time')
         if 'error' in box:
             raise RuntimeError(box['error'].split('\n')[0])
         return box['value']
 
-    def value(self, expression, seconds=240):
-        return json.loads(self.js(f'const v = await ({expression}); return JSON.stringify(v === undefined ? null : v);', seconds))
+    def value(self, expression):
+        return json.loads(self.js(f'const v = await ({expression}); return JSON.stringify(v === undefined ? null : v);'))
 
     # ---- real input ----
     # Clicks and key presses go through the X server, so the page sees them as
@@ -207,7 +204,7 @@ class Browser:
         if not shutil.which('xdotool'):
             return 'xdotool is not installed'
         box = Gdk.Display.get_default().get_monitor(0).get_geometry()
-        if os.environ.get('SWEEP_DISPLAY') != 'hidden' or (box.width, box.height) != (1600, 1200):
+        if (box.width, box.height) != (1600, 1200):
             return 'this is not the hidden display'
         return ''
 
@@ -265,7 +262,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             print('error:', e)
         if '--shot' in ARGS:
-            b.shot(opt('shot', os.path.join(OUT, 'eval-webkitgtk.png')))
+            b.shot(opt('shot', None))
         print('page errors:', b.errors)
         return
     version = f'{WebKit2.get_major_version()}.{WebKit2.get_minor_version()}.{WebKit2.get_micro_version()}'
@@ -274,7 +271,7 @@ def main():
     result['userAgent'] = b.value('navigator.userAgent')
     meta = b.value('SWEEP_CHECKS.map((c) => ({ name: c.name, path: c.path, width: c.width, shot: !!c.shot, setup: c.setup ? c.setup.toString() : null }))')
 
-    if '--no-sweep' not in ARGS and (not ONLY or 'sweep' in ONLY):
+    if not ONLY or 'sweep' in ONLY:
         for size in (1440, 390):
             pages = result['sweep'][str(size)] = {}
             for path in PATHS:
@@ -286,29 +283,28 @@ def main():
                     pages[path] = {'errors': [f'could not check: {e}'] + list(b.errors)}
             print(f'webkitgtk: swept {len(PATHS)} pages at {size}', flush=True)
 
+    def fresh(width=1440):
+        b.open('/now/', width)
+        b.value('(localStorage.clear(), sessionStorage.clear(), 1)')
+
     for c in meta:
         if ONLY and c['name'] not in ONLY:
             continue
         try:
-            b.open('/now/', c['width'])
-            b.value('(localStorage.clear(), sessionStorage.clear(), 1)')
+            fresh(c['width'])
             if c['setup']:
                 b.value(f"(({c['setup']})(), 1)")
             b.open(c['path'], c['width'])
             value = b.value(f"SWEEP_CHECKS.find((x) => x.name === {json.dumps(c['name'])}).run()")
             if c['shot']:
                 b.shot(os.path.join(OUT, f"{c['name']}-webkitgtk.png"))
-            result['checks'][c['name']] = {**(value or {}), 'errors': list(b.errors)}
+            result['checks'][c['name']] = {**value, 'errors': list(b.errors)}
         except Exception as e:  # noqa: BLE001
             result['checks'][c['name']] = {'errors': [f'check failed to run: {e}'] + list(b.errors)}
         print(f"webkitgtk: {c['name']}", flush=True)
 
     # ---- things that only count with a real click or key press ----
     # The same five as in sweep.mjs, under the same names, so --report can compare them.
-    def fresh():
-        b.open('/now/', 1440)
-        b.value('(localStorage.clear(), sessionStorage.clear(), 1)')
-
     def count(selector):
         return b.value(f'document.querySelectorAll({json.dumps(selector)}).length')
 
@@ -380,7 +376,7 @@ def main():
         b.pause(0.3)
         where = b.value("'#' + (new URLSearchParams(location.search).get('ws') || '')")
         b.press('question')
-        sheet = b.value("[...document.querySelectorAll('.overlay.visible, .overlay.open, [class*=\"overlay\"].visible')].length > 0")
+        sheet = count('.overlay.visible') > 0
         b.press('Escape', '1')
         b.pause(0.3)
         b.click('#term-input')
@@ -412,8 +408,8 @@ def main():
     if ONLY and os.path.exists(file):  # a partial run updates the earlier results
         merged = json.load(open(file, encoding='utf-8'))
         merged['checks'].update(result['checks'])
-        merged['sweep'] = result['sweep'] or merged.get('sweep', {})
-        merged.setdefault('clicks', {}).update(result['clicks'])
+        merged['clicks'].update(result['clicks'])
+        merged['sweep'] = result['sweep'] or merged['sweep']
         result = merged
     json.dump(result, open(file, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(f'webkitgtk {version}: done in {round(time.monotonic() - started)} s → {file}', flush=True)

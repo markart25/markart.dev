@@ -22,91 +22,63 @@
 //
 //   node tools/site/build.mjs
 
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
+import { writeFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
+import { ROOT, PAGES, WALLS, HOME_SECTIONS, slugOf, read } from './pages.mjs';
 import { parse, sections, words, lay, fold, find, attr } from './text.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SKIP = new Set(['tools', 'node_modules', 'design-audit', 'docker', 'og', 'projects', 'fonts', 'badges', 'demos']);
-
+const write = (file, what) => writeFileSync(join(ROOT, file), what);
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
 const text = (html) => words(parse(html));
-const article = (html) => (html.match(/<article\b[^>]*>([\s\S]*)<\/article>/i) || html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i) || [, ''])[1];
-
-// every folder with an index.html, however deep
-function pages(dir = '') {
-  const out = [];
-  for (const d of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
-    if (!d.isDirectory() || d.name.startsWith('.') || (!dir && SKIP.has(d.name))) continue;
-    const rel = dir ? `${dir}/${d.name}` : d.name;
-    if (existsSync(join(ROOT, rel, 'index.html'))) out.push(rel);
-    out.push(...pages(rel));
-  }
-  return out;
-}
-const rels = pages().sort();
+const article = (html) => (html.match(/<article\b[^>]*>([\s\S]*)<\/article>/i) || html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i))[1];
+const home = read('index.html'), slugs = WALLS.map(slugOf);
 
 /* ---------- the size of the home page's scripts ---------- */
-{ // first, because the search text has it too
-  const files = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<script\b[^>]*\bsrc="\/([^"?]+)/g)].map((m) => m[1]);
-  const kb = Math.round(files.reduce((sum, f) => sum + gzipSync(readFileSync(join(ROOT, f)), { level: 5 }).length, 0) / 1000); // level 5, as nginx.conf has it
-  for (const rel of rels) {
-    const file = join(ROOT, rel, 'index.html'), was = readFileSync(file, 'utf8');
-    const now = was.replace(/(data-js-size>)[^<]*/g, `$1~${kb} KB`);
-    if (now !== was) writeFileSync(file, now);
-  }
-}
+// first, because the search text has it too
+const scripts = [...home.matchAll(/<script\b[^>]*\bsrc="\/([^"?]+)/g)].map((m) => m[1]);
+const kb = Math.round(scripts.reduce((sum, f) => sum + gzipSync(read(f), { level: 5 }).length, 0) / 1000); // level 5, as nginx.conf has it
+const pages = PAGES.map((path) => {
+  const file = `${path}/index.html`, was = read(file), html = was.replace(/(data-js-size>)[^<]*/g, `$1~${kb} KB`);
+  if (html !== was) write(file, html);
+  return { u: `/${path}/`, file, html, unlisted: html.includes('<meta name="robots" content="noindex">') };
+});
+// a page marked noindex is only reachable from where it is linked: not searched, not in the sitemap
+const listed = pages.filter((p) => !p.unlisted);
 
 /* ---------- search.json ---------- */
-// a page marked noindex is only reachable from where it is linked: not searched, not in the sitemap
-const unlisted = new Set(rels.filter((rel) => /<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, rel, 'index.html'), 'utf8'))).map((rel) => `/${rel}/`));
-const index = rels.filter((rel) => !unlisted.has(`/${rel}/`)).map((rel) => {
-  const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8');
-  const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || rel).replace(/ · markart\.dev$/, '');
+const index = listed.map(({ u, html }) => {
+  const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)[1]).replace(/ · markart\.dev$/, '');
   // split the article at its h2s: each part is searched, and shown, on its own
   const parts = sections(article(html)).map(([h, nodes]) => [h ? words(h) : '', words({ kids: nodes })]);
-  return { u: `/${rel}/`, t: title, s: parts.filter(([, body]) => body) };
+  return { u, t: title, s: parts.filter(([, body]) => body) };
 });
-writeFileSync(join(ROOT, 'search.json'), JSON.stringify(index));
+write('search.json', JSON.stringify(index));
 
 /* ---------- updated.json ---------- */
-const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
+if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new Error('a shallow clone has no history to read the dates from');
+// how it is dressed doesn't count either: classes, styles, comments, line breaks
+const said = (html) => article(html).replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '').replace(/\?v=\d+/g, '').replace(/ (class|style)="[^"]*"/g, '').replace(/\s*[→↗]<\/a>/g, '</a>').replace(/\s+/g, ' ').replace(/ </g, '<');
 const updated = {};
-try {
-  // a shallow clone has no history to read the dates from
-  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new Error('shallow clone');
-  // how it is dressed doesn't count either: classes, styles, comments, line breaks
-  const said = (html) => article(html).replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '').replace(/\?v=\d+/g, '').replace(/ (class|style)="[^"]*"/g, '').replace(/\s*[→↗]<\/a>/g, '</a>').replace(/\s+/g, ' ').replace(/ </g, '<');
-  for (const rel of rels.filter((r) => !unlisted.has(`/${r}/`))) {
-    const file = `${rel}/index.html`;
-    const now = said(readFileSync(join(ROOT, file), 'utf8'));
-    const log = git('log', '--format=%H %cs', '--', file).trim().split('\n').filter(Boolean);
-    let date = null;
-    // newest first: walk back while the article is still what it is today
-    for (const line of log) {
-      const [sha, day] = line.split(' ');
-      let then = '';
-      try { then = said(git('show', `${sha}:${file}`)); } catch { break; }
-      if (then !== now) break;
-      date = day;
-    }
-    // not committed yet, or edited since the last commit: today
-    updated[`/${rel}/`] = date || new Date().toISOString().slice(0, 10);
+for (const { u, file, html } of listed) {
+  const now = said(html);
+  // not committed yet, or edited since the last commit: today
+  updated[u] = new Date().toISOString().slice(0, 10);
+  // newest first: walk back while the article is still what it is today
+  for (const [, sha, date] of git('log', '--diff-filter=d', '--format=%H %cs', '--', file).matchAll(/(\S+) (\S+)\n/g)) {
+    if (said(git('show', `${sha}:${file}`)) !== now) break;
+    updated[u] = date;
   }
-  writeFileSync(join(ROOT, 'updated.json'), JSON.stringify(updated));
-} catch (e) {
-  console.log(`updated.json: kept the previous one (${String(e.message).split('\n')[0]})`);
 }
-{ // search engines look at a page again when its date here changes
-  const file = join(ROOT, 'sitemap.xml'), was = readFileSync(file, 'utf8');
-  writeFileSync(file, was.replace(/(<loc>https:\/\/markart\.dev([^<]*)<\/loc>)(\s*<lastmod>[^<]*<\/lastmod>)?/g, (all, loc, page) => (updated[page] ? `${loc}\n    <lastmod>${updated[page]}</lastmod>` : all)));
-  for (const { u } of index) if (!was.includes(`<loc>https://markart.dev${u}</loc>`)) console.log(`sitemap.xml: ${u} is not in it`);
-}
+write('updated.json', JSON.stringify(updated));
+
+// search engines look at a page again when its date here changes
+const sitemap = read('sitemap.xml');
+write('sitemap.xml', sitemap.replace(/(<loc>https:\/\/markart\.dev([^<]*)<\/loc>)(\s*<lastmod>[^<]*<\/lastmod>)?/g, (all, loc, page) => (updated[page] ? `${loc}\n    <lastmod>${updated[page]}</lastmod>` : all)));
+for (const { u } of listed) if (!sitemap.includes(`<loc>https://markart.dev${u}</loc>`)) console.log(`sitemap.xml: ${u} is not in it`);
 
 /* ---------- txt/: what curl gets ---------- */
-const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
 const all = (re, s = home) => [...s.matchAll(re)];
 const wrap = (s) => fold(s, 68).map((l) => `    ${l}`).join('\n');
 // A link's address goes under the text, by number: "pywal [3]"
@@ -118,8 +90,9 @@ const linker = () => {
     return ` [${(list.includes(href) ? list.indexOf(href) : list.push(href) - 1) + 1}]`;
   } };
 };
-const page = (html, { list, link }) => lay(parse(html).kids, 74, link).concat(list.length ? '' : [], list.map((l, i) => `[${i + 1}] ${l}`)).map((l) => l && `  ${l}`).join('\n');
-const about = page(home.match(/id="about-heading">[^<]*<\/h2>([\s\S]*?)<dl/)?.[1] || '', linker());
+const inset = (lines) => lines.map((l) => l && `  ${l}`).join('\n');
+const { list, link } = linker();
+const about = inset([...lay(parse(home.match(/id="about-heading">[^<]*<\/h2>([\s\S]*?)<dl/)?.[1] || '').kids, 74, link), '', ...list.map((l, i) => `[${i + 1}] ${l}`)]);
 const facts = all(/<div><dt\b[^>]*>([\s\S]*?)<\/dt><dd\b[^>]*>([\s\S]*?)<\/dd><\/div>/g, home.match(/<dl class="facts">[\s\S]*?<\/dl>/)?.[0] || '').map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
 const projects = all(/<a class="prow" href="([^"]+)"[^>]*><span class="pr-name">([\s\S]*?)<\/span><span class="pr-tag">([\s\S]*?)<\/span><span class="pr-desc">([\s\S]*?)<\/span>/g)
   .map((m) => `  ${text(m[2]).padEnd(18)}https://markart.dev${m[1]}\n${wrap(text(m[4]))}`).join('\n\n');
@@ -129,7 +102,7 @@ const research = all(/<a class="prow rrow" href="(\/research\/[^"]+)" data-slug=
 const elsewhere = all(/<a class="rrow" href="([^"]+)"[^>]*><span class="r-title">[^<]*<\/span><span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
   .map((m) => `  ${`https://markart.dev${m[1]}`.padEnd(33)}${text(m[2])}`).join('\n');
 // the year as the home page draws it: a column a week, Sunday on top
-const DAYS = JSON.parse(readFileSync(join(ROOT, 'contributions.json'), 'utf8')).contributions, STATS = JSON.parse(readFileSync(join(ROOT, 'stats.json'), 'utf8'));
+const DAYS = JSON.parse(read('contributions.json')).contributions, STATS = JSON.parse(read('stats.json'));
 const num = (n) => n.toLocaleString('en-GB'), lastYear = DAYS.reduce((sum, d) => sum + d.count, 0);
 const lead = new Date(DAYS[0].date).getUTCDay();
 const activity = `${Array.from({ length: 7 }, (_, row) => `  ${Array.from({ length: Math.ceil((lead + DAYS.length) / 7) }, (_, week) => ' ·░▒▓█'[(DAYS[week * 7 + row - lead]?.level ?? -1) + 1]).join('')}`.trimEnd()).join('\n')}\n\n  ${num(lastYear)} contributions in the last 12 months, more in https://markart.dev/stats/`;
@@ -160,82 +133,69 @@ txt.index = [
 // says what it is: dayN.py / dayNp2.py (Advent of Code, folder aoc-YYYY),
 // 4A.py (Codeforces contest 4, problem A), CSES1635.py, BIO2026-1A.py.
 // To add a solution, drop the file in and run this script.
-{
-  const base = join(ROOT, 'solutions', 'files');
-  const out = [];
-  for (const set of existsSync(base) ? readdirSync(base).sort() : []) {
-    for (const file of readdirSync(join(base, set)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
-      const src = readFileSync(join(base, set, file), 'utf8');
-      const name = file.replace(/\.[a-z0-9]+$/i, '');
-      let group = set, title = name, link = '', m;
-      if ((m = set.match(/^aoc-(\d{4})$/)) && /^day\d+(p\d)?$/.test(name)) {
-        const [, day, , part] = name.match(/^day(\d+)(p(\d))?$/);
-        group = `Advent of Code ${m[1]}`; title = `Day ${day}, part ${part || 1}`; link = `https://adventofcode.com/${m[1]}/day/${day}`;
-      } else if ((m = name.match(/^(\d+)([A-Z]\d?)$/))) {
-        group = 'Codeforces'; title = `${m[1]}${m[2]}`; link = `https://codeforces.com/problemset/problem/${m[1]}/${m[2]}`;
-      } else if ((m = name.match(/^CSES(\d+)$/))) {
-        group = 'CSES'; title = `Task ${m[1]}`; link = `https://cses.fi/problemset/task/${m[1]}`;
-      } else if ((m = name.match(/^BIO(\d{4})-(\d)([A-Z])$/))) {
-        group = 'British Informatics Olympiad'; title = `${m[1]}, question ${m[2]}(${m[3].toLowerCase()})`;
-      }
-      const lang = { py: 'Python', rs: 'Rust', cpp: 'C++', c: 'C' }[file.split('.').pop()] || file.split('.').pop();
-      out.push({ group, title, link, lang, file: `${set}/${file}`, lines: src.split('\n').filter((l) => l.trim()).length, bytes: Buffer.byteLength(src) });
+const solutions = [], base = join(ROOT, 'solutions', 'files');
+for (const set of readdirSync(base).sort()) {
+  for (const file of readdirSync(join(base, set)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
+    const src = read(`solutions/files/${set}/${file}`);
+    const name = file.replace(/\.[a-z0-9]+$/i, '');
+    let group = set, title = name, link = '', m;
+    if ((m = set.match(/^aoc-(\d{4})$/)) && /^day\d+(p\d)?$/.test(name)) {
+      const [, day, , part] = name.match(/^day(\d+)(p(\d))?$/);
+      group = `Advent of Code ${m[1]}`; title = `Day ${day}, part ${part || 1}`; link = `https://adventofcode.com/${m[1]}/day/${day}`;
+    } else if ((m = name.match(/^(\d+)([A-Z]\d?)$/))) {
+      group = 'Codeforces'; title = `${m[1]}${m[2]}`; link = `https://codeforces.com/problemset/problem/${m[1]}/${m[2]}`;
+    } else if ((m = name.match(/^CSES(\d+)$/))) {
+      group = 'CSES'; title = `Task ${m[1]}`; link = `https://cses.fi/problemset/task/${m[1]}`;
+    } else if ((m = name.match(/^BIO(\d{4})-(\d)([A-Z])$/))) {
+      group = 'British Informatics Olympiad'; title = `${m[1]}, question ${m[2]}(${m[3].toLowerCase()})`;
     }
+    const lang = { py: 'Python', rs: 'Rust', cpp: 'C++', c: 'C' }[file.split('.').pop()] || file.split('.').pop();
+    solutions.push({ group, title, link, lang, file: `${set}/${file}`, lines: src.split('\n').filter((l) => l.trim()).length, bytes: Buffer.byteLength(src) });
   }
-  if (out.length) writeFileSync(join(ROOT, 'solutions', 'index.json'), JSON.stringify(out));
 }
+write('solutions/index.json', JSON.stringify(solutions));
 
 /* ---------- txt/, the pages ---------- */
 // What scripts draw on their pages, as HTML, by the id of the element it goes in
 const cells = (rows) => rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
 const bars = (rows, say = num) => { const max = Math.max(...rows.map((r) => r[1])); return `<table>${cells(rows.map(([name, n]) => [name, '█'.repeat(Math.round((n / max) * 30)) || (n ? '▏' : ''), say(n)]))}</table>`; };
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
-const drawn = () => {
-  const { commits, repos, languages, upstream, generated } = STATS;
-  // the longest streak, counted as in stats.js
-  const on = [...new Set([...DAYS.filter((d) => d.count).map((d) => d.date), ...Object.keys(commits.byDay), ...(STATS.history || []).map(([d]) => d)])].sort();
-  let run = 0; const streak = Math.max(...on.map((d, i) => (run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1)));
-  const months = {}; for (const d of DAYS) months[d.date.slice(0, 7)] = (months[d.date.slice(0, 7)] || 0) + d.count;
-  const done = JSON.parse(readFileSync(join(ROOT, 'solutions', 'index.json'), 'utf8'));
-  const walls = readFileSync(join(ROOT, 'theme.js'), 'utf8').match(/WALLPAPERS = \[([\s\S]*?)\];/)[1];
-  return {
-    'st-updated': ` · updated ${day(generated)}`, 'st-contribs': num(lastYear), 'st-commits': num(commits.total), 'st-commits-lbl': `commits since ${day(commits.first).replace(/^\d+ /, '')}`, 'st-repos': repos.filter((r) => !r.fork).length, 'st-streak': `${streak} days`,
-    'hour-chart': bars(commits.byHour.map((n, h) => [`${String(h).padStart(2, '0')}:00`, n])),
-    'dow-chart': bars(commits.byWeekday.map((n, d) => [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d], n])),
-    'month-chart': bars(Object.entries(months).map(([m, n]) => [new Date(m).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }), n])),
-    'lang-chart': bars(languages.filter((l) => l.share >= 0.0005).map((l) => [l.name, l.share]), (n) => `${(n * 100).toFixed(1)}%`),
-    'repo-rows': cells([...repos].sort((a, b) => (a.pushed < b.pushed ? 1 : -1)).map((r) => [`<a href="${r.url}">${r.name}</a>${r.fork ? ' (fork)' : ''}`, r.language || '—', r.commits ? num(r.commits) : '—', day(r.pushed)])),
-    'upstream-list': [...upstream].sort((a, b) => (a.merged < b.merged ? 1 : -1)).map((p) => `<li><a href="${p.url}">${p.repo} #${p.number}</a>, merged ${day(p.merged)}</li>`).join(''),
-    'sol-list': `<ul>${[[done.length, 'solutions'], [num(done.reduce((sum, f) => sum + f.lines, 0)), 'lines of code, blank lines left out'], [new Set(done.map((f) => f.group)).size, 'places they come from']].map(([n, what]) => `<li><b>${n}</b><span>${what}</span></li>`).join('')}</ul>` + [...new Set(done.map((f) => f.group))].map((g) => `<h3>${g}</h3><table>${cells(done.filter((f) => f.group === g).map((f) => [f.link ? `<a href="${f.link}">${f.title}</a>` : f.title, `markart.dev/solutions/files/${f.file}`]))}</table>`).join(''),
-    wg: [...walls.matchAll(/'([^']+)'/g)].map((m) => m[1].split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-')).map((w) => `<li>https://markart.dev/?wall=${w}</li>`).join(''),
-  };
+const { commits, repos, languages, upstream, generated, history } = STATS;
+// the longest streak, counted as in stats.js
+const on = [...new Set([...DAYS.filter((d) => d.count).map((d) => d.date), ...Object.keys(commits.byDay), ...history.map(([d]) => d)])].sort();
+let run = 0; const streak = Math.max(...on.map((d, i) => (run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1)));
+const months = {}; for (const d of DAYS) months[d.date.slice(0, 7)] = (months[d.date.slice(0, 7)] || 0) + d.count;
+const drawn = {
+  'st-updated': ` · updated ${day(generated)}`, 'st-contribs': num(lastYear), 'st-commits': num(commits.total), 'st-commits-lbl': `commits since ${day(commits.first).replace(/^\d+ /, '')}`, 'st-repos': repos.filter((r) => !r.fork).length, 'st-streak': `${streak} days`,
+  'hour-chart': bars(commits.byHour.map((n, h) => [`${String(h).padStart(2, '0')}:00`, n])),
+  'dow-chart': bars(commits.byWeekday.map((n, d) => [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d], n])),
+  'month-chart': bars(Object.entries(months).map(([m, n]) => [new Date(m).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }), n])),
+  'lang-chart': bars(languages.filter((l) => l.share >= 0.0005).map((l) => [l.name, l.share]), (n) => `${(n * 100).toFixed(1)}%`),
+  'repo-rows': cells([...repos].sort((a, b) => (a.pushed < b.pushed ? 1 : -1)).map((r) => [`<a href="${r.url}">${r.name}</a>${r.fork ? ' (fork)' : ''}`, r.language || '—', r.commits ? num(r.commits) : '—', day(r.pushed)])),
+  'upstream-list': [...upstream].sort((a, b) => (a.merged < b.merged ? 1 : -1)).map((p) => `<li><a href="${p.url}">${p.repo} #${p.number}</a>, merged ${day(p.merged)}</li>`).join(''),
+  'sol-list': `<ul>${[[solutions.length, 'solutions'], [num(solutions.reduce((sum, f) => sum + f.lines, 0)), 'lines of code, blank lines left out'], [new Set(solutions.map((f) => f.group)).size, 'places they come from']].map(([n, what]) => `<li><b>${n}</b><span>${what}</span></li>`).join('')}</ul>` + [...new Set(solutions.map((f) => f.group))].map((g) => `<h3>${g}</h3><table>${cells(solutions.filter((f) => f.group === g).map((f) => [f.link ? `<a href="${f.link}">${f.title}</a>` : f.title, `markart.dev/solutions/files/${f.file}`]))}</table>`).join(''),
+  wg: slugs.map((w) => `<li>https://markart.dev/?wall=${w}</li>`).join(''),
 };
-{
-  const fill = drawn();
-  for (const u of [...index.map((p) => p.u), ...unlisted]) {
-    const links = linker(), url = `https://markart.dev${u}`, whole = readFileSync(join(ROOT, u, 'index.html'), 'utf8');
-    let html = article(whole);
-    // /start/ is a tool, with no text that says what it is
-    if (unlisted.has(u)) html = `<p>${whole.match(/<meta name="description" content="([^"]*)"/)?.[1] || ''}</p>${html}`;
-    for (const [id, what] of Object.entries(fill)) html = html.replace(new RegExp(`(<\\w+\\b[^>]*\\bid="${id}"[^>]*>)[^<]*`), (_, open) => open + what);
-    const parts = sections(html), h1 = find({ kids: parts[0][1] }, (n) => n.tag === 'h1'), name = h1 ? words(h1, links.link) : u;
-    const body = parts.map(([h, nodes]) => (h ? rule(words(h, links.link)) : '') + lay(nodes, 74, links.link).map((l) => l && `  ${l}`).join('\n')).join('\n');
-    txt[u.slice(1, -1)] = `${name}\n${'='.repeat(name.length)}\n\n  ${url}\n\n${body}\n${links.list.length ? `${rule('links')}${links.list.map((l, i) => `  ${`[${i + 1}]`.padEnd(5)}${l}`).join('\n')}\n` : ''}\n  the front page:  curl markart.dev\n`;
-  }
-  // only now, when nothing can go wrong any more, do the old files go
-  rmSync(join(ROOT, 'txt'), { recursive: true, force: true });
-  for (const [name, said] of Object.entries(txt)) {
-    mkdirSync(dirname(join(ROOT, 'txt', name)), { recursive: true });
-    writeFileSync(join(ROOT, 'txt', `${name}.txt`), said);
-  }
+for (const { u, html: whole, unlisted } of pages) {
+  const links = linker();
+  let html = article(whole);
+  // /start/ is a tool, with no text that says what it is
+  if (unlisted) html = `<p>${whole.match(/<meta name="description" content="([^"]*)"/)[1]}</p>${html}`;
+  for (const [id, what] of Object.entries(drawn)) html = html.replace(new RegExp(`(<\\w+\\b[^>]*\\bid="${id}"[^>]*>)[^<]*`), (_, open) => open + what);
+  const parts = sections(html), name = words(find({ kids: parts[0][1] }, (n) => n.tag === 'h1'), links.link);
+  const body = parts.map(([h, nodes]) => (h ? rule(words(h, links.link)) : '') + inset(lay(nodes, 74, links.link))).join('\n');
+  txt[u.slice(1, -1)] = `${name}\n${'='.repeat(name.length)}\n\n  https://markart.dev${u}\n\n${body}\n${links.list.length ? `${rule('links')}${links.list.map((l, i) => `  ${`[${i + 1}]`.padEnd(5)}${l}`).join('\n')}\n` : ''}\n  the front page:  curl markart.dev\n`;
+}
+// only now, when nothing can go wrong any more, do the old files go
+rmSync(join(ROOT, 'txt'), { recursive: true, force: true });
+for (const [name, said] of Object.entries(txt)) {
+  mkdirSync(dirname(join(ROOT, 'txt', name)), { recursive: true });
+  write(`txt/${name}.txt`, said);
 }
 
 /* ---------- docker/walls.conf ---------- */
 // nginx has to know the wallpapers to pick a link preview (see nginx.conf).
 {
-  const list = readFileSync(join(ROOT, 'theme.js'), 'utf8').match(/WALLPAPERS = \[([\s\S]*?)\];/)[1];
-  // the same short names as slugOf() in theme.js
-  const slugs = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1].split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-'));
   const share = (Math.floor(10000 / slugs.length) / 100).toFixed(2);
   // The other ways findWall() in theme.js lets a name be written: any case, _ or
   // a space for -, a file extension, or just a part of it (totoro). nginx can't
@@ -256,18 +216,16 @@ const drawn = () => {
     elsewhere: ['Elsewhere', 'What I’m up to, what I use, my numbers, and a few things to take with you.'],
     contact: ['Contact', 'Say hi by email, GitHub or Discord.'],
   };
-  const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
   const said = (prop) => home.match(new RegExp(`<meta property="og:${prop}" content="([^"$\\\\]*)">`))[1];
-  const inHome = [...home.matchAll(/<section class="ws [^"]*" id="([^"]+)"/g)].map((m) => m[1]).slice(1);
-  if (inHome.join() !== Object.keys(SECTIONS).join()) throw new Error(`walls.conf: the home page has the sections ${inHome.join(', ')}: update SECTIONS, then run tools/og/build.mjs home`);
+  if (HOME_SECTIONS.join() !== Object.keys(SECTIONS).join()) throw new Error(`walls.conf: the home page has the sections ${HOME_SECTIONS.join(', ')}: update SECTIONS, then run tools/og/build.mjs home`);
   // The Action remakes the activity picture from each day's stats. Apps keep a
   // preview picture by its address, so the address has the day in it.
-  const statsDay = JSON.parse(readFileSync(join(ROOT, 'stats.json'), 'utf8')).generated.slice(0, 10);
+  const statsDay = STATS.generated.slice(0, 10);
   const perWs = (name, normal, value) => `map $ws_asked ${name} {
     default "${normal}";
-${inHome.map((id) => `    ${id} "${value(id, ...SECTIONS[id])}";`).join('\n')}
+${HOME_SECTIONS.map((id) => `    ${id} "${value(id, ...SECTIONS[id])}";`).join('\n')}
 }`;
-  writeFileSync(join(ROOT, 'docker', 'walls.conf'), `# Written by tools/site/build.mjs from the list in theme.js: don't edit.
+  write('docker/walls.conf', `# Written by tools/site/build.mjs from the list in theme.js: don't edit.
 
 # the wallpaper in the link, from a part of its name or a looser spelling
 map "$arg_wall walls: ${slugs.join(' ')} " $wall_loose {
@@ -307,7 +265,7 @@ map $wall_asked $wall {
 # preview says. Without one, or on any other page, nothing changes.
 map "$wall_page?$arg_ws" $ws_asked {
     default "";
-${inHome.map((id) => `    "/?${id}" ${id};`).join('\n')}
+${HOME_SECTIONS.map((id) => `    "/?${id}" ${id};`).join('\n')}
 }
 ${perWs('$ws_card', 'home.jpg', (id) => `home-${id}.jpg${id === 'activity' ? `?v=${statsDay}` : ''}`)}
 ${perWs('$ws_query', '', (id) => `&amp;ws=${id}`)}
@@ -320,9 +278,7 @@ map "" $home_text { default "${said('description')}"; }
 }
 
 /* ---------- deploy.json ---------- */
-try {
-  const [sha, date, ...subject] = git('log', '-1', '--format=%H %cI %s').trim().split(' ');
-  if (/^[0-9a-f]{40}$/.test(sha)) writeFileSync(join(ROOT, 'deploy.json'), JSON.stringify({ commit: sha, date, subject: subject.join(' ') }));
-} catch {}
+const [commit, date, subject] = git('log', '-1', '--format=%H%n%cI%n%s').trim().split('\n');
+write('deploy.json', JSON.stringify({ commit, date, subject }));
 
 console.log(`site: ${index.length} pages indexed → search.json (${(JSON.stringify(index).length / 1024).toFixed(0)} KB), updated.json, txt/, deploy.json`);

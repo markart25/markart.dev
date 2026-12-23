@@ -43,7 +43,7 @@
     const fits = () => h.scrollWidth <= h.clientWidth + 1 && h.getClientRects()[0].height <= size * 0.96 * 3 + 6 && $('.desc').getBoundingClientRect().bottom - $('.tags').getBoundingClientRect().top <= 520;
     h.style.fontSize = '';
     while (!fits() && size > 44) { size -= 3; h.style.fontSize = `${size}px`; }
-    await Dust.show(d.shape);
+    await Dust.show(d.url);
     Dust.settle(true);
     for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
     return Dust.info().scene;

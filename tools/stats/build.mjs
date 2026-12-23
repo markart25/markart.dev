@@ -8,11 +8,10 @@
 // was, so a GitHub hiccup can't break a deploy.
 
 import { writeFileSync, renameSync, readFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const USER = 'markart25';
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'stats.json');
+const OUT = join(import.meta.dirname, '..', '..', 'stats.json');
 const TZ = 'Europe/London';
 
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -47,7 +46,7 @@ async function all(path) {
 }
 
 // hour 0-23 and weekday 0 (Mon) - 6 (Sun), in UK time
-const ukParts = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23', weekday: 'short', year: 'numeric', month: '2-digit' });
+const ukParts = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23', weekday: 'short' });
 const DOW = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 // commit messages that swear stay on GitHub: the popup counts them but
 // doesn't print the wording
@@ -59,7 +58,7 @@ const ukTime = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit',
 
 function uk(iso) {
   const p = Object.fromEntries(ukParts.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
-  return { hour: Number(p.hour), dow: DOW[p.weekday], month: `${p.year}-${p.month}` };
+  return { hour: Number(p.hour), dow: DOW[p.weekday] };
 }
 
 const repos = (await all(`users/${USER}/repos?type=owner&sort=pushed`)).filter((r) => !r.private);
@@ -67,9 +66,8 @@ const repos = (await all(`users/${USER}/repos?type=owner&sort=pushed`)).filter((
 const seen = new Set();
 const byHour = Array(24).fill(0);
 const byWeekday = Array(7).fill(0);
-const byMonth = {};
 const byDay = {}; // YYYY-MM-DD → [[repo, sha, HH:MM, first line of the message], ...]
-let first = null, latest = null;
+let first = null;
 
 const rows = [];
 const langBytes = {};
@@ -78,7 +76,7 @@ const langBytes = {};
 // commit by commit. One request per commit, so what each commit added and
 // removed is remembered in lines-cache.json (committed) and only new commits
 // are asked for.
-const CACHE = join(dirname(fileURLToPath(import.meta.url)), 'lines-cache.json');
+const CACHE = join(import.meta.dirname, 'lines-cache.json');
 const lineCache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
 // saved on the way out whatever happens, so a run that dies half-way (a rate
 // limit, say) still keeps what it fetched and the next run asks for less
@@ -105,12 +103,10 @@ for (const r of repos) {
     const t = uk(when);
     byHour[t.hour]++;
     byWeekday[t.dow]++;
-    byMonth[t.month] = (byMonth[t.month] || 0) + 1;
     let msg = (c.commit.message || '').split('\n')[0].trim();
     if (SWEARS.test(msg)) msg = '';
     (byDay[ukDay.format(new Date(when))] ||= []).push([r.full_name, c.sha.slice(0, 7), ukTime.format(new Date(when)), msg.length > 100 ? `${msg.slice(0, 99)}…` : msg]);
     if (!first || when < first) first = when;
-    if (!latest || when > latest) latest = when;
   }
   if (!r.fork && commits.length) {
     try {
@@ -134,7 +130,6 @@ for (const r of repos) {
   rows.push({
     name: r.name,
     url: r.html_url,
-    description: r.description || '',
     language: r.language || '',
     fork: r.fork,
     stars: r.stargazers_count,
@@ -191,15 +186,13 @@ const stats = {
   followers,
   contributions,
   history,
-  timezone: TZ,
   repos: rows,
   languages,
   growth,
-  commits: { total: seen.size, first, latest, byHour, byWeekday, byMonth, byDay },
+  commits: { total: seen.size, first, byHour, byWeekday, byDay },
   upstream,
 };
 
-writeFileSync(CACHE, JSON.stringify(lineCache));
 const tmp = OUT + '.tmp';
 writeFileSync(tmp, JSON.stringify(stats));
 renameSync(tmp, OUT);

@@ -9,7 +9,7 @@ A frame lists only the rows that changed.
 import os, pty, sys, time, json, select, fcntl, termios, struct, signal
 import pyte
 
-def record(argv, cwd, cols, rows, driver, out, env=None, max_seconds=90):
+def record(argv, cwd, cols, rows, driver, out, env=None):
     screen = pyte.Screen(cols, rows); stream = pyte.ByteStream(screen)
     pid, fd = pty.fork()
     if pid == 0:
@@ -18,7 +18,6 @@ def record(argv, cwd, cols, rows, driver, out, env=None, max_seconds=90):
         os.execvpe(argv[0], argv, e)
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
     frames, last, t0 = [], {}, time.time()
-    raw = []
     log = []  # everything the program has printed since the driver last looked
     def snap():
         changed = {}
@@ -35,19 +34,19 @@ def record(argv, cwd, cols, rows, driver, out, env=None, max_seconds=90):
         cur = [screen.cursor.x, screen.cursor.y] if not screen.cursor.hidden else None
         if changed or (frames and frames[-1][2] != cur): frames.append([round(time.time() - t0, 2), changed, cur])
     def pump(seconds):
-        """read output for this long; returns the raw text seen"""
-        end, seen = time.time() + seconds, b''
+        """read output for this long; False once the program has ended"""
+        end = time.time() + seconds
         while time.time() < end:
             r, _, _ = select.select([fd], [], [], max(0, min(0.04, end - time.time())))
             if r:
                 try: data = os.read(fd, 65536)
-                except OSError: return seen, False
-                if not data: return seen, False
-                stream.feed(data); seen += data; log.append(data.decode('utf-8', 'replace')); raw.append(data); snap()
-        return seen, True
+                except OSError: return False
+                if not data: return False
+                stream.feed(data); log.append(data.decode('utf-8', 'replace')); snap()
+        return True
     def send(keys, each=0.0):
         for k in ([keys] if not each else keys):
-            os.write(fd, k.encode() if isinstance(k, str) else k); pump(each or 0.02)
+            os.write(fd, k.encode()); pump(each or 0.02)
     def recent():
         t = ''.join(log); log.clear(); return t
     try: driver(pump, send, recent)
@@ -57,6 +56,5 @@ def record(argv, cwd, cols, rows, driver, out, env=None, max_seconds=90):
         except ProcessLookupError: pass
         try: os.waitpid(pid, 0)
         except ChildProcessError: pass
-    open(out + '.txt', 'wb').write(b''.join(raw))
     json.dump({'cols': cols, 'rows': rows, 'frames': frames}, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(out, len(frames), 'frames', round(frames[-1][0], 1), 's', os.path.getsize(out), 'bytes')

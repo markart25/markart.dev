@@ -2,7 +2,7 @@
 // sections() + words() for search.json, sections() + lay() for what curl gets.
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', mdash: '—', ndash: '–', hellip: '…', copy: '©', rarr: '→', larr: '←', times: '×' };
-const unesc = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/g, (m, n) => ENT[n] ?? m);
+export const unesc = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/g, (m, n) => ENT[n] ?? m);
 
 /* ---------- the tree ---------- */
 export function parse(html) {
@@ -24,11 +24,11 @@ const gone = (n) => typeof n !== 'string' && (/(^|\s)hidden(?=[\s=]|$)/.test(n.a
 
 /* ---------- words: all on one line ---------- */
 // Bold or a link can be part of a word. Anything else, or one with a look of its own,
-// ends the word, but not before a full stop. <b>SAFE</b>Nothing is two words too
+// ends the word, but not before a full stop
 const INLINE = /^(a|abbr|b|cite|code|em|i|kbd|small|strong|sub|sup|time|var|wbr)$/;
 // for curl, a tag after a name goes in brackets and a note after one behind a colon: the page tells them apart by colour
 const TAG = /^(md-tag|hs-tag public|mad-egg-where|hg-status)$/, NOTE = /^(fs-pl|hg-mode)-note$/;
-const mark = (n, link) => (typeof n === 'string' ? n : gone(n) ? '\x01' : link && unseen(n) ? '' : ((s) => (link && is(n, TAG) ? `\x01(${s})\x01` : link && is(n, NOTE) ? `:\x01${s}\x01` : (INLINE.test(n.tag) && !attr(n, 'class')) || is(n, /^nw$/) ? s : `\x01${s}\x01`))(n.kids.map((k, i) => mark(k, link) + (k.tag === 'b' && /^[A-Z]/.test(n.kids[i + 1]) ? '\x01' : '')).join('') + (link?.(n) || '')));
+const mark = (n, link) => (typeof n === 'string' ? n : gone(n) ? '\x01' : link && unseen(n) ? '' : ((s) => (link && is(n, TAG) ? `\x01(${s})\x01` : link && is(n, NOTE) ? `:\x01${s}\x01` : (INLINE.test(n.tag) && !attr(n, 'class')) || is(n, /^nw$/) ? s : `\x01${s}\x01`))(n.kids.map((k) => mark(k, link)).join('') + (link?.(n) || '')));
 export const words = (n, link) => mark(n, link).replace(/([(“‘])\x01+/g, '$1').replace(/\x01+(?=[.,;:!?)”’]+(?:[\s\x01]|$))/g, '').replace(/[\s\x01]+/g, ' ').trim();
 
 /* ---------- the parts of a page, one for each h2: [heading, nodes] ---------- */
@@ -51,7 +51,7 @@ export const fold = (s, width) => s.replace(/ ([·—]) /g, '\xa0$1 ').split(' '
 const BLOCK = /^(p|div|section|ul|ol|li|dl|table|pre|figure|figcaption|h1|h3|blockquote|cite|details|summary|form|img)$/;
 const block = (n) => typeof n !== 'string' && (BLOCK.test(n.tag) || n.kids.some(block));
 // decoration, and the small print of the pretend chat
-const unseen = (n) => typeof n !== 'string' && ((/aria-hidden="true"/.test(n.attrs) && !is(n, /sd-arrow|hs-fanout/)) || is(n, /mc-(time|badge|header)|os-pick|db-big-die|win-head/) || (n.tag === 'a' && /↓\s*$/.test(raw(n))));
+const unseen = (n) => typeof n !== 'string' && ((/aria-hidden="true"/.test(n.attrs) && !is(n, /sd-arrow|hs-fanout/)) || is(n, /mc-(time|badge|header)|db-big-die|win-head/) || (n.tag === 'a' && /↓\s*$/.test(raw(n))));
 
 // the parts something is made of, or none if it is a sentence
 function parts(n, whole) {
@@ -116,12 +116,11 @@ export function lay(nodes, width, link) {
     return tight ? out.flat() : join(out);
   };
   function one(n, w, tight) {
-    if (typeof n === 'string') return n.trim() ? fold(n.trim().replace(/\s+/g, ' '), w) : [];
     if (gone(n) || unseen(n) || n.tag === 'h1') return [];
     if (n.tag === 'pre') return is(n, /px-prompt/) ? raw(n).split('\n').flatMap((l) => indent(fold(l, w - 2), '  ')) : verbatim(n);
     if (is(n, /^demo( |$)/) || /-demo$/.test(attr(n, 'id'))) return fold(`[${words(find(n, (x) => x.tag === 'figcaption')?.kids.find((k) => k.tag) || 'live').replace(/^(.*?)( · |$)/, (_, kind, more) => `${kind}, on the page${more && ': '}`)}]`, w);
     if (is(n, /mste-editor/) || (attr(n, 'role') === 'img' && !words(n))) return fold(`[picture: ${attr(n, 'aria-label')}]`, w);
-    if (is(n, /terminal-mock/)) return verbatim(find(n, (x) => x.tag === 'pre' || is(x, /tm-body/)) || n);
+    if (is(n, /terminal-mock/)) return verbatim(find(n, (x) => x.tag === 'pre' || is(x, /tm-body/)));
     if (n.tag === 'img') return attr(n, 'alt') ? fold(`[picture: ${attr(n, 'alt')}]`, w) : [];
     if (n.tag === 'table') { const t = []; (function tr(x) { x.kids?.forEach((k) => (k.tag === 'tr' ? t.push(k.kids.filter((c) => c.tag).map(say)) : tr(k))); })(n); return grid(t, w, !!find(n, (x) => x.tag === 'thead')); }
     if (n.tag === 'h3') { const l = fold(say(n), w); return tight ? l : [...l, '~'.repeat(l.at(-1).length)]; }

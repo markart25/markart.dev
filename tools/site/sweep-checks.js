@@ -6,7 +6,9 @@
 // a page (clicks, types, waits) and returns plain data about what it saw;
 // the harness then compares the engines with each other. A difference is
 // the finding. Keys that start with "_" are timings and other values that
-// are expected to differ, so they are printed but never compared.
+// are expected to differ, so they are printed but never compared. If the part
+// of the page a check is about has gone, must() and until() make it fail:
+// without that, all engines would agree that there is nothing.
 //
 // A check is { name, path, width, setup?, run }:
 //   path   opened after storage has been cleared (and `setup` run) on /now/
@@ -18,21 +20,19 @@
 
 (() => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const until = async (fn, ms = 8000, step = 100) => {
-    const end = Date.now() + ms;
-    while (Date.now() < end) {
-      try { const v = await fn(); if (v) return v; } catch {}
-      await sleep(step);
-    }
-    return null;
+  // waits for something to be true, and gives it back
+  const until = async (fn, ms = 8000) => {
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) { const v = fn(); if (v) return v; }
+    throw new Error(`waited ${ms / 1000} s in vain for ${fn}`);
   };
-  const $ = (s, root = document) => (root || document).querySelector(s);
-  const $$ = (s, root = document) => [...(root || document).querySelectorAll(s)];
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const must = (s, root) => { const el = $(s, root); if (!el) throw new Error(`nothing on the page matches ${s}`); return el; };
   const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const text = (s, root) => flat($(s, root)?.textContent);
   const fire = (el, name) => el.dispatchEvent(new Event(name, { bubbles: true }));
-  const type = (el, v) => { el.focus(); el.value = v; fire(el, 'input'); fire(el, 'change'); };
   const pick = (el, v) => { el.value = v; fire(el, 'input'); fire(el, 'change'); };
+  const type = (el, v) => { el.focus(); pick(el, v); };
   const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
   // share of a canvas that is not black, from a copy (works for any context type)
   const inked = (canvas) => {
@@ -47,8 +47,6 @@
       return on / n;
     } catch (e) { return -1; }
   };
-  // has the page (or the window inside it that scrolls) moved down from the top?
-  const scrolledDown = () => scrollY > 200 || $$('body *').some((e) => e.scrollTop > 200);
   // numbers that change with the clock: one # for each run of digits, so 9m and 10m compare equal
   const digits = (s) => String(s || '').replace(/\d+/g, '#');
 
@@ -111,21 +109,21 @@
         await sleep(2600);
         const root = document.documentElement, cs = getComputedStyle(root);
         const order = () => $$('.prow .pr-name').slice(0, 4).map((n) => flat(n.textContent));
-        const sort = $('#plist-sort'), before = order();
-        let byCommits = null, tag = null;
-        if (sort) { pick(sort, 'commits'); await sleep(1000); byCommits = order(); tag = text('.prow .pr-tag'); }
+        const sort = must('#plist-sort'), before = order();
+        const sparkWidth = Math.round(must('.pr-spark').getBoundingClientRect().width); // a sorted list doesn't show them
+        pick(sort, 'commits'); await sleep(1000);
         return {
           bigScreen: root.classList.contains('desk'),
           dust: root.classList.contains('dusted') || root.classList.contains('no-dust'),
           overflow: root.scrollWidth - innerWidth,
           rows: $$('.prow').length,
           sparks: $$('.pr-spark').length,
-          sparkWidth: Math.round($('.pr-spark')?.getBoundingClientRect().width || 0),
+          sparkWidth,
           wallpaper: window.__wall.current(),
           accent: cs.getPropertyValue('--ac').trim().replace(/\s+/g, ''),
           fonts: [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')))].sort(),
-          sortOptions: sort ? [...sort.options].map((o) => o.value).join(',') : null,
-          before, byCommits, tag,
+          sortOptions: [...sort.options].map((o) => o.value).join(','),
+          before, byCommits: order(), tag: text('.prow .pr-tag'),
           sections: $$('section.ws').map((s) => `${s.id}:${Math.round(s.querySelectorAll('*').length / 10)}`),
           bar: $$('.bar-mod').map((b) => digits(flat(b.textContent)).slice(0, 28)),
           clock: /\d\d:\d\d/.test(text('#profile-time')),
@@ -137,6 +135,7 @@
       setup: () => { localStorage.setItem('last-visit', '2026-12-14 09:00'); },
       run: async () => {
         await sleep(3400);
+        must('.pr-new');
         return {
           since: window.Desk?.since, sinceData: window.Desk?.sinceData,
           notes: $$('.notify').map((n) => flat(n.innerText).slice(0, 160)),
@@ -151,8 +150,7 @@
       name: 'home-hello-ru', path: '/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1400);
-        const en = $('.hello-lede:not([lang])'), ru = $('.hello-lede[lang=ru]');
-        if (!en || !ru) return { english: !!en, russian: !!ru };
+        const en = must('.hello-lede:not([lang])'), ru = must('.hello-lede[lang=ru]');
         const a = en.getBoundingClientRect(), b = ru.getBoundingClientRect();
         return {
           under: b.top > a.bottom, dimmer: getComputedStyle(ru).color !== getComputedStyle(en).color,
@@ -164,50 +162,39 @@
       name: 'home-search', path: '/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1400);
-        $('[data-launch]')?.click(); await sleep(500);
-        const input = $('.launch-input');
-        if (!input) return { opened: false };
+        must('[data-launch]').click(); await sleep(500);
+        const input = must('.launch-input');
         type(input, 'sanitizer');
         const rows = await until(() => $$('.launch-text').length, 6000);
-        const first = $('.launch-text');
+        const first = text('.launch-text').slice(0, 70);
         const tops = {};
-        for (const q of ['email', 'light mode', 'homelab', 'compression', 'balckjack', 'xyzzy']) { input.value = q; input.dispatchEvent(new Event('input', { bubbles: true })); await sleep(120); tops[q] = $('.launch-item .li-name')?.textContent ?? 'nothing'; }
-        return { tops, opened: true, rows: rows || 0, first: flat(first?.textContent).slice(0, 70) };
-      },
-    },
-    {
-      // the kind of link search results use: does the page jump to the words?
-      name: 'text-fragment', path: '/resources/agent-debate/?wall=sakura#:~:text=sanitizer', width: 1440,
-      run: async () => {
-        await sleep(1800);
-        // opening the link straight from a test is not what a visitor does; the click test covers that
-        return { supported: 'fragmentDirective' in document, _scrolledWhenOpenedDirectly: scrolledDown() };
+        for (const q of ['email', 'light mode', 'homelab', 'compression', 'balckjack', 'xyzzy']) { input.value = q; fire(input, 'input'); await sleep(120); tops[q] = $('.launch-item .li-name')?.textContent ?? 'nothing'; }
+        return { tops, rows, first };
       },
     },
     {
       name: 'home-terminal', path: '/?wall=sakura#home', width: 1440,
       run: async () => {
         await sleep(1600);
-        const input = $('#term-input'), out = $('#term-out');
-        if (!input || !out) return { terminal: false };
+        const input = must('#term-input'), out = must('#term-out');
         const send = async (cmd, wait = 1000) => {
           input.focus(); input.value = cmd; key(input, 'Enter'); await sleep(wait);
           return out.innerText.split('\n').map((l) => l.trim()).filter(Boolean).slice(-2).map((l) => l.slice(0, 80));
         };
-        return { terminal: true, grep: await send('grep -c Rust', 1600), sanitizer: await send('grep sanitizer'), whoami: await send('whoami'), log: await send('git log -2'), cal: await send('cal 2 2024'), notcal: await send('cal 13'), typo: await send('hlep') };
+        return { grep: await send('grep -c Rust', 1600), sanitizer: await send('grep sanitizer'), whoami: await send('whoami'), log: await send('git log -2'), cal: await send('cal 2 2024'), notcal: await send('cal 13'), typo: await send('hlep') };
       },
     },
     {
       name: 'home-phone', path: '/?wall=sakura', width: 390, shot: true,
       run: async () => {
         await sleep(2600);
+        must('.prow');
         const root = document.documentElement;
         return {
           bigScreen: root.classList.contains('desk'),
           dust: root.classList.contains('dusted') || root.classList.contains('no-dust'),
           overflow: root.scrollWidth - innerWidth,
           rows: $$('.prow').length,
-          sparksShown: $$('.pr-spark').filter((e) => e.getBoundingClientRect().width > 0).length,
           _screens: Math.round(root.scrollHeight / innerHeight),
         };
       },
@@ -215,12 +202,10 @@
     {
       name: 'wallpapers-export', path: '/wallpapers/?wall=sakura', width: 1440, shot: true,
       run: async () => {
-        const n = await until(() => $$('.wg-item').length >= 10 && $$('.wg-item').length, 8000);
+        const n = await until(() => $$('.wg-item').length >= 10 && $$('.wg-item').length);
         await sleep(900);
-        const tile = $$('.wg-item')[3];
-        tile?.querySelector('.wg-export')?.click();
+        $$('.wg-export')[3].click();
         const dlg = await until(() => $('dialog.wg-dialog[open]'), 5000);
-        if (!dlg) return { tiles: n, dialog: false };
         const code = () => $('.wgd-code', dlg).textContent.split('\n');
         const kitty = code().slice(3, 6);
         $('[data-fmt=hyprland]', dlg).click(); await sleep(200);
@@ -230,7 +215,7 @@
         $('[data-fmt=kitty]', dlg).click(); await sleep(200);
         const r = dlg.getBoundingClientRect();
         return {
-          tiles: n, dialog: true, title: text('.wgd-title', dlg), kitty, hypr, json,
+          tiles: n, title: text('.wgd-title', dlg), kitty, hypr, json,
           centred: Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 4,
           fits: r.top >= 0 && r.bottom <= innerHeight + 1,
           thumbs: $$('.wg-item img').filter((i) => i.complete && i.naturalWidth > 0).length > 3,
@@ -240,34 +225,31 @@
     {
       name: 'wallpapers-export-phone', path: '/wallpapers/?wall=sakura', width: 390, shot: true,
       run: async () => {
-        await until(() => $$('.wg-item').length >= 10, 8000);
+        await until(() => $$('.wg-item').length >= 10);
         await sleep(900);
-        $('.wg-item .wg-export')?.click();
+        must('.wg-export').click();
         const dlg = await until(() => $('dialog.wg-dialog[open]'), 5000);
-        if (!dlg) return { dialog: false };
         const r = dlg.getBoundingClientRect();
-        return { dialog: true, fitsWidth: r.left >= 0 && r.right <= innerWidth + 1, fitsHeight: r.top >= 0 && r.bottom <= innerHeight + 1, overflow: document.documentElement.scrollWidth - innerWidth };
+        return { fitsWidth: r.left >= 0 && r.right <= innerWidth + 1, fitsHeight: r.top >= 0 && r.bottom <= innerHeight + 1, overflow: document.documentElement.scrollWidth - innerWidth };
       },
     },
     {
       name: 'glare', path: '/glare/?wall=sakura', width: 1440, shot: true,
       run: async () => {
-        const host = $('#glare-demo');
-        const canvas = await until(() => { const c = $('canvas', host); return c && c.width > 300 && c; }, 8000);
-        if (!canvas) return { canvas: false, status: text('[data-status]', host) };
+        const host = must('#glare-demo'), canvas = must('canvas', host);
+        await until(() => canvas.width > 300);
         canvas.scrollIntoView({ block: 'center' });
         await sleep(3200);
         const hud = text('[data-hud]', host);
-        const save = $('[data-save="text"]', host);
-        save?.click(); await sleep(600);
+        const save = must('[data-save="text"]', host);
+        save.click(); await sleep(600);
         return {
-          canvas: true,
           drawn: inked(canvas) > 0.01,
           status: text('[data-status]', host).slice(0, 50),
           hud: hud.replace(/[+-]?\d+(\.\d+)?/g, '#').slice(0, 80),
           _fps: (hud.match(/([\d.]+) fps/) || [])[1] || null,
           _grid: (hud.match(/\d+x\d+/) || [])[0] || null,
-          _copyWithoutARealClick: flat(save?.textContent),
+          _copyWithoutARealClick: flat(save.textContent),
         };
       },
     },
@@ -275,29 +257,28 @@
       name: 'vibe', path: '/vibe/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1400);
-        const vb = $('#vibe-builder');
-        if (!vb) return { builder: false };
+        const vb = must('#vibe-builder');
         const q = (k) => $(`[data-${k}]`, vb), cmd = () => q('out').textContent;
         const out = [cmd()];
         type(q('dur'), '1h30m'); pick(q('screen'), 'on'); type(q('battery'), '20'); type(q('warn'), '5m'); out.push(cmd());
         type(q('dur'), 'banana'); out.push(`${cmd()} / ${q('note').textContent}`);
         pick(q('mode'), 'clock'); out.push(cmd());
         pick(q('mode'), 'claude'); type(q('grace'), '2m'); out.push(cmd());
-        const os = $('[data-os-pick]');
-        return { builder: true, out, timeInputType: q('time').type, timeValue: q('time').value, os: flat(os?.innerText).slice(0, 60), osShown: !!os && !os.hidden };
+        const os = must('[data-os-pick]');
+        return { out, timeInputType: q('time').type, timeValue: q('time').value, os: flat(os.innerText).slice(0, 60), osShown: !os.hidden };
       },
     },
     {
       name: 'vibe-phone', path: '/vibe/?wall=sakura', width: 390, shot: true,
       run: async () => {
         await sleep(1400);
-        const vb = $('#vibe-builder');
-        vb?.scrollIntoView({ block: 'start' });
+        const vb = must('#vibe-builder');
+        vb.scrollIntoView({ block: 'start' });
         await sleep(300);
-        const r = vb?.getBoundingClientRect();
+        const r = vb.getBoundingClientRect();
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
-          builderFits: !!r && r.left >= 0 && r.right <= innerWidth + 1,
+          builderFits: r.left >= 0 && r.right <= innerWidth + 1,
           fieldsInside: $$('.demo-input, .vb-out', vb).every((e) => e.getBoundingClientRect().right <= innerWidth + 1),
         };
       },
@@ -306,7 +287,7 @@
       name: 'stats', path: '/stats/?wall=sakura', width: 1440, shot: true,
       setup: () => { localStorage.setItem('last-visit', '2026-12-14 09:00'); },
       run: async () => {
-        await until(() => text('#st-commits') && text('#st-commits') !== '—', 8000);
+        await until(() => text('#st-commits') && text('#st-commits') !== '—');
         await sleep(800);
         return {
           numbers: ['contribs', 'commits', 'repos', 'streak'].map((k) => text(`#st-${k}`)),
@@ -315,7 +296,7 @@
           notes: ['hour', 'dow', 'month'].map((k) => text(`#${k}-note`)),
           repos: $$('#repo-rows tr').length,
           upstream: $$('#upstream-list li').length,
-          offline: $('#stats-offline') ? !$('#stats-offline').hidden : null,
+          offline: !must('#stats-offline').hidden,
           updated: digits(text('#st-updated')).slice(0, 40),
         };
       },
@@ -324,20 +305,19 @@
       name: 'shannon-model', path: '/research/shannon-entropy/?wall=sakura&text=the+quick+brown+fox+jumps+over+the+lazy+dog', width: 1440,
       run: async () => {
         await sleep(1400);
-        const host = $('#model-demo');
-        if (!host) return { demo: false };
+        const host = must('#model-demo');
         host.scrollIntoView({ block: 'center' });
         const q = (k) => $(`[data-${k}]`, host);
         const t0 = performance.now();
         q('run').click();
-        const done = await until(() => /bits out/.test(q('status').textContent), 120000, 250);
-        const e = $('#entropy-demo');
+        await until(() => /bits out/.test(q('status').textContent), 120000);
+        const e = must('#entropy-demo');
         return {
-          demo: true, text: $('textarea', host).value, done: !!done,
+          text: $('textarea', host).value,
           status: q('status').textContent, raw: q('raw').textContent, out: q('out').textContent, bitsPerChar: q('bpc').textContent, _gzipByThisBrowser: q('gzip').textContent,
           hex: q('hex').textContent.slice(0, 70), note: flat(q('note').textContent).slice(0, 80),
           _seconds: ((performance.now() - t0) / 1000).toFixed(1),
-          entropyDemo: e ? [$('[data-bars]', e)?.children.length || 0, text('[data-note]', e).slice(0, 70)] : null,
+          entropyDemo: [must('[data-bars]', e).children.length, text('[data-note]', e).slice(0, 70)],
         };
       },
     },
@@ -345,22 +325,21 @@
       name: 'sat', path: '/research/p-vs-np/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1400);
-        const host = $('#sat-demo');
-        if (!host) return { demo: false };
+        const host = must('#sat-demo');
         host.scrollIntoView({ block: 'center' });
         const q = (k) => $(`[data-${k}]`, host), btn = q('run'), sel = q('n');
         const idle = () => /run it/.test(btn.textContent);
-        await until(idle, 120000, 250);
+        await until(idle, 120000);
         const smallest = [...sel.options].map((o) => o.value).sort((a, b) => a - b)[0];
         sel.value = smallest;
         const t0 = performance.now();
         btn.click();
         await sleep(400);
-        const done = await until(idle, 180000, 250);
+        await until(idle, 180000);
         return {
-          demo: true, options: [...sel.options].map((o) => o.value).join(','), finished: !!done,
+          options: [...sel.options].map((o) => o.value).join(','),
           drawn: inked($('canvas', host)) > 0.001,
-          count: digits(q('count')?.textContent), _peak: q('peak')?.textContent, _half: q('half')?.textContent,
+          count: digits(q('count').textContent), _peak: q('peak').textContent, _half: q('half').textContent,
           _seconds: ((performance.now() - t0) / 1000).toFixed(1), share: !!$('.demo-share', host),
         };
       },
@@ -369,64 +348,58 @@
       name: 'nbody', path: '/research/nbody/?wall=sakura&bodies=400', width: 1440,
       run: async () => {
         await sleep(1200);
-        const host = $('#nbody-demo');
-        if (!host) return { demo: false };
+        const host = must('#nbody-demo');
         host.scrollIntoView({ block: 'center' });
         await sleep(3000);
         const q = (k) => $(`[data-${k}]`, host);
-        return { demo: true, bodies: q('n-out')?.textContent, pairs: q('pairs')?.textContent, drawn: inked($('canvas', host)) > 0.0005, measured: /\d/.test(q('ms')?.textContent || ''), _step: q('ms')?.textContent, _fps: q('fps')?.textContent, share: !!$('.demo-share', host) };
+        return { bodies: q('n-out').textContent, pairs: q('pairs').textContent, drawn: inked($('canvas', host)) > 0.0005, measured: /\d/.test(q('ms').textContent), _step: q('ms').textContent, _fps: q('fps').textContent, share: !!$('.demo-share', host) };
       },
     },
     {
       name: 'nbody-test', path: '/research/nbody/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1200);
-        const button = $('#nbody-demo [data-test]');
-        if (!button) return { demo: false };
-        $('#nbody-demo').scrollIntoView({ block: 'center' });
-        button.click();
-        const said = () => $('#nbody-demo').textContent.match(/(All good|Something is wrong): \d+ of the test.s \d+ checks/)?.[0];
-        await until(said, 20000);
-        return { demo: true, said: said() };
+        const host = must('#nbody-demo');
+        host.scrollIntoView({ block: 'center' });
+        must('[data-test]', host).click();
+        const said = () => host.textContent.match(/(All good|Something is wrong): \d+ of the test.s \d+ checks/)?.[0];
+        return { said: await until(said, 20000) };
       },
     },
     {
       name: 'weights', path: '/research/scaling-laws/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1000);
-        const host = $('#weights-demo');
-        if (!host) return { demo: false };
+        const host = must('#weights-demo');
         const slider = $('[data-chars]', host), says = () => text('[data-says]', host), first = says();
-        slider.value = slider.max; slider.dispatchEvent(new Event('input', { bubbles: true }));
-        return { demo: true, first, last: says(), bars: host.querySelectorAll('.demo-bar').length };
+        slider.value = slider.max; fire(slider, 'input');
+        return { first, last: says(), bars: $$('.demo-bar', host).length };
       },
     },
     {
       name: 'adblock', path: '/pico-adblocker/?wall=sakura&domain=ads.criteo.com', width: 1440,
       run: async () => {
         await sleep(1200);
-        const host = $('#ab-demo');
-        if (!host) return { demo: false };
+        const host = must('#ab-demo');
         const input = $('input', host), verdict = () => text('[data-verdict]', host);
         const shared = verdict();
         type(input, 'example.org'); key(input, 'Enter'); await sleep(400);
         const clean = verdict();
         const t = $('[data-try]', host); t.click(); await sleep(400);
-        return { demo: true, shared, clean, tried: `${t.dataset.try} → ${verdict()}`, why: text('[data-why]', host).slice(0, 80), share: !!$('.demo-share', host) };
+        return { shared, clean, tried: `${t.dataset.try} → ${verdict()}`, why: text('[data-why]', host).slice(0, 80), share: !!$('.demo-share', host) };
       },
     },
     {
       name: 'danger', path: '/shellfish/?wall=sakura&cmd=sudo+rm+-rf+%2F', width: 1440,
       run: async () => {
         await sleep(1000);
-        const host = $('#sf-demo');
-        if (!host) return { demo: false };
-        const input = $('textarea', host), said = () => `${text('[data-verdict]', host)} · ${[...host.querySelectorAll('[data-why] li')].map((li) => li.textContent).join(' · ')}`;
+        const host = must('#sf-demo');
+        const input = $('textarea', host), said = () => `${text('[data-verdict]', host)} · ${$$('[data-why] li', host).map((li) => li.textContent).join(' · ')}`;
         const shared = said();
         type(input, "echo 'rm -rf /' && ls"); await sleep(100);
         const quoted = said(), seen = text('[data-seen]', host);
-        host.querySelectorAll('[data-try]')[1].click(); await sleep(100);
-        return { demo: true, shared, quoted, seen, tried: said() };
+        $$('[data-try]', host)[1].click(); await sleep(100);
+        return { shared, quoted, seen, tried: said() };
       },
     },
     {
@@ -446,7 +419,7 @@
       name: 'fingerprint', path: '/research/anti-fingerprinting/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(3000);
-        const host = $('#fp-demo');
+        const host = must('#fp-demo');
         const rows = $$('tr', host).map((tr) => flat(tr.innerText).slice(0, 110));
         return { rows: rows.length, odd: rows.filter((r) => /undefined|NaN|\[object|function /.test(r)), _values: rows.slice(0, 16) };
       },
@@ -455,8 +428,7 @@
       name: `recording-${page}${width < 800 ? '-phone' : ''}`, path: `/${page}/?wall=sakura`, width, shot: true,
       run: async () => {
         await sleep(1600);
-        const fig = $('figure.tp');
-        if (!fig) return { player: false };
+        const fig = must('figure.tp');
         fig.scrollIntoView({ block: 'center' });
         const screen = $('.tp-screen', fig);
         await until(() => $$(':scope > div', screen).length > 5, 6000);
@@ -464,21 +436,21 @@
         await sleep(5000);
         const lines = $$(':scope > div', screen);
         const r = screen.getBoundingClientRect(), fr = fig.getBoundingClientRect();
-        const os = $('[data-os-pick]');
+        const os = must('[data-os-pick]');
         return {
-          player: true, rows: lines.length,
+          rows: lines.length,
           playing: lines.filter((d) => d.textContent.trim()).length > 2,
           button: flat($('[data-play]', fig).textContent),
-          // the recording is a grid of fixed-width characters: it must not spill out of its box
-          screenFits: screen.scrollWidth <= Math.ceil(r.width) + 1,
+          // the recording is a grid of fixed-width characters: it must not spill out of its box. On a phone it slides
+          screenFits: screen.scrollWidth <= Math.ceil(r.width) + 1 || getComputedStyle(screen).overflowX === 'auto',
           figureFits: fr.left >= -1 && fr.right <= innerWidth + 1,
           _fontPx: getComputedStyle(screen).fontSize,
-          _rowHeight: lines[0] ? lines[0].getBoundingClientRect().height.toFixed(1) : null,
+          _rowHeight: lines[0].getBoundingClientRect().height.toFixed(1),
           commits: $$('.clog li').filter((li) => !li.hidden).length,
           showAll: flat($('.clog-more')?.textContent),
           sizeChart: !!$('.clog-size svg'),
           stamp: digits((text('.doc-foot').match(/updated[^·©]*/) || [''])[0]).slice(0, 30),
-          os: flat(os?.innerText).slice(0, 26), osShown: !!os && !os.hidden,
+          os: flat(os.innerText).slice(0, 26), osShown: !os.hidden,
           overflow: document.documentElement.scrollWidth - innerWidth,
         };
       },
@@ -487,30 +459,28 @@
       name: 'solutions', path: '/solutions/?wall=sakura', width: 1440,
       run: async () => {
         await until(() => $$('details.sol').length, 6000);
-        const d = $('details.sol');
-        if (!d) return { list: false };
+        const d = must('details.sol');
         d.open = true; d.dispatchEvent(new Event('toggle'));
         const code = await until(() => { const t = $('.sol-code', d)?.textContent || ''; return t !== 'loading…' && t.length > 20 && t; }, 6000);
-        return { list: true, n: text('#sol-stats [data-n]'), lines: text('#sol-stats [data-lines]'), sets: text('#sol-stats [data-sets]'), items: $$('details.sol').length, codeLoaded: !!code, codeLength: code ? code.length : 0 };
+        return { n: text('#sol-stats [data-n]'), lines: text('#sol-stats [data-lines]'), sets: text('#sol-stats [data-sets]'), items: $$('details.sol').length, codeLength: code.length };
       },
     },
     {
       name: 'homeserver', path: '/homeserver/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1800);
-        const host = $('#server-demo');
-        return { box: !!host, hidden: host?.hidden, stats: $$('.demo-stats li', host).map((li) => digits(flat(li.innerText)).slice(0, 46)), note: digits(text('[data-note]', host)).slice(0, 130) };
+        const host = must('#server-demo');
+        return { hidden: host.hidden, stats: $$('.demo-stats li', host).map((li) => digits(flat(li.innerText)).slice(0, 46)), note: digits(text('[data-note]', host)).slice(0, 130) };
       },
     },
     {
       name: 'dice-bot', path: '/dice-bot/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1500);
-        const chat = $('#dice-demo');
-        if (!chat) return { demo: false };
+        const chat = must('#dice-demo');
         const input = $('form input', chat), before = $$('.mc-live > *', chat).length;
         type(input, '!dicesides 1'); $('form', chat).requestSubmit(); await sleep(900);
-        return { demo: true, buttons: $$('button', chat).length, said: $$('.mc-live > *', chat).length > before, last: flat($('.mc-live', chat).innerText).replace(/\d\d:\d\d/g, 'hh:mm').slice(-60) }; // the browsers aren't checked in the same minute
+        return { buttons: $$('button', chat).length, said: $$('.mc-live > *', chat).length > before, last: flat($('.mc-live', chat).innerText).replace(/\d\d:\d\d/g, 'hh:mm').slice(-60) }; // the browsers aren't checked in the same minute
       },
     },
   ];

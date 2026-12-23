@@ -4,7 +4,7 @@
 //
 //   PLAYWRIGHT_MODULE=/path/to/playwright-core/index.mjs CHROMIUM=/path/to/chrome \
 //     node tools/site/sweep.mjs [--engines chromium,firefox] [--base http://127.0.0.1:4173]
-//                               [--out /some/dir] [--only check,check] [--no-sweep]
+//                               [--out /some/dir] [--only check,check]
 //   node tools/site/sweep.mjs --report [--out /some/dir]
 //
 // Two parts, both run in every engine:
@@ -25,24 +25,20 @@
 //   python3 -m http.server 4173 --bind 127.0.0.1
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '..', '..');
 const args = process.argv.slice(2);
-const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : fallback; };
-const flag = (name) => args.includes(`--${name}`);
+const opt = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
 const BASE = opt('base', 'http://127.0.0.1:4173').replace(/\/$/, '');
 const OUT = opt('out', join(tmpdir(), 'markart-sweep'));
-const ONLY = opt('only', '').split(',').filter(Boolean);
+const ONLY = opt('only')?.split(','), wanted = (part) => !ONLY || ONLY.includes(part);
 const SIZES = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
-const CHECKS = readFileSync(join(here, 'sweep-checks.js'), 'utf8');
-const PATHS = [...readFileSync(join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
+const CHECKS = readFileSync(join(import.meta.dirname, 'sweep-checks.js'), 'utf8');
+const PATHS = [...readFileSync(join(import.meta.dirname, '..', '..', 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/markart\.dev([^<]*)<\/loc>/g)].map((m) => m[1]);
 mkdirSync(OUT, { recursive: true });
 
-if (flag('report')) { report(); process.exit(0); }
+if (args.includes('--report')) { report(); process.exit(0); }
 
 const pw = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core').catch(() => null);
 if (!pw) { console.error('set PLAYWRIGHT_MODULE to playwright-core/index.mjs'); process.exit(2); }
@@ -93,7 +89,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
   await page.evaluate(CHECKS);
   const meta = await page.evaluate(() => SWEEP_CHECKS.map((c) => ({ name: c.name, path: c.path, width: c.width, shot: !!c.shot, setup: c.setup ? c.setup.toString() : null })));
 
-  if (!flag('no-sweep') && (!ONLY.length || ONLY.includes('sweep'))) {
+  if (wanted('sweep')) {
     // four pages at a time, each in a tab of its own
     const jobs = [1440, 390].flatMap((size) => PATHS.map((path) => ({ size, path })));
     for (const size of [1440, 390]) result.sweep[size] = Object.fromEntries(PATHS.map((p) => [p, null]));
@@ -115,7 +111,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
   }
 
   for (const c of meta) {
-    if (ONLY.length && !ONLY.includes(c.name)) continue;
+    if (!wanted(c.name)) continue;
     try {
       await fresh(c.setup);
       await open(c.path, c.width);
@@ -195,7 +191,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
       const hash = await page.evaluate(() => `#${new URLSearchParams(location.search).get('ws') || ''}`);
       await page.keyboard.press('?');
       await page.waitForTimeout(500);
-      const sheet = await page.evaluate(() => [...document.querySelectorAll('.overlay.visible, .overlay.open, [class*="overlay"].visible')].length > 0);
+      const sheet = await page.locator('.overlay.visible').count() > 0;
       await page.keyboard.press('Escape');
       await page.keyboard.press('1');
       await page.waitForTimeout(700);
@@ -207,7 +203,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
       return { hash, sheet, terminalAnswered: !!last && !/^>/.test(last) };
     },
   };
-  if (!ONLY.length || ONLY.includes('clicks')) {
+  if (wanted('clicks')) {
     for (const [name, run] of Object.entries(clicks)) {
       try { result.clicks[name] = { ...(await run()), errors: [...errors] }; }
       catch (e) { result.clicks[name] = { errors: [`could not run: ${e.message.split('\n')[0]}`, ...errors] }; }
@@ -218,7 +214,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
   // ---- the site as a touch-screen phone sees it ----
   // Only Chromium can pretend to be one (touch as the main pointer), so this
   // pass runs there. It is what catches a text box an iPhone would zoom in on.
-  if (engine === 'chromium' && !flag('no-sweep') && (!ONLY.length || ONLY.includes('touch'))) {
+  if (engine === 'chromium' && wanted('touch')) {
     result.touch = {};
     const phone = await browser.newContext({ viewport: SIZES[390], hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
     const tp = await phone.newPage();
@@ -226,7 +222,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
       try {
         await tp.goto(`${BASE}${path}?wall=sakura`, { waitUntil: 'load', timeout: 45000 });
         await tp.evaluate(CHECKS);
-        if (path === '/') { await tp.locator('[data-launch]').first().tap().catch(() => {}); await tp.waitForTimeout(400); } // the search box only exists once opened
+        if (path === '/') { await tp.locator('[data-launch]').first().tap(); await tp.waitForTimeout(400); } // the search box only exists once opened
         const seen = await tp.evaluate(async () => ({ touch: matchMedia('(pointer: coarse)').matches, smallFields: SWEEP_FIELDS(), ...(await SWEEP_PAGE()) }));
         result.touch[path] = { touch: seen.touch, smallFields: seen.smallFields, overflow: seen.overflow, wide: seen.wide };
       } catch (e) { result.touch[path] = { errors: [`could not check: ${e.message.split('\n')[0]}`] }; }
@@ -238,10 +234,10 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
   await browser.close();
   const file = join(OUT, `results-${engine}.json`);
   let merged = result;
-  if (ONLY.length && existsSync(file)) { // a partial run updates the earlier results
+  if (ONLY && existsSync(file)) { // a partial run updates the earlier results
     merged = JSON.parse(readFileSync(file, 'utf8'));
     Object.assign(merged.checks, result.checks);
-    Object.assign(merged.clicks ||= {}, result.clicks);
+    Object.assign(merged.clicks, result.clicks);
     if (result.touch) merged.touch = result.touch;
     if (Object.keys(result.sweep).length) merged.sweep = result.sweep;
   }
@@ -262,9 +258,9 @@ function report() {
 
   console.log('\n--- sweep: problems on a page');
   let problems = 0;
-  for (const r of runs) for (const [size, pages] of Object.entries(r.sweep || {})) for (const [path, p] of Object.entries(pages)) {
-    const bad = [...(p.errors || [])];
-    if (p.overflow) bad.push(`${p.overflow}px wider than the screen (${(p.wide || []).join(', ')})`);
+  for (const r of runs) for (const [size, pages] of Object.entries(r.sweep)) for (const [path, p] of Object.entries(pages)) {
+    const bad = [...p.errors];
+    if (p.overflow) bad.push(`${p.overflow}px wider than the screen (${p.wide.join(', ')})`);
     if (p.brokenImages?.length) bad.push(`broken images: ${p.brokenImages.join(', ')}`);
     if (p.blankCanvases) bad.push(`${p.blankCanvases} blank demo canvas`);
     if (bad.length) { problems++; console.log(`${r.engine} ${size} ${path}\n    ${[...new Set(bad)].join('\n    ')}`); }
@@ -273,7 +269,7 @@ function report() {
 
   console.log(`\n--- sweep: pages that are built differently from ${base.engine}`);
   let diffs = 0;
-  for (const r of others) for (const [size, pages] of Object.entries(r.sweep || {})) for (const [path, p] of Object.entries(pages)) {
+  for (const r of others) for (const [size, pages] of Object.entries(r.sweep)) for (const [path, p] of Object.entries(pages)) {
     const b = base.sweep?.[size]?.[path];
     if (!b) continue;
     const d = ['title', 'els', 'demos', 'h1'].filter((k) => !same(p[k], b[k]));
@@ -288,7 +284,7 @@ function report() {
     const bad = touch.flatMap(([path, t]) => [
       ...(t.errors || []),
       ...(t.touch === false ? ['the browser did not act as a touch screen'] : []),
-      ...(t.overflow ? [`${t.overflow}px wider than the screen (${(t.wide || []).join(', ')})`] : []),
+      ...(t.overflow ? [`${t.overflow}px wider than the screen (${t.wide.join(', ')})`] : []),
       ...(t.smallFields?.length ? [`an iPhone would zoom in on: ${t.smallFields.join(', ')}`] : []),
     ].map((line) => `${path}  ${line}`));
     console.log(bad.length ? bad.join('\n') : `none on ${touch.length} pages`);
@@ -296,12 +292,12 @@ function report() {
 
   for (const part of ['checks', 'clicks']) {
     console.log(`\n--- ${part}`);
-    for (const name of Object.keys(base[part] || {})) {
+    for (const name of Object.keys(base[part])) {
       const b = base[part][name];
       const lines = [];
-      for (const r of runs) if (r[part]?.[name]?.errors?.length) lines.push(`    ${r.engine} errors: ${[...new Set(r[part][name].errors)].join(' | ')}`);
+      for (const r of runs) if (r[part][name]?.errors.length) lines.push(`    ${r.engine} errors: ${[...new Set(r[part][name].errors)].join(' | ')}`);
       for (const r of others) {
-        const v = r[part]?.[name];
+        const v = r[part][name];
         if (!v) { lines.push(`    ${r.engine}: not run`); continue; }
         for (const k of new Set([...Object.keys(b), ...Object.keys(v)])) {
           if (k === 'errors' || k.startsWith('_')) continue;
@@ -310,7 +306,7 @@ function report() {
       }
       console.log(lines.length ? `DIFFERENT  ${name}\n${lines.join('\n')}` : `same       ${name}`);
       const info = Object.keys(b).filter((k) => k.startsWith('_'));
-      if (info.length) console.log(`    ${runs.map((r) => `${r.engine}: ${info.map((k) => `${k.slice(1)} ${show(r[part]?.[name]?.[k])}`).join(', ')}`).join('\n    ')}`);
+      if (info.length) console.log(`    ${runs.map((r) => `${r.engine}: ${info.map((k) => `${k.slice(1)} ${show(r[part][name]?.[k])}`).join(', ')}`).join('\n    ')}`);
     }
   }
 }

@@ -15,10 +15,9 @@
 // Env: BASE, PLAYWRIGHT_MODULE, CHROMIUM (same as tools/og/build.mjs).
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = join(import.meta.dirname, '..', '..');
 const BASE = process.env.BASE || 'http://127.0.0.1:4173';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
@@ -44,9 +43,8 @@ const { table, schemes } = await page.evaluate(async () => {
 });
 await browser.close();
 
-const lines = (o, pad, key) => Object.entries(o).map(([k, v]) => `${pad}${key(k)}: ${JSON.stringify(v)}`).join(',\n');
 const theme = join(ROOT, 'theme.js');
 const rows = Object.entries(table).map(([k, v]) => `    '${k}': { dark: ${JSON.stringify(v.dark)}, light: ${JSON.stringify(v.light)} },`).join('\n').replace(/"/g, "'").replace(/','/g, "', '");
 writeFileSync(theme, readFileSync(theme, 'utf8').replace(/\/\* colours:start \*\/[\s\S]*?\/\* colours:end \*\//, `/* colours:start */\n  const COLOURS = {\n${rows}\n  };\n  /* colours:end */`));
-writeFileSync(join(ROOT, 'wallpapers', 'palettes.json'), `{\n${lines(schemes, ' ', JSON.stringify)}\n}\n`);
+writeFileSync(join(ROOT, 'wallpapers', 'palettes.json'), `{\n${Object.entries(schemes).map(([k, v]) => ` "${k}": ${JSON.stringify(v)}`).join(',\n')}\n}\n`);
 console.log(`theme.js and wallpapers/palettes.json: ${Object.keys(table).length} wallpapers`);

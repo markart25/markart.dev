@@ -1,14 +1,14 @@
 # Records two hands of blackjack-rust (its debug build) for /blackjack-rust/. Needs pyte:
 #   python3 tools/record/bj.py demos/casts/blackjack.json
-import sys, os, shutil
+import sys, os
 sys.path.insert(0, os.path.dirname(__file__)); from rec import record
 work = os.path.join(os.path.dirname(__file__), 'bj'); os.makedirs(work, exist_ok=True)
 open(os.path.join(work, 'saves.csv'), 'w').write('guest,guest,1000\n')
 def driver(pump, send, recent):
-    hands, hit, tail = 0, False, ''
+    hands, hit = 0, False
     for _ in range(60):
-        seen, alive = pump(1.3); tail = recent()
-        if not alive: return
+        if not pump(1.3): return
+        tail = recent()
         last = tail.rstrip().splitlines()[-1] if tail.strip() else ''
         def say(s): send(list(s), 0.11); pump(0.35); send('\r')
         if 'Enter your account name' in last: say('guest')
