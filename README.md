@@ -184,7 +184,7 @@ The same idea, under `research/<slug>/`:
    magick wallpapers/<name>.jpg -auto-orient -resize '2560x>' -strip -quality 86 -define webp:method=6 wallpapers/screen/<name>.webp
    ```
    The small one is for the picker and the dust: round "hi, i'm mark" and "say hi" the loose dots are laid out like it. The big one is what browsers without the dust see. The original is only for the "full size" link.
-3. Work out its colours, with the local server running. This writes them into `theme.js` and `wallpapers/palettes.json`:
+3. Work out its colours, with the local server running (until then it has the first one's). This writes them into `theme.js` and `wallpapers/palettes.json`:
    ```sh
    node tools/wallpapers/build.mjs
    ```

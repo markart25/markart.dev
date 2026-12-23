@@ -658,7 +658,7 @@
     const h = part && [...el.querySelectorAll('h2')].find((x) => x.textContent.trim() === part);
     const top = h && h.matches('span:first-child + h2') ? h.previousElementSibling : h; // its label counts as part of it
     const from = h ? Math.max(0, nodes.findIndex(([n]) => top.contains(n))) : 0, low = all.toLowerCase(), w = words.toLowerCase();
-    const place = (t) => { const at = placeOf(t, w, true); return at < 0 ? anywhere(t, w) : at; }; // "LED", not "ledger" or the end of "scheduled"
+    const place = (t) => anywhere(t, w); // "LED", not "ledger" or the end of "scheduled"
     let at = place(low.slice(from));
     at = at < 0 ? place(low) : at + from;
     if (at < 0) { if (h) for (const ms of [0, 300]) setTimeout(() => h.scrollIntoView(), ms); return; }

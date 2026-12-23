@@ -112,7 +112,7 @@ From the project or the world:
 `project-template.html` has all of it. The bones:
 
 ```html
-<body class="sub" data-ws="projects">
+<body data-ws="projects">
   <header class="bar">…</header>
   <main class="win win-doc" id="main">
     <div class="win-head">…</div>

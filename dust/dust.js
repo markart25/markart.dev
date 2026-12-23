@@ -413,7 +413,7 @@
   // the shapes drawn from what is written on their own page
   const text = (el, k) => (k ? el.querySelector(k) : el)?.textContent.trim() || '', words = (s) => s.split(/\s+/).filter(Boolean).length;
   const READS = {
-    '/shelf/': (doc) => ({ shelf: [...doc.querySelectorAll('.shelf > li')].map((li) => ({ kind: text(li, '.sh-kind').toLowerCase(), title: text(li, '.sh-title'), name: text(li, '.sh-title') })).filter((t) => t.title) }),
+    '/shelf/': (doc) => ({ shelf: [...doc.querySelectorAll('.shelf > li')].map((li) => ({ kind: text(li, '.sh-kind').toLowerCase(), title: text(li, '.sh-title') })).filter((t) => t.title) }),
     '/resources/agent-debate/': (doc) => ({ debate: [...doc.querySelectorAll('.db-transcript [data-dust]')].map((el) => {
       const [who, round] = el.dataset.dust.split('-'), paras = [...el.querySelectorAll('p:not(.db-who)')].map((p) => words(text(p)));
       return { who, round: Number(round), paras, words: paras.reduce((a, b) => a + b, 0) };

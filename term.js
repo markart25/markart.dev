@@ -1111,7 +1111,7 @@
     let pre = hits[0];
     hits.forEach((h) => { while (!h.startsWith(pre)) pre = pre.slice(0, -1); });
     if (pre.length > name.length) put(pre);
-    else list(hits.join('   '));
+    else list(hits.map((h) => h.trim()).join('   '));
   }
 
   /* ---------- wiring ---------- */
