@@ -238,7 +238,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .pv.is-shown { margin-top: 0 !important; } /* only one shows: the space between them would let the dust through on a phone */
 .pv-title { font-size: clamp(2rem, 3.2vw, 3.125rem); }
 .pv-q { font-weight: 600; font-size: clamp(1.5625rem, 2.2vw, 2.125rem); line-height: 1.13; letter-spacing: -0.035em; }
-.pv-desc { margin-top: 14px !important; font-size: 1.0625rem; line-height: 1.5; }
+.pv-desc { margin-top: 14px !important; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
 .st { grid-template-columns: 1fr 1fr; gap: 10px 22px; margin: 20px 0 0 !important; }
 .st b { font-size: 1.6875rem; }
 .st code { padding: 0; background: none; }
@@ -261,7 +261,9 @@ html:not(.desk) .prow[aria-current] { color: var(--text); font-weight: 700; bord
 html:not(.desk) :is(.plist-group, .plist-tools, .pr-spark) { display: none; }
 @media (min-width: 45em) { html:not(.desk) :is(.plist, .rlist) { flex-wrap: wrap; gap: 0 20px; overflow: visible; } } /* a tablet has room for them all */
 html:not(.desk) :is(.ws-projects, .ws-research) .side-l { padding-bottom: 1.2rem; }
-html:not(.desk) .rlist + .r-note { margin-top: 1rem; }
+html:not(.desk) .rreadme-body { display: flex; flex-direction: column; } /* the names right above what they open, as in projects, so the note goes over them */
+html:not(.desk) .rreadme-body > .rlist { order: 1; margin-top: 0.6rem; }
+html:not(.desk) .rreadme-body > .r-note { margin-top: 0.6rem; }
 html:not(.desk) .pv-title { font-size: 2.5rem; }
 html:not(.desk) .pv.is-shown { display: flex; flex-direction: column; } /* the buttons before the numbers, so most projects have them on the first screen */
 html:not(.desk) .pv .st { order: 1; margin-top: 1.6rem !important; }
@@ -494,7 +496,11 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .desk .prow[aria-current] { font-size: 1.09375rem; }
 }
 @media (max-width: 77.5em) {
-  .desk .ws-projects { --lw: 15.25rem; --rw: 33vw; }
+  .desk .ws-projects { --lw: 16rem; --rw: 33vw; }
+  .desk .plist-group { font-size: 0.78125rem; white-space: nowrap; }
+  .desk .is-sorted .prow[aria-current] { font-size: 0.9375rem; } /* the date beside a long name in full */
+  .desk .is-sorted .prow[aria-current]::before { width: 12px; margin-right: 6px; }
+  .desk .is-sorted .prow[aria-current]:focus-visible::before { width: 20px; }
   .desk .ws-research { --lw: 19rem; }
   .desk .ws-research .prow[aria-current] { font-size: 1.03125rem; } /* bold is enough: any bigger and it needs a second line */
   .desk .pr-spark { display: none; }
@@ -556,4 +562,5 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .desk .pv .st { gap: 6px 22px; margin-top: 12px !important; }
   .desk .pv .go { margin-top: 12px; }
   .desk .ew .r-more { display: none; } /* all nine pages, in one line each */
+  .desk .plist-group, .desk .plist-body > .plist-tools { margin-top: 5px; } /* the sort menu on the screen too */
 }

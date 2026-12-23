@@ -427,7 +427,7 @@
       await grow(name, between(() => asked === want));
       if (asked !== want || stopped) return;
     }
-    if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } if (heldFor !== name) held = null; glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
+    if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } if (heldFor !== name) held = null; if (tapped && !pointedAt?.href) pointedAt = null; glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
     scene = name;
     if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     const r = measure(name);

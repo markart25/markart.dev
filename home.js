@@ -456,8 +456,8 @@
     if (sortSel.value) sortSel.dispatchEvent(new Event('change', { bubbles: true })); // Firefox had put the last choice back already
   }
 
-  // a line of tags breaks after a dot, never before one
-  main.querySelectorAll('.pv-tags').forEach((p) => { const t = p.firstChild; if (t?.data) t.data = t.data.replaceAll(' ·', '\u00a0·'); });
+  // a line of tags breaks after a dot, never before one or inside a tag
+  main.querySelectorAll('.pv-tags').forEach((p) => { const t = p.firstChild; if (t?.data) t.data = t.data.split(' · ').map((x) => x.replaceAll(' ', '\u00a0')).join('\u00a0· '); });
   // when each page last changed, after its tags
   Desk.file('/updated.json').then((updated) => {
     main.querySelectorAll('.pv-when[data-page]').forEach((el) => {
