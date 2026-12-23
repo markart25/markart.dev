@@ -33,7 +33,7 @@ Static HTML, CSS and vanilla JS with no build step. Served by nginx in a Docker 
 - Must not read as a generic AI-made dark dev portfolio, or as loud, childish or gimmicky. Rich rather than minimal.
 
 ## Evidence on Hand
-Real project pages with screenshots in `projects/`, 15 wallpapers in `wallpapers/`, avatar, 88×31 badges, Simple Icons SVGs, real GitHub contribution data. One merged upstream PR (gurgeous/tennis #95). No testimonials, employers or metrics; do not invent any.
+Real project pages with screenshots in `projects/`, 15 wallpapers, avatar, 88×31 badges, Simple Icons SVGs, real GitHub contribution data. Two merged upstream PRs (gurgeous/tennis #95, unixporn-dots #62). No testimonials, employers or metrics; do not invent any.
 
 ## Product Principles
 1. Show it, don't describe it: the dust draws what each project is.

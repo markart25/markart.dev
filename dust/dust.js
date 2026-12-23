@@ -13,6 +13,10 @@
 //   Dust.settle()           something moved: ask both again
 //   Dust.warm(name)         work a shape out ahead of time
 //   Dust.light(names)       light up the parts with these names, dim the rest
+//   Dust.hold(names)        the same, for as long as nothing else is pointed at
+//   Dust.remake(name, what) make it again from something new (see use in shapes.js)
+//   Dust.bodies(x, y, z, k) a simulation's bodies, for the n-body page
+//   Dust.roll, .drop, .peek for the die, the ad blocker's board and /wallpapers/
 //
 // Without WebGL 2 (or with a software renderer, which would crawl), or in a
 // browser that keeps pages from reading a canvas, there is no dust: <html> gets
@@ -640,7 +644,7 @@
     '/resources/': sway(0.78, 0, 0.4, 0.2),
     '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),
   };
-  // the eye behaves as the real one does (src/brain.rs in glare): it follows the pointer, looks
+  // the eye behaves as the real one does (Brain in glare's main.rs): it follows the pointer, looks
   // around once that has been still for three seconds, and blinks, now and then twice
   const eye = { moved: -9e9, to: [0, 0], next: 0, blink: 2, since: null, open: 1 };
   function watch(dt, still) {

@@ -1,3 +1,4 @@
+// badges.js — the strip of 88x31 badges on the contact section, sliding round and round
 const wrap = document.getElementById('badge-strip-wrap');
 const strip = document.getElementById('badge-strip');
 const still = matchMedia('(prefers-reduced-motion: reduce)');

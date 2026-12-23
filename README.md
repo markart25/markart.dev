@@ -18,9 +18,9 @@ My personal portfolio site. The whole thing is made of dust: 160,000 dots on one
 |---|---|
 | **Just the dust** | `f` hides the words. |
 | **Light and dark** | The half-circle in the bar, or `d`. It follows the system until you pick one. |
-| **Terminal** | Under the fastfetch on `~` is a small working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` / `cat about.md` (a summary), `tree`, `ls -l projects`, `git log` and `cal` (dates, commits and a calendar in the heatmap's colours, from `stats.json`), `grep`, `man markart`, `wal -p`/`-l`/`<name>`, `fortune` (real lines quoted from pages on the site), `cowsay`, `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage) and `blackjack` (a port of `blackjack-rust`'s `main.rs` with the same rules and messages; chips kept in localStorage). `\|`, `;`, `&&`, quotes and `$USER` work as in a shell (`fortune \| cowsay`, `git log \| grep mste`). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
+| **Terminal** | Under the fastfetch on `~` is a small working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` / `cat about.md` (a summary), `tree`, `ls -l projects`, `git log` and `cal` (dates, commits and a calendar in the heatmap's colours, from `stats.json`), `grep`, `man markart`, `wal -p`/`-l`/`<name>`, `dust <name>` (any shape on the site), `fortune` (real lines quoted from pages on the site), `cowsay`, `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage) and `blackjack` (a port of `blackjack-rust`'s `main.rs` with the same rules and messages; chips kept in localStorage). `\|`, `;`, `&&`, quotes and `$USER` work as in a shell (`fortune \| cowsay`, `git log \| grep mste`). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
 | **Stats** | "open /stats" in the activity section, the `GitHub` line in fastfetch and `stats/` in elsewhere all open `/stats/`: commits by hour and weekday, contributions by month, languages, every repo and the PRs merged upstream, drawn from `stats.json`. Every chart has a "show the numbers" table. |
-| **Demos** | Some pages have a live block (`<figure class="demo">`, scripts in `demos/`): the n-body write-up runs the stage 5 simulation and times it at doubling sizes, the Shannon write-up measures any text three ways, the GPS page has its screen and button, dice-bot answers its real commands, tennis has a `--sigs` slider, `/glare/` runs glare's Rust as WebAssembly, labscreen draws its `--test` pattern as four kinds of panel would show it, the P vs NP write-up solves random 3-SAT live, the anti-fingerprinting write-up reads the visitor's own browser, and `/homeserver/` shows the machine's uptime from `/server.json` (a static file the container writes when it starts; see `docker/40-server-json.sh`). Each one is a port of the project's own code, and says so. |
+| **Demos** | Some pages have a live block (`<figure class="demo">`, scripts in `demos/`): the n-body write-up runs the stage 5 simulation and times it at doubling sizes, the Shannon write-up measures any text three ways, the GPS page has its screen and button, dice-bot answers its real commands, tennis has a `--sigs` slider, `/glare/` runs glare's Rust as WebAssembly, mste's config recolours an mste, shellfish shows what a reply is turned into before it is typed, labscreen draws its `--test` pattern as four kinds of panel would show it and judges a stack, the P vs NP write-up solves random 3-SAT live, the anti-fingerprinting write-up reads the visitor's own browser, and `/homeserver/` shows the machine's uptime from `/server.json` (a static file the container writes when it starts; see `docker/40-server-json.sh`). The ones that show a program run its own code or a port of it; the P vs NP, first Shannon and fingerprint ones were written for their pages. |
 | **Tech stack** | Click a tool in the about section to see which projects and write-ups use it. |
 | **Search** | `/` or Ctrl+K searches every page, section and action. `?` lists all the shortcuts. |
 | **Contact** | The form opens the visitor's mail app with the subject and message filled in (a plain `mailto:`, nothing is sent from the site). |
@@ -39,7 +39,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ├── dust/dust.js          # the canvas: moving the dots, turning shapes, colours, fading behind words
 ├── dust/shapes.js        # what the dust turns into, one function per page or section
 ├── dust/land.png         # a small land/sea map for the globe (Natural Earth, public domain)
-├── theme.js              # in <head>: wallpaper, its colours, light/dark, big or small layout (window.__wall, __theme)
+├── theme.js              # in <head>: wallpaper, its colours, light/dark, big or small layout, image fades (window.__wall, __theme)
 ├── desk.js               # every page: opening pages without a reload, outline + reading progress, bar clock,
 │                         #   search, shortcuts sheet, wallpaper picker, notifications
 ├── home.js               # home: moving between sections and rows (wheel/keys/swipe), counts, uptime, sparklines
@@ -48,7 +48,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ├── github.js             # home: contributions (heatmap or line graph, 7 days to lifetime), GitHub tiles and
 │                         #   activity feed (sorted, same-day runs merged)
 ├── badges.js             # home: the 88x31 badge strip
-├── effects.js            # image fades, copy-to-clipboard, lightbox, back-to-top, Konami, contact form
+├── effects.js            # copy-to-clipboard, lightbox, back-to-top, Konami, contact form
 ├── copy.js               # copy buttons on <pre> blocks
 ├── prev-next.js          # previous / next links on project pages, commit log, size over time
 ├── research-nav.js       # previous / next links on research pages
@@ -56,8 +56,8 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 │
 ├── mste/ markdots/ …     # project pages (clean URLs: each is a folder with index.html)
 ├── research/<slug>/      # research write-ups
-├── now/ uses/ devices/ shelf/ solutions/
-├── demos/                # one small script per interactive demo (nbody, entropy, gps, dice, sigs, danger, labtest)
+├── now/ uses/ devices/ shelf/ solutions/ start/
+├── demos/                # one small script per interactive demo; casts/ has the terminal recordings
 ├── glare/                # project page + glare.js + glare.wasm (built by tools/glare/build.sh)
 ├── stats/                # /stats/: index.html + stats.js, drawn from stats.json + contributions.json
 ├── resources/            # one page listing every resource; each also has its own page in resources/<slug>/
@@ -69,17 +69,20 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ├── badges/               # 88x31 web badges
 ├── projects/             # screenshots; projects/thumbs/ holds small webp copies
 ├── wallpaper.jpg         # the original wallpaper (still in the rotation)
-├── wallpapers/           # the rest of the pool theme.js picks from; thumbs/ = 480×300 webp for the picker;
+├── wallpapers/           # the rest of the pool theme.js picks from; thumbs/ = 480×300 webp for the picker,
+│                         #   screen/ = big webp for browsers without the dust;
 │                         #   also the /wallpapers/ page: index.html + gallery.js + palettes.json
 ├── og/                   # 1200×630 link-preview images, every page in every wallpaper (og:image)
 ├── tools/og/             # generator for og/ (not deployed): card.html template + build.mjs
 ├── tools/stats/          # build.mjs: writes stats.json from the GitHub API (not deployed)
-├── tools/wallpapers/     # build.mjs: writes wallpapers/palettes.json (not deployed)
+├── tools/wallpapers/     # build.mjs: writes wallpapers/palettes.json and the colours in theme.js (not deployed)
 ├── tools/site/           # build.mjs: writes search.json, updated.json and txt/ from the pages (run in CI and by hand);
 │                         # smoke.sh tests the built image; sweep.mjs, sweep-checks.js and sweep-webkit.py compare browsers
 ├── tools/record/         # rec.py + one script per program: records a real terminal session into demos/casts/*.json
-├── tools/research/       # probe.py, scaling.py: the experiments behind two research pages; results/ has their output (not deployed)
-├── docker/               # 40-server-json.sh: run by the nginx image at start-up, writes /server.json
+├── tools/research/       # probe.py, scaling.py: the experiments behind two research pages, their output in results/;
+│                         #   export.py: the Shannon model for the browser (not deployed)
+├── docker/               # 40-server-json.sh: run by the nginx image at start-up, writes /server.json; walls.conf: link previews
+├── nginx.conf Dockerfile # the image; .github/workflows/docker.yml builds, tests and pushes it
 ├── tools/glare/          # Rust wrapper crate + build.sh: glare -> glare/glare.wasm (not deployed)
 ├── contributions.json    # refreshed by CI
 ├── stats.json            # refreshed by CI (tools/stats/build.mjs)
@@ -90,7 +93,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ## Adding things
 
 **A project**
-1. Copy `project-template.html` to `<slug>/index.html` and fill it in. Change the path in its `.win-head` too.
+1. Copy `project-template.html` to `<slug>/index.html` and fill it in. Its slug is in the `<head>` and the `.win-head` too.
 2. Add a row to the project list in the projects section of `index.html` (rows after the `upstream/` line count as merged PRs):
    ```html
    <a class="prow" href="/<slug>/" data-slug="<slug>" data-repo="<repo>">…</a>
@@ -98,10 +101,10 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 3. Add a matching `<div class="pv" data-slug="<slug>">` beside it: the title, a few facts and the links shown when the row is chosen.
 4. Give it a shape: `SHAPES['/<slug>/'] = () => build([...])` in `dust/shapes.js` (the top of that file explains how). A page without one gets loose dust, but its link preview can't be drawn.
 5. Add it to `PROJECTS` in `desk.js` so search and the terminal know about it, and to `ORDER` in `prev-next.js`.
-6. If it uses one of the tools in the about section, add it to `#stack-map` in `index.html`. Add a line to the timeline there, and, if it has a public repo, map it in `REPO_OF` in `term.js` (for `ls -l projects`) and in the repo → page table in `stats/stats.js`.
-7. Copy the `og:` meta lines from the template, add the page to `sitemap.xml`, then make its link preview (see below).
+6. If it uses one of the tools in the about section, add it to `#stack-map` in `index.html`. Add a line to the timeline there, and, if it has a public repo, map it in `REPO` in `prev-next.js` (its commit log), `REPO_OF` in `term.js` (for `ls -l projects`) and `PAGES` in `stats/stats.js`.
+7. Add the page to `sitemap.xml`, then make its link preview (see below).
 
-**A research write-up:** same idea, under `research/<slug>/`. Add an `<a class="prow rrow">` row and its `.pv` in the research section, an entry in `RESEARCH` in `desk.js`, and its shape.
+**A research write-up:** same idea, under `research/<slug>/`. Add an `<a class="prow rrow">` row and its `.pv` in the research section, an entry in `RESEARCH` in `desk.js` and `ORDER` in `research-nav.js`, its shape, its line in `sitemap.xml` and its link preview.
 
 The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are worked out from the markup by `home.js`, so there's nothing to update by hand.
 
@@ -118,9 +121,9 @@ The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are
 - `data-js-size`: how much script the home page loads, gzipped, written into the pages that mention it.
 - `deploy.json`: the commit being built. Not committed; written in CI and shown on `/homeserver/`.
 
-**Other things that are generated, not written:** each project on the home page has a commit sparkline (`home.js`), and each project page ends with a size-over-time chart and its own commit log (`prev-next.js`), all from `stats.json`. What each commit added and removed is cached in `tools/stats/lines-cache.json`, so the daily build only asks GitHub about new commits. The slug-to-repo map is at the top of the commit-log block in `prev-next.js`. `/research/shannon-entropy/` runs the Shannon project's real model: `model.bin` and `model.json` there come from `tools/research/export.py`, and `demos/shannon-model.js` is the forward pass. The recordings on `/mste/` and `/blackjack-rust/` are played by `demos/termplay.js`. The hello text on the home page has the same words in Russian under it, dim (`.hello-lede-ru` in `index.html`); change one, change the other.
+**Other things that are generated, not written:** each project on the home page has a commit sparkline (`home.js`), and each project page ends with a size-over-time chart and its own commit log (`prev-next.js`), all from `stats.json`. What each commit added and removed is cached in `tools/stats/lines-cache.json`, so the daily build only asks GitHub about new commits. `/research/shannon-entropy/` runs the Shannon project's real model: `model.bin` and `model.json` there come from `tools/research/export.py`, and `demos/shannon-model.js` is the forward pass. The recordings on `/mste/` and `/blackjack-rust/` are played by `demos/termplay.js`. The hello text on the home page has the same words in Russian under it, dim (`.hello-lede-ru` in `index.html`); change one, change the other.
 
-**Since you were last here:** `desk.js` keeps the time of the last visit in `localStorage` (`last-visit`, UK time, never sent anywhere) and compares it with `stats.json` and `updated.json`: project rows get a dot for new commits (counted beside the project too) or a ring if only the page changed, pages in elsewhere get an "updated" tag, and one notification sums it up, once per tab session.
+**Since you were last here:** `desk.js` keeps the time of the last visit in `localStorage` (`last-visit`, UK time, never sent anywhere) and compares it with `stats.json` and `updated.json`: project rows get a dot for new commits (counted beside the project too) or a ring if only the page changed, write-ups and pages in elsewhere get an "updated" tag, and one notification sums it up, once per tab session.
 
 **Colour export:** "get colours" on `/wallpapers/` turns a wallpaper's accent and eight-colour palette into a kitty, Hyprland (`hyprland.lua`, or the older `hyprland.conf`), CSS or pywal-style JSON file (`wallpapers/gallery.js`, `FORMATS`).
 
@@ -140,7 +143,7 @@ The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are
 
 **Testing the image before it ships:** the Action builds the image, runs `nginx -t`, starts the container and runs `tools/site/smoke.sh` against it (every page in the sitemap and the files it loads, clean URLs, the plain-text site for curl, hidden files, cache, gzip and security headers). The image is pushed only if every check passes; otherwise the home server keeps pulling the last good one. A script that fetches from a new address needs it in the `Content-Security-Policy` line of `nginx.conf`; the local Python server doesn't send that, but `smoke.sh` stops the build if it was forgotten.
 
-**Checking other browsers:** `tools/site/sweep.mjs` opens every page in `sitemap.xml` at desktop and phone width in Chromium and Firefox (Playwright's test browsers), then runs the checks in `tools/site/sweep-checks.js` (sort the projects, search, run each demo, open the dialogs), a few things that need a real click or key press, and every page once more set up as a touch-screen phone. `tools/site/sweep-webkit.py` runs the same sweep, checks and real clicks in the system's WebKitGTK, which is Safari's engine, on a hidden display (it needs `webkit2gtk-4.1`, `python-gobject` and `xorg-server-xvfb`, plus `xdotool` for the clicks; Playwright's own WebKit does not start on Arch). `node tools/site/sweep.mjs --report` prints where the engines disagree. The test browsers use the graphics card, because without one the site shows no dust. One limit: WebKit on Linux is not an iPhone.
+**Checking other browsers:** `tools/site/sweep.mjs` opens every page in `sitemap.xml` at desktop and phone width in Chromium and Firefox (Playwright's test browsers), then runs the checks in `tools/site/sweep-checks.js` (sort the projects, search, run each demo, open the dialogs), a few things that need a real click or key press, and, in Chromium, every page once more set up as a touch-screen phone. `tools/site/sweep-webkit.py` runs the same sweep, checks and real clicks in the system's WebKitGTK, which is Safari's engine, on a hidden display (it needs `webkit2gtk-4.1`, `python-gobject` and `xorg-server-xvfb`, plus `xdotool` for the clicks; Playwright's own WebKit does not start on Arch). `node tools/site/sweep.mjs --report` prints where the engines disagree. The test browsers use the graphics card, because without one the site shows no dust. One limit: WebKit on Linux is not an iPhone.
 
 **Sorting the projects list:** the sort menu reads each project's repo from `stats.json`, matched by `data-repo` on its `.prow`. A project with no `data-repo` sorts last as "no public repo", one that `stats.json` doesn’t have yet as "not counted yet".
 
@@ -180,7 +183,7 @@ A `?wall=<name>` parameter (the filename without its extension; case, spaces and
 
 Pushing to `main` triggers GitHub Actions, which builds a Docker image (nginx:alpine) and pushes it to GHCR (`ghcr.io/markart25/markart.dev:latest`). The site is served from that image on my home server: the router forwards ports 80 and 443 to Nginx Proxy Manager, and Cloudflare only handles DNS. The server checks GHCR for a new image every morning around 5am, pulls it and restarts the container, so a push goes live the next morning. The workflow also runs on its own daily at 01:17 UTC (refreshing `contributions.json` and `stats.json`). GitHub often starts it many hours late, so the morning check can pick up the previous day's refresh.
 
-`stats.json` is built with the workflow's own `GITHUB_TOKEN`, so visitors never use up GitHub's 60-requests-an-hour limit. If GitHub has a bad moment the build keeps the last good copy. To refresh it locally:
+`stats.json` is built with the workflow's own `GITHUB_TOKEN`, so reading it costs a visitor none of GitHub's 60 requests an hour. Only the activity feed asks GitHub itself, once each time the home page loads. If GitHub has a bad moment the build keeps the last good copy. To refresh it locally:
 ```sh
 GITHUB_TOKEN=$(gh auth token) node tools/stats/build.mjs
 ```

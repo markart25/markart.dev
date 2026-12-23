@@ -1,7 +1,5 @@
 // /start/ — a start page: the time, a search box and your own links.
 //
-// Searches are remembered the same way (start-searches), to fill in with Tab.
-//
 // The links are a small text file you edit on the page, in the style of a
 // config file. It is kept in this browser (localStorage: start-links) and
 // never sent anywhere, so each browser has its own. Moving them to another
@@ -9,6 +7,8 @@
 //
 //   [group]
 //   name = address
+//
+// Searches are remembered the same way (start-searches), to fill in with Tab.
 
 (() => {
   const $ = (id) => document.getElementById(id);

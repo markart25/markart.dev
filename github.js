@@ -1,3 +1,6 @@
+// github.js — the activity section: the graph (squares or a line), a day's popup,
+// the numbers and the feed.
+//
 // /stats.json (built in the GitHub Action) feeds the activity section, the
 // fastfetch line and the graph's day popups: fetched once, shared
 const STATS = (window.Desk?.stats?.() ?? fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
@@ -360,7 +363,7 @@ const LineGraph = (() => {
       if (now !== size) { size = now; draw(false); }
     }).observe(plot);
 
-    // On the desktop, arriving at the workspace plays it (home.css). On the
+    // On a big screen, arriving at the section plays it (home.css). On the
     // scrolling phone page, play it the first time it comes into view.
     if (!document.documentElement.classList.contains('desk') && 'IntersectionObserver' in window) {
       new IntersectionObserver((seen, io) => {
@@ -617,7 +620,7 @@ function buildFeed(events) {
   if (!feed) return;
 
   const groups = groupEvents(events).slice(0, 15);
-  groups.forEach((g, i) => {
+  groups.forEach((g) => {
     const e = g.items[0];
     const newest = new Date(e.created_at);
     const oldest = new Date(g.items[g.items.length - 1].created_at);
@@ -625,7 +628,6 @@ function buildFeed(events) {
     const item = document.createElement('div');
     item.className = 'activity-item';
     item.dataset.dust = [...new Set(g.items.map((x) => ukDate(x.created_at)))].join(' ');
-    item.style.setProperty('--ai', i);
 
     const header = document.createElement('div');
     header.className = 'activity-header';
@@ -642,7 +644,6 @@ function buildFeed(events) {
     feed.appendChild(item);
   });
 
-  // the whole log, already expanded: the window scrolls if it runs long
   const n = groups.reduce((sum, g) => sum + g.items.length, 0);
   const count = document.getElementById('feed-count');
   if (count) count.textContent = `${n} ${events[0].type === 'Commit' ? 'commit' : 'event'}${n === 1 ? '' : 's'}`;
@@ -660,7 +661,7 @@ function buildFeed(events) {
   set('fetch-commits', fmt(stats.commits.total));
   if (stats.repos) set('stt-repos', fmt(stats.repos.filter((r) => !r.fork).length));
   if (stats.languages) set('stt-langs', fmt(stats.languages.length));
-  // the stats window on the elsewhere workspace shows the same three
+  // the stats row under elsewhere has them too
   set('e-commits', fmt(stats.commits.total));
   if (stats.repos) set('e-repos', fmt(stats.repos.filter((r) => !r.fork).length));
   if (stats.languages) set('e-langs', fmt(stats.languages.length));
@@ -798,7 +799,7 @@ const DayPop = (() => {
     addEventListener('resize', () => close(false));
     addEventListener('ws:switch', () => close(false));
     document.addEventListener('page', () => close(false)); // search opens a page without a click
-    // switching workspace (or scrolling the graph away) takes the square off
+    // another section (or scrolling the graph away) takes the square off
     // screen: the popup goes with it
     io = new IntersectionObserver((entries) => {
       if (entries.some((en) => !en.isIntersecting)) close(false);

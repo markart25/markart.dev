@@ -1,3 +1,5 @@
+# Records two hands of blackjack-rust (its debug build) for /blackjack-rust/. Needs pyte:
+#   python3 tools/record/bj.py demos/casts/blackjack.json
 import sys, os, shutil
 sys.path.insert(0, os.path.dirname(__file__)); from rec import record
 work = os.path.join(os.path.dirname(__file__), 'bj'); os.makedirs(work, exist_ok=True)

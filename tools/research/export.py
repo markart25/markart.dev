@@ -1,6 +1,7 @@
 # Export the Shannon checkpoint for the browser: float16 weights in one .bin,
 # layout + vocabulary in one .json. Also prints reference per-character costs
 # so the JavaScript forward pass can be checked against PyTorch.
+#   python3 tools/research/export.py <the Shannon project> <output folder>
 import sys, json, math, numpy as np, torch
 sys.path.insert(0, sys.argv[1])
 from loopback_demo import make_net, TorchModel

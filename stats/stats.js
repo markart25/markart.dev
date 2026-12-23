@@ -81,7 +81,7 @@
       g.appendChild(el('span', null, fmt(Math.round(top * frac))));
       plot.appendChild(g);
     }
-    data.forEach((d, i) => {
+    data.forEach((d) => {
       const col = el('div', 'vc-col' + (d.value ? '' : ' zero'));
       col.style.setProperty('--h', `${(d.value / top) * 100}%`);
       col.dataset.tip = `${d.long} · ${fmt(d.value)} ${d.value === 1 ? unit.replace(/s$/, '') : unit}`;

@@ -7,7 +7,7 @@
 //   dot(x, y, z, colour, brightness, size, group)
 //     x, y, z      about -1 to 1, y up, z towards you
 //     colour       0 to 1 along the wallpaper's five colours, dark to light
-//     group        0 stands still; 1 and 2 move with the scene's own animation
+//     group        0 stands still; 1, 2 and 7 move with the scene's own animation
 //                  (PART in dust.js); 3 orbits, 4 falls, 5 is a wave, 6 falls
 //                  and is stopped, 9 drifts about as loose dust.
 //                  8 + 10 × n rides on body n of a simulation (Dust.bodies)

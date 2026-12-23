@@ -1,3 +1,5 @@
+# Records a short edit in mste for /mste/. Needs pyte:
+#   python3 tools/record/mste.py demos/casts/mste.json
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__)); from rec import record
 work = os.path.join(os.path.dirname(__file__), 'mste'); os.makedirs(work + '/cfg', exist_ok=True)

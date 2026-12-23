@@ -1,4 +1,4 @@
-// tools/site/build.mjs — three small files worked out from the pages themselves.
+// tools/site/build.mjs — small files worked out from the pages themselves.
 //
 //   search.json   the text of every page, by heading, for the launcher's
 //                 "search inside pages"
@@ -8,6 +8,8 @@
 //                 (nginx.conf sends command-line clients here); txt/index.txt
 //                 is the front page. text.mjs turns the HTML into lines
 //   sitemap.xml   the date of each page in updated.json, as its <lastmod>
+//   solutions/index.json  one row per file in solutions/files/
+//   docker/walls.conf     which wallpaper a link preview gets, for nginx
 //   data-js-size  how much script the home page loads, gzipped, written into the
 //                 pages that say so
 //   deploy.json   the commit being built. Not committed (a commit can't name

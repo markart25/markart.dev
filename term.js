@@ -1,7 +1,7 @@
 // term.js — the terminal on the home page is a (tiny) working shell.
 // Type `help`. Tab completes, ↑/↓ walk history, Ctrl+L clears.
-// It only knows about this site: ls, cd, open, cat, tree, git log, cal, man,
-// wal, fortune, cowsay, snake, blackjack and a few jokes.
+// It only knows about this site: ls, cd, open, cat, grep, tree, git log, cal,
+// man, wal, dust, fortune, cowsay, snake, blackjack and a few jokes.
 
 (() => {
   const input = document.getElementById('term-input');
@@ -526,7 +526,7 @@
       a.textContent = label;
       p.appendChild(a);
     };
-    const branch = (items, indent, last) => items.forEach((f, i) => {
+    const branch = (items, indent) => items.forEach((f, i) => {
       text(`${indent}${i === items.length - 1 ? '└── ' : '├── '}`);
       link(f, f.slug);
       text('\n');
@@ -586,7 +586,6 @@
     ['Round, then measure.', '/tennis/'],
     ['If the box is off, the site is off, a tradeoff I’m fine with.', '/markart-dev/'],
     ['No dependency churn, no lockfile, no pnpm install breaking at 2am before a demo.', '/markart-dev/'],
-    ['Writing against someone else’s codebase is a different muscle from building your own.', '~/activity'],
   ];
 
   /* ---------- cowsay ---------- */
@@ -651,7 +650,7 @@
     const css = getComputedStyle(document.documentElement);
     const rgb = (n) => `rgb(${css.getPropertyValue(`--${n}-r`)}, ${css.getPropertyValue(`--${n}-g`)}, ${css.getPropertyValue(`--${n}-b`)})`;
     let C;
-    const colours = () => { C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--text').trim() || '#fff', dot: css.getPropertyValue('--border-dot').trim() || 'rgba(128,128,140,0.22)' }; };
+    const colours = () => { C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--text').trim() || '#fff', dot: 'rgba(128,128,140,0.22)' }; };
     const recolour = () => { colours(); draw(); }; // another wallpaper, or light, in the middle of a game
     colours();
 
@@ -752,7 +751,6 @@
       input.readOnly = false;
       input.removeEventListener('click', quit);
       input.placeholder = 'type help';
-      win.classList.remove('is-playing');
       input.removeEventListener('blur', onBlur);
       ['pointerdown', 'visibilitychange'].forEach((e) => document.removeEventListener(e, away));
       document.removeEventListener('colours', recolour);
@@ -799,7 +797,6 @@
         return true;
       },
     };
-    win.classList.add('is-playing');
     input.value = '';
     input.readOnly = true;
     input.placeholder = touch ? 'tap here to quit' : 'playing snake · q quits';

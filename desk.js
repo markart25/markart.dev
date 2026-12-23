@@ -734,7 +734,7 @@
     ...RESEARCH.map(([href, name, desc]) => ({ kind: 'research', name, desc, href })),
     ...PAGES.map(([href, name, desc]) => ({ kind: 'page', name, desc, href })),
     { kind: 'action', name: 'wallpapers', desc: 'pick a wallpaper (every colour comes from it)', action: () => openWallpapers() },
-    { kind: 'action', name: 'new wallpaper', desc: 'roll a random wallpaper + accent', action: () => window.__reroll?.() },
+    { kind: 'action', name: 'new wallpaper', desc: 'roll a random wallpaper + accent', action: () => window.__wall?.reroll() },
     { kind: 'action', name: 'light / dark', desc: 'switch the theme', action: () => window.__theme.toggle() },
     { kind: 'action', name: 'keybinds', desc: 'show keyboard shortcuts', action: () => openKeys() },
     { kind: 'action', name: 'terminal', desc: 'open the prompt on ~', action: () => toTerminal() },
@@ -1049,11 +1049,7 @@
         b.className = 'wp-item';
         b.dataset.url = url;
         b.innerHTML = '<img alt="" width="480" height="300" loading="lazy" decoding="async"><span class="wp-name"></span>';
-        const img = b.querySelector('img');
-        // fade in like every other image (effects.js only sees images present at load)
-        img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
-        img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
-        img.src = W.thumb(url);
+        b.querySelector('img').src = W.thumb(url);
         b.querySelector('.wp-name').textContent = W.name(url);
         b.setAttribute('aria-label', `Wallpaper: ${W.name(url)}`);
         li.appendChild(b);
@@ -1176,7 +1172,7 @@
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
     if (e.key === '?') { e.preventDefault(); openKeys(); return; }
     if (e.key === 'W') { e.preventDefault(); openWallpapers(); return; }
-    if (e.key === 'w') { window.__reroll?.(); return; }
+    if (e.key === 'w') { window.__wall?.reroll(); return; }
     if (root.classList.contains('bare') && (e.key === 'Escape' || e.key === 'q')) { bare(false); return; }
     if (page && (e.key === 'q' || e.key === 'Escape')) { e.preventDefault(); closePage(); return; }
 
@@ -1250,8 +1246,8 @@
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     since, sinceData, seenUpdated, sawUpdated, stats,
     reduceMotion, roomy, zoom, wide, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
-    SITE: { PROJECTS, RESEARCH, PAGES }, SECTIONS,
-    visit, closePage, goSection, markSection, sectionIn, stay, tick, slips,
+    SITE: { PROJECTS, RESEARCH, PAGES },
+    visit, markSection, sectionIn, stay, slips,
     overlayOpen: () => !!openOverlayEl() || !!document.querySelector('dialog[open], .lightbox.visible'),
     get reading() { return !!page; },
   }));

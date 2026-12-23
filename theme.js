@@ -1,4 +1,5 @@
-// theme.js — which wallpaper this tab has, and the colours taken from it.
+// theme.js — which wallpaper this tab has and the colours taken from it, light
+// or dark, and which of the two layouts fits the window.
 // Loaded in <head> on every page, before anything is drawn.
 //
 // The wallpaper is not shown as a picture behind the page: its colours are what
@@ -259,7 +260,6 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 
-  window.__reroll = reroll;
   // used by the dust, the wallpaper picker, /wallpapers/ and `wal` in the terminal
   window.__wall = {
     list: WALLPAPERS,

@@ -3,9 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project one · markart.dev</title>
+  <!-- Copy this file to <slug>/index.html, write the slug where it says project-one and
+       take the comments out.
+       README.md, under "Adding things", has the other places a project goes. -->
+  <title>project-one · markart.dev</title>
   <meta name="description" content="Short description of this project.">
-  <!-- link preview: replace project-one, then run `node tools/og/build.mjs project-one` to make og/project-one.jpg -->
+  <!-- link preview: node tools/og/build.mjs project-one makes the picture, once the page has a shape -->
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="markart.dev">
   <meta property="og:url" content="https://markart.dev/project-one/">
@@ -59,22 +62,39 @@
     <div class="win-scroll" tabindex="-1">
       <div class="doc">
 
-
         <article>
-          <h1>Project one</h1>
-          <p class="meta">Python · Linux · 2026</p>
+          <h1>project-one</h1>
+          <p class="meta">Python · Linux · CLI</p>
 
-          <p>Intro paragraph: what this is and why you made it.</p>
+          <p>What this is and why you made it.</p>
 
-          <h2>How it works</h2>
-          <p>Explain the interesting bits here.</p>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/markart25/project-one">View on GitHub</a>
+            <a class="btn-ghost" href="#how">How it works ↓</a>
+          </div>
 
-    <pre><code>// code snippet (optional)</code></pre>
+          <ul class="pill-row" aria-label="Tech stack">
+            <li>Python</li>
+            <li>MIT</li>
+          </ul>
 
-          <h2>What I learned</h2>
+          <!-- a screenshot, if there is one:
+          <figure class="screenshot">
+            <img src="/projects/project-one.webp" width="1600" height="1000" alt="What is on it">
+            <figcaption>What to look at.</figcaption>
+          </figure> -->
+
+          <!-- three or more h2s get an outline beside the page. data-dust="name" on anything
+               lights up the part with that name in the page's shape (dust/shapes.js) -->
+          <h2 id="how">How it works</h2>
+          <p>The interesting bits.</p>
+          <pre><code># some code, if it helps</code></pre>
+
+          <h2 id="install">Install &amp; run</h2>
+          <pre><code>git clone https://github.com/markart25/project-one</code></pre>
+
+          <h2 id="learned">What I learned</h2>
           <p>Challenges, mistakes, next steps.</p>
-
-          <p class="repo-link"><a href="https://github.com/markart25">View on GitHub</a></p>
         </article>
 
         <footer class="doc-foot">
@@ -92,7 +112,7 @@
   <script src="/desk.js?v=42"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=16"></script>
-  <script src="/reading.js?v=3"></script>
   <script src="/prev-next.js?v=15"></script>
+  <script src="/reading.js?v=3"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
   - from elsewhere: contribution towers from `/contributions.json`, labscreen's own demo screen, mste's screen as `mste.py` draws it (with the file from `projects/mste.png`), markdots' kitty and wofi windows as in its screenshots, the picture submitted to unixporn-dots (pointing at the merge hangs it in its place), a bead for every shape round the M on markart-dev, the timings in the sources of glare (its eye) and pico-adblocker (its LED), and on `/now/` how much of today is left
 - The globes have day and night where they are now, from the sun's real position.
 - A shape sways a little and turns when dragged. Give it a way to move in `TURN` only if the default sway doesn't suit it.
-- **No canvas** (no WebGL 2, a software renderer, or a browser that keeps pages from reading a canvas): `html.no-dust`, and the wallpaper itself is shown, darkened. The site has to be complete without the dust.
+- **No canvas** (no WebGL 2, a software renderer, or a browser that keeps pages from reading a canvas): `html.no-dust`, and the wallpaper itself is shown, faded into the ground colour. The site has to be complete without the dust.
 
 ## Colour (`theme.js`, tokens in `style.css :root`)
 
@@ -37,7 +37,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 
 ## Type
 
-- **Onest** (variable) for all words, in English and Russian. Headings are 700, tight (-0.035em), and big: `clamp(34px, 3.5vw, 54px)` on the home page.
+- **Onest** (variable) for all words, in English and Russian. Headings are 700, tight (-0.035em), and big: `clamp(2.125rem, 3.5vw, 3.375rem)` on the home page.
 - **JetBrains Mono** only for what really is a terminal, code or a path. It is not decoration.
 - Text sizes are in `rem` and switch points in `em`, never `px`, so the site follows the text size set in the visitor's browser (16 px unless they changed it). Columns that hold labels are in `rem` too.
 - Nothing above a heading: no small labels in capitals, no numbers, no `//`.
@@ -50,7 +50,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 - On paper everything is black on white, all seven sections in a row, and charts keep their bars.
 - **Home, big:** words stand at the sides (`.side-l`, `.side-r`, `.side-b`) and the shape has the middle. One section is on screen at a time; the others are `visibility: hidden`. A year of commits runs along the bottom of every section but activity.
 - **A page, big:** the dust on the left with the outline under it, the page on the right (`--page-w`), scrolling by itself.
-- Check short screens: at 1366×768 there is not much height, and `home.css` has a `max-height: 800px` block for it.
+- Check short screens: at 1366×768 there is not much height, and `home.css` has a `max-height: 50em` block for it.
 
 ## Motion
 

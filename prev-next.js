@@ -1,5 +1,6 @@
-// Inject a previous/next project navigation block at the bottom of each
-// project page. The ordering matches the home-page projects list.
+// prev-next.js — the end of every project page: how big its repo has been, its
+// commit log (both from /stats.json), and links to the previous and next
+// project, in the order of the list on the home page.
 (() => {
   const ORDER = [
     { slug: 'mste',             title: 'mste',             tag: 'Terminal editor' },

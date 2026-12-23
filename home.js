@@ -138,7 +138,7 @@
      Where the dust goes
      ------------------------------------------------------------------ */
   const year = document.getElementById('year');
-  Desk.homeRoom = (name) => {
+  Desk.homeRoom = () => {
     const section = (steps[cur] || steps[0]).section, top = bar.getBoundingClientRect().height;
     if (!Desk.roomy()) {
       // the gap above the words, measured: innerHeight grows when a phone's address bar slides away, the gap doesn't
@@ -365,6 +365,7 @@
     set('fetch-research', plural(research, 'write-up'));
     set('r-count', plural(research, 'write-up'));
     set('e-count', plural(main.querySelectorAll('.ew a').length, 'page'));
+    if (window.__wall) set('e-wall-count', window.__wall.list.length);
   }
 
   /* a side with more in it than fits fades out at the bottom until you are there */
@@ -485,7 +486,7 @@
      Starting, and changing between the two layouts
      ------------------------------------------------------------------ */
   sections.forEach((s) => { s.tabIndex = -1; });
-  Desk.home = { show: showSection, step, get section() { return steps[cur]?.section.id; } };
+  Desk.home = { show: showSection, get section() { return steps[cur]?.section.id; } };
   Desk.goWorkspace = (id) => showSection(id, { push: true, focus: true });
 
   // stacked, every list shows its details, also one you haven't been to
@@ -548,8 +549,8 @@
   /* ------------------------------------------------------------------
      Since you were last here. The browser remembers when you last opened
      the site (localStorage, never sent anywhere). On the next visit, project
-     rows with commits since then get a dot, tiles whose page changed get an
-     "updated" tag, and one notification sums it up. The comparison time is
+     rows with commits since then get a dot, other rows whose page
+     changed an "updated" tag, and one notification sums it up. The comparison time is
      fixed for the whole tab session, so the marks survive moving around.
      Times are UK time, like the commit times in /stats.json.
      ------------------------------------------------------------------ */

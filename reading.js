@@ -1,4 +1,4 @@
-// Append reading time to the .meta pill on article pages.
+// reading.js — "n min read", after the tags under a page's title.
 // Estimates ~220 wpm from the article body text.
 (() => {
   const meta = document.querySelector('article .meta');

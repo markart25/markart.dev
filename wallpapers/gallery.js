@@ -2,8 +2,8 @@
 // eight-colour palette it produces.
 //
 // The colours come from /wallpapers/palettes.json, which is written by
-// tools/wallpapers/build.mjs running theme.js's own extraction over each full
-// image. A wallpaper that is missing from the file is worked out here instead
+// tools/wallpapers/build.mjs running extract.js over each full image. A
+// wallpaper that is missing from the file is worked out here instead
 // (that loads the full image, so it only happens when its tile is on screen).
 
 (async () => {
@@ -164,10 +164,7 @@
           <a class="win-btn" target="_blank" rel="noopener">full size ↗&#xFE0E;</a>
         </span>
       </div>`;
-    const img = li.querySelector('img');
-    img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
-    img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
-    img.src = W.thumb(url);
+    li.querySelector('img').src = W.thumb(url);
     li.querySelector('.wg-name').textContent = W.name(url);
     li.querySelector('.wg-name').id = `wg-${slug}`;
     li.querySelectorAll('.wg-acts > *').forEach((b) => b.setAttribute('aria-describedby', `wg-${slug}`)); // or there are fifteen buttons called “use it”

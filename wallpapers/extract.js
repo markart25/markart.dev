@@ -1,6 +1,5 @@
-// Working out colours from a picture. Only loaded where it is needed: on
-// /wallpapers/, by tools/wallpapers/build.mjs, and by theme.js for a wallpaper
-// that is not in its table yet.
+// Working out colours from a picture. tools/wallpapers/build.mjs runs it over
+// every wallpaper; the site only loads it for one that has been added since.
 //
 //   Extract.pixels(src, w, h)      a picture as raw pixels
 //   Extract.dust(pixels, light)    the five dust colours, the accent and the ground

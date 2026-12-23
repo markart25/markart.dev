@@ -48,12 +48,11 @@
       li.textContent = noteText || `nothing written up with ${name} yet.`;
       list.appendChild(li);
     }
-    rows.forEach(([href, title, note], i) => {
+    rows.forEach(([href, title, note]) => {
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.className = 'tr-item';
       a.href = href;
-      a.style.setProperty('--i', i);
       const kind = href.startsWith('/research/') ? 'research' : href === '/solutions/' ? 'puzzles' : href.startsWith('http') ? 'github ↗\uFE0E' : 'project';
       if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
       a.innerHTML = '<span class="tr-kind"></span><span class="tr-title"></span><span class="tr-note"></span>';
