@@ -32,6 +32,11 @@
     .hs-tree { position: relative; height: 1.5rem; }
     .hs-tree::before { content: ""; position: absolute; top: 0; left: 50%; height: 100%; border-left: 1px solid var(--accent-line); }
     .hs-tree::after { content: ""; position: absolute; top: 0.75rem; left: 16.6%; right: 16.6%; height: 0.75rem; border: 1px solid var(--accent-line); border-bottom: 0; }
+    /* and back together at the disk, dashed as the legend says */
+    .hs-join { transform: scaleY(-1); }
+    .hs-join::before { border-left-style: dashed; }
+    .hs-join::after { border-style: dashed; }
+    .hs-join + .sd-arrow { display: none; }
     .stack-diagram > [data-dust] { border-top: 2px solid var(--c1); } /* on the box, as the legend says */
     .hs-shared { border-top-style: dashed; }
     .hs-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.8rem 0 1.4rem; color: var(--muted); font-size: 0.875rem; }
@@ -59,10 +64,14 @@
     .hs-lesson-title { margin: 0; font-weight: 650; }
     .hs-lesson-body { margin: 0.15rem 0 0; }
     #server-demo b a { font-weight: inherit; }
+    /* its room is there from the start, so nothing moves when the numbers come (demos/server.js) */
+    .js #server-demo[data-wait] { display: block !important; visibility: hidden; }
+    #server-demo[data-wait] [data-commit-note] { min-height: 6.5em; }
     @media (max-width: 45em) {
       .hs-deploy { grid-template-columns: 1fr; gap: 0.6rem; }
       /* one under the other, the branch runs down the side */
       .hs-tree { display: none; }
+      .hs-join + .sd-arrow { display: block; }
       .hs-fanout { grid-template-columns: 1fr; gap: 0; padding: 0.5rem 0 0.5rem 1.6rem; }
       .hs-fanout .sd-layer { position: relative; min-height: 0; }
       .hs-fanout .sd-layer::before { content: ""; position: absolute; top: -2px; left: -1.6rem; width: 1.6rem; border-top: 1px solid var(--accent-line); }
@@ -136,15 +145,16 @@
             <li>GHCR</li>
           </ul>
 
-          <figure class="demo" id="server-demo" hidden>
+          <figure class="demo" id="server-demo" hidden data-wait>
             <figcaption class="demo-head"><span><b>live</b> · the box, right now</span><span>read from the machine serving this page</span></figcaption>
             <div class="demo-body">
               <ul class="demo-stats">
-                <li><b data-up>–</b><span data-up-note>since the machine last booted</span></li>
-                <li><b data-run>–</b><span data-run-note>since this site’s container started</span></li>
-                <li><b data-hw>–</b><span data-hw-note>the machine</span></li>
+                <li data-dust="laptop"><b data-up>–</b><span data-up-note>since the machine last booted, 00&nbsp;–––,&nbsp;00:00</span></li>
+                <li data-dust="markart.dev"><b data-run>–</b><span data-run-note>since this site’s container started, 00&nbsp;–––,&nbsp;00:00</span></li>
+                <li data-dust="laptop"><b data-hw>–</b><span data-hw-note>the machine</span></li>
+                <li data-dust="markart.dev"><b data-commit>–</b><span data-commit-note>the commit this site was built from</span></li>
               </ul>
-              <p class="demo-note" data-note>There is no backend behind this: when the container starts it writes one small file with these facts, and your browser does the sums. The container restarts when a newer image is pulled, and one is built on every push and once every night, for the contribution graph.</p>
+              <p class="demo-note" data-note>There is no backend behind this: when the container starts it writes one small file with these facts, and your browser does the sums. The container restarts when a newer image is pulled, and one is built on every push and once every night, for the contribution graph.<span data-built> The image it is running was built 00&nbsp;–––,&nbsp;00:00 (UK time).</span></p>
             </div>
           </figure>
 
@@ -193,6 +203,7 @@
               </div>
             </div>
 
+            <div class="hs-tree hs-join" aria-hidden="true"></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer hs-shared">
               <span class="sd-label">Local disk</span>
@@ -317,8 +328,8 @@
           <h2>Numbers</h2>
           <ul class="stat-tiles" aria-label="Server stats">
             <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail"><span class="st-num">8</span><span class="st-lbl">services running</span></li>
-            <li><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
-            <li><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
+            <li data-dust="laptop"><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
+            <li data-dust="laptop"><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
             <li><span class="st-num">99.6 %</span><span class="st-lbl">uptime, last 90 days</span></li>
             <li><span class="st-num">0</span><span class="st-lbl">cloud bills</span></li>
           </ul>
@@ -339,7 +350,7 @@
             just how much was being hidden — and the second time you do it, it
             stops being scary.
           </p>
-          <p>
+          <p data-dust="laptop">
             There's also a pleasing bluntness to owning the hardware. If the box
             falls over I can get up, walk to it, and see the blinking lights. If a
             service eats more RAM than it should, I can <code>docker stats</code>

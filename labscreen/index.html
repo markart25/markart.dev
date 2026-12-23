@@ -39,7 +39,7 @@
     .ls-off { --dot: rgb(120, 128, 138); }
     .ls-test canvas { max-width: 30rem; margin-inline: auto; }
     /* settings and commands in the tables never break mid-word */
-    .compare-table th code, #settings td:first-child code, #shows code { white-space: nowrap; }
+    .compare-table th code, #settings td:first-child code, li[data-dust] code { white-space: nowrap; }
     .compare-table table { width: 100%; border-collapse: collapse; }
     /* on phones a setting and its default share a line, with what it does under them */
     @media (max-width: 35em) {
@@ -171,14 +171,14 @@
 
           <section class="anchor" id="data">
             <h2>Where the numbers come from</h2>
-            <p>
+            <p data-dust="badge stacks running list-down list-warn list-ok list-off">
               Portainer is what manages the Docker stacks on
               <a href="/homeserver/">my home server</a>, so labscreen asks its API, with
               an access token, for three things: the environments, the stacks and every
               container. Containers are matched to their stack by the
               <code>com.docker.compose.project</code> label that Compose puts on them.
             </p>
-            <p>
+            <p data-dust="meters disk">
               The host figures come from a Glances container’s web API. labscreen tries
               API version 5, then 4, then 3, and uses the first one that answers. If
               Glances fails, only that row disappears; the stacks still show.
@@ -280,7 +280,7 @@
               Raspberry Pi OS, so the README says to leave them alone.
             </p>
 <pre><code>dtparam=spi=on
-dtoverlay=fbtft,spi0-0,ili9486,width=320,height=480,regwidth=16,reset_pin=25,dc_pin=24,led_pin=18,speed=32000000,rotate=90,bgr=1</code></pre>
+dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,<wbr>height=480,<wbr>regwidth=16,<wbr>reset_pin=25,<wbr>dc_pin=24,<wbr>led_pin=18,<wbr>speed=32000000,<wbr>rotate=90,<wbr>bgr=1</code></pre>
             <div class="callout warn">
               <p>
                 Avoid “HDMI” 3.5-inch screens and ones with an ST7796S or ILI9488 chip.
@@ -336,8 +336,8 @@ dtoverlay=fbtft,spi0-0,ili9486,width=320,height=480,regwidth=16,reset_pin=25,dc_
               the Pi boots and the screen works, the install itself is short. The settings
               all go in <code>/etc/labscreen.env</code>:
             </p>
-<pre><code>sudo apt install -y git python3-pil python3-numpy fonts-dejavu-core
-git clone https://github.com/markart25/labscreen.git
+<pre><code>sudo apt install -y git <span class="nw">python3-pil</span> <span class="nw">python3-numpy</span> <span class="nw">fonts-dejavu-core</span>
+git clone https://github.com/<wbr>markart25/labscreen.git
 cd labscreen
 
 sudo mkdir -p /opt/labscreen
@@ -358,12 +358,12 @@ sudo systemctl enable --now labscreen</code></pre>
                   <tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td><code>PORTAINER_URL</code></td><td>required</td><td>For example <code>https://192.168.1.10:9443</code>. Self-signed certificates are fine.</td></tr>
-                  <tr><td><code>PORTAINER_TOKEN</code></td><td>required</td><td>A Portainer access token.</td></tr>
+                  <tr data-dust="badge stacks running list-down list-warn list-ok list-off"><td><code>PORTAINER_URL</code></td><td>required</td><td>For example <code>https://192.168.1.10:9443</code>. Self-signed certificates are fine.</td></tr>
+                  <tr data-dust="badge stacks running list-down list-warn list-ok list-off"><td><code>PORTAINER_TOKEN</code></td><td>required</td><td>A Portainer access token.</td></tr>
                   <tr data-dust="title"><td><code>TITLE</code></td><td><code>homelab</code></td><td>The text in the top-left.</td></tr>
                   <tr data-dust="meters disk"><td><code>GLANCES_URL</code></td><td>off</td><td>For example <code>http://192.168.1.10:61208</code>. Turns on uptime, CPU, RAM and disk.</td></tr>
                   <tr data-dust="disk"><td><code>DISK_MOUNT</code></td><td><code>/</code></td><td>Which filesystem the DISK bar shows.</td></tr>
-                  <tr><td><code>ENDPOINT_ID</code></td><td>first environment</td><td>The Portainer environment, if you have more than one.</td></tr>
+                  <tr data-dust="badge stacks running list-down list-warn list-ok list-off"><td><code>ENDPOINT_ID</code></td><td>first environment</td><td>The Portainer environment, if you have more than one.</td></tr>
                   <tr data-dust="updated"><td><code>REFRESH_SECONDS</code></td><td><code>10</code></td><td>How often it updates.</td></tr>
                   <tr><td><code>FB_DEVICE</code></td><td>found automatically</td><td>The screen’s framebuffer, for example <code>/dev/fb0</code>.</td></tr>
                   <tr><td><code>FB_BGR</code>, <code>FB_SWAP_BYTES</code></td><td>off</td><td>The colour fixes from the test above.</td></tr>

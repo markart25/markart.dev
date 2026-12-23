@@ -554,12 +554,13 @@ window.DustShapes = (() => {
           if (y > 93) piece = named(LIST[Math.min(7, Math.floor((y - 93) / 62))].replace(/ /g, '-'));
           dot(...up([q[0], q[1], 0.012]), q[2], q[3] * 1.25, 0.12);
         }],
-        [12, () => dot(...up(box(1.56, 1, 0.03, 0.85)), 0.6, 0.9, 0.1)],
+        [12, () => { piece = named('laptop'); dot(...up(box(1.56, 1, 0.03, 0.85)), 0.6, 0.9, 0.1); }],
         [14, () => {
           const p = box(1.56, 0.06, 0.96, 0.7);
+          piece = named('laptop');
           dot(p[0], p[1] - 0.375, p[2] + 0.05, 0.35, 0.75);
         }],
-        [15, () => dot(...key(), 0.7, 0.9, 0.08)],
+        [15, () => { piece = named('laptop'); dot(...key(), 0.7, 0.9, 0.08); }],
         [9, drops(150, () => { const a = rnd() * TAU, r = between(0.8, 1); return [Math.cos(a) * r, Math.sin(a) * r * 0.6 - 0.1]; }, -1.1, 1.1, rnd, 4)],
       ]);
     },
