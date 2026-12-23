@@ -66,7 +66,7 @@ html:not(.desk).reading :where(main).home { display: none; }
 .desk .ws-home { --lw: min(50vw, 46.25rem); --rw: min(29vw, 26.875rem); }
 .desk .ws-home .side-l { justify-content: flex-end; }
 .hello-ledes { display: grid; gap: 12px; }
-.hello-lede { max-width: 42rem; font-size: 1.09375rem; line-height: 1.5; }
+.hello-lede { max-width: 42rem; font-size: 1.09375rem; line-height: 1.5; text-wrap: pretty; }
 .hello-lede strong { font-weight: 650; }
 .hello-lede-ru { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
 :where(main).home .in > .go { margin-top: 20px; }
@@ -159,7 +159,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
    2 · about
    ===================================================================== */
 .desk .ws-about { --lw: min(33vw, 30rem); --rw: min(30vw, 26.875rem); }
-.about-body p { font-size: 1.0625rem; line-height: 1.5; }
+.about-body p { font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
 .about-body .currently { color: var(--muted); font-size: 0.96875rem; text-wrap: balance; }
 @media (min-width: 68.75em) { :is(.now-what, .currently) em { white-space: nowrap; } } /* a title stays in one piece */
 .now-what { text-wrap: balance; }
@@ -198,9 +198,9 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .tl-cap span { color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; }
 .tl-list li { display: grid; grid-template-columns: 5.125rem 1fr; font-size: 0.90625rem; line-height: 1.55; }
 .tl-list time { color: var(--muted); }
-.tl-list a { color: var(--text); text-decoration: none; }
+.tl-list a { color: var(--text); }
 .tl-list a:hover { color: var(--accent); }
-.tl-list a span { margin-left: 0.5em; color: var(--muted-soft); font-size: 0.8125rem; }
+.tl-list a span { display: inline-block; margin-left: 0.8em; color: var(--muted-soft); font-size: 0.8125rem; }
 
 /* =====================================================================
    3 · projects and 4 · research: names on the left, the chosen one on the right
@@ -429,8 +429,9 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .desk .ws-contact .side-l { justify-content: flex-end; }
 .ck { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: baseline; }
 .ck-k { grid-column: 1 / -1; color: var(--accent); font-weight: 600; font-size: 0.96875rem; }
-.ck-time { font-variant-numeric: tabular-nums; grid-row: 2 / span 2; font-size: clamp(2.75rem, 4.6vw, 4.375rem); font-weight: 700; letter-spacing: -0.055em; line-height: 1; align-self: center; }
+.ck-time { grid-row: 2 / span 2; font-size: clamp(2.75rem, 4.6vw, 4.375rem); font-weight: 700; letter-spacing: -0.055em; line-height: 1; align-self: center; }
 .ck-date { align-self: end; font-weight: 500; }
+:is(.ck-date, .ck-diff) { text-wrap: balance; }
 .ck-diff { align-self: start; color: var(--muted); font-size: 0.90625rem; line-height: 1.4; }
 .contact-list { border-bottom: 1px solid var(--border); }
 .contact-row { display: grid; grid-template-columns: minmax(6rem, max-content) 1fr auto; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--border); color: var(--text); font-size: 1.125rem; text-decoration: none; cursor: pointer; transition: border-color 0.2s; }
@@ -449,6 +450,8 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .mf-row:has(textarea) { border-bottom: 1px solid var(--border); }
 .mf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-top: 14px; }
 .mf-note { color: var(--muted-soft); font-size: 0.875rem; }
+.mf-note button { padding: 4px 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
+.mf-note button:hover { text-decoration: underline; }
 .badge-strip-wrap { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); }
 .badge-strip { display: flex; gap: 6px; width: max-content; will-change: transform; }
 .badge-strip a { display: block; line-height: 0; }
@@ -517,6 +520,19 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 }
 @media (max-height: 43.75em) { .desk .ws-home:has(.term-on) .hello-lede-ru { display: none; } }
 @media (max-height: 43.75em) { .desk .fetch { padding: 4px 0; } .desk .fetch-top { margin-bottom: 4px; } } /* the prompt under it has to be on the screen */
+@media (max-height: 36.25em), (max-width: 77.5em) and (max-height: 38.75em) { /* and there too: the picture goes beside the list */
+  .desk .ws-home { --rw: clamp(21.5rem, 33vw, 26.875rem); }
+  .desk .fetch { position: relative; }
+  .desk .fetch-top { position: absolute; right: 0; margin: 0; }
+  .desk .fetch-host { display: none; }
+  .desk .now-list li { line-height: 1.32; }
+  .desk .fetch-list { line-height: 1.36; }
+}
+@media (max-width: 62em) and (max-height: 36.25em) { .desk .facts { margin-top: 12px !important; } .desk .facts > div { padding: 0; } } /* all six */
+@media (min-height: 50.0625em) and (max-height: 52.5em) { /* the whole timeline, on a tablet too */
+  .desk .ws-about .side-r > .in > * + * { margin-top: 15px; }
+  .desk .meters li { padding: 3px 0; }
+}
 @media (min-height: 38.8125em) and (max-height: 43.75em) { /* all nine pages: the last one matters more than the line above them */
   .desk .ws-elsewhere .in > .r-note { display: none; }
   .desk .ew .rrow { padding: 3px 0; }

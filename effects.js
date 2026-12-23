@@ -27,6 +27,8 @@ function initCopyToClipboard(root) {
     if (e) e.preventDefault();
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+    const act = ok && el.querySelector('.cr-act'); // said where you pressed as well
+    if (act) { act.textContent = 'copied'; clearTimeout(act.t); act.t = setTimeout(() => { act.textContent = 'copy'; }, 2600); }
     window.Desk?.notify?.({ app: 'clipboard', title: ok ? 'copied to clipboard' : 'copy failed', body: ok ? text : '', timeout: 2600 });
   };
 
@@ -214,5 +216,15 @@ function initMailForm(root) {
       body: copied ? 'your message is too long to hand over, so it’s copied: paste it in.' : `nothing happened? email ${to} directly, it's copyable on this page.`,
       timeout: copied ? 9000 : 5200,
     });
+    if (!body || !navigator.clipboard) return;
+    // no mail app: what was written can still go into webmail
+    const copy = Object.assign(document.createElement('button'), { type: 'button', textContent: 'copy your message' });
+    copy.addEventListener('click', async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(form.elements.body.value.trim()); ok = true; } catch {}
+      copy.textContent = ok ? 'copied' : 'couldn’t copy';
+      setTimeout(() => { copy.textContent = 'copy your message'; }, 2600);
+    });
+    form.querySelector('.mf-note').replaceChildren('nothing opened? ', copy);
   });
 }
