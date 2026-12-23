@@ -1322,7 +1322,7 @@
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     since, sinceData, seenUpdated, sawUpdated, stats, file,
     reduceMotion, roomy, zoom, wide, notify, bare, openLauncher, openKeys, openWallpapers, copyWallLink,
-    SITE: { PROJECTS, RESEARCH, PAGES },
+    SECTIONS, SITE: { PROJECTS, RESEARCH, PAGES },
     visit, markSection, sectionIn, stay, slips, copy, copyAddress,
     overlayOpen: () => !!(openOverlayEl() || document.querySelector('dialog[open], .lightbox.visible')),
     get reading() { return !!page; },

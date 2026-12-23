@@ -110,14 +110,14 @@ html:not(.desk) .hello-hint { display: none; }
 @media (pointer: coarse) { .term-input::placeholder { font-size: 0.8125rem; } } /* what you type is 16px there (style.css), or iPhones zoom in; a hint can be as small as the rest, and fits */
 .term-input[placeholder*=" help"]:focus::placeholder { opacity: 0; } /* a game's hints stay */
 .term-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
-.term-out .fetch-cmd { overflow-wrap: anywhere; }
+.term-out .fetch-cmd { overflow-wrap: anywhere; white-space: pre-wrap; }
 .term-grep mark { background: none; color: var(--accent); font-weight: 700; }
 .term-para { padding-left: min(7ch, 6vw); }
 .term-man { display: flex; justify-content: space-between; }
-.term-o { white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-o { white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
 .term-o.dim { color: var(--muted-soft); }
 .term-o.err { color: var(--bad); }
-.term-ls { display: flex; flex-wrap: wrap; gap: 0.1rem 1.4rem; }
+.term-ls { display: grid; grid: repeat(var(--rows, 1), auto) / auto-flow max-content; justify-items: start; gap: 0.1rem 2ch; }
 .term-link { color: var(--accent-2); text-decoration: none; }
 .term-link.term-dir { color: var(--accent); font-weight: 700; }
 .term-link:hover { text-decoration: underline; }
@@ -128,6 +128,7 @@ button.term-link { padding: 0; }
 .term-table dd { color: var(--muted); }
 @media (max-width: 35em) { .term-table { grid-template-columns: 1fr; } .term-table dd { margin: 0 0 0.3rem; padding-left: 2ch; } }
 .term-long dd { white-space: pre-wrap; }
+.term-hang { display: block; padding-left: 13ch; text-indent: -13ch; } /* a long one goes on under its text, not under the date */
 .term-o.term-h { color: var(--accent); font-weight: 700; margin-top: 0.35rem; }
 .term-cal { display: flex; flex-wrap: wrap; gap: 0.7rem 2.2rem; padding: 0.3rem 0; }
 .term-cal p { text-align: center; }
