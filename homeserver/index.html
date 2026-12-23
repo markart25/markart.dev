@@ -284,7 +284,7 @@
               <span class="hs-stage-title">docker pull</span>
               <span class="hs-stage-note">the server checks for a new image every morning around 5am</span>
             </div>
-            <div class="hs-stage">
+            <div class="hs-stage" data-dust="markart.dev">
               <span class="hs-stage-num">05</span>
               <span class="hs-stage-title">restart</span>
               <span class="hs-stage-note">the container comes back up on the new image</span>
@@ -306,7 +306,7 @@
 
           <h2>Numbers</h2>
           <ul class="stat-tiles" aria-label="Server stats">
-            <li><span class="st-num">8</span><span class="st-lbl">services running</span></li>
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail"><span class="st-num">8</span><span class="st-lbl">services running</span></li>
             <li><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
             <li><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
             <li><span class="st-num">99.6 %</span><span class="st-lbl">uptime, last 90 days</span></li>
@@ -338,7 +338,7 @@
 
           <h2><span class="nw">Hard-earned</span> lessons</h2>
           <ol class="hs-lessons" aria-label="Lessons learned">
-            <li>
+            <li data-dust="nextcloud">
               <p class="hs-lesson-title">Back up before you think you need to.</p>
               <p class="hs-lesson-body">
                 I lost a few weeks of Nextcloud data early on because I treated
@@ -359,7 +359,7 @@
                 that tag after it passes a smoke test.
               </p>
             </li>
-            <li>
+            <li data-dust="nginx-proxy-manager">
               <p class="hs-lesson-title">Terminate TLS somewhere you control.</p>
               <p class="hs-lesson-body">
                 Cloudflare only does DNS here, so TLS ends at Nginx Proxy Manager on my

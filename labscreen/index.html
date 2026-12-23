@@ -116,12 +116,12 @@
           <section class="anchor" id="shows">
             <h2>What it shows</h2>
             <ul>
-              <li data-dust="header"><strong>Header:</strong> your title, one badge for the whole lab (<code>ALL GOOD</code>, <code>N WARN</code> or <code>N DOWN</code>) and the time.</li>
+              <li data-dust="title badge time"><strong>Header:</strong> your title, one badge for the whole lab (<code>ALL GOOD</code>, <code>N WARN</code> or <code>N DOWN</code>) and the time.</li>
               <li data-dust="stacks"><strong>Stacks:</strong> how many of your running stacks are healthy.</li>
               <li data-dust="running"><strong>Running:</strong> containers running out of the total.</li>
-              <li data-dust="meters"><strong>Uptime, CPU, RAM and disk:</strong> from Glances. This part is optional and the row is left out if Glances isn’t set up. Each bar is green under 70%, amber under 90% and red from there.</li>
+              <li data-dust="meters disk"><strong>Uptime, CPU, RAM and disk:</strong> from Glances. This part is optional and the row is left out if Glances isn’t set up. Each bar is green under 70%, amber under 90% and red from there.</li>
               <li data-dust="list-down list-warn list-ok list-off"><strong>Stack list:</strong> two columns, problems first, so nothing broken gets hidden. If there are more stacks than fit, the last line says <code>+N more</code>.</li>
-              <li data-dust="footer"><strong>Footer:</strong> the Pi’s IP address and when it last updated.</li>
+              <li data-dust="address updated"><strong>Footer:</strong> the Pi’s IP address and when it last updated.</li>
             </ul>
           </section>
 
@@ -274,7 +274,7 @@ dtoverlay=fbtft,spi0-0,ili9486,width=320,height=480,regwidth=16,reset_pin=25,dc_
               sticks up about 28 mm above the 1U. It is designed for the top slot of a
               rack, where there is nothing above it.
             </p>
-            <figure class="screenshot ls-case">
+            <figure class="screenshot ls-case" data-dust="panel">
               <img src="/projects/labscreen-case.png" alt="Front view drawing of the panel, with a scale in millimetres: a strip about 254 mm wide with two mounting slots at each end, and a taller tab in the middle with a rectangular window for the screen." width="830" height="290" loading="lazy">
               <figcaption>The panel from the front, in millimetres. The window is where the screen shows through.</figcaption>
             </figure>
@@ -284,7 +284,7 @@ dtoverlay=fbtft,spi0-0,ili9486,width=320,height=480,regwidth=16,reset_pin=25,dc_
                   <tr><th scope="col">File</th><th scope="col">What it is</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row"><code>pi_panel_1u.stl</code></th><td>The faceplate: the screen window, plus four screw posts on the back.</td></tr>
+                  <tr data-dust="panel"><th scope="row"><code>pi_panel_1u.stl</code></th><td>The faceplate: the screen window, plus four screw posts on the back.</td></tr>
                   <tr><th scope="row"><code>pi_carrier.stl</code></th><td>The plate the Pi screws onto, which then screws to the panel.</td></tr>
                 </tbody>
               </table>
@@ -334,11 +334,11 @@ sudo systemctl enable --now labscreen</code></pre>
                 <tbody>
                   <tr><td><code>PORTAINER_URL</code></td><td>required</td><td>For example <code>https://192.168.1.10:9443</code>. Self-signed certificates are fine.</td></tr>
                   <tr><td><code>PORTAINER_TOKEN</code></td><td>required</td><td>A Portainer access token.</td></tr>
-                  <tr><td><code>TITLE</code></td><td><code>homelab</code></td><td>The text in the top-left.</td></tr>
-                  <tr><td><code>GLANCES_URL</code></td><td>off</td><td>For example <code>http://192.168.1.10:61208</code>. Turns on uptime, CPU, RAM and disk.</td></tr>
-                  <tr><td><code>DISK_MOUNT</code></td><td><code>/</code></td><td>Which filesystem the DISK bar shows.</td></tr>
+                  <tr data-dust="title"><td><code>TITLE</code></td><td><code>homelab</code></td><td>The text in the top-left.</td></tr>
+                  <tr data-dust="meters disk"><td><code>GLANCES_URL</code></td><td>off</td><td>For example <code>http://192.168.1.10:61208</code>. Turns on uptime, CPU, RAM and disk.</td></tr>
+                  <tr data-dust="disk"><td><code>DISK_MOUNT</code></td><td><code>/</code></td><td>Which filesystem the DISK bar shows.</td></tr>
                   <tr><td><code>ENDPOINT_ID</code></td><td>first environment</td><td>The Portainer environment, if you have more than one.</td></tr>
-                  <tr><td><code>REFRESH_SECONDS</code></td><td><code>10</code></td><td>How often it updates.</td></tr>
+                  <tr data-dust="updated"><td><code>REFRESH_SECONDS</code></td><td><code>10</code></td><td>How often it updates.</td></tr>
                   <tr><td><code>FB_DEVICE</code></td><td>found automatically</td><td>The screen’s framebuffer, for example <code>/dev/fb0</code>.</td></tr>
                   <tr><td><code>FB_BGR</code>, <code>FB_SWAP_BYTES</code></td><td>off</td><td>The colour fixes from the test above.</td></tr>
                 </tbody>

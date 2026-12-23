@@ -135,7 +135,7 @@
                     <td class="yes">Yes</td>
                     <td>Shuffled before every hand; rebuilt when fewer than 15 cards remain</td>
                   </tr>
-                  <tr data-dust="hand">
+                  <tr data-dust="ace king">
                     <th scope="row">Natural pays 3:2</th>
                     <td class="yes">Yes</td>
                     <td><code>player_chips += bet * 3 / 2</code></td>
@@ -306,7 +306,7 @@ Keep Playing: 1
                 <div class="st-num">312</div>
                 <div class="st-lbl">cards in the shoe (6 × 52)</div>
               </li>
-              <li data-dust="hand">
+              <li data-dust="ace king">
                 <div class="st-num">3:2</div>
                 <div class="st-lbl">natural blackjack payout</div>
               </li>
@@ -331,7 +331,7 @@ Keep Playing: 1
             </p>
 
             <div class="bj-grid-2">
-              <div class="callout note">
+              <div class="callout note" data-dust="ace">
                 <strong>Soft-ace handling is a counter, not a type.</strong>
                 Cards are plain <code>i32</code>s and an ace is just 11. Each hand
                 keeps a <code>player_amount_aces</code> count; if the total busts and
@@ -353,7 +353,7 @@ Keep Playing: 1
                 line is rewritten with the new chip total, keeping the name and password
                 as they were. No hashing yet — toy-level.
               </div>
-              <div class="callout tip">
+              <div class="callout tip" data-dust="shoe">
                 <strong>Shoe is six decks, reshuffled aggressively.</strong>
                 24 copies of the thirteen face values (<code>2…10, 10, 10, 10, 11</code>)
                 give a 312-card shoe. <code>shuffle(&amp;mut rng())</code> runs before every

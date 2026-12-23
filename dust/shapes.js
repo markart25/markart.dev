@@ -278,8 +278,8 @@ window.DustShapes = (() => {
       const p = ink(1.76, 1.76 * H / W, (g) => {
         const say = (t, x, r, c, b, step = cell, weight = 700) => { g.fillStyle = tint(c, b); g.font = `${weight} ${step / 0.6}px "JetBrains Mono"`; g.fillText(t, x, (r + 0.54) * row); };
         const bar = (r, words) => {
-          g.fillStyle = tint(0.95, 0.85); g.fillRect(0, r * row + 2, W, row - 4);
-          g.globalCompositeOperation = 'destination-out'; words.forEach(([t, x]) => say(t, x * cell, r, 1, 1, cell, 800)); g.globalCompositeOperation = 'source-over';
+          g.fillStyle = tint(0.95, 0.17); for (let x = 0; x < W; x += 3) g.fillRect(x, r * row + 2, 1, row - 4); // faint, with the words bright on it: as holes they fill up with glow
+          words.forEach(([t, x]) => say(t, x * cell, r, 1, 1.4, cell, 800));
         };
         bar(0, [['mste 0.4.0', 1], ['File: src/main.rs', 27]]);
         src.forEach((t, i) => { say(129 + i, 0, i + 1, i === AT ? 1 : 0.2, i === AT ? 1.2 : 0.45); say(t, 4 * cell, i + 1, 0.5, 0.95); });
@@ -287,7 +287,7 @@ window.DustShapes = (() => {
         bar(16, [['Ln 142, Col 11', 0.5]]);
         KEYS.split('  ').forEach((k) => { const x = KEYS.indexOf(k) * small; say(k.slice(0, 2), x, 17, 1, 1.4, small, 800); say(k.slice(3), x + 3 * small, 17, 0.5, 0.95, small); });
       }, W);
-      const part = (x, r) => (r === 0 ? 'title' : r === 16 ? 'status' : r < 16 ? (x < 3.5 * cell ? 'gutter' : 'text') : `key-${KEYS[KEYS.lastIndexOf('^', x / small) + 1].toLowerCase()}`);
+      const part = (x, r) => (r === 0 ? 'title' : r === 16 ? 'status' : r < 16 ? (x < 3.5 * cell ? (r === AT + 1 ? 'current' : 'gutter') : 'text') : `key-${KEYS[KEYS.lastIndexOf('^', x / small) + 1].toLowerCase()}`);
       return build([
         [80, () => {
           const [x, y, t, b] = p();
@@ -396,26 +396,33 @@ window.DustShapes = (() => {
             w * h * 42,
             () => {
               const q = p();
-              piece = named(name);
+              piece = named(name === 'bar' && Math.abs(q[0] + 0.64) < 0.32 && Math.abs(q[1]) < 0.04 ? 'workspaces' : name);
               dot(x + q[0], y + q[1], z + fuzz() * 0.012, q[2], q[3] * 1.15, 0.1);
             },
           ];
         },
-        lines = (n, t, s) => (g, W, H) => {
-          for (let i = 0; i < n; i++) {
-            let x = W * 0.07;
-            const y = H * (0.14 + (0.76 * i) / n);
-            for (let k = 0; k < 4; k++) {
-              const w = W * (0.05 + (((i * 7 + k * 13 + s) % 9) / 9) * 0.2);
-              if (x + w > W * 0.93) break;
-              g.fillStyle = tint((t + ((i + k) % 4) * 0.2) % 1, 0.95);
-              g.fillRect(x, y, w, (H * 0.33) / n);
-              x += w + W * 0.03;
-            }
-          }
-        };
+        // fastfetch, as in projects/markdots-kitty.webp: its Arch logo, and how long the name and value on each line beside it are
+        ARCH = [[18, '-`'], [17, '.o+`'], [16, '`ooo/'], [15, '`+oooo:'], [14, '`+oooooo:'], [14, '-+oooooo+:'], [12, '`/:-:++oooo+:'], [11, '`/++++/+++++++:'], [10, '`/++++++++++++++:'], [9, '`/+++ooooooooooooo/`'], [8, './ooosssso++osssssso+`'], [7, '.oossssso-````/ossssss+`'], [6, '-osssssso.      :ssssssso.'], [5, ':osssssss/        osssso+++.'], [4, '/ossssssss/        +ssssooo/-'], [2, '`/ossssso+/:-        -:/+osssso+-'], [1, '`+sso+:-`                 `.-/+oso:'], [0, '`++:.                           `-/+/'], [0, '.`                                 `/']],
+        INFO = [0, 0, [2, 10], [6, 14], [8, 13], [7, 28], [8, 12], [2, 8], 0, 0, [4, 4], 0, [3, 30], [3, 20], [6, 27], [6, 8], [6, 16]],
+        APPS = ['Mozilla Firefox', 'Steam', 'Thonny', 'VSCodium', 'Chromium', 'Spotify (Launcher)', 'Volume Control']; // and wofi, as in projects/markdots-wofi.webp
       return build([
-        tile('kitty', -0.47, -0.06, 1.02, 1.18, 0.1, 0.9, lines(12, 0.1, 2)),
+        tile('kitty', -0.47, 0.23, 1.02, 0.6, 0.1, 0.9, (g, W, H) => {
+          const cell = W / 86, row = H / 21.6;
+          g.font = `800 ${cell / 0.6}px "JetBrains Mono"`; g.fillStyle = tint(0.75, 1.3);
+          ARCH.forEach(([x, t], i) => g.fillText(t, (x + 3) * cell, (i + 1.5) * row));
+          INFO.forEach((l, i) => l && l.reduce((x, n, k) => { g.fillStyle = tint(k ? 0.5 : 0.1, k ? 0.7 : 1.1); g.fillRect(x * cell, (i + 1.2) * row, n * cell, row * 0.6); return x + n + 2; }, 46));
+          for (let i = 0; i < 8; i++) { g.fillStyle = tint(i / 7, 1.3); g.beginPath(); g.arc((47 + i * 2.4) * cell, 19.5 * row, row * 0.36, 0, 7); g.fill(); }
+        }),
+        tile('wofi', -0.47, -0.37, 1.02, 0.56, 0.06, 0.4, (g, W, H) => {
+          const row = H / 9.2;
+          g.lineWidth = 5; g.strokeStyle = tint(0.4, 0.8); rrect(g, 24, 24, W - 48, row, 8); g.stroke();
+          g.font = `700 ${row * 0.66}px "JetBrains Mono"`;
+          APPS.forEach((t, i) => {
+            const y = (i + 2.2) * row;
+            g.fillStyle = tint(i / 6, 1.2); g.beginPath(); g.arc(50, y, row * 0.34, 0, 7); g.fill();
+            g.fillStyle = tint(0.9, i ? 0.8 : 1.4); g.fillText(t, 84, y);
+          });
+        }),
         tile('pywal', 0.57, 0.24, 0.9, 0.58, -0.06, 0.4, (g, W, H) => {
           g.font = '800 ' + H * 0.42 + 'px "JetBrains Mono"';
           g.textAlign = 'center';
@@ -430,7 +437,7 @@ window.DustShapes = (() => {
           }
         }),
         tile('bar', 0.03, 0.66, 2.0, 0.13, 0.02, 0.2, (g, W, H) => {
-          for (let i = 0; i < 7; i++) {
+          for (let i = 0; i < 9; i++) { // SUPER+1 to 9
             g.fillStyle = tint(i === 1 ? 1 : 0.4, i === 1 ? 1.3 : 0.6);
             g.beginPath();
             g.arc(W * (0.045 + i * 0.034), H / 2, H * 0.2, 0, 7);
@@ -504,19 +511,19 @@ window.DustShapes = (() => {
       ]);
     },
     '/homeserver/'() {
-      // what the page says runs on it, in two columns
+      // what the page says runs on it
       const LIST = ['nginx proxy manager', 'markart.dev', 'nextcloud', 'dice-bot', 'password manager', 'artyukhov.co.uk', 'cloudflare-ddns', 'mail'];
       const scr = ink(1.42, 0.86, (g) => {
-          g.font = '600 33px "JetBrains Mono"';
+          g.font = '700 52px "JetBrains Mono"';
           g.fillStyle = tint(1, 1.3);
-          g.fillText('~ docker ps', 40, 70);
+          g.fillText('~ docker ps', 40, 50);
           LIST.forEach((s, i) => {
-            const x = i < 4 ? 40 : 560, y = 210 + (i % 4) * 100;
+            const y = 124 + i * 62;
             g.fillStyle = tint(0.5, 0.95);
-            g.fillText(s, x + 40, y);
+            g.fillText(s, 96, y);
             g.fillStyle = tint(0.85, 1.4);
             g.beginPath();
-            g.arc(x + 12, y, 12, 0, 7);
+            g.arc(57, y, 15, 0, 7);
             g.fill();
           });
         }),
@@ -532,7 +539,7 @@ window.DustShapes = (() => {
       return build([
         [34, () => {
           const q = scr(), y = (0.43 - q[1]) / 0.86 * 605;
-          if (y > 150) piece = named(LIST[Math.min(3, Math.floor((y - 160) / 100)) + (q[0] > 0.06 ? 4 : 0)].replace(/ /g, '-'));
+          if (y > 93) piece = named(LIST[Math.min(7, Math.floor((y - 93) / 62))].replace(/ /g, '-'));
           dot(...up([q[0], q[1], 0.012]), q[2], q[3] * 1.25, 0.12);
         }],
         [12, () => dot(...up(box(1.56, 1, 0.03, 0.85)), 0.6, 0.9, 0.1)],
@@ -553,8 +560,8 @@ window.DustShapes = (() => {
         const c = (colour, bright, own = 0) => { g.fillStyle = `rgb(${Math.floor(colour * 255)},${Math.floor(Math.min(1, bright) * 255)},${own})`; };
         const say = (t, x, y, px, align = 'left', weight = 700) => { g.font = `${weight} ${px}px Onest`; g.textAlign = align; g.fillText(t, x, y); };
         c(0.6, 1); say('homelab', 28, 50, 56); say('17:48', 972, 50, 52, 'right');
-        c(0, 1, DOWN); rrect(g, 596, 20, 200, 60, 30); g.fill();
-        g.globalCompositeOperation = 'destination-out'; say('1 DOWN', 696, 51, 32, 'center'); g.globalCompositeOperation = 'source-over';
+        c(0, 0.35, DOWN); rrect(g, 580, 18, 216, 64, 32); g.fill();
+        c(1, 1); say('1 DOWN', 688, 51, 42, 'center', 800);
         c(0.3, 0.45); g.fillRect(0, 94, 1000, 5); g.fillRect(28, 290, 944, 5);
         c(0, 1, DOWN); say('6/8', 28, 162, 78);
         c(0.6, 1); say('18/23', 390, 162, 78); c(0.75, 1); say('6d 3h', 972, 134, 46, 'right');
@@ -572,21 +579,24 @@ window.DustShapes = (() => {
         });
         c(0.3, 0.5); say('192.0.2.2', 28, 626, 28); say('updated 17:48:21', 972, 626, 28, 'right');
       });
-      const part = (x, y) => (y < 92 ? 'header' : y < 205 ? (x < 370 ? 'stacks' : x < 780 ? 'running' : 'meters') : y < 286 ? 'meters' : y > 598 ? 'footer' : y < 300 ? '' : NAME[LIST[Math.min(4, Math.floor((y - 307) / 54)) + (x > 505 ? 5 : 0)][2]]);
+      const part = (x, y) => (y < 92 ? (x < 500 ? 'title' : x < 810 ? 'badge' : 'time') : y < 205 ? (x < 370 ? 'stacks' : x < 780 ? 'running' : 'meters') : y < 286 ? (x > 670 ? 'disk' : 'meters') : y > 598 ? (x > 500 ? 'updated' : 'address') : y < 300 ? '' : NAME[LIST[Math.min(4, Math.floor((y - 307) / 54)) + (x > 505 ? 5 : 0)][2]]);
+      const frame = pane(1.78, 1.22, 0.3, 0.7);
       return build([
         [70, () => {
           const [x, y, t, b, own] = p(), name = part((x / 1.62 + 0.5) * 1000, (0.5 - y / 1.06) * 654);
           if (name) piece = named(name);
           dot(x, y, 0.05 + fuzz() * 0.01, t, b * 1.25, 0.12, 0, OWN[own] ?? -1);
         }],
-        [18, pane(1.78, 1.22, 0.3, 0.7)],
+        [18, () => { piece = named('panel'); frame(); }],
         [7, () => {
           const s = rnd() < 0.5 ? -1 : 1;
+          piece = named('panel');
           dot(s * between(0.95, 1.08), between(-0.61, 0.61), -0.02, 0.3, 0.6);
         }],
         [4, () => {
           const s = rnd() < 0.5 ? -1 : 1,
             a = rnd() * TAU;
+          piece = named('panel');
           dot(s * 1.015 + Math.cos(a) * 0.03, (rnd() < 0.5 ? -1 : 1) * 0.45 + Math.sin(a) * 0.03, 0, 1, 1.4, 0.2);
         }],
       ]);
@@ -635,19 +645,19 @@ window.DustShapes = (() => {
       return build([
         [34, () => {
           const q = A();
-          piece = named('hand');
+          piece = named('ace');
           dot(...lay(q, -0.32, 0.05, 0.16), q[2], q[3] * 1.1, 0.15);
         }],
         [34, () => {
           const q = B();
-          piece = named('hand');
+          piece = named('king');
           dot(...lay(q, 0.32, 0.16, -0.14), q[2], q[3] * 1.1, 0.15);
         }],
         [24, () => {
-          const k = (rnd() * 7) | 0,
+          const k = (rnd() * 6) | 0, // a card for each of the six decks
             p = box(0.74, 1.04, 0.004, 0.94);
           piece = named('shoe');
-          dot(...lay([p[0], p[1]], -0.72 + k * 0.24, -0.25 - k * 0.05, 0.42 - k * 0.14), k / 7, 0.55);
+          dot(...lay([p[0], p[1]], -0.72 + k * 0.288, -0.25 - k * 0.06, 0.42 - k * 0.168), k / 6, 0.55);
         }],
       ]);
     },

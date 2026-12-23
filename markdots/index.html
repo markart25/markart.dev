@@ -143,15 +143,15 @@
             on the next reload.
           </p>
           <div class="gallery-grid">
-            <figure>
+            <figure data-dust="kitty">
               <img src="/projects/markdots-kitty.webp" width="2464" height="1486" loading="lazy" decoding="async" alt="kitty terminal running fastfetch on an Arch Linux Hyprland desktop, with a dusk-cloud wallpaper behind it.">
               <figcaption>kitty + fastfetch on the dusk-cloud desktop</figcaption>
             </figure>
-            <figure>
+            <figure data-dust="wofi">
               <img src="/projects/markdots-wallpaper-selector.webp" width="1737" height="1134" loading="lazy" decoding="async" alt="A wofi dropdown titled Select wallpaper over the Hyprland desktop, listing wallpaper filenames with the first one highlighted.">
               <figcaption>Wallpaper selector (wofi menu)</figcaption>
             </figure>
-            <figure>
+            <figure data-dust="wofi">
               <img src="/projects/markdots-wofi.webp" width="1390" height="1048" loading="lazy" decoding="async" alt="A wofi app launcher over the Hyprland desktop, listing Mozilla Firefox, Steam, Thonny, VSCodium, Chromium, Spotify and Volume Control with coloured application icons.">
               <figcaption>wofi app launcher</figcaption>
             </figure>
@@ -254,7 +254,7 @@
               <h3>kitty <span class="md-tag">terminal</span></h3>
               <p>GPU-accelerated terminal. JetBrains Mono, ligatures on, palette imported directly from the pywal cache.</p>
             </li>
-            <li>
+            <li data-dust="wofi">
               <h3>wofi <span class="md-tag">launcher</span></h3>
               <p>Minimal app launcher. Theme pulls from <code>~/.cache/wal/colors-waybar.css</code>, the same file the bar uses, so it always matches the rest of the rice.</p>
             </li>
@@ -275,7 +275,7 @@
                 <td><kbd>SUPER</kbd>+<kbd>Q</kbd></td>
                 <td>Open kitty terminal</td>
               </tr>
-              <tr>
+              <tr data-dust="wofi">
                 <td><kbd>SUPER</kbd>+<kbd>A</kbd></td>
                 <td>Open wofi launcher</td>
               </tr>
@@ -283,11 +283,11 @@
                 <td><kbd>SUPER</kbd>+<kbd>C</kbd></td>
                 <td>Close focused window</td>
               </tr>
-              <tr data-dust="bar">
+              <tr data-dust="workspaces">
                 <td><kbd>SUPER</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td>
                 <td>Jump to workspace</td>
               </tr>
-              <tr data-dust="bar">
+              <tr data-dust="workspaces">
                 <td><kbd>SUPER</kbd>+<kbd>SHIFT</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td>
                 <td>Move window to workspace</td>
               </tr>
@@ -295,7 +295,7 @@
                 <td><kbd>SUPER</kbd>+<kbd>SHIFT</kbd>+<kbd>S</kbd></td>
                 <td>Region screenshot (hyprshot)</td>
               </tr>
-              <tr data-dust="pywal palette">
+              <tr data-dust="wofi pywal palette">
                 <td><kbd>SUPER</kbd>+<kbd>W</kbd></td>
                 <td>Pick a wallpaper &amp; re-theme (<kbd>R</kbd> for a random one)</td>
               </tr>

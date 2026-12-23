@@ -207,7 +207,7 @@
             <ul class="stat-tiles" aria-label="Project at a glance">
               <li><span class="st-num">775</span><span class="st-lbl">lines of Python</span></li>
               <li><span class="st-num">0</span><span class="st-lbl">deps beyond stdlib</span></li>
-              <li data-dust="title status gutter"><span class="st-num">16</span><span class="st-lbl">ANSI colour slots</span></li>
+              <li data-dust="title status gutter current"><span class="st-num">16</span><span class="st-lbl">ANSI colour slots</span></li>
               <li><span class="st-num">2</span><span class="st-lbl">files to read</span></li>
             </ul>
           </section>
@@ -306,13 +306,13 @@
 # slots 0-15 of the terminal's palette, -1 for its own default
 
 [colors]
-title_bg = 1
-title_fg = 0
-status_bg = 1
-status_fg = 0
-gutter_bg = -1
-gutter_fg = -1
-gutter_current = 1
+<span data-dust="title">title_bg = 1
+title_fg = 0</span>
+<span data-dust="status">status_bg = 1
+status_fg = 0</span>
+<span data-dust="gutter current">gutter_bg = -1
+gutter_fg = -1</span>
+<span data-dust="current">gutter_current = 1</span>
 selection_bg = 6
 selection_fg = 0</code></pre>
 
