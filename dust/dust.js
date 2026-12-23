@@ -279,7 +279,7 @@
   let offset = [0, 0, 0], offsetTo = [0, 0, 0], size = 1, sizeTo = 1, seen = true, builtAt = 0;
   const quiet = new Float32Array(20);
   function measure(name) {
-    const r = askRoom(name);
+    const r = strip || askRoom(name);
     if (!r) return null;
     const [x0, y0] = toDust(r.left, r.top), [x1, y1] = toDust(r.right, r.bottom);
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(0.2, x1 - x0), h: Math.max(0.2, y0 - y1) };
@@ -416,6 +416,7 @@
   async function show(name) {
     if (name === asked) return;
     asked = name;
+    bring();
     try { await needs(name); if (lacking.delete(name)) shapes.delete(name); } catch (e) { lacking.add(name); console.warn('dust:', e); }
     if (asked !== name || stopped) return;
     if (!innerWidth) { addEventListener('resize', () => { if (asked === name) { asked = null; show(name); } }, { once: true }); return; } // a tab opened in the background may not have a size yet
@@ -485,6 +486,7 @@
       if (Math.abs(innerWidth - lastWidth) > 1 || Math.abs(innerHeight - lastHeight) > 120) {
         lastWidth = innerWidth;
         lastHeight = innerHeight;
+        bring();
         WORDS.forEach((k) => shapes.delete(k));
         if (WORDS.has(scene)) upload(true);
       }
@@ -571,9 +573,24 @@
   addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch' && e.isPrimary ? [e.clientX, e.clientY] : null; }, true);
   addEventListener('pointerup', (e) => { // a finger that scrolls ends in pointercancel
     if (!finger || e.pointerType !== 'touch' || Math.hypot(e.clientX - finger[0], e.clientY - finger[1]) > 10) return;
-    tapped = !!dusty(e) && dusty(e) !== pointedAt && inView() && !e.target.closest('.contrib-cell, .day-pop'); // a day opens its popup, which lights it
+    tapped = !!dusty(e) && dusty(e) !== pointedAt && !e.target.closest('.contrib-cell, .day-pop'); // a day opens its popup, which lights it
+    const away = tapped && (!!strip || !inView());
+    if (away && e.target.closest('a, button, input, select, textarea, label, summary, canvas, img, [tabindex="0"], .js-copy')) tapped = false; // that does something of its own
     pointAt(tapped ? e : null);
+    bring(away && tapped && glowTo ? e.clientY : 0);
   });
+  // Further down a page on a phone the shape has scrolled away: then a strip of it comes to the line you tapped,
+  // under the bar or, for a line near the top, along the bottom. The next tap or a scroll sends it back
+  let strip = null;
+  function bring(y) {
+    if (!y && !strip) return;
+    const bar = document.getElementById('bar')?.offsetHeight || 0, tall = bar + Math.max(150, innerHeight * 0.3), low = y < tall + 60;
+    strip = y ? { left: 0, right: innerWidth, top: low ? innerHeight - tall + bar : bar, bottom: (low ? innerHeight : tall) - 16, y: scrollY } : null;
+    root.classList.toggle('brought', !!strip);
+    if (strip) { root.style.setProperty('--from', `${low ? strip.top - 16 : 0}px`); root.style.setProperty('--to', `${low ? innerHeight + 32 : tall}px`); }
+    settle(true);
+    if (!seen) offset = [0, 1.6, 0]; // back above the window, to come in from there
+  }
 
   /* ------------------------------------------------------------------
      Two pages talk to their shape: the die lands on what dice-bot rolled, and
@@ -857,7 +874,7 @@
     if (!drawn && ++painted === 2) { drawn = true; root.classList.add('dusted'); }
   }
   let drawn = false, painted = 0;
-  addEventListener('scroll', () => { if (root.classList.contains('desk')) return; settle(); if (tapped && !inView()) { tapped = false; pointAt(); } }, { passive: true });
+  addEventListener('scroll', () => { if (root.classList.contains('desk')) return; settle(); if (tapped && (strip ? Math.abs(scrollY - strip.y) > 30 : !inView())) { tapped = false; pointAt(); bring(); } }, { passive: true });
 
   window.Dust = {
     ok: true,

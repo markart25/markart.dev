@@ -103,6 +103,9 @@ html.desk, html.desk body { height: 100%; overflow: hidden; }
 .dusted #dust { opacity: 1; } /* until something is drawn it would be a black window */
 #dust:active { cursor: grabbing; }
 html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
+/* a strip of it over the page, for a line you tapped further down (bring in dust.js) */
+.brought #dust { z-index: 50; clip-path: inset(var(--from) 0 max(0px, 100% - var(--to))); -webkit-mask: linear-gradient(transparent var(--from), #000 calc(var(--from) + 2rem) calc(var(--to) - 2rem), transparent var(--to)); mask: linear-gradient(transparent var(--from), #000 calc(var(--from) + 2rem) calc(var(--to) - 2rem), transparent var(--to)); animation: brought 0.22s ease-out; }
+@keyframes brought { from { opacity: 0; } }
 /* on phones the dust lies under the page, so the page hands sideways swipes on to it; not once you have zoomed in, when they move the view */
 html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
 /* no WebGL: the wallpaper as a picture, faded so words can stand on it. Big screens fade it most at the sides, where the words are, and beside a page they don't */
@@ -734,11 +737,19 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
    zoomed: this has to beat every component's own size */
 @media (pointer: coarse) {
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem) !important; }
-  .doc-foot > span:last-child, .hello-hint, .launch-foot { display: none; } /* keyboard hints mean nothing here */
+  .doc-foot > span:last-child, .hello-hint, .launch-foot, .for-keys, :is(.btn-ghost, .demo-btn:not([data-act="narrower"], [data-act="wider"])) kbd { display: none; } /* keyboard hints mean nothing here */
   html.desk .tl-list li { line-height: 1.5rem; } html:not(.desk) .tl-list li { line-height: 1.8; } .sol-link, .repo-page { padding-block: 4px; } /* room for a thumb */
   :is(.site-foot, .doc-foot, .clog li) a, .os-switch button { padding-block: 8px; margin-block: -8px; }
   .copy-btn::after { content: ""; position: absolute; inset: -7px -7px -9px -12px; }
   .demo input[type="range"] { height: 2.25rem; }
+  :where(article, .activity-body) a:not([class], :has(img)) { padding-block: 5px; margin-block: -5px; }
+  .mc-chips { gap: 0.55rem; } .mc-chips button { padding-block: 0.65rem; }
+  html.desk .doc-toc a { padding-block: 5px; }
+  html.desk :is(.bar-nav a, .bar-mod, .bar-logo) { position: relative; } html.desk :is(.bar-nav a, .bar-mod, .bar-logo)::after { content: ""; position: absolute; inset: -6px 0; }
+  /* as big as they were to look at, and 44 or so to hit */
+  :is(.demo-btn, .win-btn, .seg button) { position: relative; }
+  :is(.demo-btn, .win-btn, .seg button)::before { content: ""; position: absolute; inset: -4px 0; }
+  :is(.wh-right .win-btn, .seg button)::before { inset: -8px 0; }
 }
 /* Windows' high contrast: what says something with colour keeps its own */
 @media (forced-colors: active) {

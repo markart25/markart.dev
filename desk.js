@@ -127,7 +127,10 @@
      ------------------------------------------------------------------ */
   // Two things can be on screen: the home page, and one page beside or over it.
   // The home page stays in the document while you read, so going back is instant.
+  // what speaks of clicking or pointing says it for a finger: data-tap="tap one"
+  const forFinger = (el) => { if (matchMedia('(pointer: coarse)').matches) el?.querySelectorAll('[data-tap]').forEach((n) => { n.textContent = n.dataset.tap; }); };
   let home = body.classList.contains('home') ? document.querySelector('main') : null;
+  forFinger(home);
   let page = home ? null : { path: location.pathname, el: document.querySelector('main') };
   if (page) page.el.prepend(...document.head.querySelectorAll('style')); // its own styles, so they leave with it
   const alone = 'alone' in body.dataset; // /start/: a page for a browser's home button, nothing swaps in or out
@@ -335,6 +338,7 @@
       const scripts = [...doc.querySelectorAll('body > script')];
       if (!pop) { saveScroll(); history.pushState(null, '', url.pathname + url.search); }
       home = el;
+      forFinger(home);
       leave(true);
       body.classList.add('home');
       barEl.after(home);
@@ -470,6 +474,7 @@
       return ask;
     };
     Desk.page = { el, signal };
+    forFinger(el);
     markSection(body.dataset.ws || sectionFor(clean(p.path)));
     Dust.show(shapeFor(el, p.path));
     // so Space and Page Down scroll it right away

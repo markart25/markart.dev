@@ -51,7 +51,7 @@ html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; backgrou
 .st-errors:empty { display: none; }
 
 @media (max-width: 35em) { .st-search { grid-template-columns: 1fr; } .st-search select { padding-block: 0.7rem; } .st-link { grid-template-columns: 1fr auto; } .st-link kbd { display: none; } .st-host { max-width: 9rem; } }
-@media (pointer: coarse) { .st-link kbd { visibility: hidden; } .st-ghost { font-size: 1rem; } } /* what is typed is 16px there too (style.css) */
+@media (pointer: coarse) { .st-help summary { padding-block: 0.7rem; margin-block: -0.7rem; } .st-link kbd { visibility: hidden; } .st-ghost { font-size: 1rem; } } /* what is typed is 16px there too (style.css) */
 @media (max-height: 50em) { /* a laptop: the editor has to fit under the clock */
   .desk .st-page { gap: 1.2rem; }
   .desk .st-now { gap: 0.9rem; }
