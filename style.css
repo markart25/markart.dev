@@ -607,14 +607,14 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .js #sol-stats[hidden] { display: grid !important; visibility: hidden; }
 .js #sol-list:not(:has(details)), .js .wg:empty { min-height: 100vh; }
 .sol { border-top: 1px solid var(--border); }
-.sol summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.6rem 0; cursor: pointer; list-style: none; }
+.sol summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.6rem 0; background: linear-gradient(var(--c), var(--c)) 0 100% / var(--long) 2px no-repeat; cursor: pointer; list-style: none; }
 .sol summary::-webkit-details-marker { display: none; }
 .sol summary:hover .sol-title { color: var(--accent); }
 .sol-title { font-weight: 500; }
 .sol-title::before { content: "+"; display: inline-block; width: 1.1em; color: var(--accent); }
 .sol[open] .sol-title::before { content: "–"; }
 .sol-meta { color: var(--muted-soft); font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sol-body { padding: 0 0 1rem 1.1em; }
+.sol-body { padding: 0.5rem 0 1rem 1.1em; }
 .sol-link { display: inline-block; margin: 0 1.2rem 0.5rem 0; font-size: 0.875rem; }
 .sol-body .pre-wrap { margin: 0; }
 .sol-code { font-size: 0.78125rem; tab-size: 4; }

@@ -36,13 +36,18 @@
   };
   for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { wanted = null; }, { passive: true, signal }); // you have moved on
 
+  // each has a piece of the cube in the dust, and a line under it as long as its code
+  const piece = (r) => `piece-${rows.indexOf(r) % 24}`, longest = Math.max(...rows.map((r) => r.lines));
+  stats.firstElementChild.dataset.dust = rows.map(piece).join(' ');
   let turn = 0;
   for (const [name, list] of groups) {
     const h = document.createElement('h2'); h.textContent = name;
     h.id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    h.dataset.dust = list.map(piece).join(' ');
     h.style.setProperty('--c', `var(--c${++turn % 5})`);
     if (location.hash === `#${h.id}`) requestAnimationFrame(() => h.scrollIntoView());
     const box = make('div', 'sol-group');
+    box.style.setProperty('--c', `var(--c${turn % 5})`);
     host.append(h, box);
     for (const r of list) {
       const s = document.createElement('summary');
@@ -52,6 +57,8 @@
       if (r.link) { const a = make('a', 'sol-link', 'the problem'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; body.prepend(a); }
       const d = make('details', 'sol', s, body);
       d.id = r.file.replace(/\.\w+$/, '').replace('/', '-');
+      s.dataset.dust = piece(r);
+      s.style.setProperty('--long', `${r.lines / longest * 100}%`);
       share.href = `#${d.id}`;
       share.addEventListener('click', (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -61,6 +68,7 @@
         Desk.copyAddress();
       });
       d.addEventListener('toggle', async () => {
+        window.Dust?.hold([...host.querySelectorAll('.sol[open] > summary')].map((el) => el.dataset.dust)); // its piece stays in front while you read it
         if (!d.open || d.dataset.loaded) return;
         d.dataset.loaded = '1';
         try {

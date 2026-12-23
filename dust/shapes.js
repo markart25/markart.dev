@@ -179,7 +179,7 @@ window.DustShapes = (() => {
   const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null;
+  let wall = null, land = null, days = [], shelf = [], doing = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there.
@@ -1090,19 +1090,25 @@ window.DustShapes = (() => {
       ]);
     },
     /* ---------- the pages under elsewhere/ ---------- */
-    // an hourglass: the sand on top runs through the neck onto the heap
+    // an hourglass: the sand on top runs through the neck onto the heap. It lies in layers, one for each
+    // thing on the page, in the same order and colours
     '/now/'() {
       // today: how much of the UK's day has run through
       const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).split(':').map(Number), gone = (h * 60 + m) / 1440;
       const above = 0.05 + 0.6 * (1 - gone), below = 0.07 + 0.52 * gone;
       const radius = (y) => 0.05 + 0.5 * Math.pow(Math.min(1, Math.abs(y) / 0.78), 0.72);
       const round = (y, r) => { const a = rnd() * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+      const n = doing.length || 1, sand = (up, at) => () => { // k: how far from its tip, 1 where it is widest
+        const t = Math.sqrt(rnd()) * n, i = Math.floor(t), k = (i + 0.12 + (t - i) * 0.76) / n, one = up ? n - 1 - i : i, [y, r] = at(k);
+        if (doing[one]) piece = named(doing[one]);
+        dot(...round(y, r * (rnd() < 0.6 ? 1 : Math.sqrt(rnd()))), (one + 1) % 5 / 4, 0.9, 0.1);
+      };
       return build([
         [30, () => { const y = between(-0.8, 0.8); dot(...round(y, radius(y)), 0.35 + y * 0.2, 0.62, 0.05); }],
         [16, () => dot(...round(side() * between(0.8, 0.9), Math.sqrt(between(0.55, 1)) * 0.64), 0.6, 1.1, 0.1)],
         [10, () => { const k = upTo(3) / 3 * TAU; dot(Math.cos(k) * 0.6 + fuzz() * 0.02, between(-0.8, 0.8), Math.sin(k) * 0.6 + fuzz() * 0.02, 0.5, 1, 0.1); }],
-        [6 + 26 * (1 - gone), () => { const y = above * Math.cbrt(rnd()); dot(...round(y, radius(y) * 0.92 * Math.sqrt(rnd())), 0.95, 1.4, 0.2); }],
-        [6 + 26 * gone, () => { const r = Math.sqrt(rnd()) * 0.5; dot(...round(-0.78 + rnd() * below * (1 - r / 0.52), r), 0.95, 1.4, 0.2); }],
+        [6 + 26 * (1 - gone), sand(true, (k) => [above * k, radius(above * k) * 0.92])],
+        [6 + 26 * gone, sand(false, (k) => [below * (1 - k) - 0.78, k * 0.5])],
         [3, () => dot(fuzz() * 0.016, between(below - 0.8, 0.05), fuzz() * 0.016, 1, 1.7, 0.2)],
         [5, () => dot(...round(fuzz() * 0.02, between(1, 1.25)), rnd(), 0.6, 0.1, 3)],
       ]);
@@ -1205,7 +1211,8 @@ window.DustShapes = (() => {
         [12, () => { const a = rnd() * TAU, r = between(1.02, 1.3); dot(Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.12, rnd(), 0.5, 0.1); }],
       ]);
     },
-    // a puzzle cube, its top layer turning
+    // a puzzle cube, its top layer turning. A piece of it for each solution on the page: eight round
+    // the middle layer, then the bottom one, then the top
     '/solutions/'() {
       const s = 0.42, colours = [0.05, 0.3, 0.52, 0.76, 1, 0.42];
       return build([
@@ -1217,6 +1224,8 @@ window.DustShapes = (() => {
           const p = [0, 0, 0];
           p[axis] = (f < 3 ? 1 : -1) * s * 1.5; p[(axis + 1) % 3] = u * s + a; p[(axis + 2) % 3] = v * s + b;
           const c = (u * 2 + v * 5 + f * 3 + 20) % 7 < 2 ? colours[(f + 2) % 6] : colours[f];
+          const [x, y, z] = p.map((q) => Math.sign(Math.round(q / s)));
+          if (x || z) piece = named(`piece-${(3 - y) % 3 * 8 + Math.round(Math.atan2(x, z) / TAU * 8 + 8) % 8}`);
           dot(...p, c, edge ? 1.4 : 1, edge ? 0.2 : 0.1, p[1] > s * 0.5 ? 1 : 0);
         }],
       ]);
@@ -1323,7 +1332,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];

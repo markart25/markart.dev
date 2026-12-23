@@ -37,6 +37,8 @@ Prefer this to made-up detail. The shapes that read their page's HTML are in `RE
 From the page:
 
 - shelf: the titles on it
+- now: a layer of sand for each thing on it
+- solutions: a piece of the cube for each
 - agent-debate: a strand for each statement in the debate
 - prompt-expander: a dash for each word of the prompt
 

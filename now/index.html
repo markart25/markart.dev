@@ -28,6 +28,7 @@
     .now-lane { margin: 1.4rem 0 1.6rem; }
     .now-item { padding: 1.3rem 0 1.1rem; border-top: 2px solid var(--c); }
     .now-item .now-tag { color: var(--muted); font-size: 0.9375rem; }
+    .now-tag a:not(:hover) { color: inherit; font-weight: inherit; text-decoration-color: var(--border-strong); } /* one of four labels, not louder than the other three */
     .now-item h2 { margin: 0.1rem 0 0.4rem; }
     .now-item p { margin: 0.4rem 0; }
     html:not(.desk) article .now-item h2 { scroll-margin-top: calc(var(--bar-h) + 2.6rem); } /* a link to it shows the word above it too */
@@ -87,7 +88,8 @@
                - <span class="now-tag"> is the small label, one or two words: Studying,
                  School, Reading, Playing, Building, Writing…
                - "updated …", just above, is <span class="now-stamp">: change it by hand
-                 when you make real changes. -->
+                 when you make real changes.
+               - The hourglass follows by itself: a layer of sand for each, named by its <h2>. -->
 
           <div class="now-lane">
 

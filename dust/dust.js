@@ -414,6 +414,7 @@
   const text = (el, k) => (k ? el.querySelector(k) : el)?.textContent.trim() || '', words = (s) => s.split(/\s+/).filter(Boolean).length;
   const READS = {
     '/shelf/': (doc) => ({ shelf: [...doc.querySelectorAll('.shelf > li')].map((li) => ({ kind: text(li, '.sh-kind').toLowerCase(), title: text(li, '.sh-title') })).filter((t) => t.title) }),
+    '/now/': (doc) => ({ doing: [...doc.querySelectorAll('.now-item')].map((el) => text(el, 'h2')) }),
     '/resources/agent-debate/': (doc) => ({ debate: [...doc.querySelectorAll('.db-transcript [data-dust]')].map((el) => {
       const [who, round] = el.dataset.dust.split('-'), paras = [...el.querySelectorAll('p:not(.db-who)')].map((p) => words(text(p)));
       return { who, round: Number(round), paras, words: paras.reduce((a, b) => a + b, 0) };
@@ -590,8 +591,8 @@
     return true;
   }
   let pointedAt = null, pointedSince = 0, held = null; // held: { on: the shape it is for, names, rest }
-  const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title')?.textContent.trim()]; // things on the shelf go by their title
-  const dusty = (e) => e?.target.closest?.('[data-dust], .shelf > li') || null;
+  const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title, h2')?.textContent.trim()]; // things on the shelf and on /now/ go by their title
+  const dusty = (e) => e?.target.closest?.('[data-dust], .shelf > li, .now-item') || null;
   const pointAt = (e) => {
     const el = dusty(e);
     if (el === pointedAt) return;
@@ -599,9 +600,10 @@
     pointedSince = performance.now();
     relight();
   };
-  // what is pointed at, or else what is held
+  // what is pointed at, or the line around it, or else what is held
   function relight() {
-    if (!pointedAt?.isConnected || !light(namesOf(pointedAt))) light(held?.names, held?.rest);
+    for (let el = pointedAt?.isConnected && pointedAt; el; el = dusty({ target: el.parentElement })) if (light(namesOf(el))) return;
+    light(held?.names, held?.rest);
   }
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
   document.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) pointAt(e); });
@@ -721,6 +723,7 @@
   const terrain = sway(0.55, 0, 0.45, 0.13);
   let facing = -0.85, globe = 0; // the two globes, see STEP
   const PATCH = [Math.PI / 4, Math.PI / 2], tumbled = [...PATCH]; // the tennis ball, turned so that the pull request's patch is in front
+  let cube = 0.7; // the puzzle cube on /solutions/
   let crowded = false; // the n-body shape is the demo's own bodies now
   const TURN = {
     about: () => mul(rx(0.62), ry(facing)),
@@ -747,7 +750,7 @@
     '/now/': (t) => mul(rx(0.16), ry(t * 0.2)),
     '/devices/': sway(0.24, -0.3, 0.28, 0.2),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
-    '/solutions/': (t) => mul(rx(0.52), ry(0.7 + t * 0.14)),
+    '/solutions/': () => mul(rx(0.52), ry(cube)),
     '/wallpapers/': sway(0.04, 0, 0.3, 0.25),
     '/resources/': sway(0.78, 0, 0.4, 0.2),
     '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),
@@ -783,6 +786,11 @@
     },
     '/handheld-gps/'(dt, still) { // goes round and round. At -1 the summit is a little right of the middle, so the pin is seen from the side
       if (!still) globe += lit.includes('summit') ? shortest(globe, -1) * eased(dt, 2.5) : dt * 0.12;
+    },
+    '/solutions/'(dt, still) { // the piece of the solution you point at comes to the front
+      const n = lit.length === 1 && lit[0].match(/^piece-(\d+)$/);
+      if (n) cube += shortest(cube, n[1] / -8 * TAU - (n[1] > 15 ? quarter(T) : 0)) * (still ? 1 : eased(dt, 2.5)); // the top layer has turned meanwhile
+      else if (!still) cube += dt * 0.14;
     },
     '/tennis/'(dt, still) {
       if (!still) for (let i = 0; i < 2; i++) tumbled[i] += lit.includes('flag') ? shortest(tumbled[i], PATCH[i]) * eased(dt, 2.5) : dt * [0.35, 0.5][i];
