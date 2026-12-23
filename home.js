@@ -89,7 +89,7 @@
       } else { const r = section.querySelector('.side-r > .in'); if (r) { r.scrollTop = 0; rise(r.querySelector('.pv.is-shown')); } }
       main.dataset.at = section.id;
       if (!Desk.reading) address(section.id, step, push);
-    }
+    } else if (step.row && !moved) rise(section.querySelector('.pv.is-shown'));
     if (!Desk.reading) { Desk.markSection(section.id); document.body.dataset.ws = section.id; Dust.show(step.shape); }
     // the keys stay with what is shown: the row, so Tab goes on from there
     if (focus || leaving || (Desk.roomy() && document.activeElement?.matches('.prow'))) ((Desk.roomy() && step.row) || section).focus({ preventScroll: true });
@@ -213,7 +213,7 @@
     const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y, across = Math.abs(dx) > Math.abs(dy);
     if (Math.max(Math.abs(dx), Math.abs(dy)) > 60 && performance.now() - touch.at < 800 && (across || !(dy < 0 ? touch.down : touch.up))) {
       if (Desk.roomy()) step(-Math.sign(across ? dx : dy));
-      else if (across) { // stacked: sideways, to the next one in the same list
+      else if (Math.abs(dx) > Math.abs(dy) * 2) { // stacked: sideways, to the next one in the same list
         const i = steps.findIndex((s) => s.row?.dataset.slug === touch.pv.dataset.slug), to = i - Math.sign(dx);
         if (steps[to]?.section === steps[i].section) choose(to);
       }
@@ -221,12 +221,18 @@
     touch = null;
   }, { passive: true });
 
+  let goal = 0, went = -1e3; // the section j or k is still scrolling to
   addEventListener('keydown', (e) => {
     if (busy() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     const k = e.key, go = (i) => { e.preventDefault(); show(i, { focus: true }); };
     if (/^[1-7]$/.test(k)) { e.preventDefault(); showSection(ids[k - 1], { push: true, focus: true }); return; }
-    if (!Desk.roomy()) return;
     if (k === 'Enter' && steps[cur].row && !e.target.closest('a, button')) { e.preventDefault(); Desk.visit(steps[cur].row.href); return; }
+    if (!Desk.roomy()) { // the page itself scrolls: j and k go by section, the arrows along its row of names
+      const d = { j: 1, ArrowRight: 1, k: -1, ArrowLeft: -1 }[k], to = steps[cur + d], here = performance.now() - went < 700 ? goal : ids.indexOf(steps[cur].section.id);
+      if (k.length > 1) { if (to?.row && to.section === steps[cur].section) { e.preventDefault(); if (e.target.matches('.prow')) to.row.focus({ preventScroll: true }); to.row.click(); } }
+      else if (ids[here + d]) { goal = here + d; went = performance.now(); showSection(ids[goal]); }
+      return;
+    }
     if (k === ' ' && e.target.closest('button, summary')) return;
     const box = document.activeElement?.closest?.('.in');
     const down = k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey), up = k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey);

@@ -205,7 +205,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
    3 · projects and 4 · research: names on the left, the chosen one on the right
    ===================================================================== */
 .desk .ws-projects { --lw: 18.125rem; --rw: min(29vw, 25.625rem); }
-.desk .ws-research { --lw: min(25vw, 20.625rem); --rw: min(30vw, 27.5rem); }
+.desk .ws-research { --lw: min(28vw, 20.625rem); --rw: min(30vw, 27.5rem); }
 .prow { color: var(--muted); text-decoration: none; }
 .pr-desc, .pr-tag, .ws-research .r-tags, .rlist .r-q { display: none; }
 .desk .prow { position: relative; display: flex; align-items: center; padding: clamp(1px, 0.4vh, 5px) 0; font-weight: 500; font-size: 1rem; line-height: 1.375rem; transition: color 0.2s, font-size 0.35s var(--ease-out); }
@@ -233,6 +233,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .plist-sort option { background: var(--bg-elev); color: var(--text); }
 .pv { display: none; }
 .pv.is-shown, html:not(.js) .pv { display: block; }
+.pv.is-shown { margin-top: 0 !important; } /* only one shows: the space between them would let the dust through on a phone */
 .pv-title { font-size: clamp(2rem, 3.2vw, 3.125rem); }
 .pv-q { font-weight: 600; font-size: clamp(1.5625rem, 2.2vw, 2.125rem); line-height: 1.13; letter-spacing: -0.035em; }
 .pv-desc { margin-top: 14px !important; font-size: 1.0625rem; line-height: 1.5; }
@@ -248,6 +249,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .r-note { color: var(--muted); font-size: 0.90625rem; line-height: 1.45; text-wrap: balance; }
 .r-count { display: none; }
 .r-new { display: inline-block; margin-left: 8px; color: var(--accent); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; }
+.desk .prow[aria-current] .r-new { display: none; } /* the date beside it says so, and its name keeps to one line */
 
 /* on small screens the names are a row you can push along */
 html:not(.desk) :is(.plist, .rlist) { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 0 18px; position: relative; }
