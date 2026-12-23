@@ -70,7 +70,7 @@ From the project or the world:
 | `--bg` | the ground, also from the wallpaper |
 | `--text`, `--muted`, `--muted-soft` | three strengths of text |
 | `--surface`, `--border` | mixed from the text colour, for hovers and hairlines |
-| `--well` | something sunk into the page: code, inputs |
+| `--well` | something sunk into the page: code, inputs. In a demo in the light theme it is lighter than the panel |
 | `--bg-elev` | what lies on top of the page. Lighter than the page in both themes |
 | `--good`, `--warn`, `--bad` | the same in every wallpaper |
 

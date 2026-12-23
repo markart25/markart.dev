@@ -345,7 +345,7 @@ div.compare-table { overflow-x: auto; }
 .compare-table td.yes { color: var(--good); }
 .compare-table td.no { color: var(--bad); }
 .compare-table td.ct-highlight { color: var(--text); font-weight: 500; }
-@media (hover: hover) { article tbody tr:has(td):hover > :is(td, th) { background: var(--surface); } } /* not > *: after a :has() that made Chromium style the whole document again whenever anything on it was added or taken away */
+@media (hover: hover) { article tbody tr:has(td):hover { background: var(--row, var(--surface)); border-top-color: var(--accent); } article tbody tr:has(td):hover > :is(td, th) { border-top-color: inherit; } } /* not > *: after a :has() that made Chromium style the whole document again whenever anything on it was added or taken away */
 
 /* ---------- Code and terminals ---------- */
 .pre-wrap { position: relative; margin: 1.25rem 0; }
@@ -430,6 +430,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
    Demos: small working things inside pages (/demos/*.js)
    ===================================================================== */
 .demo { margin: 1.6rem 0 2.2rem; border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+:where([data-theme="light"]) .demo { --well: var(--bg-elev); --row: var(--bg); } /* a field greyer than its panel looks switched off, and coloured words are hard to read on it */
 .demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.15rem 1rem; padding: 0.8rem 1.1rem 0; font-size: 0.84375rem; }
 .demo-head b { color: var(--accent); font-size: 0.9375rem; }
 .demo-body { padding: 0.9rem 1.1rem 1.1rem; }
@@ -454,6 +455,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .demo-stats { margin: 0; gap: 0.8rem 1.2rem; }
 .demo-stats b { font-size: 1.4rem; }
 .demo canvas { display: block; width: 100%; border-radius: var(--radius-sm); background: #000; }
+[data-theme="light"] #sat-demo canvas { background: var(--well); } /* a chart, not a screen */
 .demo select.demo-input { width: auto; padding: 0.35rem 1.9em 0.35rem 0.6rem; -webkit-appearance: none; appearance: none; background: var(--well) var(--select-arrow) right 0.6em center / 0.68em auto no-repeat; }
 .demo-bars { display: grid; gap: 0.5rem; }
 .demo-bars:empty { display: none; } /* before the button is pressed */
@@ -583,7 +585,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .wg-sw code { margin-left: 0.4rem; padding: 0; background: none; color: var(--muted); }
 .wg-acts { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .wg-acts .win-btn { padding: 0 0.56rem; font-size: 0.8125rem; }
-.wg-dialog { width: min(40rem, calc(100vw - 2rem)); max-height: calc(var(--seen, 100vh) / var(--z, 1) - 4rem); padding: 1.1rem 1.2rem; border: 0; border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--text); transform: translateY(12px); }
+.wg-dialog { width: min(40rem, calc(100vw - 2rem)); max-height: calc(var(--seen, 100vh) / var(--z, 1) - 4rem); padding: 1.1rem 1.2rem; border: 0; border-radius: var(--radius-lg); background: var(--bg-elev); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55); color: var(--text); transform: translateY(12px); }
 .wg-dialog::backdrop { background: color-mix(in oklab, var(--bg) 66%, transparent); }
 /* it comes and goes like the search box, where the browser can do that */
 .wg-dialog, .wg-dialog::backdrop { opacity: 0; transition: opacity 0.18s, transform 0.35s var(--ease-out), display 0.18s allow-discrete, overlay 0.18s allow-discrete; }

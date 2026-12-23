@@ -86,14 +86,14 @@
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = `${H}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const accent = getComputedStyle(host).getPropertyValue('--ac-dark');
-    const muted = 'rgba(255,255,255,0.6)';
+    const css = getComputedStyle(canvas), accent = css.getPropertyValue('--ac'), ground = css.backgroundColor;
+    const ink = (a) => `rgba(${window.__theme.light() ? '20,22,29' : '255,255,255'},${a})`, muted = ink(0.6);
     const T = 28, B = 38;
     const pw = W - L - R, ph = H - T - B;
     const x = (i) => L + (i + 0.5) * (pw / RATIOS.length);
     const max = Math.max(1, ...results.map((r) => r.mean));
     ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillStyle = muted; ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
+    ctx.fillStyle = muted; ctx.strokeStyle = ink(0.1); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(L, T + ph + 0.5); ctx.lineTo(W - R, T + ph + 0.5); ctx.stroke();
     ctx.textAlign = 'center';
     RATIOS.forEach((r, i) => { if (Number.isInteger(r)) ctx.fillText(String(r), x(i), H - 22); });
@@ -106,27 +106,27 @@
     // the known threshold
     const tx = L + ((4.26 - (RATIOS[0] - 0.125)) / (RATIOS[RATIOS.length - 1] - RATIOS[0] + 0.25)) * pw;
     ctx.beginPath(); ctx.moveTo(tx, T + 14); ctx.lineTo(tx, T + ph);
-    ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.stroke(); // both lines have a black edge, or they are lost on the bars
-    ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = ground; ctx.lineWidth = 3; ctx.stroke(); // both lines have an edge, or they are lost on the bars
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = ink(0.8); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = muted; ctx.fillText('4.26', tx, T + 9);
     // line: fraction satisfiable
     if (results.length) {
       ctx.beginPath();
       results.forEach((r, i) => { const y = T + ph - r.satFrac * (ph - 14); i ? ctx.lineTo(x(i), y) : ctx.moveTo(x(i), y); });
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 4.5; ctx.stroke();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = ground; ctx.lineWidth = 4.5; ctx.stroke();
+      ctx.strokeStyle = ink(1); ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = ink(1);
       results.forEach((r, i) => { ctx.beginPath(); ctx.arc(x(i), T + ph - r.satFrac * (ph - 14), 2, 0, 7); ctx.fill(); });
     }
     ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(results.length ? String(Math.round(max)) : '', 4, T + 22);
     ctx.textAlign = 'right'; ctx.fillText('100%', W - 4, T + 22); ctx.fillText('0%', W - 4, T + ph);
     if (results.length && at === null) { // what each scale counts, in the colour of what it belongs to
-      ctx.fillStyle = '#fff'; ctx.fillText('solvable', W - 4, 15);
+      ctx.fillStyle = ink(1); ctx.fillText('solvable', W - 4, 15);
       ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.fillText('guesses', 4, 15);
     }
     if (results[at]) {
       const said = say(at), half = ctx.measureText(said).width / 2;
-      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(said, Math.max(half + 4, Math.min(W - half - 4, x(at))), 15);
+      ctx.fillStyle = ink(1); ctx.textAlign = 'center'; ctx.fillText(said, Math.max(half + 4, Math.min(W - half - 4, x(at))), 15);
     }
   }
 
