@@ -12,6 +12,10 @@
 //                  stopped, 9 drifts about as loose dust.
 //                  8 + 10 × n rides on body n of a simulation (Dust.bodies)
 //
+// On paper (the light theme) bright dots are dark ink. What has to be dark, or light, in both
+// themes says how much ink it gets, below -1 where a colour of its own would be: -1 is none,
+// -2 the full colour, -3 nearly black.
+//
 // Parts can have a name: set `piece = named('gaming-pc')` before a dot. Pointing
 // at anything on the page with data-dust="gaming-pc" then lights that part up.
 //
@@ -289,9 +293,9 @@ window.DustShapes = (() => {
     about() {
       const earth = world(0.86), day = daylight();
       return build([
-        [48, () => { const p = earth.far(), d = day(p); dot(...p, 0.16 + p[1] * 0.2 + d * 0.22, 0.34 + d * 0.76, 0.08 + d * 0.12); }],
+        [48, () => { const p = earth.far(), d = day(p); dot(...p, 0.16 + p[1] * 0.2 + d * 0.22, 0.34 + d * 0.76, 0.08 + d * 0.12, 0, d * 0.36 - 2); }], // on paper too the night is the dark side
         [15, () => { const p = earth.home(); piece = named(Math.abs(Math.atan2(p[0], p[2]) + 0.07) < 0.16 ? 'uk' : 'russia'); dot(...p, 1, 1.05 + day(p) * 0.25, 0.25); }], // told apart by longitude
-        [16, () => { const p = ball(0.85), d = day(p); dot(...p, 0.05 + d * 0.1, 0.13 + d * 0.29); }],
+        [16, () => { const p = ball(0.85), d = day(p); dot(...p, 0.05 + d * 0.1, 0.13 + d * 0.29, 0, 0, d * 0.16 - 1.68); }],
         [9, () => { const [x, z] = circle(between(1.04, 1.2)); dot(...tilt([x, fuzz() * 0.012, z], 0.32), 0.6 + rnd() * 0.3, 0.55, 0.1, 3); }],
       ]);
     },
@@ -468,7 +472,7 @@ window.DustShapes = (() => {
         [40, () => {
           const n = 1 + ((rnd() * 6) | 0);
           piece = named(`face-${n}`);
-          dot(...soft(face(n, between(-s, s), between(-s, s))), n / 7, 0.42);
+          dot(...soft(face(n, between(-s, s), between(-s, s))), n / 7, 0.2, 0.5);
         }],
         [22, () => {
           const p = box(s * 2, s * 2, s * 2, 1);
@@ -678,7 +682,7 @@ window.DustShapes = (() => {
       // by the rules of eye.rs in glare: two curves for the lids, 22 spikes out of the pupil, each
       // with its own length, veins creeping in from the edges, and one glint
       const lid = (x, s) => { const k = Math.max(0, 1 - (x * x) / 1.21); return s > 0 ? 0.62 * Math.pow(k, 0.72) : -0.5 * Math.pow(k, 0.9); };
-      const iris = (a, r, ...rest) => dot(Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(0.5184 - r * r) - 0.2, ...rest, 1);
+      const iris = (a, r, colour, bright, size, own) => dot(Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(0.5184 - r * r) - 0.2, colour, bright, size, 1, own);
       const white = (x, y, ...rest) => dot(x, y, Math.sqrt(1.3 - x * x - y * y) * 0.55 - 0.33, ...rest, 2);
       const spikes = Array.from({ length: 22 }, (_, i) => [i + between(-0.15, 0.15), between(0.45, 1)]);
       const veins = [];
@@ -701,8 +705,8 @@ window.DustShapes = (() => {
           piece = named('iris');
           iris(a, r, 0.3 + r * 1.1, 0.4 + f * 0.9, f * 0.2);
         }],
-        [4, () => { piece = named('pupil'); iris(rnd() * TAU, Math.sqrt(rnd()) * 0.135, 0.8, 0.1, 0); }],
-        [1, () => { const [x, y] = circle(Math.sqrt(rnd()) * 0.02); piece = named('glint'); dot(x - 0.06, y + 0.1, 0.54, 1, 2.4, 0.4, 2); }],
+        [4, () => { piece = named('pupil'); iris(rnd() * TAU, Math.sqrt(rnd()) * 0.135, 0.8, 0.018, 0.9, -2.8); }],
+        [1, () => { const [x, y] = circle(Math.sqrt(rnd()) * 0.02); piece = named('glint'); dot(x - 0.06, y + 0.1, 0.54, 1, 2.4, 0.4, 2, -1.04); }],
         [20, () => {
           let x, y;
           do {
@@ -763,7 +767,7 @@ window.DustShapes = (() => {
       };
       const earth = world(0.58), day = daylight();
       return build([
-        [38, () => { const p = earth.any(), d = day(p); dot(...p, 0.32 + d * 0.18, 0.55 + d * 0.6, 0.05); }],
+        [38, () => { const p = earth.any(), d = day(p); dot(...p, 0.32 + d * 0.18, 0.55 + d * 0.6, 0.05, 0, d * 0.3 - 2); }],
         [14, () => dot(...ball(0.575), 0.1, 0.35, 0.05)],
         ...[0, 1.6, 3.1, 4.5].map((p, i) => [9, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
         [0.8, () => { // a pin where the demo's example fix is, the summit of Mount Everest (EXAMPLE in demos/gps.js)
@@ -868,7 +872,7 @@ window.DustShapes = (() => {
           const p = ball(0.8);
           const flag = (p[1] - p[0]) * Math.SQRT1_2 > 0.8 - 1.6 * 99 / 10224; // a round patch, as much of the ball as the pull request is of tennis: 99 lines of 10,224, without test data and Cargo.lock
           piece = named(flag ? 'flag' : 'tool');
-          dot(...p.map((x) => x * (1 + rnd() * rnd() * 0.05)), flag ? 1 : 0.3 + p[1] * 0.3, flag ? 0.9 : 0.62);
+          dot(...p.map((x) => x * (1 + rnd() * rnd() * 0.05)), flag ? 1 : 0.3 + p[1] * 0.3, flag ? 0.9 : 0.35, 0.4);
         }],
         [30, () => {
           const t = rnd() * TAU,
@@ -1283,7 +1287,7 @@ window.DustShapes = (() => {
           const c = (u * 2 + v * 5 + f * 3 + 20) % 7 < 2 ? colours[(f + 2) % 6] : colours[f];
           const [x, y, z] = p.map((q) => Math.sign(Math.round(q / s)));
           if (x || z) piece = named(`piece-${(3 - y) % 3 * 8 + Math.round(Math.atan2(x, z) / TAU * 8 + 8) % 8}`);
-          dot(...p, c, edge ? 1.4 : 1, edge ? 0.2 : 0.1, p[1] > s * 0.5 ? 1 : 0);
+          dot(...p, c, edge ? 1.4 : 0.7, edge ? 0.2 : 0.45, p[1] > s * 0.5 ? 1 : 0);
         }],
       ]);
     },

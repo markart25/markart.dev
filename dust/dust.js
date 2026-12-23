@@ -122,8 +122,9 @@
   const NOTHING = `#version 300 es
   precision lowp float; out vec4 c; void main() { c = vec4(0); }`;
   const DOTS = `#version 300 es
-  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=6) in float lit;
-  uniform float aspect, px, T, depth, glow, rest;
+  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=6) in float lit;
+  uniform float aspect, px, T, depth, solid, firm, glow, rest;
+  uniform mat3 view, part1;
   uniform vec4 quiet[5];
   out vec4 vColour;
   void main() {
@@ -134,7 +135,13 @@
     float big = step(1.9, toColour.a);
     gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.) * (1. + lit * glow * .3);
     float a = mix(.8, .1, big) * (.82 + .18 * sin(T * (1. + seed.x * 2.) + seed.y * 6.3)) * clamp(.35 + z * .6, 0., 1.35);
-    a *= depth > 0. ? mix(.22, 1.12, smoothstep(-.3, .3, aPlace.z / depth)) : 1.;
+    if (solid == 1.) a *= mix(.22, 1.12, smoothstep(-.3, .3, aPlace.z / depth));
+    else if (solid > 1. && toPlace.w < 8.5) { // n: which way its side faces. If that is away from you it is hidden, unless it is lit up
+      vec3 n = abs(toPlace.xyz);
+      n = solid > 2. ? step(max(n.yzx, n.zxy), n) * sign(toPlace.xyz) : normalize(toPlace.xyz);
+      if (toPlace.w > .5) n = part1 * n;
+      a *= mix(1., 1.1 * max(smoothstep(-.03, .12, dot(view * n, vec3(0., 0., 3.2) - aPlace) / 3.2), lit * glow * .3), firm);
+    }
     a *= mix(1., mix(rest, 1.9, lit), glow); // one part lit up, the rest dimmed
     for (int i = 0; i < 5; i++) { // fainter behind the words
       vec2 e = abs(p - quiet[i].xy) - quiet[i].zw;
@@ -284,11 +291,10 @@
      The shape: where it goes in the window, and how big
      ------------------------------------------------------------------ */
   const WORDS = new Set(['hello', 'contact', '/start/']); // drawn to fit the room, with the wallpaper across the whole window
-  const SOLID = new Set(['about', 'surface', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
+  const SOLID = { about: 1, surface: 1, '/handheld-gps/': 1, '/tennis/': 2, '/dice-bot/': 3, '/solutions/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
-  const PUSH = { '/glare/': 0, elsewhere: 0.05 }; // how hard the pointer pushes the dots, where it isn't 1: the small shapes came apart under it
+  const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
@@ -311,7 +317,12 @@
       if (asked === scene && (Math.abs(was.w - now.w) > 0.04 || Math.abs(was.x - now.x) > 0.04)) { shapes.delete(scene); upload(true); }
       offsetTo = [0, r.y - shape.room.y, 0];
       sizeTo = 1;
-    } else { offsetTo = [r.x, r.y, 0]; sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (SIZE[scene] || 1), (r.w - 0.16) / 2 / shape.reach); }
+    } else {
+      const { reach, up, down } = shape, phone = !root.classList.contains('desk'), end = r.h * 0.47;
+      const more = phone ? Math.max(1, Math.min(1.25, 0.82 / Math.max(up, down))) : 1; // on phones a low one may be wider
+      sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (SIZE[scene] || 1) * more, (r.w - (more > 1 ? 0.11 : 0.16)) / 2 / reach);
+      offsetTo = [r.x, r.y + (phone ? Math.max(0, Math.min(down * sizeTo - end, end - up * sizeTo)) : 0), 0]; // and one with a wide foot stands higher, clear of the buttons
+    }
     if (jump) { offset = [...offsetTo]; size = sizeTo; }
     const boxes = askQuiet(scene).map((e) => e?.getBoundingClientRect()).filter((b) => b?.width && b.height);
     for (let i = 0; i < 5; i++) {
@@ -325,16 +336,20 @@
      Changing shape
      ------------------------------------------------------------------ */
   const shapes = new Map();
-  // how far out a shape goes to the sides when it is turned a little, without its loose dots
-  function reachOf(place) {
-    const far = [];
+  // how far out a shape goes to the sides when it is turned a little, and up and down as a phone
+  // shows it (`low` in frame), without its loose dots and what PART puts in place (at z = 1)
+  function reachOf(name, place) {
+    const far = [], high = [], view = mul(rx(0.16), (TURN[name] || SWAY)(0));
     for (let i = 0; i < N; i += 19) {
-      const x = place[i * 4], z = place[i * 4 + 2], group = place[i * 4 + 3] % 10;
-      if (group === 8) return 1.05; // it is wherever the simulation puts it
-      if (group !== 9) far.push(group === 3 ? Math.hypot(x, z) : Math.abs(x) * 0.95 + Math.abs(z) * 0.32);
+      const x = place[i * 4], y = place[i * 4 + 1], z = place[i * 4 + 2], group = place[i * 4 + 3] % 10;
+      if (group === 8) return { reach: 1.05, up: 1.05, down: 1.05 }; // it is wherever the simulation puts it
+      if (group === 9 || z === 1) continue;
+      far.push(group === 3 ? Math.hypot(x, z) : Math.abs(x) * 0.95 + Math.abs(z) * 0.32);
+      if (group === 1 || group === 2 || group === 7) { const r = Math.hypot(x, y, z); high.push(r, -r); } else high.push(view[1] * x + view[4] * y + view[7] * z); // PART may turn it any way
     }
-    if (!far.length) return 1; // nothing but loose dots: no shape, or what it is made from didn't load
-    return Math.max(0.3, far.sort((a, b) => a - b)[Math.floor(far.length * 0.995)] * 1.05);
+    if (!far.length) return { reach: 1, up: 1, down: 1 }; // nothing but loose dots: no shape, or what it is made from didn't load
+    const [wide, long] = [far, high].map((list) => new Float32Array(list).sort()), at = (list, k) => list[Math.floor(list.length * k)] * 1.05;
+    return { reach: Math.max(0.3, at(wide, 0.995)), up: at(long, 0.995), down: -at(long, 0.005) };
   }
   const stale = (name) => GLOBES.has(name) && Date.now() - shapes.get(name)?.made > 6e5; // time has moved on
   const made = (name) => (name !== scene && stale(name) ? null : shapes.get(name));
@@ -344,7 +359,7 @@
   }
   function keep(name, s) {
     s.made = Date.now();
-    if (!s.room) s.reach = reachOf(s.place);
+    if (!s.room) Object.assign(s, reachOf(name, s.place));
     shapes.set(name, s);
     if (shapes.size > 9) shapes.delete([...shapes.keys()].find((k) => k !== name && k !== scene));
     return s;
@@ -376,8 +391,8 @@
       const own = look[i + 3];
       if (own >= 0) { c[0] = (own >> 16) / 255; c[1] = ((own >> 8) & 255) / 255; c[2] = (own & 255) / 255; } else ramp(look[i], c);
       if (paper) { // on paper, brighter means darker ink
-        const k = own >= 0 ? Math.min(1, bright) : 0.45 + Math.min(1, bright) * 0.55, dark = own >= 0 ? 0.8 : 1;
-        for (let j = 0; j < 3; j++) c[j] = 1 - (1 - c[j] * dark) * k;
+        const k = own < -1 ? -1 - own : own >= 0 ? Math.min(1, bright) : 0.45 + Math.min(1, bright) * 0.55, dark = own >= 0 ? 0.8 : 1;
+        for (let j = 0; j < 3; j++) c[j] = Math.max(0, 1 - (1 - c[j] * dark) * k);
         bright = 1;
       }
       colours[i] = c[0] * bright; colours[i + 1] = c[1] * bright; colours[i + 2] = c[2] * bright; colours[i + 3] = look[i + 2];
@@ -653,7 +668,7 @@
   }
 
   function near(el) {
-    if (root.classList.contains('desk') || (!strip && seen && Math.abs(offsetTo[1]) < 0.6)) return; // it is there to be seen
+    if (root.classList.contains('desk') || (!strip && seen && Math.abs(offsetTo[1]) < 0.64)) return; // it is there to be seen
     const r = el.getBoundingClientRect();
     tapped = true;
     bring((r.top + r.bottom) / 2);
@@ -751,7 +766,7 @@
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
     '/tennis/': () => mul(rx(tumbled[0]), ry(tumbled[1])),
     '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),
-    '/pico-adblocker/': sway(0.42, -0.4, 0.3, 0.2),
+    '/pico-adblocker/': sway(0.62, -0.4, 0.3, 0.2),
     '/handheld-gps/': () => mul(rx(0.25), ry(globe)),
     '/homeserver/': sway(0.22, -0.42, 0.32, 0.22),
     '/markart-dev/': sway(0.12, 0, 0.7, 0.35),
@@ -890,7 +905,8 @@
     for (let i = 0; i < 2; i++) wind[i] = wind[i] * stays + (moved && mouseWas ? (mouse[i] - mouseWas[i]) / n * 18 * (1 - stays) : 0);
     mouseWas = mouse;
     const across = aspect(), paper = isLight() ? 1 : 0, [mx, my] = mouse && !still ? [mouse[0] / across, mouse[1]] : [0, 0];
-    const view = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || SWAY)(T)));
+    const low = root.classList.contains('desk') ? 0 : Math.atan(offset[1] / 3.2); // on phones it stands far above the eye, and would be seen from below
+    const view = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch + low - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || SWAY)(T)));
     const room = isWord && shape.room, mid = room ? [room.x, room.y, -Math.abs(view[2]) * room.w / 2] : [0, 0, 0];
     const at = offset.map((v, i) => v + (mid[i] - view[i] * mid[0] - view[i + 3] * mid[1]) * size); // a word turns round its own middle, and steps back so that no letter leaves the window
     seenFrom = [view, at];
@@ -917,7 +933,7 @@
     dots({
       aspect: across, T, glow, rest: others, light: paper, quiet,
       px: canvas.height / 900 * (innerWidth < 900 ? 1.25 : 1.45 * Math.min(1.7, Math.sqrt(160000 / count))), // fewer dots are bigger
-      depth: SOLID.has(scene) ? size : 0,
+      depth: size, solid: SOLID[scene] || 0, firm: still || trial ? 1 : Math.min(1, age * 2), view, part1,
     });
     gl.bindVertexArray(arrays[read]);
     gl.drawArrays(gl.POINTS, 0, count);
