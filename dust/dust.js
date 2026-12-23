@@ -351,7 +351,7 @@
     const [wide, long] = [far, high].map((list) => new Float32Array(list).sort()), at = (list, k) => list[Math.floor(list.length * k)] * 1.05;
     return { reach: Math.max(0.3, at(wide, 0.995)), up: at(long, 0.995), down: -at(long, 0.005) };
   }
-  const stale = (name) => GLOBES.has(name) && Date.now() - shapes.get(name)?.made > 6e5; // time has moved on
+  const stale = (name, ms = 6e5) => GLOBES.has(name) && Date.now() - shapes.get(name)?.made > ms; // time has moved on
   const made = (name) => (name !== scene && stale(name) ? null : shapes.get(name));
   function start(name, slowly) {
     const room = WORDS.has(name) ? wordRoom(measure(name) || { x: 0, y: 0, w: 2, h: 1 }) : null;
@@ -565,6 +565,7 @@
     wake();
     if (!document.hidden && !stopped && stale(scene)) { shapes.delete(scene); upload(true); stir(); } // a tab that was left open
   });
+  setInterval(() => { if (!document.hidden && !stopped && stale(scene, 36e5)) remake(scene, {}); }, 6e4); // and one that stayed in view, or the laptop slept
   addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary && e.target.matches?.('#dust, html, body, main, .ws')) drag = { yaw, x: e.clientX, y: e.clientY, id: e.pointerId }; });
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' && !drag) return;
@@ -974,6 +975,6 @@
     room: (fn) => { askRoom = fn; },
     dim: (fn) => { askQuiet = fn; },
     swipe: (fn) => { onSwipe = fn; },
-    info: () => ({ scene, count }),
+    info: () => ({ scene, count, idle: performance.now() - awake > 30000 }),
   };
 })();

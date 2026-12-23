@@ -119,12 +119,15 @@
   let raf = 0, onScreen = true, running = !reduce.matches, until = 0; // until: a paused eye moves up to here
   let answers = !running; // still because its visitor asked for less motion, not because it was paused: it moves when they do
   const moving = () => onScreen && !document.hidden && (running || t < until);
-  function loop() {
+  let drawn = 0;
+  function loop(now) {
     raf = 0;
     if (until && t >= until && !running) { until = 0; t += 0.24; return draw(true); } // a blink takes 0.24 s: it doesn't stop with its lids half shut
     if (!moving()) return;
-    draw();
     raf = requestAnimationFrame(loop);
+    if (now - drawn < (window.Dust?.info?.().idle ? 24 : 9.5)) return; // about 60 a second on any screen, as in a terminal, and 30 once nobody has touched anything for a while, like the dust
+    drawn = now;
+    draw();
   }
   const kick = () => { if (moving() && !raf) { last = fpsClock = performance.now(); frames = 0; raf = requestAnimationFrame(loop); } };
   function setRunning(on) {

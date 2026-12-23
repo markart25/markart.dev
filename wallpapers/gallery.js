@@ -9,6 +9,7 @@
   const grid = document.getElementById('wg');
 
   const known = await fetch('/wallpapers/palettes.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (signal?.aborted) return; // closed while they were still on their way
   const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   // A picture with no strong colour (null in the file) gets its eight from the five

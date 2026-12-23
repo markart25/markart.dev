@@ -112,7 +112,7 @@
     s.replaceWith(b);
   });
   // under the title and in the list: sent from there, and the page moves to the answer
-  document.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => {
+  host.closest('main').querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => { // not in the whole document: the charts on the home page have data-say too
     send(b.dataset.say);
     fill(b.dataset.say.includes(' ') ? b.dataset.say : '');
     host.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
