@@ -178,9 +178,7 @@
   const flash = (btn, text) => { const old = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.style.minWidth = `${btn.offsetWidth}px`; btn.textContent = text; setTimeout(() => { btn.textContent = old; }, 1600); }; // as wide as it was, so the others stay put
   $('[data-save="text"]').addEventListener('click', async (e) => {
     const btn = e.currentTarget; // gone from the event by the time the copy has finished
-    let ok = false;
-    try { await navigator.clipboard.writeText(frameText()); ok = true; } catch {}
-    flash(btn, ok ? 'copied' : 'could not copy');
+    flash(btn, await Desk.copy(frameText()) ? 'copied' : 'couldn’t copy');
   });
   $('[data-save="png"]').addEventListener('click', (e) => {
     const btn = e.currentTarget;

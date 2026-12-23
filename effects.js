@@ -15,9 +15,6 @@
   initKonami();
 })();
 
-async function toClipboard(text) { // did it work?
-  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
-}
 // Enter and Space press what looks like a button but isn't one
 function pressable(el) {
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
@@ -27,13 +24,11 @@ function pressable(el) {
 function initCopyToClipboard(root) {
   if (!navigator.clipboard) return;
   root.querySelectorAll('.js-copy').forEach((el) => {
-    const text = el.dataset.copy, act = el.querySelector('.cr-act');
-    let back = 0;
+    const text = el.dataset.copy;
     el.addEventListener('click', async (e) => {
       e.preventDefault(); // the email row is a mailto: link
-      const ok = await toClipboard(text);
-      if (ok) { act.textContent = 'copied'; clearTimeout(back); back = setTimeout(() => { act.textContent = 'copy'; }, 2600); } // said where you pressed as well
-      window.Desk?.notify?.({ app: 'clipboard', title: ok ? 'copied to clipboard' : 'copy failed', body: ok ? text : '', timeout: 2600 });
+      const ok = await Desk.copy(text, el.querySelector('.cr-act'));
+      Desk.notify({ app: 'clipboard', title: ok ? 'copied to clipboard' : 'copy failed', body: ok ? text : '', timeout: 2600 });
     });
     if (el.tagName !== 'A') pressable(el);
   });
@@ -203,7 +198,7 @@ function initMailForm(root) {
     let href = body ? `${link}&body=${encodeURIComponent(body)}` : link, copied = false;
     // Browsers on Windows drop a link of over 2,048 characters without a word, and a Russian letter takes six
     if (href.length > 2000 && /Windows/.test(navigator.userAgent)) {
-      copied = await toClipboard(body);
+      copied = await Desk.copy(body);
       if (copied) href = link;
     }
     location.href = href;
@@ -216,10 +211,7 @@ function initMailForm(root) {
     if (!body || !navigator.clipboard) return;
     // no mail app: what was written can still go into webmail
     const copy = Object.assign(document.createElement('button'), { type: 'button', textContent: 'copy your message' });
-    copy.addEventListener('click', async () => {
-      copy.textContent = await toClipboard(form.elements.body.value.trim()) ? 'copied' : 'couldn’t copy';
-      setTimeout(() => { copy.textContent = 'copy your message'; }, 2600);
-    });
+    copy.addEventListener('click', () => Desk.copy(form.elements.body.value.trim(), copy));
     form.querySelector('.mf-note').replaceChildren('nothing opened? ', copy);
   });
 }

@@ -565,14 +565,12 @@
       a.title = 'Copy a link to this section';
       a.tabIndex = -1;
       a.setAttribute('aria-hidden', 'true');
-      a.addEventListener('click', async (e) => {
+      a.addEventListener('click', (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
         history.replaceState(history.state, '', `#${h.id}`);
         light(h.id);
-        let ok = false;
-        try { await navigator.clipboard.writeText(location.href); ok = true; } catch {}
-        notify({ app: 'link', title: ok ? 'link copied' : 'couldn’t copy', body: ok ? location.href.replace(/^https?:\/\//, '') : 'the link is in the address bar', timeout: 2600 });
+        copyAddress();
       });
       h.prepend(a);
     });
@@ -714,6 +712,21 @@
       const by = n.isConnected && (y - n.getBoundingClientRect().top) / zoom();
       if (by) n.animate?.({ translate: [`0 ${by}px`, '0 0'] }, { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)', composite: 'add' });
     }
+  }
+  // Text onto the clipboard. The button that asks for it says how that went, for a moment
+  async function copy(text, btn) {
+    const ok = await navigator.clipboard?.writeText(text).then(() => true, () => false) || false;
+    if (!btn) return ok;
+    btn.label ??= btn.textContent;
+    btn.textContent = ok ? 'copied' : 'couldn’t copy';
+    btn.classList.toggle('copied', ok);
+    clearTimeout(btn.back); // pressed twice
+    btn.back = setTimeout(() => { btn.textContent = btn.label; btn.classList.remove('copied'); }, 2000);
+    return ok;
+  }
+  async function copyAddress() { // as it stands in the bar
+    const ok = await copy(location.href);
+    notify({ app: 'link', title: ok ? 'link copied' : 'couldn’t copy', body: ok ? location.href.replace(/^https?:\/\//, '') : 'the link is in the address bar', timeout: 2600 });
   }
   function notify({ app = 'markart.dev', title = '', body = '', timeout = 4200 } = {}) {
     const n = document.createElement('div');
@@ -1142,9 +1155,7 @@
 
   // Copy a link to this page with the current wallpaper baked in (?wall=…)
   async function copyWallLink() {
-    const W = window.__wall, url = W.link();
-    let ok = false;
-    try { await navigator.clipboard.writeText(url); ok = true; } catch {}
+    const W = window.__wall, url = W.link(), ok = await copy(url);
     notify({
       app: 'clipboard',
       title: ok ? 'wallpaper link copied' : 'couldn’t copy the link',
@@ -1305,7 +1316,7 @@
     since, sinceData, seenUpdated, sawUpdated, stats, file,
     reduceMotion, roomy, zoom, wide, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
     SITE: { PROJECTS, RESEARCH, PAGES },
-    visit, markSection, sectionIn, stay, slips,
+    visit, markSection, sectionIn, stay, slips, copy, copyAddress,
     overlayOpen: () => !!(openOverlayEl() || document.querySelector('dialog[open], .lightbox.visible')),
     get reading() { return !!page; },
   }));

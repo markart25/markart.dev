@@ -47,20 +47,18 @@
     for (const r of list) {
       const s = document.createElement('summary');
       s.append(make('span', 'sol-title', r.title), make('span', 'sol-meta', `${r.lang} · ${r.lines} line${r.lines === 1 ? '' : 's'}`));
-      const pre = make('pre', 'sol-code src', 'loading…'), wrap = make('div', 'pre-wrap', pre);
-      const share = make('a', 'sol-link', 'copy link'), body = make('div', 'sol-body', share, wrap);
+      const pre = make('pre', 'sol-code src', 'loading…');
+      const share = make('a', 'sol-link', 'copy link'), body = make('div', 'sol-body', share, pre);
       if (r.link) { const a = make('a', 'sol-link', 'the problem'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; body.prepend(a); }
       const d = make('details', 'sol', s, body);
       d.id = r.file.replace(/\.\w+$/, '').replace('/', '-');
       share.href = `#${d.id}`;
-      share.addEventListener('click', async (e) => {
+      share.addEventListener('click', (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
         e.stopPropagation(); // desk.js would scroll to it
         history.replaceState(history.state, '', share.hash);
-        let ok = false;
-        try { await navigator.clipboard.writeText(location.href); ok = true; } catch {}
-        window.Desk?.notify?.({ app: 'link', title: ok ? 'link copied' : 'couldn’t copy', body: ok ? location.href.replace(/^https?:\/\//, '') : 'the link is in the address bar', timeout: 2600 });
+        Desk.copyAddress();
       });
       d.addEventListener('toggle', async () => {
         if (!d.open || d.dataset.loaded) return;
@@ -69,16 +67,7 @@
           const got = await fetch(`/solutions/files/${r.file}`);
           if (!got.ok) throw new Error(got.status);
           pre.textContent = (await got.text()).replace(/\s+$/, '');
-          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'copy-btn'; btn.textContent = 'copy'; // as copy.js does
-          let back = 0;
-          btn.addEventListener('click', async () => {
-            let ok = false;
-            try { await navigator.clipboard.writeText(pre.textContent); ok = true; } catch {}
-            btn.textContent = ok ? 'copied!' : 'couldn’t copy'; btn.classList.toggle('copied', ok);
-            clearTimeout(back); // pressed twice
-            back = setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
-          });
-          wrap.appendChild(btn);
+          Desk.listing(pre);
         } catch { pre.textContent = 'could not load this file'; delete d.dataset.loaded; } // opening it again tries again
         if (wanted === d) { wanted = null; d.scrollIntoView(); }
       });

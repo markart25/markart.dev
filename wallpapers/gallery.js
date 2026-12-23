@@ -104,10 +104,7 @@
       if (step) { const b = all[(all.indexOf(e.target) + step + all.length) % all.length]; b.click(); b.focus(); }
     });
     copy.addEventListener('click', async () => {
-      let ok = false;
-      try { await navigator.clipboard.writeText(code.textContent); ok = true; } catch {}
-      copy.textContent = ok ? 'copied' : 'select and copy by hand';
-      setTimeout(() => { copy.textContent = 'copy'; }, 1600);
+      if (!await Desk.copy(code.textContent, copy)) getSelection()?.selectAllChildren(code); // ready to copy by hand
     });
     d.querySelector('[data-save]').addEventListener('click', () => {
       const a = document.createElement('a');
@@ -149,10 +146,8 @@
       </div>`;
     for (const b of li.querySelectorAll('.wg-pick, .wg-use')) b.addEventListener('click', () => W.set(url, { announce: false }));
     li.querySelector('.wg-link').addEventListener('click', async () => {
-      const link = `${location.origin}/?wall=${slug}`;
-      let ok = false;
-      try { await navigator.clipboard.writeText(link); ok = true; } catch {}
-      window.Desk?.notify?.({ app: 'clipboard', title: ok ? 'wallpaper link copied' : 'couldn’t copy the link', body: ok ? `anyone opening it gets ${name} · ?wall=${slug}` : link, timeout: ok ? 3200 : 8000 });
+      const link = `${location.origin}/?wall=${slug}`, ok = await Desk.copy(link);
+      Desk.notify({ app: 'clipboard', title: ok ? 'wallpaper link copied' : 'couldn’t copy the link', body: ok ? `anyone opening it gets ${name} · ?wall=${slug}` : link, timeout: ok ? 3200 : 8000 });
     });
     li.querySelector('.wg-export').addEventListener('click', () => openExport(wall));
     grid.appendChild(li);

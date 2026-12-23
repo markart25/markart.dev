@@ -366,6 +366,11 @@ pre { overflow-x: auto; margin: 1.25rem 0; padding: 0.95rem 1.1rem; border-radiu
 article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 article pre .nw { display: inline-block; white-space: inherit; } /* a path stays whole where there is room for it */
 article pre .cm { display: inline-block; color: var(--muted); } /* a comment with no room beside its command goes under it, whole */
+/* source code in the wallpaper's colours (copy.js) */
+::highlight(code-note) { color: var(--muted-soft); }
+::highlight(code-text) { color: var(--c3); }
+::highlight(code-word) { color: var(--accent); }
+::highlight(code-number) { color: var(--c1); }
 .tm-prompt { color: var(--accent); }
 .tm-dim { color: var(--muted-soft); }
 .tm-good { color: var(--good); }

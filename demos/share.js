@@ -20,10 +20,8 @@ window.Share = (() => {
       url.searchParams.set('wall', slug(current())); // keep the wallpaper too, as the address bar does
       for (const [k, v] of Object.entries(values())) if (v) url.searchParams.set(k, v);
       url.hash = anchor;
-      let ok = false;
-      try { await navigator.clipboard.writeText(url.href); ok = true; } catch {}
-      if (window.Desk?.notify) window.Desk.notify({ app: 'clipboard', title: ok ? 'link copied' : 'couldn’t copy the link', body: ok ? 'whoever opens it sees this demo set up the same way' : url.href, timeout: ok ? 3200 : 8000 });
-      else { btn.textContent = ok ? 'copied' : 'could not copy'; setTimeout(() => { btn.textContent = 'copy link'; }, 1600); }
+      const ok = await Desk.copy(url.href);
+      Desk.notify({ app: 'clipboard', title: ok ? 'link copied' : 'couldn’t copy the link', body: ok ? 'whoever opens it sees this demo set up the same way' : url.href, timeout: ok ? 3200 : 8000 });
     });
     row.appendChild(btn);
   }

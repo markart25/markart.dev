@@ -105,7 +105,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── prev-next.js          # project pages: previous / next, commit log, size over time
 ├── research-nav.js       # research pages: previous / next
 ├── reading.js            # "n min read"
-├── copy.js               # copy buttons on code blocks
+├── copy.js               # a copy button on every code block, and colours if it is source code (class="src")
 │
 ├── mste/ markdots/ …     # project pages: each is a folder with an index.html
 ├── research/<slug>/      # research write-ups

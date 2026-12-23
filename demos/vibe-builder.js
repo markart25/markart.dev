@@ -132,14 +132,8 @@
   }
   host.addEventListener('input', build);
   host.addEventListener('change', build);
-  let back = 0;
   $('copy').addEventListener('click', async () => {
-    let ok = false;
-    try { await navigator.clipboard.writeText(out.textContent); ok = true; } catch {}
-    if (!ok) getSelection()?.selectAllChildren(out); // ready to copy by hand
-    $('copy').textContent = ok ? 'copied' : 'couldn’t copy';
-    clearTimeout(back); // pressed twice
-    back = setTimeout(() => { $('copy').textContent = 'copy'; }, 1600);
+    if (!await Desk.copy(out.textContent, $('copy'))) getSelection()?.selectAllChildren(out); // ready to copy by hand
   });
   build();
   const signal = window.Desk?.page?.signal, clock = setInterval(() => { if (!document.hidden) build(); }, 10000); // "until 18:30" is from now on
