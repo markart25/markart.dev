@@ -55,9 +55,10 @@
     // One position through all blocks, given the keys and values of the
     // positions before it. cache[l] = { k, v } hold B rows of E each.
     const h = new Float32Array(E), q = new Float32Array(E), a = new Float32Array(E), o = new Float32Array(E), mid = new Float32Array(4 * E), att = new Float32Array(B), logits = new Float32Array(V);
-    function step(id, pos, cache, last = true) { // last = false: only the positions after it need this one
+    function step(id, pos, cache, last = true, seen) { // last = false: only the positions after it need this one; seen: gets what is inside after the embedding and each block
       const x = new Float32Array(E);
       for (let i = 0; i < E; i++) x[i] = W['tok.weight'][id * E + i] + W['pos.weight'][pos * E + i];
+      seen?.(x, 0);
       for (let l = 0; l < L; l++) {
         const p = `blocks.${l}.`, iw = W[p + 'attn.in_proj_weight'], ib = W[p + 'attn.in_proj_bias'];
         const { k, v } = cache[l];
@@ -86,6 +87,7 @@
         for (let i = 0; i < 4 * E; i++) mid[i] = 0.5 * mid[i] * (1 + erf(mid[i] * Math.SQRT1_2)); // GELU
         lin(mid, W[p + 'mlp.2.weight'], W[p + 'mlp.2.bias'], E, 4 * E, o);
         for (let i = 0; i < E; i++) x[i] += o[i];
+        seen?.(x, l + 1);
       }
       return x;
     }
@@ -105,11 +107,11 @@
     function reader() {
       let ids = [], cache = fresh();
       return {
-        push(id) {
+        push(id, seen) {
           ids.push(id);
-          if (ids.length <= B) return dist(step(id, ids.length - 1, cache));
+          if (ids.length <= B) return dist(step(id, ids.length - 1, cache, true, seen));
           const win = ids.slice(-B); cache = fresh(); let x;
-          for (let t = 0; t < B; t++) x = step(win[t], t, cache, t === B - 1);
+          for (let t = 0; t < B; t++) x = step(win[t], t, cache, t === B - 1, t === B - 1 ? seen : null);
           return dist(x);
         },
       };

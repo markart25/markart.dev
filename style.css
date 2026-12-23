@@ -457,7 +457,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .sigs-table, .demo-input, .demo-text, .tp-screen { font-variant-ligatures: none; } /* -- and // are two characters */
 .demo-input, .demo-text { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--well); color: var(--text); font: 0.875rem/1.5 var(--font-mono); letter-spacing: 0; }
-.demo-text { min-height: 7.5rem; resize: vertical; }
+.demo-text { min-height: 7.5rem; max-height: 30rem; resize: vertical; field-sizing: content; }
 :is(.demo-input, .demo-text)::placeholder { color: var(--muted-soft); opacity: 1; }
 .demo-input:focus-visible, .demo-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .demo-input[aria-invalid="true"] { border-color: var(--bad); outline-color: var(--bad); }
@@ -477,6 +477,10 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .ent-heat { margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--well); font: 0.875rem/1.75 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
 .ent-heat span { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), calc(var(--a, 0) * 0.5)); border-radius: 2px; }
 .ent-heat span.on { box-shadow: 0 0 0 1.5px var(--text); }
+/* tiny-lm: over each letter a bar as high as the probe's answer (--p) and a line at the right one (--t) */
+.probe-read { max-height: none; padding-block: 1.3rem 0; line-height: 4.4rem; color: var(--muted-soft); }
+.probe-read span { padding-top: 2.7rem; background: none; }
+.probe-read span[style] { --probe: color-mix(in oklab, var(--accent) 65%, transparent); color: var(--text); background: linear-gradient(var(--text), var(--text)) left bottom calc(1.3rem + var(--t) * 0.2rem) / calc(100% - 1px) 1.5px no-repeat, linear-gradient(var(--probe), var(--probe)) left bottom 1.3rem / calc(100% - 1px) calc(var(--p) * 0.2rem) no-repeat; transition: background-size 0.3s var(--ease-out); }
 
 /* handheld GPS: the 16x2 screen and its one button */
 .gps-demo .demo-note { text-align: center; text-wrap: balance; }
@@ -527,12 +531,20 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 
 /* numbers in tables */
 .pb-table td, .pb-table thead th:not(:first-child) { text-align: right; white-space: nowrap; }
-@media (max-width: 35em) { .pb-table:not(.sc-table) tbody th { min-width: 8.5rem; } }
+@media (max-width: 35em) { /* all the columns at once: each question stands over its numbers */
+  .pb-table:not(.sc-table) tr { display: grid; grid-template-columns: 1.1fr 1.25fr 1fr 1fr 1fr; align-items: end; }
+  .pb-table:not(.sc-table) tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  .pb-table:not(.sc-table) thead th:first-child { display: none; }
+  .pb-table:not(.sc-table) td { border-top: 0; padding-top: 0.15rem; }
+  .pb-table thead th:not(:first-child) { white-space: normal; vertical-align: bottom; }
+  .pb-table :is(th, td):not(:last-child) { padding-right: 0.6rem; }
+  .probe-layers { gap: 0.35rem; } .probe-layers .demo-btn { padding-inline: 0.4rem; } /* the four on one line */
+}
 .pb-table td, .demo-stats b, .demo-bar > span:last-child, .demo-field output { font-variant-numeric: tabular-nums; }
 .pb-u { color: var(--muted-soft); font-size: 0.8125rem; }
 .sc-table :is(th:first-child, tbody th) { text-align: right; }
-.sc-bar { width: 30%; min-width: 5rem; }
-.sc-bar span { display: block; height: 0.6rem; margin-top: 0.45rem; width: var(--w); border-radius: 2px; background: var(--accent); }
+.sc-bar { width: 30%; min-width: 4rem; }
+.sc-bar span { display: block; height: 0.6rem; margin-top: 0.45rem; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--w) 100% no-repeat var(--surface-strong); } /* the whole track is the text as it is stored */
 
 /* install: "we detected…" (demos/os.js), and vibe's command builder */
 .os-pick p { margin: 0; }
@@ -736,7 +748,7 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 }
 /* Windows' high contrast: what says something with colour keeps its own */
 @media (forced-colors: active) {
-  :is(.contrib-grid, .contrib-legend .cell, .dp-sq, .wc-dots, .wg-sw i, .wgd-code i, .status-dot, .lp-dot, .m-bar, .gn-bar, .stt-lt, .stt-bars, .fb-track, .hc-track, .vc-bar, .hc-bar, .demo-bar i),
+  :is(.contrib-grid, .contrib-legend .cell, .dp-sq, .wc-dots, .wg-sw i, .wgd-code i, .status-dot, .lp-dot, .m-bar, .gn-bar, .stt-lt, .stt-bars, .fb-track, .hc-track, .vc-bar, .hc-bar, .demo-bar i, .sc-bar span),
   :is(.bar-nav a[aria-current], .seg button[aria-pressed="true"], .launch-item[aria-selected="true"], .wgd-tabs .win-btn[aria-selected="true"]),
   :is(.prow, .doc-toc a)::before, .cal-days [data-level] { forced-color-adjust: none; }
 }
@@ -783,7 +795,7 @@ html.desk .wgd-code { max-height: calc(45vh / var(--z, 1)); }
   html.desk .ws, html.desk .ws.is-active { position: static; visibility: visible; opacity: 1; }
   html.desk .ws :is(.side, .side > .in, .pv.is-shown) { position: static; zoom: 1; width: auto; max-height: none; margin: 0; overflow: visible; visibility: visible; opacity: 1; mask: none; -webkit-mask: none; }
   html.desk .ws .side > .in > * { visibility: visible; }
-  :is(.vc-bar, .hc-bar, .contrib-cell, .contrib-legend .cell, .demo-bar i, .fb-track, .fb-track i, .stt-bars, .stt-bars *, .m-bar, .m-bar i, .gn-bar) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* a chart is its colours */
+  :is(.vc-bar, .hc-bar, .contrib-cell, .contrib-legend .cell, .demo-bar i, .fb-track, .fb-track i, .stt-bars, .stt-bars *, .m-bar, .m-bar i, .gn-bar, .sc-bar span, .ent-heat span) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* a chart is its colours */
   html .side { padding: 0 0 1rem !important; background: none !important; }
   .js .hello-title { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
   .btn-primary, .btn-ghost, .demo-btn, .win-btn { background: none !important; color: #111 !important; box-shadow: inset 0 0 0 1px #999; }

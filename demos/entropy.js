@@ -126,8 +126,10 @@
     pour();
   }));
   render();
+})();
 
-  // Both boxes on this page: point at a character, tap it, or step along with the
+(() => {
+  // The boxes of coloured text here and on /research/tiny-lm/: point at a character, tap it, or step along with the
   // arrow keys, and the line that explains the colours says what that one cost.
   for (const box of document.querySelectorAll('.ent-heat')) {
     const line = box.parentNode.querySelector('[data-key]'), idle = line.textContent, NAMES = { ' ': 'space', '\n': 'new line', '\t': 'tab' };
@@ -141,7 +143,7 @@
       box.setAttribute('aria-valuetext', line.textContent);
       s?.classList.add('on');
     };
-    for (const [k, v] of Object.entries({ tabindex: 0, role: 'slider', 'aria-label': 'What each character cost', 'aria-valuemin': 0, 'aria-valuemax': box.childElementCount })) box.setAttribute(k, v);
+    for (const [k, v] of Object.entries({ tabindex: 0, role: 'slider', 'aria-label': box.getAttribute('aria-label') || 'What each character cost', 'aria-valuemin': 0, 'aria-valuemax': box.childElementCount })) box.setAttribute(k, v);
     say(null);
     box.addEventListener('pointerover', (e) => { if (e.target !== box) say(e.target); });
     box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') say(null); });

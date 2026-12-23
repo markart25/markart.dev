@@ -1,0 +1,60 @@
+// demos/probe.js — the "how many letters into the word?" probes on /research/tiny-lm/.
+//
+// The Shannon project's model (demos/shannon-model.js) reads the text. After the
+// embedding and after each block, one straight line through its 128 numbers says how
+// far into its word a letter is. The lines are the ones tools/research/probe.py fitted
+// for the table on the page, saved by it as probe.json. It never fitted them on the
+// first 32 characters of a window and counted no further than 12, so neither does this.
+
+(() => {
+  const host = document.getElementById('probe-demo');
+  if (!host || !window.ShannonModel) return;
+  const $ = (k) => host.querySelector(`[data-${k}]`);
+  const text = host.querySelector('textarea'), btn = $('run'), status = $('status'), heat = $('heat');
+  const layers = [...$('layers').children], names = layers.map((b) => b.textContent);
+  let model = null, probe = null, at = 3, run = 0, soon = 0, read = []; // read: { s: its span, t: the right answer, p: the probe's after each layer }
+  const signal = window.Desk?.page?.signal;
+  signal?.addEventListener('abort', () => { run++; clearTimeout(soon); }); // the page was closed: stop working
+
+  function show(layer) {
+    at = layer;
+    layers.forEach((b, i) => b.setAttribute('aria-pressed', i === at));
+    heat.dataset.dust = layers[at].dataset.dust;
+    for (const { s, t, p } of read) {
+      s.style.setProperty('--p', p[at].toFixed(2));
+      s.dataset.cost = `letter ${t}${t === probe.most ? ' or later' : ''} of its word, the probe says ${p[at].toFixed(1)}`;
+    }
+    const off = (l) => (read.reduce((sum, { t, p }) => sum + Math.abs(p[l] - t), 0) / read.length).toFixed(1);
+    status.textContent = read.length ? `after ${at ? names[at] : 'the embedding'} the probe is ${off(at)} letters out on average` : `type more than ${probe.skip} characters, with a word after them`;
+  }
+
+  async function go() {
+    const mine = ++run, chars = [...text.value].slice(0, model.B).map((c) => (model.stoi.has(c) ? c : '?'));
+    const reader = model.reader(), got = [], spans = [];
+    let t = 0, last = performance.now();
+    for (const [i, c] of chars.entries()) {
+      const s = document.createElement('span'), p = [];
+      s.textContent = c; s.dataset.cost = 'not probed'; spans.push(s);
+      t = /[a-z]/i.test(c) ? t + 1 : 0;
+      reader.push(model.stoi.get(c), (x, l) => { const w = probe.layers[l]; p.push(Math.min(probe.most, Math.max(0, x.reduce((sum, v, j) => sum + v * w[j], w[x.length])))); });
+      if (t && i >= probe.skip) { got.push({ s, t: Math.min(probe.most, t), p }); s.style.setProperty('--t', Math.min(probe.most, t)); }
+      if (performance.now() - last > 30) { await new Promise((r) => setTimeout(r)); if (mine !== run) return; last = performance.now(); } // let the page breathe
+    }
+    read = got; heat.replaceChildren(...spans);
+    show(at);
+  }
+
+  btn.addEventListener('click', async () => {
+    const had = document.activeElement === btn;
+    btn.disabled = true; status.textContent = 'downloading the weights (1.3 MB)…';
+    try { [model, probe] = await Promise.all([window.ShannonModel.load('/research/shannon-entropy/'), fetch('/research/tiny-lm/probe.json').then((r) => r.json())]); } catch { model = null; status.textContent = 'could not load the model'; }
+    btn.disabled = false;
+    if (!model || signal?.aborted) return;
+    btn.hidden = true;
+    for (const k of ['layers', 'heat', 'key']) $(k).hidden = false;
+    await go();
+    if (had && document.activeElement === document.body) layers[at].focus({ preventScroll: true });
+  });
+  layers.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  text.addEventListener('input', () => { clearTimeout(soon); if (model) soon = setTimeout(go, 200); });
+})();

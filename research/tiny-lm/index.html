@@ -129,6 +129,24 @@
               sentence it is, at least not one a linear probe can read.
             </li>
           </ul>
+          <figure class="demo" id="probe-demo">
+            <figcaption class="demo-head"><span><b>live</b> · how many letters into the word?</span><span>runs in your browser, nothing is sent</span></figcaption>
+            <div class="demo-body">
+              <textarea class="demo-text" aria-label="Text for the model to read" spellcheck="false" maxlength="128">Does a small model trained only to predict the next character learn the structure of language as a side effect?</textarea>
+              <div class="demo-row">
+                <button class="demo-btn primary" type="button" data-run>load the model and its probes</button>
+                <span class="demo-row probe-layers" data-layers role="group" aria-label="Read the probe after" hidden>
+                  <button class="demo-btn" type="button" data-dust="embedding-5">embedding</button>
+                  <button class="demo-btn" type="button" data-dust="block-1-5">block 1</button>
+                  <button class="demo-btn" type="button" data-dust="block-2-5">block 2</button>
+                  <button class="demo-btn" type="button" data-dust="block-3-5">block 3</button>
+                </span>
+                <span class="demo-note" data-status aria-live="polite">up to 128 characters · 1.3&nbsp;MB to download</span>
+              </div>
+              <pre class="ent-heat probe-read" data-heat aria-label="What the probe reads at each letter" hidden></pre>
+              <p class="demo-note" data-key hidden>bar = how far into its word the probe thinks each letter is, line = how far it really is (point at one for the numbers). The first 32 characters are only there for the model to read, as in the script.</p>
+            </div>
+          </figure>
           <p>
             So the answer to the question is “partly”: word-level structure shows up clearly,
             sentence-level structure hardly at all. The script is
@@ -161,5 +179,8 @@
   <script src="/effects.js?v=16"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=3"></script>
+  <script src="/demos/entropy.js?v=3"></script>
+  <script src="/demos/shannon-model.js?v=2"></script>
+  <script src="/demos/probe.js?v=1"></script>
 </body>
 </html>
