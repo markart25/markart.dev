@@ -261,6 +261,10 @@
     showSection(a.dataset.ws, { push: true, focus: a.matches(':focus-visible') }); // by keyboard, the keys go along
   });
   main.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); showSection(a.dataset.goto, { push: true, focus: a.matches(':focus-visible') }); }));
+  // "play it": the command it names, typed into the terminal
+  main.querySelectorAll('[data-type]').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); Desk.toType = a.dataset.type; Desk.typeIn?.(); }));
+  // rest on a project's name and it says what it is
+  main.querySelectorAll('.plist .prow, .tl-list a').forEach((a) => { a.title = main.querySelector(`.plist .prow[href="${a.getAttribute('href')}"] .pr-desc`)?.textContent || ''; });
   // the keys named under the buttons work with the mouse too
   main.querySelector('.hello-hint')?.addEventListener('click', (e) => {
     const key = e.target.closest('[data-key]')?.dataset.key;

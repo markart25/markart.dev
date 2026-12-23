@@ -258,7 +258,7 @@ article h2.is-landed { color: var(--text); transition-duration: 0.1s; }
 article h3 { margin: 1.8rem 0 0.5rem; font-size: 1.12rem; letter-spacing: -0.02em; }
 html:not(.desk) .meta { text-wrap: balance; } /* not "4 min read" by itself */
 html:not(.desk) :is(article h2, article .anchor) { scroll-margin-top: calc(var(--bar-h) + 1rem); }
-.anchor { scroll-margin-top: 1.4rem; }
+:is(.anchor, .demo) { scroll-margin-top: 1.4rem; }
 /* a link to the section, shown when you point at the heading (desk.js) */
 .h-link { float: left; width: 0.85em; margin-left: -0.85em; color: inherit; text-decoration: none; opacity: 0; transition: opacity 0.15s; }
 .h-link::before { content: "#"; font-weight: 400; }

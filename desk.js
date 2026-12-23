@@ -118,7 +118,8 @@
   const markSection = (id) => document.querySelectorAll('.bar-nav a').forEach((a) => {
     if (a.dataset.ws === id) {
       a.setAttribute('aria-current', 'true');
-      if (!roomy()) a.parentNode.scrollTo?.({ left: a.offsetLeft - 60, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      const nav = a.parentNode, at = (el) => el.offsetLeft - nav.offsetLeft; // the one before it stays in view: on a project's page that is "about"
+      if (!roomy()) nav.scrollTo?.({ left: Math.max(at(a.previousElementSibling || a) - 14, at(a) + a.offsetWidth + 24 - nav.clientWidth), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     } else a.removeAttribute('aria-current');
   });
 

@@ -103,7 +103,7 @@ html:not(.desk) .hello-hint { display: none; }
 .term-input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; caret-color: var(--accent); outline: none; }
 .term-input::placeholder { color: var(--muted-soft); opacity: 1; }
 @media (pointer: coarse) { .term-input::placeholder { font-size: 0.8125rem; } } /* what you type is 16px there (style.css), or iPhones zoom in; a hint can be as small as the rest, and fits */
-.term-input[placeholder="type help"]:focus::placeholder { opacity: 0; } /* a game's hints stay */
+.term-input[placeholder*=" help"]:focus::placeholder { opacity: 0; } /* a game's hints stay */
 .term-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
 .term-out .fetch-cmd { overflow-wrap: anywhere; }
 .term-grep mark { background: none; color: var(--accent); font-weight: 700; }
