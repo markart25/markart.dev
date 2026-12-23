@@ -915,7 +915,7 @@ window.DustShapes = (() => {
         [88, () => {
           const y = rnd(),
             r = end + (0.96 - end) * Math.pow(y, 2.4),
-            a = (((rnd() * 7) | 0) / 7) * TAU + y * 7 + fuzz() * 0.16;
+            a = upTo(7) / 7 * TAU + y * 7 + fuzz() * 0.16;
           if (y > 0.86) piece = named('stored'); else if (y < 0.3) piece = named('coded');
           dot(Math.cos(a) * r, y * 1.7 - 0.85, Math.sin(a) * r, y, 0.6 + (1 - y) * 0.9, 0.15, 3);
         }],
@@ -927,11 +927,11 @@ window.DustShapes = (() => {
       ]);
     },
     '/research/nbody/'() {
-      if (masses) return build([[1, () => { const i = Math.floor(rnd() * masses.length), p = ball(0.011 + masses[i] * 0.011, 0); dot(...p, 0.15 + (masses[i] - 0.5) * 0.85, 1.1, 0.1, 8 + 10 * i); }]], 0.08); // the demo's own bodies
+      if (masses) return build([[1, () => { const i = upTo(masses.length); dot(...ball(0.011 + masses[i] * 0.011, 0), 0.15 + (masses[i] - 0.5) * 0.85, 1.1, 0.1, 8 + 10 * i); }]], 0.08); // the demo's own bodies
       return build([
         [78, () => {
           const r = 0.12 + Math.pow(rnd(), 0.8) * 1.12,
-            a = ((rnd() * 2) | 0) * Math.PI - Math.log(r * 6) * 2.3 + (rnd() < 0.25 ? rnd() * TAU : fuzz() * (0.8 - 0.2 * r));
+            a = upTo(2) * Math.PI - Math.log(r * 6) * 2.3 + (rnd() < 0.25 ? rnd() * TAU : fuzz() * (0.8 - 0.2 * r));
           dot(Math.cos(a) * r, fuzz() * 0.05 * (1.3 - r), Math.sin(a) * r, 1 - r * 0.75, 1.25 - r * 0.55, rnd() * 0.4, 3);
         }],
         [18, () => {
@@ -981,27 +981,24 @@ window.DustShapes = (() => {
       // the table on the page: a column for each layer and a ball for each question, bigger the
       // further its probe got from always guessing (0) to always right (1)
       const LAYERS = ['embedding', 'block-1', 'block-2', 'block-3'], READ = [[1, 1, 1, 1], [1, 1, 1, 1], [0.04, 0.22, 0.39, 0.49], [0.38, 0.51, 0.53, 0.56], [0.12, 0.43, 0.73, 0.74], [0.01, 0.02, 0.09, 0.1]],
-        Q = READ.length, at = (l, q) => [(l - 1.5) * 0.62, (2.5 - q) * 0.27, Math.sin(l * 2 + q * 1.3) * 0.24], any = () => (rnd() * Q) | 0;
+        Q = READ.length, at = (l, q) => [(l - 1.5) * 0.62, (2.5 - q) * 0.27, Math.sin(l * 2 + q * 1.3) * 0.24];
       const shape = build([
         [46, () => {
-          const l = (rnd() * 4) | 0;
+          const l = upTo(4);
           let q, r;
-          do { q = any(); r = 0.03 + 0.06 * READ[q][l]; } while (rnd() > (r / 0.09) ** 2); // a small ball gets less dust, not brighter dust
-          const p = ball(r, 0.3), c = at(l, q);
+          do { q = upTo(Q); r = 0.03 + 0.06 * READ[q][l]; } while (rnd() > (r / 0.09) ** 2); // a small ball gets less dust, not brighter dust
           piece = named(`${LAYERS[l]}-${q + 1}`);
-          dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], l / 3, 1.35, 0.15);
+          dotAt(ball(r, 0.3), at(l, q), l / 3, 1.35, 0.15);
         }],
         [50, () => {
-          const l = (rnd() * 3) | 0, a = any(), b = any();
+          const l = upTo(3), a = upTo(Q), b = upTo(Q);
           piece = named(`${LAYERS[l + 1]}-${b + 1}`); // what goes into a ball lights up with it
           dot(...strand(at(l, a), at(l + 1, b), 0.002), (l + 0.5) / 3, a === b ? 1.4 : 0.42);
         }],
       ]);
-      // and by the row or the column. It is drawn later, so the numbers are given out here
-      LAYERS.forEach((l) => READ.forEach((_, q) => shape.names.set(`${l}-${q + 1}`, shape.names.size + 1)));
-      const group = (name, list) => shape.names.set(name, list.map((n) => shape.names.get(n)));
-      LAYERS.forEach((l) => group(l, READ.map((_, q) => `${l}-${q + 1}`)));
-      READ.forEach((_, q) => group(`question-${q + 1}`, LAYERS.map((l) => `${l}-${q + 1}`)));
+      // and by the column or the row
+      LAYERS.forEach((l) => group(shape, l, READ.map((_, q) => `${l}-${q + 1}`)));
+      READ.forEach((_, q) => group(shape, `question-${q + 1}`, LAYERS.map((l) => `${l}-${q + 1}`)));
       return shape;
     },
     '/research/scaling-laws/'() {
@@ -1010,27 +1007,27 @@ window.DustShapes = (() => {
         [48480, 3.63],
         [170688, 3.56],
         [636288, 3.15],
-      ].map(([n, b]) => [((Math.log10(n) - 4.99) / 0.82) * 0.82, ((b - 3.48) / 0.33) * 0.6, 0]);
+      ].map(([n, b]) => [Math.log10(n) - 4.99, (b - 3.48) / 0.55, 0]);
       return build([
         [30, () => {
-          const i = (rnd() * 4) | 0, p = ball(0.075, 0.4), c = D[i];
+          const i = upTo(4);
           piece = named(WIDTHS[i]);
-          dot(c[0] + p[0], c[1] + p[1], p[2], 1, 1.5, 0.2);
+          dotAt(ball(0.075, 0.4), D[i], 1, 1.5, 0.2);
         }],
         [20, () => {
-          const i = (rnd() * 3) | 0;
+          const i = upTo(3);
           piece = named(`step-${i + 1}`);
           dot(...strand(D[i], D[i + 1], 0.01), 0.75, 1.4, 0.15);
         }],
         [14, () => {
-          const i = (rnd() * 4) | 0, c = D[i];
+          const i = upTo(4), c = D[i];
           piece = named(WIDTHS[i]);
           dot(c[0] + fuzz() * 0.004, between(-0.78, c[1]), fuzz() * 0.004, 0.5, 0.8);
         }],
-        [14, () => dot(...(rnd() < 0.5 ? strand([-1, -0.78, 0], [1.05, -0.78, 0], 0.005) : strand([-1, -0.78, 0], [-1, 0.82, 0], 0.005)), 0.6, 1.2, 0.1)],
+        [14, () => dot(...strand([-1, -0.78, 0], rnd() < 0.5 ? [1.05, -0.78, 0] : [-1, 0.82, 0], 0.005), 0.6, 1.2, 0.1)],
         [18, () => {
           const v = rnd() < 0.5,
-            a = ((rnd() * 13) | 0) / 6 - 1,
+            a = upTo(13) / 6 - 1,
             b = between(-1, 1);
           dot(v ? a : b, -0.79, (v ? b : a) * 0.6, 0.2, 0.5);
         }],
@@ -1040,83 +1037,72 @@ window.DustShapes = (() => {
       if (tree) return searched(tree);
       const D = 8,
         at = (d, i) => {
-          const a = ((i + 0.5) / 2 ** d) * TAU * (d ? 1 : 0),
+          const a = (i + 0.5) / 2 ** d * TAU,
             r = d ? 0.16 + 0.9 * Math.pow(d / D, 1.15) : 0;
           return [Math.cos(a) * r, 0.86 - d * 0.205, Math.sin(a) * r];
         },
         path = [0, 1, 2, 5, 11, 22, 45, 91, 182];
       return build([
         [64, () => {
-          const d = Math.min(D - 1, (Math.sqrt(rnd()) * D) | 0),
-            i = (rnd() * 2 ** d) | 0;
+          const d = Math.floor(Math.sqrt(rnd()) * D), i = upTo(2 ** d);
           piece = named('search');
-          dot(...strand(at(d, i), at(d + 1, i * 2 + (rnd() < 0.5 ? 0 : 1)), 0.003), d / D, 0.75);
+          dot(...strand(at(d, i), at(d + 1, i * 2 + upTo(2)), 0.003), d / D, 0.75);
         }],
         [20, () => {
-          const d = 1 + ((Math.sqrt(rnd()) * D) | 0),
-            p = ball(0.017),
-            c = at(Math.min(D, d), (rnd() * 2 ** Math.min(D, d)) | 0);
+          const d = 1 + Math.floor(Math.sqrt(rnd()) * D);
           piece = named('forks');
-          dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 0.35 + (d / D) * 0.5, 1.2, 0.05);
+          dotAt(ball(0.017), at(d, upTo(2 ** d)), 0.35 + (d / D) * 0.5, 1.2, 0.05);
         }],
         [9, () => {
-          const d = (rnd() * D) | 0;
+          const d = upTo(D);
           piece = named('answer');
           dot(...strand(at(d, path[d]), at(d + 1, path[d + 1]), 0.008), 1, 1.5, 0.3);
         }],
         [3, () => {
-          const p = ball(0.05, 0.3),
-            c = at(D, path[D]);
           piece = named('answer');
-          dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 1, 1.5, 0.3);
+          dotAt(ball(0.05, 0.3), at(D, path[D]), 1, 1.5, 0.3);
         }],
       ]);
     },
     // the last year of commits as a landscape: a week across, a day deep
     activity() {
       if (!days.some((d) => d.count)) return build([], 1);
-      const C0 = days,
-        of = new Date(C0[0].date + 'T12:00Z').getUTCDay(), // weeks from Sunday, like the squares
-        mx = Math.max(...C0.map((d) => d.count)),
-        D = C0.map((d, i) => [((((i + of) / 7) | 0) / 52) * 2.3 - 1.15, (((i + of) % 7) - 3) * 0.0445 * 1.9, Math.sqrt(d.count / mx), d.level, d.date]),
-        B = D.filter((d) => d[2]);
-      let w = B.map((d) => d[2] + 0.12),
-        s = w.reduce((a, b) => a + b);
+      const from = new Date(days[0].date).getUTCDay(), most = Math.max(...days.map((d) => d.count)); // weeks from Sunday, like the squares
+      const all = days.map((d, i) => ({ ...d, x: Math.floor((i + from) / 7) / 52 * 2.3 - 1.15, z: ((i + from) % 7 - 3) * 0.0845, h: Math.sqrt(d.count / most) }));
+      const often = all.flatMap((d) => (d.h ? Array(Math.round((d.h + 0.12) * 300)).fill(d) : [])); // the higher, the more dust
       return build([
         [76, () => {
-          let k = rnd() * s,
-            i = 0;
-          while ((k -= w[i]) > 0 && i < B.length - 1) i++;
-          const [x, z, h, l, date] = B[i],
-            p = box(0.034, h * 1.05, 0.066, 0.55);
-          piece = named(date);
-          dot(x + p[0], p[1] + h * 0.525 - 0.42, z + p[2], 0.1 + l * 0.225, 0.6 + h * 0.9, 0.05);
+          const d = any(often), p = box(0.034, d.h * 1.05, 0.066, 0.55);
+          piece = named(d.date);
+          dot(d.x + p[0], p[1] + d.h * 0.525 - 0.42, d.z + p[2], 0.1 + d.level * 0.225, 0.6 + d.h * 0.9, 0.05);
         }],
         [20, () => {
-          const [x, z, , , date] = D[(rnd() * D.length) | 0];
-          piece = named(date);
-          dot(x + between(-0.016, 0.016), -0.43, z + between(-0.034, 0.034), 0.25, 0.5);
+          const d = any(all);
+          piece = named(d.date);
+          dot(d.x + between(-0.016, 0.016), -0.43, d.z + between(-0.034, 0.034), 0.25, 0.5);
         }],
       ]);
     },
     // ~ and the nine pages in it, in the order they are listed: each is a small copy of its own shape
     elsewhere() {
-      const line = (z, ...p) => { const i = Math.floor(rnd() * (p.length - 1)), q = strand([...p[i], 0], [...p[i + 1], 0], 0.09); q[2] = between(-z, z); return q; };
       const at = (p, x, y, z = 0) => [p[0] + x, p[1] + y, p[2] + z], hill = (x) => Math.max(0.35 - Math.abs(x + 0.3) * 0.9, 0.05 - Math.abs(x - 0.45) * 0.8) - 0.1;
+      const row = (tall, w, d, step, floor) => { const i = upTo(tall.length); return at(shown(w, tall[i], d, 0.6), (i - (tall.length - 1) / 2) * step, tall[i] / 2 - floor); };
       const SMALL = [ // now, uses, devices, shelf, start, stats, resources, solutions, wallpapers
         () => { const y = between(-1, 1), a = rnd() * TAU, k = rnd(), r = k < 0.3 ? 0.7 : k < 0.6 ? 0.06 + 0.56 * Math.abs(y) ** 0.8 : Math.sqrt(rnd()) * 0.5; return [Math.cos(a) * r, k < 0.3 ? Math.sign(y) * between(0.86, 1) : k < 0.6 ? y * 0.86 : -0.86 + rnd() * 0.6 * (1 - r / 0.52), Math.sin(a) * r, k < 0.6 ? 0.7 : 1.5]; },
-        () => (rnd() < 0.62 ? line(0.12, [-0.9, 0.62], [-0.15, 0], [-0.9, -0.62]) : at(box(0.9, 0.2, 0.24, 0.3), 0.5, -0.6)),
+        () => { if (rnd() > 0.62) return at(box(0.9, 0.2, 0.24, 0.3), 0.5, -0.6); const p = strand([-0.9, side() * 0.62, 0], [-0.15, 0, 0], 0.09); p[2] = between(-0.12, 0.12); return p; },
         () => { const k = rnd(); return k < 0.6 ? at(tilt(box(1.7, 1.1, 0.04, k < 0.3 ? 1 : 0), -0.24), 0, 0.2, -0.45) : at(box(1.7, 0.08, 0.95, 0.6), 0, -0.42, 0.1); },
-        () => { const i = Math.floor(rnd() * 4), h = [1.5, 1.1, 1.3, 0][i]; return i > 2 ? at(shown(2, 0.1, 0.8, 0.7), 0, -0.85) : at(shown(0.46, h, 0.6, 0.6), i * 0.54 - 0.54, h / 2 - 0.78); },
+        () => (rnd() < 0.25 ? at(shown(2, 0.1, 0.8, 0.7), 0, -0.85) : row([1.5, 1.1, 1.3], 0.46, 0.6, 0.54, 0.78)),
         () => { const a = between(0.5, TAU - 0.5), b = rnd() * TAU, r = 0.78 + Math.cos(b) * 0.13; return rnd() < 0.78 ? [Math.sin(a) * r, Math.cos(a) * r, Math.sin(b) * 0.13] : [Math.cos(b) * 0.13, between(0.1, 1), Math.sin(b) * 0.13, 1.5]; },
-        () => { const i = Math.floor(rnd() * 5), h = [0.5, 1, 0.75, 1.7, 1.25][i]; return at(shown(0.3, h, 0.3, 0.6), i * 0.42 - 0.84, h / 2 - 0.85); },
-        () => { const k = rnd(), u = k < 0.45 ? between(0.15, 0.85) : rnd(), v = k < 0.45 ? Math.floor(rnd() * 5) * 0.24 - 0.48 : k < 0.6 ? (rnd() < 0.5 ? -0.7 : 0.7) : between(-0.7, 0.7); return tilt([rnd() < 0.5 ? -u : u, Math.sin(u * 2.6) * 0.3 - 0.1, v], 0.85); },
-        () => { const p = [between(-0.66, 0.66), between(-0.66, 0.66), between(-0.66, 0.66)], i = Math.floor(rnd() * 3); p[i] = 0.66; if (rnd() < 0.6) p[(i + 1 + Math.floor(rnd() * 2)) % 3] = Math.floor(rnd() * 4) * 0.44 - 0.66; return tilt(turn(p, -0.7), 0.4); },
+        () => row([0.5, 1, 0.75, 1.7, 1.25], 0.3, 0.3, 0.42, 0.85),
+        () => { const k = rnd(), u = k < 0.45 ? between(0.15, 0.85) : rnd(), v = k < 0.45 ? upTo(5) * 0.24 - 0.48 : k < 0.6 ? side() * 0.7 : between(-0.7, 0.7); return tilt([side() * u, Math.sin(u * 2.6) * 0.3 - 0.1, v], 0.85); },
+        () => { const p = [between(-0.66, 0.66), between(-0.66, 0.66), between(-0.66, 0.66)], i = upTo(3); p[i] = 0.66; if (rnd() < 0.6) p[(i + 1 + upTo(2)) % 3] = upTo(4) * 0.44 - 0.66; return tilt(turn(p, -0.7), 0.4); },
         () => { const k = rnd(), x = between(-0.92, 0.92), p = ball(0.13, 0); return k < 0.4 ? box(2, 1.34, 0.1, 1) : k < 0.5 ? [p[0] + 0.45, p[1] + 0.32, 0, 1.5] : [x, between(-0.6, hill(x)), 0]; },
-      ], n = SMALL.length, spots = SMALL.map((_, i) => { const a = i / n * TAU, x = Math.sin(a), y = Math.cos(a), z = Math.sin(a * 2) * 0.2; return [[x * 0.82, y * 0.82, z], [x * 0.3, y * 0.3, 0], [x * 0.56, y * 0.56, z * 0.7]]; });
+      ];
+      const n = SMALL.length, spot = (i, out, deep) => { const a = i / n * TAU; return [Math.sin(a) * out, Math.cos(a) * out, Math.sin(a * 2) * deep]; };
+      const colour = (i) => (i + 1) % 5 / 4; // as its line in the list
       return build([
-        ...SMALL.map((small, i) => [9, () => { const p = small(), c = spots[i][0]; dot(c[0] + p[0] * 0.2, c[1] + p[1] * 0.2, c[2] + p[2] * 0.2, (i + 1) % 5 / 4, p[3] || 1, 0.1); }]), // coloured as its line in the list
-        [6, () => { const i = Math.floor(rnd() * n); dot(...strand(spots[i][1], spots[i][2], 0.003), (i + 1) % 5 / 4, 0.7); }],
+        ...SMALL.map((small, i) => { const c = spot(i, 0.82, 0.2); return [9, () => { const p = small(); dot(c[0] + p[0] * 0.2, c[1] + p[1] * 0.2, c[2] + p[2] * 0.2, colour(i), p[3] || 1, 0.1); }]; }),
+        [6, () => { const i = upTo(n); dot(...strand(spot(i, 0.3, 0), spot(i, 0.56, 0.14), 0.003), colour(i), 0.7); }],
         [6, () => { const k = between(-1, 1), a = rnd() * TAU, r = 0.025; dot(k * 0.16 + Math.cos(a) * r, Math.sin(k * 3.6) * -0.055 + Math.sin(a) * r, between(-0.05, 0.05), 0.5 + k * 0.5, 1.2, 0.15); }],
       ]);
     },
@@ -1130,12 +1116,12 @@ window.DustShapes = (() => {
       const round = (y, r) => { const a = rnd() * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
       return build([
         [30, () => { const y = between(-0.8, 0.8); dot(...round(y, radius(y)), 0.35 + y * 0.2, 0.62, 0.05); }],
-        [16, () => { const s = rnd() < 0.5 ? -1 : 1, r = Math.sqrt(between(0.55, 1)) * 0.64; dot(...round(s * between(0.8, 0.9), r), 0.6, 1.1, 0.1); }],
-        [10, () => { const k = Math.floor(rnd() * 3) / 3 * TAU; dot(Math.cos(k) * 0.6 + fuzz() * 0.02, between(-0.8, 0.8), Math.sin(k) * 0.6 + fuzz() * 0.02, 0.5, 1, 0.1); }],
+        [16, () => dot(...round(side() * between(0.8, 0.9), Math.sqrt(between(0.55, 1)) * 0.64), 0.6, 1.1, 0.1)],
+        [10, () => { const k = upTo(3) / 3 * TAU; dot(Math.cos(k) * 0.6 + fuzz() * 0.02, between(-0.8, 0.8), Math.sin(k) * 0.6 + fuzz() * 0.02, 0.5, 1, 0.1); }],
         [6 + 26 * (1 - gone), () => { const y = above * Math.cbrt(rnd()); dot(...round(y, radius(y) * 0.92 * Math.sqrt(rnd())), 0.95, 1.4, 0.2); }],
         [6 + 26 * gone, () => { const r = Math.sqrt(rnd()) * 0.5; dot(...round(-0.78 + rnd() * below * (1 - r / 0.52), r), 0.95, 1.4, 0.2); }],
         [3, () => dot(fuzz() * 0.016, between(below - 0.8, 0.05), fuzz() * 0.016, 1, 1.7, 0.2)],
-        [5, () => { const a = rnd() * TAU, r = between(1, 1.25); dot(Math.cos(a) * r, fuzz() * 0.02, Math.sin(a) * r, rnd(), 0.6, 0.1, 3); }],
+        [5, () => dot(...round(fuzz() * 0.02, between(1, 1.25)), rnd(), 0.6, 0.1, 3)],
       ]);
     },
     // a shell prompt, waiting
@@ -1167,42 +1153,42 @@ window.DustShapes = (() => {
           piece = named(name);
           if (k < 0.25) { const p = box(1.1, 0.7, 0.02, 0.85); dot(...screen(p[0], p[1] + 0.35, p[2]), colour, 1.05, 0.1); }
           else if (k < 0.62) {
-            const [l, t, w, h] = open[Math.floor(rnd() * open.length)], row = Math.floor(rnd() * h / 0.05), edge = h < 0.06 || rnd() < 0.4, p = edge ? box(w, h, 0, 1) : [(rnd() * (0.3 + (row * 7 + open.length) % 5 * 0.13) - 0.46) * w, h / 2 - 0.05 - row * 0.05 + fuzz() * 0.009, 0];
+            const [l, t, w, h] = any(open), row = upTo(h / 0.05), edge = h < 0.06 || rnd() < 0.4, p = edge ? box(w, h, 0, 1) : [(rnd() * (0.3 + (row * 7 + open.length) % 5 * 0.13) - 0.46) * w, h / 2 - 0.05 - row * 0.05 + fuzz() * 0.009, 0];
             dot(...screen(p[0] + l + w / 2, p[1] + t - h / 2, 0.02), edge ? colour + 0.15 : 0.95, edge ? 0.9 : 1.2, 0.05);
           }
           else if (k < 0.85) { const p = shown(1.1, 0.045, 0.72, 0.6); dot(...put([p[0], p[1] - 0.52, p[2]]), colour - 0.1, 0.8, 0.05); }
-          else dot(...put([(Math.floor(rnd() * 12) - 5.5) * 0.085 + fuzz() * 0.03, -0.49, -0.22 + Math.floor(rnd() * 4) * 0.095 + fuzz() * 0.03]), 0.9, 1, 0.1);
+          else dot(...put([(upTo(12) - 5.5) * 0.085 + fuzz() * 0.03, -0.49, -0.22 + upTo(4) * 0.095 + fuzz() * 0.03]), 0.9, 1, 0.1);
         };
       };
-      const at = ([x, y, z]) => [x + 0.82, y - 0.02, z - 0.32];
+      const TOWER = [0.82, -0.02, -0.32];
       return build([
         [38, laptop('main-laptop', 0.92, -0.05, 0.1, 0.2, 0.75, TILES)],
         [18, laptop('macbook-air', 0.58, -0.79, 0.38, 0.42, 0.35, PLASMA)],
-        [21, () => { piece = named('gaming-pc'); const p = shown(0.44, 1.04, 0.64, 0.4); dot(...at(p), 0.5, p[0] < 0.22 ? 0.95 : 0.6, 0.1); }],
+        [21, () => { piece = named('gaming-pc'); const p = shown(0.44, 1.04, 0.64, 0.4); dotAt(p, TOWER, 0.5, p[0] < 0.22 ? 0.95 : 0.6, 0.1); }],
         // its fans: a ring, a hub and seven blades with room between them, or they look like a loudspeaker's
         [8, () => {
           piece = named('gaming-pc');
-          const k = rnd(), r = k < 0.34 ? 0.165 + fuzz() * 0.006 : k < 0.4 ? Math.sqrt(rnd()) * 0.035 : Math.sqrt(between(0.003, 0.021)), s = rnd() < 0.5 ? 0.22 : -0.22;
-          const a = k < 0.4 ? rnd() * TAU : (Math.floor(rnd() * 7) + rnd() * 0.45) / 7 * TAU + r * 6;
-          dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.33]), 1, k < 0.4 ? 1.5 : 1.1, 0.1);
+          const k = rnd(), r = k < 0.34 ? 0.165 + fuzz() * 0.006 : k < 0.4 ? Math.sqrt(rnd()) * 0.035 : Math.sqrt(between(0.003, 0.021));
+          const a = k < 0.4 ? rnd() * TAU : (upTo(7) + rnd() * 0.45) / 7 * TAU + r * 6;
+          dotAt([Math.cos(a) * r, side() * 0.22 + Math.sin(a) * r, 0.33], TOWER, 1, k < 0.4 ? 1.5 : 1.1, 0.1);
         }],
         // the home server: lid shut, on its shelf
-        [9, () => { piece = named('home-server'); const lid = rnd() < 0.5, p = shown(0.86, lid ? 0.022 : 0.045, 0.56, 0.6); dot(p[0] - 0.4, p[1] + (lid ? 0.662 : 0.612), p[2] - 0.35, 0.65, 1, 0.1); }],
-        [5, () => { piece = named('home-server'); const p = shown(1.1, 0.03, 0.64, 0.6); dot(p[0] - 0.4, p[1] + 0.565, p[2] - 0.35, 0.3, 0.75, 0.05); }],
-        [3, () => { piece = named('home-server'); const x = rnd() < 0.5 ? -0.82 : 0.02, foot = [x, 0.32, -0.66]; dot(...strand(foot, rnd() < 0.4 ? [x, 0.55, -0.66] : [x, 0.55, -0.14], 0.005), 0.3, 1, 0.05); }], // what holds the shelf up
-        [1, () => { piece = named('home-server'); const p = ball(0.014, 0.2); dot(p[0] - 0.05, p[1] + 0.612, p[2] - 0.06, 1, 2, 0.3); }],
+        [9, () => { piece = named('home-server'); const lid = rnd() < 0.5; dotAt(shown(0.86, lid ? 0.022 : 0.045, 0.56, 0.6), [-0.4, lid ? 0.662 : 0.612, -0.35], 0.65, 1, 0.1); }],
+        [5, () => { piece = named('home-server'); dotAt(shown(1.1, 0.03, 0.64, 0.6), [-0.4, 0.565, -0.35], 0.3, 0.75, 0.05); }],
+        [3, () => { piece = named('home-server'); const x = rnd() < 0.5 ? -0.82 : 0.02; dot(...strand([x, 0.32, -0.66], [x, 0.55, rnd() < 0.4 ? -0.66 : -0.14], 0.005), 0.3, 1, 0.05); }], // what holds the shelf up
+        [1, () => { piece = named('home-server'); dotAt(ball(0.014, 0.2), [-0.05, 0.612, -0.06], 1, 2, 0.3); }],
         [6, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); dot(Math.cos(a) * r * 1.15, -0.56, Math.sin(a) * r * 0.75 - 0.1, 0.1, 0.3); }],
       ]);
     },
     // a shelf of books, one of them leaning
     '/shelf/'() {
       // what is on the page itself, each with its title on the spine: [thick, tall, deep] by kind
-      const SIZES = { book: [0.44, 1.14, 0.66], manga: [0.3, 0.9, 0.5] }, GAME = [0.27, 0.96, 0.62];
-      const wide = shelf.reduce((sum, it) => sum + (SIZES[it.kind] || GAME)[0] + 0.035, 0), k = Math.min(1.12, 1.66 / wide), lean = wide * k < 1.62 && shelf.length > 1 ? 0.17 : 0;
+      const SIZES = { book: [0.44, 1.14, 0.66], manga: [0.3, 0.9, 0.5] }, sizeOf = (it) => SIZES[it.kind] || [0.27, 0.96, 0.62];
+      const wide = shelf.reduce((sum, it) => sum + sizeOf(it)[0] + 0.035, 0), k = Math.min(1.12, 1.66 / wide), lean = wide * k < 1.62 && shelf.length > 1 ? 0.17 : 0;
       let x = -wide * k / 2 - lean * 0.45;
       const things = shelf.map((it, i) => {
-        const [w, h, d] = (SIZES[it.kind] || GAME).map((v, j) => (j ? v : v * k)), words = it.title.split(' '), at = x + w / 2;
-        const long = h * 0.86, title = ink(long, w, (g, W, H) => {
+        const [thick, h, d] = sizeOf(it), w = thick * k, words = it.title.split(' '), at = x + w / 2;
+        const letters = ink(h * 0.86, w, (g, W, H) => {
           g.textAlign = 'center';
           g.font = '700 100px Onest';
           // on as many lines as let the letters be biggest
@@ -1216,19 +1202,16 @@ window.DustShapes = (() => {
           lines.forEach((l, n) => { g.fillStyle = tint(0, 1); g.fillText(l, W / 2, H / 2 + (n - (lines.length - 1) / 2) * px * 1.02); });
         }, 1100);
         x += w + 0.035 * k;
-        const after = shelf[i + 1] ? (SIZES[shelf[i + 1].kind] || GAME)[1] : 0; // how much of its right side the next one hides
-        return { ...it, w, h, d, at, title, after, colour: [0.55, 0.95, 0.25, 0.75][i % 4], tip: i === shelf.length - 1 ? lean : 0 };
+        const after = shelf[i + 1] ? sizeOf(shelf[i + 1])[1] : 0; // how much of its right side the next one hides
+        return { ...it, w, h, d, at, letters, after, colour: [0.55, 0.95, 0.25, 0.75][i % 4], tip: i === shelf.length - 1 ? lean : 0 };
       });
-      const put = (t, p, ...rest) => { const q = t.tip ? roll(p, t.tip) : p; piece = named(t.name); dot(q[0] + t.at + t.tip * 0.62, q[1] - 0.52 + t.tip * 0.02, q[2], ...rest); };
+      const put = (t, p, ...rest) => { const q = t.tip ? roll(p, t.tip) : p; piece = named(t.title); dot(q[0] + t.at + t.tip * 0.62, q[1] - 0.52 + t.tip * 0.02, q[2], ...rest); };
       const shape = build([
-        ...things.map((t) => [40 / things.length * (t.w * t.h / 0.35) ** 0.5, () => { const [u, v] = t.title(); put(t, [v, t.h / 2 - u, t.d / 2 + 0.012], t.colour, 1.7, 0.12); }]), // read from the top down
+        ...things.map((t) => [40 / things.length * (t.w * t.h / 0.35) ** 0.5, () => { const [u, v] = t.letters(); put(t, [v, t.h / 2 - u, t.d / 2 + 0.012], t.colour, 1.7, 0.12); }]), // read from the top down
         ...things.map((t) => [40 / things.length, () => { const p = shown(t.w, t.h, t.d, 0.45), top = p[1] === t.h / 2; if (p[0] === t.w / 2 && !top && p[1] + t.h / 2 < t.after) { p[0] = between(-p[0], p[0]); p[2] = t.d / 2; } put(t, [top && t.kind !== 'game' ? (Math.round(p[0] / t.w * 14) / 14 + fuzz() * 0.012) * t.w : p[0], p[1] + t.h / 2, p[2]], t.colour, top ? 1.1 : p[2] === t.d / 2 ? 0.75 : 0.5, 0.05); }]), // the pages show on top of a book
         [15, () => { const p = shown(1.94, 0.07, 0.8, 0.7); if (p[2] < 0.3 && Math.abs(p[0]) < wide * k / 2) { p[1] = between(-0.035, 0.035); p[2] = 0.4; } dot(p[0], p[1] - 0.555, p[2], 0.3, 0.85, 0.05); }],
       ]);
-      // and by kind (book, manga, game). It is drawn later, so the numbers are given out here
-      const { names } = shape;
-      for (const t of things) names.set(t.name, names.size + 1);
-      for (const t of things) names.set(t.kind, things.filter((o) => o.kind === t.kind).map((o) => names.get(o.name)));
+      for (const { kind } of things) group(shape, kind, things.filter((t) => t.kind === kind).map((t) => t.title)); // and by kind (book, manga, game)
       return shape;
     },
     // a power button
@@ -1244,12 +1227,12 @@ window.DustShapes = (() => {
       const s = 0.42, colours = [0.05, 0.3, 0.52, 0.76, 1, 0.42];
       return build([
         [92, () => {
-          const f = Math.floor(rnd() * 6), axis = f % 3, side = f < 3 ? 1 : -1, u = Math.floor(rnd() * 3) - 1, v = Math.floor(rnd() * 3) - 1;
+          const f = upTo(6), axis = f % 3, u = upTo(3) - 1, v = upTo(3) - 1;
           const edge = rnd() < 0.2, half = s * 0.44;
           let a = between(-half, half), b = between(-half, half);
-          if (edge) { if (rnd() < 0.5) a = rnd() < 0.5 ? -half : half; else b = rnd() < 0.5 ? -half : half; }
+          if (edge) { if (rnd() < 0.5) a = side() * half; else b = side() * half; }
           const p = [0, 0, 0];
-          p[axis] = side * s * 1.5; p[(axis + 1) % 3] = u * s + a; p[(axis + 2) % 3] = v * s + b;
+          p[axis] = (f < 3 ? 1 : -1) * s * 1.5; p[(axis + 1) % 3] = u * s + a; p[(axis + 2) % 3] = v * s + b;
           const c = (u * 2 + v * 5 + f * 3 + 20) % 7 < 2 ? colours[(f + 2) % 6] : colours[f];
           dot(...p, c, edge ? 1.4 : 1, edge ? 0.2 : 0.1, p[1] > s * 0.5 ? 1 : 0);
         }],
@@ -1261,22 +1244,22 @@ window.DustShapes = (() => {
     },
     // an open book
     '/resources/'() {
-      const page = (side, lift) => { const u = rnd(), v = between(-0.62, 0.62); return [side * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * lift - 0.3, v]; }; // low enough for the page that is being turned
+      // a point of the left or right page, u from the spine to the edge. Low enough for the page that is being turned
+      const page = (u, v, lift = 0.05) => [side() * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * lift - 0.3, v], down = () => between(-0.62, 0.62);
       return build([
-        [44, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0.05); dot(...p, 0.35 + Math.abs(p[0]) * 0.35, 0.55, 0.05); }],
-        [30, () => { const s = rnd() < 0.5 ? -1 : 1, row = Math.floor(rnd() * 9), u = between(0.14, row % 4 === 3 ? 0.55 : 0.86); dot(s * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * 0.05 - 0.288, -0.5 + row * 0.125 + fuzz() * 0.012, s < 0 ? 0.9 : 0.65, 1.5, 0.15); }],
-        [10, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0.05); dot(p[0], p[1], (rnd() < 0.5 ? -1 : 1) * 0.62, 0.8, 1.2, 0.1); }],
-        [8, () => { const u = rnd(), a = 0.55; dot(Math.sin(a) * u * 0.8 * (u < 0.5 ? 1 : 1.05), -0.2 + Math.cos(a) * u * 0.9, between(-0.62, 0.62), 1, 0.7, 0.05); }],
-        [6, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0); dot(p[0] * 1.03, p[1] * 0.4 - 0.28, p[2] * 1.03, 0.1, 0.8, 0.05); }],
+        [44, () => { const p = page(rnd(), down()); dot(p[0], p[1], p[2], 0.35 + Math.abs(p[0]) * 0.35, 0.55, 0.05); }],
+        [30, () => { const row = upTo(9), p = page(between(0.14, row % 4 === 3 ? 0.55 : 0.86), -0.5 + row * 0.125 + fuzz() * 0.012); dot(p[0], p[1] + 0.012, p[2], p[0] < 0 ? 0.9 : 0.65, 1.5, 0.15); }],
+        [10, () => dot(...page(rnd(), side() * 0.62), 0.8, 1.2, 0.1)],
+        [8, () => { const u = rnd(); dot(u * 0.43, u * 0.767 - 0.2, down(), 1, 0.7, 0.05); }],
+        [6, () => { const p = page(rnd(), down(), 0); dot(p[0] * 1.03, p[1] * 0.4 - 0.28, p[2] * 1.03, 0.1, 0.8, 0.05); }],
       ]);
     },
     // / and what hangs off it. A chapter on the page lights the directories the guide uses in it
     '/resources/learn-linux/'() {
-      const dirs = [['/', 0, 0.72, 0, 0.34], ['bin', -0.88, 0.12, 0.2, 0.3], ['etc', -0.3, 0.12, -0.25, 0.3], ['home', 0.32, 0.12, 0.25, 0.44], ['var', 0.92, 0.12, -0.15, 0.3], ['mark', 0.06, -0.52, 0.42, 0.42], ['log', 0.94, -0.52, -0.1, 0.28]];
-      const links = [[0, 1], [0, 2], [0, 3], [0, 4], [3, 5], [4, 6]];
+      const dirs = [['/', 0, 0.72, 0, 0.34], ['bin', -0.88, 0.12, 0.2, 0.3, 0], ['etc', -0.3, 0.12, -0.25, 0.3, 0], ['home', 0.32, 0.12, 0.25, 0.44, 0], ['var', 0.92, 0.12, -0.15, 0.3, 0], ['mark', 0.06, -0.52, 0.42, 0.42, 3], ['log', 0.94, -0.52, -0.1, 0.28, 4]]; // name, x, y, z, width, and which of these it is in
       return build([
         ...dirs.map(([name, x, y, z, w], i) => { const p = word(name, w * 0.8, '600 300px "JetBrains Mono"', 24); return [i ? 7 : 6, () => { const [px, py] = p(); piece = named(name); dot(x + px, y + py, z, i ? 0.35 + i * 0.1 : 1, 1.15, 0.05); }]; }),
-        [22, () => { const [a, b] = links[Math.floor(rnd() * links.length)].map((i) => dirs[i]); piece = named(b[0]); dot(...strand(a[0] === '/' ? [-0.09, 0.47, 0] : [a[1], a[2] - 0.17, a[3]], [b[1], b[2] + 0.17, b[3]], 0.004), 0.5, 0.95, 0.05); }],
+        [22, () => { const b = dirs[1 + upTo(dirs.length - 1)], a = dirs[b[5]]; piece = named(b[0]); dot(...strand(a[0] === '/' ? [-0.09, 0.47, 0] : [a[1], a[2] - 0.17, a[3]], [b[1], b[2] + 0.17, b[3]], 0.004), 0.5, 0.95, 0.05); }],
       ]);
     },
     // two sides, and what passes between them
@@ -1284,13 +1267,13 @@ window.DustShapes = (() => {
       // the debate on the page: each statement is a strand from the agent who made it, with a
       // dash for every paragraph, as long as the paragraph is. A's go over the top and B's
       // underneath, far apart in round 1 and nearly straight in the last, where they agreed
-      const last = Math.max(1, ...debate.map((d) => d.round)), words = debate.reduce((sum, d) => sum + d.words, 0);
+      const last = Math.max(...debate.map((d) => d.round)), words = debate.reduce((sum, d) => sum + d.words, 0);
       const strands = debate.map((d) => {
-        let from = 0;
-        const dashes = d.paras.map((n) => { const a = from; from += n / d.words; return [a, from - 0.022]; });
-        const way = d.who === 'a' ? 1 : -1, bow = 0.07 + 0.62 * Math.pow((last - d.round) / Math.max(1, last - 1), 0.85), turn = 0.5 * (d.round % 2 ? 1 : -1) * (1 - d.round / last);
+        let at = 0;
+        const dashes = d.paras.map((n) => [at, (at += n / d.words) - 0.022]);
+        const way = d.who === 'a' ? 1 : -1, bow = 0.07 + 0.62 * Math.pow((last - d.round) / (last - 1), 0.85), turn = 0.5 * (d.round % 2 ? 1 : -1) * (1 - d.round / last);
         return [58 * d.words / words, () => {
-          const [a, b] = dashes[Math.floor(rnd() * dashes.length)], k = between(a, Math.max(a + 0.01, b)), up = Math.sin(k * Math.PI) * bow * way, c = rnd() * TAU, r = 0.013 * Math.sqrt(rnd());
+          const [a, b] = any(dashes), k = between(a, b), up = Math.sin(k * Math.PI) * bow * way, c = rnd() * TAU, r = 0.013 * Math.sqrt(rnd());
           piece = named(`${d.who}-${d.round}`);
           dot((k - 0.5) * 0.92 * way, up * Math.cos(turn) + Math.cos(c) * r + 0.028 * way, up * Math.sin(turn) + Math.sin(c) * r, way > 0 ? 0.15 + k * 0.15 : 0.95 - k * 0.15, 1.45, 0.1);
         }];
@@ -1298,38 +1281,31 @@ window.DustShapes = (() => {
       return build([
         ...[-1, 1].map((s) => [27, () => { const p = ball(0.32, rnd() < 0.7 ? 1 : 0.2); piece = named(s < 0 ? 'a' : 'b'); dot(p[0] + s * 0.84, p[1], p[2], s < 0 ? 0.15 + p[1] * 0.3 : 0.9 + p[1] * 0.3, 0.95, 0.15); }]),
         ...strands,
-        [8, () => { const a = rnd() * TAU, r = between(0.37, 0.4), s = rnd() < 0.5 ? -1 : 1; piece = named(s < 0 ? 'a' : 'b'); dot(s * 0.84 + Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.01, s < 0 ? 0.2 : 1, 1, 0.1); }],
+        [8, () => { const a = rnd() * TAU, r = between(0.37, 0.4), s = side(); piece = named(s < 0 ? 'a' : 'b'); dot(s * 0.84 + Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.01, s < 0 ? 0.2 : 1, 1, 0.1); }],
       ]);
     },
-    // one line on the left, a page on the right
+    // the run on the page: the idea on the left, the prompt it became on the right, a dash for every word
     '/resources/prompt-expander/'() {
-      // the run on the page: the idea on the left, the prompt it became on the right, a dash for every word
-      const WIDE = 84, rows = []; // rows: [which part it belongs to, a heading?, the length of each word]
+      const rows = []; // [which part it belongs to, a heading?, up to 84 characters of it]
       let part = 0;
       for (const line of prompt.text.split('\n')) {
         const head = line.startsWith('## ');
         if (head) part++;
-        let row = [], used = 0;
-        for (const w of line.replace(/^## /, '').split(' ')) {
-          if (used + w.length > WIDE) { rows.push([part, head, row]); row = []; used = 0; }
-          row.push(w.length); used += w.length + 1;
-        }
-        rows.push([part, head, row]);
+        for (const row of line.replace('## ', '').match(/\S.{0,83}(?!\S)/g) || ['']) rows.push([part, head, row]);
       }
+      const wordsOf = (s) => [...s.matchAll(/\S+/g)]; // each with its .index
       const w = 0.92, h = 1.56, page = ink(w, h, (g, W, H) => {
-        const char = W / WIDE, tall = H / rows.length;
+        const tall = H / rows.length;
         rows.forEach(([part, head, row], i) => {
-          let x = 0;
+          const char = W / 84 * (head ? 1.5 : 1);
           g.fillStyle = tint(head ? 1 : 0.12 + (part % 4) * 0.2, head ? 1.3 : 0.9);
-          for (const n of row) { const wide = n * char * (head ? 1.5 : 1); g.fillRect(x, tall * (i + 0.2), wide, tall * (head ? 0.72 : 0.5)); x += wide + char * (head ? 1.5 : 1); }
+          for (const m of wordsOf(row)) g.fillRect(m.index * char, tall * (i + 0.2), m[0].length * char, tall * (head ? 0.72 : 0.5));
         });
-      }, 1000);
-      const idea = prompt.idea.split(' ').map((s) => s.length), all = idea.reduce((sum, n) => sum + n + 1, -1);
-      let at = 0;
-      const dashes = idea.map((n) => { const a = at / all; at += n + 1; return [a, (at - 1) / all]; });
+      });
+      const idea = wordsOf(prompt.idea);
       return build([
-        [52, () => { const [x, y, c, b] = page(), row = rows[Math.max(0, Math.min(rows.length - 1, Math.floor((0.5 - y / h) * rows.length)))]; piece = named(`part-${row ? row[0] + 1 : 1}`); dot(x + 0.6, y, fuzz() * 0.012, c, b * 1.35, 0.08); }],
-        [4, () => { const [a, b] = dashes[Math.floor(rnd() * dashes.length)]; piece = named('idea'); dot(-1.13 + between(a, b) * 0.45, fuzz() * 0.011, fuzz() * 0.011, 1, 1.15, 0.15); }],
+        [52, () => { const [x, y, c, b] = page(), [part] = rows[Math.floor((0.5 - y / h) * rows.length)]; piece = named(`part-${part + 1}`); dot(x + 0.6, y, fuzz() * 0.012, c, b * 1.35, 0.08); }],
+        [4, () => { const m = any(idea); piece = named('idea'); dot(-1.13 + (m.index + rnd() * m[0].length) / prompt.idea.length * 0.45, fuzz() * 0.011, fuzz() * 0.011, 1, 1.15, 0.15); }],
         [26, () => { const k = Math.pow(rnd(), 0.7), a = rnd() * TAU, wide = 0.03 + k * k * 0.72; dot(-0.68 + k * 0.8, Math.sin(a) * wide, Math.cos(a) * wide * 0.5, 0.95 - k * 0.6, 0.8 - k * 0.45, 0.1); }],
       ]);
     },
@@ -1342,6 +1318,12 @@ window.DustShapes = (() => {
     },
   };
   SHAPES['/stats/'] = SHAPES.activity;
+
+  const upTo = (n) => Math.floor(rnd() * n); // a whole number, from 0 and below n
+  const any = (list) => list[upTo(list.length)];
+  const side = () => (rnd() < 0.5 ? -1 : 1);
+  // a dot at p, measured from c
+  const dotAt = (p, c, colour, bright, size, group) => dot(p[0] + c[0], p[1] + c[1], p[2] + c[2], colour, bright, size, group);
   // a box you can't see through: what would be on its back, underside or left goes to the front, top and right
   function shown(w, h, d, edges) {
     const p = box(w, h, d, edges);
@@ -1350,15 +1332,23 @@ window.DustShapes = (() => {
     if (p[0] === -w / 2 && p[2] !== d / 2 && p[1] !== h / 2) p[0] = w / 2;
     return p;
   }
+  // one name for several parts. The dots are drawn later, so the parts get their numbers here
+  function group({ names }, name, parts) {
+    for (const part of parts) if (!names.has(part)) names.set(part, names.size + 1);
+    names.set(name, parts.map((part) => names.get(part)));
+  }
 
   return {
     N,
-    make: (name, room, slowly) => { const s = (SHAPES[name] || (() => build([], 1)))(room); if (!slowly) s.more(); return s; }, // slowly: more() is left to you
+    make: (name, room, slowly) => { const s = SHAPES[name]?.(room) || build([], 1); if (!slowly) s.more(); return s; }, // slowly: more() is left to you
     has: (name) => name in SHAPES,
     names: Object.keys(SHAPES),
-    // what some of the shapes are made from: pixels as { d, w, h }, and the days
-    // of /contributions.json
-    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if ('bits' in what) bits = what.bits; if (what.hand) hand = what.hand; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; if (what.shot) shot = what.shot; if ('mste' in what) mste = what.mste; },
-    ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : name === '/resources/agent-debate/' ? debate.length > 0 : name === '/resources/prompt-expander/' ? !!prompt.text : true),
+    // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
+    // what stands on a page or came out of its demo. What isn't given stays as it was
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste } = what); },
+    ready: (name) => {
+      const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text };
+      return !(name in from) || !!from[name];
+    },
   };
 })();
