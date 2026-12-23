@@ -30,7 +30,7 @@
     .fs-pipeline li { margin: 0; padding-top: 0.5rem; border-top: 2px solid var(--c); font-weight: 500; line-height: 1.35; counter-increment: fs-step; }
     .fs-pipeline li::before { content: counter(fs-step); display: block; color: var(--c); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
     .fs-pipeline .fs-pl-note { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.84375rem; font-weight: 400; }
-    .fs-pl-note code { -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* it takes two lines */
+    .fs-pl-note code { overflow-wrap: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* it takes two lines, never three: its column grows instead */
     @media (max-width: 45em) { .fs-pipeline { grid-template-columns: 1fr; gap: 0.8rem; } }
     .fs-net .sd-layer { position: relative; display: grid; grid-template-columns: 1fr auto 7rem; }
     .fs-net .sd-layer::before { content: ""; position: absolute; left: 0; top: -1px; width: var(--w, 0); height: 2px; background: var(--accent); }

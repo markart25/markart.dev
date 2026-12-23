@@ -77,5 +77,4 @@
     window.Share?.button(host.querySelector('[data-try]').parentElement, () => ({ domain: input.value.trim(), type: type.value === '28' ? 'AAAA' : '' }), '#ab-demo');
   }
   check();
-  window.Desk?.page?.signal.addEventListener('abort', () => clearTimeout(typing)); // the page was closed
 })();

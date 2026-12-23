@@ -13,6 +13,7 @@
   const btn = host.querySelector('.gps-btn');
   const fixBox = host.querySelector('[data-fix]');
   const label = host.querySelector('[data-mode]');
+  const list = document.querySelectorAll('.hg-modes li'); // the five screens, above the demo
 
   const MODES = ['location', 'speed', 'altitude', 'satellites', 'UTC time'];
   // palette[] in the firmware drives the backlight at half brightness; doubled here for a screen
@@ -58,6 +59,7 @@
     says.className = 'visually-hidden';
     says.textContent = `. It says: ${[...rows].map((r) => r.textContent.trim()).join(', ')}`;
     label.append(says);
+    list.forEach((li, i) => li.classList.toggle('is-on', i === mode));
   }
   function applyColour() { lcd.style.setProperty('--bl', PALETTE[colour][1]); }
 

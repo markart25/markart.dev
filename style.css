@@ -437,6 +437,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .demo-row + .demo-row, .demo .demo-body > * + * { margin-top: 0.9rem; }
 .demo-note { margin: 0; color: var(--muted); font-size: 0.84375rem; line-height: 1.5; }
 .demo-note.is-bad { color: var(--bad); }
+.demo-share { margin-left: auto; } /* away from the examples it sits beside */
 .demo-btn kbd { min-width: 0; font-size: 0.71875rem; background: color-mix(in oklab, currentColor 16%, transparent); color: inherit; }
 .demo-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .demo-btn[aria-pressed="true"][data-act="rage"] { box-shadow: inset 0 0 0 2px var(--bad); color: var(--bad); }

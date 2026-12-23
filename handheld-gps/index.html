@@ -32,7 +32,9 @@
     .hg-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.9rem, 1fr)); gap: 1rem; margin: 1.2rem 0 1.6rem; padding: 0; list-style: none; counter-reset: hg-mode; }
     .hg-modes li { margin: 0; padding-top: 0.5rem; border-top: 2px solid var(--c); font-weight: 500; line-height: 1.35; counter-increment: hg-mode; }
     .hg-modes li::before { content: counter(hg-mode); display: block; color: var(--c); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
+    .hg-modes li.is-on { box-shadow: inset 0 3px var(--c); } /* the one on the demo's screen */
     .hg-modes .hg-mode-note { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.84375rem; font-weight: 400; }
+    @media (min-width: 45.0625em) { .hg-modes { grid-template-columns: repeat(5, 1fr); } } /* also where the page is narrow beside the dust */
     @media (max-width: 24.4375em) { .hg-modes li:last-child { grid-column: 1 / -1; } } /* two to a row, like the numbers at the end */
     .hg-status { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; color: var(--muted); font-size: 1rem; font-weight: 400; letter-spacing: -0.012em; line-height: 1.4; }
     .hg-status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
@@ -92,6 +94,7 @@
           </p>
 
           <div class="cta-row">
+            <a class="btn-primary" href="#the-button">Try it here ↓</a>
             <a class="btn-ghost" href="#debug">How I debugged it ↓</a>
           </div>
 
@@ -165,7 +168,7 @@
             <div class="sd-layer"><span class="sd-label">Waveshare LCD1602RGB (I2C)</span><span class="sd-note">16×2 chars · snprintf padding, no flicker</span></div>
           </div>
 
-          <h3>What the button does</h3>
+          <h3 id="the-button" class="anchor">What the button does</h3>
           <ul class="hg-modes" aria-label="Display modes cycled by short press">
             <li data-dust="summit">location<span class="hg-mode-note">lat / long</span></li>
             <li>speed<span class="hg-mode-note">km/h from NMEA</span></li>
