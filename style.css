@@ -185,6 +185,7 @@ html.desk.bare :is(.bar, .side, .year, .win-doc, .side > .in) { pointer-events: 
 .win-scroll { background: var(--bg); }
 .win-head { display: flex; align-items: center; gap: 0.75rem; color: var(--muted-soft); font: 400 0.8125rem/1.4 var(--font-mono); letter-spacing: 0; white-space: nowrap; }
 .wh-path { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 35em) { .wh-dir { display: none; } } /* the button beside it says it; the name must fit */
 .wh-right { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; }
 .win-btn { display: inline-flex; align-items: center; gap: 0.45rem; height: 32px; white-space: nowrap; padding: 0 0.8rem; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 0.84375rem/1 var(--font-body); letter-spacing: -0.008em; text-decoration: none; cursor: pointer; transition: background-color 0.18s, color 0.18s; }
 .win-btn:hover { background: var(--surface-strong); }
@@ -681,6 +682,7 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 @media (pointer: coarse) {
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem) !important; }
   .doc-foot > span:last-child, .hello-hint, .launch-foot { display: none; } /* keyboard hints mean nothing here */
+  html:not(.desk) .tl-list li { line-height: 1.8; } .sol-link, .repo-page { padding-block: 4px; } /* room for a thumb */
 }
 /* Windows' high contrast: what says something with colour keeps its own */
 @media (forced-colors: active) {
