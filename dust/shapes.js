@@ -1213,11 +1213,18 @@ window.DustShapes = (() => {
         [36, laptop('main-laptop', 0.92, -0.14, 0.1, 0.2, 0.75)],
         [18, laptop('macbook-air', 0.58, -0.93, 0.34, 0.42, 0.35)],
         [21, () => { piece = named('gaming-pc'); dot(...at(box(0.44, 1.04, 0.86, 0.75)), 0.5, 0.95, 0.1); }],
-        [12, () => { piece = named('gaming-pc'); const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.15, s = rnd() < 0.5 ? 0.22 : -0.22; dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.44]), 1, 0.7 + 0.9 * (Math.sin(a * 7) * 0.5 + 0.5), 0.15); }],
+        // its fans: a ring, a hub and seven blades with room between them, or they look like a loudspeaker's
+        [8, () => {
+          piece = named('gaming-pc');
+          const k = rnd(), r = k < 0.34 ? 0.165 + fuzz() * 0.006 : k < 0.4 ? Math.sqrt(rnd()) * 0.035 : Math.sqrt(between(0.003, 0.021)), s = rnd() < 0.5 ? 0.22 : -0.22;
+          const a = k < 0.4 ? rnd() * TAU : (Math.floor(rnd() * 7) + rnd() * 0.45) / 7 * TAU + r * 6;
+          dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.44]), 1, k < 0.4 ? 1.5 : 1.1, 0.1);
+        }],
         // the home server: lid shut, on its shelf
-        [9, () => { piece = named('home-server'); const p = box(0.62, 0.055, 0.42, 0.7); dot(p[0] - 0.52, p[1] + 0.62, p[2] - 0.35, 0.65, 1, 0.1); }],
+        [9, () => { piece = named('home-server'); const lid = rnd() < 0.5, p = box(0.62, lid ? 0.018 : 0.036, 0.42, 0.7); dot(p[0] - 0.52, p[1] + (lid ? 0.655 : 0.608), p[2] - 0.35, 0.65, 1, 0.1); }],
         [5, () => { piece = named('home-server'); const p = box(0.86, 0.02, 0.5, 0.7); dot(p[0] - 0.52, p[1] + 0.57, p[2] - 0.35, 0.3, 0.75, 0.05); }],
-        [1, () => { piece = named('home-server'); const p = ball(0.014, 0.2); dot(p[0] - 0.27, p[1] + 0.62, p[2] - 0.13, 1, 2, 0.3); }],
+        [3, () => { piece = named('home-server'); const x = rnd() < 0.5 ? -0.84 : -0.2, foot = [x, 0.34, -0.58]; dot(...strand(foot, rnd() < 0.4 ? [x, 0.56, -0.58] : [x, 0.56, -0.2], 0.005), 0.3, 1, 0.05); }], // what holds the shelf up
+        [1, () => { piece = named('home-server'); const p = ball(0.014, 0.2); dot(p[0] - 0.27, p[1] + 0.608, p[2] - 0.13, 1, 2, 0.3); }],
         [6, () => dot(between(-1.2, 1.2), -0.56, between(-0.9, 0.7), 0.1, 0.3)],
       ]);
     },
@@ -1246,11 +1253,16 @@ window.DustShapes = (() => {
         return { ...it, w, h, d, at, title, colour: [0.55, 0.95, 0.25, 0.75][i % 4], tip: i === shelf.length - 1 ? lean : 0 };
       });
       const put = (t, p, ...rest) => { const q = roll([p[0], p[1], p[2]], t.tip); piece = named(t.name); dot(q[0] + t.at + t.tip * 0.62, q[1] - 0.52 + t.tip * 0.02, q[2], ...rest); };
-      return build([
+      const shape = build([
         ...things.map((t) => [40 / things.length * (t.w * t.h / 0.35) ** 0.5, () => { const [u, v] = t.title(); put(t, [v, t.h / 2 - u, t.d / 2 + 0.012], t.colour, 1.7, 0.12); }]), // read from the top down
         ...things.map((t) => [40 / things.length, () => { const p = box(t.w, t.h, t.d, 0.62); put(t, [p[0], p[1] + t.h / 2, p[2]], t.colour, p[2] > t.d / 2 - 0.01 ? 0.85 : 0.5, 0.05); }]),
         [15, () => { const p = box(1.94, 0.07, 0.8, 0.7); dot(p[0], p[1] - 0.555, p[2], 0.3, 0.85, 0.05); }],
       ]);
+      // and by kind (book, manga, game). It is drawn later, so the numbers are given out here
+      const { names } = shape;
+      for (const t of things) names.set(t.name, names.size + 1);
+      for (const t of things) names.set(t.kind, things.filter((o) => o.kind === t.kind).map((o) => names.get(o.name)));
+      return shape;
     },
     // a power button
     '/start/'() {

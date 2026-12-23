@@ -548,7 +548,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .vb-out code::before { content: "$ "; color: var(--accent); }
 
 /* ---------- /shelf/ ---------- */
-.shelf { list-style: none; padding: 0 !important; margin: 1.25rem 0 2rem; }
+.shelf { list-style: none; padding: 0 !important; margin: 0 0 2rem; }
 .shelf li { display: grid; grid-template-columns: 5rem 1fr auto; gap: 0.1rem 0.9rem; align-items: baseline; margin: 0; padding: 1rem 0; border-top: 1px solid var(--border); }
 .sh-kind { grid-row: 1 / span 3; color: var(--accent); font-size: 0.875rem; }
 .sh-title { grid-column: 2; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; line-height: 1.2; }
