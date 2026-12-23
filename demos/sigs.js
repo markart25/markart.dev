@@ -57,6 +57,7 @@
         const td = document.createElement(i === 0 ? 'th' : 'td');
         if (i === 0) td.scope = 'row';
         td.textContent = c;
+        if (i < 3 && c.length > 12) td.title = c; // the table may cut it short, as tennis does with what doesn't fit
         tr.appendChild(td);
       });
       tbody.appendChild(tr);

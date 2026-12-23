@@ -485,16 +485,19 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 /* tennis */
 .sigs-table { margin: 0; font: 0.84375rem/1.5 var(--font-mono); letter-spacing: 0; }
 .sigs-table :is(th, td) { padding: 0.4rem 0 0.4rem 1rem; text-align: right; white-space: nowrap; }
+.sigs-table :is(th, td):not(:last-child) { max-width: calc(21ch + 1rem); overflow: hidden; text-overflow: ellipsis; } /* one long number doesn't push the rest off the screen */
 .sigs-table tbody th { color: var(--muted); }
 .sigs-table td:nth-child(3) { color: var(--accent); font-weight: 700; }
 .sigs-table td:last-child { color: var(--muted-soft); }
 .sigs-box { overflow-x: auto; }
 @media (max-width: 35em) { /* the column that changes has to be on the screen */
   .sigs-table { font-size: 0.75rem; }
-  .sigs-table :is(th, td) { padding-left: 0.6rem; }
-  .sigs-table thead th { white-space: normal; vertical-align: bottom; }
+  .sigs-table :is(th, td) { padding-left: 0.45rem; }
+  .sigs-table :is(th, td):not(:last-child) { max-width: calc(12ch + 0.45rem); }
+  .sigs-table :is(th, td):nth-child(3) { max-width: calc(15ch + 0.45rem); }
+  .sigs-table thead th { font-size: inherit; white-space: normal; vertical-align: bottom; }
   .sigs-table :is(th, td):last-child { display: none; }
-  .sigs-table :is(th, td):first-child { padding-left: 0; }
+  .sigs-table :is(th, td):first-child { max-width: 11ch; padding-left: 0; }
 }
 
 /* glare: the canvas is the terminal, black from edge to edge */

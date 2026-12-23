@@ -82,28 +82,28 @@
 
         <article>
           <h1>tennis<span class="h1-sep"> · </span><span class="h1-sub">gurgeous/tennis</span></h1>
-          <p class="meta">Rust · CLI · Pull request&nbsp;#95 · Merged</p>
+          <p class="meta">Rust · CLI · Pull&nbsp;request&nbsp;#95 · Merged</p>
 
           <p class="tn-tagline">
-            A small flag in someone else's good tool. I added <span class="tn-flag">--sigs</span> to
+            A small flag in someone else's good tool. I added <span class="tn-flag" data-dust="flag">--sigs</span> to
             <a href="https://github.com/gurgeous/tennis">tennis</a>, Adam Doppelt's Rust CLI for
             printing stylish CSV tables — so tiny values stop collapsing to <code>0.000</code>.
           </p>
 
           <div class="cta-row">
-            <a class="btn-primary" href="https://github.com/gurgeous/tennis/pull/95"
+            <a class="btn-primary" href="https://github.com/gurgeous/tennis/pull/95" data-dust="flag"
                aria-label="View pull request #95 on GitHub">View PR #95</a>
-            <a class="btn-ghost" href="https://github.com/gurgeous/tennis"
+            <a class="btn-ghost" href="https://github.com/gurgeous/tennis" data-dust="tool"
                aria-label="View the tennis repository on GitHub">View tennis on GitHub</a>
           </div>
 
           <ul class="pill-row" aria-label="Project tags">
             <li>Rust</li>
             <li>CLI</li>
-            <li>PR #95</li>
+            <li data-dust="flag">PR #95</li>
             <li>Merged</li>
-            <li>Added <code>--sigs</code></li>
-            <li>gurgeous/tennis</li>
+            <li data-dust="flag">Added <code>--sigs</code></li>
+            <li data-dust="tool">gurgeous/tennis</li>
           </ul>
 
           <p>
@@ -198,7 +198,7 @@
                 <tbody></tbody>
               </table></div>
               <form class="demo-row tn-add">
-                <input class="demo-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.00072981" aria-label="A number to add">
+                <input class="demo-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. 0.00072981" aria-label="A number to add">
                 <button class="demo-btn" type="submit">add</button>
               </form>
             </div>
@@ -207,7 +207,7 @@
           <h2>The change at a glance</h2>
 
           <ul class="stat-tiles" aria-label="Change statistics">
-            <li>
+            <li data-dust="flag">
               <span class="st-num">+99 / −9</span>
               <span class="st-lbl">lines, 13 files</span>
             </li>
@@ -327,7 +327,7 @@
               <li>
                 <strong>Read <code>AGENTS.md</code> first.</strong> tennis's contributor guidance
                 lives in <code>AGENTS.md</code> at the root — test patterns, commit style, how to
-                run <code>bats</code>. Matching the house style made the review frictionless.
+                run the tests (<code>just llm</code>). Matching the house style made the review frictionless.
               </li>
               <li>
                 <strong>Accept the review.</strong> Both of the maintainer's suggestions were better
@@ -338,7 +338,7 @@
             </ul>
           </div>
 
-          <p class="tn-credit">
+          <p class="tn-credit" data-dust="tool">
             <strong>Credit:</strong> <code>tennis</code> is the work of
             <a href="https://github.com/gurgeous">Adam Doppelt (gurgeous)</a>. I added one flag; he
             built the thing. If you work with CSVs in the terminal, go

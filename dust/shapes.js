@@ -864,7 +864,9 @@ window.DustShapes = (() => {
       return build([
         [66, () => {
           const p = ball(0.8);
-          dot(...p.map((x) => x * (1 + rnd() * rnd() * 0.05)), 0.3 + p[1] * 0.3, 0.62);
+          const flag = (p[1] - p[0]) * Math.SQRT1_2 > 0.8 - 1.6 * 99 / 10224; // a round patch, as much of the ball as the pull request is of tennis: 99 lines of 10,224, without test data and Cargo.lock
+          piece = named(flag ? 'flag' : 'tool');
+          dot(...p.map((x) => x * (1 + rnd() * rnd() * 0.05)), flag ? 1 : 0.3 + p[1] * 0.3, flag ? 0.9 : 0.62);
         }],
         [30, () => {
           const t = rnd() * TAU,

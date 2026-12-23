@@ -659,6 +659,7 @@
   const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1], sway = (tip, mid, by, speed) => (t) => mul(rx(tip), ry(mid + Math.sin(t * speed) * by));
   const terrain = sway(0.55, 0, 0.45, 0.13);
   const FRONT = { uk: 0.03, russia: -1.6 }; // the globe sways like the rest, and brings the country you point at round to the front
+  const PATCH = [Math.PI / 4, Math.PI / 2], tumbled = [...PATCH]; // the tennis ball, turned so that the pull request's patch is in front
   let facing = -0.85, globe = 0; // and the other globe goes round and round, until the summit is lit: that comes to the front
   const TURN = {
     about: () => mul(rx(0.62), ry(facing)),
@@ -666,7 +667,7 @@
     '/stats/': terrain,
     elsewhere: sway(0.2, 0, 0.42, 0.18),
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
-    '/tennis/': (t) => mul(rx(t * 0.35), ry(t * 0.5)),
+    '/tennis/': () => mul(rx(tumbled[0]), ry(tumbled[1])),
     '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),
     '/pico-adblocker/': sway(0.42, -0.4, 0.3, 0.2),
     '/handheld-gps/': () => mul(rx(0.25), ry(globe)),
@@ -787,6 +788,7 @@
     if (scene === '/glare/') watch(dt, still);
     if (scene === 'about') facing += (((glowTo && !still && FRONT[lastLit?.[0][0]]) || -0.85 + Math.sin(T * 0.16) * 0.5) - facing) * (1 - Math.exp(-dt * 2.5));
     if (scene === '/handheld-gps/' && !still) globe += lastLit?.[0].includes('summit') ? Math.atan2(Math.sin(-1 - globe), Math.cos(-1 - globe)) * (1 - Math.exp(-dt * 2.5)) : dt * 0.12; // turned by -1 it is a little right of the middle, so the pin is seen from the side
+    if (scene === '/tennis/' && !still) for (let i = 0; i < 2; i++) tumbled[i] += lastLit?.[0].includes('flag') ? Math.atan2(Math.sin(PATCH[i] - tumbled[i]), Math.cos(PATCH[i] - tumbled[i])) * (1 - Math.exp(-dt * 2.5)) : dt * [0.35, 0.5][i];
     const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
     const view = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
     const { room } = isWord ? shapeOf(scene) : {}, mid = room ? [room.x, builtAt, -Math.abs(view[2]) * room.w / 2] : [0, 0, 0];
