@@ -34,8 +34,6 @@
       /* what only lines the columns up goes, so a row fits */
       .vb-gap { display: none; }
       .vb-log .tm-body { padding-left: 0.8rem; padding-right: 0.8rem; font-size: 0.65625rem; }
-      /* a comment goes under its command */
-      .vb-say { display: block; margin-bottom: 0.35rem; color: var(--muted); }
       .vb-row [data-push] { width: 100%; }
       .vb-row .demo-field:has([data-push]) { flex-basis: 100% !important; }
       /* Linux and macOS side by side, under what they answer */
@@ -387,13 +385,13 @@ vibe: kept your machine awake for 11s. sleep is allowed again.</span></div>
             </div>
 <pre><code>git clone https://github.com/markart25/vibe.git
 cd vibe
-./install.sh            <span class="vb-say"># links vibe.py to ~/.local/bin/vibe
-</span>
-vibe                    <span class="vb-say"># open the TUI
-</span>vibe claude             <span class="vb-say"># stay awake until Claude Code is done
-</span>vibe hooks install      <span class="vb-say"># let it tell working from waiting
-</span>vibe statusline install <span class="vb-say"># show it in Claude Code's status line
-</span>vibe log                <span class="vb-say"># past sessions</span></code></pre>
+./install.sh            <span class="cm"># links vibe.py to ~/.local/bin/vibe</span>
+
+vibe                    <span class="cm"># open the TUI</span>
+vibe claude             <span class="cm"># stay awake until Claude Code is done</span>
+vibe hooks install      <span class="cm"># let it tell working from waiting</span>
+vibe statusline install <span class="cm"># show it in Claude Code's status line</span>
+vibe log                <span class="cm"># past sessions</span></code></pre>
             <p>Python 3.9+ and nothing else. On macOS the built-in <code>python3</code> works.</p>
           </section>
 
