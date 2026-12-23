@@ -55,6 +55,9 @@ let FEED_EVENTS = [];
   if (commits.length) buildFeed(commits);
 })();
 
+// every day with a contribution and how many: a build can fail to renew the history, but not the year
+const everyDay = (stats, days) => new Map([...(stats?.history || []), ...days.filter((d) => d.count).map((d) => [d.date, d.count])]);
+
 // the last 365 days of /stats.json's history, should /contributions.json be missing
 function yearFrom({ history, generated }) {
   const counts = new Map(history), most = Math.max(...counts.values()), end = Date.parse(generated.slice(0, 10));
@@ -187,7 +190,7 @@ const LineGraph = (() => {
     const top = (pts) => pts.reduce((a, b) => (b.value > a.value ? b : a));
     if (range === 'all') {
       // every contribution since the first one, from the stats build
-      const what = 'contribution', list = [...new Map([...stats.history, ...days.filter((d) => d.count).map((d) => [d.date, d.count])])]; // a build can fail to renew the history, but not the year
+      const what = 'contribution', list = [...everyDay(stats, days)];
       const months = new Map();
       const sorted = [...list].sort((a, b) => (a[0] < b[0] ? -1 : 1));
       const end = [days[days.length - 1].date, sorted[sorted.length - 1][0]].sort().pop().slice(0, 7);
@@ -208,13 +211,13 @@ const LineGraph = (() => {
         pts.unshift({ value, dust: week.map((d) => d.date), label: date(week[0].date, DM), tip: `${date(week[0].date, DM)} – ${date(week[6].date, DM)} · ${many(value, 'contribution')}` });
       }
       const n = total(days), best = top(pts);
-      return { pts, text: `${many(n, 'contribution')} over the last year · ${rate(n / pts.length)} a week${n ? ` · busiest week ${fmt(best.value)}, from ${best.label}` : ''}` };
+      return { pts, text: `${many(n, 'contribution')} over the last year${n ? ` · ${rate(n / pts.length)} a week · busiest week ${fmt(best.value)}, from ${best.label}` : ''}` };
     }
     const list = days.slice(-Number(range)), n = total(list);
     const pts = list.map((d) => ({ value: d.count, dust: [d.date], label: date(d.date, DM), tip: `${date(d.date, WDM)} · ${many(d.count, 'contribution')}` }));
     const best = top(pts);
     const name = range === '90' ? '3 months' : `${range} days`;
-    return { pts, text: `${many(n, 'contribution')} over the last ${name} · ${rate(n / list.length)} a day${n ? ` · peak ${fmt(best.value)} on ${best.label}` : ''}` };
+    return { pts, text: `${many(n, 'contribution')} over the last ${name}${n ? ` · ${rate(n / list.length)} a day · peak ${fmt(best.value)} on ${best.label}` : ''}` };
   }
 
   // whole-number steps, three or four lines up the side
@@ -243,14 +246,15 @@ const LineGraph = (() => {
     const line = pts.map((p, i) => [x(i), y(p.value)]);
 
     sum.textContent = text;
-    const svg = svgEl('svg', { role: 'img', 'aria-label': `Line graph: ${text}` });
+    const svg = svgEl('svg', { 'aria-hidden': 'true' });
+    for (const [a, v] of Object.entries({ label: `Line graph: ${text}`, valuemin: 1, valuemax: pts.length, valuenow: pts.length, valuetext: pts[pts.length - 1].tip })) plot.setAttribute(`aria-${a}`, v);
     const axis = svgEl('g', { class: `cl-axis${morph ? ' is-new' : ''}` }), grid = svgEl('g', { class: 'cl-grid' });
     for (let v = 0; v <= top; v += step) {
       grid.appendChild(svgEl('line', { x1: left, x2: right, y1: y(v), y2: y(v) }));
       axis.appendChild(svgEl('text', { x: left - 8, y: y(v) + 3.5 * k, 'text-anchor': 'end' }, fmt(v)));
     }
     // the same number of days between every two dates, counted back from the last one
-    const end = pts.length - 1, gap = Math.max(1, Math.ceil(end / Math.max(1, Math.floor((right - left) / (95 * k)) - 1)));
+    const end = pts.length - 1, gap = Math.max(1, Math.ceil(end / Math.max(1, Math.floor((right - left) / (95 * k)))));
     for (let i = end; i >= 0; i -= gap) axis.appendChild(svgEl('text', { x: x(i), y: h - 3, 'text-anchor': i === end ? 'end' : i ? 'middle' : 'start' }, pts[i].label));
     const reveal = svgEl('g', { class: 'cl-reveal' }), area = svgEl('path', { class: 'cl-area' }), stroke = svgEl('path', { class: 'cl-line' });
     reveal.append(area, stroke);
@@ -304,16 +308,27 @@ const LineGraph = (() => {
     const box = plot.getBoundingClientRect(), { pts, line, w } = parts;
     const px = (e.clientX - box.left) * (w / box.width); // the overview shrinks the window
     let i = Math.round(((px - line[0][0]) / Math.max(1, line[line.length - 1][0] - line[0][0])) * (pts.length - 1));
-    i = Math.max(0, Math.min(pts.length - 1, i));
-    const [x, y] = line[i];
+    pick(Math.max(0, Math.min(pts.length - 1, i)));
+  }
+  function pick(i) {
+    const { pts, line, w } = parts, [x, y] = line[i];
     parts.guide.setAttribute('x1', x); parts.guide.setAttribute('x2', x);
     parts.dot.setAttribute('cx', x); parts.dot.setAttribute('cy', y);
     parts.tip.textContent = pts[i].tip;
     if (parts.at !== i) { parts.at = i; window.Dust?.light?.(pts[i].dust); }
-    const tw = parts.tip.offsetWidth;
+    const tw = parts.tip.offsetWidth, ty = y - 6 - parts.tip.offsetHeight;
     const tx = x + 12 + tw > w ? x - 12 - tw : x + 12;
-    parts.tip.style.transform = `translate(${Math.max(0, tx)}px, ${Math.max(0, y - 6 - parts.tip.offsetHeight)}px)`;
+    parts.tip.style.transform = `translate(${Math.max(0, tx)}px, ${ty < 0 && tx < 0 ? y + 12 : Math.max(0, ty)}px)`; // no room beside the dot or above it: under it
     parts.hover.classList.add('on'); parts.tip.classList.add('on');
+    plot.setAttribute('aria-valuenow', i + 1); plot.setAttribute('aria-valuetext', pts[i].tip);
+  }
+  // ← → go along the line, as they do on the squares
+  function keys(e) {
+    if (!parts || e.ctrlKey || e.metaKey || e.altKey) return;
+    const last = parts.pts.length - 1, at = parts.at ?? last, to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: last }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    pick(Math.max(0, Math.min(last, to)));
   }
   const unpoint = () => {
     parts?.hover.classList.remove('on'); parts?.tip.classList.remove('on');
@@ -355,8 +370,14 @@ const LineGraph = (() => {
     });
     plot.addEventListener('pointermove', point);
     plot.addEventListener('pointerdown', point);
-    plot.addEventListener('pointerleave', unpoint);
+    plot.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') unpoint(); }); // what a tap showed stays until the next one
+    addEventListener('pointerdown', (e) => { if (parts?.at != null && !plot.contains(e.target)) unpoint(); });
     plot.addEventListener('pointercancel', unpoint);
+    plot.tabIndex = 0;
+    plot.setAttribute('role', 'slider');
+    plot.addEventListener('keydown', keys);
+    plot.addEventListener('focus', () => { if (parts && plot.matches(':focus-visible')) pick(parts.at ?? parts.pts.length - 1); });
+    plot.addEventListener('blur', unpoint);
     let size = `${plot.clientWidth} ${plot.clientHeight}`;
     new ResizeObserver(() => {
       const now = `${plot.clientWidth} ${plot.clientHeight}`;
@@ -467,7 +488,7 @@ function buildNums(contribs, stats) {
   if (stats) {
     const own = stats.repos.filter((r) => !r.fork);
     // every contribution GitHub has counted, once the build has fetched it
-    if (stats.contributions) set('total', stats.contributions, 'contributions · all time');
+    if (stats.contributions) set('total', Math.max(stats.contributions, [...everyDay(stats, days).values()].reduce((a, b) => a + b, 0)), 'contributions · all time');
     else set('total', stats.commits.total, 'commits · all time');
     set('stars', own.reduce((n, r) => n + r.stars, 0));
     set('repos', own.length);
@@ -846,7 +867,12 @@ const DayPop = (() => {
   }
 
   function place(c) {
-    if (innerWidth < 600) { pop.classList.add('sheet'); pop.style.left = pop.style.top = ''; return; }
+    if (innerWidth < 600) {
+      pop.classList.add('sheet'); pop.style.left = pop.style.top = '';
+      const under = c.getBoundingClientRect().bottom + 14 - (innerHeight - 10 - pop.offsetHeight);
+      if (under > 0) scrollBy({ top: under, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); // the day you tapped comes out from under it
+      return;
+    }
     pop.classList.remove('sheet');
     // below the whole graph (or above it), lined up with the square, so the
     // other days stay clickable while it's open

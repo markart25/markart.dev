@@ -29,10 +29,11 @@
     const r = mark.getBoundingClientRect();
     tip.textContent = target.dataset.tip;
     const x = mark.classList.contains('hc-bar') ? r.right : r.left + r.width / 2;
-    const half = tip.getBoundingClientRect().width / 2 + 8; // keep the whole tip on screen
+    const size = tip.getBoundingClientRect(), half = size.width / 2 + 8; // keep the whole tip on screen
     const z = window.Desk?.zoom?.() || 1; // big screens show it larger, see style.css
+    const roof = Math.max($('bar').getBoundingClientRect().bottom, document.querySelector('.win-scroll').getBoundingClientRect().top); // a bar can go on above what is scrolled into view
     tip.style.left = `${Math.min(innerWidth - half, Math.max(half, x)) / z}px`;
-    tip.style.top = `${r.top / z}px`;
+    tip.style.top = `${Math.max(r.top, roof + size.height + 12 * z) / z}px`;
     tip.classList.add('on');
   };
   document.addEventListener('pointerover', (e) => {
@@ -139,7 +140,7 @@
     // a day counts if either file has something on it, as on the home page
     const on = [...new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(stats?.commits?.byDay || {}), ...(stats?.history || []).map(([d]) => d)])].sort();
     let best = 0, run = 0, end = 0;
-    on.forEach((d, i) => { run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1; if (run > best) { best = run; end = i; } });
+    on.forEach((d, i) => { run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1; if (run >= best) { best = run; end = i; } }); // of two as long, the later one, as on the home page
     $('st-streak').textContent = `${fmt(best)} day${best === 1 ? '' : 's'}`;
     const streak = on.slice(end - best + 1, end + 1);
     if (best > 1) {
@@ -251,11 +252,10 @@
     columns($('month-chart'), data, { label: 'Contributions by month', unit: 'contributions' });
     const cut = [data[0].cut && 'first', data.at(-1).cut && 'last'].filter(Boolean);
     $('month-cap').textContent = `last 12 months${cut.length ? `, the ${cut.join(' and ')} ${cut[1] ? 'are' : 'is'} partial` : ''}`;
-    let busiest = days[0];
-    for (const d of days) if (d.count > busiest.count) busiest = d;
-    if (busiest?.count) {
-      $('month-note').textContent = `busiest day: ${dateFor(busiest.date)}, with ${fmt(busiest.count)}`;
-      $('month-note').dataset.dust = busiest.date;
+    const most = Math.max(...days.map((d) => d.count)), busiest = days.filter((d) => d.count === most);
+    if (most && busiest.length < 3) {
+      $('month-note').textContent = `busiest day${busiest[1] ? 's' : ''}: ${busiest.map((d) => dateFor(d.date)).join(' and ')}, with ${fmt(most)}${busiest[1] ? ' each' : ''}`;
+      $('month-note').dataset.dust = busiest.map((d) => d.date).join(' ');
     }
   }
 

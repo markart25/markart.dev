@@ -193,7 +193,7 @@ const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric',
 const drawn = () => {
   const { commits, repos, languages, upstream, generated } = STATS;
   // the longest streak, counted as in stats.js
-  const on = [...new Set([...DAYS.filter((d) => d.count).map((d) => d.date), ...Object.keys(commits.byDay)])].sort();
+  const on = [...new Set([...DAYS.filter((d) => d.count).map((d) => d.date), ...Object.keys(commits.byDay), ...(STATS.history || []).map(([d]) => d)])].sort();
   let run = 0; const streak = Math.max(...on.map((d, i) => (run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1)));
   const months = {}; for (const d of DAYS) months[d.date.slice(0, 7)] = (months[d.date.slice(0, 7)] || 0) + d.count;
   const done = JSON.parse(readFileSync(join(ROOT, 'solutions', 'index.json'), 'utf8'));
