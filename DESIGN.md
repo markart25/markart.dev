@@ -2,65 +2,114 @@
 
 **Thesis:** everything is made of dust. One canvas of dots sits behind the whole site and turns into whatever you are looking at: my name, a globe, a server rack, a galaxy, a year of commits. The colours come from one of my wallpapers, and so does everything printed on top. It should feel like moving through one place, not like opening pages.
 
-There's no build step: plain HTML, `style.css` (shared), `home.css` (home only), and a few small scripts.
+How the parts work and how to add a page is in [README.md](README.md). This file is about how it looks.
 
-## The dust (`dust/dust.js`, `dust/shapes.js`)
+## The dust
 
-- 160,000 dots on a big screen, 70,000 on a phone. Each has a target, a speed and a colour. The graphics card moves them (WebGL 2 transform feedback); JavaScript only works out new targets.
 - **A shape means something.** It shows what the page is about, drawn from what the project really is: the board and its screen for labscreen, the ray-cast eye for glare. A page without a shape gets loose dust, which is fine for a page about nothing in particular.
-- **Shapes are code**, not pictures or models, so they stay small, sharp at any size, and take any wallpaper's colours.
-- The dust knows where the words are. `Dust.room()` gives it the free part of the window to stand in, and it fades behind anything in `Dust.dim()`. Words are never set on top of a bright shape.
-- **The dust answers the page.** Parts of a shape can have names (`piece = named('gaming-pc')` in shapes.js). Anything on the page with `data-dust="gaming-pc"` (several names with spaces between) lights those parts up while it is pointed at or has the keyboard focus, and dims the rest. A finger taps it instead; further down a phone's page, where the shape has scrolled away, a strip of it comes to the line you tapped and goes when you scroll on. A hint that says "click" or "point at" has the finger's word in `data-tap`. Contribution days are named by their date. `Dust.roll()`, `Dust.drop()` and `Dust.peek()` do the same for the die, the ad blocker's board and the wallpapers page. It has to show something true: the number that was rolled, the days a bar counts.
-- `Dust.hold(names)` keeps parts lit while something is open (a day's popup) or switched on (the GPS fix). It ends when the shape changes.
-- Resting the pointer on a link to another page shows that page's shape, and leaving it brings the old one back (`desk.js`, big layout only). `data-dust` on the link lights a part of that shape: the MacBook on `/uses/`. `dust <name>` in the terminal shows any of them.
-- Shapes built from something real. Prefer this to made-up detail. A page hands its own in with `Dust.remake(name, what)`; the ones read from their page's HTML are in `READS` in `dust.js`:
-  - from the page: the titles on the shelf, a strand for each statement in agent-debate's real debate, a dash for each word of prompt-expander's real prompt
-  - from a demo: the P vs NP tree is a search it made, the n-body galaxy turns into its bodies, the Shannon funnel ends as narrow as the text typed in got, the fingerprint takes its breaks from the visitor's own values, and `table` is the hand being played in the terminal's blackjack
-  - from elsewhere: contribution towers from `/contributions.json`, labscreen's own demo screen, mste's screen as `mste.py` draws it (with the file from `projects/mste.png`), markdots' kitty and wofi windows as in its screenshots, the picture submitted to unixporn-dots (pointing at the merge hangs it in its place), a bead for every shape round the M on markart-dev, a patch on the tennis ball as big as my pull request is in tennis, the timings in the sources of glare (its eye) and pico-adblocker (its LED), and on `/now/` how much of today is left
-- The globes have day and night where they are now, from the sun's real position.
-- A shape sways a little and turns when dragged. Give it a way to move in `TURN` only if the default sway doesn't suit it.
-- **No canvas** (no WebGL 2, a software renderer, or a browser that keeps pages from reading a canvas): `html.no-dust`, and the wallpaper itself is shown, faded into the ground colour. The site has to be complete without the dust.
+- **Shapes are code** (`dust/shapes.js`), not pictures or models. They stay small, are sharp at any size, and take any wallpaper's colours.
+- **Words are never set on top of a bright shape.** `Dust.room()` gives the dust the free part of the window to stand in, and it fades behind anything in `Dust.dim()`.
+- **A shape sways a little, and turns when dragged.** Give it a way to move in `TURN` (`dust/dust.js`) only if the default sway doesn't suit it.
+- **The site has to be complete without the dust.** Then `<html>` has the class `no-dust`, and the wallpaper itself is shown, faded into the ground colour.
 
-## Colour (`theme.js`, tokens in `style.css :root`)
+### The dust answers the page
+
+Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js`. Anything on the page with `data-dust="gaming-pc"` lights that part up and dims the rest, while it is pointed at or has the keyboard focus. Several names go in with spaces between them. Contribution days are named by their date.
+
+- **It has to show something true:** the number that was rolled, the days a bar counts.
+- **A finger taps instead.** Where the shape has scrolled away on a phone, a strip of it comes to the line you tapped, and goes when you scroll on.
+- **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
+- **A link shows where it goes.** Rest the pointer on one to another page and the dust becomes that page; leave it and the old shape comes back (big layout only). `data-dust` on the link lights a part of that shape, like the MacBook on `/uses/`.
+
+What a script can ask for:
+
+| Call | What it does |
+|---|---|
+| `Dust.hold(names)` | keeps parts lit while something is open (a day's popup) or switched on (the GPS fix), until the shape changes |
+| `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
+| `Dust.roll()` `Dust.drop()` `Dust.peek()` | the die, the ad blocker's board and the wallpapers page |
+
+### Shapes built from something real
+
+Prefer this to made-up detail. The shapes that read their page's HTML are in `READS` in `dust/dust.js`; a demo hands its own in with `Dust.remake()`.
+
+From the page:
+
+- shelf: the titles on it
+- agent-debate: a strand for each statement in the debate
+- prompt-expander: a dash for each word of the prompt
+
+From a demo:
+
+- P vs NP: the tree is a search it made
+- n-body: the galaxy turns into its bodies
+- Shannon: the funnel ends as narrow as the text you typed got
+- anti-fingerprinting: the print takes its breaks from your browser's own values
+- mste: its bars and numbers take the colours you set
+- `table`: the hand being played in the terminal's blackjack
+
+From the project or the world:
+
+- activity and stats: a tower for each day in `/contributions.json`
+- globes: day and night where they are now
+- now: how much of today is left
+- labscreen, mste, markdots: their real screens
+- glare, pico-adblocker: the eye and the LED keep the timings from their source
+- unixporn-dots: the picture I submitted; pointing at the merge hangs it in its place
+- tennis: a patch as big as my pull request is in it
+- markart-dev: a bead for every shape
+
+## Colour
+
+`theme.js` sets the colours of the wallpaper on `<html>`; the rest are in `:root` in `style.css`.
 
 | Token | What |
 |---|---|
-| `--c0..--c4` | five colours from the wallpaper, dark to light |
-| `--ac` / `--accent` | its most vibrant one: links, the main button, the selection, the chosen thing |
-| `--bg`, `--text`, `--muted`, `--muted-soft` | the ground and three strengths of text |
-| `--surface`, `--border`, `--well` | mixed from the text colour, for hovers, hairlines and sunk things (code, inputs) |
+| `--c0` to `--c4` | five colours from the wallpaper, dark to light |
+| `--ac`, `--accent` | the most vibrant of them: links, the main button, the selection, the chosen thing, the contribution graph |
+| `--bg` | the ground, also from the wallpaper |
+| `--text`, `--muted`, `--muted-soft` | three strengths of text |
+| `--surface`, `--border` | mixed from the text colour, for hovers and hairlines |
+| `--well` | something sunk into the page: code, inputs |
+| `--bg-elev` | what lies on top of the page. Lighter than the page in both themes |
 | `--good`, `--warn`, `--bad` | the same in every wallpaper |
 
-- Things in a row take turns with `--c0..--c4` through `--c` (one rule in `style.css` lists who does). Sections of a page do too.
-- The colours are worked out ahead of time by `tools/wallpapers/build.mjs` (with `wallpapers/extract.js`), once for dark and once for light, so they can be read on the ground in both.
-- Dark is the default for people whose system says dark, light for the others; `d` switches. Terminals, chats and glare's eye stay dark in both.
+- Things in a row take turns with `--c0` to `--c4` through `--c`, and so do the sections of a page. The rule under "things in a row" in `style.css` lists who does.
+- `tools/wallpapers/build.mjs` works the colours out ahead of time, once for dark and once for light, so they can be read on the ground in both. To change how, change `wallpapers/extract.js` and run it again. The table in `theme.js` is written by it: don't edit that by hand.
+- A wallpaper that isn't in the table yet is measured in the browser.
+- The site follows the system's light or dark until you pick one. Terminals, chats and glare's eye stay dark in both.
 
 ## Type
 
-- **Onest** (variable) for all words, in English and Russian. Headings are 700, tight (-0.035em), and big: `clamp(2.125rem, 3.5vw, 3.375rem)` on the home page.
+- **Onest** (variable) for all words, in English and Russian. Headings are 700, big and tight: from `-0.035em` for the small ones to `-0.05em` for a page's title.
 - **JetBrains Mono** only for what really is a terminal, code or a path. It is not decoration.
-- Text sizes are in `rem` and switch points in `em`, never `px`, so the site follows the text size set in the visitor's browser (16 px unless they changed it). Columns that hold labels are in `rem` too.
+- Text sizes are in `rem` and switch points in `em`, never `px`, so the site follows the text size set in the visitor's browser. Columns that hold labels are in `rem` too.
 - Nothing above a heading: no small labels in capitals, no numbers, no `//`.
-- Marks: curly quotes and apostrophes in running text (code and terminals keep straight ones), `&nbsp;` between a number and its unit. Headings balance their lines, and `text-wrap: pretty` keeps a last word from standing alone.
+- Curly quotes and apostrophes in running text; code and terminals keep straight ones. `&nbsp;` between a number and its unit.
+- Headings balance their lines, and `text-wrap: pretty` keeps a last word from standing alone.
 
 ## Layout
 
 - **No boxes.** Things are held apart by space, a hairline above (`1px solid var(--border)`), or a 2px line in their own colour for numbers. If something needs a fill, it is `--surface`, without a border.
-- `html.desk` (900×540 or more, landscape) is the big layout; `html:not(.desk)` is one scrolling column with the dust above it. `theme.js` sets the class before the first paint.
-- Big screens show everything larger: `--z` is 1.1 from 1800×940, 1.25 from 2200×1180 and 1.6 from 3000×1750, used as `zoom` on the bar, the sides, pages and pop-ups. Windows wider than 11:5 keep the words near the middle by growing `--m`. Anything that measures in window pixels goes through `Desk.zoom()`, and so does the sharpness of a canvas.
-- On paper everything is black on white, all seven sections in a row, and charts keep their bars.
-- **Home, big:** words stand at the sides (`.side-l`, `.side-r`, `.side-b`) and the shape has the middle. One section is on screen at a time; the others are `visibility: hidden`. A year of commits runs along the bottom of every section but activity.
+- **Two layouts.** `html.desk` is the big one: 900×540 or more, and wider than it is tall. `html:not(.desk)` is one scrolling column with the dust above it. `theme.js` sets the class before the first paint. With larger text it takes a larger window.
+- **Home, big:** words stand at the sides (`.side-l`, `.side-r`, `.side-b`) and the shape has the middle. One section is on screen at a time. A year of commits runs along the bottom of every section but activity.
 - **A page, big:** the dust on the left with the outline under it, the page on the right (`--page-w`), scrolling by itself.
-- Check short screens: at 1366×768 there is not much height, and `home.css` has a `max-height: 50em` block for it.
+- **Very big screens** show everything larger: `--z` is 1.1 from 1800×940, 1.25 from 2200×1180 and 1.6 from 3000×1750. Anything that measures in window pixels goes through `Desk.zoom()`, and so does the sharpness of a canvas.
+- **Very wide ones** (over 11:5) keep the words near the middle by growing `--m`, the margin.
+- **Short ones:** check 1366×768. `home.css` has a `max-height: 50em` block for it.
+- **On paper** everything is black on white, all seven sections in a row, and charts keep their bars.
 
 ## Motion
 
 - The dust is the transition. Words only fade and shift a few pixels, quickly, with `--ease-out`.
 - Nothing bounces, and nothing moves for its own sake.
-- What leaves goes at once or quickly, and nothing re-wraps while it moves. Whatever you can press dims while it is pressed (one rule in `style.css`).
+- What leaves goes at once or quickly, and nothing re-wraps while it moves.
+- Whatever you can press dims while it is pressed (one rule in `style.css`).
 - `prefers-reduced-motion`: the dust stands still and changes at once, and all transitions are off.
 
 ## A page
+
+`project-template.html` has all of it. The bones:
 
 ```html
 <body class="sub" data-ws="projects">
@@ -73,17 +122,15 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 ```
 
 - The class names (`win`, `ws`) are older than this design. They mean "page" and "section".
-- `desk.js` builds the outline when there are three or more h2s, and drives the reading progress.
-- `desk.js` opens a page by putting its `<main>` beside the dust, together with the page's own `<style>` and scripts. A page has to look the same opened that way as opened directly, so rules in `home.css` must start from `:where(main).home` or a class only the home page has.
-- `data-ws` is the section it belongs to (where closing it goes), `data-back` another page to go back to, `data-alone` a page that opens without the dust staying.
+- Three or more h2s get an outline beside the page.
+- A page has to look the same opened beside the dust as opened directly. Beside the dust, `home.css` is still there. So its rules must start from `:where(main).home` or a class only the home page has.
 
-## Shell and overlays
+## Parts
 
-- The terminal on `~` ends in a real `<input>`; output lines use `.term-o` (`.dim`, `.err`), listings are `.term-link`s.
-- A tool in the about section is a `<button>`; its results come from `#stack-map`. Entries only exist where the project's own page says it uses that tool.
-- The wallpaper picker has a see-through backdrop, so picking one recolours the site visibly behind it. `theme.js` exposes `window.__wall` (`list`, `current`, `set`, `reroll`, `thumb`, `find`, `slug`, `link`) and fires `wallpaper-change`.
-- `Desk.notify({ app, title, body, timeout })` shows a notification, top right.
-- What lies on top of the page (`--bg-elev`) is lighter than the page in both themes.
+- **Terminal:** output lines are `.term-o` (`.dim`, `.err`), names you can click are `.term-link`.
+- **Tools in the about section:** the results come from `#stack-map`. An entry is only there if the project's own page says it uses that tool.
+- **Wallpaper picker:** its backdrop is see-through, so picking one recolours the site visibly behind it. The page hears `wallpaper-change`. `window.__wall` at the end of `theme.js` is what other scripts use.
+- **Notifications:** `Desk.notify({ app, title, body, timeout })`, top right.
 
 ## Rules of thumb
 
