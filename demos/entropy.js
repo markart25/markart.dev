@@ -17,10 +17,10 @@
   const box = host.querySelector('textarea');
   const bars = host.querySelector('[data-bars]');
   const heat = host.querySelector('[data-heat]');
-  const note = host.querySelector('[data-note]');
+  const note = host.querySelector('[data-note]'), key = host.querySelector('[data-key]');
   const enc = new TextEncoder();
   const ORDER = 3, V = 256; // up to three bytes of context, 256 possible byte values
-  let last = null; // the measurement on show
+  let last = null, poured = false; // the measurement on show; whether the funnel has had one
 
   function measure(text) {
     const bytes = enc.encode(text);
@@ -80,6 +80,7 @@
     const m = last = measure(text);
     bars.textContent = '';
     heat.textContent = '';
+    heat.hidden = key.hidden = !m;
     if (!m) { note.textContent = 'type something above.'; return; }
     bars.append(bar('as stored', 8, m.n, 'stored'), bar('byte counts', m.h0, m.n), bar('adaptive model', m.h2, m.n, 'coded'));
 
@@ -112,9 +113,10 @@
 
   // the funnel beside the page takes the shape of what you typed
   function pour() {
+    poured = true;
     window.Dust?.remake?.('/research/shannon-entropy/', { bits: last && last.h2 });
   }
-  window.Desk?.page?.signal.addEventListener('abort', () => { clearTimeout(p); window.Dust?.remake?.('/research/shannon-entropy/', { bits: null }); }); // and not poured after that
+  window.Desk?.page?.signal.addEventListener('abort', () => { clearTimeout(p); if (poured) window.Dust?.remake?.('/research/shannon-entropy/', { bits: null }); }); // and not poured after that
 
   let t = 0, p = 0;
   box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 80); clearTimeout(p); p = setTimeout(pour, 350); });

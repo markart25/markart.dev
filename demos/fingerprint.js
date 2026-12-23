@@ -69,7 +69,9 @@
   }
   const total = () => {
     sum.textContent = hash(rows.map((r) => r[1]).join('|'));
-    window.Dust?.remake?.('/research/anti-fingerprinting/', { print: rows.map((r) => parseInt(hash(r[1]), 16)) }); // the print beside the page is drawn from these
+    const D = window.Dust, print = rows.map((r) => parseInt(hash(r[1]), 16));
+    if (!D?.remake || String(D.print) === String(print)) return; // back again with the same answers: it is still drawn from them
+    D.remake('/research/anti-fingerprinting/', { print: (D.print = print) }); // the print beside the page is drawn from these
   };
   total();
   // resizing or zooming the window changes one answer, and with it the hash and two ridges of the

@@ -96,7 +96,7 @@
           <figure class="demo" id="entropy-demo">
             <figcaption class="demo-head"><span><b>live</b> · bits per byte</span><span>computed in your browser</span></figcaption>
             <div class="demo-body">
-              <textarea class="demo-text" aria-label="Text to measure" spellcheck="false">The more of a sentence you have already read, the easier the next letter is to guess. That is all compression is: guess well, and only write down the surprises. English is easy to guess, which is why it squashes so far.</textarea>
+              <textarea class="demo-text" dir="auto" aria-label="Text to measure" spellcheck="false">The more of a sentence you have already read, the easier the next letter is to guess. That is all compression is: guess well, and only write down the surprises. English is easy to guess, which is why it squashes so far.</textarea>
               <div class="demo-row">
                 <button class="demo-btn" type="button" data-sample="repeat">repetitive</button>
                 <button class="demo-btn" type="button" data-sample="random">random</button>
@@ -104,7 +104,7 @@
               </div>
               <div class="demo-bars" data-bars></div>
               <p class="demo-note" data-key>what the adaptive model paid for each character (more colour = more bits; <span data-tap="tap">point at</span> one for the number)</p>
-              <p class="ent-heat" data-heat></p>
+              <p class="ent-heat" data-heat dir="auto"></p>
               <p class="demo-note" data-note aria-live="polite"></p>
             </div>
           </figure>
@@ -119,7 +119,7 @@
           <figure class="demo" id="model-demo">
             <figcaption class="demo-head"><span><b>live</b> · my trained model</span><span>runs in your browser, nothing is sent</span></figcaption>
             <div class="demo-body">
-              <textarea class="demo-text" aria-label="Text to compress with the model" spellcheck="false" maxlength="300">Information is the resolution of uncertainty. The more predictable a message is, the fewer bits it takes to send.</textarea>
+              <textarea class="demo-text" dir="auto" aria-label="Text to compress with the model" spellcheck="false" maxlength="300">Information is the resolution of uncertainty. The more predictable a message is, the fewer bits it takes to send.</textarea>
               <div class="demo-row">
                 <button class="demo-btn primary" type="button" data-run>load the model and compress</button>
                 <span class="demo-note" data-status aria-live="polite">up to 300 characters · printable ASCII</span>

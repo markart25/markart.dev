@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What do tiny language models learn? · markart.dev</title>
+  <title>What do tiny language models actually learn? · markart.dev</title>
   <meta name="description" content="Probing a character-level language model's hidden states to see what it has silently learned about language.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="markart.dev">
   <meta property="og:url" content="https://markart.dev/research/tiny-lm/">
   <link rel="canonical" href="https://markart.dev/research/tiny-lm/">
-  <meta property="og:title" content="What do tiny language models learn? · markart.dev">
+  <meta property="og:title" content="What do tiny language models actually learn? · markart.dev">
   <meta property="og:description" content="Probing a character-level language model's hidden states to see what it has silently learned about language.">
   <meta property="og:image" content="https://markart.dev/og/research-tiny-lm.jpg">
   <meta property="og:image:width" content="1200">
@@ -132,7 +132,7 @@
           <figure class="demo" id="probe-demo">
             <figcaption class="demo-head"><span><b>live</b> · how many letters into the word?</span><span>runs in your browser, nothing is sent</span></figcaption>
             <div class="demo-body">
-              <textarea class="demo-text" aria-label="Text for the model to read" spellcheck="false" maxlength="128">Does a small model trained only to predict the next character learn the structure of language as a side effect?</textarea>
+              <textarea class="demo-text" dir="auto" aria-label="Text for the model to read" spellcheck="false" maxlength="128">Does a small model trained only to predict the next character learn the structure of language as a side effect?</textarea>
               <div class="demo-row">
                 <button class="demo-btn primary" type="button" data-run>load the model and its probes</button>
                 <span class="demo-row probe-layers" data-layers role="group" aria-label="Read the probe after" hidden>

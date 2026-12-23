@@ -54,7 +54,7 @@
     ['/research/shannon-entropy/', 'How compressible is English?', 'information theory'],
     ['/research/nbody/', 'n-body simulation', 'physics · Rust'],
     ['/research/anti-fingerprinting/', 'Anti-fingerprinting browser', 'browser privacy'],
-    ['/research/tiny-lm/', 'What do tiny LMs learn?', 'interpretability'],
+    ['/research/tiny-lm/', 'What do tiny language models actually learn?', 'interpretability'],
     ['/research/scaling-laws/', 'Scaling laws on a laptop', 'AI · compression'],
     ['/research/p-vs-np/', 'P vs NP through SAT solvers', 'complexity'],
   ];
@@ -818,7 +818,7 @@
     'How compressible is English?': 'compression shannon entropy neural network python',
     'n-body simulation': 'nbody gravity stars',
     'Anti-fingerprinting browser': 'fingerprinting firefox tracking',
-    'What do tiny LMs learn?': 'language model transformer neural network ai machine learning ml',
+    'What do tiny language models actually learn?': 'lm lms llm transformer neural network ai machine learning ml',
     'Scaling laws on a laptop': 'language model neural network',
     'P vs NP through SAT solvers': '3-sat dpll',
     now: 'school reading studying', shelf: 'books book games manga chainsaw man ultrakill haste',

@@ -8,7 +8,7 @@
   if (!host || !window.ShannonModel) return;
   const $ = (k) => host.querySelector(`[data-${k}]`);
   const text = host.querySelector('textarea'), btn = $('run'), status = $('status'), heat = $('heat');
-  let model = null, run = 0, sent = null; // sent: what the last text became, for the way back
+  let model = null, run = 0, sent = null, poured = false; // sent: what the last text became, for the way back; poured: the funnel ends where it got to
   const show = (ch) => ch === '\n' ? '\\n' : ch === '\t' ? '\\t' : ch === ' ' ? 'space' : ch;
 
   async function gzipSize(s) {
@@ -17,7 +17,7 @@
     return (await new Response(stream).arrayBuffer()).byteLength;
   }
 
-  window.Desk?.page?.signal?.addEventListener('abort', () => { run++; }); // the page was closed: stop working
+  window.Desk?.page?.signal?.addEventListener('abort', () => { run++; if (poured) window.Dust?.remake?.('/research/shannon-entropy/', { bits: null }); }); // the page was closed: stop working
 
   // one character for the box, tinted by what it cost
   function add(ch, p) {
@@ -77,6 +77,7 @@
     $('raw').textContent = `${ids.length} B`;
     $('out').textContent = `${bytes} B`;
     $('bpc').textContent = (bits.length / ids.length).toFixed(2);
+    poured = true;
     window.Dust?.remake?.('/research/shannon-entropy/', { bits: bits.length / ids.length }); // the funnel now ends where this model got to
     const gz = await gzipSize(chars.join(''));
     if (mine !== run) return;
@@ -86,7 +87,7 @@
     status.textContent = `${ids.length} characters · ${bits.length} bits out`;
     sent = { packed, first: ids[0], length: ids.length, was: chars.join('') };
     $('match').textContent = ''; $('back').hidden = false;
-    $('note').textContent = `The coder wrote ${bits.length} bits; the model’s own surprise added up to ${ideal.toFixed(1)}, ${bits.length < ideal ? 'which is more: the coder never spends over 16 on one character, however unlikely' : 'so the coder wastes almost nothing'}. `
+    $('note').textContent = `The coder wrote ${bits.length} bits; the model’s own surprise added up to ${ideal.toFixed(1)}, ${bits.length < ideal ? 'which is more: the coder adds a 1 in 65,536 chance to every character, so very unlikely ones cost it less' : 'so the coder wastes almost nothing'}. `
       + 'The receiver needs the same model to turn the bytes back into text (plus the first character and the length, which the project’s script sends in a 12-byte header). '
       + (bits.length < ids.length * 8 ? `If its ${(model.bytes / 1e6).toFixed(2)} MB had to be sent too, it would take about ${(model.bytes / (1 - bits.length / ids.length / 8) / 1e6).toFixed(1)} million characters like these to come out ahead of plain text. ` : '')
       + 'The project’s corpus is Wikipedia-style English, so that is what the model squeezes best; try code or random letters and watch it struggle.'

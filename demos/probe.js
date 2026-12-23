@@ -40,7 +40,7 @@
       if (t && i >= probe.skip) { got.push({ s, t: Math.min(probe.most, t), p }); s.style.setProperty('--t', Math.min(probe.most, t)); }
       if (performance.now() - last > 30) { await new Promise((r) => setTimeout(r)); if (mine !== run) return; last = performance.now(); } // let the page breathe
     }
-    read = got; heat.replaceChildren(...spans);
+    read = got; heat.replaceChildren(...spans); heat.hidden = !spans.length;
     show(at);
   }
 
