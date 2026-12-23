@@ -94,7 +94,7 @@
   let hIdx = 0;
 
   // every shape the dust knows, by the last part of its address: glare → /glare/
-  const shapes = () => new Map((window.Dust?.names || []).filter((n) => n !== '404' && n !== '/start/').map((n) => [n.split('/').filter(Boolean).pop(), n]));
+  const shapes = () => new Map((window.Dust?.names || []).filter((n) => n !== '404' && n !== '/start/' && n !== 'table').map((n) => [n.split('/').filter(Boolean).pop(), n]));
 
   const COMMANDS = {
     help() {
@@ -741,6 +741,20 @@
     faces.forEach((f) => { rows[0] += '┌────┐ '; rows[1] += `│ ${f.padEnd(2)} │ `; rows[2] += '└────┘ '; });
     for (let i = 0; i < hidden; i++) { rows[0] += '┌────┐ '; rows[1] += '│////│ '; rows[2] += '└────┘ '; }
     line(rows.join('\n'), 'term-pre');
+    deal();
+  }
+  // the same cards in dust, once the program has said all it has to say for now
+  let felt = null, dealing = 0;
+  function deal() {
+    clearTimeout(dealing);
+    dealing = setTimeout(async () => {
+      const D = window.Dust;
+      if (!D?.ok || location.pathname !== '/') return;
+      if (!felt) { if (D.info().scene === 'table') D.show('hello'); return; }
+      D.remake('table', { hand: felt });
+      await D.show('table');
+      D.hold(felt?.won || null, 0.4);
+    });
   }
   async function blackjack() {
     if (session || game) return;
@@ -813,6 +827,7 @@
         const dealerHidden = deck.pop();
         if (dealerHidden === 11) dealerAces += 1;
         dealerTotal += dealerHidden;
+        felt = { dealer: [dealerFirst, null], hands: [] };
         cards([dealerFirst], 1);
         if (dealerTotal > 21 && dealerAces >= 1) { dealerTotal -= 10; dealerAces -= 1; }
         else if (dealerTotal === 21) dealerBlackjack = true;
@@ -830,6 +845,7 @@
         if (total > 21 && aces >= 1) { total -= 10; aces -= 1; }
         else if (total === 21) playerBlackjack = true;
         const mine = [first, second];
+        felt.hands = [mine];
         cards(mine);
 
         if (!dealerBlackjack) {
@@ -861,6 +877,7 @@
               split = true;
               const hand1 = { total: first, aces: first === 11 ? 1 : 0, bust: false, cards: [first] };
               hand2.total = first; hand2.aces = first === 11 ? 1 : 0; hand2.cards = [first];
+              felt.hands = [hand1.cards, hand2.cards];
               await splitHand(hand1);
               line('----------'); line('NEXT HAND');
               await splitHand(hand2);
@@ -875,7 +892,7 @@
         if (!bust || (split && !hand2.bust)) {
           line('----------'); line('DEALER CARDS CONTINUED');
           line('the dealers cards were:');
-          const theirs = [dealerFirst, dealerHidden];
+          const theirs = felt.dealer = [dealerFirst, dealerHidden];
           cards(theirs);
           while (dealerTotal <= 16 || (dealerTotal === 17 && dealerAces >= 1)) {
             dealerBlackjack = false;
@@ -915,6 +932,8 @@
           } else { line('YOU LOST'); won2 = 2; }
         }
 
+        felt.won = [won, won2].flatMap((w, i) => (w === 1 || w === 4 ? [`you-${i + 1}`] : w === 2 ? ['dealer'] : [])); // whoever won lights up
+        deal();
         if (won === 1) chips += bet;
         else if (won === 2) chips -= bet;
         else if (won === 4) chips += Math.trunc((bet * 3) / 2);
@@ -929,6 +948,8 @@
       save();
       session = false;
       waiting = null;
+      felt = null;
+      deal();
       input.placeholder = 'type help';
       line(`blackjack: you leave with ${Math.max(0, chips)} chips`, 'dim');
       scrollDown();

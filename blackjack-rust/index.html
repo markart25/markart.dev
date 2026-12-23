@@ -129,12 +129,12 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
+                  <tr data-dust="shoe">
                     <th scope="row">Six-deck shoe (312 cards)</th>
                     <td class="yes">Yes</td>
                     <td>Shuffled before every hand; rebuilt when fewer than 15 cards remain</td>
                   </tr>
-                  <tr>
+                  <tr data-dust="hand">
                     <th scope="row">Natural pays 3:2</th>
                     <td class="yes">Yes</td>
                     <td><code>player_chips += bet * 3 / 2</code></td>
@@ -301,15 +301,15 @@ Keep Playing: 1
             <h2 id="bj-features-heading">Numbers</h2>
 
             <ul class="stat-tiles" aria-label="Game statistics">
-              <li>
+              <li data-dust="shoe">
                 <div class="st-num">312</div>
                 <div class="st-lbl">cards in the shoe (6 × 52)</div>
               </li>
-              <li>
+              <li data-dust="hand">
                 <div class="st-num">3:2</div>
                 <div class="st-lbl">natural blackjack payout</div>
               </li>
-              <li>
+              <li data-dust="shoe">
                 <div class="st-num">&lt; 15</div>
                 <div class="st-lbl">cards left &rarr; reshuffle</div>
               </li>
@@ -455,8 +455,8 @@ Keep Playing: 1
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=12"></script>
-  <script src="/dust/dust.js?v=13"></script>
+  <script src="/dust/shapes.js?v=13"></script>
+  <script src="/dust/dust.js?v=14"></script>
   <script src="/desk.js?v=37"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>

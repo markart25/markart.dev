@@ -332,13 +332,13 @@
   }
   let age = 0, count = N, redraw = 3;
   function upload(soft) {
-    const { place, look, at } = shapeOf(scene), colours = new Float32Array(N * 4), light = isLight(), c = [0, 0, 0];
+    const { place, look, at } = shapeOf(scene), colours = new Float32Array(N * 4), paper = isLight(), c = [0, 0, 0];
     if (at !== undefined) builtAt = at;
     for (let i = 0; i < N * 4; i += 4) {
       let bright = look[i + 1];
       const own = look[i + 3];
       if (own >= 0) { c[0] = (own >> 16) / 255; c[1] = ((own >> 8) & 255) / 255; c[2] = (own & 255) / 255; } else ramp(look[i], c);
-      if (light) { // on paper, brighter means darker ink
+      if (paper) { // on paper, brighter means darker ink
         const k = own >= 0 ? Math.min(1, bright) : 0.45 + Math.min(1, bright) * 0.55, dark = own >= 0 ? 0.8 : 1;
         for (let j = 0; j < 3; j++) c[j] = 1 - (1 - c[j] * dark) * k;
         bright = 1;

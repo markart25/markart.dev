@@ -141,7 +141,7 @@ window.DustShapes = (() => {
   };
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, debate = [], prompt = { idea: '', text: '' };
+  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' };
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim = 1, z = -0.55, clear, size) {
@@ -635,18 +635,47 @@ window.DustShapes = (() => {
       return build([
         [34, () => {
           const q = A();
+          piece = named('hand');
           dot(...lay(q, -0.32, 0.05, 0.16), q[2], q[3] * 1.1, 0.15);
         }],
         [34, () => {
           const q = B();
+          piece = named('hand');
           dot(...lay(q, 0.32, 0.16, -0.14), q[2], q[3] * 1.1, 0.15);
         }],
         [24, () => {
           const k = (rnd() * 7) | 0,
             p = box(0.74, 1.04, 0.004, 0.94);
+          piece = named('shoe');
           dot(...lay([p[0], p[1]], -0.72 + k * 0.24, -0.25 - k * 0.05, 0.42 - k * 0.14), k / 7, 0.55);
         }],
       ]);
+    },
+    // a hand being played in the terminal: { dealer: [10, null], hands: [[5, 7, 9]] }, null for the
+    // card face down. Values only and no suits, as the program prints them
+    table() {
+      const CW = 0.5, CH = 0.72, faces = {};
+      const face = (v, t) => (faces[`${v}/${t}`] ||= ink(CW, CH, (g, W, H) => {
+        g.lineWidth = 13; g.strokeStyle = g.fillStyle = tint(t, v ? 1.2 : 0.7);
+        rrect(g, 8, 8, W - 16, H - 16, 40); g.stroke();
+        if (!v) { g.lineWidth = 9; g.beginPath(); for (let i = -6; i < 9; i++) { g.moveTo(i * 60 + 20, H - 40); g.lineTo(i * 60 + 160, 40); } g.save(); g.clip(rect(W, H)); g.stroke(); g.restore(); return; }
+        g.font = '800 150px Onest'; g.fillStyle = tint(t, 1.35);
+        const s = v === 11 ? 'A' : String(v);
+        g.fillText(s, 36, 104);
+        g.translate(W - 36, H - 104); g.rotate(Math.PI); g.fillText(s, 0, 0);
+      }, 360));
+      const rect = (W, H) => { const p = new Path2D(); p.rect(34, 40, W - 68, H - 80); return p; };
+      const lay = (list, who, t, x, y, wide) => list.map((v, i) => {
+        const step = Math.min(CW + 0.06, (wide - CW) / Math.max(1, list.length - 1)), pick = face(v, t), last = i === list.length - 1;
+        return [1, () => {
+          let q = pick();
+          while (!last && q[0] > step - CW / 2) q = pick(); // the next card lies over this part
+          piece = named(who);
+          dot(x + (i - (list.length - 1) / 2) * step + q[0], y + q[1], i * 0.035 + fuzz() * 0.008, q[2], q[3] * 1.1, 0.12);
+        }];
+      });
+      const { dealer, hands } = hand || { dealer: [10, null], hands: [[11, 10]] }, n = hands.length;
+      return build([...lay(dealer, 'dealer', 0.5, 0, 0.42, 1.9), ...hands.flatMap((h, i) => lay(h, `you-${i + 1}`, 0.95, (i - (n - 1) / 2) * 1.2, -0.42, n > 1 ? 1.08 : 1.9))]);
     },
     '/glare/'() {
       const lid = (x, s) => s * 0.56 * Math.pow(Math.max(0, 1 - (x * x) / 1.21), 0.8);
@@ -1259,7 +1288,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days
     // of /contributions.json
-    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if ('bits' in what) bits = what.bits; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; },
+    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if ('bits' in what) bits = what.bits; if (what.hand) hand = what.hand; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; },
     ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : name === '/resources/agent-debate/' ? debate.length > 0 : name === '/resources/prompt-expander/' ? !!prompt.text : true),
   };
 })();
