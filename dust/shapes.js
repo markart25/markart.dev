@@ -381,7 +381,7 @@ window.DustShapes = (() => {
       ]);
     },
     '/markdots/'() {
-      const tile = (x, y, w, h, z, t, draw) => {
+      const tile = (name, x, y, w, h, z, t, draw) => {
           const p = ink(
             w,
             h,
@@ -398,6 +398,7 @@ window.DustShapes = (() => {
             w * h * 42,
             () => {
               const q = p();
+              piece = named(name);
               dot(x + q[0], y + q[1], z + fuzz() * 0.012, q[2], q[3] * 1.15, 0.1);
             },
           ];
@@ -416,21 +417,21 @@ window.DustShapes = (() => {
           }
         };
       return build([
-        tile(-0.47, -0.06, 1.02, 1.18, 0.1, 0.9, lines(12, 0.1, 2)),
-        tile(0.57, 0.24, 0.9, 0.58, -0.06, 0.4, (g, W, H) => {
+        tile('kitty', -0.47, -0.06, 1.02, 1.18, 0.1, 0.9, lines(12, 0.1, 2)),
+        tile('pywal', 0.57, 0.24, 0.9, 0.58, -0.06, 0.4, (g, W, H) => {
           g.font = '800 ' + H * 0.42 + 'px "JetBrains Mono"';
           g.textAlign = 'center';
           g.fillStyle = tint(1, 1.3);
           g.fillText('pywal', W / 2, H * 0.52);
         }),
-        tile(0.57, -0.36, 0.9, 0.58, 0.16, 0.6, (g, W, H) => {
+        tile('palette', 0.57, -0.36, 0.9, 0.58, 0.16, 0.6, (g, W, H) => {
           for (let i = 0; i < 16; i++) {
             g.fillStyle = tint((i % 8) / 7, i > 7 ? 1.2 : 0.7);
             rrect(g, W * (0.1 + 0.102 * (i % 8)), H * (i > 7 ? 0.52 : 0.2), W * 0.085, H * 0.24, 8);
             g.fill();
           }
         }),
-        tile(0.03, 0.66, 2.0, 0.13, 0.02, 0.2, (g, W, H) => {
+        tile('bar', 0.03, 0.66, 2.0, 0.13, 0.02, 0.2, (g, W, H) => {
           for (let i = 0; i < 7; i++) {
             g.fillStyle = tint(i === 1 ? 1 : 0.4, i === 1 ? 1.3 : 0.6);
             g.beginPath();
@@ -656,11 +657,13 @@ window.DustShapes = (() => {
           let a = rnd() * TAU,
             r = Math.sqrt(between(0.09, 1)) * 0.42;
           const f = 0.5 + 0.5 * Math.sin(a * 46 + Math.sin(r * 30) * 2);
+          piece = named('iris');
           dot(Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(0.72 * 0.72 - r * r) - 0.2, 0.35 + r * 1.5, 0.45 + f * 1.2, f * 0.25, 1);
         }],
         [7, () => {
           const a = rnd() * TAU,
             r = 0.42 + fuzz() * 0.012;
+          piece = named('iris');
           dot(Math.cos(a) * r, Math.sin(a) * r, 0.4, 0.95, 1.6, 0.3, 1);
         }],
         [20, () => {
@@ -669,12 +672,14 @@ window.DustShapes = (() => {
             x = between(-1.08, 1.08);
             y = between(-0.56, 0.56);
           } while (Math.abs(y) > Math.abs(lid(x, 1)) * 0.97 || Math.hypot(x, y) < 0.28);
+          piece = named('white');
           dot(x, y, Math.sqrt(Math.max(0, 1.3 - x * x - y * y)) * 0.55 - 0.33, 0.1, 0.35, 0, 2);
         }],
         [24, () => {
           const x = between(-1.1, 1.1),
             s = rnd() < 0.5 ? -1 : 1,
             k = rnd() * rnd() * 0.24;
+          piece = named('lids');
           dot(x, lid(x, s) + s * k * (1 - x * x * 0.6), 0.2 + k * 0.3, 0.6 + k, 1.35 - k * 4, 0.15, 2);
         }],
       ]);
@@ -689,22 +694,26 @@ window.DustShapes = (() => {
           let p = e();
           if (p[2] < 0 && rnd() < 0.6) p[2] *= -1;
           const n = Math.round((p[1] + 1) * 13) % 2;
+          piece = named('face');
           dot(...p, 0.35 + p[1] * 0.4, n ? 0.95 : 0.4, n ? 0.12 : 0);
         }],
         [7, () => {
           const s = rnd() < 0.5 ? -1 : 1,
             a = rnd() * TAU,
             r = Math.sqrt(rnd());
+          piece = named('eyes');
           dot(s * 0.25 + Math.cos(a) * r * 0.058, 0.2 + Math.sin(a) * r * 0.092, 0.6, 0.95, 0.9, 0.2);
         }],
-        [14, () => {
+        [6, () => {
           const x = between(-1, 1);
-          dot(x * 0.34, x * x * 0.2 - 0.32 + fuzz() * 0.026, 0.58 - x * x * 0.1, 1, 1.7, 0.3, 1);
+          piece = named('mouth');
+          dot(x * 0.34, x * x * 0.2 - 0.32 + fuzz() * 0.026, 0.58 - x * x * 0.1, 1, 1.3, 0.3, 1);
         }],
         [16, () => {
           const c = [rnd() < 0.5 ? -1 : 1, rnd() < 0.5 ? -1 : 1],
             k = rnd() * 0.34,
             h = rnd() < 0.5;
+          piece = named('box');
           dot(c[0] * (0.86 - (h ? k : 0)) + fuzz() * 0.006, c[1] * (0.98 - (h ? 0 : k)) + fuzz() * 0.006, 0.35, 0.7, 1.5, 0.2);
         }],
       ]);

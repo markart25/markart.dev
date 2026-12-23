@@ -132,22 +132,22 @@
             is looking at the eyeball or at the skin around it, and shades it.
           </p>
           <ol>
-            <li>
+            <li data-dust="lids">
               <strong>Lids.</strong> Two curves make the almond shape. The upper lid lifts a
               little when the eye looks up, both squeeze when it is angry, and a blink
               slides them together.
             </li>
-            <li>
+            <li data-dust="white iris">
               <strong>Eyeball.</strong> Inside the lids the cell is treated as a point on a
               sphere. The angle between that point and the direction of the gaze says what
               it is: pupil, iris or the white.
             </li>
-            <li>
+            <li data-dust="iris">
               <strong>Iris.</strong> About 22 spikes burst out of the pupil, each wobbled by
               noise and given its own length, with a dark ring hugging the pupil and a thick
               black ring at the outer edge.
             </li>
-            <li>
+            <li data-dust="white">
               <strong>The white.</strong> Veins creep in from the edges (ridges in fractal
               noise), and they spread further in when the eye is angry.
             </li>
@@ -173,10 +173,10 @@
 
           <h2>How it behaves</h2>
           <ul>
-            <li><strong>Tracking.</strong> The eye snaps towards the pointer quickly, the way a real eye jumps instead of gliding, with a tiny tremor on top.</li>
+            <li data-dust="iris"><strong>Tracking.</strong> The eye snaps towards the pointer quickly, the way a real eye jumps instead of gliding, with a tiny tremor on top.</li>
             <li><strong>Wandering.</strong> Leave the mouse still for three seconds and it starts looking around by itself. About a third of the time it picks straight ahead, and stares at you.</li>
-            <li><strong>Blinking.</strong> A blink takes about a quarter of a second, closing faster than it opens. Now and then it blinks twice.</li>
-            <li><strong>Pupil.</strong> It breathes slowly in and out, and pins down small when the eye is angry.</li>
+            <li data-dust="lids"><strong>Blinking.</strong> A blink takes about a quarter of a second, closing faster than it opens. Now and then it blinks twice.</li>
+            <li data-dust="iris"><strong>Pupil.</strong> It breathes slowly in and out, and pins down small when the eye is angry.</li>
             <li><strong>Rage.</strong> The lids squint, the veins flare, the tremor grows and glitches come more often.</li>
             <li><strong>Glitches.</strong> Whole rows get torn sideways and stray characters flicker in, changing about 24 times a second.</li>
           </ul>
@@ -260,7 +260,7 @@ cargo run --release -- --palette venom   # crimson | ember | venom | abyss | voi
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=10"></script>
+  <script src="/dust/shapes.js?v=11"></script>
   <script src="/dust/dust.js?v=12"></script>
   <script src="/desk.js?v=37"></script>
   <script src="/copy.js?v=5"></script>

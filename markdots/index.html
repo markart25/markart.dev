@@ -126,9 +126,9 @@
           <h2 class="anchor" id="whats-in-the-box">What's in the box</h2>
           <ul class="stat-tiles">
             <li><span class="st-num">4</span><span class="st-lbl">configs</span></li>
-            <li><span class="st-num">16</span><span class="st-lbl">palette colours</span></li>
+            <li data-dust="palette"><span class="st-num">16</span><span class="st-lbl">palette colours</span></li>
             <li><span class="st-num">1</span><span class="st-lbl">command to re-theme</span></li>
-            <li><span class="st-num">pywal16</span><span class="st-lbl">under the hood</span></li>
+            <li data-dust="pywal"><span class="st-num">pywal16</span><span class="st-lbl">under the hood</span></li>
           </ul>
           <p>
             Four configs — Hyprland, kitty, wofi and a wallpaper script — all wired to
@@ -200,7 +200,7 @@
             <div class="md-flow-arrow" aria-hidden="true">→</div>
             <div class="md-flow-step">
               <h3>2 · Palette (pywal16)</h3>
-              <ul class="md-palette" aria-label="Sixteen-colour palette extracted from the wallpaper">
+              <ul data-dust="palette" class="md-palette" aria-label="Sixteen-colour palette extracted from the wallpaper">
                 <li style="--swatch:#13131a" title="#13131a"></li>
                 <li style="--swatch:#2a2436" title="#2a2436"></li>
                 <li style="--swatch:#3d3450" title="#3d3450"></li>
@@ -250,7 +250,7 @@
               <h3>Hyprland <span class="md-tag">compositor</span></h3>
               <p>Tiling Wayland compositor. Workspaces, keybinds, animation speed, blur, window rules — all tuned for a keyboard-first workflow.</p>
             </li>
-            <li>
+            <li data-dust="kitty">
               <h3>kitty <span class="md-tag">terminal</span></h3>
               <p>GPU-accelerated terminal. JetBrains Mono, ligatures on, palette imported directly from the pywal cache.</p>
             </li>
@@ -258,7 +258,7 @@
               <h3>wofi <span class="md-tag">launcher</span></h3>
               <p>Minimal app launcher. Theme pulls from <code>~/.cache/wal/colors-wofi.css</code> so it always matches the rest of the rice.</p>
             </li>
-            <li>
+            <li data-dust="pywal palette">
               <h3>wall.sh <span class="md-tag">script</span></h3>
               <p>Tiny shell wrapper around <code>swww</code> and <code>wal</code> — swaps the wallpaper with a crossfade, then refreshes the palette.</p>
             </li>
@@ -320,7 +320,7 @@
               <li><strong>Keyboard-driven.</strong> The mouse is for the browser. Launcher, workspaces and screenshots all live on <kbd>SUPER</kbd>.</li>
               <li><strong>No title bars.</strong> The window manager is the chrome — nothing else needs one.</li>
               <li><strong>Dark by default.</strong> Pywal16's dark mode is the only mode. Light wallpapers still produce a dark UI.</li>
-              <li><strong>One palette, everywhere.</strong> If a widget can't read pywal's cache, I don't use it.</li>
+              <li data-dust="palette"><strong>One palette, everywhere.</strong> If a widget can't read pywal's cache, I don't use it.</li>
               <li><strong>Shell scripts over daemons.</strong> The wallpaper swap is a 20-line shell script, not a service.</li>
             </ul>
           </div>
@@ -341,7 +341,7 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=10"></script>
+  <script src="/dust/shapes.js?v=11"></script>
   <script src="/dust/dust.js?v=12"></script>
   <script src="/desk.js?v=37"></script>
   <script src="/copy.js?v=5"></script>

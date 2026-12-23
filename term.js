@@ -101,7 +101,7 @@
       table([
         ['ls [-l] [dir]', 'list projects, research or pages (-l adds dates)'],
         ['cd <dir>', 'jump to a section (cd projects)'],
-        ['open <name>', 'open a project or write-up (open mste)'],
+        ['open <name>', 'open a project or write-up (or just type its name)'],
         ['cat <file>', 'a quick summary (cat mste, cat about.md)'],
         ['tree · git log', 'the whole site as a tree · my latest commits'],
         ['grep <words>', 'search the text of every page (grep sanitizer)'],
@@ -109,6 +109,7 @@
         ['fastfetch', 'the system info again'],
         ['wal [-p | -l | -s | name]', 'new wallpaper · picker · list · share link · set one'],
         ['dust <name>', 'turn the dust into something else (dust glare)'],
+        ['theme [light | dark]', 'switch between light and dark'],
         ['snake · blackjack', 'snake (arrows / wasd / hjkl) · my Rust blackjack, same rules'],
         ['fortune · cowsay', 'lines from around the site · a cow'],
         ['whoami · date · uptime', 'the usual'],
@@ -199,6 +200,13 @@
     whoami() { line('mark'); line('GCSE student in the UK who builds small, useful things. (cd about)', 'dim'); },
     date() {
       line(new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/London', timeZoneName: 'short' }));
+    },
+    pwd() { line('/home/mark'); },
+    theme(args) {
+      const to = (args[0] || '').toLowerCase();
+      if (to && to !== 'light' && to !== 'dark') return line('usage: theme [light | dark]', 'dim');
+      if (to) window.__theme.set(to); else window.__theme.toggle();
+      line(window.__theme.light() ? 'light' : 'dark', 'dim');
     },
     uptime() { line(`up ${document.getElementById('sys-uptime')?.textContent || '?'}`); },
     fastfetch() {
@@ -938,20 +946,22 @@
     const name = cmd.toLowerCase();
     const fn = Object.prototype.hasOwnProperty.call(COMMANDS, name) && COMMANDS[name]; // not `__proto__`
     let r;
+    const program = !fn && everything.find((f) => f.slug.replace(/\.md$/, '') === name.replace(/^\.\//, '').replace(/\.md$/, '')); // `mste` starts mste
     if (fn) r = fn(args);
+    else if (program) r = openPage(program);
     else line(`zsh: command not found: ${cmd}`, 'err');
     if (r !== 'noscroll') scrollDown();
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'man', 'fastfetch', 'wal', 'snake', 'blackjack', 'grep', 'fortune', 'cowsay', 'whoami', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   function complete() {
     const v = input.value;
     const parts = v.split(/\s+/);
     let pool, word;
     if (parts.length <= 1) {
       word = parts[0] || '';
-      pool = visibleCommands.map((c) => `${c} `);
+      pool = [...visibleCommands.map((c) => `${c} `), ...projects.map((p) => p.slug).filter((s) => !visibleCommands.includes(s))]; // a project's name starts it
     } else {
       word = parts[parts.length - 1];
       const cmd = parts[0];
