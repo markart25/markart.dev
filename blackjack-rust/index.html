@@ -26,11 +26,13 @@
   <style>
     /* only this page */
     .bj-caption { margin: 0.5rem 0 1.5rem; color: var(--muted-soft); font-size: 0.875rem; }
-    .bj-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
-    .bj-grid-2 .callout { margin: 0; }
+    .bj-notes { margin: 1rem 0 0; padding: 0; list-style: none; }
+    .bj-notes li { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--border); }
+    .bj-notes.is-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0 1.8rem; font-size: 0.9375rem; line-height: 1.5; }
+    .bj-notes.is-two strong { display: block; }
     @media (min-width: 35.0625em) { .compare-table thead th { white-space: nowrap; } }
-    @media (min-width: 23em) { .callout code { white-space: nowrap; } }
-    .bj-real { container-type: inline-size; }
+    @media (min-width: 23em) { :is(.callout, .bj-notes) code { white-space: nowrap; } }
+    .bj-real { container-type: inline-size; margin-bottom: 0; }
     @container (min-width: 36rem) { .bj-real .tm-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; } .bj-half + .bj-half { padding-left: 1.1rem; border-left: 1px solid var(--border); } } /* half as long, and no empty half beside the cards */
     .bj-picks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.4rem; }
     .bj-picks .demo-btn { justify-content: center; padding: 0.4rem 0; }
@@ -325,36 +327,36 @@ Keep Playing: 1
               calling out:
             </p>
 
-            <div class="bj-grid-2">
-              <div class="callout" data-dust="ace">
+            <ul class="bj-notes is-two">
+              <li data-dust="ace">
                 <strong>Soft-ace handling is a counter, not a type.</strong>
                 Cards are plain <code>i32</code>s and an ace is just 11. Each hand
                 keeps a <code>player_amount_aces</code> count; if the total busts and
                 there’s an ace still worth 11, the total loses 10 and the counter drops
                 by one. It works — it’s also the first thing I’d refactor behind a
                 <code>Hand</code> type if I came back to this.
-              </div>
-              <div class="callout tip" data-dust="ace king">
+              </li>
+              <li data-dust="ace king">
                 <strong>Dealer peek happens before you act.</strong>
                 After both dealer cards are dealt, the game checks
                 <code>dealer_total == 21</code>. If so, <code>dealer_blackjack</code>
                 is set and the player hit loop is skipped entirely — no wasted hits
                 against a natural.
-              </div>
-              <div class="callout">
+              </li>
+              <li>
                 <strong>Save file is plain CSV.</strong>
                 Login reads <code>saves.csv</code> line-by-line, matches the account
                 name, checks the password, and returns the chips. On exit the matched
                 line is rewritten with the new chip total, keeping the name and password
                 as they were. No hashing yet — toy-level.
-              </div>
-              <div class="callout tip" data-dust="shoe">
+              </li>
+              <li data-dust="shoe">
                 <strong>Shoe is six decks, reshuffled aggressively.</strong>
                 24 copies of the thirteen face values (<code>2…10, 10, 10, 10, 11</code>)
                 give a 312-card shoe. <code>shuffle(&amp;mut rng())</code> runs before every
                 hand, and when fewer than 15 cards remain the shoe is refilled first.
-              </div>
-            </div>
+              </li>
+            </ul>
 
             <figure class="demo" id="bj-dealer">
               <figcaption class="demo-head"><span><b>live</b> · the dealer’s turn</span><span>the same loop as <code>main.rs</code></span></figcaption>
@@ -422,27 +424,27 @@ Keep Playing: 1
           <section aria-labelledby="bj-learned-heading">
             <h2 id="bj-learned-heading">What I’d change if I came back to it</h2>
 
-            <div class="callout tip">
-              <strong>Model cards as a type, not an <code>i32</code>.</strong>
-              Right now the shoe is <code>Vec&lt;i32&gt;</code> and an ace is literally
-              the number 11, which is why ace handling is sprinkled across the hit
-              loop, the dealer loop, the split helper, and so on. A <code>Card</code>
-              enum plus a <code>Hand::score() -&gt; Score</code> method would collapse
-              it all into one place and let the compiler catch missed cases.
-            </div>
-
-            <div class="callout">
-              <strong>Also:</strong> the <code>split</code> function is almost a full
-              copy of the single-hand hit loop. Pulling that out into a reusable
-              “play one hand” helper would fix the long function signature with
-              seven mutable references in it.
-            </div>
-
-            <div class="callout warn">
-              <strong>Passwords are stored in plaintext in <code>saves.csv</code>.</strong>
-              Fine for a CLI game played by one person offline; absolutely not what
-              you’d ship. Would hash them (even just SHA-256 + salt) next time.
-            </div>
+            <ul class="bj-notes">
+              <li>
+                <strong>Model cards as a type, not an <code>i32</code>.</strong>
+                Right now the shoe is <code>Vec&lt;i32&gt;</code> and an ace is literally
+                the number 11, which is why ace handling is sprinkled across the hit
+                loop, the dealer loop, the split helper, and so on. A <code>Card</code>
+                enum plus a <code>Hand::score() -&gt; Score</code> method would collapse
+                it all into one place and let the compiler catch missed cases.
+              </li>
+              <li>
+                <strong>Also:</strong> the <code>split</code> function is almost a full
+                copy of the single-hand hit loop. Pulling that out into a reusable
+                “play one hand” helper would fix the long function signature with
+                seven mutable references in it.
+              </li>
+              <li>
+                <strong>Passwords are stored in plaintext in <code>saves.csv</code>.</strong>
+                Fine for a CLI game played by one person offline; absolutely not what
+                you’d ship. Would hash them (even just SHA-256 + salt) next time.
+              </li>
+            </ul>
           </section>
 
           <p class="repo-link">

@@ -252,6 +252,7 @@ article h1 { font-size: clamp(2.4rem, 4.6vw, 4.1rem); line-height: 1; letter-spa
 .meta { margin: 0.8rem 0 2rem; color: var(--muted); font-size: 0.9375rem; }
 article h2 { margin: 2.9rem 0 0.8rem; font-size: 1.55rem; color: var(--c, var(--accent)); transition: color 0.7s; }
 article h2.is-landed { color: var(--text); transition-duration: 0.1s; }
+article h2 + :is(.callout, .stat-tiles) { margin-top: 1rem; } article h2 + .compare-table { margin-top: 0; } /* as close to their heading as a paragraph is */
 article h3 { margin: 1.8rem 0 0.5rem; font-size: 1.12rem; letter-spacing: -0.02em; }
 html:not(.desk) .meta { text-wrap: balance; } /* not "4 min read" by itself */
 html.desk .by { display: none; }
@@ -424,8 +425,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .cl-msg { overflow-wrap: anywhere; }
 .clog-more { margin-top: 0.7rem; }
 @media (max-width: 40em) { .clog li { grid-template-columns: 4.6rem 1fr; } .clog time { display: none; } }
-.clog-size { margin: 0 0 1.6rem; }
-.clog-size svg { display: block; width: 100%; height: 4.6rem; }
+.clog-size svg { display: block; width: 100%; height: 4.6rem; margin-bottom: 1.6rem; } /* no chart yet, no gap: one more line over the log */
 .cs-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .cs-area { fill: var(--accent); opacity: 0.13; }
 .clog-size rect { fill: transparent; }
