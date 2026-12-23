@@ -149,6 +149,7 @@ elsewhere
   https://markart.dev/uses/        The software I use
   https://markart.dev/devices/     The machines I use
   https://markart.dev/shelf/       What I’m reading and playing
+  https://markart.dev/start/       A start page for your browser
   https://markart.dev/stats/       My GitHub in numbers
   https://markart.dev/resources/   Things I’ve made for other people
   https://markart.dev/solutions/   Puzzles and contest problems I’ve solved

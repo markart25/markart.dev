@@ -47,9 +47,9 @@ What it does
   Cut / paste a line (^K / ^U)                 line-only
 
   775  lines of Python
-  0    deps beyond stdlib
-  16   ANSI colour slots
-  2    files to read
+    0  deps beyond stdlib
+   16  ANSI colour slots
+    2  files to read
 
 Keybindings cheat sheet
 -----------------------

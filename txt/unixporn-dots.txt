@@ -46,7 +46,9 @@ How it went
   after I opened it.
 
   > I can see that it got deleted on commit 8296d47 [4]. I have fixed it for
-  > you. armoredvortex, reviewing PR #62
+  > you.
+  >
+  > — armoredvortex, reviewing PR #62
 
   Credit: unixporn-dots is run by its maintainers and fed by the r/unixporn
   community; armoredvortex [5] reviewed and merged this one. The rice

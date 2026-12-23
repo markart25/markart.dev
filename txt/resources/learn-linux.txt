@@ -18,7 +18,7 @@ Chapters
   read them in order, but if you already know the basics, jump straight to
   what you need.
 
-  #   Chapter                          What you’ll learn
+   #  Chapter                          What you’ll learn
   --  -------------------------------  -------------------------------------
   01  Getting Started [2]              What Linux is, distros, the shell,
                                        and how to get help

@@ -179,9 +179,9 @@ Safety and alerts
     stop find and control every running vibe.
 
   3,563  lines of Python
-  0      deps beyond stdlib
-  77     unittest tests
-  2      platforms
+      0  deps beyond stdlib
+     77  unittest tests
+      2  platforms
 
 Tests
 -----

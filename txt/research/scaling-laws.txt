@@ -33,10 +33,10 @@ The numbers
 
   Width  Parameters  Bits per character  Compressed to
   -----  ----------  ------------------  -------------
-  16     15,024      3.81                47,621 B
-  32     48,480      3.63                45,417 B
-  64     170,688     3.56                44,540 B
-  128    636,288     3.15                39,305 B
+     16      15,024                3.81       47,621 B
+     32      48,480                3.63       45,417 B
+     64     170,688                3.56       44,540 B
+    128     636,288                3.15       39,305 B
 
   Every step up in size compresses better: 42 times the parameters takes the
   text from 47,621 bytes to 39,305, a 17% saving, or about 3.5% for each

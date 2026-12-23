@@ -1,0 +1,23 @@
+Start page
+==========
+
+  https://markart.dev/start/
+
+  A start page for your browser: the time, a search box and your own links,
+  kept in your browser.
+
+  make this your start page
+
+  Set https://markart.dev/start/ as the homepage in your browser’s settings.
+  In Firefox that’s Settings → Home; in Chrome it’s Settings → On startup →
+  Open a specific page. Most browsers won’t let a website be the new tab
+  page by itself: for that you need an extension that sets one.
+
+  Keys: / goes to the search box, Esc leaves it, then 1–9 open your links
+  and w changes the wallpaper.
+
+  Searches are remembered in this browser only. Start typing one and Tab
+  fills in the rest, the ones you use most first; Shift+Delete forgets the
+  one it’s suggesting.
+
+  the front page:  curl markart.dev

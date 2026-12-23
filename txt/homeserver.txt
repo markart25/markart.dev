@@ -44,24 +44,24 @@ What runs on it
   back, or thrown away without touching the others. labscreen [2] shows how
   they’re all doing on a small screen.
 
-  markart.dev [3] public  This site. A tiny nginx container serving static
-                          HTML, rebuilt on every push to main and once every
-                          night.
-  artyukhov.co.uk public  A second domain I own, also served from this box —
-                          handy as a scratch space for subdomains.
-  Nextcloud               Self-hosted file sync, calendar and contacts.
-                          Replaced my previous cloud storage subscription.
-  Password manager        A self-hosted password vault, reached through the
-                          reverse proxy on a private subdomain.
-  dice-bot [4]            A Discord dice-rolling bot, idling in the
-                          background 24/7 and burning almost no CPU.
-  Nginx Proxy Manager     The front door. Terminates TLS and routes by
-                          hostname to the right container, with a UI for
-                          managing the proxy hosts.
-  cloudflare-ddns         Tiny container that pokes Cloudflare whenever my
-                          home IP changes so the A records stay honest.
-  Mail                    A self-hosted mail stack so I'm not relying on a
-                          third party for inbound.
+  markart.dev [3] (public)  This site. A tiny nginx container serving static
+                            HTML, rebuilt on every push to main and once
+                            every night.
+  artyukhov.co.uk (public)  A second domain I own, also served from this
+                            box — handy as a scratch space for subdomains.
+  Nextcloud                 Self-hosted file sync, calendar and contacts.
+                            Replaced my previous cloud storage subscription.
+  Password manager          A self-hosted password vault, reached through
+                            the reverse proxy on a private subdomain.
+  dice-bot [4]              A Discord dice-rolling bot, idling in the
+                            background 24/7 and burning almost no CPU.
+  Nginx Proxy Manager       The front door. Terminates TLS and routes by
+                            hostname to the right container, with a UI for
+                            managing the proxy hosts.
+  cloudflare-ddns           Tiny container that pokes Cloudflare whenever my
+                            home IP changes so the A records stay honest.
+  Mail                      A self-hosted mail stack so I'm not relying on a
+                            third party for inbound.
 
 The deployment flow
 -------------------

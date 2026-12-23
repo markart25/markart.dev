@@ -19,56 +19,56 @@ When I commit
   by hour of the day
 
   00:00  ██████                          16
-  01:00  ███                             9
-  02:00                                  0
-  03:00                                  0
-  04:00                                  0
-  05:00                                  0
-  06:00                                  0
-  07:00                                  0
+  01:00  ███                              9
+  02:00                                   0
+  03:00                                   0
+  04:00                                   0
+  05:00                                   0
+  06:00                                   0
+  07:00                                   0
   08:00  ██████████████████████████████  80
   09:00  ███████████████████             51
   10:00  █████████                       23
   11:00  █████████                       23
-  12:00  ███                             9
-  13:00  █                               3
-  14:00  ███                             8
-  15:00  ██                              5
+  12:00  ███                              9
+  13:00  █                                3
+  14:00  ███                              8
+  15:00  ██                               5
   16:00  ████                            10
   17:00  █████                           13
-  18:00  ███                             8
+  18:00  ███                              8
   19:00  ████████████                    32
   20:00  █████████████████               44
   21:00  ██████                          17
-  22:00  █                               2
-  23:00                                  0
+  22:00  █                                2
+  23:00                                   0
 
   by day of the week
 
-  Mon  █████                           22
-  Tue  ███████████                     44
+  Mon  █████                            22
+  Tue  ███████████                      44
   Wed  ██████████████████████████████  123
-  Thu  █████████████                   53
-  Fri  █████████████████               70
-  Sat  ██████                          23
-  Sun  ████                            18
+  Thu  █████████████                    53
+  Fri  █████████████████                70
+  Sat  ██████                           23
+  Sun  ████                             18
 
 Contributions by month
 ----------------------
   last 12 months, the first and last are partial
 
-  Dec 2025                                   0
-  Jan 2026   ███                             12
-  Feb 2026                                   0
-  Mar 2026   █                               2
-  Apr 2026   █████                           16
+  Dec 2025                                     0
+  Jan 2026   ███                              12
+  Feb 2026                                     0
+  Mar 2026   █                                 2
+  Apr 2026   █████                            16
   May 2026   ██████████████████████████████  102
-  Jun 2026   █████████████████               57
-  Jul 2026   ▏                               1
-  Aug 2026   █                               5
-  Sept 2026  ████                            13
-  Oct 2026   ███                             12
-  Nov 2026   ████████████                    40
+  Jun 2026   █████████████████                57
+  Jul 2026   ▏                                 1
+  Aug 2026   █                                 5
+  Sept 2026  ████                             13
+  Oct 2026   ███                              12
+  Nov 2026   ████████████                     40
   Dec 2026   ██████████████████████████████  103
 
 Languages
@@ -79,33 +79,33 @@ Languages
   Python      ██████████████                  19.4%
   JavaScript  █████████████                   18.7%
   CSS         ████████                        11.3%
-  Rust        ███                             4.3%
-  TypeScript  █                               1.0%
-  Lua         █                               0.9%
-  Shell       █                               0.7%
-  Astro       ▏                               0.6%
+  Rust        ███                              4.3%
+  TypeScript  █                                1.0%
+  Lua         █                                0.9%
+  Shell       █                                0.7%
+  Astro       ▏                                0.6%
 
 Repos
 -----
   Repo                            Language  Commits  Last push
   ------------------------------  --------  -------  -----------
-  blackjack-rust [1]              Rust      19       15 Dec 2026
-  markart.dev [2]                 HTML      107      15 Dec 2026
-  agent-debate [3]                —         1        15 Dec 2026
-  vibe [4]                        Python    8        15 Dec 2026
-  prompt-expander [5]             —         2        12 Dec 2026
-  tennis [6] (fork)               Rust      1        10 Dec 2026
-  glare [7]                       Rust      1        7 Dec 2026
-  markart25 [8]                   —         69       7 Dec 2026
-  markdots [9]                    Lua       105      11 Nov 2026
-  fakecompile [10]                Python    3        28 Jun 2026
-  markart25.github.io [11]        CSS       2        10 Jun 2026
-  learn-linux [12]                —         1        5 Jun 2026
-  mste [13]                       Python    26       12 May 2026
-  facial_sentiment_analisys [14]  Python    3        2 May 2026
-  dice-bot [15]                   Python    5        2 May 2026
-  Marks-RP-Pico [16]              Python    —        8 Nov 2024
-  Python-code [17]                Python    —        8 Nov 2024
+  blackjack-rust [1]              Rust           19  15 Dec 2026
+  markart.dev [2]                 HTML          107  15 Dec 2026
+  agent-debate [3]                —               1  15 Dec 2026
+  vibe [4]                        Python          8  15 Dec 2026
+  prompt-expander [5]             —               2  12 Dec 2026
+  tennis [6] (fork)               Rust            1  10 Dec 2026
+  glare [7]                       Rust            1  7 Dec 2026
+  markart25 [8]                   —              69  7 Dec 2026
+  markdots [9]                    Lua           105  11 Nov 2026
+  fakecompile [10]                Python          3  28 Jun 2026
+  markart25.github.io [11]        CSS             2  10 Jun 2026
+  learn-linux [12]                —               1  5 Jun 2026
+  mste [13]                       Python         26  12 May 2026
+  facial_sentiment_analisys [14]  Python          3  2 May 2026
+  dice-bot [15]                   Python          5  2 May 2026
+  Marks-RP-Pico [16]              Python          —  8 Nov 2024
+  Python-code [17]                Python          —  8 Nov 2024
 
 Merged upstream
 ---------------

@@ -107,16 +107,16 @@ Components
   Each piece is a small, boring config — the magic is that they all share
   one palette.
 
-  - Hyprland compositor
+  - Hyprland (compositor)
     Tiling Wayland compositor. Workspaces, keybinds, animation speed, blur,
     window rules — all tuned for a keyboard-first workflow.
-  - kitty terminal
+  - kitty (terminal)
     GPU-accelerated terminal. JetBrains Mono, ligatures on, palette imported
     directly from the pywal cache.
-  - wofi launcher
+  - wofi (launcher)
     Minimal app launcher. Theme pulls from ~/.cache/wal/colors-waybar.css,
     the same file the bar uses, so it always matches the rest of the rice.
-  - set-wallpaper.sh script
+  - set-wallpaper.sh (script)
     Tiny shell wrapper around awww and wal — swaps the wallpaper, the new
     one growing out from the centre, then refreshes the palette.
 

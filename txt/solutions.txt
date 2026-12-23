@@ -10,6 +10,10 @@ solutions
   hand, so the counts and the code are whatever is in the folder. Click a
   row to read the solution.
 
+   13  solutions
+  233  lines of code, blank lines left out
+    4  places they come from
+
   Advent of Code 2026
   ~~~~~~~~~~~~~~~~~~~
 

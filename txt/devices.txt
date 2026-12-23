@@ -5,8 +5,8 @@ devices
 
   What I run on
 
-  A quick tour of the machines I use day to day and what's on each of them
-  [1].
+  A quick tour of the machines I use day to day and what's on each of
+  them [1].
 
 HP Envy — main laptop
 ---------------------

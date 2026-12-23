@@ -19,12 +19,13 @@ Pipeline
   One frame in, one annotated frame out. Every stage is a few lines of
   OpenCV or PyTorch — no pre-trained emotion backbones, no bells.
 
-  1. capture cv2.VideoCapture(0) reads a BGR frame from the webcam
-  2. detect Haar cascade on a grayscale copy returns face bounding boxes
-  3. preprocess crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std
+  1. capture: cv2.VideoCapture(0) reads a BGR frame from the webcam
+  2. detect: Haar cascade on a grayscale copy returns face bounding boxes
+  3. preprocess: crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std
      0.5)
-  4. classify CNN forward pass → softmax over 2 classes (happy / sad)
-  5. overlay draw a green rectangle + label + confidence back onto the frame
+  4. classify: CNN forward pass → softmax over 2 classes (happy / sad)
+  5. overlay: draw a green rectangle + label + confidence back onto the
+     frame
 
 Model architecture
 ------------------
@@ -34,33 +35,19 @@ Model architecture
   the dense layer after the flatten.
 
   input · 3 × 128 × 128 RGB
-
   ↓
-
   conv2d 3→32 · 3×3 · relu · maxpool 2×2 · 32 × 64 × 64 · 0.9k weights
-
   ↓
-
   conv2d 32→64 · 3×3 · relu · maxpool 2×2 · 64 × 32 × 32 · 18k weights
-
   ↓
-
   conv2d 64→128 · 3×3 · relu · maxpool 2×2 · 128 × 16 × 16 · 74k weights
-
   ↓
-
   conv2d 128→256 · 3×3 · relu · maxpool 2×2 · 256 × 8 × 8 · 295k weights
-
   ↓
-
   flatten · 16,384
-
   ↓
-
   dense · 512 · relu · dropout 0.5 · 512 · 8.4M weights
-
   ↓
-
   dense · 2 → softmax · happy · sad · 1k weights
 
 Training

@@ -1,5 +1,5 @@
-handheld GPS Prototype · battery & case in progress
-===================================================
+handheld GPS (Prototype · battery & case in progress)
+=====================================================
 
   https://markart.dev/handheld-gps/
 
@@ -73,11 +73,11 @@ Firmware
   What the button does
   ~~~~~~~~~~~~~~~~~~~~
 
-  - location lat / long
-  - speed km/h from NMEA
-  - altitude metres above sea level
-  - satellites live count; works before a fix
-  - UTC time hh:mm:ss
+  - location: lat / long
+  - speed: km/h from NMEA
+  - altitude: metres above sea level
+  - satellites: live count; works before a fix
+  - UTC time: hh:mm:ss
 
   [try it, on the page: the screen and its button]
 
@@ -118,9 +118,9 @@ Problems I debugged
 
   4. Library API mismatch on the LCD
      Older example sketches called lcd.send_string(), but the current
-     Waveshare library doesn't define it. Nothing printed, no compiler error
-     — because LCD1602RGB extends Arduino's Print base class, so any unknown
-     call just vanished into overload resolution.
+     Waveshare library doesn't define it. Nothing printed, no compiler
+     error — because LCD1602RGB extends Arduino's Print base class, so any
+     unknown call just vanished into overload resolution.
      Fix: use lcd.print(), which is the method that actually exists.
 
 Dev setup
@@ -141,11 +141,11 @@ Planned next
 
 Numbers
 -------
-  5     display modes
-  1     button controls everything
-  4     GNSS constellations supported
+     5  display modes
+     1  button controls everything
+     4  GNSS constellations supported
   9600  baud, GPS UART
-  160   MHz RISC-V core
+   160  MHz RISC-V core
 
   Repo and build photos are coming — this page updates once the battery pack
   and 3D-printed case are both done.

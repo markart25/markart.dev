@@ -34,17 +34,17 @@ What the probes found
 
   Question             Always guessing  Embedding  Block 1  Block 2  Block 3
   -------------------  ---------------  ---------  -------  -------  -------
-  Is this character a  83.3%            100.0%     100.0%   100.0%   100.0%
+  Is this character a            83.3%     100.0%   100.0%   100.0%   100.0%
   space?
-  Is this letter a     61.9%            100.0%     100.0%   100.0%   100.0%
+  Is this letter a               61.9%     100.0%   100.0%   100.0%   100.0%
   vowel?
-  Is the next          81.7%            82.4%      85.7%    88.9%    90.6%
+  Is the next                    81.7%      82.4%    85.7%    88.9%    90.6%
   character a space?
-  Is the next letter   60.0%            75.3%      80.2%    81.3%    82.5%
+  Is the next letter             60.0%      75.3%    80.2%    81.3%    82.5%
   a vowel?
-  How many letters     0.00             0.12       0.43     0.73     0.74
+  How many letters                0.00       0.12     0.43     0.73     0.74
   into the word? R²
-  How many characters  0.00             0.01       0.02     0.09     0.10
+  How many characters             0.00       0.01     0.02     0.09     0.10
   into the sentence?
   R²
 
