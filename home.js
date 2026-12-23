@@ -202,12 +202,18 @@
   let touch = null;
   main.addEventListener('touchstart', (e) => {
     const t = e.touches[0];
-    touch = e.touches.length > 1 || e.target.closest('input, textarea, select, .snake-board, .cl-plot') ? null : { x: t.clientX, y: t.clientY, at: performance.now(), up: boxAt(e.target, -1), down: boxAt(e.target, 1) };
+    touch = e.touches.length > 1 || e.target.closest('input, textarea, select, .snake-board, .cl-plot') ? null : { x: t.clientX, y: t.clientY, at: performance.now(), up: boxAt(e.target, -1), down: boxAt(e.target, 1), pv: e.target.closest('.pv') };
   }, { passive: true });
   main.addEventListener('touchend', (e) => {
-    if (!touch || !Desk.roomy() || busy()) return;
+    if (!touch || busy() || (!Desk.roomy() && (!touch.pv || root.classList.contains('zoomed')))) return;
     const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y, across = Math.abs(dx) > Math.abs(dy);
-    if (Math.max(Math.abs(dx), Math.abs(dy)) > 60 && performance.now() - touch.at < 800 && (across || !(dy < 0 ? touch.down : touch.up))) step(-Math.sign(across ? dx : dy));
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 60 && performance.now() - touch.at < 800 && (across || !(dy < 0 ? touch.down : touch.up))) {
+      if (Desk.roomy()) step(-Math.sign(across ? dx : dy));
+      else if (across) { // stacked: sideways, to the next one in the same list
+        const i = steps.findIndex((s) => s.row?.dataset.slug === touch.pv.dataset.slug), to = i - Math.sign(dx);
+        if (steps[to]?.section === steps[i].section) choose(to);
+      }
+    }
     touch = null;
   }, { passive: true });
 
@@ -227,15 +233,17 @@
     else if (k === 'End') go(steps.length - 1);
   });
 
+  const choose = (i) => {
+    if (steps[i].section === steps[cur].section) show(i);
+    else { pick(steps[i]); last[steps[i].section.id] = steps[i].shape; } // small screens: a list you can see before its section counts as reached
+  };
   main.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     const row = e.target.closest('.prow');
     if (!row) return;
     if (row.hasAttribute('aria-current')) return; // the chosen one opens its page (desk.js)
     e.preventDefault();
-    const i = steps.findIndex((s) => s.row === row);
-    if (steps[i].section === steps[cur].section) show(i);
-    else { pick(steps[i]); last[steps[i].section.id] = steps[i].shape; } // small screens: a list you can see before its section counts as reached
+    choose(steps.findIndex((s) => s.row === row));
   });
   main.querySelectorAll('.prow').forEach((r) => r.addEventListener('focus', () => { if (Desk.roomy() && r.matches(':focus-visible')) show(steps.findIndex((s) => s.row === r)); }));
   document.querySelector('.bar-nav')?.addEventListener('click', (e) => {
@@ -353,7 +361,7 @@
     const WEEKS = 52, DAY = 86400000, now = Date.now();
     const per = {}; let peak = 1;
     for (const [day, list] of Object.entries(d.commits.byDay)) {
-      const w = WEEKS - 1 - Math.floor((now - Date.parse(day + 'T12:00:00Z')) / (7 * DAY));
+      const w = WEEKS - 1 - Math.max(0, Math.floor((now - Date.parse(day + 'T12:00:00Z')) / (7 * DAY))); // today counts before noon too
       if (w < 0 || w >= WEEKS) continue;
       for (const [repo] of list) { const a = (per[repo] ||= new Array(WEEKS).fill(0)); a[w]++; if (a[w] > peak) peak = a[w]; }
     }
@@ -380,12 +388,13 @@
     const divider = list.querySelector('.plist-group');
     const built = [...list.children].filter((li) => li !== divider && !li.matches('.plist-group ~ li'));
     const row = (li) => li.querySelector('.prow');
-    built.forEach((li) => { row(li).querySelector('.pr-tag').dataset.tag = row(li).querySelector('.pr-tag').textContent; });
+    const tags = [...list.querySelectorAll('.pr-tag')];
+    tags.forEach((t) => { t.dataset.tag = t.textContent; });
     const ago = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const kb = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
     const SHOW = {
-      created: (r) => `started ${ago(r.created)}`,
-      pushed: (r) => `pushed ${ago(r.pushed)}`,
+      created: (r) => ago(r.created),
+      pushed: (r) => ago(r.pushed),
       commits: (r) => `${r.commits} commit${r.commits === 1 ? '' : 's'}`,
       stars: (r) => `${r.stars} star${r.stars === 1 ? '' : 's'}`,
       bytes: (r) => `${kb(r.bytes)} of code`,
@@ -396,6 +405,7 @@
     sortSel.addEventListener('change', async () => {
       const key = sortSel.value;
       const stats = key && key !== 'name' ? await (statsP ||= (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null))) : null;
+      if (key !== sortSel.value) return; // chosen again while the numbers were on their way
       const repos = new Map((stats?.repos || []).map((r) => [r.name, r]));
       const repo = (li) => repos.get(row(li).dataset.repo);
       const val = (li) => { const r = repo(li); return !r ? null : key === 'created' || key === 'pushed' ? Date.parse(r[key]) : r[key] ?? 0; };
@@ -406,8 +416,9 @@
       order.forEach((li) => {
         list.insertBefore(li, divider);
         const tag = row(li).querySelector('.pr-tag'), r = repo(li);
-        tag.textContent = SHOW[key] && stats ? (r ? SHOW[key](r) : 'no public repo') : tag.dataset.tag;
+        tag.textContent = SHOW[key] && stats ? (r ? SHOW[key](r) : row(li).dataset.repo ? 'not counted yet' : 'no public repo') : tag.dataset.tag;
       });
+      tags.filter((t) => t.closest('.plist-group ~ li')).forEach((t) => { t.textContent = SHOW[key] && stats ? t.dataset.tag.split(' · ').pop() : t.dataset.tag; }); // PR #95 merged
       listSteps(); // the scenes follow the list
       if (byMouse) sortSel.blur(); // so the arrow keys move through the list, not the menu
     });
@@ -542,9 +553,10 @@
       const page = changed(a.getAttribute('href'));
       if (!n && !page) return;
       const dot = document.createElement('i');
-      dot.className = 'pr-new';
+      dot.className = n ? 'pr-new' : 'pr-new is-page'; // a ring if only its page changed
       dot.title = [n ? `${n} new commit${n === 1 ? '' : 's'}` : '', page ? 'page updated' : ''].filter(Boolean).join(' · ') + ` since ${when}`;
       a.querySelector('.pr-name').appendChild(dot);
+      if (n) main.querySelector(`.pv[data-slug="${a.dataset.slug}"] .pv-when`)?.after('\u00a0· ', Object.assign(document.createElement('span'), { className: 'pv-new', textContent: `${n} new commit${n === 1 ? '' : 's'} since ${when}`.replaceAll(' ', '\u00a0') }));
       if (n) lines.push([n, `${a.querySelector('.pr-name').textContent.trim()}: ${n} new commit${n === 1 ? '' : 's'}`]);
     });
     let pages = 0;

@@ -221,6 +221,8 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .desk .plist.is-sorted .pr-name { flex: none; }
 .desk .plist.is-sorted .pr-tag { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 12px; color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
 .pr-new { display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--accent); vertical-align: 0.12em; }
+.pr-new.is-page { background: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pv-new { color: var(--accent); }
 .plist-group { margin-top: 10px; color: var(--muted-soft); font-size: 0.84375rem; }
 .plist-tools { display: flex; align-items: center; gap: 8px; color: var(--muted-soft); font-size: 0.84375rem; }
 .desk .plist-body > .plist-tools { margin-top: 12px; }
@@ -474,7 +476,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .desk .prow[aria-current] { font-size: 1.09375rem; }
 }
 @media (max-width: 77.5em) {
-  .desk .ws-projects { --lw: 214px; --rw: 33vw; }
+  .desk .ws-projects { --lw: 230px; --rw: 33vw; }
   .desk .pr-spark { display: none; }
   .desk .ws-home { --rw: 33vw; }
   .desk .ws-about { --lw: 37vw; --rw: 33vw; }
