@@ -15,8 +15,11 @@
   if (!main) return;
   const calm = Desk.reduceMotion, bar = document.getElementById('bar');
   const sections = [...main.querySelectorAll('.ws')], ids = sections.map((s) => s.id);
-  const SHAPE = { home: 'hello', about: 'about', activity: 'activity', elsewhere: 'elsewhere', contact: 'contact' };
   const EASE = 'cubic-bezier(.2, .8, .2, 1)';
+  const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  const date = (day, how) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC', ...how });
+  const set = (id, text) => { const el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; };
+  const plain = (e) => !(e.ctrlKey || e.metaKey || e.shiftKey); // a click that doesn't ask for a new tab or window
 
   let steps = [], cur = -1;
   // On a slow line the first section's words were up before this file: they stay, instead of fading out and in again
@@ -26,19 +29,24 @@
     const was = steps[cur];
     steps = sections.flatMap((section) => {
       const rows = [...section.querySelectorAll('.prow')];
-      return rows.length ? rows.map((row) => ({ section, row, shape: new URL(row.href).pathname })) : [{ section, get shape() { return (section.id === 'home' && Desk.homeShape) || SHAPE[section.id]; } }];
+      if (rows.length) return rows.map((row) => ({ section, row, shape: new URL(row.href).pathname }));
+      return { section, get shape() { return section.id === 'home' ? Desk.homeShape || 'hello' : section.id; } };
     });
     if (was) cur = steps.findIndex((s) => s.shape === was.shape);
   }
   listSteps();
-  const firstOf = (id) => steps.findIndex((s) => s.section.id === id);
-  const side = (section, which) => { const e = section.querySelector(`:scope > .side-${which} > .in`); return e && e.offsetWidth ? e : null; };
+  // the step to show in a section: the one asked for, the one you were on there, or its first
+  function stepIn(id, shape) {
+    const own = steps.filter((s) => s.section.id === id);
+    return steps.indexOf(own.find((s) => s.shape === shape) || own.find((s) => s.shape === last[id]) || own[0]);
+  }
+  const side = (section, which) => { const e = section.querySelector(`:scope > .side-${which} > .in`); return e?.offsetWidth ? e : null; };
 
   /* ------------------------------------------------------------------
      Showing a step
      ------------------------------------------------------------------ */
   function rise(box) {
-    if (calm.matches || !box?.animate) return;
+    if (calm.matches || !box) return;
     [...box.children].filter((c) => c.offsetHeight).forEach((c, i) => c.animate(
       [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
       { duration: 480, delay: 110 + Math.min(i, 9) * 45, easing: EASE, fill: 'backwards' }));
@@ -52,9 +60,9 @@
       r.tabIndex = r === row || !Desk.roomy() ? 0 : -1; // Tab goes from the chosen row on to its links; the arrows change the row
     });
     section.querySelectorAll('.pv').forEach((p) => p.classList.toggle('is-shown', p.dataset.slug === slug));
-    const list = row.closest('.in');
-    if (!Desk.roomy()) row.parentNode.parentNode.scrollTo?.({ left: row.offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
-    else if (list && list.scrollHeight > list.clientHeight + 2) row.scrollIntoView({ block: 'nearest' });
+    const box = row.closest('.in');
+    if (!Desk.roomy()) row.closest('ul').scrollTo({ left: row.offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
+    else if (box.scrollHeight > box.clientHeight + 2) row.scrollIntoView({ block: 'nearest' });
   }
   function address(id, step, push) {
     const here = new URL(location.href);
@@ -87,10 +95,11 @@
         clearTimeout(show.e);
         show.e = setTimeout(() => section.classList.remove('is-entering'), 1800); // or it would play again when a page closes
         dispatchEvent(new CustomEvent('ws:switch', { detail: section.id })); // e.g. the graph's day popup closes
-      } else { const r = section.querySelector('.side-r > .in'); if (r) { r.scrollTop = 0; rise(r.querySelector('.pv.is-shown')); } }
+      } else section.querySelector('.side-r > .in').scrollTop = 0;
       main.dataset.at = section.id;
       if (!Desk.reading) address(section.id, step, push);
-    } else if (step.row && !moved) rise(section.querySelector('.pv.is-shown'));
+    }
+    if (!moved) rise(section.querySelector('.pv.is-shown'));
     if (!Desk.reading) { Desk.markSection(section.id); document.body.dataset.ws = section.id; Dust.show(step.shape); }
     // the keys stay with what is shown: the row, so Tab goes on from there
     if (focus || leaving || (Desk.roomy() && document.activeElement?.matches('.prow'))) ((Desk.roomy() && step.row) || section).focus({ preventScroll: true });
@@ -112,26 +121,22 @@
   // keep to the section until you move
   let held = null;
   for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { held = null; }, { passive: true, capture: true });
-  if (window.ResizeObserver) new ResizeObserver(() => {
+  new ResizeObserver(() => {
     if (held && !Desk.roomy() && !Desk.reading && performance.now() < held.until) scrollTo({ top: held.y ?? held.el.offsetTop, behavior: 'instant' });
   }).observe(main);
   function toSection(id, { from, item, y, push, focus, now } = {}) {
     if (push) Desk.stay();
-    let i = steps.findIndex((s) => s.shape === (from || item) && s.section.id === id);
-    if (i < 0) i = steps.findIndex((s) => s.section.id === id && s.shape === last[id]);
-    if (i < 0) i = Math.max(0, firstOf(id));
+    const i = stepIn(id, from || item), step = steps[i], { section, row } = step;
     if (Desk.roomy()) { show(i, { push, focus, quiet: true }); return; }
-    pick(steps[i]);
-    last[id] = steps[i].shape;
-    const top = typeof y === 'number' ? y : id === ids[0] ? 0 : steps[i].section.offsetTop;
+    pick(step);
+    last[id] = step.shape;
     const back = typeof y === 'number'; // to where you were: that moves too if this page has only just come in
-    held = (back ? cur >= 0 : id === ids[0]) ? null : { y, el: steps[i].section, until: performance.now() + 6000 };
-    scrollTo({ top, behavior: now || from || typeof y === 'number' || calm.matches ? 'instant' : 'smooth' });
-    if (push) address(id, steps[i], true);
-    if (from || typeof y === 'number') cur = -1; // a page had the dust and the bar: take them back
-    spy(true);
-    if (focus) steps[i].section.focus({ preventScroll: true }); // or the next Tab scrolls back to where you were
-    const { row } = steps[i];
+    held = (back ? cur >= 0 : id === ids[0]) ? null : { y, el: section, until: performance.now() + 6000 };
+    scrollTo({ top: back ? y : id === ids[0] ? 0 : section.offsetTop, behavior: now || from || back || calm.matches ? 'instant' : 'smooth' });
+    if (push) address(id, step, true);
+    if (from || back) cur = -1; // a page had the dust and the bar: take them back
+    spy();
+    if (focus) section.focus({ preventScroll: true }); // or the next Tab scrolls back to where you were
     if (from && row) { row.classList.add('is-returned'); setTimeout(() => row.classList.remove('is-returned'), 1600); }
   }
 
@@ -147,15 +152,15 @@
       // drawn a little longer than you see it, or the last piece of it stays behind
       return y + tall < -innerHeight * 0.6 || y > innerHeight ? null : { left: 14, top: y + top + 8, right: innerWidth - 14, bottom: y + tall };
     }
-    const floor = (section.id === 'activity' ? side(section, 'b') : year?.offsetHeight ? year : null)?.getBoundingClientRect().top ?? innerHeight;
+    const floor = (section.id === 'activity' ? side(section, 'b') : year.offsetHeight ? year : null)?.getBoundingClientRect().top ?? innerHeight;
     if (root.classList.contains('bare')) return { left: 40, top, right: innerWidth - 40, bottom: innerHeight - 20 };
     const l = side(section, 'l')?.getBoundingClientRect(), r = side(section, 'r')?.getBoundingClientRect();
     if (section.id === 'home' || section.id === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
     return { left: l ? l.right + 22 : Desk.wide(), top, right: r ? r.left - 22 : innerWidth - Desk.wide(), bottom: floor };
   };
-  // the terminal takes more room once you use it, so the name moves over
-  const termSide = main.querySelector('.ws-home .side-r');
-  if (termSide && window.ResizeObserver) new ResizeObserver(() => Dust.settle()).observe(termSide);
+  // the terminal takes more room once you use it, and the message box grows as you write: the dust keeps clear
+  const growing = new ResizeObserver(() => Dust.settle());
+  main.querySelectorAll('.ws-home .side-r, #mail-form').forEach((el) => growing.observe(el));
   Desk.homeQuiet = () => {
     if (root.classList.contains('bare')) return [];
     const { section } = steps[cur] || steps[0];
@@ -166,7 +171,8 @@
      Scrolling, keys, swipes
      ------------------------------------------------------------------ */
   const busy = () => Desk.reading || Desk.overlayOpen();
-  const step = (d, o) => { const to = cur + d; if (to >= 0 && to < steps.length) show(to, o); };
+  // on to the next one; stacked, only along the names in one section
+  const step = (d) => { const to = steps[cur + d]; if (to && (Desk.roomy() || to.section === steps[cur].section)) show(cur + d); };
   // the box under the pointer that can still scroll this way
   function boxAt(el, dy) {
     for (let n = el; n && n !== main && n.nodeType === 1; n = n.parentElement) {
@@ -201,7 +207,7 @@
     tail = same ? 1 : 2;
     lockUntil = now + (same ? 230 : notch ? 330 : 500);
   }, { passive: true });
-  Dust.swipe((d) => { if (!busy() && (Desk.roomy() || steps[cur]?.row)) { const to = steps[cur + d]; if (Desk.roomy() || to?.section === steps[cur].section) show(cur + d); } });
+  Dust.swipe((d) => { if (!busy()) step(d); });
 
   // the same swipe over the words, unless it is for a box that can still scroll that way
   let touch = null;
@@ -230,7 +236,7 @@
     if (k === 'Enter' && steps[cur].row && !e.target.closest('a, button')) { e.preventDefault(); Desk.visit(steps[cur].row.href); return; }
     if (!Desk.roomy()) { // the page itself scrolls: j and k go by section, the arrows along its row of names
       const d = { j: 1, ArrowRight: 1, k: -1, ArrowLeft: -1 }[k], to = steps[cur + d], here = performance.now() - went < 700 ? goal : ids.indexOf(steps[cur].section.id);
-      if (k.length > 1) { if (to?.row && to.section === steps[cur].section) { e.preventDefault(); if (e.target.matches('.prow')) to.row.focus({ preventScroll: true }); to.row.click(); } }
+      if (k.length > 1) { if (to?.section === steps[cur].section) { e.preventDefault(); if (e.target.matches('.prow')) to.row.focus({ preventScroll: true }); to.row.click(); } }
       else if (ids[here + d]) { goal = here + d; went = performance.now(); showSection(ids[goal], { focus: true }); }
       return;
     }
@@ -247,86 +253,66 @@
   // small screens: a list you can see before its section counts as reached
   const choose = (i) => { const { section, shape } = steps[i]; if (section === steps[cur].section) show(i); else { pick(steps[i]); last[section.id] = shape; rise(section.querySelector('.pv.is-shown')); } };
   main.addEventListener('click', (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const row = e.target.closest('.prow');
-    if (!row) return;
-    if (row.hasAttribute('aria-current')) return; // the chosen one opens its page (desk.js)
+    const row = plain(e) && e.target.closest('.prow');
+    if (!row || row.hasAttribute('aria-current')) return; // the chosen one opens its page (desk.js)
     e.preventDefault();
     choose(steps.findIndex((s) => s.row === row));
   });
   main.querySelectorAll('.prow').forEach((r) => r.addEventListener('focus', () => { if (Desk.roomy() && r.matches(':focus-visible')) show(steps.findIndex((s) => s.row === r)); }));
-  document.querySelector('.bar-nav')?.addEventListener('click', (e) => {
-    const a = e.target.closest('a[data-ws]');
-    if (!a || Desk.reading || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  document.querySelectorAll('.bar-nav a, [data-goto]').forEach((a) => a.addEventListener('click', (e) => {
+    if (Desk.reading || !plain(e)) return;
     e.preventDefault();
-    showSection(a.dataset.ws, { push: true, focus: a.matches(':focus-visible') }); // by keyboard, the keys go along
-  });
-  main.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); showSection(a.dataset.goto, { push: true, focus: a.matches(':focus-visible') }); }));
+    showSection(a.dataset.goto || a.dataset.ws, { push: true, focus: a.matches(':focus-visible') }); // by keyboard, the keys go along
+  }));
   // "play it": the command it names, typed into the terminal
-  main.querySelectorAll('[data-type]').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); Desk.toType = a.dataset.type; Desk.typeIn?.(); }));
+  main.querySelectorAll('[data-type]').forEach((a) => a.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); Desk.toType = a.dataset.type; Desk.typeIn?.(); }));
   // rest on a project's name and it says what it is
   main.querySelectorAll('.plist .prow, .tl-list a').forEach((a) => { a.title = main.querySelector(`.plist .prow[href="${a.getAttribute('href')}"] .pr-desc`)?.textContent || ''; });
   // the keys named under the buttons work with the mouse too
-  main.querySelector('.hello-hint')?.addEventListener('click', (e) => {
+  main.querySelector('.hello-hint').addEventListener('click', (e) => {
     const key = e.target.closest('[data-key]')?.dataset.key;
     ({ scroll: () => step(1), t: Desk.focusTerminal, '/': Desk.openLauncher, '?': Desk.openKeys })[key]?.();
   });
 
   // small screens: the section you have scrolled to
-  let waiting = 0;
-  function spy(now) {
+  function spy() {
     if (Desk.roomy() || Desk.reading) return;
-    const run = () => {
-      waiting = 0;
-      if (Desk.roomy() || Desk.reading) return; // the layout may have changed since the scroll that asked
-      let on = sections[0];
-      const line = innerHeight * (root.classList.contains('no-dust') ? 0.45 : 0.72); // without the dust there is no gap above a section
-      for (const s of sections) if (s.getBoundingClientRect().top < line) on = s;
-      if (steps[cur]?.section !== on) {
-        const i = steps.findIndex((s) => s.section === on && (!last[on.id] || s.shape === last[on.id]));
-        show(i);
-        address(on.id, steps[i]);
-        sections.forEach((s) => s.classList.toggle('is-active', s === on));
-      }
-    };
-    if (now) run(); else if (!waiting) waiting = requestAnimationFrame(run);
+    let on = sections[0];
+    const line = innerHeight * (root.classList.contains('no-dust') ? 0.45 : 0.72); // without the dust there is no gap above a section
+    for (const s of sections) if (s.getBoundingClientRect().top < line) on = s;
+    if (steps[cur]?.section === on) return;
+    const i = stepIn(on.id);
+    show(i);
+    address(on.id, steps[i]);
+    sections.forEach((s) => s.classList.toggle('is-active', s === on));
   }
-  addEventListener('scroll', () => spy(), { passive: true });
-  addEventListener('hashchange', () => { const id = Desk.sectionIn(new URL(location.hash, location.origin)); if (id && !Desk.reading) showSection(id); });
+  let waiting = 0;
+  addEventListener('scroll', () => { waiting ||= requestAnimationFrame(() => { waiting = 0; spy(); }); }, { passive: true });
 
   /* ------------------------------------------------------------------
      Elsewhere: point at a page and the dust becomes it
      ------------------------------------------------------------------ */
   let hover = 0, over = null;
   const ew = main.querySelector('.ew');
-  ew?.addEventListener('pointermove', (e) => { // not pointerover: that also comes when the list arrives under a pointer at rest
-    const a = e.target.closest('a');
-    if (!a || a === over || e.pointerType !== 'mouse' || !Desk.roomy()) return;
+  const become = (a, wait) => { // the page of this link, or the section's own shape again
     over = a;
     clearTimeout(hover);
-    hover = setTimeout(() => { if (!Desk.reading) Dust.show(new URL(a.href).pathname); }, 110);
+    hover = setTimeout(() => { if (!Desk.reading && steps[cur].section.id === 'elsewhere') Dust.show(a ? new URL(a.href).pathname : 'elsewhere'); }, wait);
+  };
+  ew.addEventListener('pointermove', (e) => { // not pointerover: that also comes when the list arrives under a pointer at rest
+    const a = e.target.closest('a');
+    if (a && a !== over && e.pointerType === 'mouse' && Desk.roomy()) become(a, 110);
   });
-  ew?.addEventListener('keyup', (e) => { // the same with Tab; keyup, so the row you come back to from its page doesn't bring that page's shape along
+  ew.addEventListener('keyup', (e) => { // the same with Tab; keyup, so the row you come back to from its page doesn't bring that page's shape along
     const a = e.key === 'Tab' && e.target.closest('a');
-    if (!a || Desk.reading || !Desk.roomy()) return;
-    over = null;
-    clearTimeout(hover);
-    Dust.show(new URL(a.href).pathname);
+    if (a && Desk.roomy()) become(a, 0);
   });
-  for (const gone of ['pointerleave', 'focusout']) ew?.addEventListener(gone, () => {
-    over = null;
-    clearTimeout(hover);
-    hover = setTimeout(() => { if (!Desk.reading && steps[cur].section.id === 'elsewhere') Dust.show('elsewhere'); }, 500);
-  });
-
-  // Contact: the message box grows as you write, and the dust keeps clear of it
-  const form = document.getElementById('mail-form');
-  if (form && window.ResizeObserver) new ResizeObserver(() => Dust.settle()).observe(form);
+  for (const gone of ['pointerleave', 'focusout']) ew.addEventListener(gone, () => become(null, 500));
 
   /* ------------------------------------------------------------------
      A year of commits along the bottom, from /contributions.json
      ------------------------------------------------------------------ */
-  if (year) Desk.file('/contributions.json').then(({ contributions: days, total }) => {
+  Desk.file('/contributions.json').then(({ contributions: days, total }) => {
     if (!days?.length) throw new Error('no days');
     const top = Math.max(1, ...days.map((d) => d.count)), W = days.length;
     const bars = days.map((d, i) => { const h = d.count ? Math.max(1.5, Math.sqrt(d.count / top) * 36) : 1; return `<rect x="${i + 0.12}" y="${(36 - h).toFixed(1)}" width=".76" height="${h.toFixed(1)}"/>`; }).join('');
@@ -342,7 +328,7 @@
       day = d.date;
       on.classList.add('hit');
       say.style.setProperty('--at', `${((i + 0.5) / W * 100).toFixed(2)}%`);
-      say.textContent = `${d.count} contribution${d.count === 1 ? '' : 's'} on ${new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+      say.textContent = `${plural(d.count, 'contribution')} on ${date(d.date, { year: 'numeric' })}`;
     });
     svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); day = null; say.textContent = sum; say.style.removeProperty('--at'); });
     year.addEventListener('click', () => {
@@ -362,8 +348,6 @@
      just adding its row: nothing else to keep in sync
      ------------------------------------------------------------------ */
   {
-    const plural = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`;
-    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
     const upstream = main.querySelectorAll('.plist-group ~ li .prow').length, built = main.querySelectorAll('.plist .prow').length - upstream;
     const research = main.querySelectorAll('.ws-research .prow').length;
     set('fetch-projects', `${built} built${upstream ? ` · ${plural(upstream, 'PR')} merged upstream` : ''}`);
@@ -388,7 +372,7 @@
   /* Projects: a sparkline on every row with a repo. One bar per week for the
      last 52 weeks, all rows on the same axis and the same scale, so a glance
      shows which projects are alive. From /stats.json. */
-  (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)).then((d) => {
+  Desk.stats().then((d) => {
     if (!d) return;
     const WEEKS = 52, DAY = 86400000, now = Date.now();
     const per = {}; let peak = 1;
@@ -400,12 +384,11 @@
     document.querySelectorAll('.prow[data-repo]').forEach((a) => {
       const weeks = per[`markart25/${a.dataset.repo}`];
       if (!weeks) return;
-      const total = weeks.reduce((x, y) => x + y, 0);
       // square-root height: one commit is still visible next to a 40-commit week
-      const bars = weeks.map((n, i) => (n ? `<rect x="${i * 1.5}" y="${(12 - Math.max(3, Math.sqrt(n / peak) * 12)).toFixed(1)}" width="1.1" height="${Math.max(3, Math.sqrt(n / peak) * 12).toFixed(1)}"/>` : '')).join('');
+      const bars = weeks.map((n, i) => { const h = Math.max(3, Math.sqrt(n / peak) * 12); return n ? `<rect x="${i * 1.5}" y="${(12 - h).toFixed(1)}" width="1.1" height="${h.toFixed(1)}"/>` : ''; }).join('');
       const span = document.createElement('span');
       span.className = 'pr-spark';
-      span.title = `${total} commit${total === 1 ? '' : 's'} in the last 12 months, by week`;
+      span.title = `${plural(weeks.reduce((x, y) => x + y, 0), 'commit')} in the last 12 months, by week`;
       span.innerHTML = `<svg viewBox="0 0 ${WEEKS * 1.5} 12" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="11.75" x2="${WEEKS * 1.5}" y2="11.75"/>${bars}</svg>`;
       a.querySelector('.pr-name').after(span);
     });
@@ -414,11 +397,10 @@
   /* Projects: the sort menu. The numbers are each project's GitHub repo in
      /stats.json (data-repo on the row). Projects with no public repo go
      last; the upstream/ rows are other people's repos and stay put. */
-  const sortSel = document.getElementById('plist-sort');
-  if (sortSel) {
-    const list = main.querySelector('.plist');
-    const divider = list.querySelector('.plist-group');
-    const built = [...list.children].filter((li) => li !== divider && !li.matches('.plist-group ~ li'));
+  {
+    const sortSel = document.getElementById('plist-sort');
+    const list = main.querySelector('.plist'), divider = list.querySelector('.plist-group');
+    const mine = [...list.querySelectorAll('li:not(.plist-group, .plist-group ~ li)')];
     const row = (li) => li.querySelector('.prow');
     const tags = [...list.querySelectorAll('.pr-tag')];
     tags.forEach((t) => { t.dataset.tag = t.textContent; });
@@ -427,31 +409,31 @@
     const SHOW = {
       created: (r) => ago(r.created),
       pushed: (r) => ago(r.pushed),
-      commits: (r) => `${r.commits} commit${r.commits === 1 ? '' : 's'}`,
-      stars: (r) => `${r.stars} star${r.stars === 1 ? '' : 's'}`,
+      commits: (r) => plural(r.commits, 'commit'),
+      stars: (r) => plural(r.stars, 'star'),
       bytes: (r) => `${kb(r.bytes)} of code`,
     };
     let byMouse = false;
     sortSel.addEventListener('pointerdown', () => { byMouse = true; });
     sortSel.addEventListener('keydown', () => { byMouse = false; });
     sortSel.addEventListener('change', async () => {
-      let key = sortSel.value;
-      const byNumber = key && key !== 'name', stats = byNumber ? await (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)) : null;
+      const key = sortSel.value, stats = SHOW[key] && await Desk.stats();
       if (key !== sortSel.value) return; // chosen again while the numbers were on their way
-      if (byNumber && !stats) { sortSel.value = key = ''; Desk.notify({ app: 'projects', title: 'couldn’t sort them', body: 'the numbers didn’t load, try again in a moment' }); }
-      const repos = new Map((stats?.repos || []).map((r) => [r.name, r]));
-      const repo = (li) => repos.get(row(li).dataset.repo);
+      if (SHOW[key] && !stats) { sortSel.value = ''; Desk.notify({ app: 'projects', title: 'couldn’t sort them', body: 'the numbers didn’t load, try again in a moment' }); }
+      const say = stats && SHOW[key]; // the number it is sorted by takes the graph's place
+      const repos = new Map(stats?.repos.map((r) => [r.name, r])), repo = (li) => repos.get(row(li).dataset.repo);
       const val = (li) => { const r = repo(li); return !r ? null : key === 'created' || key === 'pushed' ? Date.parse(r[key]) : r[key] ?? 0; };
-      let order = built;
-      if (key === 'name') order = [...built].sort((a, b) => row(a).dataset.slug.localeCompare(row(b).dataset.slug));
-      else if (key && stats) order = [...built].sort((a, b) => (val(a) === null) - (val(b) === null) || val(b) - val(a));
-      list.classList.toggle('is-sorted', !!(SHOW[key] && stats)); // the number it is sorted by takes the graph's place
-      order.forEach((li) => {
-        list.insertBefore(li, divider);
-        const tag = row(li).querySelector('.pr-tag'), r = repo(li);
-        tag.textContent = SHOW[key] && stats ? (r ? SHOW[key](r) : row(li).dataset.repo ? 'not counted yet' : 'no public repo') : tag.dataset.tag;
+      let order = mine;
+      if (key === 'name') order = [...mine].sort((a, b) => row(a).dataset.slug.localeCompare(row(b).dataset.slug));
+      else if (say) order = [...mine].sort((a, b) => (val(a) === null) - (val(b) === null) || val(b) - val(a));
+      list.classList.toggle('is-sorted', !!say);
+      order.forEach((li) => list.insertBefore(li, divider));
+      tags.forEach((t) => {
+        const li = t.closest('li'), r = repo(li);
+        if (!say) t.textContent = t.dataset.tag;
+        else if (mine.includes(li)) t.textContent = r ? say(r) : row(li).dataset.repo ? 'not counted yet' : 'no public repo';
+        else t.textContent = t.dataset.tag.split(' · ').pop().replace(' merged', ''); // PR #95: the chosen row has no room for more
       });
-      tags.filter((t) => t.closest('.plist-group ~ li')).forEach((t) => { t.textContent = SHOW[key] && stats ? t.dataset.tag.split(' · ').pop().replace(' merged', '') : t.dataset.tag; }); // PR #95: the chosen row has no room for more
       listSteps(); // the scenes follow the list
       if (byMouse) sortSel.blur(); // so the arrow keys move through the list, not the menu
     });
@@ -465,28 +447,20 @@
     main.querySelectorAll('.pv-when[data-page]').forEach((el) => {
       const day = updated[el.dataset.page];
       if (!day) return;
-      const at = new Date(`${day}T12:00:00Z`), old = at.getUTCFullYear() !== new Date().getUTCFullYear();
-      el.textContent = `\u00a0· ${`updated ${at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(old && { year: 'numeric' }), timeZone: 'UTC' })}`.replaceAll(' ', '\u00a0')}`; // the date stays in one piece
+      const old = !day.startsWith(new Date().getUTCFullYear());
+      el.textContent = `\u00a0· ${`updated ${date(day, old && { year: 'numeric' })}`.replaceAll(' ', '\u00a0')}`; // the date stays in one piece
     });
   }).catch(() => {});
 
   // the solutions row counts the real files
-  fetch('/solutions/index.json').then((r) => r.json()).then((rows) => {
-    const el = document.getElementById('e-solutions');
-    if (el && rows.length) el.textContent = rows.length;
-  }).catch(() => {});
+  Desk.file('/solutions/index.json').then((rows) => { if (rows.length) set('e-solutions', rows.length); }).catch(() => {});
 
-  const upEl = document.getElementById('sys-uptime');
-  if (upEl) {
-    const START = Date.UTC(2026, 10, 1);
-    const tickUp = () => {
-      const diff = Math.max(0, Date.now() - START);
-      const up = `${Math.floor(diff / 86_400_000)}d ${Math.floor(diff % 86_400_000 / 3_600_000)}h ${Math.floor(diff % 3_600_000 / 60_000)}m`;
-      if (upEl.textContent !== up) upEl.textContent = up;
-    };
-    tickUp();
-    setInterval(tickUp, 1000); // so it changes together with the clock under it
-  }
+  const tickUp = () => {
+    const up = Math.max(0, Date.now() - Date.UTC(2026, 10, 1));
+    set('sys-uptime', `${Math.floor(up / 86_400_000)}d ${Math.floor(up % 86_400_000 / 3_600_000)}h ${Math.floor(up % 3_600_000 / 60_000)}m`);
+  };
+  tickUp();
+  setInterval(tickUp, 1000); // so it changes together with the clock under it
 
   /* ------------------------------------------------------------------
      Starting, and changing between the two layouts
@@ -497,25 +471,15 @@
 
   // stacked, every list shows its details, also one you haven't been to
   const fillLists = () => steps.forEach((s) => { if (s.row && !last[s.section.id]) { last[s.section.id] = s.shape; pick(s); } });
-  const { section: at, from, y: at0 } = Desk.arriveAt || {}, again = performance.getEntriesByType('navigation')[0]?.type !== 'navigate';
+  const { section: at, from, y: left, push } = Desk.arriveAt || {}, again = performance.getEntriesByType('navigation')[0]?.type !== 'navigate';
   const start = at || Desk.sectionIn(new URL(location.href)) || ids[0];
-  if (Desk.roomy()) showSection(start, { from, item: history.state?.item });
+  if (Desk.roomy()) showSection(start, { from, push, item: history.state?.item });
   else {
-    sections.forEach((s) => s.classList.add('is-active'));
     fillLists();
-    if (Desk.arriveAt) showSection(start, { from, y: at0 });
-    else if (again && history.scrollRestoration === 'manual' && typeof history.state?.y === 'number') {
-      const { y } = history.state, back = () => scrollTo({ top: y, behavior: 'instant' });
-      back();
-      addEventListener('load', () => setTimeout(back, 0), { once: true });
-    }
-    else if (start !== ids[0] && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
-      const jump = () => document.getElementById(start).scrollIntoView({ block: 'start', behavior: 'instant' });
-      jump();
-      held = { el: document.getElementById(start), until: performance.now() + 6000 };
-      addEventListener('load', () => setTimeout(jump, 0), { once: true }); // what loaded above it may have moved it
-    }
-    spy(true);
+    // reloaded: to where you were, unless the browser does that itself
+    const y = at ? left : again && history.scrollRestoration === 'manual' ? history.state?.y : null;
+    if (at || typeof y === 'number' || (!again && start !== ids[0])) showSection(start, { from, y, push, now: !at });
+    else spy();
   }
   document.addEventListener('layout-change', () => {
     const { section, shape } = steps[cur] || steps[0];
@@ -523,16 +487,9 @@
     cur = -1;
     if (Desk.reading) return;
     if (Desk.roomy()) scrollTo(0, 0); else fillLists();
-    const stay = () => showSection(section.id, { item: shape, now: true });
-    stay();
-    if (Desk.roomy()) return;
-    // what stands above it is still changing height: hold on to the place until
-    // that is over, or until you move
-    const hold = new AbortController(), letGo = () => hold.abort();
-    for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'layout-change']) addEventListener(e, letGo, { signal: hold.signal, passive: true, capture: true });
-    for (const t of [50, 250, 600]) setTimeout(() => { if (!hold.signal.aborted && !Desk.reading) stay(); if (t === 600) letGo(); }, t);
+    showSection(section.id, { item: shape, now: true });
   });
-  document.fonts?.ready.then(() => Dust.settle());
+  document.fonts.ready.then(() => Dust.settle());
 
   // a first visit gets one hello
   let seen = false;
@@ -561,22 +518,18 @@
      Times are UK time, like the commit times in /stats.json.
      ------------------------------------------------------------------ */
   (async () => {
-    const since = window.Desk?.since || '';
+    const { since } = Desk;
     if (!since) { // first visit: nothing to compare with, but remember what was seen
-      Desk.file('/updated.json').then((u) => window.Desk?.sawUpdated?.(u)).catch(() => {});
+      Desk.file('/updated.json').then(Desk.sawUpdated).catch(() => {});
       return;
     }
     let announce = false;
     try { announce = !sessionStorage.getItem('since-told'); sessionStorage.setItem('since-told', '1'); } catch {}
     const [sinceDay] = since.split(' ');
     // commits count from the data the visitor last saw, not from the visit itself (see desk.js)
-    const cut = window.Desk?.sinceData || since, [cutDay] = cut.split(' ');
-    const seen = window.Desk?.seenUpdated;
-    const [stats, updated] = await Promise.all([
-      (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)),
-      Desk.file('/updated.json').catch(() => ({})),
-    ]);
-    const when = new Date(`${sinceDay}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const { sinceData: cut, seenUpdated: seen } = Desk, [cutDay] = cut.split(' ');
+    const [stats, updated] = await Promise.all([Desk.stats(), Desk.file('/updated.json').catch(() => ({}))]);
+    const when = date(sinceDay, { weekday: 'short' });
     const fresh = {}; // repo → commits since the last visit
     if (stats) {
       for (const [day, list] of Object.entries(stats.commits.byDay)) {
@@ -586,8 +539,8 @@
     }
     // a page is new if its date differs from the one this browser saw last time;
     // without that record, if it changed on a later day than the last visit
-    const changed = (href) => (updated[href] ? (seen ? updated[href] !== seen[href] : updated[href] > sinceDay) : false);
-    window.Desk?.sawUpdated?.(updated);
+    const changed = (href) => updated[href] && (seen ? updated[href] !== seen[href] : updated[href] > sinceDay);
+    Desk.sawUpdated(updated);
     const lines = [];
     let pages = 0;
     document.querySelectorAll('.plist .prow').forEach((a) => {
@@ -597,10 +550,10 @@
       if (page) pages++;
       const dot = document.createElement('i');
       dot.className = n ? 'pr-new' : 'pr-new is-page'; // a ring if only its page changed
-      dot.title = [n ? `${n} new commit${n === 1 ? '' : 's'}` : '', page ? 'page updated' : ''].filter(Boolean).join(' · ') + ` since ${when}`;
+      dot.title = [n ? plural(n, 'new commit') : '', page ? 'page updated' : ''].filter(Boolean).join(' · ') + ` since ${when}`;
       a.querySelector('.pr-name').appendChild(dot);
-      if (n) main.querySelector(`.pv[data-slug="${a.dataset.slug}"] .pv-when`)?.after('\u00a0· ', Object.assign(document.createElement('span'), { className: 'pv-new', textContent: `${n} new commit${n === 1 ? '' : 's'} since ${when}`.replaceAll(' ', '\u00a0') }));
-      if (n) lines.push([n, `${a.querySelector('.pr-name').textContent.trim()}: ${n} new commit${n === 1 ? '' : 's'}`]);
+      if (n) main.querySelector(`.pv[data-slug="${a.dataset.slug}"] .pv-when`)?.after('\u00a0· ', Object.assign(document.createElement('span'), { className: 'pv-new', textContent: `${plural(n, 'new commit')} since ${when}`.replaceAll(' ', '\u00a0') }));
+      if (n) lines.push([n, `${a.querySelector('.pr-name').textContent.trim()}: ${plural(n, 'new commit')}`]);
     });
     document.querySelectorAll('a.rrow[href]').forEach((a) => {
       if (!changed(a.getAttribute('href'))) return;
@@ -613,7 +566,7 @@
     });
     if (!announce || (!lines.length && !pages)) return;
     lines.sort((a, b) => b[0] - a[0]);
-    const body = [...lines.slice(0, 3).map((l) => l[1]), lines.length > 3 ? `and ${lines.length - 3} more project${lines.length - 3 === 1 ? '' : 's'}` : '', pages ? `${pages} page${pages === 1 ? '' : 's'} updated` : ''].filter(Boolean).join('\n');
-    setTimeout(() => window.Desk?.notify?.({ app: 'welcome back', title: `since ${when}`, body, timeout: 9000 }), 1400);
+    const body = [...lines.slice(0, 3).map((l) => l[1]), lines.length > 3 ? `and ${plural(lines.length - 3, 'more project')}` : '', pages ? `${plural(pages, 'page')} updated` : ''].filter(Boolean).join('\n');
+    setTimeout(() => Desk.notify({ app: 'welcome back', title: `since ${when}`, body, timeout: 9000 }), 1400);
   })();
 })();
