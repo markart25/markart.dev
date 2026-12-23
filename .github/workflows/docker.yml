@@ -3,8 +3,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # Refresh the contribution graph daily even without a code push
-    - cron: '17 4 * * *'
+    # Refresh the contribution graph daily even without a code push. In UTC, and
+    # GitHub starts these late: early enough to be done when the home server
+    # looks at 5am, which in summer is 04:00 UTC
+    - cron: '17 1 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # one that hangs would keep every later build waiting for six hours
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,33 +30,37 @@ jobs:
         # know if their copy is still good. After each daily build they
         # fetched every font and picture again
         run: git ls-files | while read -r f; do touch -c -d "@$(git log -1 --format=%ct -- "$f")" "$f" || true; done
+      # The line history costs one API request per commit it hasn't seen.
+      # Carry what it has learnt from run to run, so each build only asks
+      # about new commits. The numbers come along too: if a refresh below
+      # fails, the site keeps yesterday's, not those of the last commit.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            tools/stats/lines-cache.json
+            stats.json
+            contributions.json
+          key: numbers-${{ github.run_id }}
+          restore-keys: numbers-
       - name: Refresh contributions.json
-        # Keeps the committed contributions.json if that service has a bad moment
+        # Keeps the last good contributions.json if that service has a bad moment
         run: |
           if curl -fsSL --retry 2 --max-time 60 "https://github-contributions-api.jogruber.de/v4/markart25?y=last" -o /tmp/contributions.json \
             && jq -e '.contributions | length > 0' /tmp/contributions.json > /dev/null; then
             cp /tmp/contributions.json contributions.json
             echo "Saved $(wc -c < contributions.json) bytes"
           else
-            echo "contributions: kept the previous contributions.json"
+            echo "::warning::contributions: kept the previous contributions.json"
           fi
-      # The line history costs one API request per commit it hasn't seen.
-      # Carry what it has learnt from run to run, so each build only asks
-      # about new commits.
-      - uses: actions/cache@v4
-        with:
-          path: tools/stats/lines-cache.json
-          key: lines-cache-${{ github.run_id }}
-          restore-keys: lines-cache-
       - name: Refresh stats.json
-        # Keeps the committed stats.json if GitHub has a bad moment
+        # Keeps the last good stats.json if GitHub has a bad moment
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node tools/stats/build.mjs || echo "stats: kept the previous stats.json"
+          timeout 10m node tools/stats/build.mjs || echo "::warning::stats: kept the previous stats.json"
       - name: Refresh search.json, updated.json, txt/ and deploy.json
         run: |
-          node tools/site/build.mjs || echo "site: kept the committed files"
+          node tools/site/build.mjs || echo "::warning::site: kept the committed files"
       - name: Remake the activity section's link previews
         # They show today's numbers. If this fails, the committed pictures
         # are used. Runs in the runner's own Chrome; playwright-core goes
@@ -101,4 +109,10 @@ jobs:
           fi
           docker rm -f site-test
       - name: Publish the image
-        run: docker push ghcr.io/markart25/markart.dev:latest
+        # three tries: missing one means waiting for the next day
+        run: |
+          for wait in 20 60 0; do
+            docker push ghcr.io/markart25/markart.dev:latest && exit 0
+            sleep $wait
+          done
+          exit 1

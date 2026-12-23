@@ -2,7 +2,7 @@
 //
 //   GITHUB_TOKEN=$(gh auth token) node tools/stats/build.mjs
 //
-// The GitHub Action runs this on every build (and the daily 04:17 UTC one)
+// The GitHub Action runs this on every build (and the daily 01:17 UTC one)
 // with its own token, so visitors never spend GitHub's 60-requests-an-hour
 // limit. Only public data is read. If anything fails, stats.json is left as it
 // was, so a GitHub hiccup can't break a deploy.
