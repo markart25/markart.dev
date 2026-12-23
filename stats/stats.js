@@ -239,16 +239,14 @@
   const pageLink = (href, text, name) => { const a = el('a', 'repo-page', text); a.href = href; a.setAttribute('aria-label', name); return a; };
 
   /* ---------- repos ---------- */
-  const PAGES = {
-    'markart.dev': '/markart-dev/', mste: '/mste/', vibe: '/vibe/', labscreen: '/labscreen/', shellfish: '/shellfish/', glare: '/glare/', markdots: '/markdots/', 'dice-bot': '/dice-bot/',
-    'blackjack-rust': '/blackjack-rust/', facial_sentiment_analisys: '/facial-sentiment/', tennis: '/tennis/',
-    'markart25.github.io': '/markfolio/', 'prompt-expander': '/resources/prompt-expander/', 'agent-debate': '/resources/agent-debate/', 'learn-linux': '/resources/learn-linux/',
-  };
+  // a repo's page here has its name, but for these
+  const PAGES = { 'markart.dev': '/markart-dev/', facial_sentiment_analisys: '/facial-sentiment/', 'markart25.github.io': '/markfolio/' };
+  const pageOf = (name) => PAGES[name] || [...Desk.SITE.PROJECTS, ...Desk.SITE.PAGES].find(([href]) => href.endsWith(`/${name}/`))?.[0];
   if (stats) {
     [...stats.repos].sort((a, b) => (a.pushed < b.pushed ? 1 : -1)).forEach((r) => {
       const name = el('td', null, extLink(r.url, r.name)), on = daysWith((c) => c[0].split('/')[1] === r.name);
       if (r.fork) name.append(el('span', 'repo-tag', 'fork'));
-      if (PAGES[r.name]) name.append(pageLink(PAGES[r.name], 'page →', `${r.name} page`)); // or a list of links has thirteen called “page”
+      if (pageOf(r.name)) name.append(pageLink(pageOf(r.name), 'page →', `${r.name} page`)); // or a list of links has thirteen called “page”
       const row = el('tr', null, name, el('td', null, r.language || '—'), el('td', 'num', r.commits ? fmt(r.commits) : '—'), el('td', 'num', dateFor(r.pushed)));
       if (on.length) row.dataset.dust = on.join(' ');
       $('repo-rows').append(row);

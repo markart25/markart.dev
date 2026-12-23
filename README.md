@@ -102,8 +102,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── github.js             # home: contribution graph, GitHub numbers, activity feed
 ├── stack.js              # home: tools → projects (the data is #stack-map in index.html)
 ├── badges.js             # home: the 88×31 badge strip
-├── prev-next.js          # project pages: previous / next, commit log, size over time
-├── research-nav.js       # research pages: previous / next
+├── prev-next.js          # projects and write-ups: previous / next, a project's commit log and size over time
 ├── reading.js            # "n min read"
 ├── copy.js               # a copy button on every code block, and colours if it is source code (class="src")
 │
@@ -144,11 +143,9 @@ After any of these, raise the [version numbers](#version-numbers) of the scripts
    `data-repo` is its GitHub repo, for the sparkline and the sort menu. Leave it out if there is no public one.
 3. Beside the list, add its `<div class="pv" data-slug="<slug>">`: the title, a few facts and the links. This is what shows when the row is chosen.
 4. Give it a shape in `dust/shapes.js`: `SHAPES['/<slug>/'] = () => build([...])`, next to the line for `/stats/`. The top of that file explains how. A page without one gets loose dust, but its link preview can't be drawn.
-5. Add it to `PROJECTS` in `desk.js` (search and the terminal) and to `ORDER` in `prev-next.js`.
+5. Add it to `PROJECTS` in `desk.js`, for search, the terminal and previous / next.
 6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`, and make its tag on the page a link: `/?tool=python#about`.
-7. If it has a public repo, add a line to the timeline in the about section, and the repo to
-   - `REPO` in `prev-next.js` (commit log and size over time)
-   - `PAGES` in `stats/stats.js`
+7. If it has a public repo, put its name on the page too, `<article data-repo="<repo>">`, for the commit log and the size over time. Add a line to the timeline in the about section.
 8. Add it to `sitemap.xml` and make its [link preview](#link-previews).
 
 The counts on the home page ("14 built", "6 write-ups") are worked out from the markup.
@@ -158,7 +155,7 @@ The counts on the home page ("14 built", "6 write-ups") are worked out from the 
 The same idea, under `research/<slug>/`:
 
 1. An `<a class="prow rrow">` row and its `.pv` in the research section of `index.html`.
-2. An entry in `RESEARCH` in `desk.js` and in `ORDER` in `research-nav.js`.
+2. An entry in `RESEARCH` in `desk.js`.
 3. Its shape, its line in `sitemap.xml` and its link preview.
 
 ### A page in elsewhere

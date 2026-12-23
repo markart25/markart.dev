@@ -1,51 +1,27 @@
-// prev-next.js — the end of every project page: how big its repo has been, its
-// commit log (both from /stats.json), and links to the previous and next
-// project, in the order of the list on the home page.
+// prev-next.js — the end of every project and write-up: links to the one before it
+// and the one after, in the order of the home page (the lists in desk.js). A project
+// also gets how big its repo has been and its commit log, both from /stats.json, if
+// its <article> names the repo: data-repo="mste".
 (() => {
-  const ORDER = [
-    { slug: 'mste',             title: 'mste',             tag: 'Terminal editor' },
-    { slug: 'vibe',             title: 'vibe',             tag: 'Keeps the machine awake' },
-    { slug: 'shellfish',        title: 'shellfish',        tag: 'AI + shell TUI · Rust' },
-    { slug: 'markdots',         title: 'markdots',         tag: 'Dotfiles' },
-    { slug: 'dice-bot',         title: 'dice-bot',         tag: 'Discord bot' },
-    { slug: 'homeserver',       title: 'home server',      tag: 'Home lab' },
-    { slug: 'labscreen',        title: 'labscreen',        tag: 'Pi status screen' },
-    { slug: 'blackjack-rust',   title: 'blackjack-rust',   tag: 'Rust game' },
-    { slug: 'glare',            title: 'glare',            tag: 'ASCII eye · Rust' },
-    { slug: 'facial-sentiment', title: 'facial sentiment', tag: 'CNN · webcam' },
-    { slug: 'handheld-gps',     title: 'handheld GPS',     tag: 'ESP32 · hardware' },
-    { slug: 'pico-adblocker',   title: 'pico-adblocker',   tag: 'Pico 2 W · DNS' },
-    { slug: 'markart-dev',      title: 'markart.dev',      tag: 'This site' },
-    { slug: 'markfolio',        title: 'markfolio',        tag: 'Earlier portfolio' },
-    { slug: 'tennis',           title: 'tennis',           tag: 'Open-source contribution' },
-    { slug: 'unixporn-dots',    title: 'unixporn-dots',    tag: 'Open-source contribution' },
-  ];
-
-  const slug = location.pathname.split('/')[1];
-  const at = ORDER.findIndex((p) => p.slug === slug);
+  const { PROJECTS, RESEARCH } = Desk.SITE;
+  const path = location.pathname.replace('index.html', ''), research = path.startsWith('/research/'), list = research ? RESEARCH : PROJECTS;
+  const at = list.findIndex(([href]) => href === path);
   if (at < 0) return; // a new page that isn't in the list yet
-  const link = (p, side, label) => `
-    <a class="pn-link pn-${side}" href="/${p.slug}/">
+  const link = ([href, title, desc], side, label) => `
+    <a class="pn-link pn-${side}" href="${href}">
       <span class="pn-label">${label}</span>
-      <span class="pn-title">${p.title}</span>
-      <span class="pn-tag">${p.tag}</span>
+      <span class="pn-title">${title}</span>
+      <span class="pn-tag">${desc}</span>
     </a>`;
   const nav = document.createElement('nav');
   nav.className = 'prev-next';
-  nav.setAttribute('aria-label', 'More projects');
-  nav.innerHTML = link(ORDER.at(at - 1), 'prev', '← Previous') + link(ORDER[(at + 1) % ORDER.length], 'next', 'Next →');
-  document.querySelector('article').after(nav);
+  nav.setAttribute('aria-label', research ? 'More research' : 'More projects');
+  nav.innerHTML = link(list.at(at - 1), 'prev', '← Previous') + link(list[(at + 1) % list.length], 'next', 'Next →');
+  const article = document.querySelector('article'), { repo } = article.dataset;
+  article.after(nav);
 
-  // The project's own commit log, from /stats.json (rebuilt daily in CI).
-  // Only for projects with a public repo of mine.
-  const repo = {
-    mste: 'mste', vibe: 'vibe', markdots: 'markdots', 'dice-bot': 'dice-bot',
-    'blackjack-rust': 'blackjack-rust', glare: 'glare', labscreen: 'labscreen', shellfish: 'shellfish',
-    'facial-sentiment': 'facial_sentiment_analisys',
-    'markart-dev': 'markart.dev', markfolio: 'markart25.github.io',
-  }[slug];
   if (!repo) return;
-  (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)).then((d) => {
+  Desk.stats().then((d) => {
     const full = `markart25/${repo}`, rows = []; // the newest first
     for (const day of Object.keys(d?.commits.byDay || {}).sort().reverse()) {
       for (const [of, sha, , msg] of [...d.commits.byDay[day]].reverse()) if (of === full) rows.push([day, sha, msg]);
