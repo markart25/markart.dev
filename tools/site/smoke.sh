@@ -118,6 +118,8 @@ for page in $pages; do
   curl -sf -A "$BROWSER" "$BASE$page" >> "$all" || fail "page in the sitemap ($page)"
   curl -sf -A "curl/8.11.0" -o /dev/null "$BASE$page" || fail "the same page for curl ($page)"
 done
+curl -s -A "$BROWSER" "$BASE/start/" "$BASE/no-such-page" >> "$all" # not in the sitemap
+inline="$(perl -MDigest::SHA=sha256_base64 -0777 -ne 'print sha256_base64($1), "=\n" while /<script(?![^>]*(?: src=| type="application))[^>]*>(.*?)<\/script>/gs' "$all" | sort -u)"
 files="$(grep -oE '(src|href)="/[^"?]+\.[a-z0-9]+["?]' "$all" | sed -E 's/^[a-z]+="//; s/["?]$//' | sort -u)"
 for file in $files; do
   # scripts are kept, to read below
@@ -135,6 +137,12 @@ policy="$(curl -s -o /dev/null -D - "$BASE/" | grep -i '^content-security-policy
 for host in $(grep -oE '(fetch\(.|src=")https?://[a-z0-9.-]+' "$all" | grep -oE 'https?://.*' | sort -u); do
   [[ "$policy" == *" $host"* ]] || fail "the content policy in nginx.conf doesn't allow $host"
 done
+# So does a script written in a page if its hash isn't in docker/walls.conf, and any onclick=""
+for hash in $inline; do
+  [[ "$policy" == *"'sha256-$hash'"* ]] || fail "a script in a page has no hash in docker/walls.conf: run tools/site/build.mjs ($hash)"
+done
+handler="$(grep -oE '<[a-z][^<>]* on(click|load|error|input|change|submit|toggle|focus|blur|key[a-z]+|mouse[a-z]+|pointer[a-z]+)="' "$all" | head -1)"
+[ -z "$handler" ] || fail "the content policy blocks this, use addEventListener: $handler"
 rm -f "$all"
 
 echo

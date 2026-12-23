@@ -25,6 +25,8 @@ jobs:
         with:
           # full history: tools/site/build.mjs reads each page's last change from git
           fetch-depth: 0
+          # nothing here pushes with git, so the key isn't left in .git/config
+          persist-credentials: false
       - name: Date every file by its last commit
         # A checkout dates them all today, and browsers compare that date to
         # know if their copy is still good. After each daily build they
@@ -43,10 +45,11 @@ jobs:
           key: numbers-${{ github.run_id }}
           restore-keys: numbers-
       - name: Refresh contributions.json
-        # Keeps the last good contributions.json if that service has a bad moment
+        # Keeps the last good contributions.json if that service has a bad moment.
+        # It is somebody else's: only days and numbers may come in
         run: |
           if curl -fsSL --retry 2 --max-time 60 "https://github-contributions-api.jogruber.de/v4/markart25?y=last" -o /tmp/contributions.json \
-            && jq -e '.contributions | length > 0' /tmp/contributions.json > /dev/null; then
+            && jq -e '.contributions | length > 0 and all(.[]; (.date | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")) and all(.count, .level; type == "number"))' /tmp/contributions.json > /dev/null; then
             cp /tmp/contributions.json contributions.json
             echo "Saved $(wc -c < contributions.json) bytes"
           else
@@ -73,7 +76,7 @@ jobs:
           CHROMIUM: /usr/bin/google-chrome
           TZ: Europe/London
         run: |
-          npm install --silent --no-audit --no-fund --prefix /tmp/pw playwright-core@1.66.0
+          npm install --ignore-scripts --silent --no-audit --no-fund --prefix /tmp/pw playwright-core@1.66.0
           python3 -m http.server 4173 --bind 127.0.0.1 > /dev/null 2>&1 &
           server=$!
           trap 'kill $server' EXIT

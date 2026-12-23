@@ -231,9 +231,9 @@ const LineGraph = (() => {
     return { pts, text: `${many(n, 'contribution')} over the last ${name}${n ? ` · ${rate(n / list.length)} a day · peak ${fmt(top.value)} on ${top.label}` : ''}` };
   }
 
-  // whole-number steps, three or four lines up the side
+  // whole-number steps, three or four lines up the side. (Not ">= max": a day without a number would never end it)
   function scale(max) {
-    for (let unit = 1; ; unit *= 10) for (const s of [1, 2, 5]) if (s * unit * 4 >= max) return { step: s * unit, top: Math.max(1, Math.ceil(max / (s * unit))) * s * unit };
+    for (let unit = 1; ; unit *= 10) for (const s of [1, 2, 5]) if (!(s * unit * 4 < max)) return { step: s * unit, top: Math.max(1, Math.ceil(max / (s * unit))) * s * unit };
   }
 
   const path = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');

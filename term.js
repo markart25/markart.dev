@@ -35,7 +35,7 @@
 
   // * and ? in a name: cat *.md, ls projects/m*. One that fits nothing stays as it is
   const glob = (path) => {
-    const [, dir = '', name] = bare(path).match(/^(.*\/)?(.*)$/), like = new RegExp(`^${name.replace(/[^\w*?-]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`);
+    const [, dir = '', name] = bare(path).match(/^(.*\/)?(.*)$/), like = new RegExp(`^${name.replace(/[^\w*?-]/g, '\\$&').replace(/\*+/g, '.*').replace(/\?/g, '.')}$`);
     const hits = /[*?]/.test(name) ? [...(dir ? [] : WORKSPACES), ...(dir ? FOLDERS[dir.slice(0, -1)] || [] : pages).map((f) => f.slug)].filter((n) => like.test(n)) : [];
     return hits.length ? hits.map((n) => dir + n) : [path];
   };

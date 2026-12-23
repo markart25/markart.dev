@@ -19,6 +19,7 @@ awk '/^\/\/\/ Everything that drives/ { on = 1 } /^fn main\(\)/ { on = 0 } on' "
 grep -q 'fn update' "$here/src/brain.rs" || { echo "could not find Brain in $glare/src/main.rs" >&2; exit 1; }
 
 cd "$here"
-cargo build --release --target wasm32-unknown-unknown
+# the crash messages in it name the folder each crate was built from: /cargo, not a folder on this computer
+RUSTFLAGS="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" cargo build --release --target wasm32-unknown-unknown
 cp target/wasm32-unknown-unknown/release/glare_web.wasm "$root/glare/glare.wasm"
 ls -l "$root/glare/glare.wasm"

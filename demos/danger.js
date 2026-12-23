@@ -120,7 +120,8 @@
   }
 
   /* ---------- rules for the whole line ---------- */
-  const PIPE_TO_SHELL = /\b(curl|wget|fetch|aria2c|http|xh)\b[^|;&]*\|\s*(sudo\s+(-\S+\s+)*|doas\s+|env\s+(\S+=\S*\s+)*)?(\/usr)?(\/bin\/)?(ba|z|fi|da|k|tc|c)?sh\b/;
+  // env's NAME=value can only be read one way: with \S+= a link with "==== ==== …" in ?cmd= froze the tab (Rust's patterns don't backtrack)
+  const PIPE_TO_SHELL = /\b(curl|wget|fetch|aria2c|http|xh)\b[^|;&]*\|\s*(sudo\s+(-\S+\s+)*|doas\s+|env\s+(\S[^\s=]*=\S*\s+)*)?(\/usr)?(\/bin\/)?(ba|z|fi|da|k|tc|c)?sh\b/;
   const SHELL_FROM_DOWNLOAD = /\b(ba|z|fi|da|k)?sh\s+(-\S+\s+)*(<\(\s*(curl|wget)\b|-c\s+["']?\$\(\s*(curl|wget)\b)/;
   const PIPE_TO_INTERPRETER = /\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(python3?|perl|ruby|node)\b/;
   const FUNC_DEF = /([A-Za-z_:.][\w:.]*)\s*\(\)\s*\{([^}]*)\}/g;

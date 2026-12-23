@@ -9,7 +9,8 @@
 //                 is the front page. text.mjs turns the HTML into lines
 //   sitemap.xml   the date of each page in updated.json, as its <lastmod>
 //   solutions/index.json  one row per file in solutions/files/
-//   docker/walls.conf     which wallpaper a link preview gets, for nginx
+//   docker/walls.conf     which wallpaper a link preview gets, and which scripts
+//                 written in a page may run, for nginx
 //   data-js-size  how much script the home page loads, gzipped, written into the
 //                 pages that say so
 //   deploy.json   the commit being built. Not committed (a commit can't name
@@ -25,6 +26,7 @@
 import { writeFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { ROOT, PAGES, WALLS, HOME_SECTIONS, slugOf, read } from './pages.mjs';
 import { parse, sections, words, lay, fold, find, attr } from './text.mjs';
@@ -198,6 +200,9 @@ for (const [name, said] of Object.entries(txt)) {
 /* ---------- docker/walls.conf ---------- */
 // nginx has to know the wallpapers to pick a link preview (see nginx.conf).
 {
+  // Browsers run a script written in a page only if the content policy has its hash
+  const inline = [read('404.html'), home, ...pages.map((p) => p.html)].flatMap((html) => all(/<script(?![^>]*(?: src=| type="application))[^>]*>([\s\S]*?)<\/script>/g, html))
+    .map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
   const share = (Math.floor(10000 / slugs.length) / 100).toFixed(2);
   // The other ways findWall() in theme.js lets a name be written: any case, _ or
   // a space for -, a file extension, or just a part of it (totoro). nginx can't
@@ -283,6 +288,9 @@ ${perWs('$ws_text', said('description'), (id, title, text) => text)}
 # the words in index.html that those take the place of
 map "" $home_title { default "${said('title')}"; }
 map "" $home_text { default "${said('description')}"; }
+
+# the scripts written in the pages themselves, by their hash, for the content policy
+map "" $inline_scripts { default "${[...new Set(inline)].join(' ')}"; }
 `);
 }
 

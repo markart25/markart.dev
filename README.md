@@ -177,7 +177,7 @@ The same idea, under `research/<slug>/`:
 
 ### A wallpaper
 
-1. Put it in `wallpapers/` and its path in `WALLPAPERS` in `theme.js`.
+1. Put it in `wallpapers/` and its path in `WALLPAPERS` in `theme.js`. A photo still has what the camera wrote in it (serial numbers, the date, maybe the place): `jpegtran -copy icc -outfile <new> <old>` leaves that out and changes no pixel.
 2. Make its small and big copies:
    ```sh
    magick wallpapers/<name>.jpg -resize 480x300^ -gravity center -extent 480x300 +profile '!icc,*' -quality 72 wallpapers/thumbs/<name>.webp
@@ -196,6 +196,7 @@ The same idea, under `research/<slug>/`:
 - **A fortune:** add `[line, page]` to `FORTUNES` in `term.js`. Keep them real lines from the site.
 - **A script on one page:** pages open and close without a reload, so anything that keeps running (a timer, a listener on `document`, an animation) has to stop when its page closes. Pass `window.Desk?.page?.signal` to `addEventListener`, or check it in the loop.
 - **A script that fetches from a new address:** add the address to the `Content-Security-Policy` line in `nginx.conf`. It works locally without that, but the build stops.
+- **A script written in a page itself:** browsers only run the ones whose hash is in `docker/walls.conf`, so run `node tools/site/build.mjs` after changing one. `onclick="…"` and the like never run on the real site: use `addEventListener`. `smoke.sh` looks for both.
 - **"Copy link" on a demo:** `demos/share.js`. The settings go in the address, like `?bodies=800` or `?cmd=…`.
 - **An install note for each system:** a `data-os-pick` block and `demos/os.js`, as on `/mste/`. It can't tell Linux distros apart.
 - **A colour format** for "get colours": `FORMATS` in `wallpapers/gallery.js`.
@@ -236,7 +237,7 @@ Two numbers are not only in the HTML: `demos/plot.js` in `term.js`, and `glare.w
 | `sitemap.xml` | only the dates in it. The script says so if a page is missing |
 | `txt/` | every page as plain text, for `curl`, `wget` and `httpie` |
 | `solutions/index.json` | one row per file in `solutions/files/` |
-| `docker/walls.conf` | which wallpaper a link preview gets, for nginx |
+| `docker/walls.conf` | which wallpaper a link preview gets, and which scripts written in a page may run, for nginx |
 | `deploy.json` | the commit being built, shown on `/homeserver/`. Not committed |
 
 It also writes how much script the home page loads into the pages that mention it (`data-js-size`).

@@ -165,6 +165,8 @@ try {
   const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${USER}?y=all`, { signal: AbortSignal.timeout(60000) });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   const every = await res.json();
+  // somebody else's service: only days and numbers may come in
+  every.contributions = (every.contributions || []).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d.date) && Number.isInteger(d.count));
   const sum = Object.entries(every.total || {}).reduce((n, [year, count]) => n + (/^\d{4}$/.test(year) ? count : 0), 0);
   if (sum > 0) contributions = sum;
   const now = ukDay.format(new Date());
