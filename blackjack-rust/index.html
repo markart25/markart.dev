@@ -99,6 +99,7 @@
 
           <div class="cta-row">
             <a class="btn-primary" href="https://github.com/markart25/blackjack-rust">View on GitHub</a>
+            <a class="btn-ghost" href="/" id="bj-play">Play it here</a>
             <a class="btn-ghost" href="#session">See a session ↓</a>
           </div>
 
@@ -374,7 +375,7 @@ Keep Playing: 1
                 <div class="tp-screen" role="img" aria-label="blackjack-rust, two hands, recorded"></div>
                 <div class="demo-row">
                   <button class="demo-btn primary" type="button" data-play>play</button>
-                  <span class="tp-bar" aria-hidden="true"><i></i></span>
+                  <input class="tp-bar" type="range" min="0" value="0" step="any" autocomplete="off" aria-label="Place in the recording">
                   <span class="demo-note" data-clock></span>
                 </div>
                 <p class="demo-note">Recorded from the compiled game with a throwaway “guest” account. The moves were typed by a script: hit once, then stand.</p>
@@ -406,8 +407,8 @@ Keep Playing: 1
     <span class="tm-dim">Finished</span> `dev` profile target(s)
      <span class="tm-good">Running</span> `target/debug/blackjack`
 
-<span class="tm-dim"># a saves.csv with at least one account must sit next to the binary;
-# the game reads and rewrites it on login and exit.</span>
+<span class="tm-dim"># it reads saves.csv from the folder you run it in. there is no sign-up yet,
+# so add a line for your account: name,password,chips</span>
 <span class="tm-prompt">&gt;</span> <span class="tm-dim">_</span></div>
             </div>
 
@@ -463,6 +464,15 @@ Keep Playing: 1
   <script src="/prev-next.js?v=15"></script>
   <script src="/reading.js?v=3"></script>
   <script src="/demos/termplay.js?v=2"></script>
+  <script>
+    // the terminal on the home page has a port of the game: go there and start it
+    document.getElementById('bj-play').addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || !window.Desk?.visit) return;
+      e.preventDefault();
+      Desk.toType = 'blackjack';
+      Desk.visit('/').then(() => Desk.typeIn?.());
+    });
+  </script>
   <script src="/demos/os.js?v=2"></script>
 </body>
 </html>

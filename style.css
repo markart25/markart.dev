@@ -430,6 +430,7 @@ article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .demo-btn kbd { min-width: 0; font-size: 0.71875rem; background: color-mix(in oklab, currentColor 16%, transparent); color: inherit; }
 .demo-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .demo-btn[aria-pressed="true"][data-act="rage"] { box-shadow: inset 0 0 0 2px var(--bad); color: var(--bad); }
+@media (hover: hover) { .demo-btn[aria-pressed="true"][data-act="rage"]:hover { color: var(--bg); } } /* red on the light hover can't be read */
 .demo-field { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--muted); font-size: 0.875rem; }
 .demo-field output { min-width: 4ch; color: var(--text); font-weight: 600; }
 .demo input { accent-color: var(--accent); }
@@ -483,7 +484,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .demo.glare, .glare-screen, .glare-hud { background: #000; }
 .glare-screen { position: relative; }
 .glare-screen canvas:focus-visible { outline-offset: -2px; border-radius: 0; }
-.glare-screen canvas { border-radius: 0; cursor: crosshair; touch-action: pan-y; aspect-ratio: 5 / 3; }
+.glare-screen canvas { border-radius: 0; cursor: crosshair; touch-action: pan-y; aspect-ratio: 5 / 3; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .glare.is-ready .glare-screen canvas { aspect-ratio: auto; }
 .glare-status { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted-soft); font-size: 0.84375rem; }
 .glare-hud { margin: 0; padding: 0.3rem 1.1rem; font: 0.71875rem var(--font-mono); color: #8d8d8d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -502,8 +503,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .tp-screen div { height: 1.2em; }
 @media (max-width: 35em) { .tp-screen { font-size: max(0.5625rem, min(0.8rem, calc((100cqw - 1.6rem) / (var(--cols, 80) * 0.6)))); overflow-x: auto; } } /* readable, and it slides */
 .tp-cursor { position: absolute; left: calc(0.75rem + var(--x, 0) * 1ch); top: calc(0.75rem + var(--y, 0) * 1.2em); width: 1ch; height: 1.2em; background: var(--text); opacity: 0.55; pointer-events: none; }
-.tp-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--border-strong); overflow: hidden; }
-.tp-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.demo input.tp-bar { flex: 1; width: auto; min-width: 6rem; }
 
 /* numbers in tables */
 .pb-table td, .pb-table thead th:not(:first-child) { text-align: right; white-space: nowrap; }

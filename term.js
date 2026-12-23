@@ -1197,4 +1197,7 @@
     focusTerminal();
   });
   Desk.focusTerminal = focusTerminal;
+  // blackjack-rust's page has a link that starts the game: it leaves the command here
+  Desk.typeIn = () => { const cmd = Desk.toType; Desk.toType = ''; if (!cmd) return; focusTerminal(); if (!session && !game) run(cmd); };
+  Desk.typeIn();
 })();

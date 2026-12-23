@@ -82,14 +82,13 @@
     return m;
   }
 
-  const start = performance.now();
-  const now = () => (performance.now() - start) / 1000;
-  let last = now(), hud = true, fps = 0, frames = 0, fpsClock = performance.now();
+  // the eye's own clock: it stands still while the eye does, so a paused eye keeps its pose
+  let t = 0, last = 0, hud = true, fps = 0, frames = 0, fpsClock = 0;
 
-  function draw() {
-    const t = now();
-    const dt = Math.min(0.1, t - last);
-    last = t;
+  function draw(still) {
+    const dt = still ? 0 : Math.min(0.1, (performance.now() - last) / 1000);
+    last = performance.now();
+    t += dt;
     const ptr = x.glare_frame(t, dt, cols, rows);
     const cells = new Uint32Array(x.memory.buffer, ptr, cols * rows);
     lastCells = cells.slice(); // kept so the frame on screen can be copied as text
@@ -108,8 +107,8 @@
       }
     }
     ctx.putImageData(image, 0, 0);
-    frames++;
-    if (performance.now() - fpsClock >= 500) { fps = (frames * 1000) / (performance.now() - fpsClock); frames = 0; fpsClock = performance.now(); }
+    if (!still) frames++;
+    if (!still && performance.now() - fpsClock >= 500) { fps = (frames * 1000) / (performance.now() - fpsClock); frames = 0; fpsClock = performance.now(); }
     if (hud) {
       const sign = (v) => (v >= 0 ? '+' : '') + v.toFixed(2);
       hudEl.textContent = `GLARE :: ${palettes[x.glare_palette()]} | ${cols}x${rows} | ${fps.toFixed(1)} fps | yaw ${sign(x.glare_yaw())} pitch ${sign(x.glare_pitch())} | pupil ${x.glare_pupil_size().toFixed(2)} | ${['wandering', 'tracking', 'RAGE'][x.glare_mode(t)]}`;
@@ -117,14 +116,15 @@
   }
 
   let lastCells = null;
-  let raf = 0, onScreen = true, visible = true, running = !reduce.matches;
+  let raf = 0, onScreen = true, visible = true, running = !reduce.matches, until = 0; // until: a paused eye moves up to here
+  const moving = () => visible && (running || t < until);
   function loop() {
     raf = 0;
-    if (!running || !visible) return;
+    if (!moving()) return;
     draw();
     raf = requestAnimationFrame(loop);
   }
-  const kick = () => { if (running && visible && !raf) { last = now(); raf = requestAnimationFrame(loop); } };
+  const kick = () => { if (moving() && !raf) { last = fpsClock = performance.now(); frames = 0; raf = requestAnimationFrame(loop); } };
   function setRunning(on) {
     running = on;
     const b = host.querySelector('[data-act="run"]');
@@ -137,14 +137,16 @@
     const r = canvas.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * cols, ((e.clientY - r.top) / r.height) * rows];
   };
-  canvas.addEventListener('pointermove', (e) => { const [c, r] = toCell(e); x.glare_mouse(c, r, now()); });
+  canvas.addEventListener('pointermove', (e) => { const [c, r] = toCell(e); x.glare_mouse(c, r, t); });
   canvas.addEventListener('pointerdown', (e) => {
     const [c, r] = toCell(e);
-    x.glare_mouse(c, r, now());
-    if (e.button === 2) x.glare_blink(now());
+    x.glare_mouse(c, r, t);
+    if (e.button === 2) x.glare_blink(t);
     else if (e.button === 0 && e.pointerType === 'mouse') { x.glare_rage_held(1); canvas.setPointerCapture(e.pointerId); }
+    else if (e.button === 0) hold = setTimeout(() => x.glare_rage_held(1), 300); // a finger that stays: a quick one is a look or a scroll
   });
-  const calm = () => x.glare_rage_held(0);
+  let hold = 0;
+  const calm = () => { clearTimeout(hold); x.glare_rage_held(0); };
   canvas.addEventListener('pointerup', calm);
   canvas.addEventListener('pointercancel', calm);
   canvas.addEventListener('lostpointercapture', calm);
@@ -152,7 +154,7 @@
 
   const ACTS = {
     palette: () => x.glare_next_palette(),
-    blink: () => x.glare_blink(now()),
+    blink: () => x.glare_blink(t),
     glitch: () => x.glare_glitch(),
     rage: () => { x.glare_rage_toggle(); raging = !raging; host.querySelector('[data-act="rage"]').setAttribute('aria-pressed', String(raging)); },
     wider: () => x.glare_pupil(0.08),
@@ -161,7 +163,15 @@
     run: () => setRunning(!running),
   };
   let raging = false;
-  host.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => { ACTS[b.dataset.act](); if (!running) draw(); }));
+  // paused, a new colour or a glitch shows on the frame as it is, and what takes time gets just that time
+  const TAKES = { blink: 0.3, rage: 0.8, wider: 0.5, narrower: 0.5 };
+  const act = (name) => {
+    ACTS[name]();
+    if (running || name === 'run') return;
+    if (TAKES[name]) { until = t + TAKES[name]; kick(); } else draw(true);
+  };
+  host.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act)));
+  if (matchMedia('(hover: none)').matches) host.querySelector('.demo-head > span:last-child').textContent = 'touch it · hold your finger on it';
   // Save the eye: the frame that is on screen, as plain text (the glyphs,
   // no colour) or as a PNG of the canvas.
   const frameText = () => {
@@ -201,18 +211,17 @@
   canvas.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape' || e.key === 'q') { e.preventDefault(); e.stopPropagation(); canvas.blur(); return; }
-    const act = KEYS[e.key];
-    if (!act) return;
+    const name = KEYS[e.key];
+    if (!name) return;
     e.preventDefault();
     e.stopPropagation();
-    ACTS[act]();
-    if (!running) draw();
+    act(name);
   });
 
   new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; visible = onScreen && !document.hidden; kick(); }, { threshold: 0.05 }).observe(canvas);
   document.addEventListener('visibilitychange', () => { visible = onScreen && !document.hidden; kick(); }, { signal });
   let lastW = 0;
-  new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== lastW) { lastW = w; layout(); if (!running) draw(); } }).observe(canvas);
+  new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== lastW) { lastW = w; layout(); if (!running) draw(true); } }).observe(canvas);
 
   layout();
   lastW = canvas.clientWidth;
@@ -220,5 +229,5 @@
   status.hidden = true;
   host.classList.add('is-ready');
   setRunning(running);
-  if (!running) draw();
+  if (!running) draw(true);
 })();

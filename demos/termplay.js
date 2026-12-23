@@ -6,7 +6,7 @@
 // the screen after every change, as rows of coloured runs. Because the
 // terminal emulation happened at recording time, playing it back is only
 // "replace these rows, wait, repeat". Starts when scrolled into view; with
-// reduced motion it waits for the play button.
+// reduced motion it waits for the play button. The slider goes to any moment.
 
 (() => {
   const ANSI = { black: '#0c0c11', red: 'var(--accent)', green: '#8fd6a0', brown: '#e5c07b', yellow: '#e5c07b', blue: 'var(--accent)', magenta: '#c9a0f0', cyan: '#7fd1d8', white: '#d6d9e6' };
@@ -20,25 +20,32 @@
   }).join('') || ' ';
 
   document.querySelectorAll('figure.tp[data-cast]').forEach(async (host) => {
-    const screen = host.querySelector('.tp-screen'), btn = host.querySelector('[data-play]'), bar = host.querySelector('.tp-bar i'), clock = host.querySelector('[data-clock]');
+    const screen = host.querySelector('.tp-screen'), btn = host.querySelector('[data-play]'), bar = host.querySelector('.tp-bar'), clock = host.querySelector('[data-clock]');
     let cast;
     try { cast = await (await fetch(host.dataset.cast)).json(); } catch { host.hidden = true; return; }
     const { cols, rows, frames } = cast, total = frames[frames.length - 1][0] + 1.5;
     screen.style.setProperty('--cols', cols);
+    bar.max = total;
     const lines = Array.from({ length: rows }, () => { const d = document.createElement('div'); d.textContent = ' '; screen.appendChild(d); return d; });
     const cursor = document.createElement('i'); cursor.className = 'tp-cursor'; screen.appendChild(cursor);
 
     let at = 0, next = 0, playing = false, raf = 0, last = 0;
     let started = false, away = false; // away: it stopped because it was scrolled off, not by hand
     const paint = () => {
+      const now = {}; // a jump runs through many frames: only the last state of each row is drawn
       for (; next < frames.length && frames[next][0] <= at; next++) {
         const [, changed, cur] = frames[next];
-        for (const y in changed) lines[y].innerHTML = rowHtml(changed[y]);
+        Object.assign(now, changed);
         cursor.hidden = !cur;
         if (cur) { cursor.style.setProperty('--x', cur[0]); cursor.style.setProperty('--y', cur[1]); }
       }
-      bar.style.width = `${Math.min(100, at / total * 100)}%`;
-      clock.textContent = `${Math.min(at, total).toFixed(0)}s / ${total.toFixed(0)}s`;
+      for (const y in now) lines[y].innerHTML = rowHtml(now[y]);
+      showTime();
+    };
+    const showTime = () => {
+      bar.value = at;
+      const text = `${Math.min(at, total).toFixed(0)}s / ${total.toFixed(0)}s`;
+      if (clock.textContent !== text) { clock.textContent = text; bar.setAttribute('aria-valuetext', text); }
     };
     const reset = () => { at = 0; next = 0; lines.forEach((d) => { d.textContent = ' '; }); };
     const tick = (now) => {
@@ -55,9 +62,16 @@
     };
     const pause = () => { playing = false; cancelAnimationFrame(raf); btn.textContent = 'play'; };
     btn.addEventListener('click', () => (playing ? pause() : play()));
+    bar.addEventListener('input', () => {
+      const to = Number(bar.value);
+      if (to < at || !started) reset(); // rows only ever change forwards
+      started = true; at = to;
+      paint();
+      if (!playing) btn.textContent = at >= total ? 'play again' : 'play';
+    });
 
     // show the last frame of the first second as a poster, so it is never blank
-    at = Math.min(1.7, total); paint(); at = 0; next = 0;
+    at = Math.min(1.7, total); paint(); at = 0; next = 0; showTime();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       new IntersectionObserver((es) => {
         const vis = es[0].isIntersecting;

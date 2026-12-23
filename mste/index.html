@@ -88,27 +88,17 @@
           <!-- ====================================================== -->
   <style>
     /* only this page: the editor, drawn as it looks */
-    .mste-editor { margin: 1.8rem 0 2.2rem; }
+    .mste-editor { margin: 1.8rem 0 2.2rem; font-size: 0.78125rem; } /* the help bar is 83 characters long */
     .mste-editor .tm-body { padding: 0; white-space: normal; }
-    .mste-ed-title, .mste-ed-status { display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 1.1rem; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-    .mste-ed-title .mste-ed-meta { font-weight: 400; }
-    .mste-ed-pane { padding: 0.7rem 0 0.8rem; }
-    .mste-ed-row { display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.9rem; min-height: 1.5em; padding: 0 1.1rem; white-space: pre; }
+    .mste-ed-title, .mste-ed-status { display: grid; grid-template-columns: 1fr auto 1fr; padding: 0 1.1rem; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+    .mste-ed-row { display: grid; grid-template-columns: 1ch 1fr; column-gap: 1ch; min-height: 1.5em; padding: 0 1.1rem; white-space: pre; }
     .mste-ed-row > span:empty::before { content: " "; }
     .mste-ed-ln { color: var(--muted-soft); text-align: right; -webkit-user-select: none; user-select: none; }
-    .mste-ed-active { background: var(--surface-strong); }
-    .mste-ed-active .mste-ed-ln { color: var(--accent); }
-    .mste-ed-code .k { color: var(--accent); }
-    .mste-ed-code .s { color: var(--accent-2); }
-    .mste-ed-code .c, .mste-ed-code .n { color: var(--muted); }
-    .mste-ed-code .c { font-style: italic; }
+    .mste-ed-active .mste-ed-ln { color: var(--accent); font-weight: 700; }
     .mste-cursor { display: inline-block; width: 0.6em; height: 1.2em; margin: 0 -0.05em; background: var(--text); vertical-align: -0.22em; animation: mste-blink 1.05s steps(1) infinite; }
     @keyframes mste-blink { 56%, 100% { opacity: 0.1; } }
-    .mste-ed-status { background: var(--surface-strong); color: var(--muted); font-weight: 400; }
-    .mste-dirty { color: var(--accent-2); font-weight: 600; }
-    .mste-ed-help { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0.6rem 1.1rem 0.8rem; color: var(--muted); font-size: 0.78125rem; }
-    .mste-ed-help span { white-space: nowrap; }
-    .mste-chip { margin-right: 0.3rem; color: var(--accent); font-weight: 700; }
+    .mste-ed-status { margin-top: 3em; }
+    .mste-ed-help { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: 0 1.1rem 0.5rem; white-space: nowrap; }
     .mste-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 1.8rem; margin: 1.2rem 0 1.5rem; padding: 0; list-style: none; }
     .mste-keys li { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; margin: 0; padding: 0.45rem 0; border-top: 1px solid var(--border); }
     .mste-keys .mste-combo { order: 1; flex: none; }
@@ -118,11 +108,11 @@
     .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; color: #000; font: 0.6875rem var(--font-mono); }
     .mste-sw:first-child { color: #fff; } /* 0 and 8 are the dark ones */
     .mste-palette-cap { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--muted-soft); font-size: 0.84375rem; }
-    @media (max-width: 35em) { .mste-editor { font-size: 0.65625rem; } .mste-ed-row { grid-template-columns: 1.2rem 1fr; column-gap: 0.5rem; padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
+    @media (max-width: 35em) { .mste-editor { font-size: 0.65625rem; } .mste-ed-row { padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
   </style>
 
           <div class="terminal-mock mste-editor" role="img"
-               aria-label="A live mock of the mste editor showing a Python file with a blinking cursor, a status line reading 'Ln 7, Col 14' and a nano-style help bar at the bottom.">
+               aria-label="mste as it draws itself: a title bar with the version and 'File: hello.py [Modified]', nine numbered lines of Python, a status line reading 'Ln 7, Col 27' and a nano-style help bar at the bottom.">
             <div class="tm-bar">
               <span class="tm-dot r"></span>
               <span class="tm-dot y"></span>
@@ -131,37 +121,23 @@
             </div>
 
             <div class="tm-body">
-              <div class="mste-ed-title">
-                <span><span class="mste-ed-name">mste</span> — hello.py</span>
-                <span class="mste-ed-meta">UTF-8 · PY · 24 lines</span>
-              </div>
+              <div class="mste-ed-title" data-dust="title"><span>mste 0.4.0</span><span>File: hello.py [Modified]</span></div>
 
-              <div class="mste-ed-pane mste-ed-code">
-                <div class="mste-ed-row"><span class="mste-ed-ln">1</span><span><span class="c"># hello.py — a tiny greeting</span></span></div>
-                <div class="mste-ed-row"><span class="mste-ed-ln">2</span><span><span class="k">from</span> sys <span class="k">import</span> argv</span></div>
+              <div class="mste-ed-pane">
+                <div class="mste-ed-row"><span class="mste-ed-ln">1</span><span># hello.py — a tiny greeting</span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln">2</span><span>from sys import argv</span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln">3</span><span></span></div>
-                <div class="mste-ed-row"><span class="mste-ed-ln">4</span><span><span class="k">def</span> <span class="f">greet</span>(name: <span class="k">str</span>) -&gt; <span class="k">None</span>:</span></div>
-                <div class="mste-ed-row"><span class="mste-ed-ln">5</span><span>    <span class="k">print</span>(<span class="s">f&quot;hello, {name}!&quot;</span>)</span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln">4</span><span>def greet(name: str) -&gt; None:</span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln">5</span><span>    print(f&quot;hello, {name}!&quot;)</span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln">6</span><span></span></div>
-                <div class="mste-ed-row mste-ed-active"><span class="mste-ed-ln">7</span><span><span class="k">if</span> __name__ == <span class="s">&quot;__m<span class="mste-cursor" aria-hidden="true"></span>ain__&quot;</span>:</span></div>
-                <div class="mste-ed-row"><span class="mste-ed-ln">8</span><span>    name = argv[<span class="n">1</span>] <span class="k">if</span> <span class="k">len</span>(argv) &gt; <span class="n">1</span> <span class="k">else</span> <span class="s">&quot;world&quot;</span></span></div>
+                <div class="mste-ed-row mste-ed-active"><span class="mste-ed-ln">7</span><span>if __name__ == &quot;__main__&quot;:<span class="mste-cursor" aria-hidden="true"></span></span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln">8</span><span>    name = argv[1] if len(argv) &gt; 1 else &quot;world&quot;</span></div>
                 <div class="mste-ed-row"><span class="mste-ed-ln">9</span><span>    greet(name)</span></div>
               </div>
 
-              <div class="mste-ed-status">
-                <span>hello.py · <span class="mste-dirty">modified</span></span>
-                <span>Ln 7, Col 14 · spaces:4 · UTF-8</span>
-              </div>
+              <div class="mste-ed-status" data-dust="status">Ln 7, Col 27</div>
 
-              <div class="mste-ed-help" aria-label="Nano-style help bar">
-                <span><span class="mste-chip">^S</span>Save</span>
-                <span><span class="mste-chip">^X</span>Exit</span>
-                <span><span class="mste-chip">^W</span>Where Is</span>
-                <span><span class="mste-chip">^K</span>Cut Line</span>
-                <span><span class="mste-chip">^U</span>Paste</span>
-                <span><span class="mste-chip">^O</span>Write Out</span>
-                <span><span class="mste-chip">^G</span>Help</span>
-              </div>
+              <div class="mste-ed-help"><span data-dust="key-s">^S Save</span><span data-dust="key-x">^X Quit</span><span data-dust="key-z">^Z Undo</span><span data-dust="key-y">^Y Redo</span><span data-dust="key-a">^A SelAll</span><span data-dust="key-k">^K Cut</span><span data-dust="key-u">^U Paste</span><span data-dust="key-w">^W Search</span><span data-dust="key-g">^G Help</span></div>
             </div>
           </div>
 
@@ -194,7 +170,7 @@
                 <div class="tp-screen" role="img" aria-label="mste 0.4.0 editing notes.txt, recorded"></div>
                 <div class="demo-row">
                   <button class="demo-btn primary" type="button" data-play>play</button>
-                  <span class="tp-bar" aria-hidden="true"><i></i></span>
+                  <input class="tp-bar" type="range" min="0" value="0" step="any" autocomplete="off" aria-label="Place in the recording">
                   <span class="demo-note" data-clock></span>
                 </div>
                 <p class="demo-note">Recorded from the actual editor with its default config. The red here is whatever your terminal calls colour 1; on this page it is drawn in the site’s accent colour.</p>
@@ -219,7 +195,7 @@
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
               <li data-dust="key-w" style="--fill: 92%;">
-                <span class="fb-lbl">Incremental search (^W)</span><span class="fb-pct">good</span>
+                <span class="fb-lbl">Search from the cursor on (^W)</span><span class="fb-pct">good</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
               <li data-dust="key-k key-u" style="--fill: 85%;">
@@ -253,7 +229,7 @@
               </li>
               <li data-dust="key-x">
                 <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">X</kbd></span>
-                <span class="mste-k-lbl">Exit</span>
+                <span class="mste-k-lbl">Quit</span>
               </li>
               <li data-dust="key-z">
                 <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">Z</kbd></span>
@@ -316,8 +292,8 @@
                 <div class="mste-sw" style="background:#ffffff">15</div>
               </div>
               <div class="mste-palette-cap">
-                <span>normal</span>
-                <span>bright</span>
+                <span>0–7 normal</span>
+                <span>8–15 bright</span>
               </div>
             </div>
 
@@ -327,18 +303,18 @@
             </p>
 
     <pre><code># ~/.config/mste/config.conf
-# values are 0–15 ANSI palette indices
+# slots 0-15 of the terminal's palette, -1 for its own default
 
-[ui]
-title_bar.fg       = 0
-title_bar.bg       = 4     # blue 'frame'
-status_bar.fg      = 15
-status_bar.bg      = 8
-help_bar.key       = 6     # ctrl-x chip
-help_bar.label     = 7
-line_numbers       = 8
-cursor_line        = 12
-modified_marker    = 11</code></pre>
+[colors]
+title_bg = 1
+title_fg = 0
+status_bg = 1
+status_fg = 0
+gutter_bg = -1
+gutter_fg = -1
+gutter_current = 1
+selection_bg = 6
+selection_fg = 0</code></pre>
 
             <p>
               Swap any number, save the file, re-open mste — new look. Change your terminal
@@ -370,10 +346,10 @@ modified_marker    = 11</code></pre>
               <div class="tm-body"><span class="tm-prompt">$</span> yay -S mste
 <span class="tm-dim">:: Resolving dependencies...</span>
 <span class="tm-dim">:: Cloning mste build files...</span>
-<span class="tm-dim">==&gt; Making package: mste 0.4.2-1</span>
+<span class="tm-dim">==&gt; Making package: mste 0.4.0-1</span>
 <span class="tm-dim">==&gt; Checking runtime dependencies...</span>
-<span class="tm-good">==&gt; Package built: mste-0.4.2-1-any.pkg.tar.zst</span>
-<span class="tm-good">==&gt; Installed: mste 0.4.2-1</span>
+<span class="tm-good">==&gt; Package built: mste-0.4.0-1-any.pkg.tar.zst</span>
+<span class="tm-good">==&gt; Installed: mste 0.4.0-1</span>
 
 <span class="tm-prompt">$</span> mste notes.txt
 <span class="tm-dim">(opens the editor)</span></div>
