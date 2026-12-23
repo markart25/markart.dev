@@ -602,6 +602,7 @@
 
   // Search found these words in a page that was swapped in, where the browser's
   // own #:~:text= doesn't work: scroll to them and light them up
+  let foundFor = 0;
   function showWords(el, words, part) {
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const nodes = [];
@@ -618,8 +619,8 @@
     // from the heading the result named, if it is there
     const h = part && [...el.querySelectorAll('h2')].find((x) => x.textContent.replace(/^#/, '').trim() === part);
     const from = h ? nodes.findIndex(([n]) => h.contains(n)) : 0, low = all.toLowerCase(), w = words.toLowerCase();
-    let at = low.indexOf(w, Math.max(0, from));
-    if (at < 0) at = low.indexOf(w);
+    let at = anywhere(low.slice(Math.max(0, from)), w); // "LED", not the end of "scheduled"
+    at = at < 0 ? anywhere(low, w) : at + Math.max(0, from);
     if (at < 0) return;
     for (let d = nodes[at][0].parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     const range = document.createRange(), last = nodes[at + words.length - 1];
@@ -627,7 +628,8 @@
     range.setEnd(last[0], last[1] + 1);
     if (window.CSS?.highlights && window.Highlight) {
       CSS.highlights.set('found', new Highlight(range));
-      setTimeout(() => CSS.highlights.delete('found'), 6000);
+      clearTimeout(foundFor); // or the last search's six seconds would end this one's
+      foundFor = setTimeout(() => CSS.highlights.delete('found'), 6000);
     }
     const go = () => range.startContainer.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' });
     go();
@@ -685,16 +687,19 @@
     overlays.push(ov);
     return ov;
   }
-  let lastFocus = null;
+  let lastFocus = null, watcher = null;
   function openOverlay(ov) {
     overlays.forEach((o) => o !== ov && closeOverlay(o));
     lastFocus = document.activeElement;
     ov.classList.add('visible');
+    // Back on an Android phone closes it, like Esc, instead of leaving the page
+    if (window.CloseWatcher) { watcher = new CloseWatcher(); watcher.onclose = () => closeOverlay(ov); }
     notifyStack?.querySelectorAll('.notify').forEach((n) => n.click()); // a message would lie on top of it
   }
   function closeOverlay(ov) {
     if (!ov.classList.contains('visible')) return;
     ov.classList.remove('visible');
+    watcher?.destroy();
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     if (ov.contains(document.activeElement)) document.activeElement.blur(); // or the next key goes into a box you can't see
   }
@@ -715,7 +720,8 @@
   ];
   // What people type that isn't in the name or the line beside it
   const ALSO = {
-    about: 'school gcse a-levels russia russian learning timeline tools',
+    '~ home': 'neovim editor uk russia',
+    about: 'who are you who is mark school gcse a-levels maths physics geography french english russia russian fpv drones learning timeline tools',
     projects: 'code work apps',
     activity: 'heatmap commits contributions streak calendar github',
     contact: 'email mail message discord time clock',
@@ -725,40 +731,48 @@
     markdots: 'hyprland linux arch rice waybar kitty wofi pywal config',
     'dice-bot': 'python discord',
     'home server': 'homelab docker portainer nginx nextcloud vaultwarden cloudflare linux',
-    labscreen: 'homelab python portainer 3d print raspberry pi',
+    labscreen: 'homelab python portainer 3d print raspberry pi rpi',
+    'blackjack-rust': 'card game casino',
     glare: 'webassembly wasm eye',
-    'facial sentiment': 'python pytorch opencv face neural network machine learning ai',
-    'handheld GPS': 'c++ arduino satellites electronics',
+    'facial sentiment': 'python pytorch opencv face neural network machine learning ml ai',
+    'handheld GPS': 'c++ cpp arduino satellites electronics',
     'pico-adblocker': 'python micropython raspberry pi blocklist electronics',
     'markart.dev': 'website source code dust javascript webgl',
     markfolio: 'astro react old website',
-    tennis: 'csv table rust open source',
-    'unixporn-dots': 'hyprland rice open source',
+    tennis: 'csv table rust open source pull request',
+    'unixporn-dots': 'hyprland rice open source pull request',
     'How compressible is English?': 'compression shannon entropy neural network python',
     'n-body simulation': 'nbody gravity stars',
     'Anti-fingerprinting browser': 'fingerprinting firefox tracking',
-    'What do tiny LMs learn?': 'language model transformer neural network ai machine learning',
+    'What do tiny LMs learn?': 'language model transformer neural network ai machine learning ml',
     'Scaling laws on a laptop': 'language model neural network',
     'P vs NP through SAT solvers': '3-sat dpll',
     now: 'school reading studying', shelf: 'books book games manga chainsaw man ultrakill haste',
     uses: 'software linux arch', devices: 'laptop macbook pc hardware', stats: 'languages commits hours',
     solutions: 'aoc codeforces cses olympiad puzzles python', 'learn-linux': 'terminal shell bash commands',
-    wallpapers: 'colours themes', 'light / dark': 'light mode dark mode theme', keybinds: 'shortcuts keys',
+    wallpapers: 'colours colors themes picker change', 'new wallpaper': 'change', terminal: 'snake blackjack games', 'light / dark': 'light mode dark mode theme', keybinds: 'shortcuts keys',
   };
   for (const it of items) it.also = ALSO[it.name] || '';
   let launcher = null, input, list, sel = 0, shown = [];
 
   const simple = (t) => t.toLowerCase().replace(/[’‘]/g, "'"); // same length, so places in the text still match
   const score = (item, q) => {
-    if (!q) return 1;
+    if (!q) return 100;
     const name = simple(item.name), hay = simple(`${item.name} ${item.kind} ${item.desc} ${item.href || ''}`);
     if (name.startsWith(q)) return 100 - name.length;
-    if (name.includes(q)) return 80 - name.indexOf(q);
+    if (placeOf(name, q) >= 0) return 80 - placeOf(name, q);
     if (placeOf(item.also, q) >= 0) return 60;
-    if (hay.includes(q)) return 50;
+    if (name.includes(q)) return 55; // "arch" is not looking for "research"
+    if (placeOf(hay, q) >= 0) return 50;
+    if (hay.includes(q)) return 10;
     const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, ''), short = letters(q);
     return short.length > 2 && letters(name).includes(short) ? 20 : 0;
   };
+  // Several words can stand anywhere, in any order: "rust projects", "how to install mste"
+  const SMALL = /^(an?|and|are|do|does|for|how|i|in|is|it|mark|my|of|on|the|to|vs|what|which|who|with|you|your)$/;
+  const wordsOf = (q) => { const all = [...new Set(q.split(/\s+/).filter(Boolean))], big = all.filter((w) => !SMALL.test(w)); return big.length ? big : all; };
+  const one = (w) => (w.length > 3 ? w.replace(/s$/, '') : w); // "projects" is looking for "project" too
+  const scoreAll = (item, words) => { const s = words.map((w) => score(item, one(w))); return s.length && s.every((x) => x > 10) ? s.reduce((a, b) => a + b) / s.length / 2 : 0; };
 
   // Search inside pages: /search.json is every page's text, split at its
   // headings (tools/site/build.mjs). Fetched the first time the launcher
@@ -771,8 +785,8 @@
     textFailed = false;
     fetch('/search.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((d) => {
       pageText = d.map((p) => ({ ...p, s: p.s.map(([h, body]) => [h, body, simple(body)]) }));
-      if (launcher?.classList.contains('visible') && input.value.trim().length >= 3) renderLauncher();
-    }).catch(() => { pageText = null; textFailed = true; }); // try again the next time it opens
+    }).catch(() => { pageText = null; textFailed = true; }) // try again the next time it opens
+      .then(() => { if (launcher?.classList.contains('visible') && input.value.trim()) renderLauncher(); });
   }
   // where q starts a word, or else anywhere: "rust" is not looking for "trust"
   const placeOf = (text, q) => {
@@ -780,45 +794,56 @@
     while (at > 0 && /[\p{L}\p{N}]/u.test(text[at - 1])) at = text.indexOf(q, at + 1);
     return at;
   };
-  function inPages(q) {
-    if (q.length < 3 || !pageText) return [];
-    const whole = hitsIn(q, placeOf);
-    return whole.length ? whole : hitsIn(q, (text) => text.indexOf(q));
-  }
-  function hitsIn(q, find) {
-    const out = [];
-    for (const page of pageText) {
-      let perPage = 0;
-      for (const [h, body, low] of page.s) {
-        const at = find(low, q);
-        if (at < 0 && h && find(simple(h), q) >= 0) { // the heading itself
-          out.push({
-            kind: 'in page', part: h, name: `${page.t} › ${h}`,
-            desc: body.length > 110 ? `${body.slice(0, body.lastIndexOf(' ', 110))}…` : body,
-            href: `${page.u}#:~:text=${encodeURIComponent(h).replace(/-/g, '%2D')}`,
-          });
-          if (++perPage === 2) break;
-          continue;
-        }
-        if (at < 0) continue;
-        // the snippet: whole words around the match
-        let a = Math.max(0, at - 40), b = Math.min(body.length, at + q.length + 70);
-        if (a > 0) a = body.indexOf(' ', a) + 1;
-        if (b < body.length) b = body.lastIndexOf(' ', b);
-        // the fragment: the matched words in full, so the browser can find them
-        let fa = body.lastIndexOf(' ', at) + 1, fb = body.indexOf(' ', at + q.length);
-        if (fb < 0) fb = body.length;
-        const frag = body.slice(fa, fb).replace(/[.,;:!?)”’"]+$/, '');
-        out.push({
-          kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t,
-          desc: `${a > 0 ? '…' : ''}${body.slice(a, b)}${b < body.length ? '…' : ''}`,
-          href: `${page.u}#:~:text=${encodeURIComponent(frag).replace(/-/g, '%2D')}`,
-        });
-        if (++perPage === 2) break;
-      }
-      if (out.length >= 12) break;
+  const anywhere = (text, q) => { const at = placeOf(text, q); return at < 0 ? text.indexOf(q) : at; };
+  function inPages(q, words) {
+    if (!pageText) return [];
+    for (const [w, find] of [[[q], placeOf], [[q], anywhere], [words.map(one), placeOf]]) {
+      const hits = find === anywhere && q.length < 3 ? [] : hitsIn(w, find); // "ml" is not looking for "html"
+      if (hits.length) return hits;
     }
-    return out;
+    return [];
+  }
+  function hitsIn(words, find) {
+    const out = [], many = words.length > 1;
+    for (const page of pageText) for (const [h, body, low] of page.s) {
+      const head = simple(h), inHead = words.some((w) => find(head, w) >= 0);
+      // the words the heading and the page's name leave for the text
+      const rest = words.filter((w) => find(head, w) < 0 && !(many && find(simple(page.t), w) >= 0));
+      const w = rest[0] || (inHead ? '' : words.find((x) => find(low, x) >= 0));
+      if (w === undefined || rest.some((x) => find(low, x) < 0)) continue;
+      if (!w) { // the heading itself
+        out.push({
+          kind: 'in page', part: h, name: `${page.t} › ${h}`, page, s: 99,
+          desc: body.length > 110 ? `${body.slice(0, body.lastIndexOf(' ', 110))}…` : body,
+          href: `${page.u}#:~:text=${encodeURIComponent(h).replace(/-/g, '%2D')}`,
+        });
+        continue;
+      }
+      // the snippet: whole words around the match
+      const at = find(low, w);
+      let a = Math.max(0, at - 40), b = Math.min(body.length, at + w.length + 70);
+      if (a > 0) a = body.indexOf(' ', a) + 1;
+      if (b < body.length) b = body.lastIndexOf(' ', b);
+      // the fragment: the matched words in full, so the browser can find them
+      let fa = body.lastIndexOf(' ', at) + 1, fb = body.indexOf(' ', at + w.length);
+      if (fb < 0) fb = body.length;
+      const frag = body.slice(fa, fb).replace(/[.,;:!?)”’"]+$/, '');
+      out.push({
+        kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t, page, s: inHead ? 98 : low.split(w).length,
+        desc: `${a > 0 ? '…' : ''}${body.slice(a, b)}${b < body.length ? '…' : ''}`,
+        href: `${page.u}#:~:text=${encodeURIComponent(frag).replace(/-/g, '%2D')}`,
+      });
+    }
+    // headings first, then where it is said most; two places from a page at most
+    const from = new Map(), more = (p) => from.set(p, (from.get(p) || 0) + 1).get(p);
+    return out.sort((x, y) => y.s - x.s).filter((x) => more(x.page) <= 2).slice(0, 12);
+  }
+
+  function found(q, words) {
+    const named = items.map((it) => ({ it, s: score(it, q) || scoreAll(it, words) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+    const good = named.filter((x) => x.s > 10), out = good.map((x) => x.it);
+    if (q.length > 2 || (q.length > 1 && !good.length)) out.push(...inPages(q, words));
+    return out.length ? out : named.map((x) => x.it);
   }
 
   // how many letters are wrong, missing, extra or swapped
@@ -832,36 +857,44 @@
     return d[a.length][b.length];
   }
   // only when nothing matches: the names one slip away from what was typed (two in a long word)
-  function nearly(q) {
-    if (q.length < 4) return [];
-    const most = q.length > 7 ? 2 : 1;
-    return items.map((it) => ({ it, s: Math.min(...simple(`${it.name} ${it.desc} ${it.also}`).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).map((w) => slips(q, w))) }))
-      .filter((x) => x.s <= most).sort((a, b) => a.s - b.s).slice(0, 6).map((x) => x.it);
+  function nearly(words) {
+    const off = (it, q) => {
+      if (score(it, one(q)) > 10) return 0;
+      if (q.length < 4) return 99;
+      const s = Math.min(...simple(`${it.name} ${it.kind} ${it.desc} ${it.also}`).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).map((w) => slips(q, w)));
+      return s <= (q.length > 7 ? 2 : 1) ? s : 99;
+    };
+    return items.map((it) => ({ it, s: words.reduce((n, w) => n + off(it, w), 0) }))
+      .filter((x) => x.s < 99).sort((a, b) => a.s - b.s).slice(0, 6).map((x) => x.it);
   }
 
   // text, with the part that was searched for marked
-  function marked(el, text, q) {
-    const plainText = simple(text), start = q ? placeOf(plainText, q) : -1, at = start < 0 && q ? plainText.indexOf(q) : start;
-    if (at < 0) { el.textContent = text; return; }
-    const hit = document.createElement('b');
-    hit.className = 'li-hit';
-    hit.textContent = text.slice(at, at + q.length);
-    el.append(text.slice(0, at), hit, text.slice(at + q.length));
+  function marked(el, text, q, words) {
+    const low = simple(text);
+    let from = 0;
+    for (const [at, w] of (low.includes(q) ? [q] : words.map(one)).map((w) => [w ? anywhere(low, w) : -1, w]).sort((a, b) => a[0] - b[0])) {
+      if (at < from) continue;
+      const hit = document.createElement('b');
+      hit.className = 'li-hit';
+      hit.textContent = text.slice(at, at + w.length);
+      el.append(text.slice(from, at), hit);
+      from = at + w.length;
+    }
+    el.append(text.slice(from));
   }
 
   function renderLauncher() {
-    const q = simple(input.value.trim());
-    shown = items.map((it) => ({ it, s: score(it, q) })).filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s).map((x) => x.it);
-    shown.push(...inPages(q));
+    const q = simple(input.value.trim()), words = wordsOf(q);
+    shown = found(q, words);
     sel = Math.min(sel, Math.max(0, shown.length - 1));
     list.textContent = '';
     if (!shown.length) {
-      shown = nearly(q);
+      const waiting = pageText && !pageText.length; // search.json is still on its way
+      if (!waiting) shown = nearly(words);
       sel = 0;
       const li = document.createElement('li');
       li.className = 'launch-empty';
-      li.textContent = `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}${shown.length ? '. close to it:' : ''}`;
+      li.textContent = waiting ? `looking for “${input.value}” inside the pages…` : `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}${shown.length ? '. close to it:' : ''}`;
       list.appendChild(li);
       input.setAttribute('aria-activedescendant', '');
       if (!shown.length) return;
@@ -876,8 +909,8 @@
       row.setAttribute('aria-selected', String(i === sel));
       row.innerHTML = '<span class="li-kind"></span><span class="li-name"></span><span class="li-desc"></span>';
       row.children[0].textContent = it.kind;
-      marked(row.children[1], it.name, q);
-      marked(row.children[2], it.desc || '', q);
+      marked(row.children[1], it.name, q, words);
+      marked(row.children[2], it.desc || '', q, words);
       row.addEventListener('mousemove', () => { if (sel !== i) { sel = i; mark(); } });
       row.addEventListener('click', () => run(it));
       li.appendChild(row);
@@ -912,11 +945,13 @@
     if (!launcher) {
       launcher = makeOverlay('Search', `
         <input class="launch-input" type="text" placeholder="search projects, research, pages and every word in them…"
-               role="combobox" aria-expanded="true" aria-controls="launch-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+               role="combobox" aria-expanded="true" aria-controls="launch-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button class="win-btn win-close launch-close" type="button" aria-label="Close">${CROSS}</button>
         <ul class="launch-list" id="launch-list" role="listbox" aria-label="Results"></ul>
         <div class="launch-foot"><span>↑↓ move</span><span>⏎ open</span><span>esc close</span></div>`);
       input = launcher.querySelector('input');
       list = launcher.querySelector('ul');
+      launcher.querySelector('.launch-close').addEventListener('click', () => closeOverlay(launcher));
       input.addEventListener('input', () => { sel = 0; renderLauncher(); });
       input.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown' || (e.key === 'n' && e.ctrlKey)) { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); mark(); }
@@ -1086,10 +1121,17 @@
       if (e.key === 'q' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); lb.querySelector('.lb-close')?.click(); }
       return;
     }
-    const ov = openOverlayEl();
+    let ov = openOverlayEl();
+    const plainKey = !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target);
+    // the keys on the sheet work while you read it: it closes and they do what it says
+    if (ov && ov === keys && plainKey && /^[1-7jktwWdfg/]$/.test(e.key)) {
+      if (typing(lastFocus)) lastFocus = null; // or the letter lands in there
+      closeOverlay(ov);
+      ov = null;
+    }
     if (ov) {
       if (e.key === 'k' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (ov !== launcher) { closeOverlay(ov); openLauncher(); } return; }
-      if (e.key === 'Escape') { e.preventDefault(); closeOverlay(ov); }
+      if (e.key === 'Escape' || (plainKey && (e.key === 'q' || (ov === keys && e.key === '?')))) { e.preventDefault(); closeOverlay(ov); }
       if (ov === walls && e.key === 'w' && !typing(e.target)) { e.preventDefault(); window.__wall?.reroll(); }
       if (ov === walls && e.key === 'c' && !e.ctrlKey && !e.metaKey && !typing(e.target)) { e.preventDefault(); copyWallLink(); }
       if (e.key === 'Tab' && ov !== launcher) { // stays among its own buttons

@@ -64,7 +64,7 @@ function initCopyToClipboard(root) {
 }
 
 /* ---------- Image lightbox for screenshots ---------- */
-let box = null, last = null, all = []; // the viewer is made once, for the first page that needs it. all: the open page's pictures
+let box = null, last = null, back = null, all = []; // the viewer is made once, for the first page that needs it. all: the open page's pictures
 function initLightbox(root) {
   const imgs = root.querySelectorAll('.screenshot img, article figure img, .gallery-grid img');
   if (!imgs.length) return;
@@ -72,11 +72,13 @@ function initLightbox(root) {
   const close = () => {
     if (!box?.classList.contains('visible')) return;
     box.classList.remove('visible');
+    back?.destroy();
     last?.focus?.({ preventScroll: true });
     last?.scrollIntoView({ block: 'nearest' }); // it may be a few pictures on from the one you opened
   };
   const show = (img) => {
     last = img;
+    box.classList.remove('real');
     const big = box.querySelector('img'), about = img.closest('figure')?.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim();
     big.src = img.currentSrc || img.src;
     big.alt = img.alt || '';
@@ -92,26 +94,38 @@ function initLightbox(root) {
       box.setAttribute('aria-label', 'Image viewer');
       box.innerHTML = '<img alt=""><button class="lb-close" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="lb-foot"><button class="lb-step" type="button" data-by="-1" aria-label="Previous picture">←</button><p class="lb-about" aria-live="polite"></p><button class="lb-step" type="button" data-by="1" aria-label="Next picture">→</button></div>';
       document.body.appendChild(box);
+      const pic = box.querySelector('img');
+      // its real size, one of its dots to one of the screen's, if that is bigger than what fits
+      const fit = () => { const w = pic.naturalWidth / devicePixelRatio; box.classList.toggle('more', w > pic.clientWidth * 1.15); pic.style.setProperty('--real', `${Math.round(w)}px`); pic.tabIndex = box.classList.contains('more') ? 0 : -1; };
+      const look = (e) => { if (box.classList.contains('real')) box.scrollTo((box.scrollWidth - innerWidth) * e.clientX / innerWidth, (box.scrollHeight - innerHeight) * e.clientY / innerHeight); };
+      pic.addEventListener('load', fit);
+      window.addEventListener('resize', () => { box.classList.remove('real'); fit(); });
+      box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') look(e); }); // a finger scrolls it
       box.addEventListener('click', e => {
-        if (e.target === box || e.target.closest('.lb-close')) close();
         const by = e.target.closest('.lb-step')?.dataset.by;
-        if (by) step(+by);
+        if (by) { step(+by); return; }
+        if (e.target !== pic || !box.classList.contains('more')) { close(); return; }
+        box.classList.toggle('real');
+        look(e);
       });
+      pic.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pic.click(); } });
       document.addEventListener('keydown', e => {
-        if (e.key === 'Tab' && box.classList.contains('visible')) { // stays among its own buttons
+        if (!box.classList.contains('visible')) return;
+        if (e.key === 'Tab') { // stays among its own buttons, and the picture if it can be bigger
           e.preventDefault();
-          const b = [...box.querySelectorAll('button')].filter((x) => x.offsetParent);
+          const b = [...box.querySelectorAll('img[tabindex="0"], button')].filter((x) => x.getClientRects().length);
           b[(b.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
         }
         const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-        if (by && box.classList.contains('visible') && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(by); }
-        if (e.key === 'Escape' && box.classList.contains('visible')) { e.stopImmediatePropagation(); close(); }
+        if (by && all.length > 1 && !box.classList.contains('real') && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(by); } // at real size the arrows move around the picture
+        if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); }
       }, true);
     }
     all = [...imgs];
     box.classList.toggle('lb-one', all.length < 2);
     show(img);
     box.classList.add('visible');
+    if (window.CloseWatcher) { back = new CloseWatcher(); back.onclose = close; } // Back on an Android phone, as in desk.js
     box.querySelector('.lb-close').focus({ preventScroll: true });
   };
 
