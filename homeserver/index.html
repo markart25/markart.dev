@@ -123,7 +123,7 @@
           <p>
             A small home lab sitting on a shelf in my flat: an old HP Omen laptop
             from around 2020, running Linux + Docker, a reverse proxy, and a
-            handful of services I don't want to pay a cloud bill for. This very site
+            handful of services I don’t want to pay a cloud bill for. This very site
             is served from it. Cloudflare only handles the DNS: my router
             forwards ports 80 and 443 straight to Nginx Proxy Manager on the box.
           </p>
@@ -160,7 +160,7 @@
 
           <h2>The request path</h2>
           <p>
-            When someone types <code>markart.dev</code> into their browser, here's
+            When someone types <code>markart.dev</code> into their browser, here’s
             roughly what happens before a byte of HTML comes back:
           </p>
 
@@ -170,7 +170,7 @@
             aria-label="Request flow: browser to the home router, which forwards ports 80 and 443 to Nginx Proxy Manager, which fans out to the markart.dev, Nextcloud and other containers, all backed by a shared volume on local disk."
           >
             <div class="sd-layer">
-              <span class="sd-label">User's browser</span>
+              <span class="sd-label">User’s browser</span>
               <span class="sd-note">gets the address from Cloudflare DNS, then connects directly</span>
             </div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
@@ -270,7 +270,7 @@
             <li class="hs-service" data-dust="mail">
               <span class="hs-service-badge" aria-hidden="true">@</span>
               <div class="hs-service-name">Mail</div>
-              <p class="hs-service-desc">A self-hosted mail stack so I'm not relying on a third party for inbound.</p>
+              <p class="hs-service-desc">A self-hosted mail stack so I’m not relying on a third party for inbound.</p>
             </li>
           </ul>
 
@@ -337,7 +337,7 @@
           <h2 id="why-self-host">Why <span class="nw">self-host</span></h2>
           <div class="callout note">
             <p>
-              <strong>It isn't cheaper if you cost your own time at anything.</strong>
+              <strong>It isn’t cheaper if you cost your own time at anything.</strong>
               The point was never to beat a hyperscaler on price. It was to own the
               box, understand every layer, and have something tangible to poke at
               when a service misbehaves.
@@ -351,7 +351,7 @@
             stops being scary.
           </p>
           <p data-dust="laptop">
-            There's also a pleasing bluntness to owning the hardware. If the box
+            There’s also a pleasing bluntness to owning the hardware. If the box
             falls over I can get up, walk to it, and see the blinking lights. If a
             service eats more RAM than it should, I can <code>docker stats</code>
             it and watch the number climb. No support ticket required.
@@ -363,7 +363,7 @@
               <p class="hs-lesson-title">Back up before you think you need to.</p>
               <p class="hs-lesson-body">
                 I lost a few weeks of Nextcloud data early on because I treated
-                "it's on my own disk" as a backup strategy. It isn't. The rule now:
+                “it’s on my own disk” as a backup strategy. It isn’t. The rule now:
                 every volume is rsynced nightly to an off-site target, and I test
                 a restore once a quarter.
               </p>
@@ -392,7 +392,7 @@
               <p class="hs-lesson-title">Compose files live in git.</p>
               <p class="hs-lesson-body">
                 Early on I was editing stacks in a web UI and losing my changes
-                every time a container was recreated. Now every service's Compose
+                every time a container was recreated. Now every service’s Compose
                 file is in a private repo and a single <code>git pull</code> on the
                 box is enough to recover a cold start.
               </p>
@@ -400,7 +400,7 @@
             <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail">
               <p class="hs-lesson-title">Alerts beat dashboards.</p>
               <p class="hs-lesson-body">
-                A pretty Grafana dashboard tells you nothing when you're not
+                A pretty Grafana dashboard tells you nothing when you’re not
                 looking at it. A single push notification when a container
                 restarts more than twice in five minutes tells you plenty, right
                 when you need to know.
@@ -410,8 +410,8 @@
 
           <h2>Where to look</h2>
           <p>
-            There isn't a public <em>homeserver</em> repo — the Compose files
-            reference internal paths — but the code for the site you're reading is
+            There isn’t a public <em>homeserver</em> repo — the Compose files
+            reference internal paths — but the code for the site you’re reading is
             all here:
           </p>
           <p>

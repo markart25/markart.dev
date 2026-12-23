@@ -113,9 +113,9 @@
 
           <!-- Rules checklist -->
           <section id="rules" aria-labelledby="bj-rules-heading">
-            <h2 id="bj-rules-heading">What's actually in it</h2>
+            <h2 id="bj-rules-heading">What’s actually in it</h2>
             <p>
-              A plain yes/no list of what the game does and what it doesn't, pulled
+              A plain yes/no list of what the game does and what it doesn’t, pulled
               straight from the code rather than from the pitch.
             </p>
 
@@ -189,7 +189,7 @@
             <h2 id="bj-session-heading">What it actually prints</h2>
             <p>
               Cards are drawn one at a time as seven-line boxes of box-drawing characters with just the value
-              on them — no suits (the shoe tracks values, not suits). Dealer's hole card
+              on them — no suits (the shoe tracks values, not suits). Dealer’s hole card
               stays face-down as a hatched box until the player has finished their hand.
             </p>
 
@@ -324,7 +324,7 @@ Keep Playing: 1
           <section aria-labelledby="bj-dealer-heading">
             <h2 id="bj-dealer-heading">A few bits of the logic</h2>
             <p>
-              The game's small enough that there's no module layout to describe — it's
+              The game’s small enough that there’s no module layout to describe — it’s
               all in one <code>main.rs</code> with a handful of helpers. The parts worth
               calling out:
             </p>
@@ -334,8 +334,8 @@ Keep Playing: 1
                 <strong>Soft-ace handling is a counter, not a type.</strong>
                 Cards are plain <code>i32</code>s and an ace is just 11. Each hand
                 keeps a <code>player_amount_aces</code> count; if the total busts and
-                there's an ace still worth 11, the total loses 10 and the counter drops
-                by one. It works — it's also the first thing I'd refactor behind a
+                there’s an ace still worth 11, the total loses 10 and the counter drops
+                by one. It works — it’s also the first thing I’d refactor behind a
                 <code>Hand</code> type if I came back to this.
               </div>
               <div class="callout tip" data-dust="ace king">
@@ -405,7 +405,7 @@ Keep Playing: 1
               <p data-os="mobile" hidden>These are terminal programs, so there is nothing to install on this device. Open this page on a computer when you want to try it.</p>
             </div>
             <p>
-              You'll need Rust and Cargo — easiest via
+              You’ll need Rust and Cargo — easiest via
               <a href="https://rustup.rs/">rustup.rs</a>. <code>rand</code> is the only
               dependency; Cargo fetches it automatically on the first build.
             </p>
@@ -427,7 +427,7 @@ Keep Playing: 1
 
           <!-- What I learned -->
           <section aria-labelledby="bj-learned-heading">
-            <h2 id="bj-learned-heading">What I'd change if I came back to it</h2>
+            <h2 id="bj-learned-heading">What I’d change if I came back to it</h2>
 
             <div class="callout tip">
               <strong>Model cards as a type, not an <code>i32</code>.</strong>
@@ -441,14 +441,14 @@ Keep Playing: 1
             <div class="callout note" style="margin-top:0.75rem">
               <strong>Also:</strong> the <code>split</code> function is almost a full
               copy of the single-hand hit loop. Pulling that out into a reusable
-              "play one hand" helper would fix the long function signature with
+              “play one hand” helper would fix the long function signature with
               seven mutable references in it.
             </div>
 
             <div class="callout warn" style="margin-top:0.75rem">
               <strong>Passwords are stored in plaintext in <code>saves.csv</code>.</strong>
               Fine for a CLI game played by one person offline; absolutely not what
-              you'd ship. Would hash them (even just SHA-256 + salt) next time.
+              you’d ship. Would hash them (even just SHA-256 + salt) next time.
             </div>
           </section>
 

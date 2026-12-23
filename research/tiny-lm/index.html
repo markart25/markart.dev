@@ -64,7 +64,7 @@
           <p class="meta">LLMs · Interpretability</p>
 
           <p>
-            Built on the <a href="/research/shannon-entropy/">Shannon project's</a>
+            Built on the <a href="/research/shannon-entropy/">Shannon project’s</a>
             character-level model. I probed its hidden states to see whether it had learned
             to encode word boundaries, vowels versus consonants, and position in a sentence.
             Nobody told it about any of these.
@@ -80,7 +80,7 @@
           <ul>
             <li>Extracted hidden-state activations from the trained model as it read text.</li>
             <li>Trained <strong>linear probes</strong> on top of those activations, one per hypothesis (is this a space? is this a vowel? how far into the sentence are we?).</li>
-            <li>Compared probe accuracy at different layers to see where each concept "lives".</li>
+            <li>Compared probe accuracy at different layers to see where each concept “lives”.</li>
           </ul>
 
           <h2>What the probes found</h2>

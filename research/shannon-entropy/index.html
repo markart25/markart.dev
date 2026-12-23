@@ -64,7 +64,7 @@
           <p class="meta">Information theory · Neural networks · Python</p>
 
           <p>
-            Shannon's 1948 paper <em>A Mathematical Theory of Communication</em> puts a limit
+            Shannon’s 1948 paper <em>A Mathematical Theory of Communication</em> puts a limit
             on how far English text can be compressed. I wanted to test that limit in
             practice instead of just reading about it.
           </p>
@@ -72,15 +72,15 @@
           <h2>Key question</h2>
           <blockquote class="research-q">
             Is the real limit of English compression nearer 40% or 90%, and does the answer
-            change once the decoder's own knowledge counts as part of the message?
+            change once the decoder’s own knowledge counts as part of the message?
           </blockquote>
 
           <h2>What I did</h2>
           <ul>
-            <li>Built a character-level language model and connected it to an <strong>arithmetic coder</strong>, so the model's next-character predictions <em>are</em> the compression scheme.</li>
+            <li>Built a character-level language model and connected it to an <strong>arithmetic coder</strong>, so the model’s next-character predictions <em>are</em> the compression scheme.</li>
             <li>Wrote a loopback demo: text is compressed, sent over localhost, and decoded at the other end by the same model.</li>
             <li>Chased the follow-up my teacher set: can a message encode itself, and should the model (code + weights) count towards the entropy budget?</li>
-            <li>Presented the results to my class as <em>"A Mathematical Theory of Communication"</em>.</li>
+            <li>Presented the results to my class as <em>“A Mathematical Theory of Communication”</em>.</li>
           </ul>
 
           <h2>Try it</h2>
@@ -144,9 +144,9 @@
           <h2>What it taught me</h2>
           <p>
             The compressed size you measure depends entirely on what the decoder is allowed
-            to know for free. A tiny shared model lets you get much closer to Shannon's
-            theoretical limit — but only if you don't count the model itself. Once you do,
-            there's a trade-off between model size and compression gain that looks a lot
+            to know for free. A tiny shared model lets you get much closer to Shannon’s
+            theoretical limit — but only if you don’t count the model itself. Once you do,
+            there’s a trade-off between model size and compression gain that looks a lot
             like the <a href="/research/scaling-laws/">scaling laws</a> I played with later.
           </p>
         </article>

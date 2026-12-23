@@ -167,7 +167,7 @@
             <p>
               I like nano. It gets out of the way, the keybindings live at the bottom of the
               screen so I never have to remember them, and quitting takes exactly one keypress.
-              But nano doesn't know about my theme — whenever
+              But nano doesn’t know about my theme — whenever
               <a href="https://github.com/dylanaraps/pywal">pywal</a> retints my terminal
               to match my wallpaper, nano stays beige.
             </p>
@@ -236,7 +236,7 @@
           <section class="anchor" id="keys">
             <h2>Keybindings cheat sheet</h2>
             <p>
-              If you've used nano, you already know them. The help bar at the bottom of the
+              If you’ve used nano, you already know them. The help bar at the bottom of the
               editor spells out the common ones, and these are the full set shipped today:
             </p>
             <ul class="mste-keys">
@@ -286,7 +286,7 @@
           <section class="anchor" id="theming">
             <h2>How the theming works</h2>
             <p>
-              mste doesn't store hex codes anywhere. It stores integers — the 16 ANSI slots that
+              mste doesn’t store hex codes anywhere. It stores integers — the 16 ANSI slots that
               every modern terminal exposes — and asks curses to look them up at paint time. So
               the editor is always rendering with whatever colours the terminal currently holds.
             </p>
@@ -320,7 +320,7 @@
 
             <p>
               On first launch mste drops a config at <code>~/.config/mste/config.conf</code>.
-              It's tiny on purpose — one slot per UI element<span data-try hidden>. The numbers work here too</span>:
+              It’s tiny on purpose — one slot per UI element<span data-try hidden>. The numbers work here too</span>:
             </p>
 
     <div class="mste-try">
@@ -362,7 +362,7 @@ selection_fg = <span data-slot="selection_fg">0</span></span></code></pre>
 
             <p>
               Swap any number, save the file, re-open mste — new look. Change your terminal
-              palette with pywal, open mste — new look again, with the same config. That's the
+              palette with pywal, open mste — new look again, with the same config. That’s the
               whole trick.
             </p>
           </section>
@@ -377,7 +377,7 @@ selection_fg = <span data-slot="selection_fg">0</span></span></code></pre>
               <p data-os="mobile" hidden>These are terminal programs, so there is nothing to install on this device. Open this page on a computer when you want to try it.</p>
             </div>
             <p>
-              On Arch, it's in the AUR. Any AUR helper picks it up:
+              On Arch, it’s in the AUR. Any AUR helper picks it up:
             </p>
 
             <div class="terminal-mock" role="img" aria-label="Terminal mock showing 'yay -S mste' installing the package.">
@@ -409,7 +409,7 @@ mste notes.txt</code></pre>
           </section>
 
           <section class="anchor" id="next">
-            <h2>What's next</h2>
+            <h2>What’s next</h2>
             <div class="callout tip">
               <p><strong>On the shortlist.</strong> Nothing promised, but the next weekend it gets picked up:</p>
               <ul>
@@ -417,7 +417,7 @@ mste notes.txt</code></pre>
                 <li>Mouse support — click to move the cursor, drag to select.</li>
                 <li>Multi-line selection and cut / copy / paste of a range, not just whole lines.</li>
                 <li>Soft wrap toggle for prose files.</li>
-                <li>A proper <code>:w !cmd</code>-style "pipe buffer through a shell command" prompt.</li>
+                <li>A proper <code>:w !cmd</code>-style “pipe buffer through a shell command” prompt.</li>
               </ul>
             </div>
           </section>

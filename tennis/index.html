@@ -85,8 +85,8 @@
           <p class="meta">Rust · CLI · Pull&nbsp;request&nbsp;#95 · Merged</p>
 
           <p class="tn-tagline">
-            A small flag in someone else's good tool. I added <span class="tn-flag" data-dust="flag">--sigs</span> to
-            <a href="https://github.com/gurgeous/tennis">tennis</a>, Adam Doppelt's Rust CLI for
+            A small flag in someone else’s good tool. I added <span class="tn-flag" data-dust="flag">--sigs</span> to
+            <a href="https://github.com/gurgeous/tennis">tennis</a>, Adam Doppelt’s Rust CLI for
             printing stylish CSV tables — so tiny values stop collapsing to <code>0.000</code>.
           </p>
 
@@ -120,7 +120,7 @@
           <h2>What it does</h2>
 
           <p>
-            Here's the same CSV printed twice: the default first, then the same command with
+            Here’s the same CSV printed twice: the default first, then the same command with
             <span class="tn-flag">--sigs 3</span>.
           </p>
 
@@ -177,7 +177,7 @@
 
           <p>
             The one edge case worth knowing: <code>9.996 --sigs 3</code> rounds to <code>10.0</code>
-            (three sig figs after the round-up) rather than <code>10.00</code>. That's the fix the
+            (three sig figs after the round-up) rather than <code>10.00</code>. That’s the fix the
             maintainer suggested in review — compute the exponent <em>after</em> rounding, not before.
           </p>
 
@@ -234,7 +234,7 @@
           <h2><code>--sigs</code> vs <code>--digits</code></h2>
 
           <p>
-            tennis has two flags for controlling how floats print. They're mutually exclusive —
+            tennis has two flags for controlling how floats print. They’re mutually exclusive —
             <code>conflicts_with = "digits"</code> was in the first version of the PR.
           </p>
 
@@ -288,8 +288,8 @@
               proposed the idea. The maintainer liked it, suggested the name <code>--sigs</code>, and
               we talked through how big numbers should round. I argued for textbook sig figs
               (<code>123,500</code>); he preferred leaving the whole part alone (<code>123,457</code>),
-              and we went with his version. The PR got one review — "looks great, just a couple of
-              minor suggestions" — and was squash-merged after I accepted both.
+              and we went with his version. The PR got one review — “looks great, just a couple of
+              minor suggestions” — and was squash-merged after I accepted both.
             </p>
           </div>
 
@@ -303,7 +303,7 @@
             <li>
               <strong>Cap decimals at 12.</strong> Without a cap, an input like <code>1e-300</code>
               would produce a cell three hundred characters wide. Twelve is a sensible upper bound
-              for anything you'd read on a terminal.
+              for anything you’d read on a terminal.
             </li>
           </ul>
 
@@ -325,14 +325,14 @@
                 shape of the existing ones. The PR was easier to review than to write.
               </li>
               <li>
-                <strong>Read <code>AGENTS.md</code> first.</strong> tennis's contributor guidance
+                <strong>Read <code>AGENTS.md</code> first.</strong> tennis’s contributor guidance
                 lives in <code>AGENTS.md</code> at the root — test patterns, commit style, how to
                 run the tests (<code>just llm</code>). Matching the house style made the review frictionless.
               </li>
               <li>
-                <strong>Accept the review.</strong> Both of the maintainer's suggestions were better
+                <strong>Accept the review.</strong> Both of the maintainer’s suggestions were better
                 than what I had — rounding before measuring was a genuine bug, and the cap at 12
-                decimals was something I hadn't thought about. Not every suggestion is wrong just
+                decimals was something I hadn’t thought about. Not every suggestion is wrong just
                 because you wrote the thing.
               </li>
             </ul>

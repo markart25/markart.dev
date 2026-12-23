@@ -204,7 +204,7 @@
 
           <h2 id="try" class="anchor">Try it</h2>
           <p>
-            Type a command below. The replies are the bot's own, word for word, and the
+            Type a command below. The replies are the bot’s own, word for word, and the
             checks run in the same order as in <code>main.py</code>; only the dice are
             rolled here instead of on my server.
           </p>
@@ -250,7 +250,7 @@
             </li>
             <li>
               <span class="db-syntax" data-say="!coinflip">!coinflip</span>
-              <span class="db-desc">Heads or tails. That's it.</span>
+              <span class="db-desc">Heads or tails. That’s it.</span>
             </li>
             <li>
               <span class="db-syntax" data-say="!job">!job</span>
@@ -258,7 +258,7 @@
             </li>
             <li>
               <span class="db-syntax" data-say="!mark">!mark</span>
-              <span class="db-desc">Pings me, says the bot's creator is cool. I wrote the bot.</span>
+              <span class="db-desc">Pings me, says the bot’s creator is cool. I wrote the bot.</span>
             </li>
             <li>
               <span class="db-syntax db-syntax-more">+ a few more</span>
@@ -269,7 +269,7 @@
           <h2 id="runs" class="anchor">Where it runs</h2>
           <p>
             One Python file, one Dockerfile, one <code>.env</code> with the bot token. The container
-            sits on my home server and talks to Discord's gateway over WebSocket.
+            sits on my home server and talks to Discord’s gateway over WebSocket.
           </p>
 
           <div class="stack-diagram" aria-label="Deployment stack diagram">
@@ -317,13 +317,13 @@
             <p>
               The bot stores nothing — no database, no per-server config, no history. Every roll is a
               one-shot <code>random.randint</code> inside a command handler, logged to
-              <code>discord.log</code> for debugging and that's it.
+              <code>discord.log</code> for debugging and that’s it.
             </p>
           </div>
 
           <div class="callout warn">
             <p>
-              Discord's <em>message content</em> and <em>server members</em> intents are privileged:
+              Discord’s <em>message content</em> and <em>server members</em> intents are privileged:
               they have to be enabled in the developer portal before the bot can see commands or look
               up the member IDs that <code>!mark</code> and the inside-joke pings use. Easy to miss
               the first time.
