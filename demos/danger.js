@@ -305,7 +305,20 @@
     return { level: all.level(), reasons: all.found.sort((a, b) => b.level - a.level).map((f) => f.reason), inside };
   }
 
-  if (typeof document === 'undefined') { globalThis.danger = { classify, split }; return; } // the check in tools/site
+  /* ---------- what is typed: encode_for_prompt in src/app.rs ---------- */
+  const CONTROL = /[\0-\x1f\x7f-\x9f]/g;
+  function encodeForPrompt(command, bracketed) {
+    const cleaned = command.trim().replace(/\t/g, ' ').replace(CONTROL, (c) => (c === '\n' ? c : ''));
+    if (bracketed) return `\x1b[200~${cleaned}\x1b[201~`;
+    let out = '';
+    for (const line of cleaned.split('\n').map((l) => l.trim())) { // continuation lines get a space, separate commands get "; "
+      if (line && out) out = out.replace(/\\$/, '') + (/(\\|\||&&)$/.test(out) ? ' ' : '; ');
+      out += line;
+    }
+    return out;
+  }
+
+  if (typeof document === 'undefined') { globalThis.danger = { classify, split, encodeForPrompt }; return; } // the check in tools/site
 
   /* ---------- the demo ---------- */
   const host = document.getElementById('sf-demo');
@@ -313,6 +326,9 @@
   const $ = (k) => host.querySelector(`[data-${k}]`), input = host.querySelector('textarea');
   const LEVEL = [['SAFE', 'sf-safe', 'typed at your prompt as soon as you ask'], ['CAUTION', 'sf-warn', 'typed as soon as you ask, with this on the card'], ['DANGER', 'sf-danger', 'not typed until you confirm it with ']];
   const text = (tag, s, cls) => { const el = document.createElement(tag); el.textContent = s; if (cls) el.className = cls; return el; };
+  // in dust, a line is the last turn of the shell, shared out between its commands from the opening
+  // in, and what runs inside one of them is the turn within that
+  const RIBS = Array.from({ length: 15 }, (_, i) => `rib-${i}`);
   function check() {
     input.parentElement.dataset.text = input.value; // what it grows with
     const command = input.value.trim(), { level, reasons, inside } = classify(command), parts = split(command);
@@ -323,12 +339,12 @@
     $('why').replaceChildren(...reasons.map((r) => text('li', r)));
     const seen = $('seen');
     seen.replaceChildren();
-    const list = (codes) => codes.forEach((c, i) => seen.append(i ? ', ' : '', text('code', c)));
+    const list = (codes, part) => codes.forEach((c, i) => { const el = text('code', c); el.dataset.dust = part(i); seen.append(i ? ', ' : '', el); });
     if (parts.length > 1) {
       seen.append(`It reads this as ${parts.length} commands: `);
-      list(parts.map((p) => [...p.words.map((w) => (/\s/.test(w.text) || !w.text ? `'${w.text}'` : w.text)), ...p.redirects.map((r) => r.join(' '))].join(' ')));
+      list(parts.map((p) => [...p.words.map((w) => (/\s/.test(w.text) || !w.text ? `'${w.text}'` : w.text)), ...p.redirects.map((r) => r.join(' '))].join(' ')), (i) => RIBS.filter((_, k) => Math.floor(k * parts.length / 15) === i).join(' '));
     }
-    if (inside.length) { seen.append(parts.length > 1 ? '. And it looks inside: ' : 'It looks inside: '); list(inside); }
+    if (inside.length) { seen.append(parts.length > 1 ? '. And it looks inside: ' : 'It looks inside: '); list(inside, () => 'inside'); }
   }
   input.addEventListener('input', check);
   host.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.try; check(); }));
@@ -336,4 +352,22 @@
   if (shared) input.value = shared.slice(0, 300);
   window.Share?.button(host.querySelector('[data-try]').parentElement, () => ({ cmd: input.value.trim() }), '#sf-demo');
   check();
+
+  /* ---------- the bytes that reach the shell ---------- */
+  const typing = document.getElementById('sf-type'), reply = typing?.querySelector('input');
+  if (!reply) return;
+  const LETTER = { r: '\r', n: '\n', t: '\t', '\\': '\\' };
+  const read = (s) => s.replace(/\\(?:([rnt\\])|(?:x|u00)([0-9a-f]{2}))/gi, (all, c, hex) => (hex ? String.fromCharCode(parseInt(hex, 16)) : LETTER[c] ?? all));
+  const spell = (c) => ({ '\r': '\\r', '\n': '\\n', '\t': '\\t' }[c] || `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`);
+  const show = (key, s) => typing.querySelector(`[data-${key}]`).replaceChildren(...s.split(/(\x1b\[20[01]~|[\0-\x1f\x7f-\x9f])/).map((p, i) => (i % 2 ? text('b', p.replace(CONTROL, spell)) : p)));
+  function type() {
+    const raw = read(reply.value), on = encodeForPrompt(raw, true), kept = on.split('\n').length - 1;
+    let lines = 0;
+    show('on', on);
+    show('off', encodeForPrompt(raw, false));
+    show('gone', (raw.match(CONTROL) || []).filter((c) => c !== '\t' && (c !== '\n' || ++lines > kept)).join(' ') || 'nothing');
+  }
+  reply.addEventListener('input', type);
+  typing.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { reply.value = b.dataset.try; type(); }));
+  type();
 })();

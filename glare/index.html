@@ -23,6 +23,10 @@
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=45">
   <script src="/theme.js?v=22"></script>
+  <style>
+    .terminal-mock pre { white-space: pre-wrap; } /* the numbers at its end are the point */
+    .os-pick:has([data-os]:not([data-os="mobile"], [hidden])) + p > .os-said { display: none; } /* the box above has just said it */
+  </style>
 </head>
 <body class="sub" data-ws="projects">
 
@@ -185,10 +189,10 @@
             <table>
               <thead><tr><th scope="col">Input</th><th scope="col">What it does</th></tr></thead>
               <tbody>
-                <tr><th scope="row">mouse move</th><td>the eye follows the pointer (and wanders when it is idle)</td></tr>
-                <tr><th scope="row">left hold / <code>r</code></th><td>rage: pupil pins, veins flare, tremor, more glitches</td></tr>
-                <tr><th scope="row">right click / <code>b</code> / space</th><td>blink</td></tr>
-                <tr><th scope="row">scroll / <code>+</code> <code>-</code></th><td>dilate / constrict the pupil</td></tr>
+                <tr data-dust="iris pupil"><th scope="row">mouse move</th><td>the eye follows the pointer (and wanders when it is idle)</td></tr>
+                <tr data-dust="lids veins pupil"><th scope="row">left hold / <code>r</code></th><td>rage: pupil pins, veins flare, tremor, more glitches</td></tr>
+                <tr data-dust="lids"><th scope="row">right click / <code>b</code> / space</th><td>blink</td></tr>
+                <tr data-dust="pupil"><th scope="row">scroll / <code>+</code> <code>-</code></th><td>dilate / constrict the pupil</td></tr>
                 <tr><th scope="row"><code>c</code></th><td>cycle the palette: crimson, ember, venom, abyss, void</td></tr>
                 <tr><th scope="row"><code>g</code></th><td>glitch burst</td></tr>
                 <tr><th scope="row"><code>h</code></th><td>toggle the status line</td></tr>
@@ -206,13 +210,13 @@
             <p data-os="mobile" hidden>These are terminal programs, so there is nothing to install on this device. Open this page on a computer when you want to try it.</p>
           </div>
           <p>
-            You need Rust and a terminal with 24-bit colour (kitty, alacritty, foot,
-            wezterm and so on). Make the window big, or zoom the font out, for more detail.
+            <span class="os-said">You need Rust and a terminal with 24-bit colour (kitty, alacritty, foot,
+            wezterm and so on).</span> Make the window big, or zoom the font out, for more detail.
           </p>
 <pre><code>git clone https://github.com/markart25/glare
 cd glare
 cargo run --release
-cargo run --release -- --palette venom   # crimson | ember | venom | abyss | void</code></pre>
+cargo run --release -- --palette venom   <span class="cm"># crimson | ember | venom | abyss | void</span></code></pre>
 
           <h2>How fast it is</h2>
           <p>

@@ -368,7 +368,9 @@ window.DustShapes = (() => {
           q = r * 0.49,
           b = rnd() * TAU,
           rib = 0.5 + 0.5 * Math.sin(a * 15),
-          c = r + q * Math.cos(b) * 0.98;
+          c = r + q * Math.cos(b) * 0.98,
+          back = (T1 - a) / TAU; // turns in from the opening
+        piece = named(back < 1 ? `rib-${Math.floor(back * 15)}` : back < 2 ? 'inside' : 'deep'); // the commands the checker finds in a line, and those within them
         dot(
           Math.cos(a) * c - 0.2,
           Math.sin(a) * c + 0.02,

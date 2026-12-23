@@ -19,5 +19,11 @@ const expect = (level, literal) => {
 for (const [, level, literal] of source.matchAll(/assert_(danger|warning|safe)\(("(?:[^"\\]|\\.)*")\)/g)) expect(level, literal);
 const harmless = source.match(/fn harmless_commands_are_safe\(\) \{\s*for cmd in \[([\s\S]*?)\] \{/)?.[1] || '';
 for (const [literal] of harmless.matchAll(/"(?:[^"\\]|\\.)*"/g)) expect('safe', literal);
+// and what it types, with the tests of encode_for_prompt in app.rs
+const str = (literal) => JSON.parse(literal.replace(/\\x/g, '\\u00'));
+for (const [, cmd, on, want] of readFileSync(file.replace('danger.rs', 'app.rs'), 'utf8').matchAll(/encode_for_prompt\(("(?:[^"\\]|\\.)*"), (true|false)\),\s*b("(?:[^"\\]|\\.)*")\.to_vec/g)) {
+  ran++;
+  if (globalThis.danger.encodeForPrompt(str(cmd), on === 'true') !== str(want)) { wrong++; console.log(`typed wrongly: ${cmd}`); }
+}
 console.log(`${ran} commands from ${file}: ${wrong ? `${wrong} wrong` : 'all the same'}`);
 process.exit(wrong || !ran ? 1 : 0);

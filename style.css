@@ -366,6 +366,7 @@ article .terminal-mock .pre-wrap { margin: 0; }
 html:not([data-theme="light"]) article .terminal-mock { background-color: color-mix(in oklab, var(--text) 5%, transparent); } /* like a code block */
 /* a command is no use with its end cut off; source code (.src) keeps its lines and scrolls */
 article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+article pre .cm { display: inline-block; color: var(--muted); } /* a comment with no room beside its command goes under it, whole */
 .tm-prompt { color: var(--accent); }
 .tm-dim { color: var(--muted-soft); }
 .tm-good { color: var(--good); }
