@@ -62,7 +62,7 @@ markfolio vs markart.dev
   markart.dev Repo list Pulled at build time (fresh each deploy) Pulled at
   page load (fresh every visit) Theming Wallpaper palette, baked in at build
   Wallpaper palette, applied at load Who owns the stack Framework does a lot
-  I own every line Page weight ~310 KB JS (hydration) ~111 KB JS, gzipped
+  I own every line Page weight ~310 KB JS (hydration) ~112 KB JS, gzipped
   (home page, hand-rolled) Dark mode Followed wallpaper Dark or light,
   colours from the wallpaper Still online? Yes — archived snapshot Yes —
   actively updated

@@ -119,6 +119,25 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 @media (max-width: 35em) { .term-table { grid-template-columns: 1fr; } .term-table dd { margin: 0 0 0.3rem; padding-left: 2ch; } }
 .term-long dd { white-space: pre-wrap; }
 .term-o.term-h { color: var(--accent); font-weight: 700; margin-top: 0.35rem; }
+.term-cal { display: flex; flex-wrap: wrap; gap: 0.7rem 2.2rem; padding: 0.3rem 0; }
+.term-cal p { text-align: center; color: var(--text); }
+.cal-days { display: grid; grid-template-columns: repeat(7, 2.9ch); gap: 2px; text-align: right; color: var(--muted); }
+.cal-days > * { padding: 0 0.35ch; border-radius: 3px; color: inherit; text-decoration: none; }
+.cal-days i { font-style: normal; color: var(--muted-soft); }
+/* a little lighter or darker than the heatmap's, so the number on it can be read */
+.cal-days a { color: var(--text); background: color-mix(in oklab, var(--accent) 28%, var(--bg)); }
+.cal-days a[data-level="2"] { background: color-mix(in oklab, var(--accent) 48%, var(--bg)); }
+.cal-days a[data-level="3"] { background: color-mix(in oklab, var(--accent) 93%, var(--bg)); color: var(--on-accent); }
+.cal-days a[data-level="4"] { background: color-mix(in oklab, var(--accent) 66%, var(--text)); color: var(--on-accent); font-weight: 700; }
+.cal-days a:hover { outline: 1px solid var(--text); }
+.cal-today { box-shadow: inset 0 0 0 1px var(--muted); }
+@media (max-width: 35em) { /* two months side by side; one alone is big enough for a thumb */
+  .term-cal { gap: 0.8rem 1rem; }
+  .cal-days { grid-template-columns: repeat(7, 2.6ch); gap: 1px; }
+  .cal-days > * { padding: 0 0.25ch; white-space: nowrap; }
+  .term-cal > :only-child { flex: 1; }
+  .term-cal > :only-child .cal-days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; line-height: 2.1; }
+}
 .term-o.term-pre { white-space: pre; overflow-x: auto; overflow-wrap: normal; line-height: 1.25; }
 .tg-file { color: var(--muted-soft); }
 .snake { display: grid; gap: 0.5rem; justify-items: start; }

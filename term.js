@@ -1,6 +1,6 @@
 // term.js — the terminal on the home page is a (tiny) working shell.
 // Type `help`. Tab completes, ↑/↓ walk history, Ctrl+L clears.
-// It only knows about this site: ls, cd, open, cat, tree, git log, man,
+// It only knows about this site: ls, cd, open, cat, tree, git log, cal, man,
 // wal, fortune, cowsay, snake, blackjack and a few jokes.
 
 (() => {
@@ -104,6 +104,7 @@
         ['open <name>', 'open a project or write-up (or just type its name)'],
         ['cat <file>', 'a quick summary (cat mste, cat about.md)'],
         ['tree · git log', 'the whole site as a tree · my latest commits'],
+        ['cal [month] [year]', 'a calendar in the heatmap’s colours (cal may, cal 2026)'],
         ['grep <words>', 'search the text of every page (grep sanitizer)'],
         ['man markart', 'the manual for this site'],
         ['fastfetch', 'the system info again'],
@@ -201,6 +202,7 @@
     date() {
       line(new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/London', timeZoneName: 'short' }));
     },
+    cal(args) { return cal(args); },
     pwd() { line('/home/mark'); },
     theme(args) {
       const to = (args[0] || '').toLowerCase();
@@ -397,6 +399,83 @@
     p.appendChild(a);
     scrollDown();
   }
+
+  /* ---------- cal: laid out like the real one (weeks from Monday), each day in
+     the heatmap's colour. A day the heatmap has opens its popup there. ---------- */
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  let daysP = null;
+  const getDays = () => (daysP ||= Promise.all([getStats(), fetch('/contributions.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([stats, year]) => {
+    const recent = year?.contributions || [], steps = recent.filter((d) => d.count).sort((a, b) => a.count - b.count), days = new Map();
+    // stats.json goes back to the first day but has no levels: they follow the last year's
+    for (const [date, count] of stats?.history || []) days.set(date, { count, level: steps.find((d) => d.count >= count)?.level ?? 4 });
+    for (const d of recent) if (d.count || !days.has(d.date)) days.set(d.date, d);
+    return days;
+  }));
+
+  async function cal(args) {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+    let year = +today.slice(0, 4), month = args.length ? 0 : +today.slice(5, 7);
+    for (const a of args) {
+      const named = a.length > 2 ? MONTHS.findIndex((m) => m.toLowerCase().startsWith(a.toLowerCase())) : -1;
+      if (named >= 0) month = named + 1;
+      else if (/^\d{1,2}$/.test(a) && +a >= 1 && +a <= 12) month = +a;
+      else if (/^\d{4}$/.test(a) && +a > 0) year = +a;
+      else return line(`cal: ${a}: not a month or a year (cal may, cal 5 2026, cal 2026)`, 'err');
+    }
+    const days = await getDays(), box = document.createElement('div'), list = month ? [month] : MONTHS.map((_, i) => i + 1);
+    let total = 0, active = 0, best = null;
+    box.className = 'term-o term-cal';
+    for (const m of list) {
+      const one = document.createElement('div'), grid = document.createElement('div'), title = `${MONTHS[m - 1]} ${year}`;
+      one.innerHTML = '<p></p>';
+      one.firstChild.textContent = title;
+      grid.className = 'cal-days';
+      for (const d of ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']) grid.appendChild(document.createElement('i')).textContent = d;
+      const first = new Date(Date.UTC(2000, m - 1, 1)), last = new Date(Date.UTC(2000, m, 0));
+      first.setUTCFullYear(year); last.setUTCFullYear(year, m, 0); // Date.UTC would take 26 for 1926
+      for (let n = 1; n <= last.getUTCDate(); n++) {
+        const date = `${String(year).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(n).padStart(2, '0')}`, d = days.get(date), count = d?.count || 0;
+        const cell = grid.appendChild(document.createElement(count ? 'a' : 'span'));
+        cell.textContent = n;
+        if (n === 1) cell.style.gridColumnStart = (first.getUTCDay() + 6) % 7 + 1;
+        if (date === today) cell.className = 'cal-today';
+        if (!count) continue;
+        total += count; active++;
+        if (!best || count > best.count) best = { date, count };
+        cell.dataset.level = d.level;
+        cell.title = `${count} contribution${count === 1 ? '' : 's'}`;
+        cell.setAttribute('aria-label', `${n} ${title}: ${cell.title}`);
+        cell.href = '/#activity';
+        cell.dataset.day = date;
+      }
+      one.appendChild(grid);
+      box.appendChild(one);
+    }
+    out.appendChild(box);
+    const when = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
+    line(!days.size ? 'no colours: the contributions did not load' : !total ? 'nothing on GitHub then' : `${total} contribution${total === 1 ? '' : 's'} on ${active} day${active === 1 ? '' : 's'}${active > 1 ? `, most on ${when(best.date)} (${best.count})` : ''}. pick a day to see it`, 'dim');
+    scrollDown();
+  }
+
+  // a day in cal: over to the heatmap, and its square pressed once it has arrived
+  out.addEventListener('click', (e) => {
+    const day = e.target.closest('a[data-day]')?.dataset.day;
+    if (!day || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    Desk.goWorkspace?.('activity');
+    const t0 = performance.now();
+    let was = null, still = 0;
+    (function look() {
+      const c = document.querySelector(`.contrib-cell[data-date="${day}"]`), r = c?.getBoundingClientRect(), at = r && `${r.top | 0} ${r.left | 0}`;
+      still = r?.width && at === was ? still + 1 : 0;
+      was = at;
+      if (still < 8 && performance.now() - t0 < 2500) return requestAnimationFrame(look);
+      if (!r?.width) return; // from before the year on the heatmap
+      if (r.top < 70 || r.bottom > innerHeight - 20) c.scrollIntoView({ block: 'center', behavior: 'instant' });
+      c.click();
+    })();
+  });
 
   function tree() {
     const p = document.createElement('p');
@@ -975,7 +1054,7 @@
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   function complete() {
     const v = input.value;
     const parts = v.split(/\s+/);
@@ -991,6 +1070,7 @@
       else if (cmd === 'man') pool = ['markart'];
       else if (cmd === 'dust') pool = ['-l', 'random', ...shapes().keys()];
       else if (cmd === 'git') pool = ['log'];
+      else if (cmd === 'cal') pool = MONTHS.map((m) => m.toLowerCase());
       else if (cmd === 'wal') pool = ['-p', '-l', '--link', ...(window.__wall?.list || []).map((u) => window.__wall.name(u).replace(/ /g, '-'))];
       else pool = [...projects.map((p) => p.slug), ...research.map((p) => p.slug), ...pages.map((p) => p.slug)];
     }

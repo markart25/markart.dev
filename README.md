@@ -18,7 +18,7 @@ My personal portfolio site. The whole thing is made of dust: 160,000 dots on one
 |---|---|
 | **Just the dust** | `f` hides the words. |
 | **Light and dark** | The half-circle in the bar, or `d`. It follows the system until you pick one. |
-| **Terminal** | Under the fastfetch on `~` is a small working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` / `cat about.md` (a summary), `tree`, `ls -l projects` and `git log` (dates and commits from `stats.json`), `grep`, `man markart`, `wal -p`/`-l`/`<name>`, `fortune` (real lines quoted from pages on the site), `cowsay`, `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage) and `blackjack` (a port of `blackjack-rust`'s `main.rs` with the same rules and messages; chips kept in localStorage). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
+| **Terminal** | Under the fastfetch on `~` is a small working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` / `cat about.md` (a summary), `tree`, `ls -l projects`, `git log` and `cal` (dates, commits and a calendar in the heatmap's colours, from `stats.json`), `grep`, `man markart`, `wal -p`/`-l`/`<name>`, `fortune` (real lines quoted from pages on the site), `cowsay`, `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage) and `blackjack` (a port of `blackjack-rust`'s `main.rs` with the same rules and messages; chips kept in localStorage). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
 | **Stats** | "open /stats" in the activity section, the `GitHub` line in fastfetch and `stats/` in elsewhere all open `/stats/`: commits by hour and weekday, contributions by month, languages, every repo and the PRs merged upstream, drawn from `stats.json`. Every chart has a "show the numbers" table. |
 | **Demos** | Some pages have a live block (`<figure class="demo">`, scripts in `demos/`): the n-body write-up runs the stage 5 simulation and times it at doubling sizes, the Shannon write-up measures any text three ways, the GPS page has its screen and button, dice-bot answers its real commands, tennis has a `--sigs` slider, `/glare/` runs glare's Rust as WebAssembly, the P vs NP write-up solves random 3-SAT live, the anti-fingerprinting write-up reads the visitor's own browser, and `/homeserver/` shows the machine's uptime from `/server.json` (a static file the container writes when it starts; see `docker/40-server-json.sh`). Each one is a port of the project's own code, and says so. |
 | **Tech stack** | Click a tool in the about section to see which projects and write-ups use it. |
@@ -43,7 +43,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ├── desk.js               # every page: opening pages without a reload, outline + reading progress, bar clock,
 │                         #   search, shortcuts sheet, wallpaper picker, notifications
 ├── home.js               # home: moving between sections and rows (wheel/keys/swipe), counts, uptime, sparklines
-├── term.js               # home: the terminal (incl. snake, blackjack, tree, git log, man, fortune, cowsay)
+├── term.js               # home: the terminal (incl. snake, blackjack, tree, git log, cal, man, fortune, cowsay)
 ├── stack.js              # home: tools → projects (data lives in #stack-map in index.html)
 ├── github.js             # home: contributions (heatmap or line graph, 7 days to lifetime), GitHub tiles and
 │                         #   activity feed (sorted, same-day runs merged)
