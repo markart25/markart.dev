@@ -3,92 +3,151 @@ mste
 
   https://markart.dev/mste/
 
-  mste Python · curses · AUR · MIT A nano-style terminal text editor that
-  borrows its colours from your shell. Zero dependencies, under 800 lines of
-  Python, and it retints itself the moment your ANSI palette changes. View
-  on GitHub AUR package Python curses AUR MIT 775 lines 0 deps mark@mark
-  ~/src/mste mste 0.4.0 File: hello.py [Modified] 1 # hello.py — a tiny
-  greeting 2 from sys import argv 3 4 def greet(name: str) -> None: 5
-  print(f"hello, {name}!") 6 7 if __name__ == "__main__": 8 name = argv[1]
-  if len(argv) > 1 else "world" 9 greet(name) Ln 7, Col 27 ^S Save ^X Quit
-  ^Z Undo ^Y Redo ^A SelAll ^K Cut ^U Paste ^W Search ^G Help
+  Python · curses · AUR · MIT
+
+  A nano-style terminal text editor that borrows its colours from your
+  shell. Zero dependencies, under 800 lines of Python, and it retints itself
+  the moment your ANSI palette changes.
+
+  View on GitHub [1] · AUR package [2]
+
+  Python · curses · AUR · MIT · 775 lines · 0 deps
+
+  [picture: mste as it draws itself: a title bar with the version and 'File:
+  hello.py [Modified]', nine numbered lines of Python, a status line reading
+  'Ln 7, Col 27' and a nano-style help bar at the bottom.]
 
 Why I built it
 --------------
   I like nano. It gets out of the way, the keybindings live at the bottom of
   the screen so I never have to remember them, and quitting takes exactly
-  one keypress. But nano doesn't know about my theme — whenever pywal
-  retints my terminal to match my wallpaper, nano stays beige. mste is what
-  came out of a weekend of wanting an editor that felt like nano and looked
-  like the rest of my rice. It reads only ANSI colour indices, so the moment
-  the terminal palette changes the editor is already wearing the new colours
-  — no config reload, no restart.
+  one keypress. But nano doesn't know about my theme — whenever pywal [3]
+  retints my terminal to match my wallpaper, nano stays beige.
+
+  mste is what came out of a weekend of wanting an editor that felt like
+  nano and looked like the rest of my rice. It reads only ANSI colour
+  indices, so the moment the terminal palette changes the editor is already
+  wearing the new colours — no config reload, no restart.
 
 Watch it run
 ------------
   A real session, 20 seconds long: typing, undo and redo, a search, a save
-  and the help screen. recording · mste 0.4.0 editing notes.txt the real
-  program, not a mock-up play Recorded from the actual editor with its
-  default config. The red here is whatever your terminal calls colour 1; on
-  this page it is drawn in the site’s accent colour.
+  and the help screen.
+
+  [recording, on the page: mste 0.4.0 editing notes.txt]
 
 What it does
 ------------
-  Five things, as well as I could make them: Nano-style keybindings covered
-  Retints with the terminal palette live Save / Save As with unsaved-changes
-  warning solid Search from the cursor on (^W) good Cut / paste a line (^K /
-  ^U) line-only 775 lines of Python 0 deps beyond stdlib 16 ANSI colour
-  slots 2 files to read
+  Five things, as well as I could make them:
+
+  Nano-style keybindings                       covered
+  Retints with the terminal palette            live
+  Save / Save As with unsaved-changes warning  solid
+  Search from the cursor on (^W)               good
+  Cut / paste a line (^K / ^U)                 line-only
+
+  775  lines of Python
+  0    deps beyond stdlib
+  16   ANSI colour slots
+  2    files to read
 
 Keybindings cheat sheet
 -----------------------
   If you've used nano, you already know them. The help bar at the bottom of
   the editor spells out the common ones, and these are the full set shipped
-  today: Ctrl + S Save Ctrl + O Save As Ctrl + X Quit Ctrl + Z Undo Ctrl + Y
-  Redo Ctrl + A Select all Ctrl + K Cut line Ctrl + U Paste line Ctrl + W
-  Search (Where Is) Ctrl + G Help overlay
+  today:
+
+  Ctrl + S  Save
+  Ctrl + O  Save As
+  Ctrl + X  Quit
+  Ctrl + Z  Undo
+  Ctrl + Y  Redo
+  Ctrl + A  Select all
+  Ctrl + K  Cut line
+  Ctrl + U  Paste line
+  Ctrl + W  Search (Where Is)
+  Ctrl + G  Help overlay
 
 How the theming works
 ---------------------
   mste doesn't store hex codes anywhere. It stores integers — the 16 ANSI
   slots that every modern terminal exposes — and asks curses to look them up
   at paint time. So the editor is always rendering with whatever colours the
-  terminal currently holds. 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 0–7 normal
-  8–15 bright On first launch mste drops a config at
-  ~/.config/mste/config.conf. It's tiny on purpose — one slot per UI
-  element: # ~/.config/mste/config.conf # slots 0-15 of the terminal's
-  palette, -1 for its own default [colors] title_bg = 1 title_fg = 0
-  status_bg = 1 status_fg = 0 gutter_bg = -1 gutter_fg = -1 gutter_current =
-  1 selection_bg = 6 selection_fg = 0 Swap any number, save the file,
-  re-open mste — new look. Change your terminal palette with pywal, open
-  mste — new look again, with the same config. That's the whole trick.
+  terminal currently holds.
+
+  0 · 1 · 2 · 3 · 4 · 5 · 6 · 7
+
+  8 · 9 · 10 · 11 · 12 · 13 · 14 · 15
+
+  0–7 normal · 8–15 bright
+
+  On first launch mste drops a config at ~/.config/mste/config.conf. It's
+  tiny on purpose — one slot per UI element:
+
+    # ~/.config/mste/config.conf
+    # slots 0-15 of the terminal's palette, -1 for its own default
+
+    [colors]
+    title_bg = 1
+    title_fg = 0
+    status_bg = 1
+    status_fg = 0
+    gutter_bg = -1
+    gutter_fg = -1
+    gutter_current = 1
+    selection_bg = 6
+    selection_fg = 0
+
+  [picture: The end of that file open in mste, drawn with these numbers: a
+  title bar, 14 numbered lines and a status line. While you are at the
+  selection's numbers, all of it is selected.]
+
+  Swap any number, save the file, re-open mste — new look. Change your
+  terminal palette with pywal, open mste — new look again, with the same
+  config. That's the whole trick.
 
 Install
 -------
-  If it’s Arch, the AUR line below is the quickest way. On any other distro,
-  skip to the pip steps underneath: they work the same everywhere. (A
-  browser can’t tell us which distro you run.) The AUR is Arch-only, so skip
-  the first block and use the pip steps underneath. mste works in any macOS
-  terminal that supports curses. mste needs Python’s curses module, which
-  Python for Windows doesn’t include, and it is only listed as working on
-  Linux and macOS terminals. Run it inside WSL and follow the pip steps
-  there. These are terminal programs, so there is nothing to install on this
-  device. Open this page on a computer when you want to try it. On Arch,
-  it's in the AUR. Any AUR helper picks it up: install $ yay -S mste ::
-  Resolving dependencies... :: Cloning mste build files... ==> Making
-  package: mste 0.4.0-1 ==> Checking runtime dependencies... ==> Package
-  built: mste-0.4.0-1-any.pkg.tar.zst ==> Installed: mste 0.4.0-1 $ mste
-  notes.txt (opens the editor) Prefer pip? The repo installs cleanly too:
-  git clone https://github.com/markart25/mste cd mste pip install --user.
-  mste notes.txt
+  On Arch, it's in the AUR. Any AUR helper picks it up:
+
+    $ yay -S mste
+    :: Resolving dependencies...
+    :: Cloning mste build files...
+    ==> Making package: mste 0.4.0-1
+    ==> Checking runtime dependencies...
+    ==> Package built: mste-0.4.0-1-any.pkg.tar.zst
+    ==> Installed: mste 0.4.0-1
+
+    $ mste notes.txt
+    (opens the editor)
+
+  Prefer pip? The repo installs cleanly too:
+
+    git clone https://github.com/markart25/mste
+    cd mste
+    pip install --user .
+
+    mste notes.txt
 
 What's next
 -----------
   On the shortlist. Nothing promised, but the next weekend it gets picked
-  up: Syntax highlighting via a pluggable rule file (still palette-indexed,
-  no truecolor). Mouse support — click to move the cursor, drag to select.
-  Multi-line selection and cut / copy / paste of a range, not just whole
-  lines. Soft wrap toggle for prose files. A proper :w !cmd -style "pipe
-  buffer through a shell command" prompt. View on GitHub
+  up:
+
+  - Syntax highlighting via a pluggable rule file (still palette-indexed, no
+    truecolor).
+  - Mouse support — click to move the cursor, drag to select.
+  - Multi-line selection and cut / copy / paste of a range, not just whole
+    lines.
+  - Soft wrap toggle for prose files.
+  - A proper :w !cmd-style "pipe buffer through a shell command" prompt.
+
+  View on GitHub [1]
+
+links
+-----
+  [1]  https://github.com/markart25/mste
+  [2]  https://aur.archlinux.org/packages/mste
+  [3]  https://github.com/dylanaraps/pywal
 
   the front page:  curl markart.dev

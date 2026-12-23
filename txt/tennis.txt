@@ -1,44 +1,61 @@
-tennis
-======
+tennis · gurgeous/tennis
+========================
 
   https://markart.dev/tennis/
 
-  tennis · gurgeous/tennis Rust · CLI · Pull request #95 · Merged A small
-  flag in someone else's good tool. I added --sigs to tennis, Adam Doppelt's
-  Rust CLI for printing stylish CSV tables — so tiny values stop collapsing
-  to 0.000. View PR #95 View tennis on GitHub Rust CLI PR #95 Merged Added
-  --sigs gurgeous/tennis tennis turns any CSV into a nicely boxed, aligned,
-  colourised table in your terminal — the ten-times-a-day moment where you
-  want to see a CSV without piping it into a spreadsheet. By default, floats
-  print to --digits 3 (three decimal places), which is fine for money and
-  timings but turns tiny scientific values into a column of 0.000 s. My PR
-  added --sigs N, which uses N significant figures to decide how many
-  decimals to show for small values while leaving the whole-number part of
-  larger values alone.
+  Rust · CLI · Pull request #95 · Merged
+
+  A small flag in someone else's good tool. I added --sigs to tennis [1],
+  Adam Doppelt's Rust CLI for printing stylish CSV tables — so tiny values
+  stop collapsing to 0.000.
+
+  View PR #95 [2] · View tennis on GitHub [1]
+
+  Rust · CLI · PR #95 · Merged · Added --sigs · gurgeous/tennis
+
+  tennis [1] turns any CSV into a nicely boxed, aligned, colourised table in
+  your terminal — the ten-times-a-day moment where you want to see a CSV
+  without piping it into a spreadsheet. By default, floats print to --digits
+  3 (three decimal places), which is fine for money and timings but turns
+  tiny scientific values into a column of 0.000s. My PR added --sigs N,
+  which uses N significant figures to decide how many decimals to show for
+  small values while leaving the whole-number part of larger values alone.
 
 What it does
 ------------
   Here's the same CSV printed twice: the default first, then the same
-  command with --sigs 3. Before · tennis measurements.csv $ tennis
-  measurements.csv ╭──────────────┬─────────┬─────────────────┬────────────╮
-  │ sample │ mass_kg │ half_life_s │ conc_mol_L │
-  ├──────────────┼─────────┼─────────────────┼────────────┤ │ carbon-14 │
-  0.000 │ 180,972,000,000 │ 0.000 │ │ potassium-40 │ 0.000 │ 39,456,000,000
-  │ 0.000 │ │ uranium-238 │ 0.000 │ 141,120,000,000 │ 0.000 │ │ tritium │
-  0.000 │ 388,800,000 │ 0.000 │ │ radium-226 │ 0.000 │ 50,467,680,000 │
-  0.000 │ ╰──────────────┴─────────┴─────────────────┴────────────╯ Default
-  --digits 3 wipes out everything below 10⁻³. After · tennis
-  measurements.csv --sigs 3 $ tennis measurements.csv --sigs 3
-  ╭──────────────┬───────────────┬─────────────────┬────────────╮ │ sample │
-  mass_kg │ half_life_s │ conc_mol_L │
-  ├──────────────┼───────────────┼─────────────────┼────────────┤ │
-  carbon-14 │ 0.0000000234 │ 180,972,000,000 │ 0.000123 │ │ potassium-40 │
-  0.0000000665 │ 39,456,000,000 │ 0.0000988 │ │ uranium-238 │ 0.000000395 │
-  141,120,000,000 │ 0.00000456 │ │ tritium │ 0.00000000501 │ 388,800,000 │
-  0.000235 │ │ radium-226 │ 0.000000226 │ 50,467,680,000 │ 0.0000313 │
-  ╰──────────────┴───────────────┴─────────────────┴────────────╯ Tiny
-  values get detail; the whole-number half-life column (an int column) is
-  left alone.
+  command with --sigs 3.
+
+  Before · tennis measurements.csv
+
+    $ tennis measurements.csv
+    ╭──────────────┬─────────┬─────────────────┬────────────╮
+    │ sample       │ mass_kg │ half_life_s     │ conc_mol_L │
+    ├──────────────┼─────────┼─────────────────┼────────────┤
+    │ carbon-14    │   0.000 │ 180,972,000,000 │      0.000 │
+    │ potassium-40 │   0.000 │  39,456,000,000 │      0.000 │
+    │ uranium-238  │   0.000 │ 141,120,000,000 │      0.000 │
+    │ tritium      │   0.000 │     388,800,000 │      0.000 │
+    │ radium-226   │   0.000 │  50,467,680,000 │      0.000 │
+    ╰──────────────┴─────────┴─────────────────┴────────────╯
+
+  Default --digits 3 wipes out everything below 10⁻³.
+
+  After · tennis measurements.csv --sigs 3
+
+    $ tennis measurements.csv --sigs 3
+    ╭──────────────┬───────────────┬─────────────────┬────────────╮
+    │ sample       │ mass_kg       │ half_life_s     │ conc_mol_L │
+    ├──────────────┼───────────────┼─────────────────┼────────────┤
+    │ carbon-14    │  0.0000000234 │ 180,972,000,000 │   0.000123 │
+    │ potassium-40 │  0.0000000665 │  39,456,000,000 │  0.0000988 │
+    │ uranium-238  │   0.000000395 │ 141,120,000,000 │ 0.00000456 │
+    │ tritium      │ 0.00000000501 │     388,800,000 │   0.000235 │
+    │ radium-226   │   0.000000226 │  50,467,680,000 │  0.0000313 │
+    ╰──────────────┴───────────────┴─────────────────┴────────────╯
+
+  Tiny values get detail; the whole-number half-life column (an int column)
+  is left alone.
 
 Why significant figures
 -----------------------
@@ -47,63 +64,104 @@ Why significant figures
   trims the decimals, and the whole-number part is never rounded away:
   12345.678 becomes 12,346, not 12,300. The maintainer wanted it that way,
   because a table that quietly turns 123,456.7 into 123,500 is hiding real
-  data. The one edge case worth knowing: 9.996 --sigs 3 rounds to 10.0
-  (three sig figs after the round-up) rather than 10.00. That's the fix the
-  maintainer suggested in review — compute the exponent after rounding, not
-  before. Try it The function from the PR, running on the numbers quoted
-  above. Drag --sigs from 1 to 6 (the range the flag accepts), or add a
-  number of your own. live · --sigs 3 the same rounding as sig_digits()
-  --sigs 3 in the CSV default (--digits 3) with --sigs decimals used add
+  data.
+
+  The one edge case worth knowing: 9.996 --sigs 3 rounds to 10.0 (three sig
+  figs after the round-up) rather than 10.00. That's the fix the maintainer
+  suggested in review — compute the exponent after rounding, not before.
+
+  Try it
+  ~~~~~~
+
+  The function from the PR, running on the numbers quoted above. Drag --sigs
+  from 1 to 6 (the range the flag accepts), or add a number of your own.
+
+  [live, on the page: --sigs 3]
 
 The change at a glance
 ----------------------
-  +99 / −9 lines, 13 files 3 → 1 commits, squash-merged 1 review round
-  Merged PR #95 status Most of the diff is plumbing — argument parsing, help
-  text, docs, a table-driven unit test ( test_sig_digits ) and a bats smoke
-  test. The actual sig_digits() function lives in src/middleware/format.rs
-  and is about eight lines.
+  +99 / −9  lines, 13 files
+  3 → 1     commits, squash-merged
+  1         review round
+  Merged    PR #95 status
+
+  Most of the diff is plumbing — argument parsing, help text, docs, a
+  table-driven unit test (test_sig_digits) and a bats smoke test. The actual
+  sig_digits() function lives in src/middleware/format.rs and is about eight
+  lines.
 
 --sigs vs --digits
 ------------------
   tennis has two flags for controlling how floats print. They're mutually
   exclusive — conflicts_with = "digits" was in the first version of the PR.
-  --sigs N --digits N (default 3) Tiny values (e.g. 0.0000234 ) Readable:
-  0.0000234 Collapse to 0.000 Large values (e.g. 12345.678 ) Whole part
-  kept: 12,346 12,345.678 Decimal places Vary per value Fixed for the column
-  Int & percent columns Unchanged Unchanged Best for Columns with lots of
-  small values Money, times, similar-sized values If you need every digit
-  regardless, --vanilla turns off number formatting entirely.
+
+                           --sigs N                 --digits N (default 3)
+  -----------------------  -----------------------  ------------------------
+  Tiny values (e.g.        Readable: 0.0000234      Collapse to 0.000
+  0.0000234)
+  Large values (e.g.       Whole part kept: 12,346  12,345.678
+  12345.678)
+  Decimal places           Vary per value           Fixed for the column
+  Int & percent columns    Unchanged                Unchanged
+  Best for                 Columns with lots of     Money, times,
+                           small values             similar-sized values
+
+  If you need every digit regardless, --vanilla turns off number formatting
+  entirely.
 
 How it went
 -----------
-  PR #95 · add --sigs for significant figures I opened issue #94 first and
-  proposed the idea. The maintainer liked it, suggested the name --sigs, and
-  we talked through how big numbers should round. I argued for textbook sig
-  figs ( 123,500 ); he preferred leaving the whole part alone ( 123,457 ),
-  and we went with his version. The PR got one review — "looks great, just a
-  couple of minor suggestions" — and was squash-merged after I accepted
-  both. Round, then measure. First version computed the exponent before
-  rounding, so 9.996 --sigs 3 produced 10.00 (four digits). The fix: format
-  in scientific notation first, round there, then convert back — giving the
-  correct 10.0. Cap decimals at 12. Without a cap, an input like 1e-300
-  would produce a cell three hundred characters wide. Twelve is a sensible
-  upper bound for anything you'd read on a terminal.
+  PR #95 · add --sigs for significant figures
+
+  I opened issue #94 [3] first and proposed the idea. The maintainer liked
+  it, suggested the name --sigs, and we talked through how big numbers
+  should round. I argued for textbook sig figs (123,500); he preferred
+  leaving the whole part alone (123,457), and we went with his version. The
+  PR got one review — "looks great, just a couple of minor suggestions" —
+  and was squash-merged after I accepted both.
+
+  - Round, then measure. First version computed the exponent before
+    rounding, so 9.996 --sigs 3 produced 10.00 (four digits). The fix:
+    format in scientific notation first, round there, then convert back —
+    giving the correct 10.0.
+
+  - Cap decimals at 12. Without a cap, an input like 1e-300 would produce a
+    cell three hundred characters wide. Twelve is a sensible upper bound for
+    anything you'd read on a terminal.
 
 What I learned
 --------------
-  Open the issue before you open the editor. A few things stuck with me from
-  this one: Agree the design in the issue. The naming and the big-number
-  behaviour were both settled in #94 before I wrote a line of code. Saved a
-  round of review. Keep the diff small. One flag, one helper, tests that
-  mirror the shape of the existing ones. The PR was easier to review than to
-  write. Read AGENTS.md first. tennis's contributor guidance lives in
-  AGENTS.md at the root — test patterns, commit style, how to run bats.
-  Matching the house style made the review frictionless. Accept the review.
-  Both of the maintainer's suggestions were better than what I had —
-  rounding before measuring was a genuine bug, and the cap at 12 decimals
-  was something I hadn't thought about. Not every suggestion is wrong just
-  because you wrote the thing. Credit: tennis is the work of Adam Doppelt
-  (gurgeous). I added one flag; he built the thing. If you work with CSVs in
-  the terminal, go star the repo. View the PR
+  Open the issue before you open the editor.
+
+  A few things stuck with me from this one:
+
+  - Agree the design in the issue. The naming and the big-number behaviour
+    were both settled in #94 [3] before I wrote a line of code. Saved a
+    round of review.
+
+  - Keep the diff small. One flag, one helper, tests that mirror the shape
+    of the existing ones. The PR was easier to review than to write.
+
+  - Read AGENTS.md first. tennis's contributor guidance lives in AGENTS.md
+    at the root — test patterns, commit style, how to run bats. Matching the
+    house style made the review frictionless.
+
+  - Accept the review. Both of the maintainer's suggestions were better than
+    what I had — rounding before measuring was a genuine bug, and the cap at
+    12 decimals was something I hadn't thought about. Not every suggestion
+    is wrong just because you wrote the thing.
+
+  Credit: tennis is the work of Adam Doppelt (gurgeous) [4]. I added one
+  flag; he built the thing. If you work with CSVs in the terminal, go star
+  the repo [1].
+
+  View the PR [2]
+
+links
+-----
+  [1]  https://github.com/gurgeous/tennis
+  [2]  https://github.com/gurgeous/tennis/pull/95
+  [3]  https://github.com/gurgeous/tennis/issues/94
+  [4]  https://github.com/gurgeous
 
   the front page:  curl markart.dev

@@ -1,37 +1,65 @@
-unixporn-dots
-=============
+unixporn-dots · gallery
+=======================
 
   https://markart.dev/unixporn-dots/
 
-  unixporn-dots · gallery Hyprland · dotfiles · Pull request #62 · Merged My
-  rice in someone else’s gallery. I submitted markdots, my Hyprland
-  dotfiles, to unixporn-dots, a collection of dotfiles and icons from the
-  r/unixporn community. View PR #62 Visit the gallery Hyprland Waybar
-  pywal16 PR #62 Merged unixporn-dots The thumbnail I submitted
+  Hyprland · dotfiles · Pull request #62 · Merged
+
+  My rice in someone else’s gallery. I submitted markdots [1], my Hyprland
+  dotfiles, to unixporn-dots [2], a collection of dotfiles and icons from
+  the r/unixporn community.
+
+  View PR #62 [3] · Visit the gallery [2]
+
+  Hyprland · Waybar · pywal16 · PR #62 · Merged · unixporn-dots
+
+  [picture: The submitted screenshot: a Hyprland desktop in blues, with
+  ASCII art panels, a fastfetch block, a large 11:02 clock and circuit-style
+  line art over an anime wallpaper with fish.]
+
+  The thumbnail I submitted
 
 What I submitted
 ----------------
   Submissions are pull requests that follow the gallery’s “Share your work”
   template: you pick a category (mine was dotfiles/rice) and add a folder
   with a manifest.yaml and a thumbnail. Mine went in
-  assets/dotfiles/markdots/: unixporn-dots.github.io $ cat
-  assets/dotfiles/markdots/manifest.yaml author: markart25 title: markdots
-  description: my arch linux Hyprland setup with waybar, hyprlock, pywal16
-  and custom wallpaper scripts. an install guide is included link:
-  https://github.com/markart25/markdots wm: Hyprland tags: ['Hyprland',
-  'Waybar', 'pywal16']
+  assets/dotfiles/markdots/:
+
+    $ cat assets/dotfiles/markdots/manifest.yaml
+    author: markart25
+    title: markdots
+    description: my arch linux Hyprland setup with waybar, hyprlock, pywal16 and custom wallpaper scripts. an install guide is included
+    link:  https://github.com/markart25/markdots
+    wm: Hyprland
+    tags: ['Hyprland', 'Waybar', 'pywal16']
 
 How it went
 -----------
-  PR #62 · 4 June 2026 I did it all on GitHub’s website: five commits in
-  five minutes to add the manifest, delete one I’d put in the wrong folder,
-  create it again under markdots/, upload the screenshot and rename it to
-  thumbnail.png. I opened the PR at 20:00 UK time. The maintainer couldn’t
-  see the image at first, found the problem and fixed it, then merged it at
-  20:17, seventeen minutes after I opened it. I can see that it got deleted
-  on commit 8296d47. I have fixed it for you. armoredvortex, reviewing PR
-  #62 Credit: unixporn-dots is run by its maintainers and fed by the
-  r/unixporn community; armoredvortex reviewed and merged this one. The rice
-  itself, with the install guide, is on the markdots page. View the PR
+  PR #62 · 4 June 2026
+
+  I did it all on GitHub’s website: five commits in five minutes to add the
+  manifest, delete one I’d put in the wrong folder, create it again under
+  markdots/, upload the screenshot and rename it to thumbnail.png. I opened
+  the PR at 20:00 UK time. The maintainer couldn’t see the image at first,
+  found the problem and fixed it, then merged it at 20:17, seventeen minutes
+  after I opened it.
+
+  > I can see that it got deleted on commit 8296d47 [4]. I have fixed it for
+  > you. armoredvortex, reviewing PR #62
+
+  Credit: unixporn-dots is run by its maintainers and fed by the r/unixporn
+  community; armoredvortex [5] reviewed and merged this one. The rice
+  itself, with the install guide, is on the markdots page [1].
+
+  View the PR [3]
+
+links
+-----
+  [1]  https://markart.dev/markdots/
+  [2]  https://unixporn-dots.github.io
+  [3]  https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62
+  [4]  https://github.com/unixporn-dots/unixporn-dots.github.io/commit/8296d47ca84dcbe7c93eaa7e879fb27bc3dafaa4
+  [5]  https://github.com/armoredvortex
 
   the front page:  curl markart.dev

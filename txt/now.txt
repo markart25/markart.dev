@@ -3,30 +3,52 @@ now
 
   https://markart.dev/now/
 
-  now What I’m actually working on at the moment This is a /now page — a
-  short, honest list of what I’m giving my attention to right now. Updated
-  when something real changes, not on a schedule. updated Dec 2026 Studying
+  What I’m actually working on at the moment
+
+  This is a /now page [1] — a short, honest list of what I’m giving my
+  attention to right now. Updated when something real changes, not on a
+  schedule.
+
+  updated Dec 2026
 
 Rust, properly this time
 ------------------------
+  Studying
+
   Working through The Rust Programming Language end-to-end instead of
-  bouncing between tutorials. blackjack-rust was my first bigger Rust
+  bouncing between tutorials. blackjack-rust [2] was my first bigger Rust
   project; the next thing I write in it will be less panicky with lifetimes.
-  School
 
 GCSE year — maths, CS, triple science, DT
 -----------------------------------------
+  School
+
   In the middle of GCSEs. Plan is double maths, physics and CS at A-level,
-  then something in that direction after. More on the about section. Reading
+  then something in that direction after. More on the about section [3].
 
 The Rust Programming Language & Chainsaw Man
 --------------------------------------------
-  One is for the Rust push above. The other is because I like it. Playing
+  Reading [4]
+
+  One is for the Rust push above. The other is because I like it.
 
 Ultrakill and Haste
 -------------------
+  Playing [5]
+
   Both fast, both honest about being fast. Haste has the most satisfying
-  running system I’ve ever felt in a game. Inspired by Derek Sivers’ /now
-  page, and the hundreds of other people who’ve made one since.
+  running system I’ve ever felt in a game.
+
+  Inspired by Derek Sivers’ /now page [6], and the hundreds of other people
+  who’ve made one since.
+
+links
+-----
+  [1]  https://nownownow.com/about
+  [2]  https://markart.dev/blackjack-rust/
+  [3]  https://markart.dev/#about
+  [4]  https://markart.dev/shelf/#reading
+  [5]  https://markart.dev/shelf/#playing
+  [6]  https://sive.rs/now
 
   the front page:  curl markart.dev

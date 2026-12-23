@@ -3,68 +3,104 @@ dice-bot
 
   https://markart.dev/dice-bot/
 
-  dice-bot Python · discord.py · Docker · Self-hosted !dice !twodice
-  !coinflip !dicesides !dicemm + more A tiny self-hosted Discord bot that
-  rolls dice, flips coins and runs a handful of inside-joke commands for a
-  small group of friends. Written in an afternoon with discord.py, packaged
-  in Docker, and sitting on my home server where it has been running for
-  months with no babysitting. View on GitHub Install guide Python discord.py
-  Docker dotenv Self-hosted
+  Python · discord.py · Docker · Self-hosted
+
+  A tiny self-hosted Discord bot that rolls dice, flips coins and runs a
+  handful of inside-joke commands for a small group of friends. Written in
+  an afternoon with discord.py, packaged in Docker, and sitting on my home
+  server where it has been running for months with no babysitting.
+
+  View on GitHub [1] · Install guide [2]
+
+  Python · discord.py · Docker · dotenv · Self-hosted
 
 In action
 ---------
   A mocked-up slice of what it looks like in the server — a plain !dice, a
-  coinflip and a custom-sided roll. dice mark Today at 20:14 !dice dice-bot
-  BOT Today at 20:14 @mark mate you rolled a 4 nice one mark Today at 20:15
-  !coinflip dice-bot BOT Today at 20:15 @mark mate you flipped a head nice
-  one elkin Today at 20:17 !dicesides 20 dice-bot BOT Today at 20:17 @elkin
-  rolled a 20 sided dice, mate you rolled a 17 nice one mark Today at 20:22
-  !dicesides 0 dice-bot BOT Today at 20:22 @mark i cant roll a 0 sided dice
-  bro Try it Type a command below. The replies are the bot's own, word for
-  word, and the checks run in the same order as in main.py; only the dice
-  are rolled here instead of on my server. dice !dice !twodice !coinflip
-  !dicesides 20 !dicemm 5 10 !dicesides 0
+  coinflip and a custom-sided roll.
+
+  mark      !dice
+  dice-bot  @mark mate you rolled a 4 nice one
+  mark      !coinflip
+  dice-bot  @mark mate you flipped a head nice one
+  elkin     !dicesides 20
+  dice-bot  @elkin rolled a 20 sided dice, mate you rolled a 17 nice one
+  mark      !dicesides 0
+  dice-bot  @mark i cant roll a 0 sided dice bro
+
+  Try it
+  ~~~~~~
+
+  Type a command below. The replies are the bot's own, word for word, and
+  the checks run in the same order as in main.py; only the dice are rolled
+  here instead of on my server.
+
+  [live, on the page]
 
 Supported commands
 ------------------
-  Every command uses the! prefix. The parser is as dumb as it looks — one
+  Every command uses the ! prefix. The parser is as dumb as it looks — one
   command per message, args split on spaces, friendly error messages when
-  you give it something silly. !dice Rolls a single six-sided die. !twodice
-  Rolls two d6s and shows both faces plus the total. !dicesides N Rolls an
-  N-sided die. Rejects 0, 1, negatives and anything above a million. !dicemm
-  min max Rolls a number between min and max. Complains if min ≥ max.
-  !coinflip Heads or tails. That's it. !job Posts two job-board links. For
-  when someone needs a hint. !mark Pings me, says the bot's creator is cool.
-  I wrote the bot. + a few more Private inside jokes between me and the
-  regulars. Nothing shareable.
+  you give it something silly.
+
+  !dice            Rolls a single six-sided die.
+  !twodice         Rolls two d6s and shows both faces plus the total.
+  !dicesides N     Rolls an N-sided die. Rejects 0, 1, negatives and
+                   anything above a million.
+  !dicemm min max  Rolls a number between min and max. Complains if min ≥
+                   max.
+  !coinflip        Heads or tails. That's it.
+  !job             Posts two job-board links. For when someone needs a hint.
+  !mark            Pings me, says the bot's creator is cool. I wrote the
+                   bot.
+  + a few more     Private inside jokes between me and the regulars. Nothing
+                   shareable.
 
 Where it runs
 -------------
   One Python file, one Dockerfile, one .env with the bot token. The
   container sits on my home server and talks to Discord's gateway over
-  WebSocket. Discord gateway websocket · message & members intents ↑↓
-  dice-bot container Python · discord.py · one file ↑ Docker restart:
-  unless-stopped ↑ Home server Linux · always on
+  WebSocket.
+
+  Discord gateway     websocket · message & members intents
+  ↑↓
+  dice-bot container  Python · discord.py · one file
+  ↑
+  Docker              restart: unless-stopped
+  ↑
+  Home server         Linux · always on
 
 Facts
 -----
-  1 Python file 10 commands 0 databases months uptime between reboots
+  1       Python file
+  10      commands
+  0       databases
+  months  uptime between reboots
 
 Install on your own server
 --------------------------
   Full setup — cloning the repo, filling in DISCORD_TOKEN, the Dockerfile
   and the required Discord developer-portal intents — lives in the README.
-  Install guide on GitHub
+
+  Install guide on GitHub [1]
 
 Notes
 -----
   The bot stores nothing — no database, no per-server config, no history.
   Every roll is a one-shot random.randint inside a command handler, logged
-  to discord.log for debugging and that's it. Discord's message content and
-  server members intents are privileged: they have to be enabled in the
-  developer portal before the bot can see commands or look up the member IDs
-  that !mark and the inside-joke pings use. Easy to miss the first time.
+  to discord.log for debugging and that's it.
+
+  Discord's message content and server members intents are privileged: they
+  have to be enabled in the developer portal before the bot can see commands
+  or look up the member IDs that !mark and the inside-joke pings use. Easy
+  to miss the first time.
+
   Small, silly, boring enough to just keep running. If you want to pick it
-  apart or run your own — view it on GitHub
+  apart or run your own — view it on GitHub [1]
+
+links
+-----
+  [1]  https://github.com/markart25/dice-bot
+  [2]  https://github.com/markart25/dice-bot#install
 
   the front page:  curl markart.dev

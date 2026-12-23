@@ -3,31 +3,51 @@ devices
 
   https://markart.dev/devices/
 
-  devices What I run on A quick tour of the machines I use day to day and
-  what's on each of them.
+  What I run on
+
+  A quick tour of the machines I use day to day and what's on each of them
+  [1].
 
 HP Envy — main laptop
 ---------------------
-  CPU Intel Core Ultra 7 155U OS Arch Linux WM Hyprland (Lua config), plus
-  vxwm and a bspwm setup in progress Terminal kitty with zsh and fish Bar /
-  launcher / notifications waybar, wofi, mako Theming pywal16, amber/dark
-  aesthetic Dotfiles markdots
+  CPU                             Intel Core Ultra 7 155U
+  OS                              Arch Linux
+  WM                              Hyprland (Lua config), plus vxwm and a
+                                  bspwm setup in progress
+  Terminal                        kitty with zsh and fish
+  Bar / launcher / notifications  waybar, wofi, mako
+  Theming                         pywal16, amber/dark aesthetic
+  Dotfiles                        markdots [2]
 
 MacBook Air A1465
 -----------------
-  OS Gentoo Linux (systemd), replacing an earlier OpenBSD install DE / WM
-  KDE Plasma and vxwm (dwm fork) Privilege escalation doas instead of sudo
-  Install took about 3 hours end to end
+  OS                    Gentoo Linux (systemd), replacing an earlier OpenBSD
+                        install
+  DE / WM               KDE Plasma and vxwm (dwm fork)
+  Privilege escalation  doas instead of sudo
+  Install               took about 3 hours end to end
 
 Gaming PC
 ---------
-  OS Windows — kept around for games and anti-cheat that won't run on Linux
+  OS  Windows — kept around for games and anti-cheat that won't run on Linux
 
 HP Omen — home server
 ---------------------
-  Hardware an older HP Omen laptop from around 2020, sitting on a shelf with
-  the lid shut OS Debian Services Docker managed with Portainer — Nextcloud,
-  Vaultwarden, nginx-proxy-manager, Cloudflare DDNS, a mail server, the dice
-  bot and markart.dev more on the home server page →
+  Hardware  an older HP Omen laptop from around 2020, sitting on a shelf
+            with the lid shut
+  OS        Debian
+  Services  Docker managed with Portainer — Nextcloud, Vaultwarden,
+            nginx-proxy-manager, Cloudflare DDNS, a mail server, the dice
+            bot [3] and markart.dev [4]
+
+  more on the home server page → [5]
+
+links
+-----
+  [1]  https://markart.dev/uses/
+  [2]  https://markart.dev/markdots/
+  [3]  https://markart.dev/dice-bot/
+  [4]  https://markart.dev/markart-dev/
+  [5]  https://markart.dev/homeserver/
 
   the front page:  curl markart.dev

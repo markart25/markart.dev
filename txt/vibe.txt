@@ -3,14 +3,25 @@ vibe
 
   https://markart.dev/vibe/
 
-  vibe Python · curses · Linux · macOS Keeps your machine awake while Claude
-  Code works. A terminal app that holds a sleep lock for exactly as long as
-  the work needs it: on a timer, until a time of day, until Claude Code is
-  done, until a process exits, or for as long as a command runs. It can
-  message your phone when a Claude finishes or needs your OK. One Python
-  file, no dependencies. View on GitHub How the lock works ↓ Python curses
-  Linux + macOS standard library only ~3.5k LOC 77 tests A 1h 30m timer. The
-  Claude Code session in the table is the one that was updating this page.
+  Python · curses · Linux · macOS
+
+  Keeps your machine awake while Claude Code works. A terminal app that
+  holds a sleep lock for exactly as long as the work needs it: on a timer,
+  until a time of day, until Claude Code is done, until a process exits, or
+  for as long as a command runs. It can message your phone when a Claude
+  finishes or needs your OK. One Python file, no dependencies.
+
+  View on GitHub [1]
+
+  Python · curses · Linux + macOS · standard library only · ~3.5k LOC · 77
+  tests
+
+  [picture: vibe's TUI in kitty: the VIBE logo, a green AWAKE badge, a large
+  pixel-font countdown reading 01:29:57, rows of buttons including phone:
+  on, and a table listing one Claude Code session that is working.]
+
+  A 1h 30m timer. The Claude Code session in the table is the one that was
+  updating this page.
 
 The problem
 -----------
@@ -18,32 +29,38 @@ The problem
   laptop’s idle timer suspends the machine, and the agent freezes mid-task.
   The usual fixes are blunt: turn off sleep in your settings and forget to
   turn it back on, or run caffeinate / systemd-inhibit by hand and guess how
-  long you need. vibe holds the lock for exactly as long as the work needs
-  it. When vibe stops, the lock goes with it, however vibe stops.
+  long you need.
+
+  vibe holds the lock for exactly as long as the work needs it. When vibe
+  stops, the lock goes with it, however vibe stops.
 
 Ways to stay awake
 ------------------
-  Mode Run vibe with Lets the machine sleep when Timer 2h, 90m, 1:30 the
-  time’s up, with a notification 5 minutes before so you can add more Until
-  a time @18:30, 6pm that time of day comes round Infinite inf you stop it
-  Claude claude Claude Code is done, or every session has been waiting for
-  you for 10 minutes Process --pid 4242, --pid cargo that PID exits, or
-  every process with that name Wrapped command -- make build the command
-  finishes (vibe exits with its exit code) Running vibe on its own opens the
-  TUI: a pixel-font countdown, an animated logo and buttons for all of the
-  above, by keyboard or mouse. It adapts to any terminal size, down to a
-  tiny fallback view.
+  Mode             Run vibe with            Lets the machine sleep when
+  ---------------  -----------------------  --------------------------------
+  Timer            2h, 90m, 1:30            the time’s up, with a
+                                            notification 5 minutes before so
+                                            you can add more
+  Until a time     @18:30, 6pm              that time of day comes round
+  Infinite         inf                      you stop it
+  Claude           claude                   Claude Code is done, or every
+                                            session has been waiting for you
+                                            for 10 minutes
+  Process          --pid 4242, --pid cargo  that PID exits, or every process
+                                            with that name
+  Wrapped command  -- make build            the command finishes (vibe exits
+                                            with its exit code)
+
+  Running vibe on its own opens the TUI: a pixel-font countdown, an animated
+  logo and buttons for all of the above, by keyboard or mouse. It adapts to
+  any terminal size, down to a tiny fallback view.
 
 Build your command
 ------------------
   Pick what you want and copy the line. Every option here is a real argument
   of vibe, and the page checks durations and times the same way vibe does.
-  live · command builder built from vibe’s own options stay awake for a set
-  time until a time of day until Claude Code is done while a command runs
-  until a process exits until I stop it how long until command PID or name
-  screen as in my config keep it on let it turn off when it ends as in my
-  config do nothing sleep lock stop below battery % warn before the end wait
-  after Claude exits phone alerts (ntfy URL) no TUI vibe 2h copy
+
+  [live, on the page: command builder]
 
 Claude mode
 -----------
@@ -52,80 +69,119 @@ Claude mode
   a vibe hook command to Claude Code’s settings for its session, prompt,
   tool-call, stop and notification events. Each Claude process then writes
   one small JSON file saying whether it’s working or waiting for you, so a
-  session left at the prompt overnight doesn’t keep the laptop awake. A
-  Claude stuck on a permission prompt (“Do you want to proceed?”) or a
+  session left at the prompt overnight doesn’t keep the laptop awake.
+
+  A Claude stuck on a permission prompt (“Do you want to proceed?”) or a
   question counts as waiting too, and the table shows it as needs your OK.
   Leave it unanswered for 10 minutes and the machine sleeps, the same as an
   unanswered prompt. Every tool call marks a Claude as working, and a
-  compaction in the middle of a turn doesn’t count as waiting. Suspending a
-  Claude with Ctrl-Z fires no hook, so vibe checks the process itself. A
-  suspended Claude shows as ⏸ suspended, is listed last in the table, and
-  counts for nothing: it can’t work or answer, so it neither keeps the
-  machine awake nor counts as waiting, and it sends no phone message. fg
-  brings it back to whatever it was doing. If a session crashes without
-  saying goodbye, vibe notices the process is gone and drops its file.
-  Detection matches the claude CLI and the npm package, not the desktop app.
-  ~ $ vibe hooks hooks: installed in ~/.claude/settings.json claude 378848 ●
-  working for 4m 38s ~/coding/markart.dev $ vibe status vibe 378118 tui
-  awake · until Claude Code is done $ vibe statusline ☕ awake · ◆ claude
+  compaction in the middle of a turn doesn’t count as waiting.
+
+  Suspending a Claude with Ctrl-Z fires no hook, so vibe checks the process
+  itself. A suspended Claude shows as ⏸ suspended, is listed last in the
+  table, and counts for nothing: it can’t work or answer, so it neither
+  keeps the machine awake nor counts as waiting, and it sends no phone
+  message. fg brings it back to whatever it was doing.
+
+  If a session crashes without saying goodbye, vibe notices the process is
+  gone and drops its file. Detection matches the claude CLI and the npm
+  package, not the desktop app.
+
+    $ vibe hooks
+    hooks: installed in ~/.claude/settings.json
+    claude 378848   ● working          for 4m 38s   ~/coding/markart.dev
+
+    $ vibe status
+    vibe 378118   tui       awake · until Claude Code is done
+
+    $ vibe statusline
+    ☕ awake · ◆ claude
+
   vibe statusline install puts that last line in Claude Code’s own status
   line, refreshed every 5 seconds. If you already have a status line, vibe
   leaves it alone and tells you to print vibe statusline from yours.
 
 Phone messages
 --------------
-  Give vibe an ntfy topic URL ( push in the config) and it sends session-end
-  and battery alerts to your phone. With the Claude hooks installed, your
-  phone also gets a message for each Claude the moment it finishes or stops
-  at a permission prompt or question, naming the chat and its folder: Claude
-  “Fix the nav” in ~/coding/site is done — waiting for you Claude “Fix the
-  nav” in ~/coding/site needs your permission All 2 Claude sessions (site:
-  Fix the nav, api: Auth) are waiting for you The name is the one Claude
-  Code shows, which /rename changes. This works in any mode, as long as vibe
-  is open, and vibe test-push checks the setup. At the computer anyway? The
-  phone button ( n ) turns the messages off for every Claude, and SAVE keeps
-  them off. To silence just one chat, press a for the list of Claudes, pick
-  it and press enter. It stays muted when you resume it or restart vibe,
-  until you unmute it; /clear starts a new, unmuted chat. Messages about
-  vibe itself, like a session ending or a low battery, still come.
+  Give vibe an ntfy [2] topic URL (push in the config) and it sends
+  session-end and battery alerts to your phone. With the Claude hooks
+  installed, your phone also gets a message for each Claude the moment it
+  finishes or stops at a permission prompt or question, naming the chat and
+  its folder:
+
+  - Claude “Fix the nav” in ~/coding/site is done — waiting for you
+  - Claude “Fix the nav” in ~/coding/site needs your permission
+  - All 2 Claude sessions (site: Fix the nav, api: Auth) are waiting for you
+
+  The name is the one Claude Code shows, which /rename changes. This works
+  in any mode, as long as vibe is open, and vibe test-push checks the setup.
+
+  At the computer anyway? The phone button (n) turns the messages off for
+  every Claude, and SAVE keeps them off. To silence just one chat, press a
+  for the list of Claudes, pick it and press enter. It stays muted when you
+  resume it or restart vibe, until you unmute it; /clear starts a new,
+  unmuted chat. Messages about vibe itself, like a session ending or a low
+  battery, still come.
 
 History
 -------
   vibe log lists past sessions by day: when each started and ended, how long
   the machine stayed awake, what it was waiting for and how it ended. g
   shows the same in the TUI. These are mine from the day it got the feature:
-  ~ $ vibe log Mon 14 Dec awake 14m 52s 21:10 → 21:22 11m 47s ∞ vibe closed
-  21:09 → 21:09 3s Claude Code vibe closed 21:06 → 21:09 3m 4s Claude Code
-  stopped by you It keeps the last 1000 sessions in
-  ~/.local/state/vibe/history.jsonl; vibe log 50 or vibe log all shows more.
+
+    $ vibe log
+    Mon 14 Dec                                            awake 14m 52s
+      21:10 → 21:22  11m 47s  ∞                       vibe closed
+      21:09 → 21:09       3s  Claude Code             vibe closed
+      21:06 → 21:09    3m 4s  Claude Code             stopped by you
+
+  It keeps the last 1000 sessions in ~/.local/state/vibe/history.jsonl; vibe
+  log 50 or vibe log all shows more.
 
 How the lock works
 ------------------
-  Linux macOS Sleep lock systemd-inhibit --what=sleep:handle-lid-switch
-  (adds idle with the screen on) caffeinate -i -s (adds -d with the screen
-  on) Why it can’t outlive vibe the inhibitor’s child reads a pipe vibe
-  holds open, so it exits as soon as vibe dies caffeinate -w <vibe’s pid>
-  exits with vibe Battery /sys/class/power_supply pmset -g batt Sleep / lock
-  at the end systemctl suspend / loginctl lock-session pmset sleepnow /
-  pmset displaysleepnow On Linux, the thing holding the lock is cat, reading
-  from a pipe that vibe keeps open: systemd-inhibit
-  --what=sleep:handle-lid-switch --who=vibe \ --why="vibe: keeping Claude
-  Code alive" --mode=block cat If vibe dies in any way, even kill -9, the
-  pipe closes, cat exits, systemd-inhibit exits and the lock goes with it.
-  Nothing can be left behind keeping the machine awake. Timers count on a
-  clock that keeps going while the machine is asleep ( CLOCK_BOOTTIME on
-  Linux), so a timer still ends on time if the machine sleeps anyway.
+                        Linux                           macOS
+  --------------------  ------------------------------  --------------------
+  Sleep lock            systemd-inhibit                 caffeinate -i -s
+                        --what=sleep:handle-lid-switch  (adds -d with the
+                        (adds idle with the screen on)  screen on)
+  Why it can’t outlive  the inhibitor’s child reads a   caffeinate -w
+  vibe                  pipe vibe holds open, so it     <vibe’s pid> exits
+                        exits as soon as vibe dies      with vibe
+  Battery               /sys/class/power_supply         pmset -g batt
+  Sleep / lock at the   systemctl suspend / loginctl    pmset sleepnow /
+  end                   lock-session                    pmset
+                                                        displaysleepnow
+
+  On Linux, the thing holding the lock is cat, reading from a pipe that vibe
+  keeps open:
+
+    systemd-inhibit --what=sleep:handle-lid-switch --who=vibe \
+      --why="vibe: keeping Claude Code alive" --mode=block cat
+
+  If vibe dies in any way, even kill -9, the pipe closes, cat exits,
+  systemd-inhibit exits and the lock goes with it. Nothing can be left
+  behind keeping the machine awake.
+
+  Timers count on a clock that keeps going while the machine is asleep
+  (CLOCK_BOOTTIME on Linux), so a timer still ends on time if the machine
+  sleeps anyway.
 
 Safety and alerts
 -----------------
-  Battery guard: on battery power it stops below a limit (15% by default),
-  so a long run can’t drain the laptop flat. At the end: optionally put the
-  machine to sleep or lock the screen when a session ends by itself, after a
-  10-second countdown you can cancel. Alerts: desktop notifications when a
-  session ends, and phone messages through an ntfy topic. Both say which
-  Claude, by chat name and folder. Scripting: --headless prints one line per
-  event, and vibe status / vibe stop find and control every running vibe.
-  3,563 lines of Python 0 deps beyond stdlib 77 unittest tests 2 platforms
+  - Battery guard: on battery power it stops below a limit (15% by default),
+    so a long run can’t drain the laptop flat.
+  - At the end: optionally put the machine to sleep or lock the screen when
+    a session ends by itself, after a 10-second countdown you can cancel.
+  - Alerts: desktop notifications when a session ends, and phone messages
+    through an ntfy topic. Both say which Claude, by chat name and folder.
+  - Scripting: --headless prints one line per event, and vibe status / vibe
+    stop find and control every running vibe.
+
+  3,563  lines of Python
+  0      deps beyond stdlib
+  77     unittest tests
+  2      platforms
 
 Tests
 -----
@@ -134,46 +190,57 @@ Tests
   real headless runs that take an actual sleep lock, plus regression tests
   for the hook events (one replays a real compaction payload). Everything
   runs in temp dirs, never your real config. Here’s vibe keeping the machine
-  awake for its own test suite: ~/coding/vibe $ vibe -- python3 -m unittest
-  discover tests
-  .............................................................................
-  ---------------------------------------------------------------------- Ran
-  77 tests in 10.416s OK vibe: `python3 -m unittest discover tests` finished
-  — your machine can sleep again vibe: kept your machine awake for 11s.
-  sleep is allowed again.
+  awake for its own test suite:
+
+    $ vibe -- python3 -m unittest discover tests
+    .............................................................................
+    ----------------------------------------------------------------------
+    Ran 77 tests in 10.416s
+
+    OK
+    vibe: `python3 -m unittest discover tests` finished — your machine can sleep again
+    vibe: kept your machine awake for 11s. sleep is allowed again.
 
 Install
 -------
-  vibe will hold its lock with systemd-inhibit, which it finds by itself.
-  The steps below are all you need: Python 3.9 or newer and nothing else.
-  vibe will use the built-in caffeinate, and the python3 that ships with
-  macOS is enough. One catch from the README: ~/.local/bin isn’t on your
-  PATH by default on macOS, so add it or the vibe command won’t be found.
-  vibe runs on Linux and macOS only: it relies on systemd-inhibit or
-  caffeinate, and there is no Windows version. These are terminal programs,
-  so there is nothing to install on this device. Open this page on a
-  computer when you want to try it. git clone
-  https://github.com/markart25/vibe.git cd vibe ./install.sh # links vibe.py
-  to ~/.local/bin/vibe vibe # open the TUI vibe claude # stay awake until
-  Claude Code is done vibe hooks install # let it tell working from waiting
-  vibe statusline install # show it in Claude Code's status line vibe log #
-  past sessions Python 3.9+ and nothing else. On macOS the built-in python3
-  works.
+    git clone https://github.com/markart25/vibe.git
+    cd vibe
+    ./install.sh            # links vibe.py to ~/.local/bin/vibe
+
+    vibe                    # open the TUI
+    vibe claude             # stay awake until Claude Code is done
+    vibe hooks install      # let it tell working from waiting
+    vibe statusline install # show it in Claude Code's status line
+    vibe log                # past sessions
+
+  Python 3.9+ and nothing else. On macOS the built-in python3 works.
 
 Limits
 ------
-  On macOS, closing the lid on battery always sleeps. caffeinate can’t stop
-  that. On Linux, keeping the screen on depends on the desktop honouring
-  logind’s idle lock (hypridle and KDE do; GNOME gets gnome-session-inhibit
-  ). The macOS paths are written to Apple’s documented flags but haven’t
-  been run on a Mac yet.
+  - On macOS, closing the lid on battery always sleeps. caffeinate can’t
+    stop that.
+  - On Linux, keeping the screen on depends on the desktop honouring
+    logind’s idle lock (hypridle and KDE do; GNOME gets
+    gnome-session-inhibit).
+  - The macOS paths are written to Apple’s documented flags but haven’t been
+    run on a Mac yet.
 
 What's next
 -----------
-  Ideas for later. Nothing promised: Auto-start: let the hooks launch a
-  background vibe whenever a Claude starts working. Press enter on a row of
-  the Claude table to jump to that session’s terminal window. Phone remote
-  control ( +1h, stop ) through ntfy. An AUR package / pipx install. View on
-  GitHub
+  Ideas for later. Nothing promised:
+
+  - Auto-start: let the hooks launch a background vibe whenever a Claude
+    starts working.
+  - Press enter on a row of the Claude table to jump to that session’s
+    terminal window.
+  - Phone remote control (+1h, stop) through ntfy.
+  - An AUR package / pipx install.
+
+  View on GitHub [1]
+
+links
+-----
+  [1]  https://github.com/markart25/vibe
+  [2]  https://ntfy.sh
 
   the front page:  curl markart.dev

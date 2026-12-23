@@ -6,7 +6,8 @@
 //                 bumps and shared bar edits don't count: only the <article>)
 //   txt/          every page as plain text, for `curl markart.dev/mste`
 //                 (nginx.conf sends command-line clients here); txt/index.txt
-//                 is the front page
+//                 is the front page. text.mjs turns the HTML into lines
+//   sitemap.xml   the date of each page in updated.json, as its <lastmod>
 //   data-js-size  how much script the home page loads, gzipped, written into the
 //                 pages that say so
 //   deploy.json   the commit being built. Not committed (a commit can't name
@@ -24,13 +25,12 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
+import { parse, sections, words, lay, fold, find, attr } from './text.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SKIP = new Set(['tools', 'node_modules', 'design-audit', 'docker', 'og', 'projects', 'fonts', 'badges', 'demos']);
 
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', mdash: '—', ndash: '–', hellip: '…', copy: '©', rarr: '→', larr: '←', times: '×' };
-const unesc = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/g, (m, n) => ENT[n] ?? m);
-const text = (html) => unesc(html.replace(/<(script|style|svg|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/ ([.,;:!?])(?=[\s”’)]|$)/g, '$1').trim();
+const text = (html) => words(parse(html));
 const article = (html) => (html.match(/<article\b[^>]*>([\s\S]*)<\/article>/i) || html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i) || [, ''])[1];
 
 // every folder with an index.html, however deep
@@ -61,18 +61,11 @@ const rels = pages().sort();
 // a page marked noindex is only reachable from where it is linked: not searched, no text copy
 const unlisted = new Set(rels.filter((rel) => /<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, rel, 'index.html'), 'utf8'))).map((rel) => `/${rel}/`));
 const index = rels.filter((rel) => !unlisted.has(`/${rel}/`)).map((rel) => {
-  // comments go first: one with an <h2> in it would be cut in half by the split below
-  const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, ' ');
+  const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8');
   const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || rel).replace(/ · markart\.dev$/, '');
   // split the article at its h2s: each part is searched, and shown, on its own
-  const parts = article(html).split(/(?=<h2\b)/i);
-  const sections = [];
-  for (const part of parts) {
-    const h = part.match(/^<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
-    const body = text(h ? part.slice(h[0].length) : part);
-    if (body) sections.push([h ? text(h[1]) : '', body]);
-  }
-  return { u: `/${rel}/`, t: title, s: sections };
+  const parts = sections(article(html)).map(([h, nodes]) => [h ? words(h) : '', words({ kids: nodes })]);
+  return { u: `/${rel}/`, t: title, s: parts.filter(([, body]) => body) };
 });
 writeFileSync(join(ROOT, 'search.json'), JSON.stringify(index));
 
@@ -104,18 +97,27 @@ try {
 } catch (e) {
   console.log(`updated.json: kept the previous one (${String(e.message).split('\n')[0]})`);
 }
+{ // search engines look at a page again when its date here changes
+  const file = join(ROOT, 'sitemap.xml'), was = readFileSync(file, 'utf8');
+  writeFileSync(file, was.replace(/(<loc>https:\/\/markart\.dev([^<]*)<\/loc>)(\s*<lastmod>[^<]*<\/lastmod>)?/g, (all, loc, page) => (updated[page] ? `${loc}\n    <lastmod>${updated[page]}</lastmod>` : all)));
+  for (const { u } of index) if (!was.includes(`<loc>https://markart.dev${u}</loc>`)) console.log(`sitemap.xml: ${u} is not in it`);
+}
 
 /* ---------- txt/: what curl gets ---------- */
 const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
 const all = (re, s = home) => [...s.matchAll(re)];
-const wrap = (s, width = 72, indent = '    ') => {
-  const lines = []; let line = '';
-  for (const w of s.split(' ')) { if ((line + ' ' + w).trim().length > width - indent.length) { lines.push(line); line = w; } else line = (line + ' ' + w).trim(); }
-  if (line) lines.push(line);
-  return lines.map((l) => indent + l).join('\n');
+const wrap = (s) => fold(s, 68).map((l) => `    ${l}`).join('\n');
+// A link's address goes under the text, by number: "pywal [3]"
+const linker = () => {
+  const list = [];
+  return { list, link: (n) => {
+    const href = n.tag === 'a' ? attr(n, 'href').replace(/^mailto:/, '').replace(/^\/(?!\/)/, 'https://markart.dev/') : '';
+    if (!href || href[0] === '#') return '';
+    return ` [${(list.includes(href) ? list.indexOf(href) : list.push(href) - 1) + 1}]`;
+  } };
 };
-const aboutHtml = home.match(/id="about-heading"[\s\S]*?<p class="currently">/)?.[0] || '';
-const about = all(/<p>([\s\S]*?)<\/p>/g, aboutHtml).map((m) => wrap(text(m[1]), 72, '  ')).join('\n\n');
+const page = (html, { list, link }) => lay(parse(html).kids, 74, link).concat(list.length ? '' : [], list.map((l, i) => `[${i + 1}] ${l}`)).map((l) => l && `  ${l}`).join('\n');
+const about = page(home.match(/id="about-heading">[^<]*<\/h2>([\s\S]*?)<dl/)?.[1] || '', linker());
 const facts = all(/<div><dt\b[^>]*>([\s\S]*?)<\/dt><dd\b[^>]*>([\s\S]*?)<\/dd><\/div>/g, home.match(/<dl class="facts">[\s\S]*?<\/dl>/)?.[0] || '').map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
 const projects = all(/<a class="prow" href="([^"]+)"[^>]*><span class="pr-name">([\s\S]*?)<\/span><span class="pr-tag">([\s\S]*?)<\/span><span class="pr-desc">([\s\S]*?)<\/span>/g)
   .map((m) => `  ${text(m[2]).padEnd(18)}https://markart.dev${m[1]}\n${wrap(text(m[4]))}`).join('\n\n');
@@ -123,13 +125,17 @@ const question = (slug) => text(home.match(new RegExp(`<div class="pv[^"]*" data
 const research = all(/<a class="prow rrow" href="(\/research\/[^"]+)" data-slug="([^"]+)"[^>]*><span class="r-title">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
   .map((m) => `  ${text(m[3])}\n${wrap(question(m[2]))}\n    https://markart.dev${m[1]}`).join('\n\n');
 const elsewhere = all(/<a class="rrow" href="([^"]+)"[^>]*><span class="r-title">[^<]*<\/span><span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
-  .filter((m) => !unlisted.has(m[1])).map((m) => `  ${m[1].padEnd(18)}${text(m[2])}`).join('\n');
+  .filter((m) => !unlisted.has(m[1])).map((m) => `  ${`https://markart.dev${m[1]}`.padEnd(33)}${text(m[2])}`).join('\n');
+// the year as the home page draws it: a column a week, Sunday on top
+const DAYS = JSON.parse(readFileSync(join(ROOT, 'contributions.json'), 'utf8')).contributions, STATS = JSON.parse(readFileSync(join(ROOT, 'stats.json'), 'utf8'));
+const num = (n) => n.toLocaleString('en-GB'), lastYear = DAYS.reduce((sum, d) => sum + d.count, 0);
+const lead = new Date(DAYS[0].date).getUTCDay();
+const activity = `${Array.from({ length: 7 }, (_, row) => `  ${Array.from({ length: Math.ceil((lead + DAYS.length) / 7) }, (_, week) => ' ·░▒▓█'[(DAYS[week * 7 + row - lead]?.level ?? -1) + 1]).join('')}`.trimEnd()).join('\n')}\n\n  ${num(lastYear)} contributions in the last 12 months, more in https://markart.dev/stats/`;
 const contact = all(/<span class="cr-label">([\s\S]*?)<\/span><span class="cr-value">([\s\S]*?)<\/span>/g).map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
 const rule = (t) => `\n${t}\n${'-'.repeat(t.length)}\n`;
-for (const [name, got] of Object.entries({ about, facts, projects, research, elsewhere, contact })) if (!got) throw new Error(`txt/: nothing found for ${name}: has the home page's HTML changed?`); // before the old files go
-rmSync(join(ROOT, 'txt'), { recursive: true, force: true });
-mkdirSync(join(ROOT, 'txt'), { recursive: true });
-writeFileSync(join(ROOT, 'txt', 'index.txt'), [
+for (const [name, got] of Object.entries({ about, facts, activity, projects, research, elsewhere, contact })) if (!got) throw new Error(`txt/: nothing found for ${name}: has the home page's HTML changed?`);
+const txt = {}; // file name: text
+txt.index = [
   'markart.dev',
   '===========',
   '',
@@ -138,21 +144,14 @@ writeFileSync(join(ROOT, 'txt', 'index.txt'), [
   rule('about'), about, '', facts,
   rule('projects'), projects,
   rule('research'), research,
+  rule('activity'), activity,
   rule('elsewhere'), elsewhere,
   rule('contact'), contact,
   '',
-  '  any page as text:  curl markart.dev/mste   ·   curl markart.dev/research/tiny-lm',
+  '  any page as text:  curl markart.dev/mste',
+  '                     curl markart.dev/research/tiny-lm',
   '',
-].join('\n'));
-
-// one text file per page, from the same sections the search index uses
-for (const page of index) {
-  const rel = page.u.slice(1, -1), url = `https://markart.dev${page.u}`;
-  const body = page.s.map(([h, b]) => `${h ? rule(h) : ''}${wrap(b, 76, '  ')}`).join('\n');
-  const file = join(ROOT, 'txt', `${rel}.txt`);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${page.t}\n${'='.repeat(page.t.length)}\n\n  ${url}\n\n${body}\n\n  the front page:  curl markart.dev\n`);
-}
+].join('\n');
 
 /* ---------- solutions/index.json ---------- */
 // Every file under solutions/files/ becomes a row on /solutions/. The name
@@ -182,6 +181,49 @@ for (const page of index) {
     }
   }
   if (out.length) writeFileSync(join(ROOT, 'solutions', 'index.json'), JSON.stringify(out));
+}
+
+/* ---------- txt/, the pages ---------- */
+// What scripts draw on their pages, as HTML, by the id of the element it goes in
+const cells = (rows) => rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
+const bars = (rows, say = num) => { const max = Math.max(...rows.map((r) => r[1])); return `<table>${cells(rows.map(([name, n]) => [name, '█'.repeat(Math.round((n / max) * 30)) || (n ? '▏' : ''), say(n)]))}</table>`; };
+const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
+const drawn = () => {
+  const { commits, repos, languages, upstream, generated } = STATS;
+  // the longest streak, counted as in stats.js
+  const on = [...new Set([...DAYS.filter((d) => d.count).map((d) => d.date), ...Object.keys(commits.byDay)])].sort();
+  let run = 0; const streak = Math.max(...on.map((d, i) => (run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1)));
+  const months = {}; for (const d of DAYS) months[d.date.slice(0, 7)] = (months[d.date.slice(0, 7)] || 0) + d.count;
+  const done = JSON.parse(readFileSync(join(ROOT, 'solutions', 'index.json'), 'utf8'));
+  const walls = readFileSync(join(ROOT, 'theme.js'), 'utf8').match(/WALLPAPERS = \[([\s\S]*?)\];/)[1];
+  return {
+    'st-updated': ` · updated ${day(generated)}`, 'st-contribs': num(lastYear), 'st-commits': num(commits.total), 'st-commits-lbl': `commits since ${day(commits.first).replace(/^\d+ /, '')}`, 'st-repos': repos.filter((r) => !r.fork).length, 'st-streak': `${streak} days`,
+    'hour-chart': bars(commits.byHour.map((n, h) => [`${String(h).padStart(2, '0')}:00`, n])),
+    'dow-chart': bars(commits.byWeekday.map((n, d) => [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d], n])),
+    'month-chart': bars(Object.entries(months).map(([m, n]) => [new Date(m).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }), n])),
+    'lang-chart': bars(languages.filter((l) => l.share >= 0.0005).map((l) => [l.name, l.share]), (n) => `${(n * 100).toFixed(1)}%`),
+    'repo-rows': cells([...repos].sort((a, b) => (a.pushed < b.pushed ? 1 : -1)).map((r) => [`<a href="${r.url}">${r.name}</a>${r.fork ? ' (fork)' : ''}`, r.language || '—', r.commits ? num(r.commits) : '—', day(r.pushed)])),
+    'upstream-list': [...upstream].sort((a, b) => (a.merged < b.merged ? 1 : -1)).map((p) => `<li><a href="${p.url}">${p.repo} #${p.number}</a>, merged ${day(p.merged)}</li>`).join(''),
+    'sol-list': [...new Set(done.map((f) => f.group))].map((g) => `<h3>${g}</h3><table>${cells(done.filter((f) => f.group === g).map((f) => [f.link ? `<a href="${f.link}">${f.title}</a>` : f.title, `markart.dev/solutions/files/${f.file}`]))}</table>`).join(''),
+    wg: [...walls.matchAll(/'([^']+)'/g)].map((m) => m[1].split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-')).map((w) => `<li>https://markart.dev/?wall=${w}</li>`).join(''),
+  };
+};
+{
+  const fill = drawn();
+  for (const { u, t } of index) {
+    const links = linker(), url = `https://markart.dev${u}`;
+    let html = article(readFileSync(join(ROOT, u, 'index.html'), 'utf8'));
+    for (const [id, what] of Object.entries(fill)) html = html.replace(new RegExp(`(<\\w+\\b[^>]*\\bid="${id}"[^>]*>)[^<]*`), (_, open) => open + what);
+    const parts = sections(html), h1 = find({ kids: parts[0][1] }, (n) => n.tag === 'h1'), name = h1 ? words(h1) : t;
+    const body = parts.map(([h, nodes]) => (h ? rule(words(h, links.link)) : '') + lay(nodes, 74, links.link).map((l) => l && `  ${l}`).join('\n')).join('\n');
+    txt[u.slice(1, -1)] = `${name}\n${'='.repeat(name.length)}\n\n  ${url}\n\n${body}\n${links.list.length ? `${rule('links')}${links.list.map((l, i) => `  ${`[${i + 1}]`.padEnd(5)}${l}`).join('\n')}\n` : ''}\n  the front page:  curl markart.dev\n`;
+  }
+  // only now, when nothing can go wrong any more, do the old files go
+  rmSync(join(ROOT, 'txt'), { recursive: true, force: true });
+  for (const [name, said] of Object.entries(txt)) {
+    mkdirSync(dirname(join(ROOT, 'txt', name)), { recursive: true });
+    writeFileSync(join(ROOT, 'txt', `${name}.txt`), said);
+  }
 }
 
 /* ---------- docker/walls.conf ---------- */

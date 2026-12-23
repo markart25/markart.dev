@@ -7,13 +7,17 @@ markart.dev
 about
 -----
 
-  I’m taking maths, CS, DT, triple science, geography, French and
-  English. The plan is A-level double maths, physics and CS, then
-  something in that direction.
+  I’m taking maths, CS, DT, triple science, geography, French and English.
+  The plan is A-level double maths, physics and CS, then something in that
+  direction.
 
-  My daily driver is Arch Linux with Hyprland; the dotfiles are here.
+  My daily driver is Arch Linux with Hyprland; the dotfiles are here [1].
   When I’m not writing code I’m usually playing something. Ultrakill and
   Haste are at the top right now.
+
+  Currently reading The Rust Programming Language & Chainsaw Man
+
+  [1] https://markart.dev/markdots/
 
   from              Russia
   based             UK
@@ -125,17 +129,30 @@ research
     others?
     https://markart.dev/research/p-vs-np/
 
+activity
+--------
+
+  ·····░················░··░··░··········░············▒
+  ······░···············░·░··░░················░·░···░·
+  ····················░░░··░·············░·······▓···░
+  ···░·░············▒░░█░··█····░·······░░░░░░···▓··░█
+  ···░···············░░▒··░················░░·····░··█
+  ·············░·····▓▒···░···········░·····░········█
+  ···················▓····░··························░
+
+  363 contributions in the last 12 months, more in https://markart.dev/stats/
+
 elsewhere
 ---------
 
-  /now/             What I’m working on right now
-  /uses/            The software I use
-  /devices/         The machines I use
-  /shelf/           What I’m reading and playing
-  /stats/           My GitHub in numbers
-  /resources/       Things I’ve made for other people
-  /solutions/       Puzzles and contest problems I’ve solved
-  /wallpapers/      Every wallpaper and its colours
+  https://markart.dev/now/         What I’m working on right now
+  https://markart.dev/uses/        The software I use
+  https://markart.dev/devices/     The machines I use
+  https://markart.dev/shelf/       What I’m reading and playing
+  https://markart.dev/stats/       My GitHub in numbers
+  https://markart.dev/resources/   Things I’ve made for other people
+  https://markart.dev/solutions/   Puzzles and contest problems I’ve solved
+  https://markart.dev/wallpapers/  Every wallpaper and its colours
 
 contact
 -------
@@ -144,4 +161,5 @@ contact
   email             mark@artyukhov.co.uk
   discord           markart25
 
-  any page as text:  curl markart.dev/mste   ·   curl markart.dev/research/tiny-lm
+  any page as text:  curl markart.dev/mste
+                     curl markart.dev/research/tiny-lm

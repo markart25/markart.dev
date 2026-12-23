@@ -39,6 +39,7 @@
     pick.addEventListener('change', () => { conf[key] = Number(pick.value); el.firstChild.data = pick.value; changed = true; draw(); dust(); });
   });
   draw();
+  main.querySelector('[data-try]').hidden = false; // says that they work
   const signal = window.Desk?.page?.signal;
   document.addEventListener('colours', dust, { signal });
   signal?.addEventListener('abort', () => { if (changed) window.Dust?.remake?.('/mste/', { mste: null }); }); // the page was closed: the default again

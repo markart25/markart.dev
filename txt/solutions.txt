@@ -3,13 +3,54 @@ solutions
 
   https://markart.dev/solutions/
 
-  solutions Puzzles and contest problems I’ve solved Advent of Code,
-  Codeforces, CSES and the British Informatics Olympiad. This page is a
-  listing of the files themselves: nothing here is typed by hand, so the
-  counts and the code are whatever is in the folder. Click a row to read the
-  solution. – solutions – lines of code, blank lines left out – places they
-  come from The list is drawn with JavaScript. The files are in the site’s
-  repo. Puzzle inputs and puzzle text aren’t here: Advent of Code asks
-  people not to share them. The links go to the original problems.
+  Puzzles and contest problems I’ve solved
+
+  Advent of Code, Codeforces, CSES and the British Informatics Olympiad.
+  This page is a listing of the files themselves: nothing here is typed by
+  hand, so the counts and the code are whatever is in the folder. Click a
+  row to read the solution.
+
+  Advent of Code 2026
+  ~~~~~~~~~~~~~~~~~~~
+
+  Day 1, part 1 [1]  markart.dev/solutions/files/aoc-2026/day1.py
+  Day 2, part 1 [2]  markart.dev/solutions/files/aoc-2026/day2.py
+  Day 2, part 2 [2]  markart.dev/solutions/files/aoc-2026/day2p2.py
+  Day 3, part 1 [3]  markart.dev/solutions/files/aoc-2026/day3.py
+  Day 3, part 2 [3]  markart.dev/solutions/files/aoc-2026/day3p2.py
+  Day 4, part 1 [4]  markart.dev/solutions/files/aoc-2026/day4.py
+  Day 4, part 2 [4]  markart.dev/solutions/files/aoc-2026/day4p2.py
+  Day 5, part 1 [5]  markart.dev/solutions/files/aoc-2026/day5.py
+  Day 5, part 2 [5]  markart.dev/solutions/files/aoc-2026/day5p2.py
+
+  Codeforces
+  ~~~~~~~~~~
+
+  4A [6]     markart.dev/solutions/files/cp/4A.py
+  2267A [7]  markart.dev/solutions/files/cp/2267A.py
+
+  British Informatics Olympiad
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  2026, question 1(a)  markart.dev/solutions/files/cp/BIO2026-1A.py
+
+  CSES
+  ~~~~
+
+  Task 1635 [8]  markart.dev/solutions/files/cp/CSES1635.py
+
+  Puzzle inputs and puzzle text aren’t here: Advent of Code asks people not
+  to share them. The links go to the original problems.
+
+links
+-----
+  [1]  https://adventofcode.com/2026/day/1
+  [2]  https://adventofcode.com/2026/day/2
+  [3]  https://adventofcode.com/2026/day/3
+  [4]  https://adventofcode.com/2026/day/4
+  [5]  https://adventofcode.com/2026/day/5
+  [6]  https://codeforces.com/problemset/problem/4/A
+  [7]  https://codeforces.com/problemset/problem/2267/A
+  [8]  https://cses.fi/problemset/task/1635
 
   the front page:  curl markart.dev

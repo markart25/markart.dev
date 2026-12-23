@@ -1,25 +1,27 @@
-Anti-fingerprinting browser
-===========================
+Anti-fingerprinting browser (Firefox fork)
+==========================================
 
   https://markart.dev/research/anti-fingerprinting/
 
-  Anti-fingerprinting browser (Firefox fork) Browser privacy · Security
+  Browser privacy · Security
+
   Research into how websites fingerprint browsers, and how far a Firefox
   fork can go in resisting that — without breaking the web for the person
   using it.
 
 Key question
 ------------
-  Which fingerprinting surfaces can be made uniform across users without
-  breaking ordinary sites?
+  > Which fingerprinting surfaces can be made uniform across users without
+  > breaking ordinary sites?
 
 What I did
 ----------
-  Worked through Firefox's toolkit/components/resistfingerprinting/ source.
-  Compared the practical approaches of LibreWolf and Mullvad Browser — two
-  existing forks that make different trade-offs. Catalogued the surfaces:
-  canvas, WebGL, fonts, screen metrics, timezone, language, media
-  capabilities, performance timers.
+  - Worked through Firefox's toolkit/components/resistfingerprinting/
+    source.
+  - Compared the practical approaches of LibreWolf and Mullvad Browser — two
+    existing forks that make different trade-offs.
+  - Catalogued the surfaces: canvas, WebGL, fonts, screen metrics, timezone,
+    language, media capabilities, performance timers.
 
 What your browser gives away
 ----------------------------
@@ -27,18 +29,14 @@ What your browser gives away
   using right now. It is all worked out on this page and shown only to you:
   nothing is stored or sent anywhere. The fingerprint made of dust is drawn
   from these eight answers, two ridges for each, so another browser gets
-  another print. live · your browser computed here, sent nowhere Surface
-  What this browser reports What it is … needs JavaScript – all eight
-  answers hashed together No single row identifies you. The combination can:
-  the more of these that differ from other people’s, the smaller the crowd
-  you are in. A browser that resists fingerprinting tries to give everyone
-  the same answers, so open this page in one (Tor Browser, Mullvad Browser,
-  or Firefox with resistFingerprinting on) and compare the rows.
+  another print.
+
+  [live, on the page: your browser]
 
 What it taught me
 -----------------
-  Full uniformity is possible for some surfaces ( canvas noise, screen size,
-  timers ) but costs features that real users rely on. The practical goal
+  Full uniformity is possible for some surfaces (canvas noise, screen size,
+  timers) but costs features that real users rely on. The practical goal
   isn't invisibility — it's being part of a large enough crowd that an
   individual probe can't single you out.
 

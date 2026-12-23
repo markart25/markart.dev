@@ -3,99 +3,143 @@ shellfish
 
   https://markart.dev/shellfish/
 
-  shellfish Rust · TUI · Ollama · local AI A split-screen terminal for
-  people who know what they want but not the exact flags. On the left, a
-  chat with a local AI model, run by Ollama, that turns plain-English
-  requests into shell commands. On the right, your real shell (zsh, fish or
-  bash), with colours, vim, less and Ctrl+C all behaving normally. The AI
-  never runs anything: it types the command at your prompt, and you read it
-  and press Enter yourself. View on GitHub Why it can’t run anything ↓ Rust
-  ratatui tokio Ollama portable-pty + vt100 zsh · fish · bash ~7.6k LOC 79
-  tests MIT Asked in plain English on the left, with the model qwen3:4b. The
-  command was typed into bash on the right, and I pressed Enter.
+  Rust · TUI · Ollama · local AI
+
+  A split-screen terminal for people who know what they want but not the
+  exact flags. On the left, a chat with a local AI model, run by Ollama [1],
+  that turns plain-English requests into shell commands. On the right, your
+  real shell (zsh, fish or bash), with colours, vim, less and Ctrl+C all
+  behaving normally. The AI never runs anything: it types the command at
+  your prompt, and you read it and press Enter yourself.
+
+  View on GitHub [2]
+
+  Rust · ratatui · tokio · Ollama · portable-pty + vt100 · zsh · fish ·
+  bash · ~7.6k LOC · 79 tests · MIT
+
+  [picture: shellfish in kitty. Left pane: the request find the biggest file
+  inside of Downloads, and a suggestion card with the command du -sh
+  Downloads/* | sort -hr | head -n 1, a short explanation and a SAFE badge.
+  Right pane: a bash shell showing fastfetch, then the same command typed
+  and run, printing a 2.9G Linux Mint ISO.]
+
+  Asked in plain English on the left, with the model qwen3:4b. The command
+  was typed into bash on the right, and I pressed Enter.
 
 How you use it
 --------------
   Focus starts in the shell, and while it is there every key goes to the
   shell. App actions sit behind a tmux-style prefix, Ctrl+Space by default.
-  The quick way through is four steps: Press Ctrl+Space then Tab to move to
-  the AI pane. Type a request, such as show disk usage of this folder, and
-  press Enter. The reply streams in as a card: the command, a short
-  explanation and a risk badge. Press Enter on the empty input. The command
-  is typed at your prompt and focus moves to the shell. Read it, then press
-  Enter to run it, or Ctrl+C to drop it. From a card you can also edit the
-  command first, copy it, or ask again for a different one.
+  The quick way through is four steps:
+
+  1. Press Ctrl+Space then Tab to move to the AI pane.
+  2. Type a request, such as show disk usage of this folder, and press
+     Enter. The reply streams in as a card: the command, a short explanation
+     and a risk badge.
+  3. Press Enter on the empty input. The command is typed at your prompt and
+     focus moves to the shell.
+  4. Read it, then press Enter to run it, or Ctrl+C to drop it.
+
+  From a card you can also edit the command first, copy it, or ask again for
+  a different one.
 
 Why it can’t run anything
 -------------------------
   “Send to shell” writes the command into the shell’s terminal and never a
   carriage return, so Enter is always yours. Before anything is typed, every
   control character is stripped out, so a model can’t smuggle in an Enter,
-  an Escape, or an early end to a paste: /// Make a command safe to type at
-  a prompt: no control characters (which /// could press Enter or end a
-  bracketed paste), and newlines only inside a /// bracketed paste, where
-  the shell inserts them without running anything. pub fn
-  encode_for_prompt(command: &str, bracketed: bool) -> Vec<u8> { let
-  cleaned: String = command .trim() .chars() .map(|c| if c == '\t' { ' ' }
-  else { c }) .filter(|c| *c == '\n' || !c.is_control()) .collect(); if
-  bracketed { let mut v = b"\x1b[200~".to_vec();
-  v.extend_from_slice(cleaned.as_bytes());
-  v.extend_from_slice(b"\x1b[201~"); v } else { // Join lines so nothing is
-  executed: continuation lines get a space, // separate commands get "; ". …
-  } } When the shell has bracketed paste on, a multi-line command goes in as
-  a paste, which the shell inserts without running. Without it, the lines
-  are joined into one. The prompt line is cleared with Ctrl+U first, and if
-  a command is already running in the shell, typing needs an extra
+  an Escape, or an early end to a paste:
+
+    /// Make a command safe to type at a prompt: no control characters (which
+    /// could press Enter or end a bracketed paste), and newlines only inside a
+    /// bracketed paste, where the shell inserts them without running anything.
+    pub fn encode_for_prompt(command: &str, bracketed: bool) -> Vec<u8> {
+        let cleaned: String = command
+            .trim()
+            .chars()
+            .map(|c| if c == '\t' { ' ' } else { c })
+            .filter(|c| *c == '\n' || !c.is_control())
+            .collect();
+        if bracketed {
+            let mut v = b"\x1b[200~".to_vec();
+            v.extend_from_slice(cleaned.as_bytes());
+            v.extend_from_slice(b"\x1b[201~");
+            v
+        } else {
+            // Join lines so nothing is executed: continuation lines get a space,
+            // separate commands get "; ".
+            …
+        }
+    }
+
+  When the shell has bracketed paste on, a multi-line command goes in as a
+  paste, which the shell inserts without running. Without it, the lines are
+  joined into one. The prompt line is cleared with Ctrl+U first, and if a
+  command is already running in the shell, typing needs an extra
   confirmation.
 
 Risky commands
 --------------
   The model gives its own opinion of the risk, and the card shows it
   (“model: low risk”). But the badge and the confirmation come only from
-  rules that run locally, whatever the model claims: SAFE Nothing matched.
-  Typed as soon as you ask. CAUTION For example sudo on its own. DANGER
-  Needs a second confirmation before it is even typed. The danger rules
-  cover rm -rf on /, ~, system paths or wildcards, dd of=, mkfs, writes to
-  disk devices, chmod -R 777, fork bombs, curl … | sh, git push --force, git
-  reset --hard and more. It isn’t one big regex. The checker splits the line
-  into simple commands the way a shell would, respecting quotes, then peels
-  off wrappers such as sudo, env and xargs, and looks inside sh -c '…', find
-  -exec and $(…). Anything dangerous inside sudo stays dangerous. A command
-  you edit is checked again, and you can add your own patterns in the
-  config: [[danger.rules]] pattern = '\bterraform\s+destroy\b' level =
-  "danger" reason = "destroys infrastructure" live · shellfish’s own rules,
-  on any command nothing you type is run command rm -rf ~/Downloads/* du -sh
-  * | sort -h sudo pacman -Syu rm -rf ~/Downloads/* sudo sh -c 'dd
-  if=/dev/zero of=/dev/sda' curl -fsSL https://example.com/install.sh | sh
-  git commit -m "rm -rf / is scary" The rules are danger.rs from the repo,
-  rewritten in JavaScript for this page and checked against the original.
+  rules that run locally, whatever the model claims:
+
+  - SAFE Nothing matched. Typed as soon as you ask.
+  - CAUTION For example sudo on its own.
+  - DANGER Needs a second confirmation before it is even typed.
+
+  The danger rules cover rm -rf on /, ~, system paths or wildcards, dd of=,
+  mkfs, writes to disk devices, chmod -R 777, fork bombs, curl … | sh, git
+  push --force, git reset --hard and more.
+
+  It isn’t one big regex. The checker splits the line into simple commands
+  the way a shell would, respecting quotes, then peels off wrappers such as
+  sudo, env and xargs, and looks inside sh -c '…', find -exec and $(…).
+  Anything dangerous inside sudo stays dangerous. A command you edit is
+  checked again, and you can add your own patterns in the config:
+
+    [[danger.rules]]
+    pattern = '\bterraform\s+destroy\b'
+    level = "danger"
+    reason = "destroys infrastructure"
+
+  [live, on the page: shellfish’s own rules, on any command]
 
 A real shell
 ------------
   The right pane is not a text box that pretends. Your shell runs in a
-  pseudo-terminal ( portable-pty ), its output is parsed by a terminal
-  emulator ( vt100 ) and drawn with tui-term: colours, cursor shapes, the
-  mouse, full-screen programs, resizing and 10,000 lines of scrollback. Some
-  of what that took: Answering questions. Programs ask the terminal where
-  the cursor is and what it supports. Without answers, fish, ncurses and
-  crossterm programs stall or time out, so shellfish replies to those
-  queries itself. A missing escape code. The vt100 crate lacks REP, “repeat
-  the last character”, which ncurses programs rely on. shellfish tracks the
-  last printed character and expands it. Floods. Shell output reaches the UI
-  through a small bounded channel. A program that floods output, like yes,
-  blocks on its terminal as it would in a real one, so Ctrl+C takes effect
-  at once. Keys. What reaches the shell is byte for byte what kitty would
-  send. Pressing the prefix twice sends it through.
+  pseudo-terminal (portable-pty), its output is parsed by a terminal
+  emulator (vt100) and drawn with tui-term: colours, cursor shapes, the
+  mouse, full-screen programs, resizing and 10,000 lines of scrollback.
+
+  Some of what that took:
+
+  - Answering questions. Programs ask the terminal where the cursor is and
+    what it supports. Without answers, fish, ncurses and crossterm programs
+    stall or time out, so shellfish replies to those queries itself.
+  - A missing escape code. The vt100 crate lacks REP, “repeat the last
+    character”, which ncurses programs rely on. shellfish tracks the last
+    printed character and expands it.
+  - Floods. Shell output reaches the UI through a small bounded channel. A
+    program that floods output, like yes, blocks on its terminal as it would
+    in a real one, so Ctrl+C takes effect at once.
+  - Keys. What reaches the shell is byte for byte what kitty would send.
+    Pressing the prefix twice sends it through.
 
 Knowing what you ran
 --------------------
-  shellfish starts your shell with tiny hooks that print OSC 133 markers
+  shellfish starts your shell with tiny hooks that print OSC 133 [3] markers
   around each command, so it knows the command line, its exit code and its
-  output. Your dotfiles are never modified: Shell How the hooks get in zsh A
-  temporary ZDOTDIR whose startup files each source your real one first.
-  Then the hooks are added and ZDOTDIR is put back. fish --init-command,
-  which runs after your config.fish. fish 4’s own OSC 133 markers are
-  understood too. bash --rcfile with a file that sources ~/.bashrc first.
+  output. Your dotfiles are never modified:
+
+  Shell  How the hooks get in
+  -----  -------------------------------------------------------------------
+  zsh    A temporary ZDOTDIR whose startup files each source your real one
+         first. Then the hooks are added and ZDOTDIR is put back.
+  fish   --init-command, which runs after your config.fish. fish 4’s own OSC
+         133 markers are understood too.
+  bash   --rcfile with a file that sources ~/.bashrc first.
+
   That is what makes explain last error work. When a command fails, a hint
   appears; Ctrl+Space e sends the failed command, its exit code and its
   recent output to the model, and the fix comes back as a normal suggestion
@@ -109,18 +153,29 @@ The model
   explanation, risk), which keeps a model that small reliable, and the
   partial JSON is decoded as it streams so the command appears token by
   token. Thinking is switched off, and any <think> text is stripped anyway.
+
   If Ollama is down, the shell keeps working and the chat tells you how to
-  start it. shellfish # uses $SHELL and the config file shellfish --model
-  llama3.2:3b # another model for this session shellfish --host 192.168.1.50
-  # a remote Ollama (port 11434 is implied) shellfish --shell /usr/bin/fish
+  start it.
+
+    shellfish                       # uses $SHELL and the config file
+    shellfish --model llama3.2:3b   # another model for this session
+    shellfish --host 192.168.1.50   # a remote Ollama (port 11434 is implied)
+    shellfish --shell /usr/bin/fish
 
 Keys
 ----
-  Prefix, then Action Tab Switch between the AI and shell panes e Explain
-  the last failed command m Pick a model z Zoom the focused pane to full
-  width < > Shrink or grow the AI pane PgUp Scroll back through shell output
-  c Clear the chat and the model’s memory of it? Show the whole key list In
-  the AI pane, Alt+e edits the selected command before typing it, Alt+y
+  Prefix, then  Action
+  ------------  -------------------------------------------
+  Tab           Switch between the AI and shell panes
+  e             Explain the last failed command
+  m             Pick a model
+  z             Zoom the focused pane to full width
+  < >           Shrink or grow the AI pane
+  PgUp          Scroll back through shell output
+  c             Clear the chat and the model’s memory of it
+  ?             Show the whole key list
+
+  In the AI pane, Alt+e edits the selected command before typing it, Alt+y
   copies it and Alt+r asks again. The prefix, the split, the colours and the
   rest live in ~/.config/shellfish/config.toml, written with comments on the
   first run. theme = "pywal" makes the accents and borders follow your
@@ -134,38 +189,64 @@ Tests
   dangerous commands, and drawing every dialog at many terminal sizes, down
   to 1×1. The terminal tests start real zsh, bash and fish sessions, where
   they are installed, and check exit codes, captured output, that your own
-  startup files still load, and Ctrl+C. examples/drive.rs runs any program,
-  shellfish included, inside a scripted terminal, feeds it keys and prints
-  the screen. That is how the end-to-end checks were done.
+  startup files still load, and Ctrl+C.
+
+  examples/drive.rs runs any program, shellfish included, inside a scripted
+  terminal, feeds it keys and prints the screen. That is how the end-to-end
+  checks were done.
 
 Install
 -------
   On Arch, the repo has a PKGBUILD that builds the latest main as a package:
-  git clone https://github.com/markart25/shellfish.git cd
-  shellfish/packaging makepkg -si Anywhere else, it builds from source with
-  Rust 1.88 or newer: git clone https://github.com/markart25/shellfish.git
-  cd shellfish cargo install --path. --locked # installs to
-  ~/.cargo/bin/shellfish ollama pull qwen3:4b # or any other chat model
-  shellfish Run the same cargo install again after pulling updates; cargo
-  uninstall shellfish removes it. It needs Ollama with a model pulled, and
-  wl-clipboard for copying on Wayland ( xclip or xsel on X11).
+
+    git clone https://github.com/markart25/shellfish.git
+    cd shellfish/packaging
+    makepkg -si
+
+  Anywhere else, it builds from source with Rust 1.88 or newer:
+
+    git clone https://github.com/markart25/shellfish.git
+    cd shellfish
+    cargo install --path . --locked   # installs to ~/.cargo/bin/shellfish
+
+    ollama pull qwen3:4b    # or any other chat model
+    shellfish
+
+  Run the same cargo install again after pulling updates; cargo uninstall
+  shellfish removes it.
+
+  It needs Ollama with a model pulled, and wl-clipboard for copying on
+  Wayland (xclip or xsel on X11).
 
 Limits
 ------
-  The inner terminal has no kitty graphics, kitty keyboard protocol or
-  sixel. Selecting text uses kitty’s own selection (hold Shift). There is no
-  in-app copy mode for scrollback yet. The bash hooks use a DEBUG trap,
-  which conflicts with bash-preexec. zsh and fish don’t have this problem.
-  “Explain last error” can’t see the output of full-screen programs. Chat
-  history and the model you picked last only for the session. Ollama has no
-  authentication, so only expose a remote one on a network you trust.
+  - The inner terminal has no kitty graphics, kitty keyboard protocol or
+    sixel.
+  - Selecting text uses kitty’s own selection (hold Shift). There is no
+    in-app copy mode for scrollback yet.
+  - The bash hooks use a DEBUG trap, which conflicts with bash-preexec. zsh
+    and fish don’t have this problem.
+  - “Explain last error” can’t see the output of full-screen programs.
+  - Chat history and the model you picked last only for the session.
+  - Ollama has no authentication, so only expose a remote one on a network
+    you trust.
 
 What's next
 -----------
-  Ideas for later. Nothing promised: A fine-tuned model of its own, trained
-  on the same command, explanation and risk shape. tldr pages next to
-  suggestions. An in-app copy mode, and explaining selected scrollback text.
-  Remembering the model choice, and optionally the chat, between sessions.
-  View on GitHub
+  Ideas for later. Nothing promised:
+
+  - A fine-tuned model of its own, trained on the same command, explanation
+    and risk shape.
+  - tldr pages next to suggestions.
+  - An in-app copy mode, and explaining selected scrollback text.
+  - Remembering the model choice, and optionally the chat, between sessions.
+
+  View on GitHub [2]
+
+links
+-----
+  [1]  https://ollama.com
+  [2]  https://github.com/markart25/shellfish
+  [3]  https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md
 
   the front page:  curl markart.dev

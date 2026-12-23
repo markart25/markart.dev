@@ -3,51 +3,86 @@ learn-linux
 
   https://markart.dev/resources/learn-linux/
 
-  learn-linux Guide · Linux · 10 chapters · Free to use A hands-on guide to
-  learning Linux from the command line up. No prior experience assumed: by
-  the end you’re comfortable navigating the filesystem, managing files and
-  processes, installing software, working with the network, and writing your
-  own shell scripts. View on GitHub Start at chapter 01
+  Guide · Linux · 10 chapters · Free to use
+
+  A hands-on guide to learning Linux from the command line up. No prior
+  experience assumed: by the end you’re comfortable navigating the
+  filesystem, managing files and processes, installing software, working
+  with the network, and writing your own shell scripts.
+
+  View on GitHub [1] · Start at chapter 01 [2]
 
 Chapters
 --------
   Each chapter is a standalone Markdown file. They’re numbered so you can
   read them in order, but if you already know the basics, jump straight to
-  what you need. # Chapter What you’ll learn 01 Getting Started What Linux
-  is, distros, the shell, and how to get help 02 The Filesystem & Navigation
-  The directory tree, paths, and moving around 03 File Management Creating,
-  copying, moving, deleting, linking, and archiving files 04 Users &
-  Permissions Users, groups, chmod / chown, and sudo 05 The Shell & Bash
-  Variables, redirection, pipes, globbing, and your config 06 Text
-  Processing grep, sed, awk, cut, sort, and friends 07 Process Management
-  Viewing, controlling, and killing processes; systemd 08 Package Management
-  Installing software on Debian, Fedora, Arch, and more 09 Networking IP,
-  DNS, SSH, transferring files, and firewalls 10 Shell Scripting Writing
-  real Bash scripts with logic and loops
+  what you need.
+
+  #   Chapter                          What you’ll learn
+  --  -------------------------------  -------------------------------------
+  01  Getting Started [2]              What Linux is, distros, the shell,
+                                       and how to get help
+  02  The Filesystem & Navigation [3]  The directory tree, paths, and moving
+                                       around
+  03  File Management [4]              Creating, copying, moving, deleting,
+                                       linking, and archiving files
+  04  Users & Permissions [5]          Users, groups, chmod/chown, and sudo
+  05  The Shell & Bash [6]             Variables, redirection, pipes,
+                                       globbing, and your config
+  06  Text Processing [7]              grep, sed, awk, cut, sort, and
+                                       friends
+  07  Process Management [8]           Viewing, controlling, and killing
+                                       processes; systemd
+  08  Package Management [9]           Installing software on Debian,
+                                       Fedora, Arch, and more
+  09  Networking [10]                  IP, DNS, SSH, transferring files, and
+                                       firewalls
+  10  Shell Scripting [11]             Writing real Bash scripts with logic
+                                       and loops
 
 How to use it
 -------------
-  Open a terminal. Everything is meant to be typed, not just read. Reading
-  about a command teaches you almost nothing; running it teaches you a lot.
-  Experiment in a safe place. Make a scratch directory ( mkdir ~/sandbox )
-  and play there so you can’t break anything important. Read the manual.
-  When a command is new to you, run man <command> or <command> --help.
-  Chapter 01 covers how to get help. Do the exercises. Most chapters end
-  with a short set of tasks. Don’t skip them.
+  1. Open a terminal. Everything is meant to be typed, not just read.
+     Reading about a command teaches you almost nothing; running it teaches
+     you a lot.
+  2. Experiment in a safe place. Make a scratch directory (mkdir ~/sandbox)
+     and play there so you can’t break anything important.
+  3. Read the manual. When a command is new to you, run man <command> or
+     <command> --help. Chapter 01 covers how to get help.
+  4. Do the exercises. Most chapters end with a short set of tasks. Don’t
+     skip them.
 
 Conventions
 -----------
-  A leading $ in examples is your shell prompt (you don’t type it). A
-  leading # means the command needs root or sudo. Placeholders are written
-  in angle brackets, such as cd <directory>: replace the whole thing,
-  brackets included, with a real value.
+  - A leading $ in examples is your shell prompt (you don’t type it). A
+    leading # means the command needs root or sudo.
+  - Placeholders are written in angle brackets, such as cd <directory>:
+    replace the whole thing, brackets included, with a real value.
 
 Which distro?
 -------------
   The core command-line tools in the guide work almost everywhere. The main
   thing that differs between distros is the package manager, so chapter 08
   covers several. Examples are tested against modern Debian/Ubuntu, Fedora
-  and Arch. Free to use, copy and adapt. Attribution appreciated but not
-  required. ← all resources
+  and Arch.
+
+  Free to use, copy and adapt. Attribution appreciated but not required.
+
+  ← all resources [12]
+
+links
+-----
+  [1]  https://github.com/markart25/learn-linux
+  [2]  https://github.com/markart25/learn-linux/blob/master/01-getting-started.md
+  [3]  https://github.com/markart25/learn-linux/blob/master/02-filesystem-and-navigation.md
+  [4]  https://github.com/markart25/learn-linux/blob/master/03-file-management.md
+  [5]  https://github.com/markart25/learn-linux/blob/master/04-users-and-permissions.md
+  [6]  https://github.com/markart25/learn-linux/blob/master/05-the-shell-and-bash.md
+  [7]  https://github.com/markart25/learn-linux/blob/master/06-text-processing.md
+  [8]  https://github.com/markart25/learn-linux/blob/master/07-process-management.md
+  [9]  https://github.com/markart25/learn-linux/blob/master/08-package-management.md
+  [10] https://github.com/markart25/learn-linux/blob/master/09-networking.md
+  [11] https://github.com/markart25/learn-linux/blob/master/10-shell-scripting.md
+  [12] https://markart.dev/resources/
 
   the front page:  curl markart.dev

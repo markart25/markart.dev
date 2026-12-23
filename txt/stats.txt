@@ -3,31 +3,137 @@ stats
 
   https://markart.dev/stats/
 
-  stats GitHub, in numbers Everything here comes from my public GitHub and
-  is rebuilt with the site every day. Times are UK time, and commits only
-  count the ones GitHub links to my account. — contributions, last 12 months
-  — commits — public repos — longest streak The numbers couldn’t load just
-  now. Try again in a bit. The charts on this page are drawn with
-  JavaScript.
+  GitHub, in numbers · updated 15 Dec 2026
+
+  Everything here comes from my public GitHub and is rebuilt with the site
+  every day. Times are UK time, and commits only count the ones GitHub links
+  to my account.
+
+  363     contributions, last 12 months
+  353     commits since Jan 2026
+  16      public repos
+  9 days  longest streak
 
 When I commit
 -------------
-  by hour of the day by day of the week
+  by hour of the day
+
+  00:00  ██████                          16
+  01:00  ███                             9
+  02:00                                  0
+  03:00                                  0
+  04:00                                  0
+  05:00                                  0
+  06:00                                  0
+  07:00                                  0
+  08:00  ██████████████████████████████  80
+  09:00  ███████████████████             51
+  10:00  █████████                       23
+  11:00  █████████                       23
+  12:00  ███                             9
+  13:00  █                               3
+  14:00  ███                             8
+  15:00  ██                              5
+  16:00  ████                            10
+  17:00  █████                           13
+  18:00  ███                             8
+  19:00  ████████████                    32
+  20:00  █████████████████               44
+  21:00  ██████                          17
+  22:00  █                               2
+  23:00                                  0
+
+  by day of the week
+
+  Mon  █████                           22
+  Tue  ███████████                     44
+  Wed  ██████████████████████████████  123
+  Thu  █████████████                   53
+  Fri  █████████████████               70
+  Sat  ██████                          23
+  Sun  ████                            18
 
 Contributions by month
 ----------------------
   last 12 months, the first and last are partial
 
+  Dec 2025                                   0
+  Jan 2026   ███                             12
+  Feb 2026                                   0
+  Mar 2026   █                               2
+  Apr 2026   █████                           16
+  May 2026   ██████████████████████████████  102
+  Jun 2026   █████████████████               57
+  Jul 2026   ▏                               1
+  Aug 2026   █                               5
+  Sept 2026  ████                            13
+  Oct 2026   ███                             12
+  Nov 2026   ████████████                    40
+  Dec 2026   ██████████████████████████████  103
+
 Languages
 ---------
   share of code across my own public repos, by bytes
 
+  HTML        ██████████████████████████████  43.0%
+  Python      ██████████████                  19.4%
+  JavaScript  █████████████                   18.7%
+  CSS         ████████                        11.3%
+  Rust        ███                             4.3%
+  TypeScript  █                               1.0%
+  Lua         █                               0.9%
+  Shell       █                               0.7%
+  Astro       ▏                               0.6%
+
 Repos
 -----
-  Repo Language Commits Last push
+  Repo                            Language  Commits  Last push
+  ------------------------------  --------  -------  -----------
+  blackjack-rust [1]              Rust      19       15 Dec 2026
+  markart.dev [2]                 HTML      107      15 Dec 2026
+  agent-debate [3]                —         1        15 Dec 2026
+  vibe [4]                        Python    8        15 Dec 2026
+  prompt-expander [5]             —         2        12 Dec 2026
+  tennis [6] (fork)               Rust      1        10 Dec 2026
+  glare [7]                       Rust      1        7 Dec 2026
+  markart25 [8]                   —         69       7 Dec 2026
+  markdots [9]                    Lua       105      11 Nov 2026
+  fakecompile [10]                Python    3        28 Jun 2026
+  markart25.github.io [11]        CSS       2        10 Jun 2026
+  learn-linux [12]                —         1        5 Jun 2026
+  mste [13]                       Python    26       12 May 2026
+  facial_sentiment_analisys [14]  Python    3        2 May 2026
+  dice-bot [15]                   Python    5        2 May 2026
+  Marks-RP-Pico [16]              Python    —        8 Nov 2024
+  Python-code [17]                Python    —        8 Nov 2024
 
 Merged upstream
 ---------------
   Pull requests merged into other people’s repos.
+
+  - gurgeous/tennis #95 [18], merged 9 Dec 2026
+  - unixporn-dots/unixporn-dots.github.io #62 [19], merged 4 Jun 2026
+
+links
+-----
+  [1]  https://github.com/markart25/blackjack-rust
+  [2]  https://github.com/markart25/markart.dev
+  [3]  https://github.com/markart25/agent-debate
+  [4]  https://github.com/markart25/vibe
+  [5]  https://github.com/markart25/prompt-expander
+  [6]  https://github.com/markart25/tennis
+  [7]  https://github.com/markart25/glare
+  [8]  https://github.com/markart25/markart25
+  [9]  https://github.com/markart25/markdots
+  [10] https://github.com/markart25/fakecompile
+  [11] https://github.com/markart25/markart25.github.io
+  [12] https://github.com/markart25/learn-linux
+  [13] https://github.com/markart25/mste
+  [14] https://github.com/markart25/facial_sentiment_analisys
+  [15] https://github.com/markart25/dice-bot
+  [16] https://github.com/markart25/Marks-RP-Pico
+  [17] https://github.com/markart25/Python-code
+  [18] https://github.com/gurgeous/tennis/pull/95
+  [19] https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62
 
   the front page:  curl markart.dev

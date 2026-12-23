@@ -3,21 +3,31 @@ shelf
 
   https://markart.dev/shelf/
 
-  shelf What I’m reading and playing The longer version of the two lines on
-  my now page: what’s open on my desk and what’s installed, with a sentence
-  on why.
+  What I’m reading and playing
+
+  The longer version of the two lines on my now page [1]: what’s open on my
+  desk and what’s installed, with a sentence on why.
 
 Reading
 -------
-  book The Rust Programming Language 3rd edition · Steve Klabnik & Carol
-  Nichols Working through it end-to-end instead of bouncing between
-  tutorials. blackjack-rust was my first bigger Rust project; the next one
-  should be less panicky with lifetimes. manga Chainsaw Man Tatsuki Fujimoto
-  Not for anything. I just like it.
+  - book · The Rust Programming Language · 3rd edition · Steve Klabnik &
+    Carol Nichols
+    Working through it end-to-end instead of bouncing between tutorials.
+    blackjack-rust [2] was my first bigger Rust project; the next one should
+    be less panicky with lifetimes.
+
+  - manga · Chainsaw Man · Tatsuki Fujimoto
+    Not for anything. I just like it.
 
 Playing
 -------
-  game Ultrakill Fast, and honest about being fast. game Haste The most
-  satisfying running system I’ve ever felt in a game.
+  game  Ultrakill  Fast, and honest about being fast.
+  game  Haste      The most satisfying running system I’ve ever felt in a
+                   game.
+
+links
+-----
+  [1]  https://markart.dev/now/
+  [2]  https://markart.dev/blackjack-rust/
 
   the front page:  curl markart.dev

@@ -1,74 +1,111 @@
-this site
-=========
+markart.dev
+===========
 
   https://markart.dev/markart-dev/
 
-  markart.dev HTML · CSS · JavaScript · Docker · nginx · GH Actions You’re
-  already using it. Behind every page is a cloud of dust, about 160,000 dots
-  of it on a big screen, that takes a new shape for each section, project
-  and write-up. Its colours come out of a wallpaper, and the rest of the
-  page is painted with the same ones. Same site, two domains: markart.dev
-  and artyukhov.co.uk. Both point at the same container on my home server,
-  with Cloudflare handling only the DNS: the nicer-looking one and the one
-  with my actual name on it. View source on GitHub Back home HTML CSS
-  JavaScript WebGL 2 Docker nginx GitHub Actions GHCR Cloudflare DNS 0 build
-  steps
+  HTML · CSS · JavaScript · Docker · nginx · GH Actions
+
+  You’re already using it. Behind every page is a cloud of dust, about
+  160,000 dots of it on a big screen, that takes a new shape for each
+  section, project and write-up. Its colours come out of a wallpaper, and
+  the rest of the page is painted with the same ones.
+
+  Same site, two domains: markart.dev [1] and artyukhov.co.uk [2]. Both
+  point at the same container on my home server, with Cloudflare handling
+  only the DNS: the nicer-looking one and the one with my actual name on it.
+
+  View source on GitHub [3] · Back home [4]
+
+  HTML · CSS · JavaScript · WebGL 2 · Docker · nginx · GitHub Actions ·
+  GHCR · Cloudflare DNS · 0 build steps
 
 The dust
 --------
   The idea is that the site should take its colours the way my computer
-  does. My daily driver is Arch with Hyprland ( dotfiles here ), and there
+  does. My daily driver is Arch with Hyprland (dotfiles here [5]), and there
   the whole desktop is themed from the wallpaper. Here the wallpaper becomes
   the dust: the first and the last section are laid out like the picture
   itself, and every other shape borrows its five strongest colours. On a
   phone it is a normal scrolling page, with the dust in the gaps between the
-  sections. Everything you can do with it: Sections scroll · 1 – 7 · just
-  scroll on phones The home page is seven sections: hello, about, projects,
-  research, activity, elsewhere, contact. One scroll flick is one step, and
-  the dust flies from the old shape into the next one. Pages that open
-  beside the dust click anything that links somewhere A project opens next
-  to its own shape, without loading a new page. Press q and you are back
-  where you were. Rest the pointer on a link to another page and the dust
-  shows you that one first. Shapes you can push around move the pointer ·
-  drag The pointer pushes the dots aside and dragging turns the shape. The
-  eye on glare watches the pointer instead, and blinks. Shapes that mean
-  something about · activity · vibe The towers on the activity section are
-  my GitHub contributions over the last year, the clock on vibe tells the
-  right time, and it is day and night on the globe where it is day and night
-  right now. The shelf has a spine for everything on that page, and the
-  fingerprint is drawn from your own browser. Each line on agent-debate is
-  one of the arguments in the debate, and prompt-expander has a dash for
-  every word of its prompt. Shapes the demos draw research The tree on P vs
-  NP is a search the solver has just made. The galaxy on n-body turns into
-  the bodies in the simulation, and the funnel on Shannon narrows by as much
-  as your text compresses. Shapes that answer the page activity · stats ·
-  devices · wallpapers Point at a day on the graph and its tower lights up.
-  On stats a bar lights up every day it counts, and wallpapers shows the one
-  you point at. The services on home server light up on its screen, and a
-  time you type on vibe is marked on the clock. Roll on dice-bot and the die
-  lands on the same number. Type a domain on pico-adblocker and it falls
-  onto the board, which stops it or lets it through. Only the dust press f
-  Hides the words, so there is only the shape and its colours. Esc brings
-  them back. Project preview section 3 Moving down the project list changes
-  the preview and the dust with it. Enter opens the selected one. A terminal
-  that answers press t, section 1 Type help. It knows ls, cd, open,
-  fastfetch, wal, dust, cal (a calendar in the heatmap’s colours), hyprctl
-  dispatch workspace and a few jokes. Tab completes, arrow keys go through
-  history. Play blackjack and the dust deals your cards. Tools that point at
-  projects section 2 Click a tool icon (Rust, Python, ESP32…) and it lists
-  every project and write-up that uses it. Search / or Ctrl + K, on every
-  page A launcher over every project, write-up and page, plus a few actions.
-  The site as plain text curl markart.dev/mste Ask from a terminal and any
-  page comes back as text instead of HTML. wget and httpie get the same.
-  Wallpaper theming a new one every day · w for another theme.js takes the
-  wallpaper this page has today, looks up the colours worked out from it
-  beforehand, and sets them on :root. The dust, the headings, the links and
-  the contribution graph all follow. The address keeps the wallpaper’s name,
-  so a link you copy opens in the same colours. Notifications copy an
-  address, change the wallpaper Little mako-style popups instead of alerts.
-  The email and Discord rows on the contact section copy on click. Konami
-  code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A Confetti in the palette colours and an
-  achievement notification. That’s the whole payoff.
+  sections.
+
+  Everything you can do with it:
+
+  Sections scroll · 1 – 7 · just scroll on phones
+    The home page is seven sections: hello, about, projects, research,
+    activity, elsewhere, contact. One scroll flick is one step, and the dust
+    flies from the old shape into the next one.
+
+  Pages that open beside the dust click anything that links somewhere
+    A project opens next to its own shape, without loading a new page. Press
+    q and you are back where you were. Rest the pointer on a link to another
+    page and the dust shows you that one first.
+
+  Shapes you can push around move the pointer · drag
+    The pointer pushes the dots aside and dragging turns the shape. The eye
+    on glare [6] watches the pointer instead, and blinks.
+
+  Shapes that mean something about · activity · vibe
+    The towers on the activity section are my GitHub contributions over the
+    last year, the clock on vibe [7] tells the right time, and it is day and
+    night on the globe where it is day and night right now. The shelf [8]
+    has a spine for everything on that page, and the fingerprint [9] is
+    drawn from your own browser. Each line on agent-debate [10] is one of
+    the arguments in the debate, and prompt-expander [11] has a dash for
+    every word of its prompt.
+
+  Shapes the demos draw research
+    The tree on P vs NP [12] is a search the solver has just made. The
+    galaxy on n-body [13] turns into the bodies in the simulation, and the
+    funnel on Shannon [14] narrows by as much as your text compresses.
+
+  Shapes that answer the page activity · stats · devices · wallpapers
+    Point at a day on the graph and its tower lights up. On stats [15] a bar
+    lights up every day it counts, and wallpapers [16] shows the one you
+    point at. The services on home server [17] light up on its screen, and a
+    time you type on vibe [7] is marked on the clock. Roll on dice-bot [18]
+    and the die lands on the same number. Type a domain on pico-adblocker
+    [19] and it falls onto the board, which stops it or lets it through.
+
+  Only the dust press f
+    Hides the words, so there is only the shape and its colours. Esc brings
+    them back.
+
+  Project preview section 3
+    Moving down the project list changes the preview and the dust with it.
+    Enter opens the selected one.
+
+  A terminal that answers press t, section 1
+    Type help. It knows ls, cd, open, fastfetch, wal, dust, cal (a calendar
+    in the heatmap’s colours), hyprctl dispatch workspace and a few jokes.
+    Tab completes, arrow keys go through history. Play blackjack and the
+    dust deals your cards.
+
+  Tools that point at projects section 2
+    Click a tool icon (Rust, Python, ESP32…) and it lists every project and
+    write-up that uses it.
+
+  Search / or Ctrl + K, on every page
+    A launcher over every project, write-up and page, plus a few actions.
+
+  The site as plain text curl markart.dev/mste
+    Ask from a terminal and any page comes back as text instead of HTML.
+    wget and httpie get the same.
+
+  Wallpaper theming a new one every day · w for another
+    theme.js takes the wallpaper this page has today, looks up the colours
+    worked out from it beforehand, and sets them on :root. The dust, the
+    headings, the links and the contribution graph all follow. The address
+    keeps the wallpaper’s name, so a link you copy opens in the same
+    colours.
+
+  Notifications copy an address, change the wallpaper
+    Little mako-style popups instead of alerts. The email and Discord rows
+    on the contact section copy on click.
+
+  Konami code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A
+    Confetti in the palette colours and an achievement notification. That’s
+    the whole payoff.
 
 How the dust works
 ------------------
@@ -78,10 +115,12 @@ How the dust works
   moving, on the graphics card, with plain WebGL 2 and no library. Every dot
   hangs on a spring to its place in the shape. When the shape changes the
   springs go slack for a moment and a swirl of wind carries the dots over,
-  which is all the animation there is. If your computer can’t keep up it
-  draws fewer dots. If your system asks for less motion, the shapes appear
-  in place and hold still. Without WebGL 2 you get the wallpaper itself,
-  darkened, and everything else works the same.
+  which is all the animation there is.
+
+  If your computer can’t keep up it draws fewer dots. If your system asks
+  for less motion, the shapes appear in place and hold still. Without WebGL
+  2 you get the wallpaper itself, darkened, and everything else works the
+  same.
 
 How pages open
 --------------
@@ -89,61 +128,94 @@ How pages open
   JavaScript turned off. When you click one, desk.js fetches that file,
   takes the <main> out of it, puts it beside the dust and changes the
   address with history.pushState. The dust itself is never taken off the
-  page, so it can fly into the new shape instead of starting again. The home
-  page stays underneath, which is why closing a page is instant and puts you
-  back on the same project. If anything goes wrong on the way, the browser
-  just loads the page the normal way.
+  page, so it can fly into the new shape instead of starting again.
+
+  The home page stays underneath, which is why closing a page is instant and
+  puts you back on the same project. If anything goes wrong on the way, the
+  browser just loads the page the normal way.
 
 Pipeline
 --------
   Every edit is one git push and a night’s sleep away from this tab. No
-  preview URLs, no staging, no Vercel dashboard. local edit plain files, no
-  build ↓ git push to main triggers the workflow ↓ GitHub Actions refreshes
-  the GitHub data · builds nginx:alpine + the files · starts the image and
-  tests it ↓ push to GHCR ghcr.io/markart25/markart.dev:latest ↓ home server
-  pulls the image checks for a new one every morning around 5am · restarts
-  on it ↓ you load the page router, ports 80/443 → Nginx Proxy Manager →
-  this container · hi So a push goes live the next morning, not the next
-  minute. The workflow also runs on its own once a day, so the contribution
-  graph on the activity section keeps up even when I haven’t pushed
-  anything. An image that fails its tests is never published, so the server
-  keeps running the last good one. The home server is an old HP Omen laptop
-  from around 2020, behind my home router, which forwards ports 80 and 443
-  to Nginx Proxy Manager on it. If the box is off, the site is off, a
-  tradeoff I’m fine with.
+  preview URLs, no staging, no Vercel dashboard.
+
+  local edit                   plain files, no build
+  ↓
+  git push to main             triggers the workflow
+  ↓
+  GitHub Actions               refreshes the GitHub data · builds
+                               nginx:alpine + the files · starts the image
+                               and tests it
+  ↓
+  push to GHCR                 ghcr.io/markart25/markart.dev:latest
+  ↓
+  home server pulls the image  checks for a new one every morning around
+                               5am · restarts on it
+  ↓
+  you load the page            router, ports 80/443 → Nginx Proxy Manager →
+                               this container · hi
+
+  So a push goes live the next morning, not the next minute. The workflow
+  also runs on its own once a day, so the contribution graph on the activity
+  section keeps up even when I haven’t pushed anything. An image that fails
+  its tests is never published, so the server keeps running the last good
+  one.
+
+  The home server is an old HP Omen laptop from around 2020, behind my home
+  router, which forwards ports 80 and 443 to Nginx Proxy Manager on it. If
+  the box is off, the site is off, a tradeoff I’m fine with.
 
 Stack
 -----
-  Measured from the repo, December 2026. 0 build steps 0 npm deps 2
-  stylesheets 14 shared JS files ~130 KB home page JS, gzipped 2 self-hosted
-  font families style.css is shared by every page; home.css is the home
-  page. Each JS file does one job: desk.js runs the bar, search,
-  notifications and opening pages, home.js moves between the sections, dust/
-  is the dust, term.js is the terminal, stack.js the tool filter, github.js
-  the activity section and theme.js the wallpaper colours. The rest are
-  small helpers, and each demo has a script of its own. The wallpaper used
-  to be the heaviest thing here by far. Now the dust only needs a small WebP
-  copy of it, 8 to 72 KB, and the originals, up to 11 MB each, are only
-  loaded if you ask for one. The fonts (Onest and JetBrains Mono) are
-  self-hosted woff2 files, split by alphabet so you only download the
-  letters a page uses.
+  Measured from the repo, December 2026.
+
+  0        build steps
+  0        npm deps
+  2        stylesheets
+  14       shared JS files
+  ~131 KB  home page JS, gzipped
+  2        self-hosted font families
+
+  style.css is shared by every page; home.css is the home page. Each JS file
+  does one job: desk.js runs the bar, search, notifications and opening
+  pages, home.js moves between the sections, dust/ is the dust, term.js is
+  the terminal, stack.js the tool filter, github.js the activity section and
+  theme.js the wallpaper colours. The rest are small helpers, and each demo
+  has a script of its own.
+
+  The wallpaper used to be the heaviest thing here by far. Now the dust only
+  needs a small WebP copy of it, 8 to 72 KB, and the originals, up to 11 MB
+  each, are only loaded if you ask for one. The fonts (Onest and JetBrains
+  Mono) are self-hosted woff2 files, split by alphabet so you only download
+  the letters a page uses.
 
 Design decisions
 ----------------
   Choices I made on purpose, next to the usual alternative. None of these
   are objectively correct; they’re what fits a one-person portfolio I expect
-  to keep running for ten years. Decision What people usually do What
-  markart.dev does Framework React / Next / SvelteKit None. Plain HTML.
-  Styling Tailwind, utility classes Two hand-written CSS files Build step
-  Vite, webpack, esbuild None. Files are the deployable. Page transitions A
-  single-page-app router Real pages, plus a small router of my own Deploy
-  Vercel / Netlify push-on-commit GH Actions → GHCR → home server Colour
-  Fixed brand palette Picked from a random wallpaper Fonts Google Fonts
-  Self-hosted, subset, preloaded Analytics GA, Plausible, Fathom… None. I
-  don’t need to know. CMS Markdown + static gen, headless CMS One .html per
-  project The “no analytics” line is a choice, not an accident. I’d rather
-  have a slow page than a page that quietly phones home. If someone wants to
-  tell me they liked a project, the contact section has my email.
+  to keep running for ten years.
+
+  Decision          What people usually do       What markart.dev does
+  ----------------  ---------------------------  ---------------------------
+  Framework         React / Next / SvelteKit     None. Plain HTML.
+  Styling           Tailwind, utility classes    Two hand-written CSS files
+  Build step        Vite, webpack, esbuild       None. Files are the
+                                                 deployable.
+  Page transitions  A single-page-app router     Real pages, plus a small
+                                                 router of my own
+  Deploy            Vercel / Netlify             GH Actions → GHCR → home
+                    push-on-commit               server
+  Colour            Fixed brand palette          Picked from a random
+                                                 wallpaper
+  Fonts             Google Fonts                 Self-hosted, subset,
+                                                 preloaded
+  Analytics         GA, Plausible, Fathom…       None. I don’t need to know.
+  CMS               Markdown + static gen,       One .html per project
+                    headless CMS
+
+  The “no analytics” line is a choice, not an accident. I’d rather have a
+  slow page than a page that quietly phones home. If someone wants to tell
+  me they liked a project, the contact section has my email.
 
 Why vanilla
 -----------
@@ -153,26 +225,55 @@ Why vanilla
   selector that ships. The JS frameworks I’d otherwise use are brilliant,
   but a one-person portfolio is exactly the wrong place to carry their
   weight. No dependency churn, no lockfile, no pnpm install breaking at 2am
-  before a demo. The reality check: writing it this way takes more time per
-  feature than reaching for a component library. That’s a feature, not a
-  bug. The constraint forces me to decide whether a feature actually earns
-  its place. Most don’t.
+  before a demo.
+
+  The reality check: writing it this way takes more time per feature than
+  reaching for a component library. That’s a feature, not a bug. The
+  constraint forces me to decide whether a feature actually earns its place.
+  Most don’t.
 
 What I’d do differently
 -----------------------
-  Component-ise the shared pieces earlier. I let the stat tiles, pill rows
-  and stack diagrams accrete across a few pages before pulling them into
-  style.css as a shared vocabulary. The second half of the project pages
-  moved much faster for it. Give project pages a <template> skeleton. Each
-  page is a hand-crafted HTML file, bar and all. That’s fine at this scale,
-  but a small include step, even a tiny bash script that stamps the bar into
-  each file, would stop a stray typo propagating across every page.
+  - Component-ise the shared pieces earlier. I let the stat tiles, pill rows
+    and stack diagrams accrete across a few pages before pulling them into
+    style.css as a shared vocabulary. The second half of the project pages
+    moved much faster for it.
+
+  - Give project pages a <template> skeleton. Each page is a hand-crafted
+    HTML file, bar and all. That’s fine at this scale, but a small include
+    step, even a tiny bash script that stamps the bar into each file, would
+    stop a stray typo propagating across every page.
 
 Try it
 ------
-  Press q to close this page. Press f to hide the words, then drag the shape
-  around. Press t, then type fastfetch. Press w a few times and watch the
-  whole palette follow the wallpaper. Press? for every shortcut. View on
-  GitHub
+  - Press q to close this page.
+  - Press f to hide the words, then drag the shape around.
+  - Press t, then type fastfetch.
+  - Press w a few times and watch the whole palette follow the wallpaper.
+  - Press ? for every shortcut.
+
+  View on GitHub [3]
+
+links
+-----
+  [1]  https://markart.dev
+  [2]  https://artyukhov.co.uk
+  [3]  https://github.com/markart25/markart.dev
+  [4]  https://markart.dev/
+  [5]  https://markart.dev/markdots/
+  [6]  https://markart.dev/glare/
+  [7]  https://markart.dev/vibe/
+  [8]  https://markart.dev/shelf/
+  [9]  https://markart.dev/research/anti-fingerprinting/
+  [10] https://markart.dev/resources/agent-debate/
+  [11] https://markart.dev/resources/prompt-expander/
+  [12] https://markart.dev/research/p-vs-np/
+  [13] https://markart.dev/research/nbody/
+  [14] https://markart.dev/research/shannon-entropy/
+  [15] https://markart.dev/stats/
+  [16] https://markart.dev/wallpapers/
+  [17] https://markart.dev/homeserver/
+  [18] https://markart.dev/dice-bot/
+  [19] https://markart.dev/pico-adblocker/
 
   the front page:  curl markart.dev

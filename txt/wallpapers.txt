@@ -3,15 +3,36 @@ wallpapers
 
   https://markart.dev/wallpapers/
 
-  wallpapers The pool the site picks from, and the colours each one gives it
+  The pool the site picks from, and the colours each one gives it
+
   Every new tab gets one of these, dealt out again each day. The accent
   colour and the eight-colour palette come from the image, worked out ahead
   of time, the same way pywal themes my real desktop from its wallpaper
-  (that setup is markdots ). Pick one and the whole site re-themes; copy its
-  link and whoever opens it gets the same wallpaper and colours. “Get
+  (that setup is markdots [1]). Pick one and the whole site re-themes; copy
+  its link and whoever opens it gets the same wallpaper and colours. “Get
   colours” gives you a wallpaper’s scheme as a file for kitty, Hyprland or
-  CSS, to use on your own setup. This page needs JavaScript: the list is
-  drawn in the browser. On any page, w rolls a random one and Shift + W
-  opens the quick picker.
+  CSS, to use on your own setup.
+
+  - https://markart.dev/?wall=wallpaper
+  - https://markart.dev/?wall=a-building-with-a-flag-on-the-roof
+  - https://markart.dev/?wall=beach-landscape
+  - https://markart.dev/?wall=blue-tree
+  - https://markart.dev/?wall=bluelake
+  - https://markart.dev/?wall=clouds
+  - https://markart.dev/?wall=cloudy-day
+  - https://markart.dev/?wall=dark-bright-mountains
+  - https://markart.dev/?wall=foggy-green
+  - https://markart.dev/?wall=gir-house
+  - https://markart.dev/?wall=japan-car
+  - https://markart.dev/?wall=my-neighbor-totoro-sunflowers
+  - https://markart.dev/?wall=sakura
+  - https://markart.dev/?wall=snowy-house
+  - https://markart.dev/?wall=trees
+
+  On any page, w rolls a random one and Shift+W opens the quick picker.
+
+links
+-----
+  [1]  https://markart.dev/markdots/
 
   the front page:  curl markart.dev

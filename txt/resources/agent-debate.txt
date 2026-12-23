@@ -3,187 +3,302 @@ agent-debate
 
   https://markart.dev/resources/agent-debate/
 
-  agent-debate Claude skill · Two agents · Free to use A Claude skill that
-  makes two agents argue opposite sides of a topic, round by round, until
-  they reach a conclusion both of them accept, or until it is clear they
-  can’t. Claude moderates: it sets the debate up, passes the arguments
-  between the two, keeps score and writes you a short report. It doesn’t
-  take a side. View on GitHub See a real debate ↓
+  Claude skill · Two agents · Free to use
+
+  A Claude skill that makes two agents argue opposite sides of a topic,
+  round by round, until they reach a conclusion both of them accept, or
+  until it is clear they can’t. Claude moderates: it sets the debate up,
+  passes the arguments between the two, keeps score and writes you a short
+  report. It doesn’t take a side.
+
+  View on GitHub [1]
 
 How it works
 ------------
-  You give a topic, or say “debate what you just said” to put Claude’s last
-  claim on trial. Claude turns it into one clear proposition, for example
-  “Rust is a better first systems language than C++ for a self-taught
-  student”. If the topic is too vague to argue, it asks one short question
-  first. Two agents take sides. The Proposer argues for the proposition. The
-  Challenger argues against it, or for the strongest alternative. You can
-  give them your own positions or personas instead. They debate in rounds.
-  Round 1 is opening statements, and after that they take turns to rebut.
-  Each argument is under 200 words. When the debate turns on a fact, the
-  agents search the web and cite what they find. Claude keeps a ledger after
-  every round, and asks both agents to propose a joint conclusion if they
-  think they are close. It stops when both agents state the same conclusion
-  in their own words, or after 6 rounds. You get a report, not the whole
-  transcript.
+  1. You give a topic, or say “debate what you just said” to put Claude’s
+     last claim on trial. Claude turns it into one clear proposition, for
+     example “Rust is a better first systems language than C++ for a
+     self-taught student”. If the topic is too vague to argue, it asks one
+     short question first.
+
+  2. Two agents take sides. The Proposer argues for the proposition. The
+     Challenger argues against it, or for the strongest alternative. You can
+     give them your own positions or personas instead.
+
+  3. They debate in rounds. Round 1 is opening statements, and after that
+     they take turns to rebut. Each argument is under 200 words. When the
+     debate turns on a fact, the agents search the web and cite what they
+     find.
+
+  4. Claude keeps a ledger after every round, and asks both agents to
+     propose a joint conclusion if they think they are close.
+
+  5. It stops when both agents state the same conclusion in their own words,
+     or after 6 rounds.
+
+  6. You get a report, not the whole transcript.
 
 The rules both agents follow
 ----------------------------
-  Steelman first. Before rebutting, restate the opponent’s strongest point
-  in one sentence they would accept. Concede what’s true. If a point is
-  correct, say so plainly. Point-scoring is not the goal. Every concession
-  needs a reason. Name the argument or evidence that changed your mind. No
-  agreeing just to be agreeable. Find the crux. Say which disagreement, if
-  resolved, would change your position. No new goalposts. Don’t quietly
-  shift what you’re defending. If your position changes, state the new
-  version. Facts vs values. Flag a disagreement that is about priorities,
-  not facts. Those may not resolve, and that’s fine.
+  1. Steelman first. Before rebutting, restate the opponent’s strongest
+     point in one sentence they would accept.
+  2. Concede what’s true. If a point is correct, say so plainly.
+     Point-scoring is not the goal.
+  3. Every concession needs a reason. Name the argument or evidence that
+     changed your mind. No agreeing just to be agreeable.
+  4. Find the crux. Say which disagreement, if resolved, would change your
+     position.
+  5. No new goalposts. Don’t quietly shift what you’re defending. If your
+     position changes, state the new version.
+  6. Facts vs values. Flag a disagreement that is about priorities, not
+     facts. Those may not resolve, and that’s fine.
 
 The ledger
 ----------
-  After every round the moderator updates three short lists: ✅ Agreed points
-  both sides have accepted ⚔️ Disputed live disagreements 🎯 Crux the one or
-  two disagreements everything hinges on
+  After every round the moderator updates three short lists:
+
+  ✅ Agreed     points both sides have accepted
+  ⚔️ Disputed  live disagreements
+  🎯 Crux      the one or two disagreements everything hinges on
 
 No fake agreement
 -----------------
-  Agreeing too early. If the agents agree in round 1 or 2, they run one more
-  round in which each has to give the best remaining objection to their
-  joint conclusion. The agreement only counts if it survives. A hard cap of
-  6 rounds. If they still disagree, the report says so: what they agree on,
-  where they split and why. “They agree on X but split on Y because of
-  differing priorities” is a valid outcome.
+  - Agreeing too early. If the agents agree in round 1 or 2, they run one
+    more round in which each has to give the best remaining objection to
+    their joint conclusion. The agreement only counts if it survives.
+  - A hard cap of 6 rounds. If they still disagree, the report says so: what
+    they agree on, where they split and why. “They agree on X but split on Y
+    because of differing priorities” is a valid outcome.
 
 What you get back
 -----------------
-  The report follows this shape: ## Debate: <proposition> **Final conclusion
-  (agreed by both):** <1–3 sentences> — or — **Outcome: no full consensus.**
-  <what they agree on, and where and why they still split> **How they got
-  there** - Round-by-round in 3–6 bullets: key moves, turning points
-  **Concessions** - A conceded: ... (because ...) - B conceded: ... **The
-  crux:** <the disagreement that mattered most> **Caveats / what would
-  change the conclusion:** ... Sources: (if any searches were made) At the
-  end you can ask for the full transcript, another round, or a rerun with
-  different personas.
+  The report follows this shape:
+
+    ## Debate: <proposition>
+
+    **Final conclusion (agreed by both):** <1–3 sentences>
+      — or —
+    **Outcome: no full consensus.** <what they agree on, and where and why they still split>
+
+    **How they got there**
+    - Round-by-round in 3–6 bullets: key moves, turning points
+
+    **Concessions**
+    - A conceded: ... (because ...)
+    - B conceded: ...
+
+    **The crux:** <the disagreement that mattered most>
+
+    **Caveats / what would change the conclusion:** ...
+
+    Sources: (if any searches were made)
+
+  At the end you can ask for the full transcript, another round, or a rerun
+  with different personas.
 
 A real debate
 -------------
   I ran the skill in Claude Code on its own example topic. Two separate
   agents argued it; this is the report that came back, followed by
   everything they said. It took 4 rounds. Nobody searched the web, so there
-  are no sources. Debate Rust is a better first systems language than C++
-  for a self-taught student. Final conclusion (agreed by both) Rust is a
-  better first systems language than C++ for a self-taught student. Against
-  C it is close and the evidence doesn’t settle it. For someone learning
-  alone with nobody to set up their tools, start with Rust, and add a short
-  spell of C with sanitizers once the basics are in place. If someone does
-  hand you the sanitizer flags on day one, a short C stage first is a
-  reasonable alternative; which order is better for sticking with it is
-  unknown. How they got there Round 1. The Proposer argued that for a
-  learner with no reviewer the compiler is the missing mentor. The
-  Challenger didn’t defend C++ at all: it conceded that at once and argued
-  that C beats both. Round 2. The Challenger conceded that silent undefined
-  behaviour misleads a lone learner in C as much as in C++, and narrowed its
-  case to “C, but only with sanitizers on from day one”. The Proposer
-  conceded that C is far smaller and that the standard systems texts are in
-  C. Round 3 was the stress test, because they had nearly agreed by round 2.
-  Both attacked their own joint conclusion: doing two languages at once
-  costs a lone learner persistence, and it left the order open. The Proposer
-  dropped its own C-first suggestion. Round 4. The Challenger withdrew “C
-  first is probably best” as stronger than its evidence. The Proposer
-  accepted that C first is defensible when someone supplies the sanitizer
-  flags. Both then stated the same conclusion in their own words.
-  Concessions Proposer conceded: C is far smaller and CS:APP, OSTEP and xv6
-  are in C, so a systems learner has to read C anyway (because it knew of no
-  Rust material of equal standing); the borrow checker makes more sense
-  after you have caused a use-after-free; and its own C-first ordering only
-  works if the beginner knows to turn sanitizers on. Challenger conceded:
-  the proposition as worded, Rust over C++ (because of C++’s size and silent
-  undefined behaviour); that a use-after-free which appears to work teaches
-  a false model in C too; and that “probably best” for C first wasn’t earned
-  without data. The crux Whether someone learning alone actually notices
-  their memory errors in C, and whether Rust’s steep start or C’s confusion
-  makes more beginners give up. Caveats / what would change the conclusion
+  are no sources.
+
+  Debate
+
+  Rust is a better first systems language than C++ for a self-taught
+  student.
+
+  Final conclusion (agreed by both)
+
+  Rust is a better first systems language than C++ for a self-taught
+  student. Against C it is close and the evidence doesn’t settle it. For
+  someone learning alone with nobody to set up their tools, start with Rust,
+  and add a short spell of C with sanitizers once the basics are in place.
+  If someone does hand you the sanitizer flags on day one, a short C stage
+  first is a reasonable alternative; which order is better for sticking with
+  it is unknown.
+
+  How they got there
+
+  - Round 1. The Proposer argued that for a learner with no reviewer the
+    compiler is the missing mentor. The Challenger didn’t defend C++ at all:
+    it conceded that at once and argued that C beats both.
+
+  - Round 2. The Challenger conceded that silent undefined behaviour
+    misleads a lone learner in C as much as in C++, and narrowed its case to
+    “C, but only with sanitizers on from day one”. The Proposer conceded
+    that C is far smaller and that the standard systems texts are in C.
+
+  - Round 3 was the stress test, because they had nearly agreed by round 2.
+    Both attacked their own joint conclusion: doing two languages at once
+    costs a lone learner persistence, and it left the order open. The
+    Proposer dropped its own C-first suggestion.
+
+  - Round 4. The Challenger withdrew “C first is probably best” as stronger
+    than its evidence. The Proposer accepted that C first is defensible when
+    someone supplies the sanitizer flags. Both then stated the same
+    conclusion in their own words.
+
+  Concessions
+
+  - Proposer conceded: C is far smaller and CS:APP, OSTEP and xv6 are in C,
+    so a systems learner has to read C anyway (because it knew of no Rust
+    material of equal standing); the borrow checker makes more sense after
+    you have caused a use-after-free; and its own C-first ordering only
+    works if the beginner knows to turn sanitizers on.
+
+  - Challenger conceded: the proposition as worded, Rust over C++ (because
+    of C++’s size and silent undefined behaviour); that a use-after-free
+    which appears to work teaches a false model in C too; and that “probably
+    best” for C first wasn’t earned without data.
+
+  The crux
+
+  Whether someone learning alone actually notices their memory errors in C,
+  and whether Rust’s steep start or C’s confusion makes more beginners give
+  up.
+
+  Caveats / what would change the conclusion
+
   Neither agent had data on dropout rates or on which order builds a correct
   picture of memory sooner; evidence on either would settle the part about
   C. One difference is about values, not facts: the Challenger still weights
-  seeing the machine slightly higher than the Proposer does. The full
-  transcript (4 rounds, 8 arguments) Round 1 A (Proposer) A self-taught
-  student has no teacher, no code reviewer, and no one to say “that
-  compiles, but it’s wrong.” That is the deciding fact, and it favours Rust.
+  seeing the machine slightly higher than the Proposer does.
+
+  The full transcript (4 rounds, 8 arguments)
+
+  Round 1
+  ~~~~~~~
+
+  A (Proposer)
+
+  A self-taught student has no teacher, no code reviewer, and no one to say
+  “that compiles, but it’s wrong.” That is the deciding fact, and it favours
+  Rust.
+
   1. The compiler is the missing mentor. In C++, a use-after-free, a
   dangling reference or a data race often compiles cleanly and appears to
   work; undefined behaviour gives silent, misleading feedback. Rust rejects
   those programs at compile time with an error that names the problem and
   usually suggests a fix. A learner alone needs feedback that is immediate
-  and truthful. 2. The concepts are explicit, not folklore. Ownership,
-  lifetimes and aliasing are the real substance of systems programming. C++
-  requires them too, but leaves them as unenforced conventions you learn by
-  getting burned. Rust makes them part of the language, so the student
-  actually learns them. 3. One sanctioned path. Cargo, rustfmt, clippy and
-  one free official book, versus choosing between build systems, package
-  managers, and decades of tutorials teaching contradictory dialects of C++.
-  A solo learner cannot tell good advice from obsolete advice. Honest cost:
-  Rust’s early curve is steeper, and C++ has more jobs and legacy code.
+  and truthful.
+
+  2. The concepts are explicit, not folklore. Ownership, lifetimes and
+  aliasing are the real substance of systems programming. C++ requires them
+  too, but leaves them as unenforced conventions you learn by getting
+  burned. Rust makes them part of the language, so the student actually
+  learns them.
+
+  3. One sanctioned path. Cargo, rustfmt, clippy and one free official book,
+  versus choosing between build systems, package managers, and decades of
+  tutorials teaching contradictory dialects of C++. A solo learner cannot
+  tell good advice from obsolete advice.
+
+  Honest cost: Rust’s early curve is steeper, and C++ has more jobs and
+  legacy code.
+
   Crux: if early borrow-checker friction makes self-taught learners quit
   materially more often than C++’s silent failures do, I would change my
-  position. B (Challenger) My position: C, not Rust (and not C++), is the
-  better first systems language for a self-taught student. 1. A first
-  systems language should teach the machine. In C, memory is visibly bytes,
-  pointers are addresses, and the stack and heap behave as the hardware
-  does. Rust’s ownership rules are a solution to problems the student has
-  not yet met. Without having caused a use-after-free, the borrow checker
-  reads as arbitrary rejection. 2. Self-taught means no mentor. C is small
-  enough to hold in your head: K&R is under 300 pages. Rust front-loads
-  ownership, lifetimes, traits and generics before a linked list is
-  writable. When the learner is stuck, nobody explains why. 3. The canonical
-  systems material is in C: CS:APP, OSTEP, xv6, the Linux kernel, POSIX man
-  pages. Rust learners must read C anyway. Conceded up front: Rust’s
-  compiler errors and Cargo are far better than anything in C or C++, and
-  C++ specifically is a poor first choice because of its size and its silent
-  undefined behaviour. I am not defending C++. Facts vs values: whether
-  “first” should optimise for understanding or for safe output is partly a
-  values question. Crux: if evidence shows that unmentored beginners in Rust
-  reach a working mental model of memory as fast as those in C, I would
-  change sides. Round 2 A (Proposer) Scope: B has conceded Rust over C++, so
-  the proposition as worded stands. I accept the live question is now Rust
-  vs C, which is a new question and not my original position. Steelman: C
-  shows memory as bytes and addresses, is small enough to hold in your head,
-  and is the language of the canonical texts, so Rust offers a cure before
-  the student has met the disease. Conceded: C is far smaller, and CS:APP,
-  OSTEP and xv6 are in C, so a systems learner must read C anyway. Reason: I
-  know of no Rust material of equal standing. Conceded: the borrow checker
-  is better motivated after you have caused a use-after-free. Rebuttal:
-  “visible” failures are the weak point. Alone, a C learner’s use-after-free
-  usually appears to work; undefined behaviour teaches a false model, and
-  nobody tells them to turn on sanitizers. C’s bytes are only visible if you
-  already know the tools. Facts vs values: we both prioritise understanding,
-  so this is factual. Crux: does an unmentored C learner actually notice
-  their memory errors? If sanitizers on by default make C’s feedback
-  truthful, I move toward B. Revised position and proposed joint conclusion:
-  Rust beats C++. Against C, the best path is a short C stage with
-  sanitizers on, alongside CS:APP or OSTEP, then Rust for real projects. B
-  (Challenger) Steelman: a learner with no reviewer needs feedback that is
-  immediate and truthful, and C’s undefined behaviour often gives neither,
-  while Rust’s compiler does. Conceded: this applies to C as much as to C++.
-  A use-after-free that appears to work teaches a false model, and I had
-  treated run-time failure as reliably instructive when it is not. Reason:
-  A’s point that silent UB is misleading feedback, not merely absent
-  feedback. Conceded: the proposition as literally worded (Rust over C++) is
-  true. I gave that up in round 1 and state it explicitly now. Narrowed
-  position, stated openly: C is the better first language only if the
-  learner uses -Wall -fsanitize=address,undefined and valgrind from day one.
-  That turns silent UB into a loud, located run-time error. Without those
-  tools, Rust wins. What remains disputed: sanitizers show the failure
-  happening on real memory, so the student sees why the rule exists. Rust
-  shows the rule first. Which builds the model sooner is an empirical
-  question I have no data on, and a self-taught beginner may not know
-  sanitizers exist, which weakens my case. Proposed joint conclusion: Rust
-  is a better first systems language than C++; against C it is close, and
-  Rust is the safer default for a learner alone, with a short spell of C
-  alongside to see the machine underneath. Round 3 (stress test) A
-  (Proposer) Steelman of B: sanitizers show the failure on real memory, so
-  the student sees why the rule exists, whereas Rust shows the rule first.
+  position.
+
+  B (Challenger)
+
+  My position: C, not Rust (and not C++), is the better first systems
+  language for a self-taught student.
+
+  1. A first systems language should teach the machine. In C, memory is
+  visibly bytes, pointers are addresses, and the stack and heap behave as
+  the hardware does. Rust’s ownership rules are a solution to problems the
+  student has not yet met. Without having caused a use-after-free, the
+  borrow checker reads as arbitrary rejection.
+
+  2. Self-taught means no mentor. C is small enough to hold in your head:
+  K&R is under 300 pages. Rust front-loads ownership, lifetimes, traits and
+  generics before a linked list is writable. When the learner is stuck,
+  nobody explains why.
+
+  3. The canonical systems material is in C: CS:APP, OSTEP, xv6, the Linux
+  kernel, POSIX man pages. Rust learners must read C anyway.
+
+  Conceded up front: Rust’s compiler errors and Cargo are far better than
+  anything in C or C++, and C++ specifically is a poor first choice because
+  of its size and its silent undefined behaviour. I am not defending C++.
+
+  Facts vs values: whether “first” should optimise for understanding or for
+  safe output is partly a values question.
+
+  Crux: if evidence shows that unmentored beginners in Rust reach a working
+  mental model of memory as fast as those in C, I would change sides.
+
+  Round 2
+  ~~~~~~~
+
+  A (Proposer)
+
+  Scope: B has conceded Rust over C++, so the proposition as worded stands.
+  I accept the live question is now Rust vs C, which is a new question and
+  not my original position.
+
+  Steelman: C shows memory as bytes and addresses, is small enough to hold
+  in your head, and is the language of the canonical texts, so Rust offers a
+  cure before the student has met the disease.
+
+  Conceded: C is far smaller, and CS:APP, OSTEP and xv6 are in C, so a
+  systems learner must read C anyway. Reason: I know of no Rust material of
+  equal standing. Conceded: the borrow checker is better motivated after you
+  have caused a use-after-free.
+
+  Rebuttal: “visible” failures are the weak point. Alone, a C learner’s
+  use-after-free usually appears to work; undefined behaviour teaches a
+  false model, and nobody tells them to turn on sanitizers. C’s bytes are
+  only visible if you already know the tools.
+
+  Facts vs values: we both prioritise understanding, so this is factual.
+
+  Crux: does an unmentored C learner actually notice their memory errors? If
+  sanitizers on by default make C’s feedback truthful, I move toward B.
+
+  Revised position and proposed joint conclusion: Rust beats C++. Against C,
+  the best path is a short C stage with sanitizers on, alongside CS:APP or
+  OSTEP, then Rust for real projects.
+
+  B (Challenger)
+
+  Steelman: a learner with no reviewer needs feedback that is immediate and
+  truthful, and C’s undefined behaviour often gives neither, while Rust’s
+  compiler does.
+
+  Conceded: this applies to C as much as to C++. A use-after-free that
+  appears to work teaches a false model, and I had treated run-time failure
+  as reliably instructive when it is not. Reason: A’s point that silent UB
+  is misleading feedback, not merely absent feedback.
+
+  Conceded: the proposition as literally worded (Rust over C++) is true. I
+  gave that up in round 1 and state it explicitly now.
+
+  Narrowed position, stated openly: C is the better first language only if
+  the learner uses -Wall -fsanitize=address,undefined and valgrind from day
+  one. That turns silent UB into a loud, located run-time error. Without
+  those tools, Rust wins.
+
+  What remains disputed: sanitizers show the failure happening on real
+  memory, so the student sees why the rule exists. Rust shows the rule
+  first. Which builds the model sooner is an empirical question I have no
+  data on, and a self-taught beginner may not know sanitizers exist, which
+  weakens my case.
+
+  Proposed joint conclusion: Rust is a better first systems language than
+  C++; against C it is close, and Rust is the safer default for a learner
+  alone, with a short spell of C alongside to see the machine underneath.
+
+  Round 3 (stress test)
+  ~~~~~~~~~~~~~~~~~~~~~
+
+  A (Proposer)
+
+  Steelman of B: sanitizers show the failure on real memory, so the student
+  sees why the rule exists, whereas Rust shows the rule first.
+
   Strongest objection to the joint conclusion: it prescribes two languages
   to someone whose scarcest resource is persistence, not safety. “Rust plus
   a spell of C” doubles the toolchains, idioms and reading for a learner
@@ -192,18 +307,29 @@ A real debate
   neither. The conclusion also rests on a claim neither of us has evidence
   for: that Rust’s steeper start does not make unmentored learners quit more
   often. “Safer default” means safer programs, not necessarily a safer bet
-  for finishing. Conceded: my round-2 ordering (C first) depended on the
-  beginner knowing to enable sanitizers. B pointed out that they often will
-  not, which undercuts C-first for exactly the learner we are discussing. I
-  drop it. Do I still accept it? Yes, with caveats. Conclusion I accept:
-  Rust is a better first systems language than C++ for a self-taught
-  student. Against C it is close and unresolved by evidence. Rust should be
-  the default main language. The C spell should be short, come after the
-  basics, and use sanitizers, and it is optional if it threatens momentum.
+  for finishing.
+
+  Conceded: my round-2 ordering (C first) depended on the beginner knowing
+  to enable sanitizers. B pointed out that they often will not, which
+  undercuts C-first for exactly the learner we are discussing. I drop it.
+
+  Do I still accept it? Yes, with caveats.
+
+  Conclusion I accept: Rust is a better first systems language than C++ for
+  a self-taught student. Against C it is close and unresolved by evidence.
+  Rust should be the default main language. The C spell should be short,
+  come after the basics, and use sanitizers, and it is optional if it
+  threatens momentum.
+
   Remaining crux: dropout rates, an empirical question we cannot settle
-  here. B (Challenger) Steelman of the candidate: a lone learner cannot be
-  trusted to enable sanitizers, so the language whose feedback is truthful
-  by default should be the default, with C added to show the machine.
+  here.
+
+  B (Challenger)
+
+  Steelman of the candidate: a lone learner cannot be trusted to enable
+  sanitizers, so the language whose feedback is truthful by default should
+  be the default, with C added to show the machine.
+
   Strongest remaining objection: “paired with” hides the ordering question,
   and ordering is the whole remaining dispute. Two languages at once is a
   real cost for a beginner with no guide, so in practice one comes first.
@@ -213,67 +339,109 @@ A real debate
   thing it distrusts: if the learner will not find sanitizers unaided, the
   “short spell of C with sanitizers on” fails for the same reason. The
   advice only works if someone hands them the flags, and once someone does,
-  C first is safe too. A second, smaller objection: “safer” is about program
-  correctness, while we agreed the goal is understanding. Those are
-  different measures. Do I still accept it: yes, with amendments. Neither of
-  us has data on ordering, so I cannot claim C first is proven. Conclusion I
-  accept: Rust is a better first systems language than C++. Against C the
-  order is unresolved. If the learner is given the sanitizer flags, a short
-  C stage first and then Rust is probably best; if not, start with Rust.
-  Round 4 A (Proposer) Steelman of B: we both conceded the borrow checker is
-  better motivated after you have caused a memory bug, and once someone
-  hands the learner the sanitizer flags, C’s feedback is truthful, so my own
-  concessions point to C first in that case. Conceded: in the flags-in-hand
-  case, a short C stage first is at least as defensible as Rust first.
-  Reason: B’s consistency argument. My round-3 objection to C first was that
-  the learner would not find sanitizers unaided. That objection disappears
-  by definition when the flags are given, and I have no other argument
-  against the ordering except the dropout question, which I cannot measure.
-  I accept the revised conclusion. In my own words: Rust is a better first
-  systems language than C++ for a self-taught student. Against C it is
-  close, and neither of us has evidence that settles it. A learner with
-  nobody to set up their tools should start with Rust and add a short spell
-  of C with sanitizers once the basics are in place. A learner who is handed
-  the sanitizer flags on day one can reasonably do a short C stage first and
-  then move to Rust. Which order keeps people going is unknown. Remaining
-  split: one of emphasis only. B says C first is “probably best” in that
-  case; I say “reasonable alternative.” That difference rests on the
+  C first is safe too.
+
+  A second, smaller objection: “safer” is about program correctness, while
+  we agreed the goal is understanding. Those are different measures.
+
+  Do I still accept it: yes, with amendments. Neither of us has data on
+  ordering, so I cannot claim C first is proven.
+
+  Conclusion I accept: Rust is a better first systems language than C++.
+  Against C the order is unresolved. If the learner is given the sanitizer
+  flags, a short C stage first and then Rust is probably best; if not, start
+  with Rust.
+
+  Round 4
+  ~~~~~~~
+
+  A (Proposer)
+
+  Steelman of B: we both conceded the borrow checker is better motivated
+  after you have caused a memory bug, and once someone hands the learner the
+  sanitizer flags, C’s feedback is truthful, so my own concessions point to
+  C first in that case.
+
+  Conceded: in the flags-in-hand case, a short C stage first is at least as
+  defensible as Rust first. Reason: B’s consistency argument. My round-3
+  objection to C first was that the learner would not find sanitizers
+  unaided. That objection disappears by definition when the flags are given,
+  and I have no other argument against the ordering except the dropout
+  question, which I cannot measure.
+
+  I accept the revised conclusion. In my own words:
+
+  Rust is a better first systems language than C++ for a self-taught
+  student. Against C it is close, and neither of us has evidence that
+  settles it. A learner with nobody to set up their tools should start with
+  Rust and add a short spell of C with sanitizers once the basics are in
+  place. A learner who is handed the sanitizer flags on day one can
+  reasonably do a short C stage first and then move to Rust. Which order
+  keeps people going is unknown.
+
+  Remaining split: one of emphasis only. B says C first is “probably best”
+  in that case; I say “reasonable alternative.” That difference rests on the
   unmeasured dropout question, not on any argument either of us can still
-  make. B (Challenger) Steelman: A holds that persistence is the scarce
-  resource, so the plan should have one main language and treat anything
-  else as optional, and that C-first only works for a learner who has been
-  handed the tooling. Conceded: my round-3 wording, “C first is probably
-  best” when the flags are supplied, was stronger than my evidence. Reason:
-  it rested on the claim that seeing the failure before the rule builds the
-  model sooner, and I said myself that I have no data for it. A’s dropout
-  point cuts both ways and is equally unmeasured, so “probably” was not
-  earned. “Reasonable alternative, order unknown” is the honest strength.
+  make.
+
+  B (Challenger)
+
+  Steelman: A holds that persistence is the scarce resource, so the plan
+  should have one main language and treat anything else as optional, and
+  that C-first only works for a learner who has been handed the tooling.
+
+  Conceded: my round-3 wording, “C first is probably best” when the flags
+  are supplied, was stronger than my evidence. Reason: it rested on the
+  claim that seeing the failure before the rule builds the model sooner, and
+  I said myself that I have no data for it. A’s dropout point cuts both ways
+  and is equally unmeasured, so “probably” was not earned. “Reasonable
+  alternative, order unknown” is the honest strength.
+
   Conceded: the C spell should be optional if it threatens momentum. Reason:
   we agreed two languages is a real cost for someone alone, and a finished
-  Rust project teaches more than two abandoned starts. I accept the revised
-  conclusion. In my own words: Rust beats C++ as a first systems language
-  for a self-taught student. Against C it is close and unsettled. A learner
-  with nobody to set up their tools should start with Rust and add a short,
-  sanitizer-backed spell of C later if it does not cost momentum. A learner
-  given the sanitizer flags on day one can reasonably start with a short C
-  stage instead; nobody here knows which order keeps people going. No
-  remaining split. One caveat is a values point, not a dispute: I still
+  Rust project teaches more than two abandoned starts.
+
+  I accept the revised conclusion. In my own words: Rust beats C++ as a
+  first systems language for a self-taught student. Against C it is close
+  and unsettled. A learner with nobody to set up their tools should start
+  with Rust and add a short, sanitizer-backed spell of C later if it does
+  not cost momentum. A learner given the sanitizer flags on day one can
+  reasonably start with a short C stage instead; nobody here knows which
+  order keeps people going.
+
+  No remaining split. One caveat is a values point, not a dispute: I still
   weight seeing the machine slightly higher than A does.
 
 Install
 -------
-  Claude Code: git clone https://github.com/markart25/agent-debate
-  ~/.claude/skills/agent-debate Claude app: download SKILL.md from the repo
-  and add it as a custom skill wherever you manage skills in Claude. Other
-  AI tools: paste SKILL.md into the chat and ask the AI to follow it. Some
-  features may not work, depending on what the tool supports.
+  Claude Code:
+
+    git clone https://github.com/markart25/agent-debate ~/.claude/skills/agent-debate
+
+  Claude app: download SKILL.md from the repo and add it as a custom skill
+  wherever you manage skills in Claude.
+
+  Other AI tools: paste SKILL.md into the chat and ask the AI to follow it.
+  Some features may not work, depending on what the tool supports.
 
 Usage
 -----
-  Ask Claude for a debate: debate: is Rust a better first systems language
-  than C++? argue out what you just said Where Claude can start subagents
-  (such as in Claude Code), the two debaters are separate agents, so neither
-  sees the other’s private reasoning. Where it can’t, Claude plays both
-  sides itself and keeps the two voices apart. ← all resources
+  Ask Claude for a debate:
+
+    debate: is Rust a better first systems language than C++?
+
+    argue out what you just said
+
+  Where Claude can start subagents (such as in Claude Code), the two
+  debaters are separate agents, so neither sees the other’s private
+  reasoning. Where it can’t, Claude plays both sides itself and keeps the
+  two voices apart.
+
+  ← all resources [2]
+
+links
+-----
+  [1]  https://github.com/markart25/agent-debate
+  [2]  https://markart.dev/resources/
 
   the front page:  curl markart.dev

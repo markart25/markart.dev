@@ -3,83 +3,105 @@ pico-adblocker
 
   https://markart.dev/pico-adblocker/
 
-  pico-adblocker MicroPython · Raspberry Pi Pico 2 W · DNS · one main.py A
-  DNS ad blocker that runs on a Raspberry Pi Pico 2 W. The board listens on
-  UDP port 53; you point your router, or one device, at its IP address as
+  MicroPython · Raspberry Pi Pico 2 W · DNS · one main.py
+
+  A DNS ad blocker that runs on a Raspberry Pi Pico 2 W. The board listens
+  on UDP port 53; you point your router, or one device, at its IP address as
   the DNS server. When something asks for an ad or tracker domain, the board
   answers 0.0.0.0 itself, so the ad has nowhere to load from. Every other
-  lookup is passed to a real resolver (Cloudflare’s 1.1.1.1 ) and the answer
-  is relayed back, so normal browsing carries on as before. Try the
-  blocklist ↓ MicroPython RP2350 273 lines 60 domains built in No libraries
-  beyond the firmware Not on GitHub yet. There is no repo to link, so
-  everything on this page is taken from the code itself: the checker below
-  uses the same list and the same matching rule as main.py.
+  lookup is passed to a real resolver (Cloudflare’s 1.1.1.1) and the answer
+  is relayed back, so normal browsing carries on as before.
+
+  MicroPython · RP2350 · 273 lines · 60 domains built in · No libraries
+  beyond the firmware
+
+  Not on GitHub yet. There is no repo to link, so everything on this page is
+  taken from the code itself: the checker below uses the same list and the
+  same matching rule as main.py.
 
 Ask it about a domain
 ---------------------
   Type any domain. The page runs the board’s own check on it and shows what
   the board would do, what it would print, and for a blocked domain the
-  exact bytes it would send back. live · the real blocklist and matching
-  rule checked in your browser, no lookup is made domain record A (IPv4)
-  AAAA (IPv6) doubleclick.net stats.g.doubleclick.net example.org google.com
-  notdoubleclick.net header your question, copied back the answer: an A
-  record, TTL 60, 0.0.0.0
+  exact bytes it would send back.
+
+  [live, on the page: the real blocklist and matching rule]
 
 How it works
 ------------
-  Wi-Fi first. On boot it joins the network (up to 40 tries, half a second
-  apart), then prints its IP address, which is the address to give your
-  router as its DNS server. One UDP socket on port 53. Each packet is read
-  (up to 512 bytes) and the domain is decoded from the question, label by
-  label. The check walks up the name. stats.g.doubleclick.net is tried as
-  itself, then g.doubleclick.net, then doubleclick.net, then net. If any of
-  those is on the list, it is blocked, so one entry covers every subdomain.
-  Blocked: answer it here. For an address lookup (type A) the board builds a
-  reply by hand that says the domain lives at 0.0.0.0, valid for 60 seconds.
-  For any other record type it replies “no error” with no answer. Not
-  blocked: pass it on. The original packet goes to 1.1.1.1 unchanged, and
-  whatever comes back within 2 seconds is sent to the device that asked. def
-  is_blocked(domain): domain = domain.lower().rstrip(".") parts =
-  domain.split(".") # Check the domain itself and every parent suffix, so
-  "ads.example.com" # is also blocked when "example.com" is on the list. for
-  i in range(len(parts)): if ".".join(parts[i:]) in BLOCKLIST: return True
-  return False
+  - Wi-Fi first. On boot it joins the network (up to 40 tries, half a second
+    apart), then prints its IP address, which is the address to give your
+    router as its DNS server.
+  - One UDP socket on port 53. Each packet is read (up to 512 bytes) and the
+    domain is decoded from the question, label by label.
+  - The check walks up the name. stats.g.doubleclick.net is tried as itself,
+    then g.doubleclick.net, then doubleclick.net, then net. If any of those
+    is on the list, it is blocked, so one entry covers every subdomain.
+  - Blocked: answer it here. For an address lookup (type A) the board builds
+    a reply by hand that says the domain lives at 0.0.0.0, valid for 60
+    seconds. For any other record type it replies “no error” with no answer.
+  - Not blocked: pass it on. The original packet goes to 1.1.1.1 unchanged,
+    and whatever comes back within 2 seconds is sent to the device that
+    asked.
+
+    def is_blocked(domain):
+        domain = domain.lower().rstrip(".")
+        parts = domain.split(".")
+        # Check the domain itself and every parent suffix, so "ads.example.com"
+        # is also blocked when "example.com" is on the list.
+        for i in range(len(parts)):
+            if ".".join(parts[i:]) in BLOCKLIST:
+                return True
+        return False
 
 The LED tells you what it’s doing
 ---------------------------------
-  An LED on GPIO 9 is the only display: LED Meaning Blinking, about once a
-  second Connecting to Wi-Fi Blinking fast, forever Wi-Fi failed: check the
-  network name and password Solid on Connected, and the DNS server is
-  answering A brief blip off A domain was just blocked
+  An LED on GPIO 9 is the only display:
+
+  LED                            Meaning
+  -----------------------------  -------------------------------------------
+  Blinking, about once a second  Connecting to Wi-Fi
+  Blinking fast, forever         Wi-Fi failed: check the network name and
+                                 password
+  Solid on                       Connected, and the DNS server is answering
+  A brief blip off               A domain was just blocked
 
 The list
 --------
   60 ad, tracker and analytics domains are built into the script. More can
   be added without touching the code: one domain per line in a blocklist.txt
-  next to it. All 60 built-in domains doubleclick.net googlesyndication.com
-  googleadservices.com google-analytics.com googletagmanager.com
-  googletagservices.com adservice.google.com pagead2.googlesyndication.com
-  adnxs.com adsrvr.org adsafeprotected.com scorecardresearch.com
-  outbrain.com taboola.com criteo.com criteo.net amazon-adsystem.com
-  media.net pubmatic.com rubiconproject.com openx.net smartadserver.com
-  adform.net bidswitch.net casalemedia.com contextweb.com exelator.com
-  mathtag.com quantserve.com flashtalking.com moatads.com serving-sys.com
-  2mdn.net admob.com applovin.com chartboost.com inmobi.com mopub.com
-  unityads.unity3d.com vungle.com adcolony.com startappservice.com
-  adjust.com appsflyer.com branch.io hotjar.com crazyegg.com mouseflow.com
-  yieldmo.com sharethrough.com tribalfusion.com zedo.com adtech.de
-  advertising.com bluekai.com demdex.net krxd.net turn.com rlcdn.com
-  tapad.com
+  next to it.
+
+  All 60 built-in domains
+
+  doubleclick.net, googlesyndication.com, googleadservices.com,
+  google-analytics.com, googletagmanager.com, googletagservices.com,
+  adservice.google.com, pagead2.googlesyndication.com, adnxs.com,
+  adsrvr.org, adsafeprotected.com, scorecardresearch.com, outbrain.com,
+  taboola.com, criteo.com, criteo.net, amazon-adsystem.com, media.net,
+  pubmatic.com, rubiconproject.com, openx.net, smartadserver.com,
+  adform.net, bidswitch.net, casalemedia.com, contextweb.com, exelator.com,
+  mathtag.com, quantserve.com, flashtalking.com, moatads.com,
+  serving-sys.com, 2mdn.net, admob.com, applovin.com, chartboost.com,
+  inmobi.com, mopub.com, unityads.unity3d.com, vungle.com, adcolony.com,
+  startappservice.com, adjust.com, appsflyer.com, branch.io, hotjar.com,
+  crazyegg.com, mouseflow.com, yieldmo.com, sharethrough.com,
+  tribalfusion.com, zedo.com, adtech.de, advertising.com, bluekai.com,
+  demdex.net, krxd.net, turn.com, rlcdn.com, tapad.com
 
 What it doesn’t do
 ------------------
-  Reading the code honestly, these are its limits: One lookup at a time. It
-  is a single loop. While it waits on 1.1.1.1 (up to 2 seconds), every other
-  device waits too. No cache. Every allowed lookup makes a fresh trip
-  upstream. A short list. 60 domains is a starting point; the big public
-  blocklists have hundreds of thousands, which would need a different way of
-  storing them on a board this small. Plain DNS only. UDP, replies up to 512
-  bytes. A browser using DNS-over-HTTPS goes straight past it. If upstream
-  is slow, the lookup is dropped and the device has to ask again.
+  Reading the code honestly, these are its limits:
+
+  - One lookup at a time. It is a single loop. While it waits on 1.1.1.1 (up
+    to 2 seconds), every other device waits too.
+  - No cache. Every allowed lookup makes a fresh trip upstream.
+  - A short list. 60 domains is a starting point; the big public blocklists
+    have hundreds of thousands, which would need a different way of storing
+    them on a board this small.
+  - Plain DNS only. UDP, replies up to 512 bytes. A browser using
+    DNS-over-HTTPS goes straight past it.
+  - If upstream is slow, the lookup is dropped and the device has to ask
+    again.
 
   the front page:  curl markart.dev

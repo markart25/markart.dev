@@ -3,23 +3,25 @@ P vs NP through SAT solvers
 
   https://markart.dev/research/p-vs-np/
 
-  P vs NP through SAT solvers Theoretical computer science · Complexity P vs
-  NP asks whether every problem whose answer can be checked quickly can also
-  be solved quickly. It's unsolved. I set out to understand it through
+  Theoretical computer science · Complexity
+
+  P vs NP asks whether every problem whose answer can be checked quickly can
+  also be solved quickly. It's unsolved. I set out to understand it through
   experiments rather than just reading about it.
 
 Key question
 ------------
-  Why do some instances of an NP-complete problem take far longer to solve
-  than others, and what does that suggest about whether P = NP?
+  > Why do some instances of an NP-complete problem take far longer to solve
+  > than others, and what does that suggest about whether P = NP?
 
 What I did
 ----------
-  Studied how SAT solvers work (DPLL and modern CDCL) and wrote my own
-  simple solver to feel the shape of the search. Generated random 3-SAT
-  instances across a range of clause-to-variable ratios. Measured solve time
-  as the ratio changed; hard instances are known to cluster around a ratio
-  of about 4.26.
+  - Studied how SAT solvers work (DPLL and modern CDCL) and wrote my own
+    simple solver to feel the shape of the search.
+  - Generated random 3-SAT instances across a range of clause-to-variable
+    ratios.
+  - Measured solve time as the ratio changed; hard instances are known to
+    cluster around a ratio of about 4.26.
 
 Run it
 ------
@@ -29,15 +31,9 @@ Run it
   of them, and counts how many times it had to guess. The tree made of dust
   is one of those searches: every fork is a guess, for the hardest instance
   at the ratio being solved, and at the end the hardest of the whole run. On
-  a big screen, pointing at a bar grows that ratio’s hardest search. live ·
-  random 3-SAT, DPLL solved in your browser, not recorded Bars: average
-  number of guesses the solver made (left scale). White line: share of
-  instances that had a solution (right scale). Dashed line: the known
-  threshold, about 4.26. Point at a bar for its numbers. variables 30 50 75
-  run it – ratio that needed the most guesses – ratio where half were
-  solvable 0 instances solved Below the threshold almost every instance has
-  a solution and it is found quickly. Above it almost none do, and the
-  contradiction turns up quickly. The slow ones sit in between.
+  a big screen, pointing at a bar grows that ratio’s hardest search.
+
+  [live, on the page: random 3-SAT, DPLL]
 
 What it taught me
 -----------------

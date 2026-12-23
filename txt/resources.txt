@@ -3,33 +3,61 @@ resources
 
   https://markart.dev/resources/
 
-  resources Things I’ve written for other people to use A short list of
-  things I’ve made that aren’t projects of mine so much as tools or guides
-  for anyone who wants them. They are all on my GitHub, all free to use, and
-  all things I use myself. Each one has its own page. More stuff lives on my
-  GitHub profile, including repos I haven’t written up yet.
+  Things I’ve written for other people to use
 
-prompt-expander
+  A short list of things I’ve made that aren’t projects of mine so much as
+  tools or guides for anyone who wants them. They are all on my GitHub, all
+  free to use, and all things I use myself. Each one has its own page.
+
+  More stuff lives on my GitHub profile [1], including repos I haven’t
+  written up yet.
+
+prompt-expander [2]
+-------------------
+  Claude skill · markart25/prompt-expander [3]
+
+  A Claude skill that turns a short idea into a detailed 500–1,000 word
+  prompt. You review the expanded version, then a fresh agent runs it with
+  only the prompt as context.
+
+  It saves your style preferences after each run, so the next prompt fits
+  you better.
+
+  Read more → [2] · github [3]
+
+agent-debate [4]
+----------------
+  Claude skill · markart25/agent-debate [5]
+
+  A Claude skill that makes two agents argue opposite sides of a topic,
+  round by round, until they reach a conclusion both accept, or until it is
+  clear they can’t.
+
+  Claude moderates and writes a short report: the conclusion, who conceded
+  what, and the crux.
+
+  Read more → [4] · github [5]
+
+learn-linux [6]
 ---------------
-  Claude skill · markart25/prompt-expander A Claude skill that turns a short
-  idea into a detailed 500–1,000 word prompt. You review the expanded
-  version, then a fresh agent runs it with only the prompt as context. It
-  saves your style preferences after each run, so the next prompt fits you
-  better. Read more → github
+  Guide · markart25/learn-linux [7]
 
-agent-debate
-------------
-  Claude skill · markart25/agent-debate A Claude skill that makes two agents
-  argue opposite sides of a topic, round by round, until they reach a
-  conclusion both accept, or until it is clear they can’t. Claude moderates
-  and writes a short report: the conclusion, who conceded what, and the
-  crux. Read more → github
+  A hands-on guide to Linux from the command line up. No prior experience
+  assumed.
 
-learn-linux
------------
-  Guide · markart25/learn-linux A hands-on guide to Linux from the command
-  line up. No prior experience assumed. Ten Markdown chapters, from the
-  filesystem and permissions to networking and shell scripting. Each one is
-  meant to be typed, not just read. Read more → github
+  Ten Markdown chapters, from the filesystem and permissions to networking
+  and shell scripting. Each one is meant to be typed, not just read.
+
+  Read more → [6] · github [7]
+
+links
+-----
+  [1]  https://github.com/markart25
+  [2]  https://markart.dev/resources/prompt-expander/
+  [3]  https://github.com/markart25/prompt-expander
+  [4]  https://markart.dev/resources/agent-debate/
+  [5]  https://github.com/markart25/agent-debate
+  [6]  https://markart.dev/resources/learn-linux/
+  [7]  https://github.com/markart25/learn-linux
 
   the front page:  curl markart.dev

@@ -52,6 +52,8 @@ const slugOf = (u) => u.split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase()
 // the home page's sections: each card is a picture of that section
 const SECTIONS = [...readFileSync(join(ROOT, 'index.html'), 'utf8').matchAll(/<section class="ws [^"]*" id="([^"]+)"/g)].map((m) => m[1]).slice(1)
   .filter((id) => !only.length || only.includes('home') || only.includes(`home-${id}`));
+const lost = only.filter((name) => name !== 'home' && !pages.some((p) => name === p.slug || name === p.rel) && !SECTIONS.some((id) => name === `home-${id}`));
+if (lost.length) throw new Error(`no page called ${lost.join(', ')}`); // a slip of the keyboard used to make nothing, and say it had
 // The activity feed, fetched once and given to every wallpaper: GitHub only
 // allows 60 of these an hour.
 const EVENTS_URL = 'https://api.github.com/users/markart25/events/public';

@@ -3,16 +3,33 @@ markfolio
 
   https://markart.dev/markfolio/
 
-  markfolio Astro · React · TypeScript · GitHub Pages · archived Jun 2026 My
-  first portfolio. Built in a single June 2026 afternoon with Astro + React,
-  deployed on GitHub Pages, re-themed pywal-style from whichever wallpaper I
-  had up that week. It sat untouched through the summer while the home
-  server grew around it — and in October I started over with my own domain,
-  my own server, and a stack I could hold in my head without a build step.
-  markart.dev is where that landed. View on GitHub See markart.dev (the next
-  one) → Astro React TypeScript GitHub Pages pywal-style theming Archive
-  markfolio home, Jun 2026 before markart.dev home, now after six months · a
-  lot of opinions · no more build step
+  Astro · React · TypeScript · GitHub Pages · archived Jun 2026
+
+  My first portfolio. Built in a single June 2026 afternoon with Astro +
+  React, deployed on GitHub Pages, re-themed pywal-style from whichever
+  wallpaper I had up that week. It sat untouched through the summer while
+  the home server grew around it — and in October I started over with my own
+  domain, my own server, and a stack I could hold in my head without a build
+  step. markart.dev is where that landed.
+
+  View on GitHub [1] · See markart.dev (the next one) → [2]
+
+  Astro · React · TypeScript · GitHub Pages · pywal-style theming · Archive
+
+  [picture: Screenshot of markfolio in June 2026 — a dusk-pink
+  terminal-styled hero with 'mark@arch:~$ whoami' above a big 'student ·
+  arch user · builds terminal' line, tech-stack icons, and a ~/projects
+  panel below with repo screenshots.]
+
+  markfolio home, Jun 2026 · before
+
+  [picture: Screenshot of the markart.dev home page: “hi, i’m mark” written
+  in blue and lilac dust, with a short introduction under it and a terminal
+  running fastfetch on the right.]
+
+  markart.dev home, now · after
+
+  six months · a lot of opinions · no more build step
 
 Why I built it
 --------------
@@ -22,50 +39,81 @@ Why I built it
   the wallpaper so it stayed aesthetically mine without me having to pick
   colours. Astro was the fashionable choice for content sites, and I wanted
   an excuse to learn it. React islands made the interactive bits feel
-  familiar. It worked — for a while. The build pipeline produced something I
-  was proud to link to. Then the friction started showing.
+  familiar.
+
+  It worked — for a while. The build pipeline produced something I was proud
+  to link to. Then the friction started showing.
 
 Timeline
 --------
   The honest version: markfolio was basically a single afternoon in June,
   plus a LICENSE commit later the same day. The "rewrite" happened months
   later, after the home server was already up and running everything else.
-  10 Jun 2026 · 16:11 markfolio, first and only real commit Pushed to
-  markart25.github.io: an Astro + React site that syncs my public repos,
-  picks its palette from the wallpaper, and deploys straight to GitHub
-  Pages. Single commit, no history before it. 10 Jun 2026 · 16:58 Added a
-  LICENSE That's it. No further commits to the repo after this one. Jul–Sep
-  2026 Home server grows up alongside it Omen laptop running Debian +
-  Docker, dice-bot moves onto it, then Nextcloud, Vaultwarden, mail, Nginx
-  Proxy Manager and cloudflare-ddns end up on it, under artyukhov.co.uk.
-  markfolio keeps sitting on GitHub Pages, untouched. 14 Oct 2026 · 15:24
-  markart.dev, first commit New repo, plain HTML + CSS, five commits that
-  day: initial commit, favicon, README, bits of chrome. At this point it
-  just mirrors markfolio and isn't live yet. 26 Oct 2026 Dockerfile + GHCR
-  workflow Added a Docker build and a GitHub Actions workflow that pushes an
-  image to GHCR — the hook that lets it ever run on the home server. 5 Dec
-  2026 Served from GHCR via Portainer markart.dev replaces the placeholder
-  page on the server, pulled from the GHCR image. 9–10 Dec 2026 Full
-  redesign, 51 commits in two days Redesign at 16:36 on the 9th, then polish
-  commits through the evening, then 28 more on the morning of the 10th:
-  research write-ups, neofetch, hero rotator, aurora layer, draggable
-  "mark", the works. markfolio stays online, pinned in time, as its older
-  sibling.
+
+  10 Jun 2026 · 16:11
+    markfolio, first and only real commit
+    Pushed to markart25.github.io: an Astro + React site that syncs my
+    public repos, picks its palette from the wallpaper, and deploys straight
+    to GitHub Pages. Single commit, no history before it.
+
+  10 Jun 2026 · 16:58
+    Added a LICENSE
+    That's it. No further commits to the repo after this one.
+
+  Jul–Sep 2026
+    Home server grows up alongside it
+    Omen laptop running Debian + Docker, dice-bot moves onto it, then
+    Nextcloud, Vaultwarden, mail, Nginx Proxy Manager and cloudflare-ddns
+    end up on it, under artyukhov.co.uk. markfolio keeps sitting on GitHub
+    Pages, untouched.
+
+  14 Oct 2026 · 15:24
+    markart.dev, first commit
+    New repo, plain HTML + CSS, five commits that day: initial commit,
+    favicon, README, bits of chrome. At this point it just mirrors markfolio
+    and isn't live yet.
+
+  26 Oct 2026
+    Dockerfile + GHCR workflow
+    Added a Docker build and a GitHub Actions workflow that pushes an image
+    to GHCR — the hook that lets it ever run on the home server.
+
+  5 Dec 2026
+    Served from GHCR via Portainer
+    markart.dev replaces the placeholder page on the server, pulled from the
+    GHCR image.
+
+  9–10 Dec 2026
+    Full redesign, 51 commits in two days
+    Redesign at 16:36 on the 9th, then polish commits through the evening,
+    then 28 more on the morning of the 10th: research write-ups, neofetch,
+    hero rotator, aurora layer, draggable "mark", the works. markfolio stays
+    online, pinned in time, as its older sibling.
 
 markfolio vs markart.dev
 ------------------------
   Honest ledger. markfolio did some things well — enough that I kept the
-  ideas. It also made some choices I wouldn't make again. Axis markfolio
-  markart.dev Stack Astro + React + TypeScript Vanilla HTML / CSS / JS Build
-  step Yes — astro build None — F5 and it's live Deploy target GitHub Pages,
-  from GitHub Actions Own home server + domain Domain markart25.github.io
-  markart.dev Repo list Pulled at build time, rebuilt every day Written by
-  hand; the activity feed is pulled at page load Theming Wallpaper palette,
-  baked in at build Wallpaper palette, applied at load Who owns the stack
-  Framework does a lot I own every line Page weight ~63 KB JS, gzipped (home
-  page, nearly all of it React) ~130 KB JS, gzipped (home page, hand-rolled)
-  Dark mode Followed wallpaper Dark or light, colours from the wallpaper
-  Still online? Yes — archived snapshot Yes — actively updated
+  ideas. It also made some choices I wouldn't make again.
+
+  Axis                markfolio                   markart.dev
+  ------------------  --------------------------  --------------------------
+  Stack               Astro + React + TypeScript  Vanilla HTML / CSS / JS
+  Build step          Yes — astro build           None — F5 and it's live
+  Deploy target       GitHub Pages, from GitHub   Own home server + domain
+                      Actions
+  Domain              markart25.github.io         markart.dev
+  Repo list           Pulled at build time,       Written by hand; the
+                      rebuilt every day           activity feed is pulled at
+                                                  page load
+  Theming             Wallpaper palette, baked    Wallpaper palette, applied
+                      in at build                 at load
+  Who owns the stack  Framework does a lot        I own every line
+  Page weight         ~63 KB JS, gzipped (home    ~131 KB JS, gzipped (home
+                      page, nearly all of it      page, hand-rolled)
+                      React)
+  Dark mode           Followed wallpaper          Dark or light, colours
+                                                  from the wallpaper
+  Still online?       Yes — archived snapshot     Yes — actively updated
 
 Features worth keeping
 ----------------------
@@ -82,18 +130,26 @@ Why I moved on
   reading more than my own code, and a deploy target I didn't control. I
   liked Astro, and I'd pick it again for a content-heavy marketing site. For
   a personal portfolio, though, it was a layer of abstraction between me and
-  the browser that I didn't actually need. The second answer is
-  fundamentals. Writing markart.dev as plain HTML/CSS/JS has taught me more
-  about how pages actually work — CSS custom properties, intersection
-  observers, the cascade, when to reach for a framework and when not to —
-  than wiring Astro components ever did.
+  the browser that I didn't actually need.
+
+  The second answer is fundamentals. Writing markart.dev as plain
+  HTML/CSS/JS has taught me more about how pages actually work — CSS custom
+  properties, intersection observers, the cascade, when to reach for a
+  framework and when not to — than wiring Astro components ever did.
 
 Still live?
 -----------
   As of writing, yes. markart25.github.io had its last commit in June 2026
   and is intentionally kept online as a snapshot. No new commits are
   planned, so the GitHub section may drift out of date — treat it as a time
-  capsule, not a mirror. If GitHub Pages ever takes it down, the repo is the
-  archive. View on GitHub
+  capsule, not a mirror. If GitHub Pages ever takes it down, the repo [1] is
+  the archive.
+
+  View on GitHub [1]
+
+links
+-----
+  [1]  https://github.com/markart25/markart25.github.io
+  [2]  https://markart.dev/
 
   the front page:  curl markart.dev

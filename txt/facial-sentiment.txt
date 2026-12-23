@@ -3,75 +3,113 @@ facial sentiment analysis
 
   https://markart.dev/facial-sentiment/
 
-  facial sentiment analysis Python · PyTorch · OpenCV · CNN · webcam A
-  real-time emotion classifier for a webcam. OpenCV's Haar cascades spot a
+  Python · PyTorch · OpenCV · CNN · webcam
+
+  A real-time emotion classifier for a webcam. OpenCV's Haar cascades spot a
   face in each frame; a small PyTorch CNN I trained from scratch then labels
   the cropped face happy or sad, and the prediction gets drawn back onto the
-  video as a bounding box with a confidence score. View on GitHub How it was
-  trained ↓ Python PyTorch OpenCV CNN from scratch Haar cascades CUDA or CPU
+  video as a bounding box with a confidence score.
+
+  View on GitHub [1]
+
+  Python · PyTorch · OpenCV · CNN from scratch · Haar cascades · CUDA or CPU
 
 Pipeline
 --------
   One frame in, one annotated frame out. Every stage is a few lines of
-  OpenCV or PyTorch — no pre-trained emotion backbones, no bells. capture
-  cv2.VideoCapture(0) reads a BGR frame from the webcam detect Haar cascade
-  on a grayscale copy returns face bounding boxes preprocess crop → BGR→RGB
-  → resize 128×128 → normalise (mean 0.5, std 0.5) classify CNN forward pass
-  → softmax over 2 classes (happy / sad) overlay draw a green rectangle +
-  label + confidence back onto the frame
+  OpenCV or PyTorch — no pre-trained emotion backbones, no bells.
+
+  1. capture cv2.VideoCapture(0) reads a BGR frame from the webcam
+  2. detect Haar cascade on a grayscale copy returns face bounding boxes
+  3. preprocess crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std
+     0.5)
+  4. classify CNN forward pass → softmax over 2 classes (happy / sad)
+  5. overlay draw a green rectangle + label + confidence back onto the frame
 
 Model architecture
 ------------------
-  The exact network from main.py 's EmotionCNN: four Conv → ReLU → MaxPool
+  The exact network from main.py's EmotionCNN: four Conv → ReLU → MaxPool
   blocks, then flatten, one dense layer with dropout 0.5, and a final linear
   layer into two classes. That is about 8.8 million weights, 96% of them in
-  the dense layer after the flatten. input 3 × 128 × 128 RGB ↓ conv2d 3→32 ·
-  3×3 · relu · maxpool 2×2 32 × 64 × 64 ↓ conv2d 32→64 · 3×3 · relu ·
-  maxpool 2×2 64 × 32 × 32 ↓ conv2d 64→128 · 3×3 · relu · maxpool 2×2 128 ×
-  16 × 16 ↓ conv2d 128→256 · 3×3 · relu · maxpool 2×2 256 × 8 × 8 ↓ flatten
-  16,384 ↓ dense · 512 · relu · dropout 0.5 512 ↓ dense · 2 → softmax happy
-  · sad
+  the dense layer after the flatten.
+
+  input                                      3 × 128 × 128 RGB
+  ↓
+  conv2d 3→32 · 3×3 · relu · maxpool 2×2     32 × 64 × 64
+  ↓
+  conv2d 32→64 · 3×3 · relu · maxpool 2×2    64 × 32 × 32
+  ↓
+  conv2d 64→128 · 3×3 · relu · maxpool 2×2   128 × 16 × 16
+  ↓
+  conv2d 128→256 · 3×3 · relu · maxpool 2×2  256 × 8 × 8
+  ↓
+  flatten                                    16,384
+  ↓
+  dense · 512 · relu · dropout 0.5           512
+  ↓
+  dense · 2 → softmax                        happy · sad
 
 Training
 --------
-  Images are loaded from a data/ folder with one subdirectory per class (
-  data/happy/, data/sad/ ). The training loop runs for 15 epochs with Adam
+  Images are loaded from a data/ folder with one subdirectory per class
+  (data/happy/, data/sad/). The training loop runs for 15 epochs with Adam
   at lr=1e-3, cross-entropy loss, a batch size of 32, and no augmentation —
   just resize-to-128 and normalise. Weights are saved out to
   emotion_model.pth at the end. It trains on a GPU through CUDA when there
-  is one, and on the CPU otherwise. Training and the webcam loop both live
-  in main.py. Two small scripts sit next to it: test.py counts the images in
-  each class folder, and test_accuracy.py loads the saved weights and prints
-  the accuracy on a separate test_data/ folder.
+  is one, and on the CPU otherwise.
+
+  Training and the webcam loop both live in main.py. Two small scripts sit
+  next to it: test.py counts the images in each class folder, and
+  test_accuracy.py loads the saved weights and prints the accuracy on a
+  separate test_data/ folder.
 
 Numbers
 -------
-  2 classes (happy, sad) 4 conv blocks 128² input size (RGB) 15 epochs 32
-  batch size 3 Python files
+  2     classes (happy, sad)
+  4     conv blocks
+  128²  input size (RGB)
+  15    epochs
+  32    batch size
+  3     Python files
 
 Honest limits
 -------------
   This is a toy, not a product. It was a learning project: a from-scratch
   CNN, two classes, and intentionally lightweight. Real faces are messier
-  than that: Two classes only. Neutral, angry, surprised, tired: every face
-  gets labelled "happy" or "sad". The webcam loop always shows whichever
-  scores higher, with no confidence cut-off, so it has no way to say "I
-  don't know". The face detector. Haar cascades are fast but not the most
-  accurate face detector. In difficult lighting a face can be missed before
-  the CNN runs at all. No validation split. Training uses everything in
-  data/, so only a separate test_accuracy.py run on test_data/ shows how it
-  does on faces it hasn't seen. Bias. It only knows the faces in its
-  training folder. If those lean towards some skin tones or ages, so will
-  its accuracy, and nothing in the code checks for that. Emotion ≠
-  expression. Even a perfect classifier only reads the face. Inferring how
-  someone feels from a smile is a much bigger claim than this model is
-  making.
+  than that:
+
+  - Two classes only. Neutral, angry, surprised, tired: every face gets
+    labelled "happy" or "sad". The webcam loop always shows whichever scores
+    higher, with no confidence cut-off, so it has no way to say "I don't
+    know".
+
+  - The face detector. Haar cascades are fast but not the most accurate face
+    detector. In difficult lighting a face can be missed before the CNN runs
+    at all.
+
+  - No validation split. Training uses everything in data/, so only a
+    separate test_accuracy.py run on test_data/ shows how it does on faces
+    it hasn't seen.
+
+  - Bias. It only knows the faces in its training folder. If those lean
+    towards some skin tones or ages, so will its accuracy, and nothing in
+    the code checks for that.
+
+  - Emotion ≠ expression. Even a perfect classifier only reads the face.
+    Inferring how someone feels from a smile is a much bigger claim than
+    this model is making.
 
 Install & run
 -------------
   Full setup — cloning the repo, pip installing torch, torchvision,
   opencv-python, pillow and numpy, training on your own data/happy and
   data/sad folders, and running the live webcam — lives in the README on
-  GitHub. Setup guide on GitHub
+  GitHub.
+
+  Setup guide on GitHub [1]
+
+links
+-----
+  [1]  https://github.com/markart25/facial_sentiment_analisys
 
   the front page:  curl markart.dev

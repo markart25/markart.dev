@@ -113,7 +113,7 @@ The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are
 
 - `search.json`: every page's text split at its headings. The search box (`/`) searches it once you have typed three letters (two if no name matches) and links to the words with a text fragment; `grep` in the home terminal reads it too.
 - `updated.json`: the day each page's `<article>` last changed in git. `desk.js` prints it in the footer.
-- `txt/`: every page as plain text. `nginx.conf` sends curl, wget and httpie there, so `curl markart.dev` and `curl markart.dev/mste` both answer in text.
+- `txt/`: every page as plain text. `nginx.conf` sends curl, wget and httpie there, so `curl markart.dev` and `curl markart.dev/mste` both answer in text. `tools/site/text.mjs` lays it out: tables, lists, code, numbered links, and a line in place of a demo.
 - `solutions/index.json`: one row per file in `solutions/files/`, named after the problem (`day3p2.py`, `4A.py`, `CSES1635.py`, `BIO2026-1A.py`). Drop a file in and run the script; `/solutions/` lists it. Puzzle inputs don't go in.
 - `data-js-size`: how much script the home page loads, gzipped, written into the pages that mention it.
 - `deploy.json`: the commit being built. Not committed; written in CI and shown on `/homeserver/`.
