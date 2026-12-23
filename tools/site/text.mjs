@@ -73,23 +73,26 @@ function rows(n) {
   const many = out.filter((r) => r.length > 1);
   return many.length > (n.tag === 'dl' ? 0 : 1) && many.every((r) => r.length === many[0].length) ? out : null;
 }
+// a terminal gives ✅ two columns. Without the mark that asks for a colour picture, ⚔ takes one in all of them
+const wide = (s) => [...s].length + (s.match(/\p{Emoji_Presentation}/gu)?.length || 0);
 function grid(cells, width, head) {
+  cells = cells.map((r) => r.map((c) => c.replace(/\ufe0f/g, '')));
   // a column of numbers lines up on the right
   cells[0]?.forEach((_, i) => {
-    const col = cells.map((r) => r[i] || ''), body = col.slice(head ? 1 : 0), wide = Math.max(...col.map((c) => c.length));
-    if (body.some((c) => c !== '—') && body.every((c) => /^([\d,.]+( B|%)?|—)$/.test(c))) for (const r of cells) r[i] = r[i].padStart(wide, '\xa0');
+    const col = cells.map((r) => r[i] || ''), body = col.slice(head ? 1 : 0), most = Math.max(...col.map((c) => c.length));
+    if (body.some((c) => c !== '—') && body.every((c) => /^([\d,.]+( B|%)?|—)$/.test(c))) for (const r of cells) r[i] = r[i].padStart(most, '\xa0');
   });
   const n = Math.max(...cells.map((r) => r.length)), w = [], least = [];
   for (let i = 0; i < n; i++) {
     const col = cells.map((r) => r[i] || '');
-    w[i] = Math.max(...col.map((c) => c.length));
+    w[i] = Math.max(...col.map(wide));
     least[i] = Math.min(w[i], Math.max(...col.flatMap((c) => c.split(' ').map((x) => x.length))));
   }
   const over = () => w.reduce((a, b) => a + b + 2, -2) - width;
   // a long name goes above its note, not beside it
   if (!head && over() > 0 && w[0] + (n > 2 ? w[1] : 0) > (n > 2 ? 40 : 30)) return cells.flatMap((r, i) => [...(i ? [''] : []), ...fold(r[0], width), ...r.slice(1).flatMap((c) => fold(c, width - 2).map((l) => `  ${l}`))]);
   while (over() > 0) { const i = w.reduce((best, x, j) => (x > least[j] && (best < 0 || x > w[best]) ? j : best), -1); if (i < 0) break; w[i]--; }
-  const out = cells.flatMap((r) => { const c = r.map((x, i) => fold(x, w[i])); return Array.from({ length: Math.max(...c.map((x) => x.length)) }, (_, l) => w.map((x, i) => (c[i]?.[l] || '').padEnd(x)).join('  ').trimEnd()); });
+  const out = cells.flatMap((r) => { const c = r.map((x, i) => fold(x, w[i])); return Array.from({ length: Math.max(...c.map((x) => x.length)) }, (_, l) => w.map((x, i) => ((t) => t + ' '.repeat(Math.max(0, x - wide(t))))(c[i]?.[l] || '')).join('  ').trimEnd()); });
   if (head) out.splice(Math.max(...cells[0].map((x, i) => fold(x, w[i]).length)), 0, w.map((x) => '-'.repeat(x)).join('  ').trimEnd());
   return out;
 }

@@ -369,6 +369,7 @@ article .terminal-mock .pre-wrap { margin: 0; }
 html:not([data-theme="light"]) article .terminal-mock { background-color: color-mix(in oklab, var(--text) 5%, transparent); } /* like a code block */
 /* a command is no use with its end cut off; source code (.src) keeps its lines and scrolls */
 article pre:not(.src) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+article pre .nw { display: inline-block; white-space: inherit; } /* a path stays whole where there is room for it */
 article pre .cm { display: inline-block; color: var(--muted); } /* a comment with no room beside its command goes under it, whole */
 .tm-prompt { color: var(--accent); }
 .tm-dim { color: var(--muted-soft); }
@@ -607,7 +608,7 @@ html:not(.desk) .sol { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .sol-title { font-weight: 500; }
 .sol-title::before { content: "+"; display: inline-block; width: 1.1em; color: var(--accent); }
 .sol[open] .sol-title::before { content: "–"; }
-.sol-meta { color: var(--muted-soft); font-size: 0.875rem; white-space: nowrap; }
+.sol-meta { color: var(--muted-soft); font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sol-body { padding: 0 0 1rem 1.1em; }
 .sol-link { display: inline-block; margin: 0 1.2rem 0.5rem 0; font-size: 0.875rem; }
 .sol-body .pre-wrap { margin: 0; }
@@ -628,6 +629,7 @@ html:not(.desk) .sol { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .db-transcript .db-who { margin-top: 1.1rem; font-weight: 700; color: var(--c0); } /* each in the colour of its side of the dust */
 .db-transcript [data-dust^="b"] .db-who { color: var(--c4); }
 .db-full > .pre-wrap { margin: 0 0 1rem; } /* its summary has room enough */
+.db-full > .pre-wrap > .copy-btn { top: -2.45rem; right: 0; } .db-full > .pre-wrap > pre::before { content: none; } /* also for the copy button: this one scrolls, and it would lie on the words */
 .px-prompt { margin: 0; max-height: 30rem; overflow: auto; white-space: pre-wrap; }
 .px-prompt b { color: var(--accent); }
 

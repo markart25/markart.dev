@@ -12,12 +12,14 @@
   btn.textContent = 'copy';
   wrap.appendChild(btn);
 
+  let back = 0;
   btn.addEventListener('click', async () => {
     const code = pre.querySelector('code');
     const say = (text, ok) => {
       btn.textContent = text;
       btn.classList.toggle('copied', ok);
-      setTimeout(() => {
+      clearTimeout(back); // pressed twice
+      back = setTimeout(() => {
         btn.textContent = 'copy';
         btn.classList.remove('copied');
       }, 2000);
