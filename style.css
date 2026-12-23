@@ -516,6 +516,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .glare-screen { position: relative; }
 .glare-screen canvas:focus-visible { outline-offset: -2px; }
 .glare-screen canvas { border-radius: 0; cursor: crosshair; touch-action: pan-y; aspect-ratio: 5 / 3; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (max-height: 30em) { :is(.glare-screen, #nbody-demo) canvas { width: min(100%, (100svh - 4rem) * 5 / 3); margin-inline: auto; } } /* a phone on its side: all of it on the screen */
 .glare-status { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted-soft); font-size: 0.84375rem; }
 .glare-hud { margin: 0; padding: 0.3rem 1.1rem; font: 0.71875rem var(--font-mono); color: #8d8d8d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal; } /* all of it, on two lines or three */
@@ -652,10 +653,10 @@ html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal
 /* =====================================================================
    Over everything: search, shortcuts, wallpapers, notifications
    ===================================================================== */
-.overlay { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-start; padding: 13vh 1rem 1rem; background: color-mix(in oklab, var(--bg) 62%, transparent); opacity: 0; visibility: hidden; transition: opacity 0.18s, visibility 0s 0.18s; }
+.overlay { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-start; --drop: clamp(4vh, var(--seen, 100vh) - 56vh, 13vh); padding: var(--drop) 1rem 1rem; background: color-mix(in oklab, var(--bg) 62%, transparent); opacity: 0; visibility: hidden; transition: opacity 0.18s, visibility 0s 0.18s; }
 .overlay.visible { opacity: 1; visibility: visible; transition: opacity 0.18s; }
 html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflow: hidden; } /* the page behind stays put */
-.overlay .win { position: relative; display: flex; flex-direction: column; width: min(40rem, 100%); max-height: calc(var(--tall, 72vh) / var(--z, 1)); border-radius: var(--radius-lg); background: var(--bg-elev); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55); transform: translateY(12px); transition: transform 0.35s var(--ease-out); overflow: hidden; }
+.overlay .win { position: relative; display: flex; flex-direction: column; width: min(40rem, 100%); max-height: calc(min(var(--tall, 72vh), var(--seen, 100vh) - var(--drop) - 10px) / var(--z, 1)); border-radius: var(--radius-lg); background: var(--bg-elev); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55); transform: translateY(12px); transition: transform 0.35s var(--ease-out); overflow: hidden; }
 .overlay.visible .win { transform: none; }
 .overlay .win-head { height: 52px; flex: none; padding: 0 0.7rem 0 1.2rem; }
 .overlay .win-close { width: 32px; padding: 0; justify-content: center; }
@@ -771,6 +772,20 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
   :is(.demo-btn, .win-btn, .seg button) { position: relative; }
   :is(.demo-btn, .win-btn, .seg button)::before { content: ""; position: absolute; inset: -4px 0; }
   :is(.wh-right .win-btn, .seg button)::before { inset: -8px 0; }
+}
+/* large text on a phone (no phone is this narrow otherwise): what was wider than the page got cut off, so it breaks or slides */
+@media (max-width: 19.9375em) {
+  article { overflow-wrap: break-word; }
+  article .nw { white-space: normal; }
+  article table.compare-table { display: block; animation: more-right linear both; animation-timeline: scroll(self inline); }
+  article :is(table.compare-table, .demo) { overflow-x: auto; }
+  .demo-btn { overflow-wrap: anywhere; }
+  :is(.demo-field, .sol summary) { flex-wrap: wrap; }
+  .demo-bar { grid-template-columns: 1fr auto !important; } .demo-bar i { grid-area: 2 / 1 / auto / -1; }
+  .gps-lcd { font-size: 5vw; }
+  .launch-list .launch-item { grid-template-columns: 1fr; } .launch-list .launch-item > * { grid-column: 1; }
+  .wp-foot { flex-wrap: wrap; }
+  .fetch .fetch-top { gap: 12px; }
 }
 /* Windows' high contrast: what says something with colour keeps its own */
 @media (forced-colors: active) {

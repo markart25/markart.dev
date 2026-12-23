@@ -46,6 +46,7 @@
     .bj-turn td:last-child { padding-right: 0; color: var(--accent); }
     .bj-turn td.is-quiet { color: var(--muted); }
     @media (max-width: 35em) { .bj-picks { grid-template-columns: repeat(5, 1fr); } .bj-turn table { font-size: 0.75rem; } .bj-turn :is(th, td) { padding-right: 0.7rem; } }
+    @media (max-width: 19.9375em) { .bj-turn table { table-layout: auto; } } /* large text on a phone: no word over the next one */
   </style>
 </head>
 <body data-ws="projects">

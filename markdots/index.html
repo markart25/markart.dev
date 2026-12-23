@@ -46,7 +46,7 @@
     .md-components h3 { margin: 0; color: var(--c); }
     .md-components h3 .md-tag { margin-left: 8px; color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; letter-spacing: 0; }
     .md-components p { margin: 0.1rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
-    .md-keys td:first-child { width: 1%; white-space: nowrap; }
+    @media (min-width: 20em) { .md-keys td:first-child { width: 1%; white-space: nowrap; } }
     /* the caption lives below the picture, closer to it than to the next one */
     .gallery-grid { row-gap: 1.3rem; }
     .gallery-grid figure img { aspect-ratio: 16 / 10; height: auto; border-radius: var(--radius-sm); }

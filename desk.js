@@ -606,12 +606,11 @@
       toc.addEventListener('click', (e) => { went = e.target.closest('a')?.hash.slice(1) || ''; mark(); });
       for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown', 'popstate']) addEventListener(ev, (e) => { if (!e.target.closest?.('.doc-toc')) went = ''; }, { passive: true, signal });
       const mark = () => {
-        const s = scrollEl(), line = Math.min(s.clientHeight * 0.3, 200) * zoom();
-        // a short last section can never reach the line, so at the very bottom it counts
-        const end = s.scrollHeight > s.clientHeight + 4 && s.scrollTop + s.clientHeight >= s.scrollHeight - 4;
+        // the line a heading has to pass: 40% down as you read, on its way there from the top at the start and to the bottom at the end, so short sections get their turn too
+        const s = scrollEl(), tall = s.clientHeight, y = s.scrollTop, all = s.scrollHeight - tall;
+        const line = under() + (all < tall ? tall * y / (all || 1) : Math.max(Math.min(tall * 0.4, y), tall - all + y)) * zoom();
         let on = heads[0];
         for (const h of heads) if (h.getBoundingClientRect().top < line) on = h;
-        if (end) on = heads.at(-1);
         if (went) on = heads.find((h) => h.id === went) || on;
         links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${on.id}`));
       };
