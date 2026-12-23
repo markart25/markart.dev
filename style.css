@@ -597,7 +597,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .js #sol-list:not(:has(details)), .js .wg:empty { min-height: 100vh; }
 .sol { border-top: 1px solid var(--border); scroll-margin-top: 1.4rem; }
 html:not(.desk) .sol { scroll-margin-top: calc(var(--bar-h) + 1rem); }
-.sol summary { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; cursor: pointer; list-style: none; }
+.sol summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.6rem 0; cursor: pointer; list-style: none; }
 .sol summary::-webkit-details-marker { display: none; }
 .sol summary:hover .sol-title { color: var(--accent); }
 .sol-title { font-weight: 500; }
@@ -619,10 +619,13 @@ html:not(.desk) .sol { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .db-full > summary { cursor: pointer; padding: 0.75rem 0; font-weight: 500; }
 .db-full > summary:hover { color: var(--accent); }
 .db-transcript { padding: 0 0 1rem; }
-.db-transcript h3 { margin: 1.3rem 0 0.2rem; color: var(--accent); font-size: 1rem; }
+.db-transcript h3 { margin: 1.8rem 0 0.2rem; font-size: 1.15rem; }
 .db-transcript p { margin: 0.55rem 0; font-size: 0.96875rem; }
-.db-transcript .db-who { margin-top: 1.1rem; font-weight: 700; }
+.db-transcript .db-who { margin-top: 1.1rem; font-weight: 700; color: var(--c0); } /* each in the colour of its side of the dust */
+.db-transcript [data-dust^="b"] .db-who { color: var(--c4); }
+.db-full > .pre-wrap { margin: 0 0 1rem; } /* its summary has room enough */
 .px-prompt { margin: 0; max-height: 30rem; overflow: auto; white-space: pre-wrap; }
+.px-prompt b { color: var(--accent); }
 
 /* =====================================================================
    Over everything: search, shortcuts, wallpapers, notifications

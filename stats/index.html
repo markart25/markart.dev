@@ -27,6 +27,7 @@
     /* only this page: the charts */
     .stats-offline { color: var(--muted); }
     .chart { margin: 1.5rem 0 2.2rem; }
+    .anchor > h2 + .chart { margin-top: 0.8rem; } .anchor > .stats-repos { margin-top: 0.3rem; } /* as close to their heading as a paragraph is */
     .chart-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; margin-bottom: 0.9rem; color: var(--muted-soft); font-size: 0.875rem; }
     .chart-note { color: var(--text); }
     .js .vchart:empty { min-height: 14.5rem; } .js .hchart:empty { min-height: 13rem; } /* their room, until they are drawn */
@@ -37,6 +38,9 @@
     .vc-col { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 100%; cursor: default; }
     .vc-bar { width: calc(100% - 3px); height: var(--h); min-height: 2px; border-radius: 3px 3px 0 0; background: var(--c, var(--accent)); transition: opacity 0.15s; }
     .vc-col.zero .vc-bar, .hc-row.zero .hc-bar { background: var(--border-strong); }
+    .vc-col.cut .vc-bar { --pale: color-mix(in srgb, var(--c, var(--accent)) 45%, var(--bg)); background: linear-gradient(135deg, var(--c, var(--accent)) 25%, var(--pale) 0 50%, var(--c, var(--accent)) 0 75%, var(--pale) 0) 0 0 / 8px 8px; } /* not a whole month. A tile, because Firefox draws a repeating gradient wrong here */
+    .parts .vc-bar { background: linear-gradient(to top, var(--c, var(--accent)) var(--part), color-mix(in srgb, var(--c, var(--accent)) 28%, var(--bg)) 0); }
+    .parts .hc-bar { background: linear-gradient(to right, var(--c, var(--accent)) var(--part), color-mix(in srgb, var(--c, var(--accent)) 28%, var(--bg)) 0); }
     .vc-x { display: grid; grid-template-columns: repeat(var(--n), 1fr); margin-top: 0.4rem; color: var(--muted-soft); font-size: 0.78125rem; line-height: 1.3; }
     .vc-x span { text-align: center; white-space: nowrap; }
     .vc-x small { display: block; font-size: inherit; }
@@ -54,7 +58,8 @@
     .chart-table :is(th, td) { padding: 0.1rem 1.4rem 0.1rem 0; text-align: left; font-weight: 400; }
     .chart-table td { color: var(--text); }
     .stats-repos .num { text-align: right; white-space: nowrap; }
-    .stats-repos .repo-tag, .repo-page { margin-left: 0.45rem; color: var(--muted-soft); font-size: 0.8125rem; white-space: nowrap; }
+    :is(.stats-repos td, .up-head) > :not(:last-child) { margin-right: 0.45rem; } /* not a left margin: on a phone the last one can start a line */
+    .stats-repos .repo-tag, .repo-page { color: var(--muted-soft); font-size: 0.8125rem; white-space: nowrap; }
     .upstream-list { padding: 0 !important; list-style: none; }
     .upstream-list li { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--border); }
     .upstream-list .up-meta { display: block; color: var(--muted); font-size: 0.9375rem; }
@@ -110,7 +115,7 @@
           </p>
 
           <ul class="stat-tiles" aria-label="At a glance">
-            <li><span class="st-num" id="st-contribs">—</span><span class="st-lbl">contributions, last 12 months</span></li>
+            <li><span class="st-num" id="st-contribs">—</span><span class="st-lbl">contributions,<br>last 12 months</span></li>
             <li><span class="st-num" id="st-commits">—</span><span class="st-lbl" id="st-commits-lbl">commits</span></li>
             <li><span class="st-num" id="st-repos">—</span><span class="st-lbl">public repos</span></li>
             <li><span class="st-num" id="st-streak">—</span><span class="st-lbl" id="st-streak-lbl">longest streak</span></li>

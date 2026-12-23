@@ -136,13 +136,13 @@
           </p>
           <details class="db-full" open>
             <summary>The expanded prompt</summary>
-<pre class="px-prompt"><code>You are an experienced Python developer building a small, dependable command-line tool. The goal is a tool called `photodate` that renames photo files after the date and time they were taken, so that a folder of files like `IMG_4031.JPG` sorts in the order the photos were shot. Success means someone can point it at a folder, see exactly what would change, apply it, and undo it if they don't like the result.
+<pre class="px-prompt"><code><span data-dust="part-1">You are an experienced Python developer building a small, dependable command-line tool. The goal is a tool called `photodate` that renames photo files after the date and time they were taken, so that a folder of files like `IMG_4031.JPG` sorts in the order the photos were shot. Success means someone can point it at a folder, see exactly what would change, apply it, and undo it if they don't like the result.
 
-## Background
+</span><span data-dust="part-2"><b>## Background</b>
 
 Cameras and phones name files with counters (`IMG_4031.JPG`, `DSC00217.JPG`), which collide and sort badly once photos from several devices are mixed. The date a photo was taken is stored inside the file as EXIF metadata, in the `DateTimeOriginal` tag. The person using this tool is comfortable in a terminal but should not need to read the source to use it. They will run it on folders of a few hundred to a few thousand files. Renaming is risky: a bug could overwrite or lose photos, so safety matters more than speed.
 
-## Requirements
+</span><span data-dust="part-3"><b>## Requirements</b>
 
 1. Write it in Python 3.11 or newer as a single file, `photodate.py`, runnable as `python3 photodate.py &lt;folder&gt;`.
 2. Use Pillow to read EXIF data. Use no other third-party packages.
@@ -157,7 +157,7 @@ Cameras and phones name files with counters (`IMG_4031.JPG`, `DSC00217.JPG`), wh
 11. Exit with status 0 on success, 1 if the folder does not exist or is not a folder, and 2 if any rename failed. Print errors to stderr in plain language, with no traceback.
 12. By default, do not go into subfolders.
 
-## Ideas to explore (optional)
+</span><span data-dust="part-4"><b>## Ideas to explore (optional)</b>
 
 These are not required. Include one only if it stays simple and is tested.
 
@@ -165,7 +165,7 @@ These are not required. Include one only if it stays simple and is tested.
 - `--format` to let the user choose the name pattern.
 - Grouping into folders by month, such as `2026-03/`.
 
-## Constraints and things to avoid
+</span><span data-dust="part-5"><b>## Constraints and things to avoid</b>
 
 - Never modify the contents of a photo. Only the name changes.
 - Never delete a photo.
@@ -174,7 +174,7 @@ These are not required. Include one only if it stays simple and is tested.
 - If a rename fails part of the way through, the undo log must still describe everything that was renamed up to that point.
 - Do not add a configuration file, colours or a progress bar.
 
-## Deliverable and format
+</span><span data-dust="part-6"><b>## Deliverable and format</b>
 
 Save everything in the folder `/tmp/claude-1000/s/261852545229/scratchpad/expander/out/` (it exists and is empty), and work only inside it:
 
@@ -184,7 +184,7 @@ Save everything in the folder `/tmp/claude-1000/s/261852545229/scratchpad/expand
 
 When you finish, reply with a short summary: the files you created, how many tests there are and whether they pass (run them), and anything you chose not to do.
 
-## Definition of done
+</span><span data-dust="part-7"><b>## Definition of done</b>
 
 - `python3 -m unittest` passes.
 - A dry run on a test folder changes no files.
@@ -192,12 +192,12 @@ When you finish, reply with a short summary: the files you created, how many tes
 - No path through the code can overwrite a file.
 - The README commands work as written.
 
-## Assumptions made
+</span><span data-dust="part-8"><b>## Assumptions made</b>
 
 - Python 3.11 or newer and Pillow are available, or Pillow can be installed with pip into a virtual environment inside the output folder.
 - Only JPEG files matter. HEIC and RAW files are out of scope.
 - Times are used exactly as the camera recorded them, with no time zone conversion.
-- English output is fine.</code></pre>
+- English output is fine.</span></code></pre>
           </details>
           <p>
             <strong>What came back.</strong> The fresh agent saw only that prompt. It wrote

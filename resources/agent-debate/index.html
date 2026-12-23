@@ -99,9 +99,9 @@
           <div class="compare-table">
             <table>
               <tbody>
-                <tr><th scope="row">✅ Agreed</th><td>points both sides have accepted</td></tr>
-                <tr><th scope="row">⚔️ Disputed</th><td>live disagreements</td></tr>
-                <tr><th scope="row">🎯 Crux</th><td>the one or two disagreements everything hinges on</td></tr>
+                <tr><th scope="row" class="nw">✅ Agreed</th><td>points both sides have accepted</td></tr>
+                <tr><th scope="row" class="nw">⚔️ Disputed</th><td>live disagreements</td></tr>
+                <tr><th scope="row" class="nw">🎯 Crux</th><td>the one or two disagreements everything hinges on</td></tr>
               </tbody>
             </table>
           </div>
@@ -157,10 +157,10 @@ Sources: (if any searches were made)</code></pre>
             </p>
             <p class="db-k">How they got there</p>
             <ul>
-              <li data-dust="a-1 b-1"><strong>Round 1.</strong> The Proposer argued that for a learner with no reviewer the compiler is the missing mentor. The Challenger didn’t defend C++ at all: it conceded that at once and argued that C beats both.</li>
-              <li data-dust="a-2 b-2"><strong>Round 2.</strong> The Challenger conceded that silent undefined behaviour misleads a lone learner in C as much as in C++, and narrowed its case to “C, but only with sanitizers on from day one”. The Proposer conceded that C is far smaller and that the standard systems texts are in C.</li>
-              <li data-dust="a-3 b-3"><strong>Round 3</strong> was the stress test, because they had nearly agreed by round 2. Both attacked their own joint conclusion: doing two languages at once costs a lone learner persistence, and it left the order open. The Proposer dropped its own C-first suggestion.</li>
-              <li data-dust="a-4 b-4"><strong>Round 4.</strong> The Challenger withdrew “C first is probably best” as stronger than its evidence. The Proposer accepted that C first is defensible when someone supplies the sanitizer flags. Both then stated the same conclusion in their own words.</li>
+              <li data-dust="a-1 b-1"><strong><a href="#round-1">Round 1</a>.</strong> The Proposer argued that for a learner with no reviewer the compiler is the missing mentor. The Challenger didn’t defend C++ at all: it conceded that at once and argued that C beats both.</li>
+              <li data-dust="a-2 b-2"><strong><a href="#round-2">Round 2</a>.</strong> The Challenger conceded that silent undefined behaviour misleads a lone learner in C as much as in C++, and narrowed its case to “C, but only with sanitizers on from day one”. The Proposer conceded that C is far smaller and that the standard systems texts are in C.</li>
+              <li data-dust="a-3 b-3"><strong><a href="#round-3">Round 3</a></strong> was the stress test, because they had nearly agreed by round 2. Both attacked their own joint conclusion: doing two languages at once costs a lone learner persistence, and it left the order open. The Proposer dropped its own C-first suggestion.</li>
+              <li data-dust="a-4 b-4"><strong><a href="#round-4">Round 4</a>.</strong> The Challenger withdrew “C first is probably best” as stronger than its evidence. The Proposer accepted that C first is defensible when someone supplies the sanitizer flags. Both then stated the same conclusion in their own words.</li>
             </ul>
             <p class="db-k">Concessions</p>
             <ul>
@@ -183,7 +183,7 @@ Sources: (if any searches were made)</code></pre>
           <details class="db-full">
             <summary>The full transcript (4 rounds, 8 arguments)</summary>
             <div class="db-transcript">
-              <h3>Round 1</h3>
+              <h3 class="anchor" id="round-1">Round 1</h3>
               <div data-dust="a-1">
               <p class="db-who">A (Proposer)</p>
               <p>A self-taught student has no teacher, no code reviewer, and no one to say “that compiles, but it’s wrong.” That is the deciding fact, and it favours Rust.</p>
@@ -203,7 +203,7 @@ Sources: (if any searches were made)</code></pre>
               <p>Facts vs values: whether “first” should optimise for understanding or for safe output is partly a values question.</p>
               <p>Crux: if evidence shows that unmentored beginners in Rust reach a working mental model of memory as fast as those in C, I would change sides.</p>
               </div>
-              <h3>Round 2</h3>
+              <h3 class="anchor" id="round-2">Round 2</h3>
               <div data-dust="a-2">
               <p class="db-who">A (Proposer)</p>
               <p>Scope: B has conceded Rust over C++, so the proposition as worded stands. I accept the live question is now Rust vs C, which is a new question and not my original position.</p>
@@ -223,7 +223,7 @@ Sources: (if any searches were made)</code></pre>
               <p>What remains disputed: sanitizers show the failure happening on real memory, so the student sees why the rule exists. Rust shows the rule first. Which builds the model sooner is an empirical question I have no data on, and a self-taught beginner may not know sanitizers exist, which weakens my case.</p>
               <p>Proposed joint conclusion: Rust is a better first systems language than C++; against C it is close, and Rust is the safer default for a learner alone, with a short spell of C alongside to see the machine underneath.</p>
               </div>
-              <h3>Round 3 (stress test)</h3>
+              <h3 class="anchor" id="round-3">Round 3 (stress test)</h3>
               <div data-dust="a-3">
               <p class="db-who">A (Proposer)</p>
               <p>Steelman of B: sanitizers show the failure on real memory, so the student sees why the rule exists, whereas Rust shows the rule first.</p>
@@ -241,7 +241,7 @@ Sources: (if any searches were made)</code></pre>
               <p>Do I still accept it: yes, with amendments. Neither of us has data on ordering, so I cannot claim C first is proven.</p>
               <p>Conclusion I accept: Rust is a better first systems language than C++. Against C the order is unresolved. If the learner is given the sanitizer flags, a short C stage first and then Rust is probably best; if not, start with Rust.</p>
               </div>
-              <h3>Round 4</h3>
+              <h3 class="anchor" id="round-4">Round 4</h3>
               <div data-dust="a-4">
               <p class="db-who">A (Proposer)</p>
               <p>Steelman of B: we both conceded the borrow checker is better motivated after you have caused a memory bug, and once someone hands the learner the sanitizer flags, C’s feedback is truthful, so my own concessions point to C first in that case.</p>

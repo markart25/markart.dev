@@ -22,6 +22,7 @@
   const tip = el('div', 'stats-tip');
   tip.setAttribute('aria-hidden', 'true');
   document.body.appendChild(tip);
+  let parts = () => {}; // what the other chart shows of the bar pointed at, see "when I commit"
   const showTip = (target) => {
     // columns point at their bar, rows at their bar's end
     const mark = target.querySelector('.vc-bar, .hc-bar') || target;
@@ -36,6 +37,7 @@
   };
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest?.('[data-tip]');
+    parts(t);
     if (t) showTip(t); else tip.classList.remove('on');
   }, { signal });
   document.addEventListener('scroll', () => tip.classList.remove('on'), { capture: true, signal });
@@ -82,7 +84,7 @@
       plot.appendChild(g);
     }
     data.forEach((d) => {
-      const col = el('div', 'vc-col' + (d.value ? '' : ' zero'));
+      const col = el('div', 'vc-col' + (d.value ? (d.cut ? ' cut' : '') : ' zero'));
       col.style.setProperty('--h', `${(d.value / top) * 100}%`);
       col.dataset.tip = `${d.long} · ${fmt(d.value)} ${d.value === 1 ? unit.replace(/s$/, '') : unit}`;
       if (d.dust?.length) col.dataset.dust = d.dust.join(' ');
@@ -124,6 +126,7 @@
   const thisYear = new Date().getUTCFullYear(); // the UK's, not the visitor's: the dates are UK dates
   // the days with a commit that passes `test`: pointing at a bar lights them up in the dust (data-dust, see dust.js)
   const daysWith = (test) => Object.entries(stats.commits.byDay).filter(([day, list]) => list.some((c) => test(c, day))).map(([day]) => day);
+  const ukDay = (iso) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/London' });
   const dateFor = (iso) => ukDate(iso, new Date(iso).getUTCFullYear() !== thisYear);
 
   /* ---------- tiles ---------- */
@@ -149,6 +152,7 @@
     $('st-commits').textContent = fmt(stats.commits.total);
     if (stats.commits.first) $('st-commits-lbl').textContent = `commits since ${new Date(stats.commits.first).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Europe/London' })}`;
     $('st-repos').textContent = fmt(stats.repos.filter((r) => !r.fork).length);
+    $('st-repos').parentElement.dataset.dust = stats.repos.filter((r) => !r.fork).map((r) => ukDay(r.created)).join(' '); // the days they were made
     // what changed since this browser was last here (Desk.since, see desk.js)
     const since = window.Desk?.since;
     if (since) {
@@ -190,15 +194,38 @@
     const w = stats.commits.byWeekday;
     const wTotal = w.reduce((a, b) => a + b, 0) || 1;
     const share = (v) => `${Math.round((v / wTotal) * 100)}%`;
+    const weekday = (day) => (new Date(`${day}T12:00Z`).getUTCDay() + 6) % 7;
+    const grid = names.map(() => Array(24).fill(0)); // commits for every hour of every weekday
+    for (const [day, list] of Object.entries(stats.commits.byDay)) for (const c of list) grid[weekday(day)][Number(c[2].slice(0, 2))]++;
+    // the highest of a list by name, unless three or more share it
+    const most = (list, name) => { const max = Math.max(...list), at = list.flatMap((v, i) => (v === max ? [name(i)] : [])); return at.length < 3 ? at.join(', ') : ''; };
+    const mostAt = (d) => most(grid[d], (i) => `${pad(i)}:00`), mostOn = (i) => most(grid.map((r) => r[i]), (d) => names[d].slice(0, 3));
     const week = w.map((v, i) => ({
       name: names[i].slice(0, 3), value: v,
-      dust: daysWith((c, day) => (new Date(`${day}T12:00Z`).getUTCDay() + 6) % 7 === i),
+      dust: daysWith((c, day) => weekday(day) === i),
       tip: `${names[i]} · ${fmt(v)} commit${v === 1 ? '' : 's'} (${share(v)})`,
     }));
-    rows($('dow-chart'), week, { label: 'Commits by day of the week', valueText: (d) => fmt(d.value), head: ['day', 'commits', 'share'], table: w.map((v, i) => [names[i], fmt(v), share(v)]) });
+    rows($('dow-chart'), week, { label: 'Commits by day of the week', valueText: (d) => fmt(d.value), head: ['day', 'commits', 'share', 'most at'], table: w.map((v, i) => [names[i], fmt(v), share(v), (v && mostAt(i)) || '—']) });
     const top = w.indexOf(Math.max(...w));
     $('dow-note').textContent = `${names[top]}s are the busiest`;
     $('dow-note').dataset.dust = week[top].dust.join(' ');
+
+    // point at a day and the hours fill with that day's part of them, and the other way round
+    const cols = [...$('hour-chart').querySelectorAll('.vc-col')], lines = [...$('dow-chart').children];
+    const fill = (id, bars, note, on, part, words) => {
+      const usual = $(note).textContent;
+      return (t) => {
+        const i = on.indexOf(t), any = i >= 0 && !t.classList.contains('zero');
+        if (any) bars.forEach((b, k) => b.style.setProperty('--part', `${part(i, k) * 100}%`));
+        $(id).classList.toggle('parts', any);
+        const cap = $(note).parentElement;
+        cap.style.minHeight = any ? `${cap.offsetHeight}px` : ''; // a shorter note must not move the rows under a finger
+        $(note).textContent = any ? words(i) : usual;
+      };
+    };
+    const hoursOf = fill('hour-chart', cols, 'hour-note', lines, (d, i) => grid[d][i] / (h[i] || 1), (d) => `${names[d].slice(0, 3)}${mostAt(d) && `: most at ${mostAt(d)}`}`);
+    const daysOf = fill('dow-chart', lines, 'dow-note', cols, (i, d) => grid[d][i] / (w[d] || 1), (i) => `${pad(i)}:00${mostOn(i) && `: most on ${mostOn(i)}`}`);
+    parts = (t) => { hoursOf(t); daysOf(t); };
   }
 
   /* ---------- contributions by month ---------- */
@@ -286,6 +313,7 @@
     const ul = $('upstream-list');
     [...stats.upstream].sort((a, b) => (a.merged < b.merged ? 1 : -1)).forEach((p) => {
       const li = el('li');
+      li.dataset.dust = ukDay(p.merged);
       const head = el('span', 'up-head');
       const a = el('a', null, `${p.repo} #${p.number}`);
       a.href = p.url; a.target = '_blank'; a.rel = 'noopener';

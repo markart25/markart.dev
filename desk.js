@@ -528,9 +528,11 @@
       lit = setTimeout(() => h.classList.remove('is-landed'), 1400);
     };
     const find = (hash) => { const id = plain(hash); return id ? el.querySelector(`#${CSS.escape(id)}`) : null; };
+    const unfold = (t) => { for (let d = t?.parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }; // the transcript of agent-debate, say
     p.land = (hash, y) => { // y: where you had read on to from there, when you come back
       held++;
       const t = find(hash);
+      unfold(t);
       if (typeof y === 'number') scrollBack(y); else t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); } // so the keys go on from there
       light(t?.id);
@@ -548,6 +550,7 @@
     if (here && (!first || performance.getEntriesByType('navigation')[0]?.type === 'navigate')) {
       const late = (!first || !idsBefore.has(here)) && el.querySelector(`#${CSS.escape(here)}`);
       if (late) {
+        unfold(late);
         late.scrollIntoView();
         // again once fonts and pictures have settled, unless the reader has moved on
         let moved = false;

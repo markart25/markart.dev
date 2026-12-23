@@ -25,8 +25,8 @@
   // the one the address names is opened, and scrolled to once its code is there
   let wanted = null;
   const openLinked = () => {
-    const d = document.getElementById(location.hash.slice(1));
-    if (d?.matches('.sol') && !d.open) { wanted = d; d.open = true; }
+    const d = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (d && d.matches('.sol') && !d.open) { wanted = d; d.open = true; }
   };
 
   let turn = 0;
