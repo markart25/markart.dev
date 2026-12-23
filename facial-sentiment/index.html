@@ -25,12 +25,17 @@
   <script src="/theme.js?v=22"></script>
 
   <style>
-    /* only this page: the pipeline */
+    /* only this page: the pipeline, and the network with its weights (--w is a layer's share of them, left out where it is too small to see) */
     .fs-pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin: 1.3rem 0 1.8rem; padding: 0; list-style: none; counter-reset: fs-step; }
     .fs-pipeline li { margin: 0; padding-top: 0.5rem; border-top: 2px solid var(--c); font-weight: 500; line-height: 1.35; counter-increment: fs-step; }
     .fs-pipeline li::before { content: counter(fs-step); display: block; color: var(--c); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
     .fs-pipeline .fs-pl-note { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.84375rem; font-weight: 400; }
+    .fs-pl-note code { -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* it takes two lines */
     @media (max-width: 45em) { .fs-pipeline { grid-template-columns: 1fr; gap: 0.8rem; } }
+    .fs-net .sd-layer { position: relative; display: grid; grid-template-columns: 1fr auto 7rem; }
+    .fs-net .sd-layer::before { content: ""; position: absolute; left: 0; top: -1px; width: var(--w, 0); height: 2px; background: var(--accent); }
+    .fs-net .sd-note { text-align: right; }
+    @media (max-width: 45em) { .fs-net .sd-layer { grid-template-columns: 1fr auto; } .fs-net .sd-label { grid-column: 1 / -1; } .fs-net .sd-note:not(.fs-w) { text-align: left; } }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -102,9 +107,9 @@
             OpenCV or PyTorch — no pre-trained emotion backbones, no bells.
           </p>
           <ol class="fs-pipeline" aria-label="Processing pipeline">
-            <li>capture<span class="fs-pl-note"><code>cv2.VideoCapture(0)</code> reads a BGR frame from the webcam</span></li>
+            <li data-dust="face eyes mouth">capture<span class="fs-pl-note"><code>cv2.<wbr>VideoCapture(0)</code> reads a BGR frame from the webcam</span></li>
             <li data-dust="box">detect<span class="fs-pl-note">Haar cascade on a grayscale copy returns face bounding boxes</span></li>
-            <li data-dust="face">preprocess<span class="fs-pl-note">crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std 0.5)</span></li>
+            <li data-dust="face eyes mouth">preprocess<span class="fs-pl-note">crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std 0.5)</span></li>
             <li data-dust="eyes mouth label">classify<span class="fs-pl-note">CNN forward pass → softmax over 2 classes (happy / sad)</span></li>
             <li data-dust="box label">overlay<span class="fs-pl-note">draw a green rectangle + label + confidence back onto the frame</span></li>
           </ol>
@@ -116,22 +121,22 @@
             dropout 0.5, and a final linear layer into two classes. That is about 8.8
             million weights, 96% of them in the dense layer after the flatten.
           </p>
-          <div class="stack-diagram" aria-label="CNN architecture, input to output">
-            <div class="sd-layer"><span class="sd-label">input</span><span class="sd-note">3 × 128 × 128 RGB</span></div>
+          <div class="stack-diagram fs-net" aria-label="CNN architecture, input to output">
+            <div class="sd-layer" data-dust="face eyes mouth"><span class="sd-label">input</span><span class="sd-note">3 × 128 × 128 RGB</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">conv2d 3→32 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">32 × 64 × 64</span></div>
+            <div class="sd-layer"><span class="sd-label">conv2d 3→32 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">32 × 64 × 64</span><span class="sd-note fs-w">0.9k weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">conv2d 32→64 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">64 × 32 × 32</span></div>
+            <div class="sd-layer"><span class="sd-label">conv2d 32→64 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">64 × 32 × 32</span><span class="sd-note fs-w">18k weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">conv2d 64→128 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">128 × 16 × 16</span></div>
+            <div class="sd-layer" style="--w: 0.8%"><span class="sd-label">conv2d 64→128 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">128 × 16 × 16</span><span class="sd-note fs-w">74k weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">conv2d 128→256 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">256 × 8 × 8</span></div>
+            <div class="sd-layer" style="--w: 3.4%"><span class="sd-label">conv2d 128→256 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">256 × 8 × 8</span><span class="sd-note fs-w">295k weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer"><span class="sd-label">flatten</span><span class="sd-note">16,384</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">dense · 512 · relu · dropout 0.5</span><span class="sd-note">512</span></div>
+            <div class="sd-layer" style="--w: 95.6%"><span class="sd-label">dense · 512 · relu · dropout 0.5</span><span class="sd-note">512</span><span class="sd-note fs-w">8.4M weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" data-dust="label"><span class="sd-label">dense · 2 → softmax</span><span class="sd-note">happy · sad</span></div>
+            <div class="sd-layer" data-dust="label"><span class="sd-label">dense · 2 → softmax</span><span class="sd-note">happy · sad</span><span class="sd-note fs-w">1k weights</span></div>
           </div>
 
           <h2 id="training">Training</h2>
@@ -173,7 +178,7 @@
               <li data-dust="box"><strong>The face detector.</strong> Haar cascades are fast but not the most accurate face detector. In difficult lighting a face can be missed before the CNN runs at all.</li>
               <li><strong>No validation split.</strong> Training uses everything in <code>data/</code>, so only a separate <code>test_accuracy.py</code> run on <code>test_data/</code> shows how it does on faces it hasn't seen.</li>
               <li><strong>Bias.</strong> It only knows the faces in its training folder. If those lean towards some skin tones or ages, so will its accuracy, and nothing in the code checks for that.</li>
-              <li><strong>Emotion ≠ expression.</strong> Even a perfect classifier only reads the face. Inferring how someone <em>feels</em> from a smile is a much bigger claim than this model is making.</li>
+              <li data-dust="mouth"><strong>Emotion ≠ expression.</strong> Even a perfect classifier only reads the face. Inferring how someone <em>feels</em> from a smile is a much bigger claim than this model is making.</li>
             </ul>
           </div>
 

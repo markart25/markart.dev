@@ -29,7 +29,6 @@
     .mad-you-are-here .sd-label { color: var(--accent); }
     .mad-tiles { grid-template-columns: repeat(3, 1fr); }
     .mad-fine-print { color: var(--muted-soft); font-size: 0.875rem; }
-    .mad-table-wrap { overflow-x: auto; }
     .compare-table th[scope="row"] { white-space: nowrap; }
     .mad-egg-list { margin: 1.5rem 0; padding: 0; list-style: none; }
     .mad-egg { margin: 0; padding: 0.8rem 0; border-top: 1px solid var(--border); }
@@ -241,7 +240,7 @@
             swirl of wind carries the dots over, which is all the animation there is.
           </p>
           <p>
-            If your computer can’t keep up it draws fewer dots. If your system asks for
+            If your computer can’t keep up it draws fewer dots<span data-dots></span>. If your system asks for
             less motion, the shapes appear in place and hold still. Without WebGL 2 you
             get the wallpaper itself, darkened, and everything else works the same.
           </p>
@@ -314,7 +313,7 @@
           </p>
           <p>
             The wallpaper used to be the heaviest thing here by far. Now the dust only
-            needs a small WebP copy of it, 8 to 72 KB, and the originals, up to
+            needs a small WebP copy of it, 8 to 32 KB, and the originals, up to
             11 MB each, are only loaded if you ask for one. The fonts (Onest and
             JetBrains Mono) are self-hosted <code>woff2</code> files, split by
             alphabet so you only download the letters a page uses.
@@ -326,8 +325,8 @@
             are objectively correct; they’re what fits a one-person portfolio I expect
             to keep running for ten years.
           </p>
-          <div class="mad-table-wrap">
-            <table class="compare-table" aria-label="Design decisions comparison">
+          <div class="compare-table">
+            <table aria-label="Design decisions comparison">
               <thead>
                 <tr><th scope="col">Decision</th><th scope="col">What people usually do</th><th scope="col">What markart.dev does</th></tr>
               </thead>
@@ -418,5 +417,19 @@
   <script src="/effects.js?v=16"></script>
   <script src="/prev-next.js?v=15"></script>
   <script src="/reading.js?v=3"></script>
+  <script>
+    // how many dots there are on this screen, for as long as the page is open
+    (() => {
+      const at = document.querySelector('[data-dots]');
+      const count = () => {
+        const n = window.Dust?.ok && !document.documentElement.classList.contains('no-dust') && Dust.info().count;
+        const says = n ? `: right now it is drawing ${n.toLocaleString('en-GB')}` : '';
+        if (at.textContent !== says) at.textContent = says;
+      };
+      count();
+      const timer = setInterval(count, 1000);
+      window.Desk?.page?.signal.addEventListener('abort', () => clearInterval(timer));
+    })();
+  </script>
 </body>
 </html>

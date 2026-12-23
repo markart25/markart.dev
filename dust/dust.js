@@ -629,7 +629,7 @@
   const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1], sway = (tip, mid, by, speed) => (t) => mul(rx(tip), ry(mid + Math.sin(t * speed) * by));
   const terrain = sway(0.55, 0, 0.45, 0.13);
   const FRONT = { uk: 0.03, russia: -1.6 }; // the globe sways like the rest, and brings the country you point at round to the front
-  let facing = -0.85;
+  let facing = -0.85, globe = 0; // and the other globe goes round and round, until the summit is lit: that comes to the front
   const TURN = {
     about: () => mul(rx(0.62), ry(facing)),
     activity: terrain,
@@ -639,7 +639,7 @@
     '/tennis/': (t) => mul(rx(t * 0.35), ry(t * 0.5)),
     '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),
     '/pico-adblocker/': sway(0.42, -0.4, 0.3, 0.2),
-    '/handheld-gps/': (t) => mul(rx(0.25), ry(t * 0.12)),
+    '/handheld-gps/': () => mul(rx(0.25), ry(globe)),
     '/homeserver/': sway(0.22, -0.42, 0.32, 0.22),
     '/markart-dev/': sway(0.12, 0, 0.7, 0.35),
     '/markfolio/': sway(0.08, -0.5, 0.14, 0.25),
@@ -756,6 +756,7 @@
     mouseWas = mouse;
     if (scene === '/glare/') watch(dt, still);
     if (scene === 'about') facing += (((glowTo && !still && FRONT[lastLit?.[0][0]]) || -0.85 + Math.sin(T * 0.16) * 0.5) - facing) * (1 - Math.exp(-dt * 2.5));
+    if (scene === '/handheld-gps/' && !still) globe += lastLit?.[0].includes('summit') ? Math.atan2(Math.sin(-1 - globe), Math.cos(-1 - globe)) * (1 - Math.exp(-dt * 2.5)) : dt * 0.12; // turned by -1 it is a little right of the middle, so the pin is seen from the side
     const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
     const view = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
     const { room } = isWord ? shapeOf(scene) : {}, mid = room ? [room.x, builtAt, -Math.abs(view[2]) * room.w / 2] : [0, 0, 0];

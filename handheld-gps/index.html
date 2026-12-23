@@ -30,11 +30,13 @@
     .hg-table :is(th, td) { padding: 0.5rem 1rem 0.5rem 0; border-top: 1px solid var(--border); text-align: left; vertical-align: top; font-weight: 400; }
     .hg-table thead th { border-top: 0; color: var(--muted-soft); font-size: 0.84375rem; }
     .hg-table .hg-part { font-weight: 600; }
+    @media (min-width: 45.0625em) { .hg-table th:first-child { width: 13.4rem; } } /* the longest part on one line, and both tables in step */
     .hg-pin { color: var(--accent); font-family: var(--font-mono); font-size: 0.84375rem; white-space: nowrap; }
     .hg-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.9rem, 1fr)); gap: 1rem; margin: 1.2rem 0 1.6rem; padding: 0; list-style: none; counter-reset: hg-mode; }
     .hg-modes li { margin: 0; padding-top: 0.5rem; border-top: 2px solid var(--c); font-weight: 500; line-height: 1.35; counter-increment: hg-mode; }
     .hg-modes li::before { content: counter(hg-mode); display: block; color: var(--c); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
     .hg-modes .hg-mode-note { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.84375rem; font-weight: 400; }
+    @media (max-width: 24.4375em) { .hg-modes li:last-child { grid-column: 1 / -1; } } /* two to a row, like the numbers at the end */
     .hg-status { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; color: var(--muted); font-size: 1rem; font-weight: 400; letter-spacing: -0.012em; line-height: 1.4; }
     .hg-status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
     .hg-debug { margin: 1.3rem 0 2rem; padding: 0; list-style: none; counter-reset: hg-dbg; }
@@ -155,11 +157,11 @@
             <code>clear()</code>, so there's no flicker or leftover characters.
           </p>
           <div class="stack-diagram" aria-label="Firmware layers">
-            <div class="sd-layer"><span class="sd-label">GPS bytes · 9600 baud</span><span class="sd-note">Air530 · NMEA sentences</span></div>
+            <div class="sd-layer" data-dust="satellites"><span class="sd-label">GPS bytes · 9600 baud</span><span class="sd-note">Air530 · NMEA sentences</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer"><span class="sd-label">Serial1 (RX on D3)</span><span class="sd-note">ESP32 hardware UART</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">TinyGPS++ parser</span><span class="sd-note">lat · long · alt · speed · fix · sat count</span></div>
+            <div class="sd-layer" data-dust="satellites summit"><span class="sd-label">TinyGPS++ parser</span><span class="sd-note">lat · long · alt · speed · fix · sat count</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer"><span class="sd-label">Mode state machine</span><span class="sd-note">short press cycles · long press ≈ 600 ms sets colour</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
@@ -168,9 +170,9 @@
 
           <h3>What the button does</h3>
           <ul class="hg-modes" aria-label="Display modes cycled by short press">
-            <li>location<span class="hg-mode-note">lat / long</span></li>
+            <li data-dust="summit">location<span class="hg-mode-note">lat / long</span></li>
             <li>speed<span class="hg-mode-note">km/h from NMEA</span></li>
-            <li>altitude<span class="hg-mode-note">metres above sea level</span></li>
+            <li data-dust="summit">altitude<span class="hg-mode-note">metres above sea level</span></li>
             <li data-dust="satellites">satellites<span class="hg-mode-note">live count; works before a fix</span></li>
             <li>UTC time<span class="hg-mode-note">hh:mm:ss</span></li>
           </ul>
