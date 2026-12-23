@@ -879,17 +879,11 @@
 
   /* ---------- blackjack: main.rs from blackjack-rust, ported ----------
      Same deck (24 x the 13 values = six decks, reshuffled under 15 cards),
-     same order of checks, same messages. What is different: no login or
-     saves.csv (chips live in localStorage, starting from 100), cards are
-     drawn side by side, and a typo re-asks instead of ending the program. */
-  let session = false, waiting = null;
-  const answer = (v) => { const w = waiting; waiting = null; if (w) w(v); };
+     same rules, same messages. What is different: no login or saves.csv
+     (chips live in localStorage, starting from 100), cards are drawn side
+     by side, and a typo re-asks instead of ending the program. */
+  let session = null; // while a game reads the prompt: what takes the next answer (null ends the game)
   const QUIT = Symbol('quit');
-  function ask(placeholder) {
-    input.placeholder = placeholder;
-    scrollDown();
-    return new Promise((res) => { waiting = res; });
-  }
   async function askInt(lines, placeholder) {
     for (;;) {
       lines.forEach((l) => {
@@ -900,21 +894,26 @@
         b.className = 'term-link term-pick';
         b.textContent = l;
         b.addEventListener('mousedown', (e) => e.preventDefault()); // the prompt keeps the focus, and a phone its keyboard away
-        b.addEventListener('click', () => { input.value = ''; line(`> ${n}`, 'dim'); answer(n); if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true }); });
+        b.addEventListener('click', () => { input.value = ''; line(`> ${n}`, 'dim'); session(n); if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true }); });
       });
-      const v = await ask(placeholder);
+      const v = await new Promise((res) => {
+        session = res;
+        input.placeholder = placeholder;
+        scrollDown();
+      });
       out.querySelectorAll('.term-pick').forEach((b) => b.replaceWith(b.textContent));
       if (v === null || /^(q|quit|exit)$/i.test(v)) throw QUIT;
       if (/^[+-]?\d+$/.test(v)) return Number(v);
       line('Please type a valid number!', 'err');
     }
   }
-  function cards(values, hidden = 0) {
-    const faces = values.map((v) => (v === 11 ? 'A' : String(v)));
-    const rows = ['', '', ''];
-    faces.forEach((f) => { rows[0] += '┌────┐ '; rows[1] += `│ ${f.padEnd(2)} │ `; rows[2] += '└────┘ '; });
-    for (let i = 0; i < hidden; i++) { rows[0] += '┌────┐ '; rows[1] += '│////│ '; rows[2] += '└────┘ '; }
-    drawing(line(rows.join('\n'), 'term-pre'), `cards: ${faces.map((f) => (f === 'A' ? 'ace' : f)).join(', ')}${hidden ? ', and one face down' : ''}`);
+  function cards(values) { // null is one face down
+    const row = (box) => values.map(box).join('');
+    drawing(line([
+      row(() => '┌────┐ '),
+      row((v) => (v ? `│ ${(v === 11 ? 'A' : String(v)).padEnd(2)} │ ` : '│////│ ')),
+      row(() => '└────┘ '),
+    ].join('\n'), 'term-pre'), `cards: ${values.map((v) => (v === 11 ? 'ace' : v ?? 'and one face down')).join(', ')}`);
     deal();
   }
   // the same cards in dust, once the program has said all it has to say for now
@@ -933,49 +932,33 @@
     });
   }
   async function blackjack() {
-    session = true;
     out.textContent = '';
     fetchBlock.forEach((el) => { el.hidden = true; });
-    const BJ = 'bj-chips';
-    let chips = 0;
-    try { chips = Number(localStorage.getItem(BJ)) || 0; } catch {}
-    if (chips <= 0) chips = 100;
-    const save = () => { try { localStorage.setItem(BJ, String(chips)); } catch {} };
+    let chips = 100;
+    try { chips = Number(localStorage.getItem('bj-chips')) || 100; } catch {}
 
     heading('blackjack');
     line('My Rust blackjack, running here with the same rules: one player against the dealer, US rules, six decks, the dealer hits a soft 17, a natural pays 3:2.');
     line('No login here: your chips are kept in this browser. q or Ctrl+C leaves.', 'dim');
     openLink(projects.find((p) => p.slug === 'blackjack-rust'), 'the real one: open blackjack-rust');
 
-    const fresh = () => { const d = []; for (let i = 0; i < 24; i++) d.push(2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11); return d; };
+    const fresh = () => Array(24).fill([2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11]).flat();
     const shuffle = (d) => { for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } };
     let deck = fresh();
     shuffle(deck);
-    const choice = () => askInt(['Hit: 1', 'Stand: 2'], '1 hit · 2 stand');
-    const firstChoice = (a, b) => (a === b
-      ? askInt(['Hit: 1', 'Stand: 2', 'Double Down: 3', 'Split: 4'], '1 hit · 2 stand · 3 double · 4 split')
-      : askInt(['Hit: 1', 'Stand: 2', 'Double Down: 3'], '1 hit · 2 stand · 3 double'));
+    const choice = (canDouble, canSplit) => askInt(
+      ['Hit: 1', 'Stand: 2', ...(canDouble ? ['Double Down: 3'] : []), ...(canSplit ? ['Split: 4'] : [])],
+      `1 hit · 2 stand${canDouble ? ' · 3 double' : ''}${canSplit ? ' · 4 split' : ''}`);
 
-    // one split hand: a card is dealt to it, then hit / stand until it stands or busts
-    async function splitHand(hand) {
-      const draw = () => {
-        const card = deck.pop();
-        if (card === 11) hand.aces += 1;
-        hand.total += card;
-        hand.cards.push(card);
-        cards(hand.cards);
-      };
-      draw();
-      if (hand.total > 21) { hand.bust = true; if (hand.aces >= 1) { hand.bust = false; hand.total -= 10; hand.aces -= 1; } }
-      for (;;) {
-        if ((await choice()) !== 1) break;
-        draw();
-        if (hand.total > 21) {
-          hand.bust = true;
-          if (hand.aces >= 1) { hand.bust = false; hand.total -= 10; hand.aces -= 1; } else break;
-        }
-      }
+    const newHand = () => ({ cards: [], total: 0, aces: 0, bust: false });
+    function give(hand, card) { // an ace counts 11 until that is too much
+      hand.cards.push(card);
+      hand.total += card;
+      if (card === 11) hand.aces += 1;
+      if (hand.total <= 21) return;
+      if (hand.aces) { hand.total -= 10; hand.aces -= 1; } else hand.bust = true;
     }
+    const hit = (hand) => { give(hand, deck.pop()); cards(hand.cards); };
 
     try {
       while (chips > 0) {
@@ -993,143 +976,84 @@
           line(`You have ${chips} available`);
         }
 
-        // dealer
-        let dealerTotal = 0, dealerAces = 0, dealerBlackjack = false, dealerBust = false;
+        const dealer = newHand(), you = newHand();
+        for (const hand of [dealer, dealer, you, you]) give(hand, deck.pop());
+        const [first, second] = you.cards, dealerNatural = dealer.total === 21;
+        let hands = [you], natural = you.total === 21;
+        felt = { dealer: [dealer.cards[0], null], hands: [you.cards] };
         line('----------'); line('DEALER CARDS');
-        const dealerFirst = deck.pop();
-        if (dealerFirst === 11) dealerAces += 1;
-        dealerTotal += dealerFirst;
-        const dealerHidden = deck.pop();
-        if (dealerHidden === 11) dealerAces += 1;
-        dealerTotal += dealerHidden;
-        felt = { dealer: [dealerFirst, null], hands: [] };
-        cards([dealerFirst], 1);
-        if (dealerTotal > 21 && dealerAces >= 1) { dealerTotal -= 10; dealerAces -= 1; }
-        else if (dealerTotal === 21) dealerBlackjack = true;
-
-        // player
-        let total = 0, aces = 0, bust = false, playerBlackjack = false, firstTurn = true, split = false;
-        const hand2 = { total: 0, aces: 0, bust: false, cards: [] };
+        cards(felt.dealer);
         line('----------'); line('PLAYER CARDS');
-        const first = deck.pop();
-        if (first === 11) aces += 1;
-        total += first;
-        const second = deck.pop();
-        total += second;
-        if (second === 11) aces += 1;
-        if (total > 21 && aces >= 1) { total -= 10; aces -= 1; }
-        else if (total === 21) playerBlackjack = true;
-        const mine = [first, second];
-        felt.hands = [mine];
-        cards(mine);
+        cards(you.cards);
 
-        if (!dealerBlackjack) {
-          for (;;) {
-            const canDouble = firstTurn && chips >= bet * 2;
-            const hit = canDouble ? await firstChoice(first, second) : await choice();
-            if (hit === 1) {
-              playerBlackjack = false; // a hit means it is no longer a natural
-              const card = deck.pop();
-              if (card === 11) aces += 1;
-              total += card;
-              mine.push(card);
-              cards(mine);
-              if (total > 21) {
-                bust = true;
-                if (aces >= 1) { bust = false; total -= 10; aces -= 1; } else break;
-              }
-            } else if (hit === 3 && canDouble) {
+        if (dealerNatural) line('DEALER HAS NATURAL BLACKJACK');
+        else {
+          for (let firstTurn = true; ; firstTurn = false) {
+            const canDouble = firstTurn && chips >= bet * 2, canSplit = canDouble && first === second;
+            const play = await choice(canDouble, canSplit);
+            if (play === 1) {
+              natural = false; // a hit means it is no longer a natural
+              hit(you);
+              if (you.bust) break;
+            } else if (play === 3 && canDouble) {
               bet += bet;
-              playerBlackjack = false;
-              const card = deck.pop();
-              if (card === 11) aces += 1;
-              total += card;
-              mine.push(card);
-              cards(mine);
-              if (total > 21) { bust = true; if (aces >= 1) { bust = false; total -= 10; aces -= 1; } }
+              natural = false;
+              hit(you);
               break;
-            } else if (hit === 4 && first === second && canDouble) {
-              split = true;
-              const hand1 = { total: first, aces: first === 11 ? 1 : 0, bust: false, cards: [first] };
-              hand2.total = first; hand2.aces = first === 11 ? 1 : 0; hand2.cards = [first];
-              felt.hands = [hand1.cards, hand2.cards];
-              felt.turn = ['dealer', 'you-1']; // the hand that has to wait is dimmer
-              await splitHand(hand1);
-              line('----------'); line('NEXT HAND');
-              felt.turn = ['dealer', 'you-2'];
-              await splitHand(hand2);
+            } else if (play === 4 && canSplit) {
+              hands = [newHand(), newHand()];
+              hands.forEach((hand) => give(hand, first));
+              felt.hands = hands.map((hand) => hand.cards);
+              for (const [i, hand] of hands.entries()) {
+                if (i) { line('----------'); line('NEXT HAND'); }
+                felt.turn = ['dealer', `you-${i + 1}`]; // the hand that has to wait is dimmer
+                do { hit(hand); } while (!hand.bust && (await choice()) === 1);
+              }
               felt.turn = null;
-              total = hand1.total; aces = hand1.aces; bust = hand1.bust;
               break;
             } else break;
-            firstTurn = false;
           }
-        } else line('DEALER HAS NATURAL BLACKJACK');
+        }
 
         // the dealer plays unless every player hand is already bust
-        if (!bust || (split && !hand2.bust)) {
+        if (hands.some((hand) => !hand.bust)) {
           line('----------'); line('DEALER CARDS CONTINUED');
           line('the dealers cards were:');
-          const theirs = felt.dealer = [dealerFirst, dealerHidden];
-          cards(theirs);
-          while (dealerTotal <= 16 || (dealerTotal === 17 && dealerAces >= 1)) {
-            dealerBlackjack = false;
-            line(`dealer hits on ${dealerTotal}`);
-            const card = deck.pop();
-            if (card === 11) dealerAces += 1;
-            dealerTotal += card;
-            theirs.push(card);
-            cards(theirs);
-            if (dealerTotal > 21) {
-              dealerBust = true;
-              if (dealerAces >= 1) { dealerBust = false; dealerTotal -= 10; dealerAces -= 1; }
-            }
+          felt.dealer = dealer.cards;
+          cards(dealer.cards);
+          while (dealer.total <= 16 || (dealer.total === 17 && dealer.aces)) {
+            line(`dealer hits on ${dealer.total}`);
+            hit(dealer);
           }
         }
 
-        // 1 win · 2 loss · 3 push · 4 natural, pays 3:2
-        let won;
-        if (bust) { line('BUST'); won = 2; }
-        else if (total > dealerTotal) {
-          if (playerBlackjack) { line('YOU WON with natural'); won = 4; } else { line('YOU WON'); won = 1; }
-        } else if (dealerBust) {
-          if (playerBlackjack) { line('YOU WON with natural'); won = 4; } else { line('YOU WON DEALER IS BUST'); won = 1; }
-        } else if (total === dealerTotal) {
-          if (playerBlackjack && !dealerBlackjack) { line('YOU WON due to having natural'); won = 4; }
-          else if (dealerBlackjack && !playerBlackjack) { line('YOU LOST due to dealer having natural'); won = 2; }
-          else { line('PUSH'); won = 3; }
-        } else { line('YOU LOST'); won = 2; }
-
-        let won2 = 0;
-        if (split) {
-          if (hand2.bust) { line('BUST'); won2 = 2; }
-          else if (hand2.total > dealerTotal) { line('YOU WON'); won2 = 1; }
-          else if (dealerBust) { line('YOU WON DEALER IS BUST'); won2 = 1; }
-          else if (hand2.total === dealerTotal) {
-            if (dealerBlackjack) { line('YOU LOST due to dealer having natural'); won2 = 2; } else { line('PUSH'); won2 = 3; }
-          } else { line('YOU LOST'); won2 = 2; }
-        }
-
-        felt.won = [won, won2].flatMap((w, i) => (w === 1 || w === 4 ? [`you-${i + 1}`] : w === 2 ? ['dealer'] : [])); // whoever won lights up
+        const prize = natural ? Math.trunc((bet * 3) / 2) : bet; // a natural pays 3:2
+        const result = (hand) => {
+          if (hand.bust) return ['BUST', -bet];
+          if (hand.total > dealer.total) return [natural ? 'YOU WON with natural' : 'YOU WON', prize];
+          if (dealer.bust) return [natural ? 'YOU WON with natural' : 'YOU WON DEALER IS BUST', prize];
+          if (hand.total < dealer.total) return ['YOU LOST', -bet];
+          return natural && !dealerNatural ? ['YOU WON due to having natural', prize] : ['PUSH', 0];
+        };
+        felt.won = []; // whoever won lights up
+        hands.forEach((hand, i) => {
+          const [says, pays] = result(hand);
+          line(says);
+          chips += pays;
+          if (pays) felt.won.push(pays > 0 ? `you-${i + 1}` : 'dealer');
+        });
         deal();
-        if (won === 1) chips += bet;
-        else if (won === 2) chips -= bet;
-        else if (won === 4) chips += Math.trunc((bet * 3) / 2);
-        if (won2 === 1) chips += bet;
-        else if (won2 === 2) chips -= bet;
-        save();
+        try { localStorage.setItem('bj-chips', String(chips)); } catch {}
       }
-      if (chips <= 0) { line('You ran out of chips'); line('next time you start again from 100.', 'dim'); }
+      if (!chips) { line('You ran out of chips'); line('next time you start again from 100.', 'dim'); }
     } catch (e) {
       if (e !== QUIT) throw e;
     } finally {
-      save();
-      session = false;
-      waiting = null;
+      session = null;
       felt = null;
       deal();
       input.placeholder = 'type help';
-      line(`blackjack: you leave with ${Math.max(0, chips)} chips`, 'dim');
+      line(`blackjack: you leave with ${chips} chips`, 'dim');
     }
   }
 
@@ -1191,27 +1115,25 @@
       if (past == null) lost = n;
       return gap + past;
     });
-    if (cmdline) win.classList.add('term-on');
     echo(lost ? raw.trim() : cmdline);
     if (cmdline && !lost) history.push(cmdline);
     hIdx = history.length;
     if (!cmdline) return scrollDown();
-    const steps = lost ? `event not found: ${lost}` : parse(cmdline);
-    if (typeof steps === 'string') { line(`zsh: ${steps}`, 'err'); return scrollDown(); }
-    const r = await runSteps(steps);
-    if (out.firstChild) win.classList.add('term-on'); // Ctrl+L while it waited took it off
+    const r = lost ? line(`zsh: event not found: ${lost}`, 'err') : await runSteps(cmdline);
+    if (out.firstChild) win.classList.add('term-on'); // not after clear
     if (r !== 'noscroll') scrollDown();
   }
-  async function runSteps(steps, asText) { // asText: a $(…), so what it prints comes back instead of staying
+  async function runSteps(text, asText) { // asText: a $(…), so what it prints comes back instead of staying
+    const steps = parse(text), said = [];
+    if (typeof steps === 'string') { line(`zsh: ${steps}`, 'err'); return ''; }
     let r, piped, skip = false;
-    const said = [];
     for (const [i, { op, words, quiet, hush, both }] of steps.entries()) {
       if (op !== '|') { skip = op === '&&' ? failed : op === '||' && !failed; piped = null; }
       if (skip) continue;
       const args = await expand(words), from = out.lastChild, on = steps[i + 1]?.op === '|';
       piping = on || quiet || asText;
       failed = false;
-      win.classList.add('term-on'); // clear took it off
+      win.classList.add('term-on'); // before it runs: a game measures the room it has
       r = args.length ? exec(args, piped) : null;
       if (r?.then) { if (!game) scrollDown(); r = await r; }
       if (piping) { piped = take(from, both ? '.tip' : '.err, .tip'); if (quiet) piped = ''; else if (!on) said.push(piped); }
@@ -1225,8 +1147,7 @@
     for (let w of words) {
       let split = false;
       for (let m; (m = w.match(/\x00([^\x01\x02]*)([\x01\x02])/)); split ||= m[2] === '\x01') {
-        const inner = parse(m[1]), text = m[1] === '?' ? code : typeof inner === 'string' ? '' : await runSteps(inner, true);
-        if (typeof inner === 'string') line(`zsh: ${inner}`, 'err');
+        const text = m[1] === '?' ? code : await runSteps(m[1], true);
         w = w.replace(m[0], () => text);
       }
       done.push(...(split ? w.split(/\s+/).filter(Boolean) : [w]));
@@ -1257,7 +1178,13 @@
 
   /* ---------- completion ---------- */
   const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'head', 'tail', 'wc', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
-  let listed = null; // the names Tab showed: the next Tab or Enter takes them away again
+  let listed = null; // what Tab or Ctrl+R showed last: the next one, or Enter, takes it away
+  function list(text) {
+    listed?.remove();
+    win.classList.add('term-on');
+    listed = line(text, 'dim');
+    scrollDown();
+  }
   function complete() {
     // the word the cursor is at the end of, wherever in the line, and the command it belongs to
     const at = input.selectionStart, rest = input.value.slice(at), [, head = '', word] = input.value.slice(0, at).match(/^(.*[\s;|&(])?(.*)$/);
@@ -1280,10 +1207,7 @@
       else if (cmd === 'wal') pool = ['-p', '-l', '-s', ...(window.__wall?.list || []).map((u) => window.__wall.name(u).replace(/ /g, '-'))];
       else pool = ['projects/', 'research/', ...(cmd === 'cat' ? ['about.md'] : []), ...projects.map((p) => p.slug), ...research.map((p) => p.slug), ...pages.map((p) => p.slug)];
     }
-    const hits = pool.filter((c) => c.toLowerCase().startsWith(name)), put = (end) => {
-      input.value = head + dir + end + rest;
-      input.setSelectionRange(input.value.length - rest.length, input.value.length - rest.length);
-    };
+    const hits = pool.filter((c) => c.toLowerCase().startsWith(name)), put = (end) => input.setRangeText(end, at - name.length, at, 'end');
     listed?.remove();
     if (!hits.length) return;
     if (hits.length === 1) return put(hits[0].trim() + (hits[0].endsWith('/') || /^\s/.test(rest) ? '' : ' '));
@@ -1291,11 +1215,7 @@
     let pre = hits[0];
     hits.forEach((h) => { while (!h.startsWith(pre)) pre = pre.slice(0, -1); });
     if (pre.length > name.length) put(pre);
-    else {
-      win.classList.add('term-on');
-      listed = line(hits.join('   '), 'dim');
-      scrollDown();
-    }
+    else list(hits.join('   '));
   }
 
   /* ---------- wiring ---------- */
@@ -1309,15 +1229,13 @@
     while (--at >= 0 && !history[at].includes(q));
     seek.q = q;
     if (at >= 0) input.value = history[seek.at = hIdx = at];
-    listed?.remove();
-    win.classList.add('term-on');
-    listed = line(`${q && at < 0 ? 'failing ' : ''}bck-i-search: ${q}`, 'dim');
-    scrollDown();
+    list(`${q && at < 0 ? 'failing ' : ''}bck-i-search: ${q}`);
   }
   function seeking(e) { // whether the key was for that
     const key = e.ctrlKey || e.metaKey ? `^${e.key}` : e.key;
     if (!seek) {
       if (key !== '^r' || !history.length) return false;
+      if (hIdx === history.length) draft = input.value;
       seek = { at: history.length, was: input.value };
       seekFor('', 0);
     } else if (/^\^?(Shift|Control|Alt|AltGraph|Meta|CapsLock)$/.test(key)) return true;
@@ -1345,8 +1263,8 @@
     }
     if (session) {
       // a program (blackjack) is reading the prompt: Enter answers it, Ctrl+C / Esc ends it
-      if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; line(`> ${v}`, 'dim'); scrollDown(); answer(v.trim()); }
-      else if (e.key === 'Escape' || (/^[cd]$/.test(e.key) && e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); input.value = ''; answer(null); }
+      if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; line(`> ${v}`, 'dim'); scrollDown(); session(v.trim()); }
+      else if (e.key === 'Escape' || (/^[cd]$/.test(e.key) && e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); input.value = ''; session(null); }
       else if (e.key === 'l' && e.ctrlKey) e.preventDefault(); // the browser's address bar
       return;
     }
