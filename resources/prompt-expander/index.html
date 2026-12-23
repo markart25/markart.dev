@@ -75,7 +75,7 @@
 
           <h2>How it works</h2>
           <ol>
-            <li><strong>You give a short idea</strong>, for example “make a CLI tool that renames photos by date taken”.</li>
+            <li data-dust="idea"><strong>You give a short idea</strong>, for example “make a CLI tool that renames photos by date taken”.</li>
             <li><strong>Claude expands it</strong> into a full prompt. It doesn’t stop to ask questions: it makes reasonable assumptions and writes them into the prompt where they’re easy to spot.</li>
             <li><strong>You review it.</strong> Ask for changes or say “send it”.</li>
             <li><strong>A fresh agent runs it.</strong> That agent sees only the prompt, never your original idea.</li>
@@ -93,14 +93,14 @@
 
           <h2>What goes in an expanded prompt</h2>
           <ol>
-            <li><strong>Role and goal.</strong> Who the agent is acting as, and what success looks like.</li>
-            <li><strong>Background.</strong> Everything the agent needs to know and couldn’t guess.</li>
-            <li><strong>Requirements.</strong> Specific and checkable: “fast” becomes “responds in under 200 ms”, “short” becomes “about 300 words”.</li>
-            <li><strong>Ideas to explore.</strong> Angles or features you didn’t mention but would probably like, labelled as optional.</li>
-            <li><strong>Constraints and things to avoid.</strong> Scope limits, style limits, and the known pitfalls of this kind of task.</li>
-            <li><strong>Deliverable and format.</strong> Exactly what to return, and where to save it.</li>
-            <li><strong>Definition of done.</strong> A short checklist the agent checks itself against.</li>
-            <li><strong>Assumptions made.</strong> The decisions taken on your behalf, since the agent can’t ask anyone.</li>
+            <li data-dust="part-1"><strong>Role and goal.</strong> Who the agent is acting as, and what success looks like.</li>
+            <li data-dust="part-2"><strong>Background.</strong> Everything the agent needs to know and couldn’t guess.</li>
+            <li data-dust="part-3"><strong>Requirements.</strong> Specific and checkable: “fast” becomes “responds in under 200 ms”, “short” becomes “about 300 words”.</li>
+            <li data-dust="part-4"><strong>Ideas to explore.</strong> Angles or features you didn’t mention but would probably like, labelled as optional.</li>
+            <li data-dust="part-5"><strong>Constraints and things to avoid.</strong> Scope limits, style limits, and the known pitfalls of this kind of task.</li>
+            <li data-dust="part-6"><strong>Deliverable and format.</strong> Exactly what to return, and where to save it.</li>
+            <li data-dust="part-7"><strong>Definition of done.</strong> A short checklist the agent checks itself against.</li>
+            <li data-dust="part-8"><strong>Assumptions made.</strong> The decisions taken on your behalf, since the agent can’t ask anyone.</li>
           </ol>
           <p>
             The length should come from substance, not padding. On top of that structure, the
@@ -127,7 +127,7 @@
             I ran the skill in Claude Code on the example idea from above. This is the whole
             input:
           </p>
-<pre><code>make a CLI tool that renames photos by date taken</code></pre>
+<pre class="px-idea" data-dust="idea"><code>make a CLI tool that renames photos by date taken</code></pre>
           <p>
             And this is the prompt it became, 789 words, exactly as it was handed to a fresh
             agent. The idea never mentions a dry run, an undo, what to do when two photos share
@@ -269,9 +269,9 @@ Ran 18 tests in 0.162s
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=8"></script>
-  <script src="/dust/dust.js?v=10"></script>
-  <script src="/desk.js?v=35"></script>
+  <script src="/dust/shapes.js?v=9"></script>
+  <script src="/dust/dust.js?v=11"></script>
+  <script src="/desk.js?v=36"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>
 </body>

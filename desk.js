@@ -377,6 +377,17 @@
     clearTimeout(resting);
     resting = setTimeout(() => { if (page === at) Dust.show(to || shapeFor(at.el, at.path)); }, to ? 260 : 420);
   }, { passive: true });
+  // Going back to a page, Chrome refills its sliders and boxes after the demos have
+  // read them. Tell the demos, so what they show matches what the controls say.
+  {
+    const now = (c) => (c.type === 'checkbox' ? c.checked : c.value);
+    let before = [];
+    document.addEventListener('DOMContentLoaded', () => { before = [...document.querySelectorAll('main :is(input, select, textarea)')].map((c) => [c, now(c)]); });
+    addEventListener('pageshow', () => {
+      for (const [c, was] of before) if (now(c) !== was) for (const kind of ['input', 'change']) c.dispatchEvent(new Event(kind, { bubbles: true }));
+      before = [];
+    });
+  }
   addEventListener('popstate', () => {
     if (alone) return;
     moving = false;

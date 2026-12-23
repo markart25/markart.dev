@@ -67,6 +67,17 @@
     for (let i = 0; i < n; i++) { vx[i] += h * ax[i]; vy[i] += h * ay[i]; vz[i] += h * az[i]; }
   }
 
+  // On a big screen the dust beside the page is the same bodies, in all three
+  // dimensions. The galaxy stays until this has been scrolled to and is running.
+  const big = () => window.Dust?.ok && document.documentElement.classList.contains('desk');
+  let reached = false, dusted = null; // the masses the dust was last made from
+  function dust() {
+    if (!big() || !(dusted || (running && reached))) return;
+    if (dusted !== mass) { dusted = mass; Dust.remake('/research/nbody/', { masses: Array.from(mass) }); }
+    Dust.bodies(px, py, pz, 0.039);
+  }
+  window.Desk?.page?.signal.addEventListener('abort', () => { if (dusted) window.Dust.remake('/research/nbody/', { masses: null }); });
+
   let W = 0, H = 0;
   function size() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -76,6 +87,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   function draw() {
+    dust();
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff';
@@ -184,9 +196,10 @@
   // only burn CPU while the canvas is on screen and the tab is in front
   new IntersectionObserver(([en]) => {
     onScreen = en.isIntersecting;
+    if (en.intersectionRatio > 0.4) reached = true;
     visible = onScreen && !document.hidden;
     if (visible && running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
-  }, { threshold: 0.05 }).observe(canvas);
+  }, { threshold: [0.05, 0.4] }).observe(canvas);
   document.addEventListener('visibilitychange', () => {
     visible = onScreen && !document.hidden;
     if (visible && running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }

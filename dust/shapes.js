@@ -9,7 +9,8 @@
 //     colour       0 to 1 along the wallpaper's five colours, dark to light
 //     group        0 stands still; 1 and 2 move with the scene's own animation
 //                  (PART in dust.js); 3 orbits, 4 falls, 5 is a wave, 6 falls
-//                  and is stopped, 9 drifts about as loose dust
+//                  and is stopped, 9 drifts about as loose dust.
+//                  8 + 10 × n rides on body n of a simulation (Dust.bodies)
 //
 // Parts can have a name: set `piece = named('gaming-pc')` before a dot. Pointing
 // at anything on the page with data-dust="gaming-pc" then lights that part up.
@@ -140,7 +141,7 @@ window.DustShapes = (() => {
   };
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null, tree = null;
+  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, debate = [], prompt = { idea: '', text: '' };
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim = 1, z = -0.55, clear, size) {
@@ -849,6 +850,7 @@ window.DustShapes = (() => {
       ]);
     },
     '/research/nbody/'() {
+      if (masses) return build([[1, () => { const i = Math.floor(rnd() * masses.length), p = ball(0.011 + masses[i] * 0.011, 0); dot(...p, 0.15 + (masses[i] - 0.5) * 0.85, 1.1, 0.1, 8 + 10 * i); }]], 0.08); // the demo's own bodies
       return build([
         [78, () => {
           const r = 0.12 + Math.pow(rnd(), 0.8) * 1.12,
@@ -1174,19 +1176,56 @@ window.DustShapes = (() => {
     },
     // two sides, and what passes between them
     '/resources/agent-debate/'() {
+      // the debate on the page: each statement is a strand from the agent who made it, with a
+      // dash for every paragraph, as long as the paragraph is. A's go over the top and B's
+      // underneath, far apart in round 1 and nearly straight in the last, where they agreed
+      const last = Math.max(1, ...debate.map((d) => d.round)), words = debate.reduce((sum, d) => sum + d.words, 0);
+      const strands = debate.map((d) => {
+        let from = 0;
+        const dashes = d.paras.map((n) => { const a = from; from += n / d.words; return [a, from - 0.022]; });
+        const way = d.who === 'a' ? 1 : -1, bow = 0.07 + 0.62 * Math.pow((last - d.round) / Math.max(1, last - 1), 0.85), turn = 0.5 * (d.round % 2 ? 1 : -1) * (1 - d.round / last);
+        return [58 * d.words / words, () => {
+          const [a, b] = dashes[Math.floor(rnd() * dashes.length)], k = between(a, Math.max(a + 0.01, b)), up = Math.sin(k * Math.PI) * bow * way, c = rnd() * TAU, r = 0.013 * Math.sqrt(rnd());
+          piece = named(`${d.who}-${d.round}`);
+          dot((k - 0.5) * 0.92 * way, up * Math.cos(turn) + Math.cos(c) * r + 0.028 * way, up * Math.sin(turn) + Math.sin(c) * r, way > 0 ? 0.15 + k * 0.15 : 0.95 - k * 0.15, 1.45, 0.1);
+        }];
+      });
       return build([
-        ...[-1, 1].map((s) => [27, () => { const p = ball(0.36, rnd() < 0.7 ? 1 : 0.2); dot(p[0] + s * 0.76, p[1], p[2], s < 0 ? 0.15 + p[1] * 0.3 : 0.9 + p[1] * 0.3, 0.95, 0.15); }]),
-        [34, () => { const k = rnd(), lane = Math.floor(rnd() * 7), a = lane / 7 * TAU, bow = Math.sin(k * Math.PI) * (0.3 + 0.1 * (lane % 3)); dot((k - 0.5) * 1.1, Math.cos(a) * bow + fuzz() * 0.008, Math.sin(a) * bow + fuzz() * 0.008, k, (k * 9 + lane * 0.37) % 1 < 0.5 ? 1.4 : 0.35, 0.1); }],
-        [8, () => { const a = rnd() * TAU, r = between(0.41, 0.44), s = rnd() < 0.5 ? -1 : 1; dot(s * 0.76 + Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.01, s < 0 ? 0.2 : 1, 1, 0.1); }],
+        ...[-1, 1].map((s) => [27, () => { const p = ball(0.32, rnd() < 0.7 ? 1 : 0.2); piece = named(s < 0 ? 'a' : 'b'); dot(p[0] + s * 0.84, p[1], p[2], s < 0 ? 0.15 + p[1] * 0.3 : 0.9 + p[1] * 0.3, 0.95, 0.15); }]),
+        ...strands,
+        [8, () => { const a = rnd() * TAU, r = between(0.37, 0.4), s = rnd() < 0.5 ? -1 : 1; piece = named(s < 0 ? 'a' : 'b'); dot(s * 0.84 + Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.01, s < 0 ? 0.2 : 1, 1, 0.1); }],
       ]);
     },
     // one line on the left, a page on the right
     '/resources/prompt-expander/'() {
-      const page = ink(0.8, 1.3, (g, W, H) => { for (let i = 0; i < 17; i++) { g.fillStyle = tint((i * 0.21) % 1, 0.95); g.fillRect(0, H * (i + 0.2) / 17, W * [1, 0.94, 0.98, 0.6, 1, 0.9, 0.97, 0.88, 0.42][i % 9], H * 0.024); } }, 700);
+      // the run on the page: the idea on the left, the prompt it became on the right, a dash for every word
+      const WIDE = 84, rows = []; // rows: [which part it belongs to, a heading?, the length of each word]
+      let part = 0;
+      for (const line of prompt.text.split('\n')) {
+        const head = line.startsWith('## ');
+        if (head) part++;
+        let row = [], used = 0;
+        for (const w of line.replace(/^## /, '').split(' ')) {
+          if (used + w.length > WIDE) { rows.push([part, head, row]); row = []; used = 0; }
+          row.push(w.length); used += w.length + 1;
+        }
+        rows.push([part, head, row]);
+      }
+      const w = 0.92, h = 1.56, page = ink(w, h, (g, W, H) => {
+        const char = W / WIDE, tall = H / rows.length;
+        rows.forEach(([part, head, row], i) => {
+          let x = 0;
+          g.fillStyle = tint(head ? 1 : 0.12 + (part % 4) * 0.2, head ? 1.3 : 0.9);
+          for (const n of row) { const wide = n * char * (head ? 1.5 : 1); g.fillRect(x, tall * (i + 0.2), wide, tall * (head ? 0.72 : 0.5)); x += wide + char * (head ? 1.5 : 1); }
+        });
+      }, 1000);
+      const idea = prompt.idea.split(' ').map((s) => s.length), all = idea.reduce((sum, n) => sum + n + 1, -1);
+      let at = 0;
+      const dashes = idea.map((n) => { const a = at / all; at += n + 1; return [a, (at - 1) / all]; });
       return build([
-        [40, () => { const [x, y, c, b] = page(); dot(x + 0.62, y, fuzz() * 0.015, c, b * 1.3, 0.1); }],
-        [10, () => dot(between(-1.12, -0.72), fuzz() * 0.012, fuzz() * 0.012, 1, 1.8, 0.3)],
-        [40, () => { const k = Math.pow(rnd(), 0.7), a = rnd() * TAU, wide = 0.03 + k * k * 0.62; dot(-0.72 + k * 0.92, Math.sin(a) * wide, Math.cos(a) * wide * 0.5, 0.95 - k * 0.6, 0.95 - k * 0.45, 0.1); }],
+        [52, () => { const [x, y, c, b] = page(), row = rows[Math.max(0, Math.min(rows.length - 1, Math.floor((0.5 - y / h) * rows.length)))]; piece = named(`part-${row ? row[0] + 1 : 1}`); dot(x + 0.6, y, fuzz() * 0.012, c, b * 1.35, 0.08); }],
+        [4, () => { const [a, b] = dashes[Math.floor(rnd() * dashes.length)]; piece = named('idea'); dot(-1.13 + between(a, b) * 0.45, fuzz() * 0.011, fuzz() * 0.011, 1, 1.15, 0.15); }],
+        [26, () => { const k = Math.pow(rnd(), 0.7), a = rnd() * TAU, wide = 0.03 + k * k * 0.72; dot(-0.68 + k * 0.8, Math.sin(a) * wide, Math.cos(a) * wide * 0.5, 0.95 - k * 0.6, 0.8 - k * 0.45, 0.1); }],
       ]);
     },
     404() {
@@ -1206,7 +1245,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days
     // of /contributions.json
-    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; },
-    ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : true),
+    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; },
+    ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : name === '/resources/agent-debate/' ? debate.length > 0 : name === '/resources/prompt-expander/' ? !!prompt.text : true),
   };
 })();

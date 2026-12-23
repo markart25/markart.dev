@@ -408,6 +408,7 @@
       listSteps(); // the scenes follow the list
       if (byMouse) sortSel.blur(); // so the arrow keys move through the list, not the menu
     });
+    if (sortSel.value) sortSel.dispatchEvent(new Event('change', { bubbles: true })); // Firefox had put the last choice back already
   }
 
   // a line of tags breaks after a dot, never before one

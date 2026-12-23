@@ -37,7 +37,7 @@
     picture();
     document.addEventListener('wallpaper-change', picture);
     const nothing = () => {};
-    window.Dust = Object.assign(window.Dust || {}, { ok: false, has, names, show: nothing, light: nothing, hold: nothing, peek: nothing, remake: nothing, roll: nothing, drop: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }); // the same object, if the context went away later: others hold on to it
+    window.Dust = Object.assign(window.Dust || {}, { ok: false, has, names, show: nothing, light: nothing, hold: nothing, peek: nothing, remake: nothing, bodies: nothing, roll: nothing, drop: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }); // the same object, if the context went away later: others hold on to it
   }
   // Words and pictures are turned into dots by reading a canvas. Tor Browser, and
   // Firefox with fingerprinting protection, answer that with made-up pixels
@@ -82,13 +82,14 @@
   uniform float dt, T, age, size, calm, jump;
   uniform mat3 view, part1, part2, part3;
   uniform vec3 offset, pointer, wind;
+  uniform highp sampler2D bodies;
   out vec3 vPlace, vSpeed, vColour;
   vec3 curl(vec3 p) {
     return vec3(sin(p.y * 1.7 + T * .31) + cos(p.z * 2.3 + p.x), sin(p.z * 1.9 - T * .27) + cos(p.x * 2.1), sin(p.x * 1.5 + T * .23) + cos(p.y * 2.6 + p.z));
   }
   void main() {
     vec3 q = toPlace.xyz;
-    int group = int(toPlace.w + .5);
+    int code = int(toPlace.w + .5), group = code % 10;
     if (group == 1) q = part1 * q;
     else if (group == 2) q = part2 * q;
     else if (group == 7) q = part3 * q;
@@ -97,6 +98,7 @@
       float fall = T * (.22 + .16 * fract(sin(dot(floor(q.xz * 40.), vec2(12.9, 78.2))) * 437.6));
       q.y = group == 4 ? mod(q.y + 1.1 - fall, 2.2) - 1.1 : mod(q.y - .08 - fall, 1.02) + .08;
     }
+    else if (group == 8) q += texelFetch(bodies, ivec2((code / 10) % 256, code / 2560), 0).xyz;
     else if (group == 5) q.y += sin(q.x * 3.1 + T * 1.1) * .15 + cos(q.z * 3.7 + T * .8) * .12;
     if (group == 9) q += curl(q * .7 + seed.xyz * 2.) * .16;
     else q = view * q * size + offset;
@@ -186,7 +188,8 @@
     const at = {};
     return { p, u: (name) => (at[name] ??= gl.getUniformLocation(p, name)) };
   }
-  let move, dots, blur, finish, state, toPlace, toColour, seeds, toLit, arrays, empty, feedback, wide;
+  let move, dots, blur, finish, state, toPlace, toColour, seeds, toLit, crowd, arrays, empty, feedback, wide;
+  const where = new Float32Array(256 * 16 * 4); // the places of up to 4,096 bodies of a simulation
   function equip() { // everything that lives on the graphics card
     frames = [];
     move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour']); dots = program(DOTS, DOT); blur = program(SCREEN, BLUR); finish = program(SCREEN, FINISH);
@@ -201,6 +204,10 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, toLit); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 1, gl.UNSIGNED_BYTE, true, 0, 0);
       return v;
     });
+    crowd = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, crowd);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 256, 16, 0, gl.RGBA, gl.FLOAT, where);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     empty = gl.createVertexArray(); feedback = gl.createTransformFeedback();
     wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
   }
@@ -305,7 +312,8 @@
   // how far out a shape goes to the sides when it is turned a little, without its loose dots
   function reachOf(place) {
     const far = [];
-    for (let i = 0; i < N; i += 19) { const x = place[i * 4], z = place[i * 4 + 2], group = place[i * 4 + 3]; if (group !== 9) far.push(group === 3 ? Math.hypot(x, z) : Math.abs(x) * 0.95 + Math.abs(z) * 0.32); }
+    for (let i = 0; i < N; i += 19) { const x = place[i * 4], z = place[i * 4 + 2], group = place[i * 4 + 3] % 10; if (group === 8) return 1.05; // it is wherever the simulation puts it
+      if (group !== 9) far.push(group === 3 ? Math.hypot(x, z) : Math.abs(x) * 0.95 + Math.abs(z) * 0.32); }
     if (!far.length) return 1; // nothing but loose dots: no shape, or what it is made from didn't load
     return Math.max(0.3, far.sort((a, b) => a - b)[Math.floor(far.length * 0.995)] * 1.05);
   }
@@ -365,15 +373,22 @@
   let ownWall = null, peeked = null;
   const getWall = () => { const u = window.__wall.current(); if (once.wallOf !== u) { once.wallOf = u; once.wall = null; } return load('wall', () => pixels(window.__wall.thumb(u)).then((wall) => { if (once.wallOf === u) use({ wall: (ownWall = wall) }); })); };
   const fonts = () => (once.fonts ||= Promise.all(['800 100px Onest', '700 30px Onest', '600 30px "JetBrains Mono"', '800 30px "JetBrains Mono"'].map((f) => document.fonts.load(f))).catch(() => {}));
+  // the shapes drawn from what is written on their own page
+  const text = (el, k) => (k ? el.querySelector(k) : el)?.textContent.trim() || '', words = (s) => s.split(/\s+/).filter(Boolean).length;
+  const READS = {
+    '/shelf/': (doc) => ({ shelf: [...doc.querySelectorAll('.shelf > li')].map((li) => ({ kind: text(li, '.sh-kind').toLowerCase(), title: text(li, '.sh-title'), name: text(li, '.sh-title') })).filter((t) => t.title) }),
+    '/resources/agent-debate/': (doc) => ({ debate: [...doc.querySelectorAll('.db-transcript [data-dust]')].map((el) => {
+      const [who, round] = el.dataset.dust.split('-'), paras = [...el.querySelectorAll('p:not(.db-who)')].map((p) => words(text(p)));
+      return { who, round: Number(round), paras, words: paras.reduce((a, b) => a + b, 0) };
+    }) }),
+    '/resources/prompt-expander/': (doc) => ({ prompt: { idea: text(doc, '.px-idea'), text: text(doc, '.px-prompt') } }),
+  };
   const needs = (name) => {
     const list = [fonts()];
     if (FROM_WALL.includes(name)) list.push(getWall());
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
     if (name === 'activity' || name === '/stats/') list.push(load('days', () => fetch('/contributions.json').then((r) => r.json()).then((d) => use({ days: d.contributions }))));
-    if (name === '/shelf/') list.push(load('shelf', () => fetch('/shelf/').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => {
-      const things = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.shelf > li')], text = (li, k) => li.querySelector(k)?.textContent.trim() || '';
-      use({ shelf: things.map((li) => ({ kind: text(li, '.sh-kind').toLowerCase(), title: text(li, '.sh-title'), name: text(li, '.sh-title') })).filter((t) => t.title) });
-    })));
+    if (READS[name]) list.push(load(name, () => fetch(name).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => use(READS[name](new DOMParser().parseFromString(html, 'text/html'))))));
     return Promise.all(list);
   };
 
@@ -486,7 +501,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, toLit);
     gl.bufferData(gl.ARRAY_BUFFER, lit, gl.DYNAMIC_DRAW);
   }
-  let pointedAt = null, held = null;
+  let pointedAt = null, held = null, crowded = false; // crowded: the n-body shape is the demo's own bodies now
   const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title')?.textContent.trim()]; // things on the shelf go by their title
   const pointAt = (e) => {
     const el = e?.target.closest?.('[data-dust], .shelf > li') || null;
@@ -521,6 +536,17 @@
       die.square *= 1 - Math.min(1, dt * go * 1.5);
       [0.42, 0.55, 0.2].forEach((v, i) => { die.at[i] += v * dt * go; });
     }
+  }
+  // a simulation on the page, in dust: x, y and z of every body, `scale` dust units to one of its own
+  function bodies(x, y, z, scale) {
+    const n = Math.min(4096, x.length);
+    for (let i = 0; i < n; i++) { where[i * 4] = x[i] * scale; where[i * 4 + 1] = y[i] * scale; where[i * 4 + 2] = z[i] * scale; }
+    if (stopped) return;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, crowd);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, Math.ceil(n / 256), gl.RGBA, gl.FLOAT, where);
+    gl.activeTexture(gl.TEXTURE0);
+    redraw = 3;
   }
   let drop = null, jump = 0;
   function falling(blocked) { // where that drop is: falling, then spread over the board, or through it and out below
@@ -560,7 +586,7 @@
     '/markfolio/': sway(0.08, -0.5, 0.22, 0.25),
     '/shellfish/': sway(-0.1, 0, 0.62, 0.28),
     '/glare/': () => STILL,
-    '/research/nbody/': () => rx(0.72),
+    '/research/nbody/': (t) => (crowded ? mul(rx(0.28), ry(t * 0.14)) : rx(0.72)),
     '/research/shannon-entropy/': () => rx(0.3),
     '/research/scaling-laws/': sway(0.2, -0.3, 0.26, 0.22),
     '/research/p-vs-np/': (t) => mul(rx(0.3), ry(t * 0.18)),
@@ -640,6 +666,10 @@
     gl.uniform1f(move.u('size'), size);
     gl.uniform1f(move.u('calm'), still || trial ? 1 : 0);
     gl.uniform1f(move.u('jump'), jump);
+    gl.uniform1i(move.u('bodies'), 2);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, crowd);
+    gl.activeTexture(gl.TEXTURE0);
     jump = 0;
     gl.uniformMatrix3fv(move.u('view'), false, view);
     gl.uniformMatrix3fv(move.u('part1'), false, part1);
@@ -715,7 +745,8 @@
   window.Dust = {
     ok: true,
     has, names, show, warm, settle, light, peek,
-    remake: (name, what) => { use(what); shapes.delete(name); if (scene === name) upload(true); }, // made from something new
+    bodies,
+    remake: (name, what) => { use(what); if ('masses' in what) crowded = !!what.masses; shapes.delete(name); if (scene === name) { upload(true); settle(false); } }, // made from something new
     hold: (list, rest) => { held = list && [list, rest]; if (!pointedAt || !list) light(list, rest); }, // stays lit while nothing is pointed at
     roll: (list) => { die.throws = [...list]; if (die.rest > 0 && !die.now) die.rest = 0; redraw = 3; },
     drop: (blocked) => { if (calm.matches) return; drop = { blocked, t: performance.now() }; jump = 1; },
