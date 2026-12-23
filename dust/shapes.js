@@ -151,7 +151,7 @@ window.DustShapes = (() => {
   };
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null;
+  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null;
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim = 1, z = -0.55, clear, size) {
@@ -284,17 +284,18 @@ window.DustShapes = (() => {
         '}',
       ];
       const KEYS = '^S Save  ^X Quit  ^Z Undo  ^Y Redo  ^A SelAll  ^K Cut  ^U Paste  ^W Search  ^G Help', AT = 13; // AT: the line the cursor is on
+      const { title = 0.95, status = 0.95, gutter = 0.2, current = 1 } = mste || {}; // from the config on its page. null: no colour of its own
       const W = 1000, H = 660, row = H / 18, cell = W / 63, small = W / (KEYS.length + 1);
       const p = ink(1.76, 1.76 * H / W, (g) => {
         const say = (t, x, r, c, b, step = cell, weight = 700) => { g.fillStyle = tint(c, b); g.font = `${weight} ${step / 0.6}px "JetBrains Mono"`; g.fillText(t, x, (r + 0.54) * row); };
-        const bar = (r, words) => {
-          g.fillStyle = tint(0.95, 0.17); for (let x = 0; x < W; x += 3) g.fillRect(x, r * row + 2, 1, row - 4); // faint, with the words bright on it: as holes they fill up with glow
-          words.forEach(([t, x]) => say(t, x * cell, r, 1, 1.4, cell, 800));
+        const bar = (r, words, c) => {
+          g.fillStyle = tint(c, 0.17); if (c !== null) for (let x = 0; x < W; x += 3) g.fillRect(x, r * row + 2, 1, row - 4); // faint, with the words bright on it: as holes they fill up with glow
+          words.forEach(([t, x]) => say(t, x * cell, r, (c ?? 0.45) + 0.05, 1.4, cell, 800));
         };
-        bar(0, [['mste 0.4.0', 1], ['File: src/main.rs', 27]]);
-        src.forEach((t, i) => { say(129 + i, 0, i + 1, i === AT ? 1 : 0.2, i === AT ? 1.2 : 0.45); say(t, 4 * cell, i + 1, 0.5, 0.95); });
+        bar(0, [['mste 0.4.0', 1], ['File: src/main.rs', 27]], title);
+        src.forEach((t, i) => { say(129 + i, 0, i + 1, (i === AT ? current : gutter) ?? 0.2, i === AT ? 1.2 : 0.45); say(t, 4 * cell, i + 1, 0.5, 0.95); });
         g.fillStyle = tint(1, 1.2); g.fillRect(14 * cell, (AT + 1) * row + 3, cell, row - 6);
-        bar(16, [['Ln 142, Col 11', 0.5]]);
+        bar(16, [['Ln 142, Col 11', 0.5]], status);
         KEYS.split('  ').forEach((k) => { const x = KEYS.indexOf(k) * small; say(k.slice(0, 2), x, 17, 1, 1.4, small, 800); say(k.slice(3), x + 3 * small, 17, 0.5, 0.95, small); });
       }, W);
       const part = (x, r) => (r === 0 ? 'title' : r === 16 ? 'status' : r < 16 ? (x < 3.5 * cell ? (r === AT + 1 ? 'current' : 'gutter') : 'text') : `key-${KEYS[KEYS.lastIndexOf('^', x / small) + 1].toLowerCase()}`);
@@ -1368,7 +1369,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days
     // of /contributions.json
-    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if ('bits' in what) bits = what.bits; if (what.hand) hand = what.hand; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; if (what.shot) shot = what.shot; },
+    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if ('bits' in what) bits = what.bits; if (what.hand) hand = what.hand; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; if (what.shot) shot = what.shot; if ('mste' in what) mste = what.mste; },
     ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : name === '/resources/agent-debate/' ? debate.length > 0 : name === '/resources/prompt-expander/' ? !!prompt.text : true),
   };
 })();

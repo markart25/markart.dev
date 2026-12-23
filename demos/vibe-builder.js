@@ -47,7 +47,7 @@
   document.querySelector('[data-times]')?.addEventListener('pointerover', (e) => {
     const row = e.target.closest('tr'), codes = [...row?.cells[1]?.querySelectorAll('code') || []];
     const code = codes.includes(e.target) ? e.target : codes[0], t = code?.textContent.trim() || '';
-    const long = t === 'inf' ? 12 * 3600 : /^@|[ap]m$/.test(t) ? until(t) : duration(t);
+    const long = t === 'inf' ? 12 * 3600 : t === 'claude' ? 600 : /^@|[ap]m$/.test(t) ? until(t) : duration(t);
     if (typeof long === 'number' && long > 0) (codes.includes(e.target) ? code : row).dataset.dust = rim(long).join(' ');
   }, true);
   // vibe's ends_at: 18:30, tomorrow 01:10, Fri 09:00

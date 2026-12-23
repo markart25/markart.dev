@@ -25,10 +25,27 @@
   <script src="/theme.js?v=22"></script>
   <style>
     /* short commands in the tables never break mid-flag */
-    section:has(> #modes) .compare-table code { white-space: nowrap; }
-    /* vibe log is a table: keep its columns, scroll sideways on phones */
+    .vb-cmds code, .vb-flag { white-space: nowrap; }
+    .vb-cmds code:has(.vb-flag) { white-space: normal; }
+    .vb-lock tbody th { min-width: 7.5rem; }
     .vb-log .tm-body { white-space: pre; }
-    @media (max-width: 35em) { .vb-log .tm-body { font-size: 0.71875rem; } }
+    .vb-dots { overflow-wrap: anywhere; } /* one for each test: all of them, however narrow */
+    @media (max-width: 35em) {
+      /* what only lines the columns up goes, so a row fits */
+      .vb-gap { display: none; }
+      .vb-log .tm-body { padding-left: 0.8rem; padding-right: 0.8rem; font-size: 0.65625rem; }
+      /* a comment goes under its command */
+      .vb-say { display: block; margin-bottom: 0.35rem; color: var(--muted); }
+      .vb-row [data-push] { width: 100%; }
+      .vb-row .demo-field:has([data-push]) { flex-basis: 100% !important; }
+      /* Linux and macOS side by side, under what they answer */
+      .vb-lock tr { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 1rem; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+      .vb-lock thead tr { border-top: 0; padding-bottom: 0.2rem; }
+      .vb-lock :is(th, td) { padding: 0; border: 0; }
+      .vb-lock thead th:first-child { display: none; }
+      .vb-lock :is(code, .vb-flag) { white-space: normal; }
+      .vb-lock tbody th { grid-column: 1 / -1; padding-bottom: 0.25rem; }
+    }
     /* phone messages, drawn like ntfy notifications */
     .vb-msgs { display: grid; gap: 0.45rem; margin: 1.2rem 0 1.4rem; padding: 0 !important; list-style: none; }
     .vb-msgs li { position: relative; margin: 0; padding: 0.7rem 1rem 0.7rem 3.2rem; border-radius: 12px; background: var(--surface); font-size: 0.9375rem; line-height: 1.45; }
@@ -117,7 +134,7 @@
 
           <section class="anchor" id="modes">
             <h2>Ways to stay awake</h2>
-            <div class="compare-table">
+            <div class="compare-table vb-cmds">
               <table>
                 <thead>
                   <tr>
@@ -219,10 +236,10 @@
               <div class="tm-bar"><span class="tm-title">~</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe hooks
 hooks: installed in ~/.claude/settings.json
-claude 378848   <span class="tm-good">● working</span>          for 4m 38s   ~/coding/markart.dev
+claude 378848 <span class="vb-gap">  </span><span class="tm-good">● working</span> <span class="vb-gap">         </span>for 4m 38s <span class="vb-gap">  </span>~/coding/markart.dev
 
 <span class="tm-prompt">$</span> vibe status
-vibe 378118   tui       awake · until Claude Code is done
+vibe 378118 <span class="vb-gap">  </span>tui <span class="vb-gap">      </span>awake · until Claude Code is done
 
 <span class="tm-prompt">$</span> vibe statusline
 <span class="tm-good">☕ awake · ◆ claude</span></div>
@@ -274,10 +291,10 @@ vibe 378118   tui       awake · until Claude Code is done
             <div class="terminal-mock vb-log" role="img" aria-label="Terminal output of vibe log: Monday 14 December, awake 14 minutes 52 seconds in total, with three sessions, two in Claude mode and one infinite.">
               <div class="tm-bar"><span class="tm-title">~</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe log
-Mon 14 Dec                                            awake 14m 52s
-<span data-dust="rim-110 rim-111 rim-112">  21:10 → 21:22  11m 47s  ∞                       vibe closed</span>
-<span data-dust="rim-109">  21:09 → 21:09       3s  Claude Code             vibe closed</span>
-<span data-dust="rim-109">  21:06 → 21:09    3m 4s  Claude Code             stopped by you</span></div>
+Mon 14 Dec<span class="vb-gap">                </span>                            awake 14m 52s
+<span data-dust="rim-110 rim-111 rim-112"><span class="vb-gap">  </span>21:10 → 21:22  11m 47s  ∞          <span class="vb-gap">           </span>  vibe closed</span>
+<span data-dust="rim-109"><span class="vb-gap">  </span>21:09 → 21:09       3s  Claude Code<span class="vb-gap">           </span>  vibe closed</span>
+<span data-dust="rim-109"><span class="vb-gap">  </span>21:06 → 21:09    3m 4s  Claude Code<span class="vb-gap">           </span>  stopped by you</span></div>
             </div>
             <p>
               It keeps the last 1000 sessions in <code>~/.local/state/vibe/history.jsonl</code>;
@@ -287,7 +304,7 @@ Mon 14 Dec                                            awake 14m 52s
 
           <section class="anchor" id="lock">
             <h2>How the lock works</h2>
-            <div class="compare-table">
+            <div class="compare-table vb-cmds vb-lock">
               <table>
                 <thead>
                   <tr>
@@ -297,15 +314,15 @@ Mon 14 Dec                                            awake 14m 52s
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Sleep lock</th><td><code>systemd-inhibit --what=sleep:handle-lid-switch</code> (adds <code>idle</code> with the screen&nbsp;on)</td><td><code>caffeinate -i -s</code> (adds <code style="white-space:nowrap">-d</code> with the screen&nbsp;on)</td></tr>
+                  <tr><th scope="row">Sleep lock</th><td><code>systemd-inhibit <span class="vb-flag">--what=sleep:handle-lid-switch</span></code> (adds <code>idle</code> with the screen&nbsp;on)</td><td><code>caffeinate -i -s</code> (adds <code>-d</code> with the screen&nbsp;on)</td></tr>
                   <tr><th scope="row">Why it can’t outlive vibe</th><td>the inhibitor’s child reads a pipe vibe holds open, so it exits as soon as vibe dies</td><td><code>caffeinate -w &lt;vibe’s pid&gt;</code> exits with vibe</td></tr>
-                  <tr><th scope="row">Battery</th><td><code>/sys/class/power_supply</code></td><td><code>pmset -g batt</code></td></tr>
+                  <tr><th scope="row">Battery</th><td><code>/sys/class/<wbr>power_supply</code></td><td><code>pmset -g batt</code></td></tr>
                   <tr><th scope="row">Sleep / lock at the end</th><td><code>systemctl suspend</code> / <code>loginctl lock-session</code></td><td><code>pmset sleepnow</code> / <code>pmset displaysleepnow</code></td></tr>
                 </tbody>
               </table>
             </div>
             <p>On Linux, the thing holding the lock is <code>cat</code>, reading from a pipe that vibe keeps open:</p>
-<pre><code>systemd-inhibit --what=sleep:handle-lid-switch --who=vibe \
+<pre><code>systemd-inhibit <span class="vb-flag">--what=sleep:handle-lid-switch</span> <span class="vb-flag">--who=vibe \</span>
   --why="vibe: keeping Claude Code alive" --mode=block cat</code></pre>
             <p>
               If vibe dies in any way, even <code>kill -9</code>, the pipe closes,
@@ -349,7 +366,7 @@ Mon 14 Dec                                            awake 14m 52s
             <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 77 tests and passes.">
               <div class="tm-bar"><span class="tm-title">~/coding/vibe</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe -- python3 -m unittest discover tests
-<span class="tm-dim">.............................................................................</span>
+<span class="tm-dim vb-dots">.............................................................................</span>
 ----------------------------------------------------------------------
 Ran 77 tests in 10.416s
 
@@ -370,13 +387,13 @@ vibe: kept your machine awake for 11s. sleep is allowed again.</span></div>
             </div>
 <pre><code>git clone https://github.com/markart25/vibe.git
 cd vibe
-./install.sh            # links vibe.py to ~/.local/bin/vibe
-
-vibe                    # open the TUI
-vibe claude             # stay awake until Claude Code is done
-vibe hooks install      # let it tell working from waiting
-vibe statusline install # show it in Claude Code's status line
-vibe log                # past sessions</code></pre>
+./install.sh            <span class="vb-say"># links vibe.py to ~/.local/bin/vibe
+</span>
+vibe                    <span class="vb-say"># open the TUI
+</span>vibe claude             <span class="vb-say"># stay awake until Claude Code is done
+</span>vibe hooks install      <span class="vb-say"># let it tell working from waiting
+</span>vibe statusline install <span class="vb-say"># show it in Claude Code's status line
+</span>vibe log                <span class="vb-say"># past sessions</span></code></pre>
             <p>Python 3.9+ and nothing else. On macOS the built-in <code>python3</code> works.</p>
           </section>
 

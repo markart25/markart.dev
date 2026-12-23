@@ -90,14 +90,21 @@
     /* only this page: the editor, drawn as it looks */
     .mste-editor { margin: 1.8rem 0 2.2rem; font-size: 0.78125rem; } /* the help bar is 83 characters long */
     .mste-editor .tm-body { padding: 0; white-space: normal; }
-    .mste-ed-title, .mste-ed-status { display: grid; grid-template-columns: 1fr auto 1fr; padding: 0 1.1rem; background: var(--accent); color: var(--on-accent); font-weight: 700; }
-    .mste-ed-row { display: grid; grid-template-columns: 1ch 1fr; column-gap: 1ch; min-height: 1.5em; padding: 0 1.1rem; white-space: pre; }
+    /* the terminal's 16 slots, in the wallpaper's colours; 1 is the site's accent, as in the recording */
+    .mste-editor, .mste-palette { --s0: #0b0d13; --s1: var(--ac-dark); --s2: var(--d0); --s3: var(--d1); --s4: var(--d2); --s5: var(--d3); --s6: var(--ac2-dark); --s7: #cfcfcf; --s8: #4a4a4a; --s9: var(--s1); --s10: var(--s2); --s11: var(--s3); --s12: var(--s4); --s13: var(--s5); --s14: var(--s6); --s15: #fff; }
+    @supports (color: color-mix(in oklab, red, red)) { .mste-editor, .mste-palette { --s9: color-mix(in oklab, var(--s1) 60%, #fff); --s10: color-mix(in oklab, var(--s2) 60%, #fff); --s11: color-mix(in oklab, var(--s3) 60%, #fff); --s12: color-mix(in oklab, var(--s4) 60%, #fff); --s13: color-mix(in oklab, var(--s5) 60%, #fff); --s14: color-mix(in oklab, var(--s6) 60%, #fff); } }
+    /* --title_bg and the rest are the settings of the config: demos/mste-config.js */
+    .mste-ed-title, .mste-ed-status { padding: 0 1.1rem; background: var(--title_bg, var(--s1)); color: var(--title_fg, var(--s0)); font-weight: 700; }
+    .mste-ed-title { display: grid; grid-template-columns: auto 1fr; }
+    .mste-ed-title > :last-child { text-align: center; }
+    .mste-ed-status { background: var(--status_bg, var(--s1)); color: var(--status_fg, var(--s0)); }
+    .mste-ed-row { display: grid; grid-template-columns: 2ch 1fr; min-height: 1.5em; padding: 0 1.1rem; white-space: pre; }
     .mste-ed-row > span:empty::before { content: " "; }
-    .mste-ed-ln { color: var(--muted-soft); text-align: right; -webkit-user-select: none; user-select: none; }
-    .mste-ed-active .mste-ed-ln { color: var(--accent); font-weight: 700; }
+    .mste-ed-ln { background: var(--gutter_bg); box-shadow: -1.1rem 0 var(--gutter_bg, transparent); color: var(--gutter_fg, var(--muted-soft)); -webkit-user-select: none; user-select: none; }
+    .mste-ed-active .mste-ed-ln { color: var(--gutter_current, var(--s1)); font-weight: 700; }
     .mste-cursor { display: inline-block; width: 0.6em; height: 1.2em; margin: 0 -0.05em; background: var(--text); vertical-align: -0.22em; animation: mste-blink 1.05s steps(1) infinite; }
     @keyframes mste-blink { 56%, 100% { opacity: 0.1; } }
-    .mste-ed-status { margin-top: 3em; }
+    .mste-ed-pane + .mste-ed-status { margin-top: 3em; }
     .mste-ed-help { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: 0 1.1rem 0.5rem; white-space: nowrap; }
     .mste-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 1.8rem; margin: 1.2rem 0 1.5rem; padding: 0; list-style: none; }
     .mste-keys li { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; margin: 0; padding: 0.45rem 0; border-top: 1px solid var(--border); }
@@ -105,10 +112,24 @@
     .mste-keys .mste-plus { color: var(--muted-soft); }
     .mste-palette-wrap { margin: 0.8rem 0 1.1rem; }
     .mste-palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 4px; }
-    .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; color: #000; font: 0.6875rem var(--font-mono); }
+    .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); color: #000; font: 0.6875rem var(--font-mono); }
     .mste-sw:first-child { color: #fff; } /* 0 and 8 are the dark ones */
     .mste-palette-cap { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--muted-soft); font-size: 0.84375rem; }
-    @media (max-width: 35em) { .mste-editor { font-size: 0.65625rem; } .mste-ed-row { padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
+    .feature-bars + .stat-tiles { margin-top: 2.6rem; } /* or their lines read as more bars */
+    /* the config, and the end of that file open in mste: with all of it selected while you are at the selection's numbers */
+    .mste-try { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+    .mste-try > * { margin: 0 !important; }
+    .mste-try .mste-ed-row { grid-template-columns: 3ch 1fr; }
+    .mste-ed-all, .mste-try:has(.mste-sel:is(:hover, :focus-within)) :is(.mste-ed-at, .mste-cursor) { display: none; }
+    .mste-try:has(.mste-sel:is(:hover, :focus-within)) .mste-ed-all { display: inline; }
+    .mste-try:has(.mste-sel:is(:hover, :focus-within)) .mste-ed-row > :last-child { justify-self: start; background: var(--selection_bg, var(--s6)); color: var(--selection_fg, var(--s0)); }
+    .mste-try .mste-ed-help { flex-wrap: nowrap; overflow: hidden; }
+    [data-slot] { position: relative; }
+    [data-slot]:has(select) { color: var(--accent); text-decoration: underline dotted; text-underline-offset: 0.25em; }
+    [data-slot]:is(:hover, :focus-within) { background: var(--surface-strong); }
+    [data-slot]:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    [data-slot] select { position: absolute; inset: -0.2em -0.8em; width: calc(100% + 1.6em); opacity: 0; font-size: 1rem; cursor: pointer; }
+    @media (max-width: 35em) { .mste-try { grid-template-columns: minmax(0, 1fr); } .mste-editor { font-size: 0.65625rem; } .mste-ed-row { padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { height: 1.6rem; } }
   </style>
 
           <div class="terminal-mock mste-editor" role="img"
@@ -272,24 +293,24 @@
 
             <div class="mste-palette-wrap" aria-label="A row of 16 ANSI colour swatches">
               <div class="mste-palette">
-                <div class="mste-sw" style="background:#1a1a1a">0</div>
-                <div class="mste-sw" style="background:#d94444">1</div>
-                <div class="mste-sw" style="background:#4caf5b">2</div>
-                <div class="mste-sw" style="background:#d9a94c">3</div>
-                <div class="mste-sw" style="background:#4a7fd9">4</div>
-                <div class="mste-sw" style="background:#a259d9">5</div>
-                <div class="mste-sw" style="background:#4cb4d9">6</div>
-                <div class="mste-sw" style="background:#cfcfcf">7</div>
+                <div class="mste-sw" style="background:var(--s0)">0</div>
+                <div class="mste-sw" style="background:var(--s1)">1</div>
+                <div class="mste-sw" style="background:var(--s2)">2</div>
+                <div class="mste-sw" style="background:var(--s3)">3</div>
+                <div class="mste-sw" style="background:var(--s4)">4</div>
+                <div class="mste-sw" style="background:var(--s5)">5</div>
+                <div class="mste-sw" style="background:var(--s6)">6</div>
+                <div class="mste-sw" style="background:var(--s7)">7</div>
               </div>
               <div class="mste-palette row2">
-                <div class="mste-sw" style="background:#4a4a4a">8</div>
-                <div class="mste-sw" style="background:#ff6b6b">9</div>
-                <div class="mste-sw" style="background:#6bd97a">10</div>
-                <div class="mste-sw" style="background:#f0c56b">11</div>
-                <div class="mste-sw" style="background:#6b9bff">12</div>
-                <div class="mste-sw" style="background:#c87bff">13</div>
-                <div class="mste-sw" style="background:#6bd2f0">14</div>
-                <div class="mste-sw" style="background:#ffffff">15</div>
+                <div class="mste-sw" style="background:var(--s8)">8</div>
+                <div class="mste-sw" style="background:var(--s9)">9</div>
+                <div class="mste-sw" style="background:var(--s10)">10</div>
+                <div class="mste-sw" style="background:var(--s11)">11</div>
+                <div class="mste-sw" style="background:var(--s12)">12</div>
+                <div class="mste-sw" style="background:var(--s13)">13</div>
+                <div class="mste-sw" style="background:var(--s14)">14</div>
+                <div class="mste-sw" style="background:var(--s15)">15</div>
               </div>
               <div class="mste-palette-cap">
                 <span>0–7 normal</span>
@@ -299,22 +320,45 @@
 
             <p>
               On first launch mste drops a config at <code>~/.config/mste/config.conf</code>.
-              It's tiny on purpose — one slot per UI element:
+              It's tiny on purpose — one slot per UI element. The numbers work here too:
             </p>
 
+    <div class="mste-try">
     <pre><code># ~/.config/mste/config.conf
 # slots 0-15 of the terminal's palette, -1 for its own default
 
 [colors]
-<span data-dust="title">title_bg = 1
-title_fg = 0</span>
-<span data-dust="status">status_bg = 1
-status_fg = 0</span>
-<span data-dust="gutter current">gutter_bg = -1
-gutter_fg = -1</span>
-<span data-dust="current">gutter_current = 1</span>
-selection_bg = 6
-selection_fg = 0</code></pre>
+<span data-dust="title">title_bg = <span data-slot="title_bg">1</span>
+title_fg = <span data-slot="title_fg">0</span></span>
+<span data-dust="status">status_bg = <span data-slot="status_bg">1</span>
+status_fg = <span data-slot="status_fg">0</span></span>
+<span data-dust="gutter current">gutter_bg = <span data-slot="gutter_bg">-1</span>
+gutter_fg = <span data-slot="gutter_fg">-1</span></span>
+<span data-dust="current">gutter_current = <span data-slot="gutter_current">1</span></span>
+<span class="mste-sel">selection_bg = <span data-slot="selection_bg">6</span>
+selection_fg = <span data-slot="selection_fg">0</span></span></code></pre>
+            <div class="terminal-mock mste-editor" role="img" aria-label="The end of that file open in mste, drawn with these numbers: a title bar, 14 numbered lines and a status line. While you are at the selection's numbers, all of it is selected.">
+              <div class="tm-body">
+                <div class="mste-ed-title" data-dust="title"><span>mste 0.4.0</span><span>File: config.conf</span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">27</span><span> </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">28</span><span># Gutter (line numbers down the left side). </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">29</span><span># These default to the terminal foreground/background. </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">30</span><span>gutter_bg = <span data-now="gutter_bg">-1</span> </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">31</span><span>gutter_fg = <span data-now="gutter_fg">-1</span> </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">32</span><span> </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">33</span><span># Current line in the gutter is highlighted with this fg color </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">34</span><span># against the same background. </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">35</span><span>gutter_current = <span data-now="gutter_current">1</span> </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">36</span><span> </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">37</span><span># Selection highlight. </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">38</span><span>selection_bg = <span data-now="selection_bg">6</span> </span></div>
+                <div class="mste-ed-row"><span class="mste-ed-ln" data-dust="gutter">39</span><span>selection_fg = <span data-now="selection_fg">0</span> </span></div>
+                <div class="mste-ed-row mste-ed-active"><span class="mste-ed-ln" data-dust="current">40</span><span><span class="mste-cursor" aria-hidden="true"></span> </span></div>
+                <div class="mste-ed-status" data-dust="status"><span class="mste-ed-at">Ln 40, Col 1</span><span class="mste-ed-all">Selected all</span></div>
+                <div class="mste-ed-help" aria-hidden="true"><span>^S Save</span><span>^X Quit</span><span>^Z Undo</span><span>^Y Redo</span><span>^A SelAll</span></div>
+              </div>
+            </div>
+    </div>
 
             <p>
               Swap any number, save the file, re-open mste — new look. Change your terminal
@@ -400,5 +444,6 @@ mste notes.txt</code></pre>
   <script src="/reading.js?v=3"></script>
   <script src="/demos/termplay.js?v=3"></script>
   <script src="/demos/os.js?v=2"></script>
+  <script src="/demos/mste-config.js?v=1"></script>
 </body>
 </html>
