@@ -157,7 +157,7 @@
     if (root.classList.contains('bare')) return { left: 40, top, right: innerWidth - 40, bottom: innerHeight - 20 };
     const l = side(section, 'l')?.getBoundingClientRect(), r = side(section, 'r')?.getBoundingClientRect();
     if (section.id === 'home' || section.id === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
-    return { left: l ? l.right + 22 : Desk.wide(), top, right: r ? r.left - 22 : innerWidth - Desk.wide(), bottom: floor };
+    return { left: (l ? l.right : Desk.wide()) + 22, top, right: r ? r.left - 22 : innerWidth - Desk.wide(), bottom: floor };
   };
   // the terminal takes more room once you use it, and the message box grows as you write: the dust keeps clear
   const growing = new ResizeObserver(() => Dust.settle());
