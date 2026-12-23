@@ -106,8 +106,8 @@ html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
 /* on phones the dust lies under the page, so the page hands sideways swipes on to it; not once you have zoomed in, when they move the view */
 html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
 /* no WebGL: the wallpaper as a picture, faded so words can stand on it. Big screens fade it most at the sides, where the words are, and beside a page they don't */
-.no-dust { --thin: color-mix(in oklab, var(--bg) 84%, transparent); --thick: color-mix(in oklab, var(--bg) 96%, transparent); --fade: var(--thin), var(--thin); }
-.no-dust[data-theme="light"] { --thin: color-mix(in oklab, var(--bg) 88%, transparent); }
+.no-dust { --thin: color-mix(in oklab, var(--bg) 84%, transparent); --thick: color-mix(in oklab, var(--bg) 96%, transparent); --fade: color-mix(in oklab, var(--bg) 88%, transparent) 0 100%; }
+.no-dust[data-theme="light"] { --thin: color-mix(in oklab, var(--bg) 88%, transparent); --fade: var(--thick) 0 100%; }
 .desk.no-dust { --fade: var(--thick) 34%, var(--thin) 48% 54%, var(--thick) 68%; }
 .desk.no-dust:is(.reading, :has(> body:not(.home))) { --fade: var(--thin) 36%, var(--thick) 52%; }
 .no-dust body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--fade)), var(--picture, none) center / cover; }
@@ -164,7 +164,7 @@ html { -webkit-tap-highlight-color: var(--accent-soft); }
 .bar-nav a[aria-current] { color: var(--on-accent); background: var(--accent); }
 .bar-right { display: flex; margin-left: auto; }
 .bar-mod svg { width: 1rem; height: 1rem; flex: none; }
-.bar-clock { padding-right: 0; color: var(--text); cursor: default; font-variant-numeric: tabular-nums; }
+.bar .bar-clock { padding-right: 0; color: var(--text); cursor: default; font-variant-numeric: tabular-nums; }
 .wc-dots { display: inline-flex; gap: 3px; }
 .wc-dots b { width: 9px; height: 9px; border-radius: 50%; background: var(--c0); transition: background-color 0.6s; }
 .wc-dots b:nth-child(2) { background: var(--c1); } .wc-dots b:nth-child(3) { background: var(--c2); } .wc-dots b:nth-child(4) { background: var(--c3); } .wc-dots b:nth-child(5) { background: var(--c4); }
@@ -510,6 +510,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .glare-screen canvas { border-radius: 0; cursor: crosshair; touch-action: pan-y; aspect-ratio: 5 / 3; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .glare-status { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted-soft); font-size: 0.84375rem; }
 .glare-hud { margin: 0; padding: 0.3rem 1.1rem; font: 0.71875rem var(--font-mono); color: #8d8d8d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal; } /* all of it, on two lines or three */
 .demo.glare .demo-body { background: var(--bg); }
 .fp-table td:nth-child(2) { font-family: var(--font-mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
 @media (max-width: 35em) { /* what, its value, and what it gives away underneath */

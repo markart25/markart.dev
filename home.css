@@ -222,7 +222,7 @@ button.term-link { padding: 0; }
 .desk .prow[aria-current]:focus-visible { outline: none; } /* the bar and the bold text say it already */
 .desk .prow[aria-current]:focus-visible::before { width: 34px; } /* and longer while it has the keys, or Tab seems to do nothing */
 .pr-spark { margin-left: auto; padding-left: 12px; line-height: 0; }
-.pr-spark svg { width: 78px; height: 17px; fill: color-mix(in oklab, var(--accent) 62%, var(--bg)); }
+.pr-spark svg { width: 78px; height: 17px; fill: color-mix(in oklab, var(--accent) 75%, var(--bg)); }
 .pr-spark line { stroke: var(--border); }
 .prow[aria-current] .pr-spark svg { fill: var(--accent); }
 .plist.is-sorted .pr-spark { display: none; }

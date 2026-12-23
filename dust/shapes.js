@@ -1295,8 +1295,7 @@ window.DustShapes = (() => {
     },
     // an open book, and over it the three things on the page: each a small copy of the shape on its own page, in the colour it has in the list
     '/resources/'() {
-      const C = Math.cos(0.4), S = Math.sin(0.4), put = (x, y, z, colour, bright, size) => dot(x, y * C + z * S, z * C - y * S, colour, bright, size); // it leans back, as TURN looks at it from high up
-      const small = (name, left, up, wide, colour) => (x, y, z, bright, shift = 0) => { piece = named(name); put(left + x * wide, up + y * wide, z * wide, colour + shift, bright, 0.1); };
+      const small = (name, left, up, wide, colour) => (x, y, z, bright, shift = 0) => { piece = named(name); dot(left + x * wide, up + y * wide, z * wide, colour + shift, bright, 0.1); };
       const expander = small('prompt-expander', -0.5, 0.1, 0.92, 0.25), argue = small('agent-debate', 0, 0.7, 0.94, 0.5), linux = small('learn-linux', 0.5, 0.1, 0.92, 0.75);
       const dirs = ink(1, 0.84, (g, W, H) => {
         g.textAlign = 'center';
@@ -1313,10 +1312,10 @@ window.DustShapes = (() => {
         [8, () => { const i = upTo(3), k = (upTo(3 + i) + 0.07 + rnd() * 0.86) / (3 + i); argue((k - 0.5) * 0.41, side() * (Math.sin(k * Math.PI) * BOW[i] + 0.012) + fuzz() * 0.006, fuzz() * 0.006, 1.4, k * 0.4 - 0.2); }],
         [13, () => { const [x, y] = dirs(); linux(x, y, fuzz() * 0.006, 1.3); }],
         [6, () => { const [x0, y0, x1, y1] = oneOf(LINKS), k = rnd(); linux(x0 + (x1 - x0) * k + fuzz() * 0.005, y0 + (y1 - y0) * k + fuzz() * 0.005, 0, 0.95); }],
-        [14, () => { const p = page(rnd(), down()); put(p[0], p[1], p[2], 0, 0.4, 0.05); }],
-        [11, () => { const row = upTo(5), p = page(between(0.14, row === 3 ? 0.55 : 0.86), row * 0.35 - 0.6 + fuzz() * 0.026); put(p[0], p[1] + 0.012, p[2], 0, 1.1, 0.1); }],
-        [6, () => { const end = rnd() < 0.25, p = page(end ? 1 : rnd(), end ? down() : side()); put(p[0], p[1], p[2], 0, 0.9, 0.08); }],
-        [3, () => { const p = page(rnd(), down(), 0); put(p[0] * 1.03, p[1] * 0.4 - 0.43, p[2] * 1.03, 0, 0.7, 0.05); }],
+        [14, () => { const p = page(rnd(), down()); dot(p[0], p[1], p[2], 0, 0.4, 0.05); }],
+        [11, () => { const row = upTo(5), p = page(between(0.14, row === 3 ? 0.55 : 0.86), row * 0.35 - 0.6 + fuzz() * 0.026); dot(p[0], p[1] + 0.012, p[2], 0, 1.1, 0.1); }],
+        [6, () => { const end = rnd() < 0.25, p = page(end ? 1 : rnd(), end ? down() : side()); dot(p[0], p[1], p[2], 0, 0.9, 0.08); }],
+        [3, () => { const p = page(rnd(), down(), 0); dot(p[0] * 1.03, p[1] * 0.4 - 0.43, p[2] * 1.03, 0, 0.7, 0.05); }],
       ]);
     },
     // / and what hangs off it. A chapter on the page lights the directories the guide uses in it

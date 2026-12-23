@@ -80,7 +80,7 @@ From the project or the world:
 
 - Things in a row take turns with `--c0` to `--c4` through `--c`, and so do the sections of a page. The rule under "things in a row" in `style.css` lists who does.
 - `tools/wallpapers/build.mjs` works the colours out ahead of time, once for dark and once for light, so they can be read on the ground in both, and told apart where they stand side by side. To change how, change `wallpapers/extract.js` and run it again. The table in `theme.js` is written by it: don't edit that by hand.
-- A wallpaper that isn't in the table yet is measured in the browser.
+- A wallpaper that isn't in the table yet has the first one's colours until `tools/wallpapers/build.mjs` has run.
 - The site follows the system's light or dark until you pick one. Terminals, chats and glare's eye stay dark in both.
 
 ## Type

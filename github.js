@@ -410,7 +410,7 @@ function buildNums(days, stats) {
   };
   const byDay = stats?.commits.byDay || {}, counted = everyDay(stats, days);
   // "15 Dec", once the daily build has missed a day: what is about now then says up to when
-  const yesterday = dayBefore(ukDate(Date.now())), late = (day) => day < yesterday && dayMonth(day);
+  const yesterday = dayBefore(ukDate(Date.now())), late = (day) => day < yesterday && dayMonth(day).replace(' ', '\xa0');
 
   if (stats) {
     set('total', fmt(Math.max(stats.contributions, counted.reduce((sum, [, n]) => sum + n, 0))));

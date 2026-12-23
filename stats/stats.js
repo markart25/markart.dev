@@ -132,7 +132,7 @@
     $('st-repos').textContent = fmt(own.length);
     $('st-repos').parentElement.dataset.dust = own.map((r) => ukDay(r.created)).join(' '); // the days they were made
     // what changed since this browser was last here (Desk.since, see desk.js)
-    if (window.Desk?.since) {
+    if (window.Desk?.since && Desk.since.slice(0, 10) < ukDay(Date.now())) { // not for a second tab, or a second look today
       const cut = Desk.sinceData; // the data this browser last saw can be older than the visit (see desk.js)
       const commits = Object.entries(stats.commits.byDay).flatMap(([day, list]) => list.filter((c) => `${day} ${c[2]}` > cut));
       const when = inUK(Desk.since.slice(0, 10), { weekday: 'short', day: 'numeric', month: 'short' });

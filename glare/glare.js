@@ -110,7 +110,8 @@
     }
     if (!hudEl.hidden) {
       const sign = (v) => (v >= 0 ? '+' : '') + v.toFixed(2);
-      hudEl.textContent = `GLARE :: ${palettes[x.glare_palette()]} | ${cols}x${rows} | ${fps.toFixed(1)} fps | yaw ${sign(x.glare_yaw())} pitch ${sign(x.glare_pitch())} | pupil ${x.glare_pupil_size().toFixed(2)} | ${['wandering', 'tracking', 'RAGE'][x.glare_mode(t)]}`;
+      hudEl.textContent = [`GLARE :: ${palettes[x.glare_palette()]}`, `${cols}x${rows}`, `${fps.toFixed(1)} fps`, `yaw ${sign(x.glare_yaw())} pitch ${sign(x.glare_pitch())}`, `pupil ${x.glare_pupil_size().toFixed(2)}`, ['wandering', 'tracking', 'RAGE'][x.glare_mode(t)]]
+        .map((part) => part.replaceAll(' ', '\xa0')).join('\xa0| '); // on a phone it takes two lines, and breaks only after a |
     }
   }
 

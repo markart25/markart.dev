@@ -768,7 +768,7 @@
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
     '/solutions/': () => mul(rx(0.52), ry(cube)),
     '/wallpapers/': sway(0.04, 0, 0.3, 0.25),
-    '/resources/': sway(0.78, 0, 0.4, 0.2),
+    '/resources/': sway(0.38, 0, 0.35, 0.2),
     '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),
   };
   // the eye behaves as the real one does (Brain in glare's main.rs): it follows the pointer, looks
