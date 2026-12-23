@@ -87,7 +87,9 @@
             This is a small DPLL solver written in JavaScript for this page (not the one from
             my own experiments), running in your browser now. It makes 30 random 3-SAT
             instances at each ratio of clauses to variables, solves all of them, and counts
-            how many times it had to guess.
+            how many times it had to guess. The tree made of dust is one of those searches:
+            every fork is a guess, for the hardest instance at the ratio being solved, and at
+            the end the hardest of the whole run.
           </p>
           <figure class="demo" id="sat-demo">
             <figcaption class="demo-head"><span><b>live</b> · random 3-SAT, DPLL</span><span>solved in your browser, not recorded</span></figcaption>
@@ -125,13 +127,13 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=7"></script>
-  <script src="/dust/dust.js?v=9"></script>
+  <script src="/dust/shapes.js?v=8"></script>
+  <script src="/dust/dust.js?v=10"></script>
   <script src="/desk.js?v=35"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=3"></script>
   <script src="/demos/share.js?v=3"></script>
-  <script src="/demos/sat.js?v=6"></script>
+  <script src="/demos/sat.js?v=7"></script>
 </body>
 </html>

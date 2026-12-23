@@ -33,8 +33,9 @@
     return cls;
   }
 
-  // returns { sat, decisions }
+  // returns { sat, decisions, tree }: the tree is every branch it tried, for the dust beside the page
   function dpll(n, cls) {
+    const up = [0], deep = [0], trying = [0]; // each branch's parent and depth; the branches it is inside right now
     const val = new Int8Array(n + 1); // 0 unset, 1 true, -1 false
     const trail = [];
     let decisions = 0;
@@ -67,14 +68,17 @@
       decisions++;
       for (const lit of [pick, -pick]) {
         const m2 = trail.length;
+        up.push(trying[trying.length - 1]); deep.push(trying.length); trying.push(up.length - 1);
         set(lit);
         if (solve()) return true;
+        trying.pop();
         while (trail.length > m2) val[trail.pop()] = 0;
       }
       while (trail.length > mark) val[trail.pop()] = 0;
       return false;
     }
-    return { sat: solve(), decisions };
+    const sat = solve();
+    return { sat, decisions, tree: { up, deep, found: sat ? trying : [] } };
   }
 
   let results = []; // per ratio: { ratio, mean, satFrac }
@@ -128,20 +132,25 @@
     const n = Number(selN.value);
     let solved = 0;
     const t0 = performance.now();
-    let last = t0;
+    let last = t0, shown = t0 - 500, drawing = 0, most = null; // most: the biggest search of the whole run
+    const grow = (tree) => { const a = performance.now(); window.Dust?.remake?.('/research/p-vs-np/', { tree }); shown = performance.now(); drawing += shown - a; };
     sPeak.textContent = sHalf.textContent = '–';
     for (const ratio of RATIOS) {
       const m = Math.round(ratio * n);
-      let sum = 0, sat = 0;
+      let sum = 0, sat = 0, big = null; // big: the hardest one at this ratio
       for (let k = 0; k < PER; k++) {
         const r = dpll(n, instance(n, m));
+        if (!big || r.decisions > big.decisions) big = r;
         sum += r.decisions; sat += r.sat ? 1 : 0; solved++;
         if (performance.now() - last > 12) { await new Promise((res) => setTimeout(res)); if (my !== token) return; last = performance.now(); } // let the page breathe
       }
       results.push({ ratio, mean: sum / PER, satFrac: sat / PER });
       draw();
       sCount.textContent = solved.toLocaleString('en-GB');
+      if (!most || big.decisions > most.decisions) most = big;
+      if (document.documentElement.classList.contains('desk') && performance.now() - shown > 450) grow(big.tree);
     }
+    grow(most.tree);
     const peak = results.reduce((a, b) => (b.mean > a.mean ? b : a));
     // where the satisfiable fraction crosses one half
     let half = null;
@@ -151,7 +160,7 @@
     }
     sPeak.textContent = peak.ratio.toFixed(2);
     sHalf.textContent = half ? half.toFixed(2) : '–';
-    note.textContent = `${solved} random instances with ${n} variables, solved in ${((performance.now() - t0) / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
+    note.textContent = `${solved} random instances with ${n} variables, solved in ${((performance.now() - t0 - drawing) / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
     running = false; btn.textContent = 'run it again';
   }
   btn.addEventListener('click', () => { if (running) { token++; running = false; btn.textContent = 'run it'; } else run(); });

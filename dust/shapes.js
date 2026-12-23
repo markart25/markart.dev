@@ -105,7 +105,7 @@ window.DustShapes = (() => {
     if (!inked.length) inked.push(0);
     return () => {
       const i = inked[Math.floor(rnd() * inked.length)], k = i * 4;
-      return [((i % W) + rnd() - W / 2) / W * w, -(Math.floor(i / W) + rnd() - H / 2) / H * h, d[k] / 255, d[k + 1] / 255];
+      return [((i % W) + rnd() - W / 2) / W * w, -(Math.floor(i / W) + rnd() - H / 2) / H * h, d[k] / 255, d[k + 1] / 255, d[k + 2]]; // the blue is free for a mark of your own
     };
   }
   const rrect = (g, x, y, w, h, r = 18) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
@@ -123,7 +123,7 @@ window.DustShapes = (() => {
       g.textBaseline = 'alphabetic';
       g.fillStyle = tint(0, 1);
       g.fillText(s, 10 + left, 10 + b.actualBoundingBoxAscent);
-    }, 1400);
+    }, Math.round(Math.min(1400, Math.max(320, w * 1100)))); // small words don't need more
     pick.h = w * H / W;
     pick.xh = w * (m.measureText('x').actualBoundingBoxAscent + 10) / W;
     return pick;
@@ -140,7 +140,7 @@ window.DustShapes = (() => {
   };
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null;
+  let wall = null, land = null, days = [], shelf = [], print = null, tree = null;
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim = 1, z = -0.55, clear, size) {
@@ -200,6 +200,25 @@ window.DustShapes = (() => {
       any: () => { const n = Math.floor(rnd() * (far.length + home.length)); return at(n < far.length ? far[n] : home[n - far.length], radius); },
       mark,
     };
+  }
+
+  // a search tree the solver on the P vs NP page really went through: { up: each
+  // fork's parent, deep: how far down it is, found: the forks that led to an answer }
+  function searched({ up, deep, found }) {
+    const n = up.length, kids = Array.from({ length: n }, () => []), from = new Float32Array(n), D = Math.max(8, ...deep);
+    for (let i = 1; i < n; i++) kids[up[i]].push(i);
+    let leaves = 0;
+    for (let i = 0; i < n; i++) if (!kids[i].length) from[i] = leaves++; // they were written down in the order it went, so leaves come round in turn
+    for (let i = n - 1; i >= 0; i--) if (kids[i].length) from[i] = kids[i].reduce((sum, k) => sum + from[k], 0) / kids[i].length;
+    const at = (i) => { const a = (from[i] + 0.5) / leaves * TAU, d = deep[i], r = d ? 0.16 + 0.9 * Math.pow(d / D, 1.15) : 0; return [Math.cos(a) * r, 0.86 - d * 1.64 / D, Math.sin(a) * r]; };
+    const spots = up.map((_, i) => at(i)), size = Math.min(1, 0.16 + n / 160); // a small tree gets less dust, not brighter dust
+    const line = (i) => strand(spots[up[i]], spots[i], 0.004), any = () => 1 + Math.floor(rnd() * (n - 1));
+    const good = found.filter((i) => i > 0);
+    return build([
+      ...(n > 1 ? [[64, () => { const i = any(); dot(...line(i), deep[i] / D, 0.8); }]] : []),
+      [20, () => { const i = Math.floor(rnd() * n), p = ball(0.019), c = spots[i]; dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 0.35 + deep[i] / D * 0.5, 1.2, 0.05); }],
+      ...(good.length ? [[9, () => dot(...line(good[Math.floor(rnd() * good.length)]), 1, 1.5, 0.3)], [3, () => { const p = ball(0.05, 0.3), c = spots[good[good.length - 1]]; dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 1, 1.5, 0.3); }]] : []),
+    ], 1 - 0.87 * size);
   }
 
   const SHAPES = {
@@ -526,38 +545,42 @@ window.DustShapes = (() => {
       ]);
     },
     '/labscreen/'() {
-      const p = ink(1.62, 1.06, (g, W, H) => {
-        g.font = '700 58px Onest';
-        g.fillStyle = tint(1, 1.2);
-        g.fillText('homelab', 46, 64);
-        ['CPU', 'RAM', 'DISK'].forEach((s, i) => {
-          const x = 46 + i * 312;
-          g.font = '600 34px Onest';
-          g.fillStyle = tint(0.5, 0.8);
-          g.fillText(s, x, 168);
-          g.fillStyle = tint(0.2, 0.4);
-          g.fillRect(x, 200, 270, 22);
-          g.fillStyle = tint(0.4 + i * 0.3, 1.3);
-          g.fillRect(x, 200, 270 * [0.35, 0.6, 0.75][i], 22);
+      // the program's own demo screen, as in projects/labscreen.png
+      const OK = 100, WARN = 150, DOWN = 200, OFF = 250, OWN = { [OK]: 0x2bdc6c, [WARN]: 0xffb300, [DOWN]: 0xff4a4a };
+      const LIST = [['password-manager', '0/1', DOWN], ['mail', '5/6', WARN], ['cloud-storage', '1/1', OK], ['dns-updater', '1/1', OK], ['media-server', '1/1', OK], ['monitoring', '1/1', OK], ['reverse-proxy', '1/1', OK], ['website', '1/1', OK], ['other', '8/12', OK], ['game-server', 'off', OFF]];
+      const NAME = { [OK]: 'list-ok', [WARN]: 'list-warn', [DOWN]: 'list-down', [OFF]: 'list-off' };
+      const p = ink(1.62, 1.06, (g) => {
+        const c = (colour, bright, own = 0) => { g.fillStyle = `rgb(${Math.floor(colour * 255)},${Math.floor(Math.min(1, bright) * 255)},${own})`; };
+        const say = (t, x, y, px, align = 'left', weight = 700) => { g.font = `${weight} ${px}px Onest`; g.textAlign = align; g.fillText(t, x, y); };
+        c(0.6, 1); say('homelab', 28, 50, 56); say('17:48', 972, 50, 52, 'right');
+        c(0, 1, DOWN); rrect(g, 596, 20, 200, 60, 30); g.fill();
+        g.globalCompositeOperation = 'destination-out'; say('1 DOWN', 696, 51, 32, 'center'); g.globalCompositeOperation = 'source-over';
+        c(0.3, 0.45); g.fillRect(0, 94, 1000, 5); g.fillRect(28, 290, 944, 5);
+        c(0, 1, DOWN); say('6/8', 28, 162, 78);
+        c(0.6, 1); say('18/23', 390, 162, 78); c(0.75, 1); say('6d 3h', 972, 134, 46, 'right');
+        c(0.4, 0.65); say('stacks', 168, 174, 32); say('running', 622, 174, 32); say('uptime', 972, 176, 32, 'right');
+        [['CPU', 12, OK], ['RAM', 58, OK], ['DISK', 71, WARN]].forEach(([n, v, own], i) => {
+          const x = 28 + i * 328;
+          c(0.4, 0.7); say(n, x, 232, 34); g.fillRect(x + 288 * v / 100, 258, 288 * (1 - v / 100), 15);
+          c(0, 1, own); say(`${v}%`, x + 288, 232, 34, 'right'); g.fillRect(x, 256, 288 * v / 100, 19);
         });
-        for (let i = 0; i < 8; i++) {
-          const x = 46 + (i % 2) * 470,
-            y = 300 + ((i / 2) | 0) * 88;
-          g.fillStyle = tint(i % 3 ? 0.9 : 0.1, 1.4);
-          g.beginPath();
-          g.arc(x + 18, y, 18, 0, 7);
-          g.fill();
-          g.fillStyle = tint(0.55, 0.85);
-          g.fillRect(x + 58, y - 13, [230, 170, 280, 200, 250, 150, 210, 260][i], 26);
-        }
+        LIST.forEach(([n, count, own], i) => {
+          const x = i < 5 ? 28 : 520, y = 334 + (i % 5) * 54;
+          c(0.4, own === OFF ? 0.45 : 1, own); g.beginPath(); g.arc(x + 15, y, 15, 0, 7); g.fill();
+          c(0.55, own === OFF ? 0.45 : 0.95); say(n.length > 14 ? `${n.slice(0, 13)}…` : n, x + 46, y, 36);
+          c(0.4, 0.65, own === OK || own === OFF ? 0 : own); say(count, x + 452, y, 32, 'right');
+        });
+        c(0.3, 0.5); say('192.0.2.2', 28, 626, 28); say('updated 17:48:21', 972, 626, 28, 'right');
       });
+      const part = (x, y) => (y < 92 ? 'header' : y < 205 ? (x < 370 ? 'stacks' : x < 780 ? 'running' : 'meters') : y < 286 ? 'meters' : y > 598 ? 'footer' : y < 300 ? '' : NAME[LIST[Math.min(4, Math.floor((y - 307) / 54)) + (x > 505 ? 5 : 0)][2]]);
       return build([
-        [66, () => {
-          const [x, y, t, b] = p();
-          dot(x, y, 0.05 + fuzz() * 0.01, t, b * 1.2, 0.12);
+        [70, () => {
+          const [x, y, t, b, own] = p(), name = part((x / 1.62 + 0.5) * 1000, (0.5 - y / 1.06) * 654);
+          if (name) piece = named(name);
+          dot(x, y, 0.05 + fuzz() * 0.01, t, b * 1.25, 0.12, 0, OWN[own] ?? -1);
         }],
-        [20, pane(1.78, 1.22, 0.3, 0.7)],
-        [8, () => {
+        [18, pane(1.78, 1.22, 0.3, 0.7)],
+        [7, () => {
           const s = rnd() < 0.5 ? -1 : 1;
           dot(s * between(0.95, 1.08), between(-0.61, 0.61), -0.02, 0.3, 0.6);
         }],
@@ -928,6 +951,7 @@ window.DustShapes = (() => {
       ]);
     },
     '/research/p-vs-np/'() {
+      if (tree) return searched(tree);
       const D = 8,
         at = (d, i) => {
           const a = ((i + 0.5) / 2 ** d) * TAU * (d ? 1 : 0),
@@ -1013,15 +1037,18 @@ window.DustShapes = (() => {
     /* ---------- the pages under elsewhere/ ---------- */
     // an hourglass: the sand on top runs through the neck onto the heap
     '/now/'() {
+      // today: how much of the UK's day has run through
+      const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).split(':').map(Number), gone = (h * 60 + m) / 1440;
+      const above = 0.05 + 0.6 * (1 - gone), below = 0.07 + 0.52 * gone;
       const radius = (y) => 0.05 + 0.5 * Math.pow(Math.min(1, Math.abs(y) / 0.78), 0.72);
       const round = (y, r) => { const a = rnd() * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
       return build([
         [30, () => { const y = between(-0.8, 0.8); dot(...round(y, radius(y)), 0.35 + y * 0.2, 0.62, 0.05); }],
         [16, () => { const s = rnd() < 0.5 ? -1 : 1, r = Math.sqrt(between(0.55, 1)) * 0.64; dot(...round(s * between(0.8, 0.9), r), 0.6, 1.1, 0.1); }],
         [10, () => { const k = Math.floor(rnd() * 3) / 3 * TAU; dot(Math.cos(k) * 0.6 + fuzz() * 0.02, between(-0.8, 0.8), Math.sin(k) * 0.6 + fuzz() * 0.02, 0.5, 1, 0.1); }],
-        [18, () => { const y = between(0.02, 0.42); dot(...round(y, radius(y) * 0.92 * Math.sqrt(rnd())), 0.95, 1.4, 0.2); }],
-        [18, () => { const r = Math.sqrt(rnd()) * 0.5; dot(...round(-0.78 + rnd() * 0.42 * (1 - r / 0.52), r), 0.95, 1.4, 0.2); }],
-        [3, () => dot(fuzz() * 0.016, between(-0.42, 0.05), fuzz() * 0.016, 1, 1.7, 0.2)],
+        [6 + 26 * (1 - gone), () => { const y = above * Math.cbrt(rnd()); dot(...round(y, radius(y) * 0.92 * Math.sqrt(rnd())), 0.95, 1.4, 0.2); }],
+        [6 + 26 * gone, () => { const r = Math.sqrt(rnd()) * 0.5; dot(...round(-0.78 + rnd() * below * (1 - r / 0.52), r), 0.95, 1.4, 0.2); }],
+        [3, () => dot(fuzz() * 0.016, between(below - 0.8, 0.05), fuzz() * 0.016, 1, 1.7, 0.2)],
         [5, () => { const a = rnd() * TAU, r = between(1, 1.25); dot(Math.cos(a) * r, fuzz() * 0.02, Math.sin(a) * r, rnd(), 0.6, 0.1, 3); }],
       ]);
     },
@@ -1179,7 +1206,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days
     // of /contributions.json
-    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; },
+    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; },
     ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : true),
   };
 })();

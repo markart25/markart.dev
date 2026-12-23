@@ -260,7 +260,7 @@
      ------------------------------------------------------------------ */
   const WORDS = new Set(['hello', 'contact']); // drawn to fit the room, with the wallpaper across the whole window
   const SOLID = new Set(['about', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
-  const GLOBES = new Set(['about', '/handheld-gps/']); // drawn with day and night as they are now
+  const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const FROM_WALL = ['hello', 'contact', '/wallpapers/'];
   const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.95, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
@@ -311,7 +311,7 @@
   }
   function shapeOf(name) {
     let s = shapes.get(name);
-    if (s && GLOBES.has(name) && name !== scene && Date.now() - s.made > 6e5) s = null; // the sun has moved on
+    if (s && GLOBES.has(name) && name !== scene && Date.now() - s.made > 6e5) s = null; // time has moved on
     if (!s) {
       const room = WORDS.has(name) ? wordRoom(measure(name) || { x: 0, y: 0, w: 2, h: 1 }) : null;
       s = make(name, room);

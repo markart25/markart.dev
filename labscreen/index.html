@@ -115,12 +115,12 @@
           <section class="anchor" id="shows">
             <h2>What it shows</h2>
             <ul>
-              <li><strong>Header:</strong> your title, one badge for the whole lab (<code>ALL GOOD</code>, <code>N WARN</code> or <code>N DOWN</code>) and the time.</li>
-              <li><strong>Stacks:</strong> how many of your running stacks are healthy.</li>
-              <li><strong>Running:</strong> containers running out of the total.</li>
-              <li><strong>Uptime, CPU, RAM and disk:</strong> from Glances. This part is optional and the row is left out if Glances isn’t set up. Each bar is green under 70%, amber under 90% and red from there.</li>
-              <li><strong>Stack list:</strong> two columns, problems first, so nothing broken gets hidden. If there are more stacks than fit, the last line says <code>+N more</code>.</li>
-              <li><strong>Footer:</strong> the Pi’s IP address and when it last updated.</li>
+              <li data-dust="header"><strong>Header:</strong> your title, one badge for the whole lab (<code>ALL GOOD</code>, <code>N WARN</code> or <code>N DOWN</code>) and the time.</li>
+              <li data-dust="stacks"><strong>Stacks:</strong> how many of your running stacks are healthy.</li>
+              <li data-dust="running"><strong>Running:</strong> containers running out of the total.</li>
+              <li data-dust="meters"><strong>Uptime, CPU, RAM and disk:</strong> from Glances. This part is optional and the row is left out if Glances isn’t set up. Each bar is green under 70%, amber under 90% and red from there.</li>
+              <li data-dust="list-down list-warn list-ok list-off"><strong>Stack list:</strong> two columns, problems first, so nothing broken gets hidden. If there are more stacks than fit, the last line says <code>+N more</code>.</li>
+              <li data-dust="footer"><strong>Footer:</strong> the Pi’s IP address and when it last updated.</li>
             </ul>
           </section>
 
@@ -131,10 +131,10 @@
               container wins:
             </p>
             <ul class="ls-states">
-              <li class="ls-ok"><strong>Green.</strong> Every container is running, and healthy if it has a healthcheck.</li>
-              <li class="ls-warn"><strong>Amber.</strong> Something is paused, created or still starting its healthcheck, or part of the stack has exited with an error code while the rest runs.</li>
-              <li class="ls-bad"><strong>Red.</strong> A container is unhealthy, restarting in a loop or dead.</li>
-              <li class="ls-off"><strong>Grey.</strong> The stack is stopped. It shows as <code>off</code> and isn’t counted as a problem.</li>
+              <li data-dust="list-ok" class="ls-ok"><strong>Green.</strong> Every container is running, and healthy if it has a healthcheck.</li>
+              <li data-dust="list-warn" class="ls-warn"><strong>Amber.</strong> Something is paused, created or still starting its healthcheck, or part of the stack has exited with an error code while the rest runs.</li>
+              <li data-dust="list-down" class="ls-bad"><strong>Red.</strong> A container is unhealthy, restarting in a loop or dead.</li>
+              <li data-dust="list-off" class="ls-off"><strong>Grey.</strong> The stack is stopped. It shows as <code>off</code> and isn’t counted as a problem.</li>
             </ul>
             <p>
               A container that exited with code 0 doesn’t count against its stack: one-shot
@@ -358,8 +358,8 @@ sudo systemctl enable --now labscreen</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=7"></script>
-  <script src="/dust/dust.js?v=9"></script>
+  <script src="/dust/shapes.js?v=8"></script>
+  <script src="/dust/dust.js?v=10"></script>
   <script src="/desk.js?v=35"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>
