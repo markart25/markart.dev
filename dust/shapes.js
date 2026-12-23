@@ -1153,22 +1153,41 @@ window.DustShapes = (() => {
         [5, () => dot(...round(fuzz() * 0.02, between(1, 1.25)), rnd(), 0.6, 0.1, 3)],
       ]);
     },
-    // a shell prompt, waiting
+    // the desktop that list adds up to: a bar, a terminal with the wallpaper showing through it, and in front a notification and a launcher
     '/uses/'() {
-      const p = ink(1.5, 0.95, (g, W, H) => {
-        g.lineWidth = H * 0.13;
+      const NAMES = ['prompt', 'bar', 'notification', 'launcher'], hill = (x) => 0.07 * Math.cos(x * 4) + 0.025 * Math.sin(x * 9) - 0.46;
+      const p = ink(1.9, 1.26, (g, w, h) => {
+        g.translate(w / 2, h / 2); g.scale(w / 1.9, w / 1.9); // dust units from here on, y down
+        const block = (x, y, w, h, ...c) => { g.fillStyle = tint(...c); g.fillRect(x, y, w, h); }; // the third of c: its place in NAMES, times 40
+        const frame = (x, y, w, h, r, ...c) => { g.lineWidth = r / 2; g.strokeStyle = tint(...c); rrect(g, x, y, w, h, r); g.stroke(); };
         g.lineCap = g.lineJoin = 'round';
-        g.strokeStyle = tint(0.55, 1);
-        g.beginPath(); g.moveTo(W * 0.12, H * 0.2); g.lineTo(W * 0.4, H * 0.5); g.lineTo(W * 0.12, H * 0.8); g.stroke();
-        g.fillStyle = tint(1, 1);
-        g.fillRect(W * 0.54, H * 0.71, W * 0.36, H * 0.15);
-      });
-      const edge = pane(1.9, 1.3, 0.14, 0.4);
-      return build([
-        [70, () => { const [x, y, c] = p(), k = rnd(); piece = named('prompt'); dot(x, y, k < 0.4 ? 0.12 : k < 0.6 ? -0.12 : between(-0.12, 0.12), c * 0.75 + x * 0.3 + 0.1, k < 0.4 ? 1.5 : 0.65, 0.15); }],
-        [20, () => { piece = named('window'); edge(); }],
-        [5, () => { piece = named('window'); dot(between(-0.95, 0.95), 0.53 + fuzz() * 0.004, between(-0.07, 0.07), 0.6, 1, 0.1); }],
+        g.lineWidth = 0.105; g.strokeStyle = tint(0.55);
+        g.beginPath(); g.moveTo(-0.72, -0.19); g.lineTo(-0.36, 0.06); g.lineTo(-0.72, 0.31); g.stroke();
+        block(-0.24, 0.23, 0.35, 0.12, 1);
+        for (let i = 0; i < 5; i++) disc(g, i * 0.062 - 0.88, -0.58, i === 1 ? 0.021 : 0.014, i === 1 ? 1 : 0.5, 1, 40); // the workspaces, and after them the clock and the rest
+        for (const [x, w] of [[-0.07, 0.14], [0.62, 0.066], [0.72, 0.066], [0.82, 0.066]]) block(x, -0.592, w, 0.024, 0.8, 1, 40);
+        frame(0.4, -0.4, 0.48, 0.18, 0.028, 0.95, 1, 80); disc(g, 0.488, -0.31, 0.043, 0.95, 1, 80);
+        block(0.565, -0.358, 0.19, 0.03, 0.95, 1, 80); block(0.565, -0.295, 0.26, 0.022, 0.95, 0.8, 80);
+        frame(0.36, -0.1, 0.52, 0.6, 0.028, 0.25, 1, 120); frame(0.405, -0.055, 0.43, 0.095, 0.02, 0.25, 0.9, 120);
+        [0.29, 0.16, 0.23, 0.19].forEach((w, i) => { disc(g, 0.442, 0.11 + i * 0.102, 0.03, i / 4, 1, 120); block(0.505, 0.093 + i * 0.102, w, 0.034, 0.25, i ? 0.75 : 1, 120); });
+      }, 900);
+      const shape = build([
+        [50, () => {
+          const [x, y, c, b, mark] = p(), n = Math.round(mark / 40), k = rnd();
+          piece = named(NAMES[n]);
+          if (n) dot(x, y, (n === 1 ? 0.06 : 0.2) + fuzz() * 0.008, c, b, 0.1);
+          else dot(x, y, k < 0.4 ? 0.1 : k < 0.6 ? -0.1 : between(-0.1, 0.1), c * 0.75 + x * 0.3 + 0.1, k < 0.4 ? 1.5 : 0.65, 0.15);
+        }],
+        [16, () => { const q = box(1.9, 1.13, 0.12, 0.85); piece = named('border'); dot(q[0], q[1] - 0.065, q[2], 0.4, 0.8, 0.1); }],
+        [6, () => { const q = box(1.9, 0.1, 0.05, 0.9); piece = named('bar'); dot(q[0], q[1] + 0.58, q[2] + 0.04, 0.7, 0.9, 0.1); }],
+        [9, () => {
+          const x = between(-0.94, 0.94), top = hill(x), ridge = rnd() < 0.14, y = ridge ? top : between(-0.63, top);
+          piece = named('wallpaper');
+          dot(x, y, -0.09, 0.1 + (y + 0.63) * 0.8, ridge ? 0.6 : 0.4, 0.05);
+        }],
       ]);
+      group(shape, 'window', ['border', 'prompt']);
+      return shape;
     },
     // two laptops, the tower, and a third laptop on the shelf above
     '/devices/'() {
@@ -1274,16 +1293,30 @@ window.DustShapes = (() => {
     '/wallpapers/'() {
       return build([[86, relief(0.72, 0, null, [2.1, 1.31])], [10, pane(2.2, 1.41, 0.08, 0.8)]], 0.1);
     },
-    // an open book
+    // an open book, and over it the three things on the page: each a small copy of the shape on its own page, in the colour it has in the list
     '/resources/'() {
-      // a point of the left or right page, u from the spine to the edge. Low enough for the page that is being turned
-      const page = (u, v, lift = 0.05) => [side() * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * lift - 0.3, v], down = () => between(-0.62, 0.62);
+      const C = Math.cos(0.4), S = Math.sin(0.4), put = (x, y, z, colour, bright, size) => dot(x, y * C + z * S, z * C - y * S, colour, bright, size); // it leans back, as TURN looks at it from high up
+      const small = (name, left, up, wide, colour) => (x, y, z, bright, shift = 0) => { piece = named(name); put(left + x * wide, up + y * wide, z * wide, colour + shift, bright, 0.1); };
+      const expander = small('prompt-expander', -0.5, 0.1, 0.92, 0.25), argue = small('agent-debate', 0, 0.7, 0.94, 0.5), linux = small('learn-linux', 0.5, 0.1, 0.92, 0.75);
+      const dirs = ink(1, 0.84, (g, W, H) => {
+        g.textAlign = 'center';
+        for (const [t, x, y, px] of [['/', 0.5, 0.13, 0.3], ['bin', 0.14, 0.45, 0.115], ['home', 0.5, 0.45, 0.115], ['var', 0.86, 0.45, 0.115], ['mark', 0.5, 0.75, 0.115], ['log', 0.86, 0.75, 0.115]]) mono(g, t, x * W, y * W, px * W, 0, 1);
+      }, 400);
+      const LINKS = [[-0.05, 0.14, -0.36, 0.04], [-0.05, 0.14, 0, 0.04], [-0.05, 0.14, 0.36, 0.04], [0, -0.11, 0, -0.25], [0.36, -0.11, 0.36, -0.25]], LONG = [0.39, 0.33, 0.37, 0.2], BOW = [0.24, 0.15, 0.06];
+      // a point of the left or right page of the book, u from the spine to the edge
+      const page = (u, v, lift = 0.04) => [side() * u * 0.82, Math.sin(u * Math.PI * 0.82) * 0.18 + u * lift - 0.69, v * 0.44 + 0.16], down = () => between(-1, 1);
       return build([
-        [44, () => { const p = page(rnd(), down()); dot(p[0], p[1], p[2], 0.35 + Math.abs(p[0]) * 0.35, 0.55, 0.05); }],
-        [30, () => { const row = upTo(9), p = page(between(0.14, row % 4 === 3 ? 0.55 : 0.86), -0.5 + row * 0.125 + fuzz() * 0.012); dot(p[0], p[1] + 0.012, p[2], p[0] < 0 ? 0.9 : 0.65, 1.5, 0.15); }],
-        [10, () => dot(...page(rnd(), side() * 0.62), 0.8, 1.2, 0.1)],
-        [8, () => { const u = rnd(); dot(u * 0.43, u * 0.767 - 0.2, down(), 1, 0.7, 0.05); }],
-        [6, () => { const p = page(rnd(), down(), 0); dot(p[0] * 1.03, p[1] * 0.4 - 0.28, p[2] * 1.03, 0.1, 0.8, 0.05); }],
+        [1.5, () => expander(-0.5 + (upTo(3) + rnd() * 0.72) * 0.073, fuzz() * 0.011, fuzz() * 0.011, 1.4)],
+        [8, () => { const k = rnd() ** 0.7, a = rnd() * TAU, r = 0.014 + k * k * 0.34; expander(-0.28 + k * 0.36, Math.sin(a) * r, Math.cos(a) * r * 0.5, 0.85 - k * 0.4); }],
+        [12, () => { const row = upTo(9); expander(0.1 + rnd() * LONG[row % 4], 0.34 - row * 0.085 + fuzz() * 0.012, fuzz() * 0.005, 1.35); }],
+        [12, () => { const p = ball(0.14, rnd() < 0.7 ? 1 : 0.2), s = side(); argue(p[0] + s * 0.36, p[1], p[2], 0.95, s * 0.2); }],
+        [8, () => { const i = upTo(3), k = (upTo(3 + i) + 0.07 + rnd() * 0.86) / (3 + i); argue((k - 0.5) * 0.41, side() * (Math.sin(k * Math.PI) * BOW[i] + 0.012) + fuzz() * 0.006, fuzz() * 0.006, 1.4, k * 0.4 - 0.2); }],
+        [13, () => { const [x, y] = dirs(); linux(x, y, fuzz() * 0.006, 1.3); }],
+        [6, () => { const [x0, y0, x1, y1] = oneOf(LINKS), k = rnd(); linux(x0 + (x1 - x0) * k + fuzz() * 0.005, y0 + (y1 - y0) * k + fuzz() * 0.005, 0, 0.95); }],
+        [14, () => { const p = page(rnd(), down()); put(p[0], p[1], p[2], 0, 0.4, 0.05); }],
+        [11, () => { const row = upTo(5), p = page(between(0.14, row === 3 ? 0.55 : 0.86), row * 0.35 - 0.6 + fuzz() * 0.026); put(p[0], p[1] + 0.012, p[2], 0, 1.1, 0.1); }],
+        [6, () => { const end = rnd() < 0.25, p = page(end ? 1 : rnd(), end ? down() : side()); put(p[0], p[1], p[2], 0, 0.9, 0.08); }],
+        [3, () => { const p = page(rnd(), down(), 0); put(p[0] * 1.03, p[1] * 0.4 - 0.43, p[2] * 1.03, 0, 0.7, 0.05); }],
       ]);
     },
     // / and what hangs off it. A chapter on the page lights the directories the guide uses in it
