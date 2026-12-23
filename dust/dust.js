@@ -14,6 +14,7 @@
 //   Dust.warm(name)         work a shape out ahead of time
 //   Dust.light(names)       light up the parts with these names, dim the rest
 //   Dust.hold(names)        the same, for as long as nothing else is pointed at
+//   Dust.under(x, y)        the name of the part at this point of the window
 //   Dust.remake(name, what) make it again from something new (see use in shapes.js)
 //   Dust.bodies(x, y, z, k) a simulation's bodies, for the n-body page
 //   Dust.roll, .drop, .peek for the die, the ad blocker's board and /wallpapers/
@@ -52,7 +53,7 @@
   if (!gl || !readable()) {
     plain();
     window.Dust = { ok: false, has, names };
-    for (const k of ['show', 'light', 'hold', 'peek', 'remake', 'bodies', 'roll', 'drop', 'room', 'dim', 'settle', 'warm', 'swipe', 'near']) window.Dust[k] = () => {};
+    for (const k of ['show', 'light', 'hold', 'peek', 'remake', 'bodies', 'roll', 'drop', 'room', 'dim', 'settle', 'warm', 'swipe', 'near', 'under']) window.Dust[k] = () => {};
     return;
   }
   document.body.prepend(canvas);
@@ -287,6 +288,7 @@
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
   const SIZE = { '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const PUSH = { '/glare/': 0, elsewhere: 0.05 }; // how hard the pointer pushes the dots, where it isn't 1: the small shapes came apart under it
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
@@ -605,6 +607,20 @@
     for (let el = pointedAt?.isConnected && pointedAt; el; el = dusty({ target: el.parentElement })) if (light(namesOf(el))) return;
     light(held?.names, held?.rest);
   }
+  // the other way round: the name of the part at a point of the window (of those that stand still). One dot in forty is enough to tell
+  let seenFrom = null; // how the last frame was turned, and where it was
+  function under(x, y) {
+    if (!seenFrom || !shape?.pieces) return null;
+    const [mx, my] = toDust(x, y), [view, at] = seenFrom, { place, pieces, names: known } = shape;
+    let near = 0.09 ** 2, hit = 0;
+    for (let i = 0; i < N; i += 40) {
+      if (!pieces[i]) continue;
+      const q = (k) => (view[k] * place[i * 4] + view[k + 3] * place[i * 4 + 1] + view[k + 6] * place[i * 4 + 2]) * size + at[k], z = 3.2 / (3.2 - q(2));
+      const far = (q(0) * z - mx) ** 2 + (q(1) * z - my) ** 2;
+      if (far < near) { near = far; hit = pieces[i]; }
+    }
+    return [...known].find(([, n]) => n === hit)?.[0] || null;
+  }
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
   document.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) pointAt(e); });
   document.addEventListener('focusout', (e) => { if (!tapped || pointedAt?.contains(e.target)) pointAt(); });
@@ -877,10 +893,11 @@
     const view = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || SWAY)(T)));
     const room = isWord && shape.room, mid = room ? [room.x, room.y, -Math.abs(view[2]) * room.w / 2] : [0, 0, 0];
     const at = offset.map((v, i) => v + (mid[i] - view[i] * mid[0] - view[i + 3] * mid[1]) * size); // a word turns round its own middle, and steps back so that no letter leaves the window
+    seenFrom = [view, at];
     const [part1 = STILL, part2 = STILL, part3 = STILL] = PART[scene]?.(T) || [];
 
     // every dot a step further, from one buffer into the other
-    move({ dt, T, age, size, jump, view, part1, part2, part3, offset: at, wind, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), mouse && !drag && scene !== '/glare/' ? 1 : 0] });
+    move({ dt, T, age, size, jump, view, part1, part2, part3, offset: at, wind, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), mouse && !drag ? PUSH[scene] ?? 1 : 0] });
     jump = 0;
     gl.bindVertexArray(arrays[read]);
     gl.enable(gl.RASTERIZER_DISCARD);
@@ -932,7 +949,7 @@
 
   window.Dust = {
     ok: true,
-    has, names, show, warm, settle, light, peek, near,
+    has, names, show, warm, settle, light, peek, near, under,
     bodies,
     remake,
     hold: (names, rest) => { held = names && { on: asked, names, rest }; if (!names || !pointedAt?.isConnected) relight(); }, // stays lit while nothing is pointed at

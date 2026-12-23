@@ -740,6 +740,12 @@
       [...notifyStack.children].find((x) => x.textContent === n.textContent)?.remove(); // said again, not twice
       while (notifyStack.children.length >= 3) notifyStack.firstElementChild.remove(); // never more than three on screen
       notifyStack.appendChild(n);
+      // where words on the home page reach that high, it stands beside them, over the dust
+      notifyStack.style.right = notifyStack.style.maxWidth = '';
+      const words = roomy() && !page && !openOverlayEl() && home?.querySelector('.ws.is-active .side-r > .in'), free = words && Desk.homeRoom?.();
+      if (!free || notifyStack.getBoundingClientRect().bottom + 6 < words.getBoundingClientRect().top) return;
+      notifyStack.style.right = `${(innerWidth - free.right) / zoom()}px`;
+      notifyStack.style.maxWidth = `${(free.right - free.left) / zoom()}px`;
     });
     const dismiss = () => {
       if (n.classList.contains('is-leaving')) return;
@@ -1265,6 +1271,7 @@
     root.classList.toggle('bare', on);
     Dust.settle();
     unsay?.();
+    if (on) notifyStack.querySelectorAll('.notify').forEach((n) => n.click());
     unsay = on ? notify({ app: 'just the dust', body: 'f brings the words back', timeout: 2600 }) : null; // the bar is gone too
   }
 
@@ -1313,7 +1320,7 @@
 
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     since, sinceData, seenUpdated, sawUpdated, stats, file,
-    reduceMotion, roomy, zoom, wide, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
+    reduceMotion, roomy, zoom, wide, notify, bare, openLauncher, openKeys, openWallpapers, copyWallLink,
     SITE: { PROJECTS, RESEARCH, PAGES },
     visit, markSection, sectionIn, stay, slips, copy, copyAddress,
     overlayOpen: () => !!(openOverlayEl() || document.querySelector('dialog[open], .lightbox.visible')),

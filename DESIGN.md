@@ -26,6 +26,7 @@ What a script can ask for:
 
 | Call | What it does |
 |---|---|
+| `Dust.under(x, y)` | which named part is at that point of the window: pointing at one of the small shapes in elsewhere marks its row |
 | `Dust.hold(names)` | keeps parts lit while something is open (a day's popup) or switched on (the GPS fix), until the shape changes |
 | `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
 | `Dust.roll()` `Dust.drop()` `Dust.peek()` | the die, the ad blocker's board and the wallpapers page |
@@ -133,7 +134,7 @@ From the project or the world:
 - **Terminal:** output lines are `.term-o` (`.dim`, `.err`), names you can click are `.term-link`.
 - **Tools in the about section:** the results come from `#stack-map`. An entry is only there if the project's own page says it uses that tool.
 - **Wallpaper picker:** its backdrop is see-through, so picking one recolours the site visibly behind it. The page hears `wallpaper-change`. `window.__wall` at the end of `theme.js` is what other scripts use.
-- **Notifications:** `Desk.notify({ app, title, body, timeout })`, top right.
+- **Notifications:** `Desk.notify({ app, title, body, timeout })`, top right, or over the dust where words on the home page reach that high.
 
 ## Rules of thumb
 

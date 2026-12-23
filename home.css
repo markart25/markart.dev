@@ -77,7 +77,7 @@ html:not(.desk).reading :where(main).home { display: none; }
 .desk .go-hi { display: none; } /* on a phone "contact" is ten screens down, and out of sight in the bar */
 @media (max-width: 24em) { .ws-home .go > a { padding-inline: 0.7rem; } } /* the three on one line */
 :where(main).home .in > .hello-hint { margin-top: 16px; }
-.hello-hint { color: var(--muted-soft); font-size: 0.875rem; }
+.hello-hint { color: var(--muted-soft); font-size: 0.875rem; white-space: nowrap; }
 .hello-hint [data-key] { cursor: pointer; transition: color 0.2s; }
 .hello-hint [data-key]:hover { color: var(--text); }
 html:not(.desk) .hello-hint { display: none; }
@@ -424,16 +424,17 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .desk .ws-elsewhere .in > .ew { margin-top: 18px; }
 .ew .rrow { display: grid; grid-template-columns: 7.75rem 1fr; gap: 0 14px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--border); transition: border-color 0.2s; color: var(--text); text-decoration: none; }
 .ew .r-title { grid-area: 1 / 1; color: var(--c); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.025em; transition: transform 0.3s var(--ease-out); }
-.ew .rrow:hover { border-top-color: var(--c, var(--accent)); }
-.ew .rrow:hover .r-title { transform: translateX(5px); }
+.ew .rrow:is(:hover, .is-on) { border-top-color: var(--c, var(--accent)); } /* is-on: its small shape in the dust is pointed at */
+.ew .rrow:is(:hover, .is-on) .r-title { transform: translateX(5px); }
+html:has(.rrow.is-on) #dust:not(:active) { cursor: pointer; }
 .ew .r-new { grid-area: 2 / 1; margin: 0; } /* under the name: a line of its own pushed the last pages off the screen */
 .ew .r-q { grid-column: 2; }
 .ew .r-more { grid-column: 2; display: grid; color: var(--muted); font-size: 0.84375rem; line-height: 1.4; }
 .ew .r-more > * { grid-area: 1 / 1; transition: opacity 0.2s; }
 .e-peek { opacity: 0; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* a little tighter, or "home server" is cut off */
 .e-peek > span + span::before { content: " · "; }
-.ew .rrow:is(:hover, :focus-visible) .r-more:has(.e-peek) .r-tags { opacity: 0; }
-.ew .rrow:is(:hover, :focus-visible) .e-peek { opacity: 1; }
+.ew .rrow:is(:hover, :focus-visible, .is-on) .r-more:has(.e-peek) .r-tags { opacity: 0; }
+.ew .rrow:is(:hover, :focus-visible, .is-on) .e-peek { opacity: 1; }
 
 /* =====================================================================
    7 · contact

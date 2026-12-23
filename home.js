@@ -267,7 +267,7 @@
   // the keys named under the buttons work with the mouse too
   main.querySelector('.hello-hint').addEventListener('click', (e) => {
     const key = e.target.closest('[data-key]')?.dataset.key;
-    ({ scroll: () => step(1), t: Desk.focusTerminal, '/': Desk.openLauncher, '?': Desk.openKeys })[key]?.();
+    ({ scroll: () => step(1), t: Desk.focusTerminal, '/': Desk.openLauncher, f: () => Desk.bare(true), '?': Desk.openKeys })[key]?.();
   });
 
   // small screens: the section you have scrolled to
@@ -304,6 +304,28 @@
     if (a && Desk.roomy()) become(a, 0);
   });
   for (const gone of ['pointerleave', 'focusout']) ew.addEventListener(gone, () => become(null, 500));
+  // its nine small shapes are the pages too: point at one and its row answers, click it and the page opens
+  const rows = [...ew.children];
+  let small = null, press = [0, 0];
+  const onDust = (e) => Desk.roomy() && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
+  const rowAt = (e) => { const name = steps[cur]?.section.id === 'elsewhere' && onDust(e) && Dust.under(e.clientX, e.clientY); return rows.find((a, i) => name === `row-${i}`) || null; };
+  const point = (a) => {
+    if (a === small) return;
+    small?.classList.remove('is-on');
+    a?.classList.add('is-on');
+    small = a;
+    Dust.hold(a && [`row-${rows.indexOf(a)}`]);
+  };
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) point(rowAt(e)); });
+  addEventListener('ws:switch', () => point(null));
+  addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY]; });
+  addEventListener('click', (e) => {
+    if (!onDust(e) || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return; // the end of a drag
+    if (root.classList.contains('bare')) { Desk.bare(false); return; }
+    const a = rowAt(e);
+    point(null);
+    a?.click();
+  });
 
   /* ------------------------------------------------------------------
      A year of commits along the bottom, from /contributions.json
@@ -497,13 +519,11 @@
     body: matchMedia('(pointer: coarse)').matches ? 'swipe to go on, tap a name to open it.' : `scroll to go on${Dust.ok ? ', drag a shape to turn it' : ''}${steps[cur]?.section.id === ids[0] ? '' : ', press ? for every shortcut'}.`,
     timeout: 9000,
   }));
-  if (!seen && !Desk.arriveAt && Desk.roomy()) {
-    soon = setTimeout(hello, 2600);
-    // once you have gone on it is old news, and it would lie over what you went to
-    const done = () => { clearTimeout(soon); bye?.(); };
-    addEventListener('ws:switch', done, { once: true });
-    document.addEventListener('page', done, { once: true });
-  }
+  // once you have gone on it is old news, and it would lie over what you went to
+  const done = () => { clearTimeout(soon); if (Desk.roomy()) bye?.(); };
+  addEventListener('ws:switch', done);
+  document.addEventListener('page', done);
+  if (!seen && !Desk.arriveAt && Desk.roomy()) soon = setTimeout(hello, 2600);
 
   /* ------------------------------------------------------------------
      Since you were last here. The browser remembers when you last opened
@@ -562,7 +582,7 @@
     });
     if (!announce || (!lines.length && !pages)) return;
     lines.sort((a, b) => b[0] - a[0]);
-    const body = [...lines.slice(0, 3).map((l) => l[1]), lines.length > 3 ? `and ${plural(lines.length - 3, 'more project')}` : '', pages ? `${plural(pages, 'page')} updated` : ''].filter(Boolean).join('\n');
-    setTimeout(() => Desk.notify({ app: 'welcome back', title: `since ${when}`, body, timeout: 9000 }), 1400);
+    const body = [...lines.slice(0, 3).map((l) => l[1]), lines.length > 3 ? `and ${plural(lines.length - 3, 'more project')}` : '', pages ? `${plural(pages, 'page')} updated` : ''].filter(Boolean).join(' · ');
+    setTimeout(() => { bye = Desk.notify({ app: `welcome back · since ${when}`, body, timeout: 9000 }); }, 1400);
   })();
 })();

@@ -51,7 +51,6 @@
     host.querySelector('[data-says]').textContent = `Row ${row} is the one where every block matches its label.`;
   }
   buttons.forEach((b) => b.addEventListener('click', () => draw(b.value)));
-  host.hidden = false;
   draw('A');
   document.fonts?.ready.then(() => draw(buttons.find((b) => b.getAttribute('aria-pressed') === 'true').value)); // once the site's font is here
 })();
@@ -103,6 +102,5 @@
     if (matchMedia('(hover: hover)').matches && host.matches(':hover, :focus-within')) window.Dust?.light?.([part]);
   }
   picks.forEach((p, i) => { STATES.forEach(([name], n) => p.add(new Option(name, n))); p.value = [0, 0, 7][i]; p.addEventListener('change', judge); });
-  host.hidden = false;
   judge();
 })();

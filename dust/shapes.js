@@ -1124,7 +1124,7 @@ window.DustShapes = (() => {
       const n = SMALL.length, spot = (i, out, deep) => { const a = i / n * TAU; return [Math.sin(a) * out, Math.cos(a) * out, Math.sin(a * 2) * deep]; };
       const colour = (i) => (i + 1) % 5 / 4; // as its line in the list
       return build([
-        ...SMALL.map((small, i) => { const c = spot(i, 0.82, 0.2); return [9, () => { const p = small(); dot(c[0] + p[0] * 0.2, c[1] + p[1] * 0.2, c[2] + p[2] * 0.2, colour(i), p[3] || 1, 0.1); }]; }),
+        ...SMALL.map((small, i) => { const c = spot(i, 0.82, 0.2); return [9, () => { const p = small(); piece = named(`row-${i}`); dot(c[0] + p[0] * 0.2, c[1] + p[1] * 0.2, c[2] + p[2] * 0.2, colour(i), p[3] || 1, 0.1); }]; }),
         [6, () => { const i = upTo(n); dot(...strand(spot(i, 0.3, 0), spot(i, 0.56, 0.14), 0.003), colour(i), 0.7); }],
         [6, () => { const k = between(-1, 1), a = rnd() * TAU, r = 0.025; dot(k * 0.16 + Math.cos(a) * r, Math.sin(k * 3.6) * -0.055 + Math.sin(a) * r, between(-0.05, 0.05), 0.5 + k * 0.5, 1.2, 0.15); }],
       ]);
