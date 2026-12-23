@@ -57,6 +57,7 @@ html:not(.desk) .side:last-of-type { padding-bottom: 3rem; background: linear-gr
 html:not(.desk) .side:first-of-type:last-of-type { background: linear-gradient(transparent, var(--bg) 3rem calc(100% - 3rem), transparent); }
 html:not(.desk) .in { max-width: 40rem; margin: 0 auto; }
 html:not(.desk) .in > * + * { margin-top: 1.8rem; }
+html:not(.desk) .about-body > p { margin-top: 1rem; }
 html:not(.desk).reading :where(main).home { display: none; }
 @media (min-width: 45em) { html:not(.desk) .contrib-wrapper { max-width: none; } }
 
@@ -267,6 +268,10 @@ html:not(.desk) .pv-title { font-size: 2.5rem; }
 /* =====================================================================
    5 · activity
    ===================================================================== */
+/* stacked, the year comes before the long list of pushes, which ends the section */
+html:not(.desk) .ws-activity { display: flex; flex-direction: column; }
+html:not(.desk) .ws-activity .side-b { padding-bottom: 1.8rem; background: var(--bg); }
+html:not(.desk) .ws-activity .side-r { order: 1; padding-bottom: 3rem; background: linear-gradient(var(--bg) calc(100% - 3rem), transparent); }
 .desk .ws-activity { --lw: min(27vw, 24.375rem); --rw: min(27vw, 24.375rem); }
 .desk .ws-activity :is(.side-l, .side-r) { bottom: var(--graph-h, 236px); }
 .gn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
@@ -500,7 +505,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .ew .rrow > * { grid-column: 1; }
   .e-peek { display: none; }
   .ew .r-tags { opacity: 1 !important; }
-  .contact-row { grid-template-columns: 4.625rem 1fr auto; font-size: 1rem; }
+  .contact-row { grid-template-columns: clamp(4.625rem, 23vw, 5.125rem) 1fr auto; font-size: 1rem; } /* in line with the form under it */
   .cr-act { font-size: 0.875rem; }
 }
 @media (prefers-reduced-motion: reduce) { .contrib-cell, .cl-reveal, .cl-axis { animation: none !important; } }

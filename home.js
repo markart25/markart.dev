@@ -137,11 +137,11 @@
      Where the dust goes
      ------------------------------------------------------------------ */
   const year = document.getElementById('year');
-  const GAP = 0.44; // of the window's height, above each section on small screens
   Desk.homeRoom = (name) => {
     const section = (steps[cur] || steps[0]).section, top = bar.getBoundingClientRect().height;
     if (!Desk.roomy()) {
-      const y = section.getBoundingClientRect().top, tall = innerHeight * GAP;
+      // the gap above the words, measured: innerHeight grows when a phone's address bar slides away, the gap doesn't
+      const y = section.getBoundingClientRect().top, tall = section.firstElementChild.getBoundingClientRect().top - y;
       // drawn a little longer than you see it, or the last piece of it stays behind
       return y + tall < -innerHeight * 0.6 || y > innerHeight ? null : { left: 14, top: y + top + 8, right: innerWidth - 14, bottom: y + tall };
     }
@@ -243,10 +243,8 @@
     else if (k === 'End') go(steps.length - 1);
   });
 
-  const choose = (i) => {
-    if (steps[i].section === steps[cur].section) show(i);
-    else { pick(steps[i]); last[steps[i].section.id] = steps[i].shape; } // small screens: a list you can see before its section counts as reached
-  };
+  // small screens: a list you can see before its section counts as reached
+  const choose = (i) => { const { section, shape } = steps[i]; if (section === steps[cur].section) show(i); else { pick(steps[i]); last[section.id] = shape; rise(section.querySelector('.pv.is-shown')); } };
   main.addEventListener('click', (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     const row = e.target.closest('.prow');

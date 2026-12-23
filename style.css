@@ -182,6 +182,9 @@ html:not(.desk) .bar-nav a { flex: none; position: relative; }
 html:not(.desk) .bar-nav a::after { content: ""; position: absolute; inset: -9px 0; } /* easier to hit than it looks */
 html:not(.desk) :is(.bar-clock, .bar-logo span) { display: none; }
 html:not(.desk) .bar-mod { padding: 0 7px; }
+html:not(.desk) :is(.bar-logo, .bar-mod) { position: relative; }
+html:not(.desk) :is(.bar-logo, .bar-mod)::after { content: ""; position: absolute; inset: -9px 0; }
+html:not(.desk) .bar-logo::after { inset: -9px -8px -9px -14px; }
 @media (max-width: 28.75em) { .wc-dots b:nth-child(even) { display: none; } }
 
 /* words out of the way (f) */
@@ -236,6 +239,7 @@ html.desk .doc-toc { display: block; position: fixed; z-index: 21; left: var(--m
 .doc-foot { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; margin-top: 3.2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.84375rem; color: var(--muted-soft); }
 .doc-foot a { color: var(--muted); }
 html:not(.desk) .doc { padding-bottom: 5.2rem; } /* room for the button back to the top */
+@media (max-width: 26.6875em) { .doc-foot > span:nth-child(2) { flex: 1 0 60%; } } /* the two links share a line, not one and one */
 
 /* ---------- The words ---------- */
 article { font-size: 1.03125rem; line-height: 1.62; }
@@ -246,6 +250,7 @@ article h1 { font-size: clamp(2.4rem, 4.6vw, 4.1rem); line-height: 1; letter-spa
 article h2 { margin: 2.9rem 0 0.8rem; font-size: 1.55rem; color: var(--c, var(--accent)); scroll-margin-top: 1.4rem; transition: color 0.7s; }
 article h2.is-landed { color: var(--text); transition-duration: 0.1s; }
 article h3 { margin: 1.8rem 0 0.5rem; font-size: 1.12rem; letter-spacing: -0.02em; }
+html:not(.desk) .meta { text-wrap: balance; } /* not "4 min read" by itself */
 html:not(.desk) :is(article h2, article .anchor) { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .anchor { scroll-margin-top: 1.4rem; }
 /* a link to the section, shown when you point at the heading (desk.js) */
@@ -326,6 +331,9 @@ html.desk .stat-tiles:has(> :nth-child(6):last-child) { grid-template-columns: r
 :is(.compare-table, .sigs-table) :is(th, td) { padding: 0.55rem 1rem 0.55rem 0; border-top: 1px solid var(--border); text-align: left; vertical-align: top; font-weight: 400; }
 :is(.compare-table, .sigs-table) thead th { border-top: 0; color: var(--muted-soft); font-size: 0.84375rem; }
 div.compare-table { overflow-x: auto; }
+/* stacked, one with more to its right fades out there until you have slid to the end; one that fits has nothing to slide, so no fade */
+@supports (animation-timeline: scroll()) { html:not(.desk) div.compare-table { animation: more-right linear both; animation-timeline: scroll(self inline); } }
+@keyframes more-right { from, 75% { mask: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent) 0 0 / 100% 100% no-repeat; } to { mask: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent) 0 0 / calc(100% + 2.6rem) 100% no-repeat; } }
 .compare-table table { width: 100%; border-collapse: collapse; }
 .compare-table :is(th, td):last-child { padding-right: 0; }
 .compare-table tbody th { font-weight: 600; }
@@ -709,6 +717,7 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem) !important; }
   .doc-foot > span:last-child, .hello-hint, .launch-foot { display: none; } /* keyboard hints mean nothing here */
   html.desk .tl-list li { line-height: 1.5rem; } html:not(.desk) .tl-list li { line-height: 1.8; } .sol-link, .repo-page { padding-block: 4px; } /* room for a thumb */
+  :is(.site-foot, .doc-foot) a { padding-block: 8px; margin-block: -8px; }
 }
 /* Windows' high contrast: what says something with colour keeps its own */
 @media (forced-colors: active) {
