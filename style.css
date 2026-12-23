@@ -702,8 +702,6 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
 @media (hover: hover) { .lb-step:hover { background: var(--surface-strong); } }
 .lb-one .lb-step, .real .lb-foot { display: none; }
 
-.copy-toast { position: fixed; left: 50%; bottom: 1.6rem; z-index: 330; transform: translate(-50%, 1rem); padding: 0.6rem 1rem; border-radius: 8px; background: var(--bg-elev); font-size: 0.90625rem; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.35s var(--ease-out); }
-.copy-toast.visible { opacity: 1; transform: translate(-50%, 0); }
 .to-top { position: fixed; right: 24px; bottom: 24px; z-index: 70; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); cursor: pointer; opacity: 0; transform: translateY(10px); visibility: hidden; transition: opacity 0.25s, transform 0.35s var(--ease-out), background-color 0.2s, visibility 0s 0.25s; }
 .to-top.visible { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 :is(.bare, body:has(:is(input:not([type="range"]), textarea):focus)) .to-top { opacity: 0; pointer-events: none; } /* not over what you are typing */
@@ -748,7 +746,7 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
   :is(.bar-nav a[aria-current], .seg button[aria-pressed="true"], .launch-item[aria-selected="true"], .wgd-tabs .win-btn[aria-selected="true"]),
   :is(.prow, .doc-toc a, .ls-states li)::before, .cal-days [data-level] { forced-color-adjust: none; }
   .ent-heat span { color: CanvasText; }
-  :is(.btn-primary, .btn-ghost, .demo-btn, .win-btn, .to-top, .lb-close, .overlay .win, .wg-dialog, .notify, .day-pop, .copy-toast) { border: 1px solid; } /* their fill is gone */
+  :is(.btn-primary, .btn-ghost, .demo-btn, .win-btn, .to-top, .lb-close, .overlay .win, .wg-dialog, .notify, .day-pop) { border: 1px solid; } /* their fill is gone */
   :is(.wp-item.is-current .wp-name, .wg-item.is-current .wg-name, .tool[aria-pressed="true"] .tool-name, .demo-btn[aria-pressed="true"]) { text-decoration: underline; } /* and so is the ring or line that marked these */
 }
 /* =====================================================================

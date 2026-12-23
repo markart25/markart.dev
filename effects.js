@@ -15,41 +15,19 @@
   initKonami();
 })();
 
-/* ---------- Copy-to-clipboard with a toast ---------- */
+/* ---------- Copy-to-clipboard ---------- */
 function initCopyToClipboard(root) {
   const items = root.querySelectorAll('.js-copy[data-copy]');
   if (!items.length || !navigator.clipboard) return;
-
-  let toast = null;
-  const showToast = (msg) => {
-    if (window.Desk?.notify) {
-      const ok = msg.startsWith('copied');
-      window.Desk.notify({ app: 'clipboard', title: ok ? 'copied to clipboard' : 'copy failed', body: ok ? msg.replace(/^copied · /, '') : '', timeout: 2600 });
-      return;
-    }
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.className = 'copy-toast';
-      toast.setAttribute('role', 'status');
-      document.body.appendChild(toast);
-    }
-    toast.textContent = msg;
-    toast.classList.add('visible');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => toast.classList.remove('visible'), 1800);
-  };
 
   const copyFrom = async (el, e) => {
     const text = el.dataset.copy;
     if (!text) return;
     // Prevent the mailto: navigation when clicking the email row
     if (e) e.preventDefault();
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('copied · ' + text);
-    } catch {
-      showToast('copy failed');
-    }
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+    window.Desk?.notify?.({ app: 'clipboard', title: ok ? 'copied to clipboard' : 'copy failed', body: ok ? text : '', timeout: 2600 });
   };
 
   items.forEach(el => {
@@ -178,7 +156,7 @@ function initKonami() {
   const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
   let i = 0;
   document.addEventListener('keydown', (e) => {
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const k = e.key?.length === 1 ? e.key.toLowerCase() : e.key; // picking a filled-in address sends one without a key
     if (k === seq[i]) {
       i++;
       if (i === seq.length) { triggerKonami(); i = 0; }

@@ -263,14 +263,14 @@
       page = { path, el };
       moving = false;
       runScripts(inside.filter((s) => !s.type || s.type === 'text/javascript'), el);
+      scrollBack(); // from the top, whatever becomes of the #part or the words
       start(page, { words, part });
       runScripts(scripts, el);
       enter(el, beside);
       if (pop && typeof history.state?.y === 'number') scrollBack(history.state.y);
-      else if (!page.landed) scrollBack();
       if (pop && was) { // the keys go on from the link you left by, as on the home page. Previous and next come with their script
         const seen = (a) => { const b = a.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
-        const resume = () => requestAnimationFrame(() => { if (document.activeElement?.matches('.win-scroll')) [...el.querySelectorAll(`a[href="${was}"]`)].find(seen)?.focus({ preventScroll: true }); });
+        const resume = () => requestAnimationFrame(() => { if (document.activeElement?.matches('[tabindex="-1"]')) [...el.querySelectorAll(`a[href="${was}"]`)].find(seen)?.focus({ preventScroll: true }); });
         resume();
         el.addEventListener('load', resume, { capture: true, signal: page.stop.signal });
       }
@@ -296,6 +296,7 @@
   function leave(slide) {
     if (!page) return;
     const { el, stop } = page;
+    document.querySelector('.lightbox.visible .lb-close')?.click(); // its picture goes with it
     restingOn = '';
     stop?.abort();
     el.querySelectorAll('script').forEach((s) => nowhere.adoptNode(s)); // one still on its way must not run on the next page
@@ -308,7 +309,7 @@
   }
   function enter(el, beside) {
     if (reduceMotion.matches || !el.animate) return;
-    if (!beside && roomy()) { slide = el.animate([{ transform: 'translateX(103%)' }, { transform: 'none' }], SLIDE); steady(el); }
+    if (!beside && roomy()) { slide = el.animate([{ transform: 'translateX(103%)' }, { transform: 'none' }], SLIDE); slide.finished.then(() => Dust.settle(), () => {}); steady(el); }
     else el.querySelector('.doc, .err-body')?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
   }
 
@@ -365,10 +366,10 @@
 
   // Close the open page. Back is really "back" if that is where you came from
   function closePage() {
-    if (!page) return;
+    if (!page || moving) return; // the second click of a double click would go back twice
     if (alone) { location.href = `/?ws=${body.dataset.ws || 'home'}`; return; }
     const from = history.state?.from;
-    if (from && (from === 'home' || from === body.dataset.back)) { history.back(); return; }
+    if (from && (from === 'home' || from === body.dataset.back)) { saveScroll(); moving = true; history.back(); return; }
     visit(history.state?.at ? `/?ws=${history.state.at}` : body.dataset.back || `/?ws=${body.dataset.ws || sectionFor(clean(page.path))}`);
   }
 
@@ -431,7 +432,7 @@
     if (path === '/' && !page) {
       stay();
       if (location.hash && !sectionNamed(location.hash.slice(1))) return; // the skip link, say: the browser has gone there itself
-      Desk.home?.show(Desk.sectionIn(new URL(location.href)) || 'home', { item: history.state?.item });
+      Desk.home?.show(Desk.sectionIn(new URL(location.href)) || 'home', { item: history.state?.item, y: history.state?.y });
       return;
     }
     if (page && path === clean(page.path)) {
@@ -473,7 +474,9 @@
     Dust.show(shapeFor(el, p.path));
     // so Space and Page Down scroll it right away
     if (scroller) { scroller.setAttribute('role', 'region'); scroller.setAttribute('aria-label', el.querySelector('h1')?.textContent.trim() || document.title); }
-    if (scroller && (roomy() ? !first || !location.hash : !first)) scroller.focus({ preventScroll: true });
+    if (scroller && (roomy() ? !first || !location.hash : !first)) {
+      if (openOverlayEl()) lastFocus = scroller; else scroller.focus({ preventScroll: true }); // you may be typing in the search
+    }
 
     const prog = el.querySelector('.win-progress');
     const fill = prog && onScroll(() => {
@@ -534,7 +537,7 @@
       const t = find(hash);
       unfold(t);
       if (typeof y === 'number') scrollBack(y); else t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-      if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); } // so the keys go on from there
+      if (t) keysTo(t);
       light(t?.id);
     };
     // { and }: the heading before or after the one at the top, or the one you just went to
@@ -552,6 +555,7 @@
       if (late) {
         unfold(late);
         late.scrollIntoView();
+        if (!openOverlayEl()) keysTo(late);
         // again once fonts and pictures have settled, unless the reader has moved on
         let moved = false;
         for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { moved = true; }, { once: true, passive: true, signal });
@@ -560,7 +564,6 @@
       }
       light(here);
     }
-    p.landed = !!(words || (here && find(here)));
     if (words) showWords(article || el, words, part);
     el.addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="#"]:not(.h-link)');
@@ -652,11 +655,14 @@
     setTimeout(() => Dust.settle(), 60);
   }
 
+  // the next Tab goes on from here
+  const keysTo = (t) => { if (t.tabIndex < 0) t.tabIndex = -1; t.focus({ preventScroll: true }); };
+
   // Search found these words in a page that was swapped in, where the browser's
   // own #:~:text= doesn't work: scroll to them and light them up
   let foundFor = 0;
   function showWords(el, words, part) {
-    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('script, style, noscript, [hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const nodes = [];
     let all = '';
     while (walk.nextNode()) {
@@ -673,7 +679,7 @@
     const from = h ? nodes.findIndex(([n]) => h.contains(n)) : 0, low = all.toLowerCase(), w = words.toLowerCase();
     let at = anywhere(low.slice(Math.max(0, from)), w); // "LED", not the end of "scheduled"
     at = at < 0 ? anywhere(low, w) : at + Math.max(0, from);
-    if (at < 0) return;
+    if (at < 0) { if (h) for (const ms of [0, 300]) setTimeout(() => h.scrollIntoView(), ms); return; }
     for (let d = nodes[at][0].parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     const range = document.createRange(), last = nodes[at + words.length - 1];
     range.setStart(...nodes[at]);
@@ -685,6 +691,7 @@
     }
     const go = () => range.startContainer.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' });
     go();
+    keysTo(range.startContainer.parentElement);
     setTimeout(go, 300);
   }
 
@@ -743,7 +750,7 @@
     const ov = document.createElement('div');
     ov.className = 'overlay';
     ov.innerHTML = `<div class="win" role="dialog" aria-modal="true" aria-label="${label}">${inner}</div>`;
-    ov.addEventListener('mousedown', (e) => { if (e.target === ov) closeOverlay(ov); });
+    ov.addEventListener('mousedown', (e) => { if (e.target === ov) { e.preventDefault(); closeOverlay(ov); } }); // or the click takes the focus it gives back
     body.appendChild(ov);
     overlays.push(ov);
     return ov;
@@ -1217,7 +1224,7 @@
     }
     if (e.key === 'Escape' && !alone && typing(e.target) && !e.defaultPrevented && !e.isComposing) { e.target.blur(); return; } // out of the box: the keys are the page's again
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
-    // nothing has the keys (you came by a link to a #part, or f hid what had them): they are for the page
+    // nothing has the keys (you clicked the dust, or f hid what had them): they are for the page
     if (page && roomy() && e.target === body && /^( |Arrow|Page|Home|End)/.test(e.key)) page.el.querySelector('.win-scroll')?.focus({ preventScroll: true });
     if (e.key === '?') { e.preventDefault(); openKeys(); return; }
     if (e.key === 'W') { e.preventDefault(); openWallpapers(); return; }

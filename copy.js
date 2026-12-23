@@ -12,7 +12,7 @@
   btn.textContent = 'copy';
   wrap.appendChild(btn);
 
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     const code = pre.querySelector('code');
     const say = (text, ok) => {
       btn.textContent = text;
@@ -22,7 +22,8 @@
         btn.classList.remove('copied');
       }, 2000);
     };
-    navigator.clipboard.writeText((code ?? pre).textContent.trim())
-      .then(() => say('copied!', true), () => say('couldn’t copy', false));
+    let ok = false;
+    try { await navigator.clipboard.writeText((code ?? pre).textContent.trim()); ok = true; } catch {}
+    say(ok ? 'copied!' : 'couldn’t copy', ok);
   });
 });
