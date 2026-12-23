@@ -603,13 +603,16 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 .launch-item[aria-selected="true"], .launch-item[aria-selected="true"] > * { background: var(--accent); color: var(--on-accent); }
 .launch-item.launch-text { grid-template-columns: 5.4rem 1fr; row-gap: 0.1rem; }
 .launch-text .li-desc { grid-column: 2; text-align: left; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; }
+.li-hit { font-weight: inherit; color: var(--accent); }
+.li-desc .li-hit { font-weight: 600; }
+.launch-item[aria-selected="true"] .li-hit { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .launch-empty { padding: 0.6rem 0.7rem 1rem; color: var(--muted); }
 .launch-foot { display: flex; gap: 1.2rem; padding: 0.6rem 1.2rem; border-top: 1px solid var(--border); color: var(--muted-soft); font-size: 13.5px; }
 .keys-list { list-style: none; margin: 0; padding: 0 1.2rem 0.6rem; overflow: auto; }
 .keys-list li { display: flex; align-items: center; gap: 0.35rem; padding: 0.34rem 0; border-top: 1px solid var(--border); font-size: 15px; color: var(--muted); }
 .keys-list li span { margin-left: auto; }
 .keys-hint { margin: 0; padding: 0.3rem 1.2rem 1rem; color: var(--muted-soft); font-size: 13.5px; }
-@media (max-height: 700px) { .overlay:not(.wp-overlay) { padding-top: 4vh; } html .overlay:not(.wp-overlay) .win { max-height: 92vh; } }
+@media (max-height: 700px) { .overlay:not(.wp-overlay) { padding-top: 4vh; } html .overlay:not(.wp-overlay) .win { max-height: min(92vh, calc(var(--seen, 100vh) - 4vh - 10px)); } }
 
 /* the picker stays see-through, so the colours can be seen changing behind it */
 .wp-overlay { background: none; align-items: flex-end; padding: 0; }
@@ -628,7 +631,7 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 .wp-foot { display: flex; align-items: center; gap: 0.6rem; flex: none; padding: 0.7rem 1.2rem; border-top: 1px solid var(--border); }
 .wp-hint { margin-left: auto; color: var(--muted-soft); font-size: 13.5px; }
 @media (pointer: coarse) { .wp-hint, .wp-random kbd, .wp-share kbd { display: none; } }
-@media (max-width: 560px) { .wp-grid { grid-template-columns: repeat(2, 1fr); } .launch-item, .launch-item.launch-text { grid-template-columns: 4.6rem 1fr; row-gap: 0; } .li-desc { grid-column: 2; text-align: left; } .overlay:not(.wp-overlay) { padding-top: 58px; } }
+@media (max-width: 560px) { .wp-grid { grid-template-columns: repeat(2, 1fr); } .launch-item, .launch-item.launch-text { grid-template-columns: 4.6rem 1fr; row-gap: 0; } .li-desc { grid-column: 2; text-align: left; } .overlay:not(.wp-overlay) { padding-top: 58px; } html .overlay:not(.wp-overlay) .win { max-height: min(38rem, calc(var(--seen, 100vh) - 68px)); } } /* --seen: what the keyboard leaves */
 
 .lightbox { position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center; padding: 3rem; background: color-mix(in oklab, var(--bg) 90%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .lightbox.visible { opacity: 1; pointer-events: auto; cursor: zoom-out; }

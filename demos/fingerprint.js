@@ -53,10 +53,12 @@
   body.textContent = '';
   for (const [name, value, what] of rows) {
     const tr = document.createElement('tr');
+    tr.dataset.dust = `ridge-${body.rows.length}`;
     const th = document.createElement('th'); th.scope = 'row'; th.textContent = name;
     const td = document.createElement('td'); td.textContent = value;
     const td2 = document.createElement('td'); td2.textContent = what;
     tr.append(th, td, td2); body.append(tr);
   }
   sum.textContent = hash(rows.map((r) => r[1]).join('|'));
+  window.Dust?.remake?.('/research/anti-fingerprinting/', { print: rows.map((r) => parseInt(hash(r[1]), 16)) }); // the print beside the page is drawn from these
 })();

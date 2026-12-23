@@ -25,14 +25,15 @@ What your browser gives away
 ----------------------------
   These are the surfaces from the list above, read from the browser you are
   using right now. It is all worked out on this page and shown only to you:
-  nothing is stored or sent anywhere. live · your browser computed here,
-  sent nowhere Surface What this browser reports What it is … needs
-  JavaScript – all eight answers hashed together No single row identifies
-  you. The combination can: the more of these that differ from other
-  people’s, the smaller the crowd you are in. A browser that resists
-  fingerprinting tries to give everyone the same answers, so open this page
-  in one (Tor Browser, Mullvad Browser, or Firefox with resistFingerprinting
-  on) and compare the rows.
+  nothing is stored or sent anywhere. The fingerprint made of dust is drawn
+  from these eight answers, two ridges for each, so another browser gets
+  another print. live · your browser computed here, sent nowhere Surface
+  What this browser reports What it is … needs JavaScript – all eight
+  answers hashed together No single row identifies you. The combination can:
+  the more of these that differ from other people’s, the smaller the crowd
+  you are in. A browser that resists fingerprinting tries to give everyone
+  the same answers, so open this page in one (Tor Browser, Mullvad Browser,
+  or Firefox with resistFingerprinting on) and compare the rows.
 
 What it taught me
 -----------------

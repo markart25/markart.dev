@@ -140,7 +140,7 @@ window.DustShapes = (() => {
   };
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [];
+  let wall = null, land = null, days = [], shelf = [], print = null;
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim = 1, z = -0.55, clear, size) {
@@ -314,9 +314,14 @@ window.DustShapes = (() => {
         [9, hand(0.42, 0.03, 7, 0.75)],
         [10, hand(0.64, 0.024, 1, 0.9)],
         [5, hand(0.74, 0.008, 2, 1)],
-        [8, () => {
+        [9, () => {
+          const k = (rnd() * 144) | 0, a = (k + between(0.06, 0.94)) / 144 * TAU, r = between(0.95, 1.0);
+          piece = named(`rim-${k}`);
+          dot(Math.sin(a) * r, Math.cos(a) * r, fuzz() * 0.03, 1, 0.42, 0.12);
+        }],
+        [6, () => {
           const a = rnd() * TAU,
-            r = between(1, 1.3);
+            r = between(1.04, 1.3);
           dot(Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.12, rnd(), 0.45, 0.1);
         }],
       ]);
@@ -846,7 +851,10 @@ window.DustShapes = (() => {
           for (let i = 0; i < 17; i++) {
             g.strokeStyle = tint(i / 17, 1.1);
             const r = 20 + i * 36;
-            g.setLineDash(i % 3 ? [210 + i * 22, 26] : [120 + i * 16, 30, 60, 24]);
+            // on the page itself its breaks come from what this browser reports, two ridges to a row
+            const h = print?.[i >> 1], bits = (n) => ((h >>> (n + (i % 2) * 9)) & 7) / 7;
+            g.setLineDash(h !== undefined ? [60 + bits(0) * 220 + i * 9, 24, 34 + bits(3) * 150, 24 + bits(6) * 20] : i % 3 ? [210 + i * 22, 26] : [120 + i * 16, 30, 60, 24]);
+            g.lineDashOffset = h !== undefined ? (h >>> 18) % 300 : 0;
             g.beginPath();
             g.ellipse(W / 2, H * 0.47, r * 0.78, r, 0, Math.PI, TAU);
             g.lineTo(W / 2 + r * 0.78 + i * 3, H * 1.1);
@@ -862,17 +870,19 @@ window.DustShapes = (() => {
       return build([
         [96, () => {
           const [x, y, t, b] = p();
+          piece = named(`ridge-${Math.round(t * 17) >> 1}`);
           dot(x, y, 0.34 - x * x * 0.6 - y * y * 0.28 + fuzz() * 0.015, t, b, 0.15);
         }],
       ]);
     },
     '/research/tiny-lm/'() {
-      const L = [5, 8, 8, 5],
+      const L = [5, 8, 8, 5], LAYERS = ['embedding', 'block-1', 'block-2', 'block-3'],
         at = (l, i) => [(l - 1.5) * 0.62, (i - (L[l] - 1) / 2) * (1.7 / 8), Math.sin(l * 2 + i * 1.3) * 0.24];
       return build([
         [46, () => {
-          const l = (rnd() * 4) | 0,
-            p = ball(0.058, 0.3),
+          const l = (rnd() * 4) | 0;
+          piece = named(LAYERS[l]);
+          const p = ball(0.058, 0.3),
             c = at(l, (rnd() * L[l]) | 0);
           dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], l / 3, 1.35, 0.15);
         }],
@@ -881,6 +891,7 @@ window.DustShapes = (() => {
             a = (rnd() * L[l]) | 0,
             b = (rnd() * L[l + 1]) | 0,
             s = (a * 7 + b * 5 + l * 3) % 6;
+          piece = named(LAYERS[l + 1]); // what goes into a layer lights up with it
           dot(...strand(at(l, a), at(l + 1, b), 0.002), (l + 0.5) / 3, s ? 0.42 : 1.4);
         }],
       ]);
@@ -1058,19 +1069,32 @@ window.DustShapes = (() => {
     },
     // a shelf of books, one of them leaning
     '/shelf/'() {
-      const books = [];
-      let x = -0.83;
-      [[0.17, 1.02], [0.12, 0.86], [0.21, 1.1], [0.1, 0.78], [0.15, 0.95], [0.13, 1.06], [0.19, 0.84], [0.12, 0.98], [0.16, 0.9]].forEach(([w, h], i) => { books.push([x + w / 2, w, h, (i * 0.29) % 1, i === 8 ? 0.24 : 0]); x += w + (i === 7 ? 0.13 : 0.022); });
-      const share = books.reduce((s, b) => s + b[2] * (b[1] + 0.3), 0);
+      // what is on the page itself, each with its title on the spine: [thick, tall, deep] by kind
+      const SIZES = { book: [0.44, 1.14, 0.66], manga: [0.3, 0.9, 0.5] }, GAME = [0.27, 0.96, 0.62];
+      const wide = shelf.reduce((sum, it) => sum + (SIZES[it.kind] || GAME)[0] + 0.035, 0), k = Math.min(1.12, 1.66 / wide), lean = wide * k < 1.62 && shelf.length > 1 ? 0.17 : 0;
+      let x = -wide * k / 2 - lean * 0.45;
+      const things = shelf.map((it, i) => {
+        const [w, h, d] = (SIZES[it.kind] || GAME).map((v, j) => (j ? v : v * k)), words = it.title.split(' '), lines = [it.title], at = x + w / 2;
+        // a long title goes on two lines, cut where they come out most alike
+        if (it.title.length > 14 && words.length > 1) {
+          const cut = words.map((_, n) => n).slice(1).reduce((best, n) => { const f = (m) => Math.max(words.slice(0, m).join(' ').length, words.slice(m).join(' ').length); return f(n) < f(best) ? n : best; }, 1);
+          lines.splice(0, 1, words.slice(0, cut).join(' '), words.slice(cut).join(' '));
+        }
+        const long = h * 0.86, title = ink(long, w, (g, W, H) => {
+          g.textAlign = 'center';
+          g.font = '800 100px Onest';
+          const px = Math.min(...lines.map((l) => W / g.measureText(l).width), (H * 0.86) / lines.length / 100 / 0.95) * 100;
+          g.font = `800 ${px}px Onest`;
+          lines.forEach((l, n) => { g.fillStyle = tint(0, 1); g.fillText(l, W / 2, H / 2 + (n - (lines.length - 1) / 2) * px * 1.02); });
+        }, 1100);
+        x += w + 0.035 * k;
+        return { ...it, w, h, d, at, title, colour: [0.55, 0.95, 0.25, 0.75][i % 4], tip: i === shelf.length - 1 ? lean : 0 };
+      });
+      const put = (t, p, ...rest) => { const q = roll([p[0], p[1], p[2]], t.tip); piece = named(t.name); dot(q[0] + t.at + t.tip * 0.62, q[1] - 0.52 + t.tip * 0.02, q[2], ...rest); };
       return build([
-        ...books.map(([bx, w, h, colour, lean]) => [78 * h * (w + 0.3) / share, () => {
-          let p;
-          if (rnd() < 0.24) p = [between(-w / 2, w / 2) * 0.96, h * (rnd() < 0.5 ? 0.32 : 0.24) + fuzz() * 0.01, 0.33]; // the bands on the spine
-          else p = box(w, h, 0.64, 0.6);
-          p = roll([p[0], p[1] + h / 2, p[2]], lean);
-          dot(p[0] + bx + lean * 0.2, p[1] - 0.62, p[2], colour, p[2] > 0.31 ? 1.35 : 0.6, 0.1);
-        }]),
-        [16, () => { const p = box(1.94, 0.07, 0.8, 0.7); dot(p[0], p[1] - 0.665, p[2], 0.3, 0.85, 0.05); }],
+        ...things.map((t) => [40 / things.length * (t.w * t.h / 0.35) ** 0.5, () => { const [u, v] = t.title(); put(t, [v, t.h / 2 - u, t.d / 2 + 0.012], t.colour, 1.7, 0.12); }]), // read from the top down
+        ...things.map((t) => [40 / things.length, () => { const p = box(t.w, t.h, t.d, 0.62); put(t, [p[0], p[1] + t.h / 2, p[2]], t.colour, p[2] > t.d / 2 - 0.01 ? 0.85 : 0.5, 0.05); }]),
+        [15, () => { const p = box(1.94, 0.07, 0.8, 0.7); dot(p[0], p[1] - 0.555, p[2], 0.3, 0.85, 0.05); }],
       ]);
     },
     // a power button
@@ -1155,7 +1179,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days
     // of /contributions.json
-    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; },
-    ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : true),
+    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; },
+    ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : true),
   };
 })();

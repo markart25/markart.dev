@@ -37,7 +37,7 @@
     picture();
     document.addEventListener('wallpaper-change', picture);
     const nothing = () => {};
-    window.Dust = Object.assign(window.Dust || {}, { ok: false, has, names, show: nothing, light: nothing, hold: nothing, peek: nothing, roll: nothing, drop: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }); // the same object, if the context went away later: others hold on to it
+    window.Dust = Object.assign(window.Dust || {}, { ok: false, has, names, show: nothing, light: nothing, hold: nothing, peek: nothing, remake: nothing, roll: nothing, drop: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }); // the same object, if the context went away later: others hold on to it
   }
   // Words and pictures are turned into dots by reading a canvas. Tor Browser, and
   // Firefox with fingerprinting protection, answer that with made-up pixels
@@ -119,7 +119,7 @@
   precision lowp float; out vec4 c; void main() { c = vec4(0); }`;
   const DOTS = `#version 300 es
   layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=6) in float lit;
-  uniform float aspect, px, T, light, depth, glow;
+  uniform float aspect, px, T, light, depth, glow, rest;
   uniform vec4 quiet[5];
   out vec4 vColour;
   void main() {
@@ -131,7 +131,7 @@
     gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.) * (1. + lit * glow * .3);
     float a = mix(.8, .1, big) * (.82 + .18 * sin(T * (1. + seed.x * 2.) + seed.y * 6.3)) * clamp(.35 + z * .6, 0., 1.35);
     a *= depth > 0. ? mix(.22, 1.12, smoothstep(-.3, .3, aPlace.z / depth)) : 1.;
-    a *= mix(1., mix(.3, 1.9, lit), glow); // one part lit up, the rest dimmed
+    a *= mix(1., mix(rest, 1.9, lit), glow); // one part lit up, the rest dimmed
     for (int i = 0; i < 5; i++) { // fainter behind the words
       vec2 e = abs(p - quiet[i].xy) - quiet[i].zw;
       a *= mix(.09, 1., smoothstep(-.03, .1, max(e.x, e.y)));
@@ -342,6 +342,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, toColour);
     gl.bufferData(gl.ARRAY_BUFFER, colours, gl.DYNAMIC_DRAW);
     age = soft ? Math.min(age, 0.55) : 0;
+    if (glowTo && lastLit) light(...lastLit); // the dots may have been dealt out again
   }
 
   // what some shapes are made from, fetched when one of them comes up
@@ -369,6 +370,10 @@
     if (FROM_WALL.includes(name)) list.push(getWall());
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
     if (name === 'activity' || name === '/stats/') list.push(load('days', () => fetch('/contributions.json').then((r) => r.json()).then((d) => use({ days: d.contributions }))));
+    if (name === '/shelf/') list.push(load('shelf', () => fetch('/shelf/').then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => {
+      const things = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.shelf > li')], text = (li, k) => li.querySelector(k)?.textContent.trim() || '';
+      use({ shelf: things.map((li) => ({ kind: text(li, '.sh-kind').toLowerCase(), title: text(li, '.sh-title'), name: text(li, '.sh-title') })).filter((t) => t.title) });
+    })));
     return Promise.all(list);
   };
 
@@ -468,23 +473,26 @@
      Lighting up a part of the shape: point at anything with data-dust="name
      name …" on it and the parts with those names (dust/shapes.js) stand out
      ------------------------------------------------------------------ */
-  let glow = 0, glowTo = 0;
-  function light(names) {
+  let glow = 0, glowTo = 0, others = 0.3, lastLit = null; // others: how bright the rest stays
+  function light(names, rest = 0.3) {
+    lastLit = names?.length ? [names, rest] : null;
     const { pieces, names: known } = (scene && names?.length && shapeOf(scene)) || {}, on = new Set((known?.size ? names : []).map((n) => known.get(n)).filter(Boolean));
     glowTo = on.size ? 1 : 0;
     redraw = 3;
     if (!on.size) return;
+    others = rest;
     const lit = new Uint8Array(N);
     for (let i = 0; i < N; i++) if (on.has(pieces[i])) lit[i] = 255;
     gl.bindBuffer(gl.ARRAY_BUFFER, toLit);
     gl.bufferData(gl.ARRAY_BUFFER, lit, gl.DYNAMIC_DRAW);
   }
   let pointedAt = null, held = null;
+  const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title')?.textContent.trim()]; // things on the shelf go by their title
   const pointAt = (e) => {
-    const el = e?.target.closest?.('[data-dust]') || null;
+    const el = e?.target.closest?.('[data-dust], .shelf > li') || null;
     if (el === pointedAt) return;
     pointedAt = el;
-    light(el?.dataset.dust.split(' ') || held);
+    if (el) light(namesOf(el)); else light(...(held || []));
   };
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
   document.addEventListener('pointerleave', () => pointAt());
@@ -665,6 +673,7 @@
     gl.uniform1f(dots.u('depth'), SOLID.has(scene) ? size : 0);
     gl.uniform1f(dots.u('light'), paper);
     gl.uniform1f(dots.u('glow'), glow);
+    gl.uniform1f(dots.u('rest'), others);
     gl.uniform4fv(dots.u('quiet'), quiet);
     gl.bindVertexArray(arrays[read]);
     gl.drawArrays(gl.POINTS, 0, count);
@@ -706,7 +715,8 @@
   window.Dust = {
     ok: true,
     has, names, show, warm, settle, light, peek,
-    hold: (list) => { held = list; light(list); }, // stays lit while nothing is pointed at
+    remake: (name, what) => { use(what); shapes.delete(name); if (scene === name) upload(true); }, // made from something new
+    hold: (list, rest) => { held = list && [list, rest]; if (!pointedAt || !list) light(list, rest); }, // stays lit while nothing is pointed at
     roll: (list) => { die.throws = [...list]; if (die.rest > 0 && !die.now) die.rest = 0; redraw = 3; },
     drop: (blocked) => { if (calm.matches) return; drop = { blocked, t: performance.now() }; jump = 1; },
     room: (fn) => { askRoom = fn; },

@@ -457,7 +457,7 @@
         if (!chat) return { demo: false };
         const input = $('form input', chat), before = $$('.mc-live > *', chat).length;
         type(input, '!dicesides 1'); $('form', chat).requestSubmit(); await sleep(900);
-        return { demo: true, buttons: $$('button', chat).length, said: $$('.mc-live > *', chat).length > before, last: flat($('.mc-live', chat).innerText).slice(-60) };
+        return { demo: true, buttons: $$('button', chat).length, said: $$('.mc-live > *', chat).length > before, last: flat($('.mc-live', chat).innerText).replace(/\d\d:\d\d/g, 'hh:mm').slice(-60) }; // the browsers aren't checked in the same minute
       },
     },
   ];

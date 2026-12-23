@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=37">
+  <link rel="stylesheet" href="/style.css?v=38">
   <script src="/theme.js?v=20"></script>
 </head>
 <body class="sub" data-ws="research">
@@ -93,14 +93,14 @@
           </p>
           <div class="compare-table pb-table">
             <table>
-              <thead><tr><th scope="col">Question</th><th scope="col">Always guessing</th><th scope="col">Embedding</th><th scope="col">Block 1</th><th scope="col">Block 2</th><th scope="col">Block 3</th></tr></thead>
+              <thead><tr><th scope="col">Question</th><th scope="col">Always guessing</th><th scope="col" data-dust="embedding">Embedding</th><th scope="col" data-dust="block-1">Block 1</th><th scope="col" data-dust="block-2">Block 2</th><th scope="col" data-dust="block-3">Block 3</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Is this character a space?</th><td>83.3%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
-                <tr><th scope="row">Is this letter a vowel?</th><td>61.9%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
-                <tr><th scope="row">Is the next character a space?</th><td>81.7%</td><td>82.4%</td><td>85.7%</td><td>88.9%</td><td>90.6%</td></tr>
-                <tr><th scope="row">Is the next letter a vowel?</th><td>60.0%</td><td>75.3%</td><td>80.2%</td><td>81.3%</td><td>82.5%</td></tr>
-                <tr><th scope="row">How many letters into the word? <span class="pb-u">R²</span></th><td>0.00</td><td>0.12</td><td>0.43</td><td>0.73</td><td>0.74</td></tr>
-                <tr><th scope="row">How many characters into the sentence? <span class="pb-u">R²</span></th><td>0.00</td><td>0.01</td><td>0.02</td><td>0.09</td><td>0.10</td></tr>
+                <tr><th scope="row">Is this character a space?</th><td>83.3%</td><td data-dust="embedding">100.0%</td><td data-dust="block-1">100.0%</td><td data-dust="block-2">100.0%</td><td data-dust="block-3">100.0%</td></tr>
+                <tr><th scope="row">Is this letter a vowel?</th><td>61.9%</td><td data-dust="embedding">100.0%</td><td data-dust="block-1">100.0%</td><td data-dust="block-2">100.0%</td><td data-dust="block-3">100.0%</td></tr>
+                <tr><th scope="row">Is the next character a space?</th><td>81.7%</td><td data-dust="embedding">82.4%</td><td data-dust="block-1">85.7%</td><td data-dust="block-2">88.9%</td><td data-dust="block-3">90.6%</td></tr>
+                <tr><th scope="row">Is the next letter a vowel?</th><td>60.0%</td><td data-dust="embedding">75.3%</td><td data-dust="block-1">80.2%</td><td data-dust="block-2">81.3%</td><td data-dust="block-3">82.5%</td></tr>
+                <tr><th scope="row">How many letters into the word? <span class="pb-u">R²</span></th><td>0.00</td><td data-dust="embedding">0.12</td><td data-dust="block-1">0.43</td><td data-dust="block-2">0.73</td><td data-dust="block-3">0.74</td></tr>
+                <tr><th scope="row">How many characters into the sentence? <span class="pb-u">R²</span></th><td>0.00</td><td data-dust="embedding">0.01</td><td data-dust="block-1">0.02</td><td data-dust="block-2">0.09</td><td data-dust="block-3">0.10</td></tr>
               </tbody>
             </table>
           </div>
@@ -155,9 +155,9 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=6"></script>
-  <script src="/dust/dust.js?v=8"></script>
-  <script src="/desk.js?v=34"></script>
+  <script src="/dust/shapes.js?v=7"></script>
+  <script src="/dust/dust.js?v=9"></script>
+  <script src="/desk.js?v=35"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=3"></script>

@@ -35,10 +35,12 @@ The dust
   · activity · vibe The towers on the activity section are my GitHub
   contributions over the last year, the clock on vibe tells the right time,
   and it is day and night on the globe where it is day and night right now.
-  Shapes that answer the page activity · stats · devices · wallpapers Point
-  at a day on the graph and its tower lights up. On stats a bar lights up
-  every day it counts, and wallpapers shows the one you point at. The
-  services on home server light up on its screen. Roll on dice-bot and the
+  The shelf has a spine for everything on that page, and the fingerprint is
+  drawn from your own browser. Shapes that answer the page activity · stats
+  · devices · wallpapers Point at a day on the graph and its tower lights
+  up. On stats a bar lights up every day it counts, and wallpapers shows the
+  one you point at. The services on home server light up on its screen, and
+  a time you type on vibe is marked on the clock. Roll on dice-bot and the
   die lands on the same number. Type a domain on pico-adblocker and it falls
   onto the board, which stops it or lets it through. Only the dust press f
   Hides the words, so there is only the shape and its colours. Esc brings

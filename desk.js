@@ -721,14 +721,24 @@
       if (launcher?.classList.contains('visible') && input.value.trim().length >= 3) renderLauncher();
     }).catch(() => { pageText = null; textFailed = true; }); // try again the next time it opens
   }
+  // where q starts a word, or else anywhere: "rust" is not looking for "trust"
+  const placeOf = (text, q) => {
+    let at = text.indexOf(q);
+    while (at > 0 && /[\p{L}\p{N}]/u.test(text[at - 1])) at = text.indexOf(q, at + 1);
+    return at;
+  };
   function inPages(q) {
     if (q.length < 3 || !pageText) return [];
+    const whole = hitsIn(q, placeOf);
+    return whole.length ? whole : hitsIn(q, (text) => text.indexOf(q));
+  }
+  function hitsIn(q, find) {
     const out = [];
     for (const page of pageText) {
       let perPage = 0;
       for (const [h, body, low] of page.s) {
-        const at = low.indexOf(q);
-        if (at < 0 && h && simple(h).includes(q)) { // the heading itself
+        const at = find(low, q);
+        if (at < 0 && h && find(simple(h), q) >= 0) { // the heading itself
           out.push({
             kind: 'in page', part: h, name: `${page.t} › ${h}`,
             desc: body.length > 110 ? `${body.slice(0, body.lastIndexOf(' ', 110))}…` : body,
@@ -758,6 +768,16 @@
     return out;
   }
 
+  // text, with the part that was searched for marked
+  function marked(el, text, q) {
+    const plainText = simple(text), start = q ? placeOf(plainText, q) : -1, at = start < 0 && q ? plainText.indexOf(q) : start;
+    if (at < 0) { el.textContent = text; return; }
+    const hit = document.createElement('b');
+    hit.className = 'li-hit';
+    hit.textContent = text.slice(at, at + q.length);
+    el.append(text.slice(0, at), hit, text.slice(at + q.length));
+  }
+
   function renderLauncher() {
     const q = simple(input.value.trim());
     shown = items.map((it) => ({ it, s: score(it, q) })).filter((x) => x.s > 0)
@@ -783,8 +803,8 @@
       row.setAttribute('aria-selected', String(i === sel));
       row.innerHTML = '<span class="li-kind"></span><span class="li-name"></span><span class="li-desc"></span>';
       row.children[0].textContent = it.kind;
-      row.children[1].textContent = it.name;
-      row.children[2].textContent = it.desc || '';
+      marked(row.children[1], it.name, q);
+      marked(row.children[2], it.desc || '', q);
       row.addEventListener('mousemove', () => { if (sel !== i) { sel = i; mark(); } });
       row.addEventListener('click', () => run(it));
       li.appendChild(row);
@@ -1099,6 +1119,10 @@
     // so that closing this page is as quick as closing any other
     if (!alone) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => fetchPage('/').catch(() => {})), 2500);
   }
-  window.visualViewport?.addEventListener('resize', () => root.classList.toggle('zoomed', visualViewport.scale > 1.05));
+  window.visualViewport?.addEventListener('resize', () => {
+    root.classList.toggle('zoomed', visualViewport.scale > 1.05);
+    // a phone's keyboard covers the page without making it smaller: this is what is left (the search box, style.css)
+    if (visualViewport.scale < 1.01) root.style.setProperty('--seen', `${Math.round(visualViewport.height)}px`);
+  });
   document.addEventListener('layout-change', () => { if (!roomy()) root.classList.remove('bare'); setTimeout(() => Dust.settle(), 0); }); // f only works on big screens
 })();

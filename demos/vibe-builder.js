@@ -28,17 +28,25 @@
   }
   const quote = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
 
-  function build() {
+  // how long that is on the clock beside the page: its rim, five minutes at a time, from the hour hand on
+  function arc(secs) {
+    const now = new Date(), from = Math.floor(((now.getHours() % 12) * 60 + now.getMinutes()) / 5), n = Math.min(144, Math.max(1, Math.round(secs / 300)));
+    window.Dust?.hold?.(secs ? Array.from({ length: n }, (_, i) => `rim-${(from + i) % 144}`) : null, 0.5);
+  }
+  const at = (secs) => new Date(Date.now() + secs * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+  function build(e) {
+    let lasts = 0; // seconds, when it is known
     const parts = ['vibe'], problems = [], says = [];
     const v = (k) => $(k).value.trim();
     host.querySelectorAll('[data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(mode.value); });
     let tail = '';
     if (mode.value === 'timer') {
       const d = duration(v('dur') || '2h');
-      if (typeof d === 'string') problems.push(d); else { parts.push(v('dur').replace(/\s+/g, '') || '2h'); says.push('stays awake for that long, then lets the machine sleep again'); }
+      if (typeof d === 'string') problems.push(d); else { parts.push(v('dur').replace(/\s+/g, '') || '2h'); lasts = d; says.push(`stays awake for that long${d < 864e2 ? ` (until ${at(d)} if you start it now)` : ''}, then lets the machine sleep again`); }
     } else if (mode.value === 'clock') {
       const t = v('time');
-      if (!/^\d{1,2}:\d{2}$/.test(t)) problems.push('pick a time of day'); else { parts.push(`@${t}`); says.push(`stays awake until ${t} (tomorrow, if that time has already passed today)`); }
+      if (!/^\d{1,2}:\d{2}$/.test(t)) problems.push('pick a time of day'); else { const [h, m] = t.split(':').map(Number), end = new Date(); end.setHours(h, m, 0, 0); if (end <= new Date()) end.setDate(end.getDate() + 1); lasts = (end - Date.now()) / 1000; parts.push(`@${t}`); says.push(`stays awake until ${t} (tomorrow, if that time has already passed today)`); }
     } else if (mode.value === 'claude') { parts.push('claude'); says.push('stays awake until Claude Code is done'); }
     else if (mode.value === 'inf') { parts.push('inf'); says.push('stays awake until you stop it'); }
     else if (mode.value === 'pid') {
@@ -68,6 +76,7 @@
       if (!/^https?:\/\/[^\s/]+/.test(v('push'))) problems.push('push needs an http(s) URL'); else { parts.push('--push', quote(v('push'))); says.push('also sends end and battery alerts to that ntfy topic'); }
     }
     const ok = !problems.length;
+    if (e) arc(ok ? lasts : 0); // only once you have changed something
     out.textContent = '';
     (ok ? parts.join(' ') + tail : '…').split(' ').forEach((word, i) => { // a flag stays in one piece at the end of a line
       const w = document.createElement('span');
