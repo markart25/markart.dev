@@ -27,6 +27,7 @@
     /* short commands in the tables never break mid-flag */
     .vb-cmds code, .vb-flag { white-space: nowrap; }
     .vb-cmds code:has(.vb-flag) { white-space: normal; }
+    @media (min-width: 20em) { article p:not(.demo-note) > code { white-space: nowrap; } }
     .vb-lock tbody th { min-width: 7.5rem; }
     .vb-log .tm-body { white-space: pre; }
     .vb-dots { overflow-wrap: anywhere; } /* one for each test: all of them, however narrow */
@@ -34,12 +35,17 @@
       /* what only lines the columns up goes, so a row fits */
       .vb-gap { display: none; }
       .vb-log .tm-body { padding-left: 0.8rem; padding-right: 0.8rem; font-size: 0.65625rem; }
-      .vb-row [data-push] { width: 100%; }
-      .vb-row .demo-field:has([data-push]) { flex-basis: 100% !important; }
+      /* the builder's fields fill their line, the two short ones share one */
+      .vb-row .demo-field { flex: 1 1 9rem; }
+      .vb-row .demo-field:has(select, [data-push]) { flex-basis: 100% !important; }
+      #vibe-builder .demo-input { width: 100%; }
+      /* a mode and its command on one line, when it ends under them */
+      .vb-cmds tr { display: grid; grid-template-columns: 8.8rem minmax(0, 1fr); gap: 0 1rem; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+      .vb-cmds thead tr { border-top: 0; padding-bottom: 0.2rem; }
+      .vb-cmds :is(th, td) { padding: 0; border: 0; }
+      .vb-cmds:not(.vb-lock) :is(th, td):last-child { grid-column: 1 / -1; }
       /* Linux and macOS side by side, under what they answer */
-      .vb-lock tr { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 1rem; padding: 0.55rem 0; border-top: 1px solid var(--border); }
-      .vb-lock thead tr { border-top: 0; padding-bottom: 0.2rem; }
-      .vb-lock :is(th, td) { padding: 0; border: 0; }
+      .vb-lock tr { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
       .vb-lock thead th:first-child { display: none; }
       .vb-lock :is(code, .vb-flag) { white-space: normal; }
       .vb-lock tbody th { grid-column: 1 / -1; padding-bottom: 0.25rem; }

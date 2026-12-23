@@ -354,13 +354,14 @@
   check();
 
   /* ---------- the bytes that reach the shell ---------- */
-  const typing = document.getElementById('sf-type'), reply = typing?.querySelector('input');
+  const typing = document.getElementById('sf-type'), reply = typing?.querySelector('textarea');
   if (!reply) return;
   const LETTER = { r: '\r', n: '\n', t: '\t', '\\': '\\' };
   const read = (s) => s.replace(/\\(?:([rnt\\])|(?:x|u00)([0-9a-f]{2}))/gi, (all, c, hex) => (hex ? String.fromCharCode(parseInt(hex, 16)) : LETTER[c] ?? all));
   const spell = (c) => ({ '\r': '\\r', '\n': '\\n', '\t': '\\t' }[c] || `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`);
   const show = (key, s) => typing.querySelector(`[data-${key}]`).replaceChildren(...s.split(/(\x1b\[20[01]~|[\0-\x1f\x7f-\x9f])/).map((p, i) => (i % 2 ? text('b', p.replace(CONTROL, spell)) : p)));
   function type() {
+    reply.parentElement.dataset.text = reply.value;
     const raw = read(reply.value), on = encodeForPrompt(raw, true), kept = on.split('\n').length - 1;
     let lines = 0;
     show('on', on);

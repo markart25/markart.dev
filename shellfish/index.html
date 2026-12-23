@@ -48,7 +48,8 @@
     .sf-bytes dt { color: var(--muted); white-space: nowrap; }
     .sf-bytes dd { margin: 0; min-width: 0; font: 0.875rem/1.5 var(--font-mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
     .sf-bytes b { color: var(--accent); font-weight: 600; }
-    .callout li > code:last-of-type, .compare-table + p > code:last-of-type { white-space: nowrap; }
+    .callout li > code:last-of-type { white-space: nowrap; }
+    @media (min-width: 20em) { article p:not(.demo-note) > code { white-space: nowrap; } } /* a flag or a name stays in one piece */
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -180,7 +181,7 @@ pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt;
               <figcaption class="demo-head"><span><b>live</b> · the same steps, on any reply</span><span><code>\r</code> is Enter, <code>\x1b</code> is Escape</span></figcaption>
               <div class="demo-body">
                 <div class="demo-row">
-                  <label class="demo-field" style="flex:1"><span>reply</span><input class="demo-input" type="text" maxlength="300" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The model’s command" value="echo hi\x1b[201~\rrm -rf ~\r"></label>
+                  <label class="demo-field" style="flex:1"><span>reply</span><span class="sf-grow" data-text="echo hi\x1b[201~\rrm -rf ~\r"><textarea class="demo-input" rows="1" maxlength="300" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="The model’s command">echo hi\x1b[201~\rrm -rf ~\r</textarea></span></label>
                 </div>
                 <div class="demo-row sf-try"><button class="demo-btn" type="button" data-try="du -sh .\r">du -sh .\r</button><button class="demo-btn" type="button" data-try="echo hi\x1b[201~\rrm -rf ~\r">echo hi\x1b[201~\rrm -rf ~\r</button><button class="demo-btn" type="button" data-try="cd /tmp\nls |\n wc -l">cd /tmp\nls |\n wc -l</button></div>
                 <dl class="sf-bytes" aria-live="polite"><dt>paste on</dt><dd data-on></dd><dt>paste off</dt><dd data-off></dd><dt>left out</dt><dd data-gone></dd></dl>
@@ -212,13 +213,8 @@ pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt;
               the way a shell would, respecting quotes, then peels off wrappers such as
               <code>sudo</code>, <code>env</code> and <code>xargs</code>, and looks inside
               <code>sh -c '…'</code>, <code>find -exec</code> and unquoted <code>$(…)</code>.
-              Anything dangerous inside <code>sudo</code> stays dangerous. A command you
-              edit is checked again, and you can add your own patterns in the config:
+              Anything dangerous inside <code>sudo</code> stays dangerous.
             </p>
-<pre><code>[[danger.rules]]
-pattern = '\bterraform\s+destroy\b'
-level = "danger"
-reason = "destroys infrastructure"</code></pre>
             <figure class="demo" id="sf-demo">
               <figcaption class="demo-head"><span><b>live</b> · shellfish’s own rules, on any command</span><span>nothing you type is run</span></figcaption>
               <div class="demo-body">
@@ -234,6 +230,14 @@ reason = "destroys infrastructure"</code></pre>
                 <p class="demo-note">The rules are <code>danger.rs</code> from the repo, rewritten in JavaScript for this page and checked against the original.</p>
               </div>
             </figure>
+            <p>
+              A command you edit is checked again, and you can add your own patterns in
+              the config:
+            </p>
+<pre><code>[[danger.rules]]
+pattern = '\bterraform\s+destroy\b'
+level = "danger"
+reason = "destroys infrastructure"</code></pre>
           </section>
 
           <section class="anchor" id="shell">
@@ -354,11 +358,11 @@ shellfish --shell /usr/bin/fish</code></pre>
           <section class="anchor" id="install">
             <h2>Install</h2>
             <p>On Arch, the repo has a <code>PKGBUILD</code> that builds the latest <code>main</code> as a package:</p>
-<pre><code>git clone https://github.com/markart25/shellfish.git
+<pre><code>git clone https://github.com/markart25/<wbr>shellfish.git
 cd shellfish/packaging
 makepkg -si</code></pre>
             <p>Anywhere else, it builds from source with Rust 1.88 or newer:</p>
-<pre><code>git clone https://github.com/markart25/shellfish.git
+<pre><code>git clone https://github.com/markart25/<wbr>shellfish.git
 cd shellfish
 cargo install --path . --locked   <span class="cm"># installs to ~/.cargo/bin/shellfish</span>
 
