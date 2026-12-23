@@ -1034,7 +1034,8 @@ window.DustShapes = (() => {
           dot(...strand(at(l, a), at(l + 1, b), 0.002), (l + 0.5) / 3, a === b ? 1.4 : 0.42);
         }],
       ]);
-      // and by the row or the column
+      // and by the row or the column. It is drawn later, so the numbers are given out here
+      LAYERS.forEach((l) => READ.forEach((_, q) => shape.names.set(`${l}-${q + 1}`, shape.names.size + 1)));
       const group = (name, list) => shape.names.set(name, list.map((n) => shape.names.get(n)));
       LAYERS.forEach((l) => group(l, READ.map((_, q) => `${l}-${q + 1}`)));
       READ.forEach((_, q) => group(`question-${q + 1}`, LAYERS.map((l) => `${l}-${q + 1}`)));
