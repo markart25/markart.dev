@@ -744,7 +744,9 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem) !important; }
   .doc-foot > span:last-child, .hello-hint, .launch-foot { display: none; } /* keyboard hints mean nothing here */
   html.desk .tl-list li { line-height: 1.5rem; } html:not(.desk) .tl-list li { line-height: 1.8; } .sol-link, .repo-page { padding-block: 4px; } /* room for a thumb */
-  :is(.site-foot, .doc-foot) a { padding-block: 8px; margin-block: -8px; }
+  :is(.site-foot, .doc-foot, .clog li) a, .os-switch button { padding-block: 8px; margin-block: -8px; }
+  .copy-btn::after { content: ""; position: absolute; inset: -7px -7px -9px -12px; }
+  .demo input[type="range"] { height: 2.25rem; }
 }
 /* Windows' high contrast: what says something with colour keeps its own */
 @media (forced-colors: active) {

@@ -105,6 +105,7 @@ html:not(.desk) .hello-hint { display: none; }
 .term-line label { flex: none; cursor: text; }
 .term-input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; caret-color: var(--accent); outline: none; }
 .term-input::placeholder { color: var(--muted-soft); opacity: 1; }
+@media (pointer: coarse) { .term-input::placeholder { font-size: 0.8125rem; } } /* what you type is 16px there (style.css), or iPhones zoom in; a hint can be as small as the rest, and fits */
 .term-input[placeholder="type help"]:focus::placeholder { opacity: 0; } /* a game's hints stay */
 .term-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
 .term-out .fetch-cmd { overflow-wrap: anywhere; }
@@ -264,6 +265,8 @@ html:not(.desk) :is(.plist-group, .plist-tools, .pr-spark) { display: none; }
 html:not(.desk) :is(.ws-projects, .ws-research) .side-l { padding-bottom: 1.2rem; }
 html:not(.desk) .rlist + .r-note { margin-top: 1rem; }
 html:not(.desk) .pv-title { font-size: 2.5rem; }
+html:not(.desk) .pv.is-shown { display: flex; flex-direction: column; } /* the buttons before the numbers, so most projects have them on the first screen */
+html:not(.desk) .pv .st { order: 1; margin-top: 1.6rem !important; }
 
 /* =====================================================================
    5 · activity

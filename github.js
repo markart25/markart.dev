@@ -628,7 +628,7 @@ function buildFeed(events) {
   const feed = document.getElementById('activity-feed');
   if (!feed) return;
 
-  const groups = groupEvents(events).slice(0, 15);
+  const groups = groupEvents(events).slice(0, innerWidth < 720 ? 8 : 15); // stacked, the whole page has to scroll past them
   groups.forEach((g) => {
     const e = g.items[0];
     const newest = new Date(e.created_at);

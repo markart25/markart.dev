@@ -550,17 +550,27 @@
   }
   let pointedAt = null, pointedSince = 0, held = null, heldFor = null, crowded = false; // crowded: the n-body shape is the demo's own bodies now
   const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title')?.textContent.trim()]; // things on the shelf go by their title
+  const dusty = (e) => e?.target.closest?.('[data-dust], .shelf > li') || null;
   const pointAt = (e) => {
-    const el = e?.target.closest?.('[data-dust], .shelf > li') || null;
+    const el = dusty(e);
     if (el === pointedAt) return;
     pointedAt = el;
     pointedSince = performance.now();
     if (el) light(namesOf(el)); else light(...(held || []));
   };
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
-  document.addEventListener('pointerleave', () => pointAt());
+  document.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') pointAt(); });
   document.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) pointAt(e); });
-  document.addEventListener('focusout', () => pointAt());
+  document.addEventListener('focusout', (e) => { if (!tapped || pointedAt?.contains(e.target)) pointAt(); });
+  // a finger can't point, so it taps, as long as the shape is on screen to answer. The same tap again, or one anywhere else, lets go
+  let finger = null, tapped = false;
+  const inView = () => seen && offsetTo[1] < 0.88; // more than half of it is below the bar
+  addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch' && e.isPrimary ? [e.clientX, e.clientY] : null; }, true);
+  addEventListener('pointerup', (e) => { // a finger that scrolls ends in pointercancel
+    if (!finger || e.pointerType !== 'touch' || Math.hypot(e.clientX - finger[0], e.clientY - finger[1]) > 10) return;
+    tapped = !!dusty(e) && dusty(e) !== pointedAt && inView() && !e.target.closest('.contrib-cell, .day-pop'); // a day opens its popup, which lights it
+    pointAt(tapped ? e : null);
+  });
 
   /* ------------------------------------------------------------------
      Two pages talk to their shape: the die lands on what dice-bot rolled, and
@@ -844,7 +854,7 @@
     if (!drawn && ++painted === 2) { drawn = true; root.classList.add('dusted'); }
   }
   let drawn = false, painted = 0;
-  addEventListener('scroll', () => { if (!root.classList.contains('desk')) settle(); }, { passive: true });
+  addEventListener('scroll', () => { if (root.classList.contains('desk')) return; settle(); if (tapped && !inView()) { tapped = false; pointAt(); } }, { passive: true });
 
   window.Dust = {
     ok: true,

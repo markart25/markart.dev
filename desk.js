@@ -147,8 +147,9 @@
       const edge = parseFloat(getComputedStyle(barEl || body).paddingLeft) * zoom() || 0; // clear of the window's edge, like everything else
       return { left: Math.max(wide(), edge * 0.7), top, right: innerWidth - page.el.getBoundingClientRect().width, bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
     }
-    const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0, tall = alone ? innerHeight * 0.34 - top * 0.5 : innerHeight * 0.38;
+    const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0;
     const row = page.el.querySelector(':scope > .win-head')?.offsetHeight || 0; // the path and the buttons, over the end of the gap
+    const tall = row ? sheet - row - page.el.getBoundingClientRect().top : alone ? innerHeight * 0.34 - top * 0.5 : innerHeight * 0.38; // the gap itself: innerHeight grows when a phone's address bar slides away
     return sheet < top + 20 ? null : { left: 0, top: sheet - tall + (row ? top - row : top * 0.6), right: innerWidth, bottom: sheet - row * 0.6 };
   }
   Dust.room(room);
