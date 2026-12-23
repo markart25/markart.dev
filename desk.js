@@ -761,6 +761,7 @@
     if (body) b.textContent = body; else b.remove();
     if (!title) n.querySelector('.nt-title').remove();
     shuffle(() => {
+      [...notifyStack.children].find((x) => x.textContent === n.textContent)?.remove(); // said again, not twice
       while (notifyStack.children.length >= 3) notifyStack.firstElementChild.remove(); // never more than three on screen
       notifyStack.appendChild(n);
     });
