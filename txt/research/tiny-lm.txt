@@ -67,6 +67,8 @@ What the probes found
     R² of 0.10. This model does not keep a usable count of how far into a
     sentence it is, at least not one a linear probe can read.
 
+  [live, on the page: how many letters into the word?]
+
   So the answer to the question is “partly”: word-level structure shows up
   clearly, sentence-level structure hardly at all. The script is
   tools/research/probe.py [2] in this site’s repo.

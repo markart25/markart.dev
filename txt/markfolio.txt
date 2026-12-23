@@ -90,6 +90,11 @@ Timeline
     hero rotator, aurora layer, draggable "mark", the works. markfolio stays
     online, pinned in time, as its older sibling.
 
+  22 Dec 2026 · 19:19
+    New look: dust
+    The Hyprland-desktop look from the 14th makes way for one canvas of dust
+    that takes a new shape for every page: the “after” picture at the top.
+
 markfolio vs markart.dev
 ------------------------
   Honest ledger. markfolio did some things well — enough that I kept the
@@ -108,7 +113,7 @@ markfolio vs markart.dev
   Theming             Wallpaper palette, baked    Wallpaper palette, applied
                       in at build                 at load
   Who owns the stack  Framework does a lot        I own every line
-  Page weight         ~63 KB JS, gzipped (home    ~131 KB JS, gzipped (home
+  Page weight         ~63 KB JS, gzipped (home    ~135 KB JS, gzipped (home
                       page, nearly all of it      page, hand-rolled)
                       React)
   Dark mode           Followed wallpaper          Dark or light, colours

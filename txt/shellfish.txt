@@ -78,15 +78,17 @@ Why it can’t run anything
   command is already running in the shell, typing needs an extra
   confirmation.
 
+  [live, on the page: the same steps, on any reply]
+
 Risky commands
 --------------
   The model gives its own opinion of the risk, and the card shows it
   (“model: low risk”). But the badge and the confirmation come only from
   rules that run locally, whatever the model claims:
 
-  - SAFE Nothing matched. Typed as soon as you ask.
-  - CAUTION For example sudo on its own.
-  - DANGER Needs a second confirmation before it is even typed.
+  SAFE     Nothing matched. Typed as soon as you ask.
+  CAUTION  For example sudo on its own.
+  DANGER   Needs a second confirmation before it is even typed.
 
   The danger rules cover rm -rf on /, ~, system paths or wildcards, dd of=,
   mkfs, writes to disk devices, chmod -R 777, fork bombs, curl … | sh, git
@@ -94,9 +96,9 @@ Risky commands
 
   It isn’t one big regex. The checker splits the line into simple commands
   the way a shell would, respecting quotes, then peels off wrappers such as
-  sudo, env and xargs, and looks inside sh -c '…', find -exec and $(…).
-  Anything dangerous inside sudo stays dangerous. A command you edit is
-  checked again, and you can add your own patterns in the config:
+  sudo, env and xargs, and looks inside sh -c '…', find -exec and unquoted
+  $(…). Anything dangerous inside sudo stays dangerous. A command you edit
+  is checked again, and you can add your own patterns in the config:
 
     [[danger.rules]]
     pattern = '\bterraform\s+destroy\b'
@@ -226,6 +228,8 @@ Limits
     in-app copy mode for scrollback yet.
   - The bash hooks use a DEBUG trap, which conflicts with bash-preexec. zsh
     and fish don’t have this problem.
+  - Inside double quotes the danger checker reads $(…) as plain text, so
+    echo "$(rm -rf ~)" is still marked SAFE.
   - “Explain last error” can’t see the output of full-screen programs.
   - Chat history and the model you picked last only for the session.
   - Ollama has no authentication, so only expose a remote one on a network

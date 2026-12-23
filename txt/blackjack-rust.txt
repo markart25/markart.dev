@@ -188,6 +188,8 @@ A few bits of the logic
   runs before every hand, and when fewer than 15 cards remain the shoe is
   refilled first.
 
+  [live, on the page: the dealer’s turn]
+
 Watch a game
 ------------
   Two real hands, start to finish: logging in, betting 50 each time, a push

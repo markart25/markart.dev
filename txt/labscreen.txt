@@ -206,8 +206,10 @@ Install
     sudo cp labscreen.service /etc/systemd/system/
     sudo cp labscreen.env.example /etc/labscreen.env
 
-    sudo nano /etc/labscreen.env        # PORTAINER_URL and PORTAINER_TOKEN
-    sudo chmod 600 /etc/labscreen.env   # only root can read the token
+    # set PORTAINER_URL and PORTAINER_TOKEN
+    sudo nano /etc/labscreen.env
+    # only root can read the token
+    sudo chmod 600 /etc/labscreen.env
 
     sudo systemctl daemon-reload
     sudo systemctl enable --now labscreen

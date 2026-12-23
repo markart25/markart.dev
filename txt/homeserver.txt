@@ -41,9 +41,10 @@ The request path
 What runs on it
 ---------------
   Each service lives in its own Compose file so it can be updated, rolled
-  back, or thrown away without touching the others.
+  back, or thrown away without touching the others. labscreen [2] shows how
+  they’re all doing on a small screen.
 
-  markart.dev public      This site. A tiny nginx container serving static
+  markart.dev [3] public  This site. A tiny nginx container serving static
                           HTML, rebuilt on every push to main and once every
                           night.
   artyukhov.co.uk public  A second domain I own, also served from this box —
@@ -52,7 +53,7 @@ What runs on it
                           Replaced my previous cloud storage subscription.
   Password manager        A self-hosted password vault, reached through the
                           reverse proxy on a private subdomain.
-  dice-bot                A Discord dice-rolling bot, idling in the
+  dice-bot [4]            A Discord dice-rolling bot, idling in the
                           background 24/7 and burning almost no CPU.
   Nginx Proxy Manager     The front door. Terminates TLS and routes by
                           hostname to the right container, with a UI for
@@ -155,5 +156,8 @@ Where to look
 links
 -----
   [1]  https://github.com/markart25/markart.dev
+  [2]  https://markart.dev/labscreen/
+  [3]  https://markart.dev/markart-dev/
+  [4]  https://markart.dev/dice-bot/
 
   the front page:  curl markart.dev

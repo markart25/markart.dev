@@ -29,7 +29,8 @@ wallpapers
   - https://markart.dev/?wall=snowy-house
   - https://markart.dev/?wall=trees
 
-  On any page, w rolls a random one and Shift+W opens the quick picker.
+  On any page, the coloured dots in the bar open the quick picker. Shift+W
+  does the same, and w rolls a random one.
 
 links
 -----

@@ -31,20 +31,20 @@ The numbers
   laptop CPU). Each was then measured on the last 100,000 characters of the
   corpus, which none of them trained on.
 
-  Width  Parameters  Bits per character  100,000 characters become
-  -----  ----------  ------------------  -------------------------
-  16     15,024      3.81                47,621
-  32     48,480      3.63                45,417
-  64     170,688     3.56                44,540
-  128    636,288     3.15                39,305
+  Width  Parameters  Bits per character  Compressed to
+  -----  ----------  ------------------  -------------
+  16     15,024      3.81                47,621 B
+  32     48,480      3.63                45,417 B
+  64     170,688     3.56                44,540 B
+  128    636,288     3.15                39,305 B
 
   Every step up in size compresses better: 42 times the parameters takes the
-  text from 47,621 bytes to 39,305, a 17% saving. It is not a clean straight
-  line, though. The middle step (48k to 171k) bought much less than the
-  steps either side, and with one run per size I can’t say whether that is
-  the real shape or just noise. The bytes are the size an arithmetic coder
-  would reach (bits ÷ 8), and the script is tools/research/scaling.py [2] in
-  this site’s repo.
+  text from 47,621 bytes to 39,305, a 17% saving, or about 3.5% for each
+  doubling. It is not a clean straight line, though. The middle step (48k to
+  171k) bought much less than the steps either side, and with one run per
+  size I can’t say whether that is the real shape or just noise. The bytes
+  are the size an arithmetic coder would reach (bits ÷ 8), and the script is
+  tools/research/scaling.py [2] in this site’s repo.
 
 What it taught me
 -----------------

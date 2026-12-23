@@ -31,7 +31,8 @@ Run it
   of them, and counts how many times it had to guess. The tree made of dust
   is one of those searches: every fork is a guess, for the hardest instance
   at the ratio being solved, and at the end the hardest of the whole run. On
-  a big screen, pointing at a bar grows that ratio’s hardest search.
+  a big screen, pointing at a bar grows that ratio’s hardest search; the
+  thickest path is the answer, if there is one.
 
   [live, on the page: random 3-SAT, DPLL]
 

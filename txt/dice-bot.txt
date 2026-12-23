@@ -5,6 +5,8 @@ dice-bot
 
   Python · discord.py · Docker · Self-hosted
 
+  + more
+
   A tiny self-hosted Discord bot that rolls dice, flips coins and runs a
   handful of inside-joke commands for a small group of friends. Written in
   an afternoon with discord.py, packaged in Docker, and sitting on my home

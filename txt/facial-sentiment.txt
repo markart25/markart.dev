@@ -33,21 +33,35 @@ Model architecture
   layer into two classes. That is about 8.8 million weights, 96% of them in
   the dense layer after the flatten.
 
-  input                                      3 × 128 × 128 RGB
+  input · 3 × 128 × 128 RGB
+
   ↓
-  conv2d 3→32 · 3×3 · relu · maxpool 2×2     32 × 64 × 64
+
+  conv2d 3→32 · 3×3 · relu · maxpool 2×2 · 32 × 64 × 64 · 0.9k weights
+
   ↓
-  conv2d 32→64 · 3×3 · relu · maxpool 2×2    64 × 32 × 32
+
+  conv2d 32→64 · 3×3 · relu · maxpool 2×2 · 64 × 32 × 32 · 18k weights
+
   ↓
-  conv2d 64→128 · 3×3 · relu · maxpool 2×2   128 × 16 × 16
+
+  conv2d 64→128 · 3×3 · relu · maxpool 2×2 · 128 × 16 × 16 · 74k weights
+
   ↓
-  conv2d 128→256 · 3×3 · relu · maxpool 2×2  256 × 8 × 8
+
+  conv2d 128→256 · 3×3 · relu · maxpool 2×2 · 256 × 8 × 8 · 295k weights
+
   ↓
-  flatten                                    16,384
+
+  flatten · 16,384
+
   ↓
-  dense · 512 · relu · dropout 0.5           512
+
+  dense · 512 · relu · dropout 0.5 · 512 · 8.4M weights
+
   ↓
-  dense · 2 → softmax                        happy · sad
+
+  dense · 2 → softmax · happy · sad · 1k weights
 
 Training
 --------

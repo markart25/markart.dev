@@ -78,11 +78,11 @@ Gallery
 
   Cream & teal from a sunflower field
 
-  [picture: Two sysinfo panels side-by-side plus a kitty terminal running
-  cargo help output, all themed in soft gold over the sunflower-and-clouds
+  [picture: Two sysinfo panels side-by-side plus a kitty terminal showing
+  cargo’s help, all themed in soft gold over the sunflower-and-clouds
   wallpaper.]
 
-  Two panels + cargo --help session
+  Two panels + a cargo session
 
   [picture: Three stacked sysinfo panels in muted forest green over a
   wooden-cabin-in-pines wallpaper.]
@@ -98,8 +98,9 @@ How the theming works
 
   1 · Wallpaper → 2 · Palette (pywal16) → 3 · UI
 
-  The palette above is illustrative; your actual swatches depend on your
-  wallpaper.
+  These are the colours pywal16 makes from this wallpaper; your actual
+  swatches depend on yours. Point at one, or tap it, to see where it is
+  used.
 
 Components
 ----------

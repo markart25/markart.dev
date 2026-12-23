@@ -34,6 +34,8 @@ Desktop bits
   - feh: wallpapers
   - pywal16: one colour scheme pushed to everything
 
+  Dotfiles for the Hyprland setup: markdots [5].
+
 Apps
 ----
   - Obsidian: notes, kept as plain Markdown files
@@ -41,8 +43,8 @@ Apps
 Dev
 ---
   - Rust, C++, Python: what I write most
-  - Git + GitHub: everything ends up on markart25 [5]
-  - AUR: publishing my own Arch packages [6]
+  - Git + GitHub: everything ends up on markart25 [6]
+  - AUR: publishing my own Arch packages [7]
 
 Home lab
 --------
@@ -52,16 +54,14 @@ Home lab
   - Vaultwarden: passwords
   - Nextcloud / OpenCloud: self-hosted storage
 
-  Dotfiles for the Hyprland setup: markdots [7].
-
 links
 -----
   [1]  https://markart.dev/devices/
   [2]  https://markart.dev/devices/#main-laptop
   [3]  https://markart.dev/devices/#macbook-air
   [4]  https://markart.dev/homeserver/
-  [5]  https://github.com/markart25
-  [6]  https://markart.dev/mste/
-  [7]  https://markart.dev/markdots/
+  [5]  https://markart.dev/markdots/
+  [6]  https://github.com/markart25
+  [7]  https://markart.dev/mste/
 
   the front page:  curl markart.dev

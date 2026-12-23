@@ -179,7 +179,7 @@
   let extracting = null;
   const extractor = () => (extracting ||= window.Extract ? Promise.resolve(window.Extract) : new Promise((done, fail) => {
     const s = document.createElement('script');
-    s.src = '/wallpapers/extract.js?v=2';
+    s.src = '/wallpapers/extract.js?v=3';
     s.onload = () => done(window.Extract);
     s.onerror = fail;
     document.head.appendChild(s);
