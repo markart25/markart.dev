@@ -54,12 +54,16 @@
   }
   function describe() {
     label.textContent = `screen ${mode + 1} of 5: ${MODES[mode]} · backlight: ${PALETTE[colour][0]}`;
+    const says = document.createElement('span'); // the screen itself is a picture to a screen reader
+    says.className = 'visually-hidden';
+    says.textContent = `. It says: ${[...rows].map((r) => r.textContent.trim()).join(', ')}`;
+    label.append(says);
   }
   function applyColour() { lcd.style.setProperty('--bl', PALETTE[colour][1]); }
 
   // handleButton(): a long press fires the moment the threshold passes, and
   // then the release does not also count as a short press
-  let down = false, longFired = false, timer = 0;
+  let down = false, longFired = false, timer = 0, lifted = -1e3;
   function press() {
     if (down) return;
     down = true; longFired = false;
@@ -69,6 +73,7 @@
   function release(count = true) {
     if (!down) return;
     down = false;
+    lifted = performance.now();
     clearTimeout(timer);
     btn.classList.remove('is-down');
     if (count && !longFired) { mode = (mode + 1) % MODES.length; drawScreen(); describe(); }
@@ -80,8 +85,9 @@
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
   btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
   btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
+  btn.addEventListener('click', () => { if (performance.now() - lifted > 500) { press(); release(); } }); // from a screen reader, which sends nothing else
   btn.addEventListener('blur', () => release(false));
-  fixBox.addEventListener('change', () => { drawScreen(); window.Dust?.hold?.(fixBox.checked ? ['satellites', 'summit'] : null); }); // a fix comes from the satellites, and says where you are
+  fixBox.addEventListener('change', () => { drawScreen(); describe(); window.Dust?.hold?.(fixBox.checked ? ['satellites', 'summit'] : null); }); // a fix comes from the satellites, and says where you are
 
   applyColour();
   drawScreen();

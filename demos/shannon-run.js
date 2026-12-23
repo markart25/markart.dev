@@ -38,10 +38,12 @@
     if ([...text.value].length < 2) { status.textContent = 'type at least two characters'; return; } // and leave a run alone
     const mine = ++run;
     if (!model) {
+      const had = document.activeElement === btn; // the keys, which a button loses while it is off
+      const on = () => { btn.disabled = false; if (had && document.activeElement === document.body) btn.focus({ preventScroll: true }); };
       btn.disabled = true; status.textContent = 'downloading the weights (1.3 MB)…';
       try { model = await window.ShannonModel.load('/research/shannon-entropy/'); }
-      catch { status.textContent = 'could not load the model'; btn.disabled = false; return; }
-      btn.disabled = false; btn.textContent = 'compress';
+      catch { status.textContent = 'could not load the model'; on(); return; }
+      on(); btn.textContent = 'compress';
     }
     let swapped = 0;
     const chars = [...text.value.slice(0, 300)].map((c) => model.stoi.has(c) ? c : (swapped++, '?'));

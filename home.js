@@ -70,6 +70,7 @@
   function show(i, { push, focus, quiet } = {}) {
     i = Math.max(0, Math.min(steps.length - 1, i));
     const step = steps[i], before = steps[cur], { section } = step, moved = before?.section !== section;
+    const leaving = Desk.roomy() && moved && before?.section.contains(document.activeElement); // what has the keys is about to go
     if (i === cur && !quiet) { Dust.show(step.shape); return; }
     cur = i;
     last[section.id] = step.shape;
@@ -91,7 +92,7 @@
     }
     if (!Desk.reading) { Desk.markSection(section.id); document.body.dataset.ws = section.id; Dust.show(step.shape); }
     // the keys stay with what is shown: the row, so Tab goes on from there
-    if (focus || (Desk.roomy() && document.activeElement?.matches('.prow'))) ((Desk.roomy() && step.row) || section).focus({ preventScroll: true });
+    if (focus || leaving || (Desk.roomy() && document.activeElement?.matches('.prow'))) ((Desk.roomy() && step.row) || section).focus({ preventScroll: true });
     clearTimeout(show.t);
     show.t = setTimeout(() => { if (Desk.roomy() && !Desk.reading) [i + 1, i - 1].forEach((n) => steps[n] && Dust.warm(steps[n].shape)); Dust.settle(); }, 700);
   }
@@ -127,6 +128,7 @@
     if (push) address(id, steps[i], true);
     if (from || typeof y === 'number') cur = -1; // a page had the dust and the bar: take them back
     spy(true);
+    if (focus) steps[i].section.focus({ preventScroll: true }); // or the next Tab scrolls back to where you were
     const { row } = steps[i];
     if (from && row) { row.classList.add('is-returned'); setTimeout(() => row.classList.remove('is-returned'), 1600); }
   }
@@ -252,9 +254,9 @@
     const a = e.target.closest('a[data-ws]');
     if (!a || Desk.reading || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    showSection(a.dataset.ws, { push: true });
+    showSection(a.dataset.ws, { push: true, focus: a.matches(':focus-visible') }); // by keyboard, the keys go along
   });
-  main.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); showSection(a.dataset.goto, { push: true }); }));
+  main.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); showSection(a.dataset.goto, { push: true, focus: a.matches(':focus-visible') }); }));
 
   // small screens: the section you have scrolled to
   let waiting = 0;

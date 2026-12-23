@@ -54,6 +54,8 @@
     out.appendChild(p);
     return p;
   }
+  // letters that make a picture: a screen reader gets the words instead
+  const drawing = (p, text) => { p.setAttribute('role', 'img'); p.setAttribute('aria-label', text); };
   function echo(cmd) {
     listed?.remove();
     const p = document.createElement('p');
@@ -458,6 +460,7 @@
     const days = await getDays(), box = document.createElement('div'), list = month ? [month] : MONTHS.map((_, i) => i + 1);
     let total = 0, active = 0, best = null;
     box.className = 'term-o term-cal';
+    box.setAttribute('aria-live', 'off'); // up to 365 numbers: only the line under it is read out
     for (const m of list) {
       const one = document.createElement('div'), grid = document.createElement('div'), title = `${MONTHS[m - 1]} ${year}`;
       one.innerHTML = '<p></p>';
@@ -600,7 +603,7 @@
     const body = rows.length === 1
       ? [`< ${pad(rows[0])} >`]
       : rows.map((r, i) => `${i === 0 ? '/' : i === rows.length - 1 ? '\\' : '|'} ${pad(r)} ${i === 0 ? '\\' : i === rows.length - 1 ? '/' : '|'}`);
-    line([
+    drawing(line([
       ' ' + '_'.repeat(width + 2),
       ...body,
       ' ' + '-'.repeat(width + 2),
@@ -609,7 +612,7 @@
       '            (__)\\       )\\/\\',
       '                ||----w |',
       '                ||     ||',
-    ].join('\n'), 'term-pre');
+    ].join('\n'), 'term-pre'), `a cow says: ${text}`);
   }
 
   /* ---------- snake ---------- */
@@ -898,9 +901,7 @@
     const rows = ['', '', ''];
     faces.forEach((f) => { rows[0] += '┌────┐ '; rows[1] += `│ ${f.padEnd(2)} │ `; rows[2] += '└────┘ '; });
     for (let i = 0; i < hidden; i++) { rows[0] += '┌────┐ '; rows[1] += '│////│ '; rows[2] += '└────┘ '; }
-    const p = line(rows.join('\n'), 'term-pre');
-    p.setAttribute('role', 'img');
-    p.setAttribute('aria-label', [...faces, ...Array(hidden).fill('face down')].join(', '));
+    drawing(line(rows.join('\n'), 'term-pre'), `cards: ${faces.map((f) => (f === 'A' ? 'ace' : f)).join(', ')}${hidden ? ', and one face down' : ''}`);
     deal();
   }
   // the same cards in dust, once the program has said all it has to say for now

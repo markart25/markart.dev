@@ -361,7 +361,10 @@
       if (Desk.home) Desk.home.show(section || 'home', { push: true });
       else Desk.arriveAt = { ...Desk.arriveAt, section: section || 'home' }; // home.js is still on its way
     }
-    else visit(section ? `/?ws=${section}` : url.href);
+    else {
+      if (section && a.matches(':focus-visible')) a.blur(); // by keyboard: the keys go along (showSection in home.js)
+      visit(section ? `/?ws=${section}` : url.href);
+    }
   });
   // fetched when the pointer reaches the link, so it is usually there by the click
   document.addEventListener('pointerover', (e) => {
@@ -639,15 +642,14 @@
   /* ------------------------------------------------------------------
      Notifications, top right under the bar
      ------------------------------------------------------------------ */
-  let notifyStack = null;
+  // there from the start, or a screen reader misses the first message; and only the new one is read
+  const notifyStack = document.createElement('div');
+  notifyStack.className = 'notify-stack';
+  notifyStack.setAttribute('role', 'status');
+  notifyStack.setAttribute('aria-live', 'polite');
+  notifyStack.setAttribute('aria-atomic', 'false');
+  body.appendChild(notifyStack);
   function notify({ app = 'markart.dev', title = '', body = '', timeout = 4200 } = {}) {
-    if (!notifyStack) {
-      notifyStack = document.createElement('div');
-      notifyStack.className = 'notify-stack';
-      notifyStack.setAttribute('role', 'status');
-      notifyStack.setAttribute('aria-live', 'polite');
-      document.body.appendChild(notifyStack);
-    }
     // never more than three on screen
     while (notifyStack.children.length >= 3) notifyStack.firstElementChild.remove();
     const n = document.createElement('div');
@@ -694,7 +696,7 @@
     ov.classList.add('visible');
     // Back on an Android phone closes it, like Esc, instead of leaving the page
     if (window.CloseWatcher) { watcher = new CloseWatcher(); watcher.onclose = () => closeOverlay(ov); }
-    notifyStack?.querySelectorAll('.notify').forEach((n) => n.click()); // a message would lie on top of it
+    notifyStack.querySelectorAll('.notify').forEach((n) => n.click()); // a message would lie on top of it
   }
   function closeOverlay(ov) {
     if (!ov.classList.contains('visible')) return;
@@ -753,7 +755,7 @@
     wallpapers: 'colours colors themes picker change', 'new wallpaper': 'change', terminal: 'snake blackjack games', 'light / dark': 'light mode dark mode theme', keybinds: 'shortcuts keys',
   };
   for (const it of items) it.also = ALSO[it.name] || '';
-  let launcher = null, input, list, sel = 0, shown = [];
+  let launcher = null, input, list, nothing, sel = 0, shown = [];
 
   const simple = (t) => t.toLowerCase().replace(/[’‘]/g, "'"); // same length, so places in the text still match
   const score = (item, q) => {
@@ -887,7 +889,7 @@
     const q = simple(input.value.trim()), words = wordsOf(q);
     shown = found(q, words);
     sel = Math.min(sel, Math.max(0, shown.length - 1));
-    list.textContent = '';
+    list.textContent = nothing.textContent = '';
     if (!shown.length) {
       const waiting = pageText && !pageText.length; // search.json is still on its way
       if (!waiting) shown = nearly(words);
@@ -896,6 +898,7 @@
       li.className = 'launch-empty';
       li.textContent = waiting ? `looking for “${input.value}” inside the pages…` : `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}${shown.length ? '. close to it:' : ''}`;
       list.appendChild(li);
+      nothing.textContent = li.textContent;
       input.setAttribute('aria-activedescendant', '');
       if (!shown.length) return;
     }
@@ -948,10 +951,12 @@
                role="combobox" aria-expanded="true" aria-controls="launch-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
         <button class="win-btn win-close launch-close" type="button" aria-label="Close">${CROSS}</button>
         <ul class="launch-list" id="launch-list" role="listbox" aria-label="Results"></ul>
+        <p class="visually-hidden" role="status"></p>
         <div class="launch-foot"><span>↑↓ move</span><span>⏎ open</span><span>esc close</span></div>`);
       input = launcher.querySelector('input');
       list = launcher.querySelector('ul');
       launcher.querySelector('.launch-close').addEventListener('click', () => closeOverlay(launcher));
+      nothing = launcher.querySelector('[role="status"]'); // says it when nothing matches: the results speak for themselves
       input.addEventListener('input', () => { sel = 0; renderLauncher(); });
       input.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown' || (e.key === 'n' && e.ctrlKey)) { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); mark(); }

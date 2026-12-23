@@ -723,6 +723,8 @@ const DayPop = (() => {
   const MAX_PER_REPO = 6;
 
   let pop = null, cell = null, wrapperEl = null, io = null;
+  const say = el('p', 'visually-hidden'); // the popup is at the end of the page: a screen reader is told what came up
+  say.setAttribute('role', 'status');
   const byDate = new Map();
 
   const cellsOf = (w) => [...w.querySelectorAll('.contrib-cell[data-date]')];
@@ -737,6 +739,7 @@ const DayPop = (() => {
     if (home) home.tabIndex = 0;
     if (wrapper.dataset.dayPop) return;
     wrapper.dataset.dayPop = '1';
+    wrapper.after(say);
 
     wrapper.addEventListener('click', (e) => {
       const c = e.target.closest('.contrib-cell[data-date]');
@@ -816,11 +819,13 @@ const DayPop = (() => {
     window.Dust?.hold?.([date]); // its tower stays lit while this is open
     place(c);
     requestAnimationFrame(() => pop.classList.add('on'));
+    say.textContent = `${[...pop.querySelectorAll('.dp-count, .dp-k, .dp-rname')].map((e) => e.textContent).join(', ')}. Tab goes to it, Escape closes it`;
   }
 
   function close(refocus) {
     if (!pop || pop.hidden) { cell?.classList.remove('is-picked'); return; }
     const inside = pop.contains(document.activeElement);
+    say.textContent = '';
     pop.classList.remove('on');
     pop.hidden = true;
     window.Dust?.hold?.(null);

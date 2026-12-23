@@ -31,6 +31,7 @@
     const code = document.createElement('code');
     code.textContent = hex(colours.accent);
     host.appendChild(code);
+    host.setAttribute('aria-label', `${host.getAttribute('aria-label')}: the accent is ${code.textContent}`);
   }
 
   /* ---------- export: the palette as config files ----------
@@ -121,6 +122,7 @@
       dialog.querySelector('[data-file]').textContent = FORMATS[fmt].file(slug);
     };
     dialog.querySelector('.wgd-title').textContent = `${name} · colours`;
+    dialog.setAttribute('aria-label', `${name} · colours`);
     dialog.querySelectorAll('[data-fmt]').forEach((b) => { b.onclick = () => { fmt = b.dataset.fmt; show(); }; });
     dialog.querySelector('[data-copy]').onclick = async () => {
       let ok = false;
@@ -167,6 +169,8 @@
     img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
     img.src = W.thumb(url);
     li.querySelector('.wg-name').textContent = W.name(url);
+    li.querySelector('.wg-name').id = `wg-${slug}`;
+    li.querySelectorAll('.wg-acts > *').forEach((b) => b.setAttribute('aria-describedby', `wg-${slug}`)); // or there are fifteen buttons called “use it”
     li.querySelector('.wg-pick').setAttribute('aria-label', `Use ${W.name(url)} as the wallpaper`);
     li.querySelector('a').href = url;
     const sw = li.querySelector('.wg-sw');
