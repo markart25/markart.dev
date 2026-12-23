@@ -7,6 +7,8 @@
   <meta name="description" content="A start page for your browser: the time, a search box and your own links, kept in your browser.">
   <!-- noindex also keeps it out of search.json (tools/site/build.mjs): it is only linked from the elsewhere workspace -->
   <meta name="robots" content="noindex">
+  <!-- a search or a number key tells the site no more than a click on a link does -->
+  <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="markart.dev">
   <meta property="og:url" content="https://markart.dev/start/">
@@ -111,6 +113,20 @@ router = 192.168.1.1"></textarea>
     </section>
   </main>
 
+  <!-- what ? shows here instead of the site's own list (desk.js) -->
+  <template id="own-keys">
+    <li><kbd>/</kbd><span>the search box, <kbd>Esc</kbd> leaves it</span></li>
+    <li><kbd>1</kbd>–<kbd>9</kbd><span>open your links</span></li>
+    <li><kbd>↓</kbd> <kbd>↑</kbd><span>from the box to your links and back</span></li>
+    <li><kbd>Tab</kbd><span>fill in the grey rest of a search</span></li>
+    <li><kbd>Shift</kbd>+<kbd>Delete</kbd><span>forget that search</span></li>
+    <li><kbd>Ctrl</kbd>+<kbd>K</kbd><span>search markart.dev</span></li>
+    <li><kbd>w</kbd><span>random wallpaper</span></li>
+    <li><kbd>Shift</kbd>+<kbd>W</kbd><span>pick a wallpaper</span></li>
+    <li><kbd>d</kbd><span>light / dark</span></li>
+    <li><kbd>q</kbd><span>to the rest of the site</span></li>
+    <li><kbd>?</kbd><span>this sheet</span></li>
+  </template>
   <!-- first: the time, the links and the search box don't wait for the dust -->
   <script src="/start/start.js?v=6"></script>
   <script src="/dust/shapes.js?v=15"></script>

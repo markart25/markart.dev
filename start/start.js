@@ -33,7 +33,7 @@
   /* ---------- addresses ---------- */
   // package.json and next.js look like addresses, but no site ends in these
   const FILE = /\.(js|jsx|ts|tsx|mjs|css|html?|json|ya?ml|toml|xml|php|rb|lua|cpp|hpp|java|txt|conf|cfg|ini|log|csv|exe|dll|pdf|png|jpe?g|svg)$/;
-  // "github.com", "192.168.1.10:8080", "https://…" → a URL; anything else → null.
+  // "github.com", "192.168.1.10:8080", "nas:5000", "https://…" → a URL; anything else → null.
   // Only http and https, so a link can never be a script.
   function toUrl(text) {
     const s = text.trim();
@@ -44,7 +44,8 @@
       if (!m) return null;
       const host = m[1].toLowerCase();
       const ip = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
-      const local = host === 'localhost' || ip || /\.(local|lan|home|internal)$/.test(host);
+      const local = ip || /(^|\.)localhost$|\.(local|lan|home|home\.arpa|internal)$/.test(host)
+        || (/^:\d{4,5}$/.test(m[2]) && /^[a-z][a-z\d-]*$/.test(host)); // nas:5000, but python:3 is a search
       if (!local && (FILE.test(host) || !/^([\p{L}\p{M}\d-]+\.)+([\p{L}\p{M}]{2,}|xn--[a-z0-9-]+)$/u.test(host))) return null;
       full = `${local ? 'http' : 'https'}://${s}`; // things at home rarely have a certificate
     }
@@ -68,7 +69,7 @@
       // an address by itself (it may have an = in it), or name = address
       const alone = toUrl(l), named = alone ? null : l.match(/^([^=]*?)\s*=\s*(.+)$/);
       const url = alone || (named && toUrl(named[2]));
-      if (!url) { if (at < 0) at = i; errors.push(`line ${i + 1}: ${named ? `“${named[2]}” is not a web address` : 'write it as  name = address'}`); return; }
+      if (!url) { if (at < 0) at = i; errors.push(`line ${i + 1}: ${named ? `“${named[2]}” is not a web address${/^[a-z][\w-]*(:\d+)?(\/|$)/i.test(named[2]) ? ' (for a machine at home, put http:// in front)' : ''}` : 'write it as  name = address'}`); return; }
       if (!group) { group = { name: '', links: [] }; groups.push(group); }
       group.links.push({ name: named?.[1] || hostOf(url), url });
     });
@@ -128,8 +129,13 @@
     view.hidden = on;
     editBtn.hidden = on;
     errors.textContent = '';
-    if (on) { box.value = before = store.get(KEY) || ''; show(); } else editBtn.focus({ preventScroll: true });
+    if (on) {
+      box.value = before = store.get(KEY) || '';
+      if (!store.set(KEY, before)) errors.textContent = CANT; // said before you type them all in
+      show();
+    } else editBtn.focus({ preventScroll: true });
   }
+  const CANT = 'this browser won’t let the page save anything (private mode, or site data is blocked)';
   function save() {
     const { errors: bad, at } = parse(box.value);
     if (bad.length) { goToLine(at); errors.textContent = bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : ''); show(); return; }
@@ -142,7 +148,7 @@
       return;
     }
     if (now && !box.value.trim() && warn('empty', 'this removes all your links.\nsave again to go ahead, or cancel to keep them')) return;
-    if (!store.set(KEY, box.value.trim())) { errors.textContent = 'this browser won’t let the page save anything (private mode, or site data is blocked)'; show(); return; }
+    if (!store.set(KEY, box.value.trim())) { errors.textContent = CANT; show(); return; }
     render();
     setEditing(false);
   }
@@ -188,7 +194,7 @@
     const url = toUrl(s);
     return url ? { href: url.href, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
   }
-  const idle = matchMedia('(pointer: coarse)').matches ? '' : 'a search, an address, or one of your links by name or number';
+  const idle = matchMedia('(pointer: coarse)').matches ? 'a search, an address or one of your links' : 'a search, an address, or one of your links by name or number';
   const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; suggest(); };
 
   /* ---------- remembered searches ---------- */
@@ -266,10 +272,14 @@
   // the site's), and 1–9 open the first nine links.
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (document.querySelector('.overlay.visible, dialog[open]')) return;
+    // the sheet of keys (?): mine work while you read it, as desk.js's do
+    const sheet = /^[1-9/]$/.test(e.key) && document.querySelector('.overlay.visible .keys-list')?.closest('.win').querySelector('.win-close');
+    if (sheet) sheet.click();
+    else if (document.querySelector('.overlay.visible, dialog[open]')) return;
     if (e.target === q && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); q.blur(); return; }
     if (e.target === q && e.key === 'ArrowDown') { const a = view.querySelector('.st-link'); if (a && !view.hidden) { e.preventDefault(); a.focus(); } return; }
     if (e.target.closest?.('input, textarea, select')) return;
+    if (e.key === 'Escape') { e.stopPropagation(); return; } // pressed once too often: only q leaves for the rest of the site
     if (e.key === '/') { e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
     const a = e.target.closest?.('.st-link');
     if (a && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {

@@ -1054,7 +1054,7 @@
       keys = makeOverlay('Keyboard shortcuts', `
         <div class="win-head"><span class="wh-path">keybinds</span>
           <span class="wh-right"><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
-        <ul class="keys-list" tabindex="0">
+        <ul class="keys-list" tabindex="0">${document.getElementById('own-keys')?.innerHTML || `
           <li><kbd>1</kbd>–<kbd>7</kbd><span>go to a section</span></li>
           <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous, or down / up a page</span></li>
           <li><kbd>g</kbd> <kbd>g</kbd> / <kbd>G</kbd><span>first / last, or top / bottom of a page</span></li>
@@ -1069,7 +1069,7 @@
           <li><kbd>d</kbd><span>light / dark</span></li>
           <li class="k-dust"><kbd>f</kbd><span>just the dust, no words</span></li>
           <li><kbd>g</kbd> <kbd>h</kbd> / <kbd>p</kbd> / <kbd>c</kbd><span>go home / projects / contact</span></li>
-          <li><kbd>?</kbd><span>this sheet</span></li>
+          <li><kbd>?</kbd><span>this sheet</span></li>`}
         </ul>
         <p class="keys-hint">drag a shape to turn it. also try <span class="keys-code">↑↑↓↓←→←→BA</span></p>`);
       keys.querySelector('.win-close').addEventListener('click', () => closeOverlay(keys));
