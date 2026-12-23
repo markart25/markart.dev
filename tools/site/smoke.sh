@@ -69,6 +69,7 @@ SOFT=0
 check "curl, home"           "curl/8.11.0" /              200 text/plain
 check "curl, a page"         "curl/8.11.0" /mste          200 text/plain "mste"
 check "curl, nested page"    "Wget/1.25.0" /research/nbody 200 text/plain
+check "curl, start page"     "curl/8.11.0" /start/        200 text/plain "start page"
 check "curl, a real file"    "curl/8.11.0" /stats.json    200 application/json
 check "curl, missing page"   "curl/8.11.0" /no-such-page  404 text/plain "cd: no such file or directory: /no-such-page"
 # repo-only and hidden files are not served

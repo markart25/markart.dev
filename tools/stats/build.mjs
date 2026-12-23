@@ -82,6 +82,7 @@ const CACHE = join(dirname(fileURLToPath(import.meta.url)), 'lines-cache.json');
 const lineCache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
 // saved on the way out whatever happens, so a run that dies half-way (a rate
 // limit, say) still keeps what it fetched and the next run asks for less
+process.on('SIGTERM', () => process.exit(1)); // the Action's time limit
 process.on('exit', () => { try { writeFileSync(CACHE, JSON.stringify(lineCache)); } catch {} });
 const growth = {}; // repo name → [[YYYY-MM-DD, lines after that day's commits], ...]
 async function linesOf(repo, c) {

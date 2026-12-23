@@ -108,7 +108,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 
 The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are worked out from the markup by `home.js`, so there's nothing to update by hand.
 
-**A page in the elsewhere section:** copy one `<a class="rrow">` row in the `#elsewhere` section of `index.html`. Set `data-ws="elsewhere"` on the new page's `<body>` so closing it comes back there. `/start/` (a start page whose links live in the visitor's `localStorage`) is linked from there and nowhere else: its `noindex` tag also keeps it out of `search.json` and `txt/`, and it is left out of `sitemap.xml` and the search box on purpose. It also has `data-alone`, so it opens as a page of its own instead of beside the dust.
+**A page in the elsewhere section:** copy one `<a class="rrow">` row in the `#elsewhere` section of `index.html`. Set `data-ws="elsewhere"` on the new page's `<body>` so closing it comes back there. `/start/` (a start page whose links live in the visitor's `localStorage`) is linked from there and nowhere else: its `noindex` tag also keeps it out of `search.json`, and it is left out of `sitemap.xml` and the search box on purpose. It also has `data-alone`, so it opens as a page of its own instead of beside the dust.
 
 **A script on one page:** pages open and close without a reload, so anything that keeps running (a timer, a listener on `document`, an animation) should stop when its page closes: pass `window.Desk?.page?.signal` to `addEventListener`, or check it in the loop.
 

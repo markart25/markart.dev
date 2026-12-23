@@ -60,7 +60,7 @@ const rels = pages().sort();
 }
 
 /* ---------- search.json ---------- */
-// a page marked noindex is only reachable from where it is linked: not searched, no text copy
+// a page marked noindex is only reachable from where it is linked: not searched, not in the sitemap
 const unlisted = new Set(rels.filter((rel) => /<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, rel, 'index.html'), 'utf8'))).map((rel) => `/${rel}/`));
 const index = rels.filter((rel) => !unlisted.has(`/${rel}/`)).map((rel) => {
   const html = readFileSync(join(ROOT, rel, 'index.html'), 'utf8');
@@ -127,7 +127,7 @@ const question = (slug) => text(home.match(new RegExp(`<div class="pv[^"]*" data
 const research = all(/<a class="prow rrow" href="(\/research\/[^"]+)" data-slug="([^"]+)"[^>]*><span class="r-title">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
   .map((m) => `  ${text(m[3])}\n${wrap(question(m[2]))}\n    https://markart.dev${m[1]}`).join('\n\n');
 const elsewhere = all(/<a class="rrow" href="([^"]+)"[^>]*><span class="r-title">[^<]*<\/span><span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
-  .filter((m) => !unlisted.has(m[1])).map((m) => `  ${`https://markart.dev${m[1]}`.padEnd(33)}${text(m[2])}`).join('\n');
+  .map((m) => `  ${`https://markart.dev${m[1]}`.padEnd(33)}${text(m[2])}`).join('\n');
 // the year as the home page draws it: a column a week, Sunday on top
 const DAYS = JSON.parse(readFileSync(join(ROOT, 'contributions.json'), 'utf8')).contributions, STATS = JSON.parse(readFileSync(join(ROOT, 'stats.json'), 'utf8'));
 const num = (n) => n.toLocaleString('en-GB'), lastYear = DAYS.reduce((sum, d) => sum + d.count, 0);
@@ -206,17 +206,19 @@ const drawn = () => {
     'lang-chart': bars(languages.filter((l) => l.share >= 0.0005).map((l) => [l.name, l.share]), (n) => `${(n * 100).toFixed(1)}%`),
     'repo-rows': cells([...repos].sort((a, b) => (a.pushed < b.pushed ? 1 : -1)).map((r) => [`<a href="${r.url}">${r.name}</a>${r.fork ? ' (fork)' : ''}`, r.language || '—', r.commits ? num(r.commits) : '—', day(r.pushed)])),
     'upstream-list': [...upstream].sort((a, b) => (a.merged < b.merged ? 1 : -1)).map((p) => `<li><a href="${p.url}">${p.repo} #${p.number}</a>, merged ${day(p.merged)}</li>`).join(''),
-    'sol-list': [...new Set(done.map((f) => f.group))].map((g) => `<h3>${g}</h3><table>${cells(done.filter((f) => f.group === g).map((f) => [f.link ? `<a href="${f.link}">${f.title}</a>` : f.title, `markart.dev/solutions/files/${f.file}`]))}</table>`).join(''),
+    'sol-list': `<ul>${[[done.length, 'solutions'], [num(done.reduce((sum, f) => sum + f.lines, 0)), 'lines of code, blank lines left out'], [new Set(done.map((f) => f.group)).size, 'places they come from']].map(([n, what]) => `<li><b>${n}</b><span>${what}</span></li>`).join('')}</ul>` + [...new Set(done.map((f) => f.group))].map((g) => `<h3>${g}</h3><table>${cells(done.filter((f) => f.group === g).map((f) => [f.link ? `<a href="${f.link}">${f.title}</a>` : f.title, `markart.dev/solutions/files/${f.file}`]))}</table>`).join(''),
     wg: [...walls.matchAll(/'([^']+)'/g)].map((m) => m[1].split('/').pop().replace(/\.[a-z]+$/i, '').toLowerCase().replace(/[\s_]+/g, '-')).map((w) => `<li>https://markart.dev/?wall=${w}</li>`).join(''),
   };
 };
 {
   const fill = drawn();
-  for (const { u, t } of index) {
-    const links = linker(), url = `https://markart.dev${u}`;
-    let html = article(readFileSync(join(ROOT, u, 'index.html'), 'utf8'));
+  for (const u of [...index.map((p) => p.u), ...unlisted]) {
+    const links = linker(), url = `https://markart.dev${u}`, whole = readFileSync(join(ROOT, u, 'index.html'), 'utf8');
+    let html = article(whole);
+    // /start/ is a tool, with no text that says what it is
+    if (unlisted.has(u)) html = `<p>${whole.match(/<meta name="description" content="([^"]*)"/)?.[1] || ''}</p>${html}`;
     for (const [id, what] of Object.entries(fill)) html = html.replace(new RegExp(`(<\\w+\\b[^>]*\\bid="${id}"[^>]*>)[^<]*`), (_, open) => open + what);
-    const parts = sections(html), h1 = find({ kids: parts[0][1] }, (n) => n.tag === 'h1'), name = h1 ? words(h1) : t;
+    const parts = sections(html), h1 = find({ kids: parts[0][1] }, (n) => n.tag === 'h1'), name = h1 ? words(h1, links.link) : u;
     const body = parts.map(([h, nodes]) => (h ? rule(words(h, links.link)) : '') + lay(nodes, 74, links.link).map((l) => l && `  ${l}`).join('\n')).join('\n');
     txt[u.slice(1, -1)] = `${name}\n${'='.repeat(name.length)}\n\n  ${url}\n\n${body}\n${links.list.length ? `${rule('links')}${links.list.map((l, i) => `  ${`[${i + 1}]`.padEnd(5)}${l}`).join('\n')}\n` : ''}\n  the front page:  curl markart.dev\n`;
   }
