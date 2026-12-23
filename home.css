@@ -72,6 +72,8 @@ html:not(.desk).reading :where(main).home { display: none; }
 .hello-lede strong { font-weight: 650; }
 .hello-lede-ru { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
 :where(main).home .in > .go { margin: 20px 0 0; }
+.desk .go-hi { display: none; } /* on a phone "contact" is ten screens down, and out of sight in the bar */
+@media (max-width: 24em) { .ws-home .go > a { padding-inline: 0.7rem; } } /* the three on one line */
 :where(main).home .in > .hello-hint { margin-top: 16px; }
 .hello-hint { color: var(--muted-soft); font-size: 0.875rem; }
 .hello-hint [data-key] { cursor: pointer; transition: color 0.2s; }
@@ -345,6 +347,7 @@ html:not(.desk) .ws-activity .side-r { order: 1; padding-bottom: 3rem; backgroun
 .contrib-grid { grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell, 12px)); }
 .contrib-cell { border-radius: min(3px, calc(var(--cell, 12px) * 0.25)); }
 .contrib-cell[data-date] { cursor: pointer; }
+html:not(.desk) .contrib-cell { scroll-margin-top: calc(var(--bar-h) + 1.5rem); }
 @supports not (color: color-mix(in oklab, red, red)) { [data-level] { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), var(--k, 0.12)) !important; } [data-level="1"] { --k: 0.35; } [data-level="2"] { --k: 0.55; } [data-level="3"] { --k: 0.78; } [data-level="4"] { --k: 1; } .year-bars svg, .pr-spark svg { fill: var(--accent); } .stt-bars i { background: var(--border-strong); } }
 :is(.contrib-cell, .contrib-legend .cell, .dp-sq) { background: color-mix(in oklab, var(--text) 9%, var(--bg)); }
 .contrib-cell[data-future="1"] { background: none; }
@@ -404,6 +407,10 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .dp-list .dp-more { display: block; padding-left: 3.4rem; color: var(--muted-soft); }
 .day-pop .dp-empty { margin-top: 0.7rem; color: var(--muted); }
 .dp-gh { display: inline-block; margin-top: 0.8rem; font-weight: 600; text-decoration: none; }
+.dp-days { display: none; }
+.sheet > .dp-days { position: sticky; bottom: -1rem; display: flex; justify-content: space-between; margin: 0 -1.1rem -1rem; padding: 0.8rem 1.1rem 1rem; background: inherit; } /* in the same place whatever the day holds */
+.dp-days .win-btn { height: 40px; }
+.dp-days > :last-child { margin-left: auto; }
 
 /* =====================================================================
    6 · elsewhere

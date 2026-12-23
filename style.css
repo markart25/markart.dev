@@ -251,6 +251,7 @@ article h2 { margin: 2.9rem 0 0.8rem; font-size: 1.55rem; color: var(--c, var(--
 article h2.is-landed { color: var(--text); transition-duration: 0.1s; }
 article h3 { margin: 1.8rem 0 0.5rem; font-size: 1.12rem; letter-spacing: -0.02em; }
 html:not(.desk) .meta { text-wrap: balance; } /* not "4 min read" by itself */
+html.desk .by { display: none; }
 /* a link to one of these stops a little above it */
 :is(article h2, .anchor, .demo, .sol) { scroll-margin-top: 1.4rem; }
 html:not(.desk) :is(article h2, .anchor, .demo, .sol) { scroll-margin-top: calc(var(--bar-h) + 1rem); }
@@ -335,7 +336,7 @@ article figcaption { padding-top: 0.55rem; color: var(--muted-soft); font-size: 
 :is(.compare-table, .sigs-table) thead th { border-top: 0; color: var(--muted-soft); font-size: 0.84375rem; }
 div.compare-table { overflow-x: auto; }
 /* stacked, one with more to its right fades out there until you have slid to the end; one that fits has nothing to slide, so no fade */
-@supports (animation-timeline: scroll()) { html:not(.desk) div.compare-table { animation: more-right linear both; animation-timeline: scroll(self inline); } }
+@supports (animation-timeline: scroll()) { html:not(.desk) :is(div.compare-table, pre.src, .tm-body) { animation: more-right linear both; animation-timeline: scroll(self inline); } }
 @keyframes more-right { from, 75% { mask: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent) 0 0 / 100% 100% no-repeat; } to { mask: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent) 0 0 / calc(100% + 2.6rem) 100% no-repeat; } }
 .compare-table table { width: 100%; border-collapse: collapse; }
 .compare-table :is(th, td):last-child { padding-right: 0; }

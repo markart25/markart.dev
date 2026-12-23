@@ -38,7 +38,11 @@
       /* the builder's fields fill their line, the two short ones share one */
       .vb-row .demo-field { flex: 1 1 9rem; }
       .vb-row .demo-field:has(select, [data-push]) { flex-basis: 100% !important; }
-      #vibe-builder .demo-input { width: 100%; }
+      #vibe-builder .demo-input { width: 100%; scroll-margin-top: calc(var(--bar-h) + 6rem); }
+      /* the command comes first, and stays under the bar while you go through what can be in it */
+      #vibe-builder { overflow: clip; }
+      #vibe-builder .demo-body { display: flex; flex-direction: column; }
+      #vibe-builder .vb-out { order: -1; position: sticky; top: calc(var(--bar-h) + 2px); z-index: 1; margin: 0 0 0.9rem; background: linear-gradient(var(--well) 0 0), linear-gradient(var(--surface) 0 0), var(--bg); }
       /* a mode and its command on one line, when it ends under them */
       .vb-cmds tr { display: grid; grid-template-columns: 8.8rem minmax(0, 1fr); gap: 0 1rem; padding: 0.55rem 0; border-top: 1px solid var(--border); }
       .vb-cmds thead tr { border-top: 0; padding-bottom: 0.2rem; }
@@ -104,6 +108,7 @@
 
           <div class="cta-row">
             <a class="btn-primary" href="https://github.com/markart25/vibe">View on GitHub</a>
+            <a class="btn-ghost" href="#vibe-builder">Try its options ↓</a>
             <a class="btn-ghost" href="#lock">How the lock works ↓</a>
           </div>
 

@@ -626,6 +626,7 @@ function dayPopup(wrapper, days) {
     const date = c.dataset.date, stats = await STATS || await window.Desk?.stats(); // if it failed, once more
     if (cell !== c) return; // another square was picked while this loaded
     fill(date, stats);
+    pop.scrollTop = 0;
     pop.hidden = false;
     pop.dataset.dust = date;
     window.Dust?.hold?.([date]); // its tower stays lit while this is open
@@ -720,6 +721,19 @@ function dayPopup(wrapper, days) {
         : 'A quiet day.'));
     }
     if (day.count || listed) pop.append(extLink(`https://github.com/markart25?tab=overview&from=${date}&to=${date}`, 'see this day on GitHub ↗\uFE0E', 'dp-gh'));
+
+    // a square is small for a finger: on a phone the days beside this one are buttons (home.css)
+    const all = squares(), at = all.indexOf(cell);
+    pop.append(el('div', 'dp-days', ...[-1, 1].map((by) => {
+      const to = all[at + by], b = el('button', 'win-btn', to ? `${by < 0 ? '← ' : ''}${dayMonth(to.dataset.date)}${by > 0 ? ' →' : ''}` : '');
+      b.type = 'button'; b.hidden = !to;
+      b.addEventListener('click', async () => {
+        to.scrollIntoView({ block: 'nearest' }); // off the screen it would close this
+        await open(to);
+        pop.querySelectorAll('.dp-days button')[by < 0 ? 0 : 1].focus({ preventScroll: true });
+      });
+      return b;
+    })));
   }
 
   // one of the new squares can be reached with Tab: the day picked last, or the newest

@@ -18,6 +18,9 @@
   const sep = document.createTextNode(' · ');
   const span = document.createElement('span');
   span.textContent = `${minutes}\u00a0min\u00a0read`;
-  meta.append(sep, span);
-  for (const t of meta.childNodes) if (t.nodeType === 3) t.data = t.data.replaceAll(' ·', '\u00a0·'); // a line breaks after a dot, never before one
+  const by = document.createElement('span'); // whose page it is: on a phone the bar has no room for the name (style.css)
+  by.className = 'by';
+  by.innerHTML = '\u00a0· <a href="/#about">by\u00a0Mark</a>';
+  meta.append(sep, span, by);
+  for (const t of meta.childNodes) if (t.nodeType === 3) t.data = t.data.replaceAll(' ·', '\u00a0·').replaceAll('-', '-\u2060'); // a line breaks after a dot, never before one or in "self-hosted"
 })();
