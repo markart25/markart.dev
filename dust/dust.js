@@ -105,7 +105,7 @@
     else q = view * q * size + offset;
 
     // a spring to where it belongs. Just after a change (age) it is weak and the air is rough
-    float wait = seed.z * .5, k = smoothstep(wait, wait + .55, age), rough = exp(-age * 1.5);
+    float wait = seed.z * .4, k = smoothstep(wait, wait + .5, age), rough = exp(-age * 2.2);
     vec3 pull = (q - aPlace) * (4. + 30. * k) - aSpeed * (3.2 + 7. * k) + curl(aPlace * 1.25 + seed.xyz * .6) * (5.5 * rough + .05);
     // the pointer pushes it aside, and drags it along
     float z = 3.2 / (3.2 - aPlace.z);
