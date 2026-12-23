@@ -114,7 +114,7 @@
     pull.z += near * 6. * (seed.y - .3);
     vSpeed = aSpeed + pull * dt;
     vPlace = aPlace + vSpeed * dt;
-    if (calm > .5 || (jump > .5 && (group == 1 || group == 2)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
+    if (calm > .5 || (jump > .5 && (group == 1 || group == 2 || group == 7)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
     vColour = calm > .5 ? toColour.rgb : mix(aColour, toColour.rgb, 1. - exp(-dt * (2. + seed.w * 3.)));
   }`;
   const NOTHING = `#version 300 es
@@ -502,12 +502,13 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, toLit);
     gl.bufferData(gl.ARRAY_BUFFER, lit, gl.DYNAMIC_DRAW);
   }
-  let pointedAt = null, held = null, crowded = false; // crowded: the n-body shape is the demo's own bodies now
+  let pointedAt = null, pointedSince = 0, held = null, crowded = false; // crowded: the n-body shape is the demo's own bodies now
   const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title')?.textContent.trim()]; // things on the shelf go by their title
   const pointAt = (e) => {
     const el = e?.target.closest?.('[data-dust], .shelf > li') || null;
     if (el === pointedAt) return;
     pointedAt = el;
+    pointedSince = performance.now();
     if (el) light(namesOf(el)); else light(...(held || []));
   };
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
@@ -550,6 +551,15 @@
     redraw = 3;
   }
   let drop = null, jump = 0;
+  // the board's LED does what main.py makes it do: on, or as the line you point at says. That
+  // the board stopped something shows for 0.1 s instead of its 0.03: two frames are easy to miss
+  const LED = { connecting: (t) => t % 1000 < 500, failed: (t) => t % 200 < 100, blocked: (t) => t % 1800 > 100 };
+  let ledWas = true;
+  function lit() {
+    const now = performance.now(), on = calm.matches || (LED[pointedAt?.dataset.led]?.(now - pointedSince) ?? !(drop?.hit && now - drop.hit < 100));
+    if (on !== ledWas) { ledWas = on; jump = 1; }
+    return on;
+  }
   function falling(blocked) { // where that drop is: falling, then spread over the board, or through it and out below
     const chip = [0.12, 0, 0, 0, 0, 0.12, 0.02, 0.1, 0];
     if (!drop || drop.blocked !== blocked) return chip;
@@ -625,7 +635,7 @@
     '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7) * 3)); return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.4, 1], STILL]; }, // happy, sad
     '/handheld-gps/': (t) => [mul(rx(0.9), ry(t * 0.45)), mul(rx(-0.7), mul(rz(0.5), ry(-t * 0.36)))],
     '/solutions/': (t) => [ry(quarter(t)), STILL],
-    '/pico-adblocker/': () => [falling(true), falling(false)],
+    '/pico-adblocker/': () => [falling(true), falling(false), lit() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };
 
   /* ------------------------------------------------------------------

@@ -120,7 +120,7 @@
             <thead><tr><th>Part</th><th>What it does</th></tr></thead>
             <tbody>
               <tr><td class="hg-part">Seeed XIAO ESP32-C3</td><td>Single-core RISC-V @ 160 MHz, with u.FL external antenna.</td></tr>
-              <tr><td class="hg-part">Grove Air530 GNSS module</td><td>Multi-constellation: GPS, BeiDou, GLONASS, Galileo, QZSS. UART @ 9600 baud.</td></tr>
+              <tr data-dust="satellites"><td class="hg-part">Grove Air530 GNSS module</td><td>Multi-constellation: GPS, BeiDou, GLONASS, Galileo, QZSS. UART @ 9600 baud.</td></tr>
               <tr><td class="hg-part">Waveshare LCD1602 RGB</td><td>16×2 character display over I2C with an RGB backlight.</td></tr>
               <tr><td class="hg-part">ProtoMate for XIAO</td><td>Breadboard-style soldering protoboard everything sits on.</td></tr>
               <tr><td class="hg-part">Momentary push button</td><td>Mode / backlight colour control.</td></tr>
@@ -171,7 +171,7 @@
             <li>location<span class="hg-mode-note">lat / long</span></li>
             <li>speed<span class="hg-mode-note">km/h from NMEA</span></li>
             <li>altitude<span class="hg-mode-note">metres above sea level</span></li>
-            <li>satellites<span class="hg-mode-note">live count; works before a fix</span></li>
+            <li data-dust="satellites">satellites<span class="hg-mode-note">live count; works before a fix</span></li>
             <li>UTC time<span class="hg-mode-note">hh:mm:ss</span></li>
           </ul>
           <figure class="demo" id="gps-demo">
@@ -284,7 +284,7 @@
           <ul class="stat-tiles" aria-label="At a glance">
             <li><span class="st-num">5</span><span class="st-lbl">display modes</span></li>
             <li><span class="st-num">1</span><span class="st-lbl">button controls everything</span></li>
-            <li><span class="st-num">4</span><span class="st-lbl">GNSS constellations supported</span></li>
+            <li data-dust="satellites"><span class="st-num">4</span><span class="st-lbl">GNSS constellations supported</span></li>
             <li><span class="st-num">9600</span><span class="st-lbl">baud, GPS UART</span></li>
             <li><span class="st-num">160</span><span class="st-lbl">MHz RISC-V core</span></li>
           </ul>
@@ -305,8 +305,8 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=11"></script>
-  <script src="/dust/dust.js?v=12"></script>
+  <script src="/dust/shapes.js?v=12"></script>
+  <script src="/dust/dust.js?v=13"></script>
   <script src="/desk.js?v=37"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>

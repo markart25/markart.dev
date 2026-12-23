@@ -16,7 +16,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 - Shapes built from something real. Prefer this to made-up detail. A page hands its own in with `Dust.remake(name, what)`; the ones read from their page's HTML are in `READS` in `dust.js`:
   - from the page: the titles on the shelf, a strand for each statement in agent-debate's real debate, a dash for each word of prompt-expander's real prompt
   - from a demo: the P vs NP tree is a search it made, the n-body galaxy turns into its bodies, the Shannon funnel ends as narrow as the text typed in got, the fingerprint takes its breaks from the visitor's own values
-  - from elsewhere: contribution towers from `/contributions.json`, labscreen's own demo screen, the timings in glare's source for the eye, and on `/now/` how much of today is left
+  - from elsewhere: contribution towers from `/contributions.json`, labscreen's own demo screen, mste's screen as `mste.py` draws it (with the file from `projects/mste.png`), the timings in the sources of glare (its eye) and pico-adblocker (its LED), and on `/now/` how much of today is left
 - The globes have day and night where they are now, from the sun's real position.
 - A shape sways a little and turns when dragged. Give it a way to move in `TURN` only if the default sway doesn't suit it.
 - **No canvas** (no WebGL 2, a software renderer, or a browser that keeps pages from reading a canvas): `html.no-dust`, and the wallpaper itself is shown, darkened. The site has to be complete without the dust.

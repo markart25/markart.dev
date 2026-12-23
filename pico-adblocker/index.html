@@ -161,10 +161,10 @@
               <table>
                 <thead><tr><th scope="col">LED</th><th scope="col">Meaning</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">Blinking, about once a second</th><td>Connecting to Wi-Fi</td></tr>
-                  <tr><th scope="row">Blinking fast, forever</th><td>Wi-Fi failed: check the network name and password</td></tr>
-                  <tr><th scope="row">Solid on</th><td>Connected, and the DNS server is answering</td></tr>
-                  <tr><th scope="row">A brief blip off</th><td>A domain was just blocked</td></tr>
+                  <tr data-dust="led" data-led="connecting"><th scope="row">Blinking, about once a second</th><td>Connecting to Wi-Fi</td></tr>
+                  <tr data-dust="led" data-led="failed"><th scope="row">Blinking fast, forever</th><td>Wi-Fi failed: check the network name and password</td></tr>
+                  <tr data-dust="led"><th scope="row">Solid on</th><td>Connected, and the DNS server is answering</td></tr>
+                  <tr data-dust="led" data-led="blocked"><th scope="row">A brief blip off</th><td>A domain was just blocked</td></tr>
                 </tbody>
               </table>
             </div>
@@ -206,8 +206,8 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=11"></script>
-  <script src="/dust/dust.js?v=12"></script>
+  <script src="/dust/shapes.js?v=12"></script>
+  <script src="/dust/dust.js?v=13"></script>
   <script src="/desk.js?v=37"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>

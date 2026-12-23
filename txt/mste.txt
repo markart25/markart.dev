@@ -45,9 +45,9 @@ Keybindings cheat sheet
 -----------------------
   If you've used nano, you already know them. The help bar at the bottom of
   the editor spells out the common ones, and these are the full set shipped
-  today: Ctrl + S Save Ctrl + O Save As Ctrl + X Exit Ctrl + W Search (Where
-  Is) Ctrl + K Cut line Ctrl + U Paste line Ctrl + G Help overlay Ctrl + C
-  Cursor position
+  today: Ctrl + S Save Ctrl + O Save As Ctrl + X Exit Ctrl + Z Undo Ctrl + Y
+  Redo Ctrl + A Select all Ctrl + K Cut line Ctrl + U Paste line Ctrl + W
+  Search (Where Is) Ctrl + G Help overlay
 
 How the theming works
 ---------------------

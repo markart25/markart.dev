@@ -206,23 +206,23 @@
             <h2>What it does</h2>
             <p>Five things, as well as I could make them:</p>
             <ul class="feature-bars">
-              <li style="--fill: 100%;">
+              <li data-dust="key-s key-x key-z key-y key-a key-k key-u key-w key-g" style="--fill: 100%;">
                 <span class="fb-lbl">Nano-style keybindings</span><span class="fb-pct">covered</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
-              <li style="--fill: 100%;">
+              <li data-dust="title status" style="--fill: 100%;">
                 <span class="fb-lbl">Retints with the terminal palette</span><span class="fb-pct">live</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
-              <li style="--fill: 100%;">
+              <li data-dust="key-s key-x" style="--fill: 100%;">
                 <span class="fb-lbl">Save / Save As with unsaved-changes warning</span><span class="fb-pct">solid</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
-              <li style="--fill: 92%;">
+              <li data-dust="key-w" style="--fill: 92%;">
                 <span class="fb-lbl">Incremental search (^W)</span><span class="fb-pct">good</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
-              <li style="--fill: 85%;">
+              <li data-dust="key-k key-u" style="--fill: 85%;">
                 <span class="fb-lbl">Cut / paste a line (^K / ^U)</span><span class="fb-pct">line-only</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
@@ -231,7 +231,7 @@
             <ul class="stat-tiles" aria-label="Project at a glance">
               <li><span class="st-num">~1k</span><span class="st-lbl">lines of Python</span></li>
               <li><span class="st-num">0</span><span class="st-lbl">deps beyond stdlib</span></li>
-              <li><span class="st-num">16</span><span class="st-lbl">ANSI colour slots</span></li>
+              <li data-dust="title status gutter"><span class="st-num">16</span><span class="st-lbl">ANSI colour slots</span></li>
               <li><span class="st-num">2</span><span class="st-lbl">files to read</span></li>
             </ul>
           </section>
@@ -243,37 +243,45 @@
               editor spells out the common ones, and these are the full set shipped today:
             </p>
             <ul class="mste-keys">
-              <li>
+              <li data-dust="key-s">
                 <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">S</kbd></span>
                 <span class="mste-k-lbl">Save</span>
               </li>
-              <li>
+              <li data-dust="status">
                 <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">O</kbd></span>
                 <span class="mste-k-lbl">Save As</span>
               </li>
-              <li>
+              <li data-dust="key-x">
                 <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">X</kbd></span>
                 <span class="mste-k-lbl">Exit</span>
               </li>
-              <li>
-                <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">W</kbd></span>
-                <span class="mste-k-lbl">Search (Where Is)</span>
+              <li data-dust="key-z">
+                <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">Z</kbd></span>
+                <span class="mste-k-lbl">Undo</span>
               </li>
-              <li>
+              <li data-dust="key-y">
+                <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">Y</kbd></span>
+                <span class="mste-k-lbl">Redo</span>
+              </li>
+              <li data-dust="key-a">
+                <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">A</kbd></span>
+                <span class="mste-k-lbl">Select all</span>
+              </li>
+              <li data-dust="key-k">
                 <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">K</kbd></span>
                 <span class="mste-k-lbl">Cut line</span>
               </li>
-              <li>
+              <li data-dust="key-u">
                 <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">U</kbd></span>
                 <span class="mste-k-lbl">Paste line</span>
               </li>
-              <li>
+              <li data-dust="key-w">
+                <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">W</kbd></span>
+                <span class="mste-k-lbl">Search (Where Is)</span>
+              </li>
+              <li data-dust="key-g">
                 <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">G</kbd></span>
                 <span class="mste-k-lbl">Help overlay</span>
-              </li>
-              <li>
-                <span class="mste-combo"><kbd class="kbd">Ctrl</kbd><span class="mste-plus">+</span><kbd class="kbd">C</kbd></span>
-                <span class="mste-k-lbl">Cursor position</span>
               </li>
             </ul>
           </section>
@@ -407,8 +415,8 @@ mste notes.txt</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=11"></script>
-  <script src="/dust/dust.js?v=12"></script>
+  <script src="/dust/shapes.js?v=12"></script>
+  <script src="/dust/dust.js?v=13"></script>
   <script src="/desk.js?v=37"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>

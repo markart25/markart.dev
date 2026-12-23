@@ -254,50 +254,48 @@ window.DustShapes = (() => {
       ]);
     },
     '/mste/'() {
+      // the real screen: title, numbered lines, status, help bar (draw() in mste.py),
+      // with the piece of blackjack-rust that is open in projects/mste.png
       const src = [
-        '# hello.py — a tiny greeting',
-        'from sys import argv',
+        'fn get_user_first_choice(first: i32, second: i32) -> i32 {',
+        '    if first == second{',
+        '        println!("Hit: 1\\nStand: 2\\nDouble Down: 3\\nSplit: 4");',
+        '    }',
+        '    else {',
+        '        println!("Hit: 1\\nStand: 2\\nDouble Down: 3");',
+        '    }',
+        '    let mut input = String::new();',
+        '    io::stdin()',
+        '        .read_line(&mut input)',
+        '        .expect("Failed to read line");',
         '',
-        'def greet(name: str) -> None:',
-        '    print(f"hello, {name}!")',
-        '',
-        'if __name__ == "__main__":',
-        '    name = argv[1] if len(argv) > 1 else "world"',
-        '    greet(name)',
+        '    let choice: i32 = input.trim().parse()',
+        '    choice',
+        '}',
       ];
-      const p = ink(1.76, 1.14, (g, W, H) => {
-        g.fillStyle = tint(0.15, 0.55);
-        g.fillRect(0, 0, W, 46);
-        g.fillRect(0, H - 46, W, 46);
-        g.font = '600 28px "JetBrains Mono"';
-        src.forEach((s, i) => {
-          const y = 92 + i * 52;
-          g.fillStyle = tint(0.3, 0.5);
-          g.fillText(i + 1, 20, y);
-          let x = 66;
-          s.split(/(\s+|[()[\]{}:,"!>]+)/).forEach((w, j) => {
-            g.fillStyle =
-              s[0] === '#'
-                ? tint(0.35, 0.6)
-                : /^(def|from|import|if|else|print|len)$/.test(w)
-                  ? tint(1, 1.3)
-                  : /["!]|hello|world/.test(w)
-                    ? tint(0.7, 1.1)
-                    : tint(0.5, 0.95);
-            g.fillText(w, x, y);
-            x += g.measureText(w).width;
-          });
-        });
-        g.fillStyle = tint(1, 1);
-        g.fillRect(66 + 17 * 15, 92 + 8 * 52 - 20, 17, 40);
-      });
+      const KEYS = '^S Save  ^X Quit  ^Z Undo  ^Y Redo  ^A SelAll  ^K Cut  ^U Paste  ^W Search  ^G Help', AT = 13; // AT: the line the cursor is on
+      const W = 1000, H = 660, row = H / 18, cell = W / 63, small = W / (KEYS.length + 1);
+      const p = ink(1.76, 1.76 * H / W, (g) => {
+        const say = (t, x, r, c, b, step = cell, weight = 700) => { g.fillStyle = tint(c, b); g.font = `${weight} ${step / 0.6}px "JetBrains Mono"`; g.fillText(t, x, (r + 0.54) * row); };
+        const bar = (r, words) => {
+          g.fillStyle = tint(0.95, 0.85); g.fillRect(0, r * row + 2, W, row - 4);
+          g.globalCompositeOperation = 'destination-out'; words.forEach(([t, x]) => say(t, x * cell, r, 1, 1, cell, 800)); g.globalCompositeOperation = 'source-over';
+        };
+        bar(0, [['mste 0.4.0', 1], ['File: src/main.rs', 27]]);
+        src.forEach((t, i) => { say(129 + i, 0, i + 1, i === AT ? 1 : 0.2, i === AT ? 1.2 : 0.45); say(t, 4 * cell, i + 1, 0.5, 0.95); });
+        g.fillStyle = tint(1, 1.2); g.fillRect(14 * cell, (AT + 1) * row + 3, cell, row - 6);
+        bar(16, [['Ln 142, Col 11', 0.5]]);
+        KEYS.split('  ').forEach((k) => { const x = KEYS.indexOf(k) * small; say(k.slice(0, 2), x, 17, 1, 1.4, small, 800); say(k.slice(3), x + 3 * small, 17, 0.5, 0.95, small); });
+      }, W);
+      const part = (x, r) => (r === 0 ? 'title' : r === 16 ? 'status' : r < 16 ? (x < 3.5 * cell ? 'gutter' : 'text') : `key-${KEYS[KEYS.lastIndexOf('^', x / small) + 1].toLowerCase()}`);
       return build([
-        [74, () => {
+        [80, () => {
           const [x, y, t, b] = p();
-          dot(x, y, 0.06 + fuzz() * 0.012, t, b * 1.25, 0.1);
+          piece = named(part((x / 1.76 + 0.5) * W, Math.min(17, Math.floor((0.5 - y / (1.76 * H / W)) * 18))));
+          dot(x, y, 0.06 + fuzz() * 0.01, t, b * 1.25, 0.1);
         }],
-        [15, pane(1.86, 1.24, 0.12, 0.6)],
-        [6, () => dot(between(-0.93, 0.93), between(-0.62, 0.62), -0.12, 0.1, 0.2)],
+        [13, pane(1.88, 1.28, 0.12, 0.6)],
+        [5, () => dot(between(-0.94, 0.94), between(-0.64, 0.64), -0.12, 0.1, 0.2)],
       ]);
     },
     '/vibe/'() {
@@ -764,6 +762,10 @@ window.DustShapes = (() => {
           const p = box(0.3, 0.06, 0.36, 0.7);
           dot(p[0] + 0.5, p[1] + 0.06, p[2], 0.6, 1, 0.1);
         }],
+        // the LED on GPIO 9, which is pin 12: its two legs, its dome, and its light (LED in dust.js)
+        [1.2, () => { const s = rnd() < 0.5 ? -1 : 1, k = rnd(); dot(0.109 + s * 0.018 + fuzz() * 0.003, 0.04 + k * 0.1, 0.265 + k * 0.155 + fuzz() * 0.003, 0.5, 1.1); }],
+        [0.8, () => { const p = ball(0.042); dot(0.109 + p[0], 0.16 + p[1], 0.42 + p[2], 0.9, 0.45); }],
+        [1.5, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); piece = named('led'); dot(Math.cos(a) * r, Math.sin(a) * r, 1, 1, 1.6, 0.35, 7); }],
         [8, drops(70, () => [between(-0.7, 0.7), between(-0.28, 0.28)], -1.1, 1.1, () => 0.95, 4)],
         [9, drops(80, () => [between(-0.7, 0.7), between(-0.28, 0.28)], 0.08, 1.1, () => 0.12, 6)],
         // the domain typed on the page: one drop that is stopped, one that gets through (PART in dust.js)
