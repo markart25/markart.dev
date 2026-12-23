@@ -46,7 +46,7 @@
       on(); btn.textContent = 'compress';
     }
     let swapped = 0;
-    const chars = [...text.value.slice(0, 300)].map((c) => model.stoi.has(c) ? c : (swapped++, '?'));
+    const chars = [...text.value].map((c) => model.stoi.has(c) ? c : (swapped++, '?'));
     if (mine !== run) return;
     if (chars.length < 2) { status.textContent = 'type at least two characters'; return; }
     const ids = chars.map((c) => model.stoi.get(c));
@@ -72,8 +72,7 @@
       }
     }
     const bits = enc.finish(), bytes = Math.ceil(bits.length / 8);
-    const packed = [];
-    for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | (bits[i + j] || 0); packed.push(b.toString(16).padStart(2, '0')); }
+    const packed = bits.join('').match(/.{1,8}/g).map((b) => parseInt(b.padEnd(8, '0'), 2).toString(16).padStart(2, '0'));
     $('raw').textContent = `${ids.length} B`;
     $('out').textContent = `${bytes} B`;
     $('bpc').textContent = (bits.length / ids.length).toFixed(2);
@@ -117,6 +116,6 @@
   {
     const t = window.Share?.get('text');
     if (t) text.value = t.slice(0, 300);
-    window.Share?.button(btn.parentElement, () => ({ text: text.value.slice(0, 300) }), '#model-demo');
+    window.Share?.button(btn.parentElement, () => ({ text: text.value }), '#model-demo');
   }
 })();

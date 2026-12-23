@@ -10,16 +10,11 @@
 (() => {
   const host = document.getElementById('sat-demo');
   if (!host) return;
-  const canvas = host.querySelector('canvas');
-  const ctx = canvas.getContext('2d');
-  const selN = host.querySelector('[data-n]');
-  const btn = host.querySelector('[data-run]');
-  const sPeak = host.querySelector('[data-peak]');
-  const sHalf = host.querySelector('[data-half]');
-  const sCount = host.querySelector('[data-count]');
-  const note = host.querySelector('[data-note]');
+  const $ = (k) => host.querySelector(`[data-${k}]`);
+  const canvas = host.querySelector('canvas'), ctx = canvas.getContext('2d');
+  const selN = $('n'), btn = $('run'), sPeak = $('peak'), sHalf = $('half'), sCount = $('count'), note = $('note');
 
-  const RATIOS = []; for (let r = 2; r <= 7.001; r += 0.25) RATIOS.push(Math.round(r * 100) / 100);
+  const RATIOS = []; for (let r = 2; r <= 7; r += 0.25) RATIOS.push(r);
   const PER = 30; // instances per ratio
 
   function instance(n, m) {
@@ -40,6 +35,7 @@
     const trail = [];
     let decisions = 0;
     const set = (lit) => { val[Math.abs(lit)] = lit > 0 ? 1 : -1; trail.push(Math.abs(lit)); };
+    const undo = (to) => { while (trail.length > to) val[trail.pop()] = 0; };
     // unit propagation: false on a conflict. Otherwise the variable to branch on (0 = all satisfied)
     function propagate() {
       for (;;) {
@@ -63,18 +59,18 @@
     function solve() {
       const mark = trail.length;
       const pick = propagate();
-      if (pick === false) { while (trail.length > mark) val[trail.pop()] = 0; return false; }
+      if (pick === false) { undo(mark); return false; }
       if (pick === 0) return true;
       decisions++;
+      const here = trail.length;
       for (const lit of [pick, -pick]) {
-        const m2 = trail.length;
         up.push(trying[trying.length - 1]); deep.push(trying.length); trying.push(up.length - 1);
         set(lit);
         if (solve()) return true;
         trying.pop();
-        while (trail.length > m2) val[trail.pop()] = 0;
+        undo(here);
       }
-      while (trail.length > mark) val[trail.pop()] = 0;
+      undo(mark);
       return false;
     }
     const sat = solve();
@@ -90,8 +86,7 @@
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = `${H}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const cs = getComputedStyle(host);
-    const accent = cs.getPropertyValue('--ac-dark').trim() || '#8fb4ff';
+    const accent = getComputedStyle(host).getPropertyValue('--ac-dark');
     const muted = 'rgba(255,255,255,0.6)';
     const T = 28, B = 38;
     const pw = W - L - R, ph = H - T - B;
@@ -173,7 +168,7 @@
   let running = false, token = 0;
   const signal = window.Desk?.page?.signal;
   signal?.addEventListener('abort', () => { token++; clearTimeout(resting); }); // the page was closed: stop working
-  document.addEventListener('colours', () => draw(), { signal });
+  document.addEventListener('colours', draw, { signal });
   const meaning = note.textContent, grow = (tree) => window.Dust?.remake?.('/research/p-vs-np/', { tree });
   async function run() {
     const my = ++token;
@@ -188,7 +183,7 @@
       for (let k = 0; k < PER; k++) {
         const r = dpll(n, instance(n, m));
         if (!big || r.decisions > big.decisions) big = r;
-        sum += r.decisions; sat += r.sat ? 1 : 0; done++;
+        sum += r.decisions; if (r.sat) sat++; done++;
         if (r.sat && !(solved?.decisions >= r.decisions)) solved = r;
         if (performance.now() - last > 12) { work += performance.now() - last; await new Promise((res) => setTimeout(res)); if (my !== token) return; last = performance.now(); } // let the page breathe
       }

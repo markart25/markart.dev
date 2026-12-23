@@ -119,7 +119,7 @@
     }
 
     // ---- the arithmetic coder from loopback_demo.py (32-bit range, 16-bit total) ----
-    const TOTAL = 65536;
+    const TOTAL = 65536, FULL = 2 ** 32, HALF = FULL / 2, QTR = FULL / 4;
     function freqs(p) {
       const f = new Array(V); let sum = 0, best = 0;
       for (let i = 0; i < V; i++) { f[i] = Math.max(Math.floor(Math.fround(p[i]) * (TOTAL - V)), 0) + 1; sum += f[i]; if (f[i] > f[best]) best = i; }
@@ -129,11 +129,9 @@
       return cum;
     }
     function encoder() {
-      const FULL = 2 ** 32, HALF = FULL / 2, QTR = FULL / 4;
       let low = 0, high = FULL - 1, pending = 0; const bits = [];
       const emit = (b) => { bits.push(b); for (; pending > 0; pending--) bits.push(b ^ 1); };
       return {
-        bits,
         encode(cl, ch) {
           const rng = high - low + 1;
           high = low + Math.floor(rng * ch / TOTAL) - 1;
@@ -150,7 +148,6 @@
       };
     }
     function decoder(bits) { // the other end: from the bits and the same distributions, the same ids
-      const FULL = 2 ** 32, HALF = FULL / 2, QTR = FULL / 4;
       let low = 0, high = FULL - 1, at = 0, code = 0;
       const more = () => { code = code * 2 + (bits[at++] || 0); };
       while (at < 32) more();
@@ -169,9 +166,8 @@
       };
     }
 
-    return { meta, stoi, V, B, reader, freqs, encoder, decoder };
+    return { meta, stoi, B, reader, freqs, encoder, decoder };
   }
 
-  window.ShannonModel = { load, make };
-  if (typeof module !== 'undefined') module.exports = { make, half };
+  window.ShannonModel = { load };
 })();

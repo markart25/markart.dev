@@ -23,37 +23,24 @@
 
   let mode = 0, colour = 0;
   const bootedAt = performance.now();
-  const pad = (s) => s.slice(0, 16).padEnd(16, ' ');
-  const two = (v) => String(v).padStart(2, '0');
+  // bytes the parser has seen: the module talks at 9600 baud whether or not it has a fix
+  const heard = () => Math.floor((performance.now() - bootedAt) * 0.4);
 
+  // the two lines of each screen: with a fix, and without
+  const SCREENS = [
+    () => [[`Lat:${EXAMPLE.lat.toFixed(5)}`, `Lng:${EXAMPLE.lng.toFixed(5)}`], ['Location', 'No fix Sats:0']],
+    () => [['Speed', `${EXAMPLE.kmph.toFixed(1)} km/h`], ['Speed', 'No fix']],
+    () => [['Altitude', `${EXAMPLE.metres.toFixed(1)} m`], ['Altitude', 'No fix']],
+    () => [['Satellites', `In view: ${EXAMPLE.sats}`], ['No signal', `RX ok c:${heard()}`]],
+    () => [['Time (UTC)', new Date().toISOString().slice(11, 19)], ['Time (UTC)', 'No fix']],
+  ];
   function drawScreen() {
-    const fix = fixBox.checked;
-    // bytes the parser has seen: the module talks at 9600 baud whether or not it has a fix
-    const chars = Math.floor((performance.now() - bootedAt) * 0.4);
-    let l0, l1;
-    switch (mode) {
-      case 0:
-        if (fix) { l0 = `Lat:${EXAMPLE.lat.toFixed(5)}`; l1 = `Lng:${EXAMPLE.lng.toFixed(5)}`; }
-        else { l0 = 'Location'; l1 = 'No fix Sats:0'; }
-        break;
-      case 1: l0 = 'Speed'; l1 = fix ? `${EXAMPLE.kmph.toFixed(1)} km/h` : 'No fix'; break;
-      case 2: l0 = 'Altitude'; l1 = fix ? `${EXAMPLE.metres.toFixed(1)} m` : 'No fix'; break;
-      case 3:
-        if (chars < 10) { l0 = 'GPS NOT TALKING'; l1 = `chars:${chars}`; }
-        else if (!fix) { l0 = 'No signal'; l1 = `RX ok c:${chars}`; }
-        else { l0 = 'Satellites'; l1 = `In view: ${EXAMPLE.sats}`; }
-        break;
-      default: {
-        const d = new Date();
-        l0 = 'Time (UTC)';
-        l1 = fix ? `${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}` : 'No fix';
-      }
-    }
-    rows[0].textContent = pad(l0);
-    rows[1].textContent = pad(l1);
-    lcd.setAttribute('aria-label', `The 16 by 2 LCD: ${l0}, ${l1}`);
+    const lines = SCREENS[mode]()[fixBox.checked ? 0 : 1];
+    lines.forEach((line, i) => { rows[i].textContent = line.slice(0, 16).padEnd(16); });
+    lcd.setAttribute('aria-label', `The 16 by 2 LCD: ${lines.join(', ')}`);
   }
   function describe() {
+    lcd.style.setProperty('--bl', PALETTE[colour][1]);
     label.textContent = `screen ${mode + 1} of 5: ${MODES[mode]} · backlight: ${PALETTE[colour][0]}`;
     const says = document.createElement('span'); // the screen itself is a picture to a screen reader
     says.className = 'visually-hidden';
@@ -61,7 +48,6 @@
     label.append(says);
     list.forEach((li, i) => li.classList.toggle('is-on', i === mode));
   }
-  function applyColour() { lcd.style.setProperty('--bl', PALETTE[colour][1]); }
 
   // handleButton(): a long press fires the moment the threshold passes, and
   // then the release does not also count as a short press
@@ -70,7 +56,7 @@
     if (down) return;
     down = true; longFired = false;
     btn.classList.add('is-down');
-    timer = setTimeout(() => { longFired = true; colour = (colour + 1) % PALETTE.length; applyColour(); describe(); }, LONGPRESS);
+    timer = setTimeout(() => { longFired = true; colour = (colour + 1) % PALETTE.length; describe(); }, LONGPRESS);
   }
   function release(count = true) {
     if (!down) return;
@@ -91,7 +77,6 @@
   btn.addEventListener('blur', () => release(false));
   fixBox.addEventListener('change', () => { drawScreen(); describe(); window.Dust?.hold?.(fixBox.checked ? ['satellites', 'summit'] : null); }); // a fix comes from the satellites, and says where you are
 
-  applyColour();
   drawScreen();
   describe();
   const clock = setInterval(() => { if (!document.hidden) drawScreen(); }, 250);

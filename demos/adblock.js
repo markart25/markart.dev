@@ -44,26 +44,24 @@
     const ok = name.length < 254 && /^([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)*[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$/.test(name);
     input.setAttribute('aria-invalid', String(!ok && name !== ''));
     $('hex').hidden = $('hexnote').hidden = true;
-    if (!ok) { $('verdict').textContent = name ? 'that is not a domain name' : 'type a domain'; $('why').textContent = ''; return; }
-    if (/^((25[0-5]|2[0-4]\d|1?\d?\d)(\.(?!$)|$)){4}$/.test(name)) { $('verdict').textContent = 'that is an address already, so nothing would ask the board'; $('why').textContent = ''; return; }
+    const say = (why, ...verdict) => { $('verdict').replaceChildren(...verdict); $('why').textContent = why; };
+    if (!ok) { say('', name ? 'that is not a domain name' : 'type a domain'); return; }
+    if (/^((25[0-5]|2[0-4]\d|1?\d?\d)(\.(?!$)|$)){4}$/.test(name)) { say('', 'that is an address already, so nothing would ask the board'); return; }
     const hit = isBlocked(name), a = type.value === '1';
     if (wait >= 0) typing = setTimeout(() => window.Dust?.drop?.(!!hit), wait);
-    const v = $('verdict'); v.textContent = '';
     const b = document.createElement('b');
+    b.className = hit ? 'blocked' : 'forwarded';
+    b.textContent = `${hit ? 'BLOCKED' : 'forwarded'}: ${name}`;
     if (hit) {
-      b.className = 'blocked'; b.textContent = `BLOCKED: ${name}`;
-      v.append(b, a ? '  → answered with 0.0.0.0' : '  → answered “no error”, with no address');
-      $('why').textContent = hit === name ? `“${hit}” is on the list.` : `“${hit}” is on the list, and that covers every name under it.`;
+      say(`“${hit}” is on the list${hit === name ? '' : ', and that covers every name under it'}.`, b, a ? '  → answered with 0.0.0.0' : '  → answered “no error”, with no address');
       const r = blockResponse(name, +type.value);
       const p = $('hex'); p.textContent = '';
       for (const [cls, bytes] of [['h', r.header], ['q', r.question], ['a', r.answer]]) if (bytes.length) { const s = document.createElement('span'); s.className = cls; s.textContent = hex(bytes); p.append(s, ' '); }
       p.hidden = $('hexnote').hidden = false; $('answer').hidden = !a;
       led.classList.remove('blip'); void led.offsetWidth; led.classList.add('blip');
     } else {
-      b.className = 'forwarded'; b.textContent = `forwarded: ${name}`;
-      v.append(b, '  → sent on to 1.1.1.1');
-      const tried = name.split('.').map((_, i, a) => a.slice(i).join('.'));
-      $('why').textContent = `Tried ${tried.map((t) => `“${t}”`).join(', ')}: none of them is on the list.`;
+      const tried = name.split('.').map((_, i, a) => `“${a.slice(i).join('.')}”`);
+      say(`Tried ${tried.join(', ')}: none of them is on the list.`, b, '  → sent on to 1.1.1.1');
     }
   }
   window.Desk?.page?.signal.addEventListener('abort', () => clearTimeout(typing)); // the page was closed: nothing left to drop

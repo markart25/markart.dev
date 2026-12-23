@@ -14,22 +14,12 @@
   let SOFT2 = 1e-2 * 1e-2, DT = 1e-2; // the two-body test sets its own
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const canvas = host.querySelector('canvas');
-  const ctx = canvas.getContext('2d');
-  const slider = host.querySelector('[data-n]');
-  const outN = host.querySelector('[data-n-out]');
-  const btnRun = host.querySelector('[data-run]');
-  const btnReset = host.querySelector('[data-reset]');
-  const btnLines = host.querySelector('[data-lines]');
-  const btnBench = host.querySelector('[data-bench]');
-  const sPairs = host.querySelector('[data-pairs]');
-  const sMs = host.querySelector('[data-ms]');
-  const sFps = host.querySelector('[data-fps]');
-  const bars = host.querySelector('[data-bars]');
-  const benchNote = host.querySelector('[data-bench-note]');
-  const btnTest = host.querySelector('[data-test]');
-  const checks = host.querySelector('[data-checks]');
-  const testNote = host.querySelector('[data-test-note]');
+  const $ = (k) => host.querySelector(`[data-${k}]`);
+  const canvas = host.querySelector('canvas'), ctx = canvas.getContext('2d');
+  const slider = $('n'), outN = $('n-out'), btnRun = $('run'), btnReset = $('reset'), btnLines = $('lines');
+  const sPairs = $('pairs'), sMs = $('ms'), sFps = $('fps');
+  const btnTest = $('test'), checks = $('checks'), testNote = $('test-note');
+  const btnBench = $('bench'), bars = $('bars'), benchNote = $('bench-note');
 
   let n, px, py, pz, vx, vy, vz, ax, ay, az, mass, age = 0, e0 = 0; // steps since the start, and the energy there was then
   const state = () => ({ n, px, py, pz, vx, vy, vz, ax, ay, az, mass, age, e0, SOFT2, DT });
@@ -215,10 +205,13 @@
   const ms = (v) => (v < 0.1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v)) + ' ms';
 
   let lines = false, due = 0, was = 0; // due: steps the clock says it is time for
-  let running = false, onScreen = true, visible = true, raf = 0, spent = 0, steps = 0, frames = 0, told = 0, benching = false;
+  let running = false, onScreen = true, raf = 0, spent = 0, steps = 0, frames = 0, told = 0, benching = false;
+  // only burn CPU while the canvas is on screen and the tab is in front
+  const going = () => running && onScreen && !document.hidden && !benching;
+  const wake = () => { if (going() && !raf) { told = 0; raf = requestAnimationFrame(frame); } };
   function frame(t) {
     raf = 0;
-    if (!running || !visible || benching) return;
+    if (!going()) return;
     // 60 steps a second at most, like clock.tick(60) in the prototype: on a 144 Hz screen some frames have nothing to do
     due = Math.min(2, due + (t - was) * 0.06); was = t;
     if (due < 0.95) { raf = requestAnimationFrame(frame); return; }
@@ -242,9 +235,8 @@
   function setRunning(on) {
     running = on;
     btnRun.textContent = on ? 'pause' : 'run';
-    told = 0;
     if (!on && test) dust();
-    if (on && !raf) raf = requestAnimationFrame(frame);
+    wake();
   }
   function showLines(on) { lines = on; btnLines.setAttribute('aria-pressed', String(on)); }
   function showTest(on) {
@@ -255,7 +247,7 @@
     sPairs.closest('ul').hidden = on;
     spent = steps = told = 0;
     // paused or out of sight: the answer at once
-    if (on && !(running && visible)) follow(test.steps);
+    if (on && !(running && onScreen)) follow(test.steps);
     draw();
   }
   function reset(count = Number(slider.value)) {
@@ -273,7 +265,7 @@
   // a shared link carries the number of bodies
   {
     const n = Number(window.Share?.get('bodies'));
-    if (n >= Number(slider.min) && n <= Number(slider.max)) { slider.value = n; if (outN) outN.textContent = slider.value; }
+    if (n >= Number(slider.min) && n <= Number(slider.max)) slider.value = n;
     window.Share?.button(btnBench.parentElement, () => ({ bodies: slider.value, lines: lines ? 'on' : '', test: test ? 'on' : '' }), '#nbody-demo');
     showLines(window.Share?.get('lines') === 'on');
   }
@@ -285,7 +277,6 @@
   // time the force loop on its own at doubling n: if it is O(n²), each
   // doubling should cost about four times as much
   btnBench.addEventListener('click', async () => {
-    if (benching) return;
     benching = true;
     const focused = document.activeElement; // switching a button off takes the focus from it
     // a new start in the middle would be overwritten when the bodies are put back
@@ -313,44 +304,34 @@
     restore(keep);
     draw(); // the window may have changed in the meantime
     const first = results[0], last = results[results.length - 1];
-    const ratio = last.t / Math.max(first.t, 1e-6);
+    const ratio = last.t / first.t;
     benchNote.textContent = `${fmt(last.size / first.size)}× the bodies took ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× as long in this browser. n² predicts ${fmt((last.size / first.size) ** 2)}×. Each size was run for about a tenth of a second and averaged.`;
     benching = false;
     btnBench.disabled = slider.disabled = btnReset.disabled = btnTest.disabled = false;
     if (focused === btnBench && document.activeElement === document.body) btnBench.focus({ preventScroll: true });
-    if (running && !raf) { told = 0; raf = requestAnimationFrame(frame); }
+    wake();
   });
   function renderBars(results) {
-    const max = Math.max(...results.map((r) => r.t), 1e-6);
-    bars.textContent = '';
-    results.forEach((r, i) => {
+    const max = Math.max(...results.map((r) => r.t));
+    bars.replaceChildren(...results.map(({ size, t }, i) => {
       const row = document.createElement('div');
       row.className = 'demo-bar';
-      const lbl = document.createElement('span');
-      lbl.textContent = `n = ${fmt(r.size)}`;
-      const bar = document.createElement('i');
-      bar.style.setProperty('--w', `${(r.t / max) * 100}%`);
-      const val = document.createElement('span');
-      const prev = results[i - 1];
-      val.textContent = ms(r.t) + (prev ? ` · ×${(r.t / prev.t).toFixed(1)}` : '');
-      row.append(lbl, bar, val);
-      bars.appendChild(row);
-    });
+      row.append(...['span', 'i', 'span'].map((tag) => document.createElement(tag)));
+      row.firstChild.textContent = `n = ${fmt(size)}`;
+      row.children[1].style.setProperty('--w', `${(t / max) * 100}%`);
+      row.lastChild.textContent = ms(t) + (i ? ` · ×${(t / results[i - 1].t).toFixed(1)}` : '');
+      return row;
+    }));
   }
 
-  // only burn CPU while the canvas is on screen and the tab is in front
   new IntersectionObserver((seen) => {
     const en = seen.at(-1); // the newest: a busy page can get two at once
     onScreen = en.isIntersecting;
     if (en.intersectionRatio > 0.4) reached = true;
-    visible = onScreen && !document.hidden;
     if (!onScreen && running && !benching && test && age < test.steps) follow(test.steps - age); // scrolled on to read the answer
-    if (visible && running && !raf) { told = 0; raf = requestAnimationFrame(frame); }
+    wake();
   }, { threshold: [0.05, 0.4] }).observe(canvas);
-  document.addEventListener('visibilitychange', () => {
-    visible = onScreen && !document.hidden;
-    if (visible && running && !raf) { told = 0; raf = requestAnimationFrame(frame); }
-  }, { signal });
+  document.addEventListener('visibilitychange', wake, { signal });
   // zooming the browser can change how sharp it has to be and not its width
   const fit = () => { const w = canvas.clientWidth; if (w && (w !== W || sharp() !== dpr)) { size(); if (!benching) draw(); } };
   new ResizeObserver(fit).observe(canvas);

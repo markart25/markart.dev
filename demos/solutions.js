@@ -13,6 +13,12 @@
   catch { host.textContent = 'could not load the list'; host.style.minHeight = 0; document.getElementById('sol-stats')?.remove(); return; }
   if (signal?.aborted) return;
   host.textContent = '';
+  const make = (tag, cls, ...inside) => {
+    const el = document.createElement(tag);
+    el.className = cls;
+    el.append(...inside);
+    return el;
+  };
   const groups = new Map();
   for (const r of rows) (groups.get(r.group) || groups.set(r.group, []).get(r.group)).push(r);
 
@@ -32,21 +38,21 @@
 
   let turn = 0;
   for (const [name, list] of groups) {
-    const h = document.createElement('h2'); h.textContent = name; host.appendChild(h);
+    const h = document.createElement('h2'); h.textContent = name;
     h.id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     h.style.setProperty('--c', `var(--c${++turn % 5})`);
     if (location.hash === `#${h.id}`) requestAnimationFrame(() => h.scrollIntoView());
-    const box = document.createElement('div'); box.className = 'sol-group'; host.appendChild(box);
+    const box = make('div', 'sol-group');
+    host.append(h, box);
     for (const r of list) {
-      const d = document.createElement('details'); d.className = 'sol';
-      d.id = r.file.replace(/\.\w+$/, '').replace('/', '-');
       const s = document.createElement('summary');
-      const title = document.createElement('span'); title.className = 'sol-title'; title.textContent = r.title;
-      const meta = document.createElement('span'); meta.className = 'sol-meta'; meta.textContent = `${r.lang} · ${r.lines} line${r.lines === 1 ? '' : 's'}`;
-      s.append(title, meta); d.appendChild(s);
-      const body = document.createElement('div'); body.className = 'sol-body';
-      if (r.link) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'the problem'; a.className = 'sol-link'; body.appendChild(a); }
-      const share = document.createElement('a'); share.href = `#${d.id}`; share.textContent = 'copy link'; share.className = 'sol-link'; body.appendChild(share);
+      s.append(make('span', 'sol-title', r.title), make('span', 'sol-meta', `${r.lang} · ${r.lines} line${r.lines === 1 ? '' : 's'}`));
+      const pre = make('pre', 'sol-code src', 'loading…'), wrap = make('div', 'pre-wrap', pre);
+      const share = make('a', 'sol-link', 'copy link'), body = make('div', 'sol-body', share, wrap);
+      if (r.link) { const a = make('a', 'sol-link', 'the problem'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; body.prepend(a); }
+      const d = make('details', 'sol', s, body);
+      d.id = r.file.replace(/\.\w+$/, '').replace('/', '-');
+      share.href = `#${d.id}`;
       share.addEventListener('click', async (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
@@ -56,9 +62,6 @@
         try { await navigator.clipboard.writeText(location.href); ok = true; } catch {}
         window.Desk?.notify?.({ app: 'link', title: ok ? 'link copied' : 'couldn’t copy', body: ok ? location.href.replace(/^https?:\/\//, '') : 'the link is in the address bar', timeout: 2600 });
       });
-      const wrap = document.createElement('div'); wrap.className = 'pre-wrap'; body.appendChild(wrap);
-      const pre = document.createElement('pre'); pre.className = 'sol-code src'; pre.textContent = 'loading…'; wrap.appendChild(pre);
-      d.appendChild(body);
       d.addEventListener('toggle', async () => {
         if (!d.open || d.dataset.loaded) return;
         d.dataset.loaded = '1';

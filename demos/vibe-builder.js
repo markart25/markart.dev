@@ -36,13 +36,16 @@
     return Array.from({ length: n }, (_, i) => `rim-${(from + i) % 144}`);
   }
   const arc = (secs) => window.Dust?.hold?.(secs ? rim(secs) : null, 0.5);
+  function next(h, m) { // when the clock says that next
+    const end = new Date();
+    end.setHours(h, m, 0, 0);
+    if (end <= new Date()) end.setDate(end.getDate() + 1);
+    return end;
+  }
   // the times in the table above are shown there too while you point at them
   const until = (text) => { // seconds until @18:30 or 6pm
-    const m = text.match(/^@?(\d{1,2})(?::(\d\d))?(am|pm)?$/), end = new Date();
-    if (!m) return 0;
-    end.setHours((m[1] % (m[3] ? 12 : 24)) + (m[3] === 'pm' ? 12 : 0), m[2] || 0, 0, 0);
-    if (end <= new Date()) end.setDate(end.getDate() + 1);
-    return (end - new Date()) / 1000;
+    const m = text.match(/^@?(\d{1,2})(?::(\d\d))?(am|pm)?$/);
+    return m ? (next((m[1] % (m[3] ? 12 : 24)) + (m[3] === 'pm' ? 12 : 0), m[2] || 0) - new Date()) / 1000 : 0;
   };
   document.querySelector('[data-times]')?.addEventListener('pointerover', (e) => {
     const row = e.target.closest('tr'), codes = [...row?.cells[1]?.querySelectorAll('code') || []];
@@ -71,45 +74,46 @@
   function build(e) {
     let lasts = 0; // seconds, when it is known
     const parts = ['vibe'], problems = [], says = [];
+    const add = (say, ...words) => { says.push(say); parts.push(...words); };
     const shown = (k) => !$(k).closest('[data-for]')?.hidden, v = (k) => (shown(k) ? $(k).value.trim() : '');
     host.querySelectorAll('[data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(mode.value); });
     let tail = '';
     if (mode.value === 'timer') {
       const d = duration(v('dur') || '2h');
-      if (typeof d === 'string') problems.push(d); else { parts.push(v('dur').replace(/\s+/g, '') || '2h'); lasts = d; says.push(`stays awake for that long (until ${at(d)} if you start it now), then lets the machine sleep again`); }
+      if (typeof d === 'string') problems.push(d); else { lasts = d; add(`stays awake for that long (until ${at(d)} if you start it now), then lets the machine sleep again`, v('dur').replace(/\s+/g, '') || '2h'); }
     } else if (mode.value === 'clock') {
       const t = v('time');
-      if (!/^\d{1,2}:\d{2}$/.test(t)) problems.push('pick a time of day'); else { const [h, m] = t.split(':').map(Number), end = new Date(); end.setHours(h, m, 0, 0); if (end <= new Date()) end.setDate(end.getDate() + 1); lasts = (end - Date.now()) / 1000; parts.push(`@${t}`); says.push(`stays awake until ${t} ${end.getDate() === new Date().getDate() ? 'today' : 'tomorrow'}, then lets the machine sleep again`); }
-    } else if (mode.value === 'claude') { parts.push('claude'); says.push('stays awake until Claude Code is done'); }
-    else if (mode.value === 'inf') { parts.push('inf'); says.push('stays awake until you stop it'); }
+      if (!t) problems.push('pick a time of day'); else { const end = next(...t.split(':')); lasts = (end - Date.now()) / 1000; add(`stays awake until ${t} ${end.getDate() === new Date().getDate() ? 'today' : 'tomorrow'}, then lets the machine sleep again`, `@${t}`); }
+    } else if (mode.value === 'claude') add('stays awake until Claude Code is done', 'claude');
+    else if (mode.value === 'inf') add('stays awake until you stop it', 'inf');
     else if (mode.value === 'pid') {
       const p = v('pid'), list = p.split(/[,\s]+/).filter(Boolean), pids = list.every((x) => /^\d+$/.test(x)); // make_watcher: several PIDs, or one name
       if (!list.length || p[0] === '-') problems.push('give a process ID or a process name');
       else if (!pids && list.length > 1) problems.push('one process name at a time, or several PIDs');
-      else { parts.push('--pid', quote(pids ? list.join(',') : p)); says.push(`stays awake until ${/^claude$/i.test(p) ? 'Claude Code is done' : `${list.length > 1 ? `processes ${list.join(', ')} have` : `${pids ? 'process' : 'every process called'} ${p} has`} exited (has to be running when you start vibe)`}`); }
+      else add(`stays awake until ${/^claude$/i.test(p) ? 'Claude Code is done' : `${list.length > 1 ? `processes ${list.join(', ')} have` : `${pids ? 'process' : 'every process called'} ${p} has`} exited (has to be running when you start vibe)`}`, '--pid', quote(pids ? list.join(',') : p));
     } else if (mode.value === 'cmd') {
       const c = v('cmd');
       const run = wrap(c);
       if (!c) problems.push('give the command to run'); else if (!run) problems.push('the command isn’t finished'); else { tail = ` -- ${run}`; says.push(`runs the command${run === c ? '' : ', all of it in one shell,'} and stays awake until it finishes`); }
     }
-    if ($('headless').checked && shown('headless')) { parts.push('--headless'); says.push('no TUI: it prints what happens and exits when the session ends'); }
-    if ($('screen').value === 'on') { parts.push('--screen'); says.push('keeps the screen on too'); }
-    if ($('screen').value === 'off') { parts.push('--no-screen'); says.push('lets the screen turn off'); }
+    if ($('headless').checked && shown('headless')) add('no TUI: it prints what happens and exits when the session ends', '--headless');
+    if ($('screen').value === 'on') add('keeps the screen on too', '--screen');
+    if ($('screen').value === 'off') add('lets the screen turn off', '--no-screen');
     if (v('battery') !== '') {
       const t = v('battery').toLowerCase().replace(/[%\s]+$/, ''), b = ['off', 'no', 'none'].includes(t) ? 0 : /^\d+$/.test(t) ? Number(t) : 100;
-      if (b > 99) problems.push('battery is a percent from 0 to 99'); else { parts.push('--battery', String(b)); says.push(b ? `on battery, stops below ${b}%` : 'never stops for a low battery'); }
+      if (b > 99) problems.push('battery is a percent from 0 to 99'); else add(b ? `on battery, stops below ${b}%` : 'never stops for a low battery', '--battery', b);
     }
-    if (v('end')) { parts.push('--at-end', $('end').value); says.push({ nothing: 'does nothing special when the session ends', sleep: 'puts the machine to sleep when the session ends by itself', lock: 'locks the screen when the session ends by itself' }[$('end').value]); }
-    if (['timer', 'clock'].includes(mode.value) && v('warn') !== '') {
+    if (v('end')) add({ nothing: 'does nothing special when the session ends', sleep: 'puts the machine to sleep when the session ends by itself', lock: 'locks the screen when the session ends by itself' }[v('end')], '--at-end', v('end'));
+    if (v('warn') !== '') {
       const w = duration(v('warn'), true);
-      if (typeof w === 'string') problems.push(`warn: ${w}`); else { parts.push('--warn', v('warn').replace(/\s+/g, '')); says.push(!w ? 'no warning before the end' : w < lasts ? 'notifies you that long before the end' : 'no warning, as it’s over sooner than that'); }
+      if (typeof w === 'string') problems.push(`warn: ${w}`); else add(!w ? 'no warning before the end' : w < lasts ? 'notifies you that long before the end' : 'no warning, as it’s over sooner than that', '--warn', v('warn').replace(/\s+/g, ''));
     }
-    if (mode.value === 'claude' && v('grace') !== '') {
+    if (v('grace') !== '') {
       const g = duration(v('grace'), true);
-      if (typeof g === 'string') problems.push(`grace: ${g}`); else { parts.push('--grace', v('grace').replace(/\s+/g, '')); says.push(g ? 'waits that long after the last Claude Code exits' : 'lets go as soon as the last Claude Code exits'); }
+      if (typeof g === 'string') problems.push(`grace: ${g}`); else add(g ? 'waits that long after the last Claude Code exits' : 'lets go as soon as the last Claude Code exits', '--grace', v('grace').replace(/\s+/g, ''));
     }
     if (v('push') !== '') {
-      if (!/^https?:\/\/[^\s/]+/.test(v('push'))) problems.push('push needs an http(s) URL'); else { parts.push('--push', quote(v('push'))); says.push('also sends end and battery alerts to that ntfy topic'); }
+      if (!/^https?:\/\/[^\s/]+/.test(v('push'))) problems.push('push needs an http(s) URL'); else add('also sends end and battery alerts to that ntfy topic', '--push', quote(v('push')));
     }
     const ok = !problems.length;
     if (e) arc(ok ? lasts : 0); // only once you have changed something

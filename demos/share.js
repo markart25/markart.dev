@@ -7,9 +7,8 @@
 
 window.Share = (() => {
   const params = new URLSearchParams(location.search);
-  const get = (key) => (params.has(key) ? params.get(key) : null);
-  function button(row, values, anchor = '') {
-    if (!row) return null;
+  const get = (key) => params.get(key);
+  function button(row, values, anchor) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'demo-btn demo-share';
@@ -17,9 +16,9 @@ window.Share = (() => {
     btn.title = 'Copy a link that opens this demo the way it is now';
     btn.addEventListener('click', async () => {
       const url = new URL(location.pathname, location.origin);
-      const wall = window.__wall?.current?.(); // keep the wallpaper too, as the address bar does
-      if (wall) url.searchParams.set('wall', window.__wall.slug(wall));
-      for (const [k, v] of Object.entries(values())) if (v !== '' && v != null) url.searchParams.set(k, v);
+      const { slug, current } = window.__wall;
+      url.searchParams.set('wall', slug(current())); // keep the wallpaper too, as the address bar does
+      for (const [k, v] of Object.entries(values())) if (v) url.searchParams.set(k, v);
       url.hash = anchor;
       let ok = false;
       try { await navigator.clipboard.writeText(url.href); ok = true; } catch {}
@@ -27,7 +26,6 @@ window.Share = (() => {
       else { btn.textContent = ok ? 'copied' : 'could not copy'; setTimeout(() => { btn.textContent = 'copy link'; }, 1600); }
     });
     row.appendChild(btn);
-    return btn;
   }
   // a shared link names its demo in the hash: scroll there once the page has settled, unless the reader has moved on
   let moved = false;

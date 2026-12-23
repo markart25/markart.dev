@@ -318,7 +318,7 @@
     return out;
   }
 
-  if (typeof document === 'undefined') { globalThis.danger = { classify, split, encodeForPrompt }; return; } // the check in tools/site
+  if (typeof document === 'undefined') { globalThis.danger = { classify, encodeForPrompt }; return; } // the check in tools/site
 
   /* ---------- the demo ---------- */
   const host = document.getElementById('sf-demo');

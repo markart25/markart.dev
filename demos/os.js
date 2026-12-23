@@ -18,25 +18,24 @@
   const NAMES = { linux: 'Linux', mac: 'macOS', windows: 'Windows', mobile: 'a phone or tablet' };
   blocks.forEach((block) => {
     const options = [...block.querySelectorAll('[data-os]')];
-    const has = (os) => options.some((o) => o.dataset.os === os);
+    const lead = block.querySelector('[data-os-lead]');
     const switcher = document.createElement('p');
     switcher.className = 'os-switch';
-    const show = (os, guessed) => {
+    const show = (os, says, others = 'Show: ') => {
       options.forEach((o) => { o.hidden = o.dataset.os !== os; });
-      const lead = block.querySelector('[data-os-lead]');
-      lead.textContent = guessed ? `We detected ${NAMES[os]}.` : `Showing ${NAMES[os]}.`;
-      switcher.textContent = guessed ? 'Not right? Show: ' : 'Show: ';
+      lead.textContent = says;
+      switcher.textContent = others;
       options.filter((o) => o.dataset.os !== os).forEach((o, i, list) => {
         const b = document.createElement('button');
         b.type = 'button'; b.textContent = NAMES[o.dataset.os];
-        b.addEventListener('click', () => { show(o.dataset.os, false); switcher.querySelector('button')?.focus(); }); // the pressed one is gone
+        b.addEventListener('click', () => { show(o.dataset.os, `Showing ${NAMES[o.dataset.os]}.`); switcher.querySelector('button')?.focus(); }); // the pressed one is gone
         switcher.append(b, i < list.length - 1 ? ' · ' : '');
       });
     };
     block.appendChild(switcher);
-    block.querySelector('[data-os-lead]').setAttribute('role', 'status'); // the keys go on to another button, so the change is said
-    if (detected && has(detected)) show(detected, true);
-    else { show(options[0].dataset.os, false); block.querySelector('[data-os-lead]').textContent = 'We couldn’t tell what system you’re on.'; }
+    lead.setAttribute('role', 'status'); // the keys go on to another button, so the change is said
+    if (options.some((o) => o.dataset.os === detected)) show(detected, `We detected ${NAMES[detected]}.`, 'Not right? Show: ');
+    else show(options[0].dataset.os, 'We couldn’t tell what system you’re on.');
     block.hidden = false;
   });
 })();

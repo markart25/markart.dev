@@ -9,21 +9,18 @@
 (async () => {
   const host = document.getElementById('glare-demo');
   if (!host) return;
-  const canvas = host.querySelector('canvas');
+  const $ = (sel) => host.querySelector(sel);
+  const canvas = $('canvas');
   const ctx = canvas.getContext('2d', { alpha: false });
-  const status = host.querySelector('[data-status]');
-  const hudEl = host.querySelector('[data-hud]');
+  const status = $('[data-status]'), hudEl = $('[data-hud]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const signal = window.Desk?.page?.signal; // stops when this page is closed
 
   let x;
   try {
-    const res = fetch('/glare/glare.wasm?v=1');
-    const mod = WebAssembly.instantiateStreaming
-      ? await WebAssembly.instantiateStreaming(res, {}).catch(async () => WebAssembly.instantiate(await (await fetch('/glare/glare.wasm?v=1')).arrayBuffer(), {}))
-      : await WebAssembly.instantiate(await (await res).arrayBuffer(), {});
-    x = mod.instance.exports;
-  } catch (e) {
+    const res = await fetch('/glare/glare.wasm?v=1');
+    x = (await WebAssembly.instantiate(await res.arrayBuffer())).instance.exports;
+  } catch {
     status.textContent = 'This needs WebAssembly, and it did not load here. The repo has the real thing.';
     host.querySelectorAll('.demo-btn').forEach((b) => { b.disabled = true; });
     return;
@@ -40,14 +37,12 @@
   // Cells are a whole number of device pixels, and each glyph is drawn once into
   // a small mask. A frame is then plain pixel copying, which stays quick even
   // where canvas text is slow.
-  let cols = 0, rows = 0, W = 0, H = 0, image = null, px = null, glyphs = new Map();
+  let cols = 0, rows = 0, W = 0, H = 0, image = null, px = null, glyphs = new Map(), lastW = 0, lastSharp = 0;
   const stamp = document.createElement('canvas');
   const sctx = stamp.getContext('2d', { willReadFrequently: true });
   const sharp = () => Math.min(2, (window.devicePixelRatio || 1) * (window.Desk?.zoom?.() || 1));
   function layout() {
-    const width = canvas.clientWidth;
-    if (!width) return;
-    const dpr = sharp();
+    const width = lastW = canvas.clientWidth, dpr = lastSharp = sharp();
     // small cells = more detail, the same as zooming a terminal out
     W = Math.max(4, Math.round((width < 480 ? 4.2 : 5) * dpr));
     H = W * 2;
@@ -85,7 +80,7 @@
   }
 
   // the eye's own clock: it stands still while the eye does, so a paused eye keeps its pose
-  let t = 0, last = 0, hud = true, fps = 0, frames = 0, fpsClock = 0;
+  let t = 0, last = 0, fps = 0, frames = 0, fpsClock = 0;
 
   function draw(still) {
     const dt = still ? 0 : Math.min(0.1, (performance.now() - last) / 1000);
@@ -109,17 +104,19 @@
       }
     }
     ctx.putImageData(image, 0, 0);
-    if (!still) frames++;
-    if (!still && performance.now() - fpsClock >= 500) { fps = (frames * 1000) / (performance.now() - fpsClock); frames = 0; fpsClock = performance.now(); }
-    if (hud) {
+    if (!still) {
+      frames++;
+      if (last - fpsClock >= 500) { fps = (frames * 1000) / (last - fpsClock); frames = 0; fpsClock = last; }
+    }
+    if (!hudEl.hidden) {
       const sign = (v) => (v >= 0 ? '+' : '') + v.toFixed(2);
       hudEl.textContent = `GLARE :: ${palettes[x.glare_palette()]} | ${cols}x${rows} | ${fps.toFixed(1)} fps | yaw ${sign(x.glare_yaw())} pitch ${sign(x.glare_pitch())} | pupil ${x.glare_pupil_size().toFixed(2)} | ${['wandering', 'tracking', 'RAGE'][x.glare_mode(t)]}`;
     }
   }
 
   let lastCells = null;
-  let raf = 0, onScreen = true, visible = true, running = !reduce.matches, until = 0; // until: a paused eye moves up to here
-  const moving = () => visible && (running || t < until);
+  let raf = 0, onScreen = true, running = !reduce.matches, until = 0; // until: a paused eye moves up to here
+  const moving = () => onScreen && !document.hidden && (running || t < until);
   function loop() {
     raf = 0;
     if (!moving()) return;
@@ -129,20 +126,18 @@
   const kick = () => { if (moving() && !raf) { last = fpsClock = performance.now(); frames = 0; raf = requestAnimationFrame(loop); } };
   function setRunning(on) {
     running = on;
-    const b = host.querySelector('[data-act="run"]');
-    b.textContent = on ? 'pause' : 'run';
+    $('[data-act="run"]').textContent = on ? 'pause' : 'run';
     kick();
   }
 
   /* ---------- input: the same controls as the terminal version ---------- */
-  const toCell = (e) => {
+  const look = (e) => {
     const r = canvas.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * cols, ((e.clientY - r.top) / r.height) * rows];
+    x.glare_mouse(((e.clientX - r.left) / r.width) * cols, ((e.clientY - r.top) / r.height) * rows, t);
   };
-  canvas.addEventListener('pointermove', (e) => { const [c, r] = toCell(e); x.glare_mouse(c, r, t); });
+  canvas.addEventListener('pointermove', look);
   canvas.addEventListener('pointerdown', (e) => {
-    const [c, r] = toCell(e);
-    x.glare_mouse(c, r, t);
+    look(e);
     if (e.button === 2) x.glare_blink(t);
     else if (e.button === 0 && e.pointerType === 'mouse') { x.glare_rage_held(1); canvas.setPointerCapture(e.pointerId); }
     else if (e.button === 0) { clearTimeout(hold); hold = setTimeout(() => x.glare_rage_held(1), 300); } // a finger that stays: a quick one is a look or a scroll
@@ -158,13 +153,12 @@
     palette: () => x.glare_next_palette(),
     blink: () => x.glare_blink(t),
     glitch: () => x.glare_glitch(),
-    rage: () => { x.glare_rage_toggle(); raging = !raging; host.querySelector('[data-act="rage"]').setAttribute('aria-pressed', String(raging)); },
+    rage: () => { x.glare_rage_toggle(); const b = $('[data-act="rage"]'); b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') === 'false')); },
     wider: () => x.glare_pupil(0.08),
     narrower: () => x.glare_pupil(-0.08),
-    hud: () => { hud = !hud; hudEl.hidden = !hud; },
+    hud: () => { hudEl.hidden = !hudEl.hidden; },
     run: () => setRunning(!running),
   };
-  let raging = false;
   // paused, a new colour or a glitch shows on the frame as it is, and what takes time gets just that time
   const TAKES = { blink: 0.3, rage: 0.8, wider: 0.5, narrower: 0.5 };
   const act = (name) => {
@@ -173,35 +167,28 @@
     if (TAKES[name]) { until = t + TAKES[name]; kick(); } else draw(true);
   };
   host.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act)));
-  if (matchMedia('(hover: none)').matches) host.querySelector('.demo-head > span:last-child').textContent = 'touch it · hold your finger on it';
+  if (matchMedia('(hover: none)').matches) $('.demo-head > span:last-child').textContent = 'touch it · hold your finger on it';
   // Save the eye: the frame that is on screen, as plain text (the glyphs,
   // no colour) or as a PNG of the canvas.
   const frameText = () => {
-    if (!lastCells) return '';
     const lines = [];
-    for (let r = 0; r < rows; r++) {
-      let line = '';
-      for (let c = 0; c < cols; c++) line += String.fromCharCode(lastCells[r * cols + c] & 0xff);
-      lines.push(line.replace(/\s+$/, ''));
-    }
-    while (lines.length && !lines[0]) lines.shift();
-    while (lines.length && !lines[lines.length - 1]) lines.pop();
-    return lines.join('\n');
+    for (let r = 0; r < rows; r++) lines.push(String.fromCharCode(...lastCells.subarray(r * cols, (r + 1) * cols).map((v) => v & 0xff)).trimEnd());
+    return lines.join('\n').replace(/^\n+|\n+$/g, '');
   };
   const flash = (btn, text) => { const old = btn.dataset.label || (btn.dataset.label = btn.textContent); btn.style.minWidth = `${btn.offsetWidth}px`; btn.textContent = text; setTimeout(() => { btn.textContent = old; }, 1600); }; // as wide as it was, so the others stay put
-  host.querySelector('[data-save="text"]')?.addEventListener('click', async (e) => {
+  $('[data-save="text"]').addEventListener('click', async (e) => {
     const btn = e.currentTarget; // gone from the event by the time the copy has finished
     let ok = false;
     try { await navigator.clipboard.writeText(frameText()); ok = true; } catch {}
     flash(btn, ok ? 'copied' : 'could not copy');
   });
-  host.querySelector('[data-save="png"]')?.addEventListener('click', (e) => {
+  $('[data-save="png"]').addEventListener('click', (e) => {
     const btn = e.currentTarget;
     canvas.toBlob((blob) => {
       if (!blob) return flash(btn, 'could not save');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `glare-${palettes[x.glare_palette()] || 'eye'}.png`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
+      a.download = `glare-${palettes[x.glare_palette()]}.png`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 40000);
       flash(btn, 'saved');
@@ -220,17 +207,15 @@
     act(name);
   });
 
-  new IntersectionObserver((seen) => { onScreen = seen.at(-1).isIntersecting; visible = onScreen && !document.hidden; kick(); }, { threshold: 0.05 }).observe(canvas);
-  document.addEventListener('visibilitychange', () => { visible = onScreen && !document.hidden; kick(); }, { signal });
+  new IntersectionObserver((seen) => { onScreen = seen.at(-1).isIntersecting; kick(); }, { threshold: 0.05 }).observe(canvas);
+  document.addEventListener('visibilitychange', kick, { signal });
   // zooming the browser can change how sharp it has to be and not its width. Drawn at once: a new size empties the canvas
-  let lastW = 0, lastSharp = 0;
-  const fit = () => { const w = canvas.clientWidth; if (w && (w !== lastW || sharp() !== lastSharp)) { lastW = w; lastSharp = sharp(); layout(); draw(true); } };
+  const fit = () => { const w = canvas.clientWidth; if (w && (w !== lastW || sharp() !== lastSharp)) { layout(); draw(true); } };
   new ResizeObserver(fit).observe(canvas);
   addEventListener('resize', fit, { signal });
 
   layout();
-  lastW = canvas.clientWidth; lastSharp = sharp();
-  await (document.fonts?.load?.('500 10px "JetBrains Mono"').catch(() => {}));
+  await document.fonts.load('500 10px "JetBrains Mono"').catch(() => {});
   glyphs = new Map(); // it may have been moving already, in whatever font there was
   status.hidden = true;
   host.classList.add('is-ready');

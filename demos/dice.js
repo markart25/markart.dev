@@ -48,60 +48,46 @@
   const PRIVATE = new Set(['goon', 'looksmax', 'elkin']);
 
   const now = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  function message(name, bot, fill) {
-    const msg = document.createElement('div');
-    msg.className = 'mc-msg';
-    const av = document.createElement('div');
-    av.className = 'mc-avatar' + (bot ? ' bot' : '');
-    const wrap = document.createElement('div');
-    const who = document.createElement('span');
-    who.className = 'mc-name' + (bot ? ' bot' : '');
-    who.textContent = name;
-    wrap.appendChild(who);
-    if (bot) { const b = document.createElement('span'); b.className = 'mc-badge'; b.textContent = 'BOT'; wrap.appendChild(b); }
-    const time = document.createElement('span');
-    time.className = 'mc-time';
-    time.textContent = `Today at ${now()}`;
-    const content = document.createElement('div');
-    content.className = 'mc-content';
-    fill(content);
-    wrap.append(time, content);
-    msg.append(av, wrap);
-    body.appendChild(msg);
+  function make(tag, cls, ...inside) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    el.append(...inside);
+    return el;
+  }
+  function message(name, ...content) {
+    const bot = name === 'dice-bot' ? ' bot' : '';
+    const words = make('div', '', make('span', `mc-name${bot}`, name));
+    if (bot) words.append(make('span', 'mc-badge', 'BOT'));
+    words.append(make('span', 'mc-time', `Today at ${now()}`), make('div', 'mc-content', ...content));
+    body.append(make('div', 'mc-msg', make('div', `mc-avatar${bot}`), words));
   }
   // Discord markdown, as far as the bot uses it: **bold**, bare links and who it is talking to
-  function rich(el, text) {
-    text.split(/(\*\*[^*]+\*\*|https?:\/\/\S+|^@\w+)/).forEach((part) => {
-      if (!part) return;
-      if (part.startsWith('@')) { const at = document.createElement('span'); at.className = 'db-at'; at.textContent = part; el.appendChild(at); }
-      else if (part.startsWith('**')) { const b = document.createElement('span'); b.className = 'db-roll-num'; b.textContent = part.slice(2, -2); el.appendChild(b); }
-      else if (/^https?:/.test(part)) { const a = document.createElement('a'); a.href = part; a.textContent = part; a.target = '_blank'; a.rel = 'noopener'; el.appendChild(a); }
-      else el.appendChild(document.createTextNode(part));
-    });
-  }
-  function system(text) {
-    const p = document.createElement('p');
-    p.className = 'mc-sys';
-    p.textContent = text;
-    body.appendChild(p);
-  }
+  const rich = (text) => text.split(/(\*\*[^*]+\*\*|https?:\/\/\S+|^@\w+)/).map((part) => {
+    if (part.startsWith('@')) return make('span', 'db-at', part);
+    if (part.startsWith('**')) return make('span', 'db-roll-num', part.slice(2, -2));
+    if (!part.startsWith('http')) return part;
+    const a = make('a', '', part);
+    a.href = part; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  });
+  const system = (text) => body.append(make('p', 'mc-sys', text));
 
   function send(raw) {
     const text = raw.trim();
     if (!text) return;
-    message('you', false, (c) => { const code = document.createElement('code'); code.textContent = text; c.appendChild(code); });
+    message('you', make('code', '', text));
     if (!text.startsWith('!')) system('no reply: the bot only reads messages that start with !');
     else {
       const [name, ...rest] = text.slice(1).split(/\s+/);
       const arg = rest.join(' ');
-      const fn = Object.prototype.hasOwnProperty.call(COMMANDS, name) ? COMMANDS[name] : null; // not !toString
+      const fn = Object.hasOwn(COMMANDS, name) && COMMANDS[name]; // not !toString
       if (PRIVATE.has(name)) system('that one is an inside joke, so it stays off this page.');
       else if (!fn) system(`no reply: there is no !${name} command.`);
       else if (NEEDS_ARG.has(name) && !arg) system(`no reply: !${name} needs a number after it. The real bot just logs an error here.`);
       else {
         const reply = fn(arg);
         if (reply === null) system('no reply: that is not a whole number, so the real bot logs an error and says nothing.');
-        else message('dice-bot', true, (c) => rich(c, reply));
+        else message('dice-bot', ...rich(reply));
       }
     }
     while (body.children.length > 40) body.firstElementChild.remove();
@@ -120,11 +106,9 @@
   }));
   // the names in the list can be pressed too. They are buttons only here: without this script they would do nothing
   document.querySelectorAll('.db-cmd-grid [data-say]').forEach((s) => {
-    const b = document.createElement('button');
+    const b = make('button', s.className, s.textContent);
     b.type = 'button';
-    b.className = s.className;
     b.dataset.say = s.dataset.say;
-    b.textContent = s.textContent;
     s.replaceWith(b);
   });
   // under the title and in the list: sent from there, and the page moves to the answer

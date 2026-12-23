@@ -49,7 +49,7 @@
     };
     const reset = () => { at = 0; next = 0; lines.forEach((d) => { d.textContent = ' '; }); };
     const tick = (now) => {
-      if (!playing || !host.isConnected) return; // or the page was closed
+      if (!host.isConnected) return; // the page was closed
       at += Math.min(0.1, (now - last) / 1000); last = now;
       paint();
       if (at >= total) { playing = false; btn.textContent = 'play again'; return; }
