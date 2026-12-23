@@ -17,6 +17,7 @@ How the parts work and how to add a page is in [README.md](README.md). This file
 Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js`. Anything on the page with `data-dust="gaming-pc"` lights that part up and dims the rest, while it is pointed at or has the keyboard focus. Several names go in with spaces between them. Contribution days are named by their date.
 
 - **It has to show something true:** the number that was rolled, the days a bar counts.
+- **Pointing is choosing** in the lists of projects and write-ups: a row is chosen once a moving mouse has been on it for 70 ms, and one click opens its page. The wheel and the arrow keys go on from there, also when they take the rows along under a mouse at rest.
 - **A finger taps instead.** Where the shape has scrolled away on a phone, a strip of it comes to the line you tapped, and goes when you scroll on.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
 - **What only makes sense with the dust** has the class `for-dust`, a sentence about it or a thing to try with it: without WebGL or JavaScript it is left out.
