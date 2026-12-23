@@ -176,7 +176,7 @@
         const f = findFile(a), name = bare(a); // '' is ~ itself
         if (/^about(\.md)?$/.test(name)) catAbout();
         else if (f) catFile(f);
-        else line(`cat: ${a}: ${!name || WORKSPACES.includes(name) ? 'Is a directory' : 'No such file or directory'}`, 'err');
+        else line(`cat: ${a}: ${a && !name || WORKSPACES.includes(name) ? 'Is a directory' : 'No such file or directory'}`, 'err');
       }
     },
     tree,

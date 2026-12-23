@@ -147,7 +147,6 @@ After any of these, raise the [version numbers](#version-numbers) of the scripts
 6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`.
 7. If it has a public repo, add a line to the timeline in the about section, and the repo to
    - `REPO` in `prev-next.js` (commit log and size over time)
-   - `REPO_OF` in `term.js` (`ls -l projects`)
    - `PAGES` in `stats/stats.js`
 8. Add it to `sitemap.xml` and make its [link preview](#link-previews).
 
