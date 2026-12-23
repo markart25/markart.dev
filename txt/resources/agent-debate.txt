@@ -57,9 +57,9 @@ The ledger
 ----------
   After every round the moderator updates three short lists:
 
-  ✅ Agreed     points both sides have accepted
-  ⚔️ Disputed  live disagreements
-  🎯 Crux      the one or two disagreements everything hinges on
+  ✅ Agreed   points both sides have accepted
+  ⚔ Disputed  live disagreements
+  🎯 Crux     the one or two disagreements everything hinges on
 
 No fake agreement
 -----------------

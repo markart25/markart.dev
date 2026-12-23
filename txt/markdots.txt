@@ -19,7 +19,7 @@ markdots
 
   Hyprland desktop — the hero shot
 
-What's in the box
+What’s in the box
 -----------------
   4        configs
   16       palette colours
@@ -137,14 +137,14 @@ Keybinds that matter
 Install
 -------
   Full install steps — dependencies, how to copy the configs in, how to back
-  up what's there — live in the README on GitHub, which stays in sync with
+  up what’s there — live in the README on GitHub, which stays in sync with
   the repo.
 
   Install guide on GitHub [1]
 
 Opinions baked in
 -----------------
-  What you're signing up for. These choices make the rice feel the way it
+  What you’re signing up for. These choices make the rice feel the way it
   does; if any one of them is a dealbreaker, fork and swap.
 
   - Tiling-first. Everything opens tiled. Floating is a per-app exception,
@@ -153,9 +153,9 @@ Opinions baked in
     screenshots all live on SUPER.
   - No title bars. The window manager is the chrome — nothing else needs
     one.
-  - Dark by default. Pywal16's dark mode is the only mode. Light wallpapers
+  - Dark by default. Pywal16’s dark mode is the only mode. Light wallpapers
     still produce a dark UI.
-  - One palette, everywhere. If a widget can't read pywal's cache, I don't
+  - One palette, everywhere. If a widget can’t read pywal’s cache, I don’t
     use it.
   - Shell scripts over daemons. The wallpaper swap is a 20-line shell
     script, not a service.

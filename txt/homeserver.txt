@@ -7,7 +7,7 @@ home server
 
   A small home lab sitting on a shelf in my flat: an old HP Omen laptop from
   around 2020, running Linux + Docker, a reverse proxy, and a handful of
-  services I don't want to pay a cloud bill for. This very site is served
+  services I don’t want to pay a cloud bill for. This very site is served
   from it. Cloudflare only handles the DNS: my router forwards ports 80 and
   443 straight to Nginx Proxy Manager on the box.
 
@@ -18,10 +18,10 @@ home server
 
 The request path
 ----------------
-  When someone types markart.dev into their browser, here's roughly what
+  When someone types markart.dev into their browser, here’s roughly what
   happens before a byte of HTML comes back:
 
-  User's browser       gets the address from Cloudflare DNS, then connects
+  User’s browser       gets the address from Cloudflare DNS, then connects
                        directly
   ↓
   Home router          forwards ports 80 and 443 to the box on the LAN
@@ -60,7 +60,7 @@ What runs on it
                             managing the proxy hosts.
   cloudflare-ddns           Tiny container that pokes Cloudflare whenever my
                             home IP changes so the A records stay honest.
-  Mail                      A self-hosted mail stack so I'm not relying on a
+  Mail                      A self-hosted mail stack so I’m not relying on a
                             third party for inbound.
 
 The deployment flow
@@ -90,15 +90,15 @@ The deployment flow
 
 Numbers
 -------
-  8       services running
-  ~15 W   idle draw
-  < £3    per month in electricity
-  99.6 %  uptime, last 90 days
-  0       cloud bills
+  8      services running
+  ~15 W  idle draw
+  < £3   per month in electricity
+  99.6%  uptime, last 90 days
+  0      cloud bills
 
 Why self-host
 -------------
-  It isn't cheaper if you cost your own time at anything. The point was
+  It isn’t cheaper if you cost your own time at anything. The point was
   never to beat a hyperscaler on price. It was to own the box, understand
   every layer, and have something tangible to poke at when a service
   misbehaves.
@@ -109,7 +109,7 @@ Why self-host
   much was being hidden — and the second time you do it, it stops being
   scary.
 
-  There's also a pleasing bluntness to owning the hardware. If the box falls
+  There’s also a pleasing bluntness to owning the hardware. If the box falls
   over I can get up, walk to it, and see the blinking lights. If a service
   eats more RAM than it should, I can docker stats it and watch the number
   climb. No support ticket required.
@@ -117,8 +117,8 @@ Why self-host
 Hard-earned lessons
 -------------------
   Back up before you think you need to.
-    I lost a few weeks of Nextcloud data early on because I treated "it's on
-    my own disk" as a backup strategy. It isn't. The rule now: every volume
+    I lost a few weeks of Nextcloud data early on because I treated “it’s on
+    my own disk” as a backup strategy. It isn’t. The rule now: every volume
     is rsynced nightly to an off-site target, and I test a restore once a
     quarter.
 
@@ -137,19 +137,19 @@ Hard-earned lessons
 
   Compose files live in git.
     Early on I was editing stacks in a web UI and losing my changes every
-    time a container was recreated. Now every service's Compose file is in a
+    time a container was recreated. Now every service’s Compose file is in a
     private repo and a single git pull on the box is enough to recover a
     cold start.
 
   Alerts beat dashboards.
-    A pretty Grafana dashboard tells you nothing when you're not looking at
+    A pretty Grafana dashboard tells you nothing when you’re not looking at
     it. A single push notification when a container restarts more than twice
     in five minutes tells you plenty, right when you need to know.
 
 Where to look
 -------------
-  There isn't a public homeserver repo — the Compose files reference
-  internal paths — but the code for the site you're reading is all here:
+  There isn’t a public homeserver repo — the Compose files reference
+  internal paths — but the code for the site you’re reading is all here:
 
   View markart.dev on GitHub [1]
 

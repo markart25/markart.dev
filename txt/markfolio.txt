@@ -33,7 +33,7 @@ markfolio
 
 Why I built it
 --------------
-  I wanted a portfolio that wasn't a static list of cards I'd forget to
+  I wanted a portfolio that wasn’t a static list of cards I’d forget to
   update. The idea was simple: write a GitHub API call at build time, let
   the site list every public repo I had, and re-skin the whole thing from
   the wallpaper so it stayed aesthetically mine without me having to pick
@@ -47,7 +47,7 @@ Why I built it
 Timeline
 --------
   The honest version: markfolio was basically a single afternoon in June,
-  plus a LICENSE commit later the same day. The "rewrite" happened months
+  plus a LICENSE commit later the same day. The “rewrite” happened months
   later, after the home server was already up and running everything else.
 
   10 Jun 2026 · 16:11
@@ -58,7 +58,7 @@ Timeline
 
   10 Jun 2026 · 16:58
     Added a LICENSE
-    That's it. No further commits to the repo after this one.
+    That’s it. No further commits to the repo after this one.
 
   Jul–Sep 2026
     Home server grows up alongside it
@@ -71,7 +71,7 @@ Timeline
     markart.dev, first commit
     New repo, plain HTML + CSS, five commits that day: initial commit,
     favicon, README, bits of chrome. At this point it just mirrors markfolio
-    and isn't live yet.
+    and isn’t live yet.
 
   26 Oct 2026
     Dockerfile + GHCR workflow
@@ -87,7 +87,7 @@ Timeline
     Full redesign, 51 commits in two days
     Redesign at 16:36 on the 9th, then polish commits through the evening,
     then 28 more on the morning of the 10th: research write-ups, neofetch,
-    hero rotator, aurora layer, draggable "mark", the works. markfolio stays
+    hero rotator, aurora layer, draggable “mark”, the works. markfolio stays
     online, pinned in time, as its older sibling.
 
   22 Dec 2026 · 19:19
@@ -98,12 +98,12 @@ Timeline
 markfolio vs markart.dev
 ------------------------
   Honest ledger. markfolio did some things well — enough that I kept the
-  ideas. It also made some choices I wouldn't make again.
+  ideas. It also made some choices I wouldn’t make again.
 
   Axis                markfolio                   markart.dev
   ------------------  --------------------------  --------------------------
   Stack               Astro + React + TypeScript  Vanilla HTML / CSS / JS
-  Build step          Yes — astro build           None — F5 and it's live
+  Build step          Yes — astro build           None — F5 and it’s live
   Deploy target       GitHub Pages, from GitHub   Own home server + domain
                       Actions
   Domain              markart25.github.io         markart.dev
@@ -113,7 +113,7 @@ markfolio vs markart.dev
   Theming             Wallpaper palette, baked    Wallpaper palette, applied
                       in at build                 at load
   Who owns the stack  Framework does a lot        I own every line
-  Page weight         ~63 KB JS, gzipped (home    ~135 KB JS, gzipped (home
+  Page weight         ~63 KB JS, gzipped (home    ~145 KB JS, gzipped (home
                       page, nearly all of it      page, hand-rolled)
                       React)
   Dark mode           Followed wallpaper          Dark or light, colours
@@ -122,20 +122,20 @@ markfolio vs markart.dev
 
 Features worth keeping
 ----------------------
-  Credit where it's due. Two ideas from markfolio survived the rewrite and
+  Credit where it’s due. Two ideas from markfolio survived the rewrite and
   shipped here, basically unchanged: filling part of the site straight from
   GitHub (the activity now, not the repo list), and re-skinning it from a
   wallpaper. The new site renders them at page load instead of build time,
-  but the thinking is markfolio's.
+  but the thinking is markfolio’s.
 
 Why I moved on
 --------------
   The honest answer is ownership. Every change had to go through a build
-  pipeline I didn't entirely trust, a framework whose release notes I was
-  reading more than my own code, and a deploy target I didn't control. I
-  liked Astro, and I'd pick it again for a content-heavy marketing site. For
+  pipeline I didn’t entirely trust, a framework whose release notes I was
+  reading more than my own code, and a deploy target I didn’t control. I
+  liked Astro, and I’d pick it again for a content-heavy marketing site. For
   a personal portfolio, though, it was a layer of abstraction between me and
-  the browser that I didn't actually need.
+  the browser that I didn’t actually need.
 
   The second answer is fundamentals. Writing markart.dev as plain
   HTML/CSS/JS has taught me more about how pages actually work — CSS custom

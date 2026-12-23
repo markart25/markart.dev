@@ -6,7 +6,7 @@ P vs NP through SAT solvers
   Theoretical computer science · Complexity
 
   P vs NP asks whether every problem whose answer can be checked quickly can
-  also be solved quickly. It's unsolved. I set out to understand it through
+  also be solved quickly. It’s unsolved. I set out to understand it through
   experiments rather than just reading about it.
 
 Key question
@@ -38,7 +38,7 @@ Run it
 
 What it taught me
 -----------------
-  Hardness isn't a property of the problem class, it's a property of the
+  Hardness isn’t a property of the problem class, it’s a property of the
   instance. The phase-transition near 4.26 is visible with a solver small
   enough that I wrote it — which makes P vs NP feel much less abstract.
 

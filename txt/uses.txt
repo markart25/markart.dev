@@ -22,6 +22,7 @@ Terminal & shell
   - kitty: terminal emulator
   - zsh: daily shell
   - fish: shell on other machines
+  - neovim / mste: editors, the second is mine [5]
   - doas: less-bloated replacement for sudo
 
 Desktop bits
@@ -34,7 +35,7 @@ Desktop bits
   - feh: wallpapers
   - pywal16: one colour scheme pushed to everything
 
-  Dotfiles for the Hyprland setup: markdots [5].
+  Dotfiles for the Hyprland setup: markdots [6].
 
 Apps
 ----
@@ -43,8 +44,8 @@ Apps
 Dev
 ---
   - Rust, C++, Python: what I write most
-  - Git + GitHub: everything ends up on markart25 [6]
-  - AUR: publishing my own Arch packages [7]
+  - Git + GitHub: everything ends up on markart25 [7]
+  - AUR: publishing my own Arch packages [5]
 
 Home lab
 --------
@@ -54,14 +55,16 @@ Home lab
   - Vaultwarden: passwords
   - Nextcloud / OpenCloud: self-hosted storage
 
+  More on the home server page [4].
+
 links
 -----
   [1]  https://markart.dev/devices/
   [2]  https://markart.dev/devices/#main-laptop
   [3]  https://markart.dev/devices/#macbook-air
   [4]  https://markart.dev/homeserver/
-  [5]  https://markart.dev/markdots/
-  [6]  https://github.com/markart25
-  [7]  https://markart.dev/mste/
+  [5]  https://markart.dev/mste/
+  [6]  https://markart.dev/markdots/
+  [7]  https://github.com/markart25
 
   the front page:  curl markart.dev

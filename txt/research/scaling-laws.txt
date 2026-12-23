@@ -16,7 +16,7 @@ Key question
 
 What I did
 ----------
-  - Reused the Shannon project's [1] arithmetic coder to turn each model's
+  - Reused the Shannon project’s [1] arithmetic coder to turn each model’s
     predictions into a hard compressed-bytes number.
   - Kept the training data, tokenisation and training setup fixed — so only
     model size changed.
@@ -46,11 +46,13 @@ The numbers
   are the size an arithmetic coder would reach (bits ÷ 8), and the script is
   tools/research/scaling.py [2] in this site’s repo.
 
+  [live, on the page: if the weights are sent too]
+
 What it taught me
 -----------------
   The trend holds, even down here: doubling the parameters shaves a slice
   off the compressed size, though not the same one every time. The slope on
-  my laptop plot isn't the same as the one in the Chinchilla paper, but the
+  my laptop plot isn’t the same as the one in the Chinchilla paper, but the
   shape of the curve is recognisably the same — which is a surprisingly nice
   thing to see without a GPU cluster.
 

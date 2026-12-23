@@ -5,27 +5,27 @@ How compressible is English?
 
   Information theory · Neural networks · Python
 
-  Shannon's 1948 paper A Mathematical Theory of Communication puts a limit
+  Shannon’s 1948 paper A Mathematical Theory of Communication puts a limit
   on how far English text can be compressed. I wanted to test that limit in
   practice instead of just reading about it.
 
 Key question
 ------------
   > Is the real limit of English compression nearer 40% or 90%, and does the
-  > answer change once the decoder's own knowledge counts as part of the
+  > answer change once the decoder’s own knowledge counts as part of the
   > message?
 
 What I did
 ----------
   - Built a character-level language model and connected it to an arithmetic
-    coder, so the model's next-character predictions are the compression
+    coder, so the model’s next-character predictions are the compression
     scheme.
   - Wrote a loopback demo: text is compressed, sent over localhost, and
     decoded at the other end by the same model.
   - Chased the follow-up my teacher set: can a message encode itself, and
     should the model (code + weights) count towards the entropy budget?
-  - Presented the results to my class as "A Mathematical Theory of
-    Communication".
+  - Presented the results to my class as “A Mathematical Theory of
+    Communication”.
 
 Try it
 ------
@@ -54,8 +54,8 @@ What it taught me
 -----------------
   The compressed size you measure depends entirely on what the decoder is
   allowed to know for free. A tiny shared model lets you get much closer to
-  Shannon's theoretical limit — but only if you don't count the model
-  itself. Once you do, there's a trade-off between model size and
+  Shannon’s theoretical limit — but only if you don’t count the model
+  itself. Once you do, there’s a trade-off between model size and
   compression gain that looks a lot like the scaling laws [1] I played with
   later.
 

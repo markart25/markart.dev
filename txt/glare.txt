@@ -99,6 +99,7 @@ Run the real one
     git clone https://github.com/markart25/glare
     cd glare
     cargo run --release
+
     cargo run --release -- --palette venom   # crimson | ember | venom | abyss | void
 
 How fast it is

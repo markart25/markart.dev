@@ -97,15 +97,17 @@ Risky commands
   It isn’t one big regex. The checker splits the line into simple commands
   the way a shell would, respecting quotes, then peels off wrappers such as
   sudo, env and xargs, and looks inside sh -c '…', find -exec and unquoted
-  $(…). Anything dangerous inside sudo stays dangerous. A command you edit
-  is checked again, and you can add your own patterns in the config:
+  $(…). Anything dangerous inside sudo stays dangerous.
+
+  [live, on the page: shellfish’s own rules, on any command]
+
+  A command you edit is checked again, and you can add your own patterns in
+  the config:
 
     [[danger.rules]]
     pattern = '\bterraform\s+destroy\b'
     level = "danger"
     reason = "destroys infrastructure"
-
-  [live, on the page: shellfish’s own rules, on any command]
 
 A real shell
 ------------
@@ -235,7 +237,7 @@ Limits
   - Ollama has no authentication, so only expose a remote one on a network
     you trust.
 
-What's next
+What’s next
 -----------
   Ideas for later. Nothing promised:
 

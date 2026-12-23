@@ -135,8 +135,8 @@ History
       21:09 → 21:09       3s  Claude Code             vibe closed
       21:06 → 21:09    3m 4s  Claude Code             stopped by you
 
-  It keeps the last 1000 sessions in ~/.local/state/vibe/history.jsonl; vibe
-  log 50 or vibe log all shows more.
+  It keeps the last 1,000 sessions in ~/.local/state/vibe/history.jsonl;
+  vibe log 50 or vibe log all shows more.
 
 How the lock works
 ------------------
@@ -225,7 +225,7 @@ Limits
   - The macOS paths are written to Apple’s documented flags but haven’t been
     run on a Mac yet.
 
-What's next
+What’s next
 -----------
   Ideas for later. Nothing promised:
 

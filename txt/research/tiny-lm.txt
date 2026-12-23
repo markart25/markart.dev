@@ -5,7 +5,7 @@ What do tiny language models actually learn?
 
   LLMs · Interpretability
 
-  Built on the Shannon project's [1] character-level model. I probed its
+  Built on the Shannon project’s [1] character-level model. I probed its
   hidden states to see whether it had learned to encode word boundaries,
   vowels versus consonants, and position in a sentence. Nobody told it about
   any of these.
@@ -22,7 +22,7 @@ What I did
   - Trained linear probes on top of those activations, one per hypothesis
     (is this a space? is this a vowel? how far into the sentence are we?).
   - Compared probe accuracy at different layers to see where each concept
-    "lives".
+    “lives”.
 
 What the probes found
 ---------------------

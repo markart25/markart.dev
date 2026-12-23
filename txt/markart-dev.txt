@@ -62,11 +62,11 @@ The dust
   Shapes that answer the page (activity · stats · devices · wallpapers)
     Point at a day on the graph and its tower lights up. On stats [15] a bar
     lights up every day it counts, and wallpapers [16] shows the one you
-    point at. The services on home server [17] light up on its screen, and a
-    time you type on vibe [7] is marked on the clock. Roll on dice-bot [18]
-    and the die lands on the same number. Type a domain on
-    pico-adblocker [19] and it falls onto the board, which stops it or lets
-    it through.
+    point at. On devices [17] the machine you point at lights up, the
+    services on home server [18] light up on its screen, and a time you type
+    on vibe [7] is marked on the clock. Roll on dice-bot [19] and the die
+    lands on the same number. Type a domain on pico-adblocker [20] and it
+    falls onto the board, which stops it or lets it through.
 
   Only the dust (press f)
     Hides the words, so there is only the shape and its colours. Esc brings
@@ -87,7 +87,8 @@ The dust
     write-up that uses it.
 
   Search (/ or Ctrl + K, on every page)
-    A launcher over every project, write-up and page, plus a few actions.
+    A launcher over every project, write-up and page, and the words inside
+    them, plus a few actions.
 
   The site as plain text (curl markart.dev/mste)
     Ask from a terminal and any page comes back as text instead of HTML.
@@ -120,8 +121,7 @@ How the dust works
 
   If your computer can’t keep up it draws fewer dots. If your system asks
   for less motion, the shapes appear in place and hold still. Without WebGL
-  2 you get the wallpaper itself, darkened, and everything else works the
-  same.
+  2 you get the wallpaper itself, faded, and everything else works the same.
 
 How pages open
 --------------
@@ -174,7 +174,7 @@ Stack
   0        npm deps
   2        stylesheets
   14       shared JS files
-  ~135 KB  home page JS, gzipped
+  ~145 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file
@@ -273,8 +273,9 @@ links
   [14] https://markart.dev/research/shannon-entropy/
   [15] https://markart.dev/stats/
   [16] https://markart.dev/wallpapers/
-  [17] https://markart.dev/homeserver/
-  [18] https://markart.dev/dice-bot/
-  [19] https://markart.dev/pico-adblocker/
+  [17] https://markart.dev/devices/
+  [18] https://markart.dev/homeserver/
+  [19] https://markart.dev/dice-bot/
+  [20] https://markart.dev/pico-adblocker/
 
   the front page:  curl markart.dev

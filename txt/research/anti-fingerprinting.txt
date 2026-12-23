@@ -16,7 +16,7 @@ Key question
 
 What I did
 ----------
-  - Worked through Firefox's toolkit/components/resistfingerprinting/
+  - Worked through Firefox’s toolkit/components/resistfingerprinting/
     source.
   - Compared the practical approaches of LibreWolf and Mullvad Browser — two
     existing forks that make different trade-offs.
@@ -37,7 +37,7 @@ What it taught me
 -----------------
   Full uniformity is possible for some surfaces (canvas noise, screen size,
   timers) but costs features that real users rely on. The practical goal
-  isn't invisibility — it's being part of a large enough crowd that an
-  individual probe can't single you out.
+  isn’t invisibility — it’s being part of a large enough crowd that an
+  individual probe can’t single you out.
 
   the front page:  curl markart.dev

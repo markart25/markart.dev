@@ -21,7 +21,7 @@ Why I built it
 --------------
   I like nano. It gets out of the way, the keybindings live at the bottom of
   the screen so I never have to remember them, and quitting takes exactly
-  one keypress. But nano doesn't know about my theme — whenever pywal [3]
+  one keypress. But nano doesn’t know about my theme — whenever pywal [3]
   retints my terminal to match my wallpaper, nano stays beige.
 
   mste is what came out of a weekend of wanting an editor that felt like
@@ -53,7 +53,7 @@ What it does
 
 Keybindings cheat sheet
 -----------------------
-  If you've used nano, you already know them. The help bar at the bottom of
+  If you’ve used nano, you already know them. The help bar at the bottom of
   the editor spells out the common ones, and these are the full set shipped
   today:
 
@@ -70,7 +70,7 @@ Keybindings cheat sheet
 
 How the theming works
 ---------------------
-  mste doesn't store hex codes anywhere. It stores integers — the 16 ANSI
+  mste doesn’t store hex codes anywhere. It stores integers — the 16 ANSI
   slots that every modern terminal exposes — and asks curses to look them up
   at paint time. So the editor is always rendering with whatever colours the
   terminal currently holds.
@@ -81,7 +81,7 @@ How the theming works
 
   0–7 normal · 8–15 bright
 
-  On first launch mste drops a config at ~/.config/mste/config.conf. It's
+  On first launch mste drops a config at ~/.config/mste/config.conf. It’s
   tiny on purpose — one slot per UI element:
 
     # ~/.config/mste/config.conf
@@ -104,11 +104,11 @@ How the theming works
 
   Swap any number, save the file, re-open mste — new look. Change your
   terminal palette with pywal, open mste — new look again, with the same
-  config. That's the whole trick.
+  config. That’s the whole trick.
 
 Install
 -------
-  On Arch, it's in the AUR. Any AUR helper picks it up:
+  On Arch, it’s in the AUR. Any AUR helper picks it up:
 
     $ yay -S mste
     :: Resolving dependencies...
@@ -129,7 +129,7 @@ Install
 
     mste notes.txt
 
-What's next
+What’s next
 -----------
   On the shortlist. Nothing promised, but the next weekend it gets picked
   up:
@@ -140,7 +140,7 @@ What's next
   - Multi-line selection and cut / copy / paste of a range, not just whole
     lines.
   - Soft wrap toggle for prose files.
-  - A proper :w !cmd-style "pipe buffer through a shell command" prompt.
+  - A proper :w !cmd-style “pipe buffer through a shell command” prompt.
 
   View on GitHub [1]
 

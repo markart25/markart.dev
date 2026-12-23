@@ -115,7 +115,7 @@ research
     sites?
     https://markart.dev/research/anti-fingerprinting/
 
-  What do tiny LMs actually learn?
+  What do tiny language models actually learn?
     Does a small next-char model pick up language structure as a side
     effect?
     https://markart.dev/research/tiny-lm/

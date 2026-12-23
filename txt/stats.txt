@@ -9,10 +9,10 @@ stats
   every day. Times are UK time, and commits only count the ones GitHub links
   to my account.
 
-  363     contributions, last 12 months
-  353     commits since Jan 2026
-  16      public repos
-  9 days  longest streak
+  363      contributions, last 12 months
+  353      commits since Jan 2026
+  16       public repos
+  10 days  longest streak
 
 When I commit
 -------------

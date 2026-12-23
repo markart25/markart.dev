@@ -17,9 +17,9 @@ blackjack-rust
 
   very little AI · Rust · Cargo · CLI · MIT · One runtime dep: rand
 
-What's actually in it
+What’s actually in it
 ---------------------
-  A plain yes/no list of what the game does and what it doesn't, pulled
+  A plain yes/no list of what the game does and what it doesn’t, pulled
   straight from the code rather than from the pitch.
 
   Rule                          blackjack-rust  Note
@@ -54,7 +54,7 @@ What it actually prints
 -----------------------
   Cards are drawn one at a time as seven-line boxes of box-drawing
   characters with just the value on them — no suits (the shoe tracks values,
-  not suits). Dealer's hole card stays face-down as a hatched box until the
+  not suits). Dealer’s hole card stays face-down as a hatched box until the
   player has finished their hand.
 
     $ ./target/debug/blackjack
@@ -165,13 +165,13 @@ Numbers
 
 A few bits of the logic
 -----------------------
-  The game's small enough that there's no module layout to describe — it's
+  The game’s small enough that there’s no module layout to describe — it’s
   all in one main.rs with a handful of helpers. The parts worth calling out:
 
   Soft-ace handling is a counter, not a type. Cards are plain i32s and an
   ace is just 11. Each hand keeps a player_amount_aces count; if the total
-  busts and there's an ace still worth 11, the total loses 10 and the
-  counter drops by one. It works — it's also the first thing I'd refactor
+  busts and there’s an ace still worth 11, the total loses 10 and the
+  counter drops by one. It works — it’s also the first thing I’d refactor
   behind a Hand type if I came back to this.
 
   Dealer peek happens before you act. After both dealer cards are dealt, the
@@ -199,7 +199,7 @@ Watch a game
 
 Try it
 ------
-  You'll need Rust and Cargo — easiest via rustup.rs [3]. rand is the only
+  You’ll need Rust and Cargo — easiest via rustup.rs [3]. rand is the only
   dependency; Cargo fetches it automatically on the first build.
 
     $ git clone https://github.com/markart25/blackjack-rust.git
@@ -213,7 +213,7 @@ Try it
     # so add a line for your account: name,password,chips
     > _
 
-What I'd change if I came back to it
+What I’d change if I came back to it
 ------------------------------------
   Model cards as a type, not an i32. Right now the shoe is Vec<i32> and an
   ace is literally the number 11, which is why ace handling is sprinkled
@@ -222,11 +222,11 @@ What I'd change if I came back to it
   place and let the compiler catch missed cases.
 
   Also: the split function is almost a full copy of the single-hand hit
-  loop. Pulling that out into a reusable "play one hand" helper would fix
+  loop. Pulling that out into a reusable “play one hand” helper would fix
   the long function signature with seven mutable references in it.
 
   Passwords are stored in plaintext in saves.csv. Fine for a CLI game played
-  by one person offline; absolutely not what you'd ship. Would hash them
+  by one person offline; absolutely not what you’d ship. Would hash them
   (even just SHA-256 + salt) next time.
 
   View on GitHub [1]
