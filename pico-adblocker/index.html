@@ -38,7 +38,7 @@
     .ab-hex span { padding: 0.1em 0.25em; border-radius: 3px; color: var(--text); }
     .ab-hex .h { background: color-mix(in oklab, var(--accent) 26%, transparent); }
     .ab-hex .q { background: var(--surface-strong); }
-    .ab-hex .a { background: color-mix(in oklab, var(--bad) 24%, transparent); }
+    .ab-hex .a { border-bottom: 2px solid var(--bad); background: color-mix(in oklab, var(--bad) 24%, transparent); } /* the line, because some accents are red too */
     .ab-list { columns: 3 11rem; margin: 0.6rem 0 0; padding: 0; list-style: none; color: var(--muted); font: 0.8125rem/1.7 var(--font-mono); letter-spacing: 0; }
     .ab-list li { margin: 0; }
   </style>

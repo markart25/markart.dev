@@ -25,7 +25,7 @@
   --muted-soft: #979cab;
   --good: #7be3b4;
   --warn: #f3c969;
-  --bad: #f79a9a;
+  --bad: #ff6b6b; /* stronger than a pink accent: an error has to look like one */
   --well: rgba(0, 0, 0, 0.34); /* something sunk into the page: code, inputs */
 }
 :root {

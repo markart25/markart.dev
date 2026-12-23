@@ -17,11 +17,15 @@ window.Extract = (() => {
     return [f(0), f(8), f(4)];
   };
   // how bright a colour looks, as WCAG counts it
-  const luminance = (c) => {
-    const f = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
-  };
+  const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const luminance = (c) => 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2]);
   const apart = (a, b) => { const e = Math.abs(a - b); return Math.min(e, 1 - e); }; // two hues, round the wheel
+  // where a hue is for the eye (OKLab), in turns: on the wheel above, two greens or two blues can be far apart and still look the same
+  const seen = (h) => {
+    const [r, g, b] = toRgb(h, 0.8, 0.65).map(linear);
+    const l = Math.cbrt(0.4122 * r + 0.5363 * g + 0.0515 * b), m = Math.cbrt(0.2119 * r + 0.6807 * g + 0.1074 * b), s = Math.cbrt(0.0883 * r + 0.2817 * g + 0.63 * b);
+    return Math.atan2(0.0259 * l + 0.7828 * m - 0.8087 * s, 1.978 * l - 2.4286 * m + 0.4506 * s) / (2 * Math.PI);
+  };
 
   const pixels = (src, w, h) => new Promise((done, fail) => {
     const img = new Image();
@@ -38,8 +42,9 @@ window.Extract = (() => {
   });
 
   /* The picture's colours are sorted into nine piles (k-means), the five most
-     colourful piles with different hues are kept, and each is then lightened or
-     darkened until text in it can be read on the ground. */
+     colourful piles with different hues are kept, those that would look the same
+     are moved apart, and each is then lightened or darkened until text in it can
+     be read on the ground. */
   function dust({ d, w, h }, light) {
     const px = [];
     for (let i = 0; i < w * h; i += 5) px.push([d[i * 4] / 255, d[i * 4 + 1] / 255, d[i * 4 + 2] / 255]);
@@ -79,6 +84,19 @@ window.Extract = (() => {
     const green = (c) => Math.max(0, 1 - Math.abs(c.h - 0.33) / 0.13); // pure green shouts, so it is toned down
     const ground = got[0];
     const bg = light ? toRgb(ground.h, Math.min(0.3, ground.s * 0.4), 0.945) : toRgb(ground.h, Math.min(0.5, ground.s * 0.6), 0.045);
+    const pull = (c) => c.s * Math.min(1, 0.12 + c.l * 1.5) * (1 - 0.6 * green(c));
+    const ac = got.reduce((m, c, i) => (pull(c) > pull(got[m]) ? i : m), 0);
+    // a yellow dark enough to read on white is mud, so there the accent takes the orange or the green beside it
+    if (light && apart(got[ac].h, 0.15) < 0.06) got[ac].h = got[ac].h < 0.15 ? 0.08 : 0.28;
+    // hues the eye can't tell apart are moved until it can, all but the accent
+    for (let n = 0; n < 200; n++) for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) {
+      if (i === 2 && !j && ac) continue; // these two never stand side by side, unless c0 is the accent
+      let d = seen(got[i].h) - seen(got[j].h);
+      d -= Math.round(d);
+      const step = Math.max(0, 0.055 - Math.abs(d)) * (d < 0 ? -0.2 : 0.2);
+      if (i !== ac) got[i].h = (got[i].h + step + 1) % 1;
+      if (j !== ac) got[j].h = (got[j].h - step + 1) % 1;
+    }
     const pal = got.map((c, i) => {
       const s = Math.min(0.9, Math.max(c.s * 1.35, 0.6)) * (1 - green(c) * 0.42);
       let l = light ? 0.44 - i * 0.035 : 0.58 + i * 0.055, rgb = toRgb(c.h, s, l);
@@ -90,8 +108,6 @@ window.Extract = (() => {
       }
       return rgb;
     });
-    const pull = (c) => c.s * Math.min(1, 0.12 + c.l * 1.5) * (1 - 0.6 * green(c));
-    const ac = got.reduce((m, c, i) => (pull(c) > pull(got[m]) ? i : m), 0);
     return { bg, pal, ac };
   }
 
