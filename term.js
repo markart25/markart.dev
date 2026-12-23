@@ -171,7 +171,7 @@
     cd(args) {
       if (args[0] === '/') return line('cd: permission denied: /', 'err');
       const raw = bare(args[0] || '~'), to = WORKSPACES.find((w) => w.startsWith(raw)); // cd pro is projects, not prompt-expander
-      if (raw === '' || raw === 'home') return Desk.goWorkspace?.('home');
+      if (raw === '' || raw === 'home') return Desk.home?.section === 'home' ? null : Desk.goWorkspace?.('home'); // here already: the prompt keeps the keys
       if (to) return Desk.goWorkspace?.(to);
       const f = findFile(raw);
       if (f) return openPage(f);
@@ -190,7 +190,7 @@
       if (!args.length && piped != null) return line(piped);
       if (!args.length) return line('usage: cat <name>   (try: cat mste, cat now.md)', 'dim');
       const q = args.join(' ');
-      for (const a of findFile(q) ? [q] : args) { // cat home server is one name, cat mste vibe is two
+      for (const a of !q.includes('/') && findFile(q) ? [q] : args) { // cat home server is one name, cat mste vibe is two
         const f = findFile(a), name = bare(a);
         if (/^about(\.md)?$/.test(name)) catAbout();
         else if (f) catFile(f);
@@ -243,6 +243,7 @@
     },
     uptime() { line(`up ${document.getElementById('sys-uptime')?.textContent || '?'}`); },
     fastfetch() {
+      if (piping) return table([...win.querySelectorAll('.fetch-list > div')].map((d) => [...d.children].map((c) => c.textContent)));
       fetchBlock.forEach((el) => { el.hidden = false; });
       out.textContent = '';
       win.classList.remove('term-on');
@@ -250,7 +251,7 @@
       if (!Desk.roomy()) scrollDown();
       return 'noscroll';
     },
-    neofetch() { line('neofetch was archived in 2024. running fastfetch instead.', 'dim'); setTimeout(() => COMMANDS.fastfetch(), 500); },
+    async neofetch() { line('neofetch was archived in 2024. running fastfetch instead.', 'dim'); await new Promise((r) => setTimeout(r, 500)); return COMMANDS.fastfetch(); },
     wal(args) {
       const W = window.__wall;
       if (!W) return line('wal: no wallpaper engine here', 'err');
@@ -278,6 +279,7 @@
         line(`setting ${W.name(hit)} and re-theming…`, 'dim');
         return W.set(hit);
       }
+      if (a) return line('usage: wal [-p | -l | -s | name]', 'dim');
       line('rolling a new wallpaper and re-theming…', 'dim');
       W.reroll();
     },
@@ -299,13 +301,13 @@
     clear() {
       out.textContent = '';
       fetchBlock.forEach((el) => { el.hidden = true; });
-      if (!session && !game) win.classList.remove('term-on');
+      win.classList.remove('term-on');
       if (!Desk.roomy()) scrollDown();
       return 'noscroll';
     },
     hyprctl(args) {
       if (args[0] === 'dispatch' && args[1] === 'workspace' && /^[1-7]$/.test(args[2] || '')) {
-        return Desk.goWorkspace?.(['home', ...WORKSPACES][Number(args[2]) - 1]);
+        return COMMANDS.cd([['home', ...WORKSPACES][Number(args[2]) - 1]]);
       }
       if (args[0] === 'dispatch' && args[1] === 'fullscreen') return line('press f outside the prompt: just the dust', 'dim');
       line('try: hyprctl dispatch workspace 3', 'dim');
@@ -381,8 +383,8 @@
   }
 
   /* ---------- real data: /stats.json is built from GitHub with the site ---------- */
-  let statsP = null;
-  const getStats = () => (statsP ||= (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+  const soon = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 1e4))]); // a line that never gets its data would keep the next ones waiting
+  const getStats = () => soon(Desk.stats());
   // project page -> its repo on GitHub, where there is one
   const REPO_OF = { mste: 'mste', vibe: 'vibe', labscreen: 'labscreen', shellfish: 'shellfish', markdots: 'markdots', 'dice-bot': 'dice-bot', 'blackjack-rust': 'blackjack-rust', glare: 'glare', 'facial-sentiment': 'facial_sentiment_analisys', 'markart-dev': 'markart.dev', markfolio: 'markart25.github.io', tennis: 'tennis' };
   const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
@@ -409,13 +411,12 @@
     });
     out.appendChild(dl);
     if (dir === 'projects') line(stats ? 'dates: last push to the repo on GitHub · — means no public repo' : 'dates need /stats.json, which did not load', 'dim');
-    scrollDown();
   }
 
   async function gitLog(most) {
     const stats = await getStats();
     const byDay = stats?.commits?.byDay;
-    if (!byDay) { line('git log: /stats.json did not load', 'err'); return scrollDown(); }
+    if (!byDay) return line('git log: /stats.json did not load', 'err');
     const rows = [];
     for (const d of Object.keys(byDay).sort().reverse()) {
       for (const [repo, sha, time, msg] of [...byDay[d]].reverse()) {
@@ -431,21 +432,19 @@
     a.href = '/stats/';
     a.textContent = 'all of it on /stats';
     p.appendChild(a);
-    scrollDown();
   }
 
   /* ---------- cal: laid out like the real one (weeks from Monday), each day in
      the heatmap's colour. A day the heatmap has opens its popup there. ---------- */
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  let daysP = null;
-  const getDays = () => (daysP ||= Promise.all([getStats(), fetch('/contributions.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([stats, year]) => {
+  const getDays = () => Promise.all([getStats(), soon(fetch('/contributions.json').then((r) => (r.ok ? r.json() : null)).catch(() => null))]).then(([stats, year]) => {
     const recent = year?.contributions || [], steps = recent.filter((d) => d.count).sort((a, b) => a.count - b.count), days = new Map();
     // stats.json goes back to the first day but has no levels: they follow the last year's
     for (const [date, count] of stats?.history || []) days.set(date, { count, level: steps.find((d) => d.count >= count)?.level ?? 4 });
     for (const d of recent) if (d.count || !days.has(d.date)) days.set(d.date, d);
     days.from = recent[0]?.date ?? '9'; // the heatmap has nothing before this
     return days;
-  }));
+  });
 
   async function cal(args) {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
@@ -491,7 +490,6 @@
     out.appendChild(box);
     const when = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
     line(!days.size ? 'no colours: the contributions did not load' : !total ? 'nothing on GitHub then' : `${total} contribution${total === 1 ? '' : 's'} on ${active} day${active === 1 ? '' : 's'}${active > 1 ? `, most on ${when(best.date)} (${best.count})` : ''}${box.querySelector('a') ? '. pick a day to see it' : ''}`, 'dim');
-    scrollDown();
   }
 
   // a day in cal: over to the heatmap, and its square pressed once it has arrived
@@ -550,7 +548,7 @@
     const sec = (t) => line(t, 'term-h');
     const para = (t) => line(t, 'term-para');
     const top = line('', 'dim term-man');
-    ['MARKART(1)', 'User Commands', 'MARKART(1)'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; top.append(s); });
+    ['MARKART(1)', 'User Commands', 'MARKART(1)'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; top.append(s, ' '); });
     sec('NAME');
     para('markart.dev - Mark’s portfolio, drawn in dust');
     sec('SYNOPSIS');
@@ -617,7 +615,6 @@
   /* ---------- snake ---------- */
   let game = null;
   function snake() {
-    if (game) return;
     const touch = matchMedia('(pointer: coarse)').matches;
     // the game takes the whole window: hide fastfetch and old output
     out.textContent = '';
@@ -652,7 +649,7 @@
 
     let best = 0;
     try { best = Number(localStorage.getItem('snake-best') || 0) || 0; } catch {}
-    let body, dir, queue, food, score, timer, state; // state: ready | run | over | paused
+    let body, dir, queue, food, score, timer, state, ended; // state: ready | run | over | paused
     // pick from the cells that are actually free; false when the snake fills the board
     const placeFood = () => {
       const taken = new Set(body.map(([x, y]) => y * cols + x));
@@ -672,7 +669,7 @@
     const status = () => {
       const msg = (touch // short enough for one line, so the board stays where it is
         ? { ready: 'swipe to start', run: 'swipe to steer', paused: 'paused · tap to resume', over: 'over · tap to retry' }
-        : { ready: 'arrows / wasd / hjkl', run: 'space pauses', paused: `paused · ${document.activeElement === input ? 'space' : 'click'} resumes`, over: 'game over · enter retries' })[state];
+        : { ready: 'arrows / wasd / hjkl', run: 'space pauses', paused: `paused · ${document.activeElement === input ? 'space' : 'click'} resumes`, over: `game over · ${document.activeElement === input ? 'enter' : 'click'} retries` })[state];
       hud.textContent = `${touch ? '' : 'snake · '}score ${score} · best ${best} · ${msg}`;
     };
     // square corners where the browser has no roundRect (Safari before 16)
@@ -691,6 +688,7 @@
       ctx.globalAlpha = 1;
     }
     function step() {
+      if (Desk.reading) return pause(); // Back on a phone opened a page over it
       if (queue.length) dir = queue.shift();
       const [hx, hy] = body[0];
       const nx = hx + dir[0], ny = hy + dir[1];
@@ -752,10 +750,10 @@
       document.removeEventListener('colours', recolour);
       wrap.remove();
       line(`snake: final score ${score} · best ${best}`, 'dim');
-      scrollDown();
+      ended();
     }
     const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], k: [0, -1], j: [0, 1], h: [-1, 0], l: [1, 0] };
-    const onBlur = () => { if (!touch) pause(); };
+    const onBlur = () => { if (!touch) { pause(); status(); } }; // the click that took the focus has paused it already: space won't resume it now
     const away = (e) => { if (document.hidden || (e.type === 'pointerdown' && !wrap.contains(e.target))) pause(); }; // on a phone nothing blurs
     input.addEventListener('blur', onBlur);
     ['pointerdown', 'visibilitychange'].forEach((e) => document.addEventListener(e, away));
@@ -780,17 +778,16 @@
     });
 
     game = {
+      quit,
       key(e) {
-        if (e.ctrlKey && (e.key === 'c' || e.key === 'l')) { e.preventDefault(); if (e.key === 'c') quit(); return true; }
-        if (e.key === 'Tab') return false;
-        if (e.ctrlKey || e.metaKey || e.altKey) return false;
+        if (e.ctrlKey && (e.key === 'c' || e.key === 'l')) { e.preventDefault(); if (e.key === 'c') quit(); return; }
+        if (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         e.preventDefault();
         e.stopPropagation();
-        if (k === 'q' || k === 'Escape') { quit(); return true; }
-        if (KEYS[k]) { if (state !== 'over') turn(...KEYS[k]); return true; }
-        if ((k === 'Enter' || k === ' ') && !e.repeat) { if (state !== 'run') start(); else if (k === ' ') pause(); }
-        return true;
+        if (k === 'q' || k === 'Escape') quit();
+        else if (KEYS[k]) { if (state !== 'over') turn(...KEYS[k]); }
+        else if ((k === 'Enter' || k === ' ') && !e.repeat) { if (state !== 'run') start(); else if (k === ' ') pause(); }
       },
     };
     input.value = '';
@@ -801,7 +798,7 @@
     reset();
     scroller.scrollTop = 0;
     if (!Desk.roomy()) wrap.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
-    return 'noscroll';
+    return new Promise((res) => { ended = res; }); // the rest of the line waits until you quit
   }
 
   /* ---------- grep: the text of every page ----------
@@ -810,20 +807,21 @@
      pattern has a capital in it, like ripgrep's smart case. */
   let pageText = null;
   async function grep(args, piped) {
-    const flags = args.filter((a) => /^-[a-z]+$/i.test(a)).join(''), words = args.filter((a) => !/^--?[a-z]+$/i.test(a)), same = (t) => t.replace(/[’‘]/g, "'"); // don't finds don’t
+    const flags = args.filter((a) => /^-[a-z]+$/i.test(a)).join(''), words = args.filter((a) => a && !/^--?[a-z]+$/i.test(a)), same = (t) => t.replace(/[’‘]/g, "'"); // don't finds don’t
     if (words.length > 1 && /^[.~/*]+$/.test(words[words.length - 1])) words.pop(); // grep -r rust . : it looks everywhere anyway
     let q = words.join(' ').replace(/^["']|["']$/g, ''), only = '';
     const low = (t) => same(/[A-Z]/.test(q) && !flags.includes('i') ? t : t.toLowerCase());
     if (!q) return line('usage: grep <words>   (searches every page; -c counts per page)', 'dim');
     if (piped != null) {
       const found = piped.split('\n').filter((l) => low(l).includes(low(q)) !== flags.includes('v'));
+      failed = !found.length; // for || and &&, like the real one
       if (flags.includes('c')) return line(`${found.length}`);
       for (const l of found) { const f = everything.find((x) => x.slug === l); if (f) links([f]); else line(l); }
       return found.length || piping ? null : line(`grep: nothing matches “${q}”`, 'dim');
     }
     if (!pageText) {
-      try { pageText = await (await fetch('/search.json')).json(); }
-      catch { return line('grep: could not read the index', 'err'); }
+      pageText = await soon(fetch('/search.json').then((r) => r.json()).catch(() => null));
+      if (!pageText) return line('grep: could not read the index', 'err');
     }
     // grep rust glare: those words if a page has them, or else rust in glare
     const file = words.length > 1 && named(words[words.length - 1]);
@@ -852,9 +850,9 @@
       }
       if (inPage) { files++; if (count) line(`${path}: ${inPage}`); }
     }
-    if (!hits) return piping ? null : (line(`grep: nothing matches “${q}”${only && ` in ${only}`}`, 'dim'), scrollDown());
+    failed = !hits;
+    if (!hits) return piping ? null : line(`grep: nothing matches “${q}”${only && ` in ${only}`}`, 'dim');
     line(`${hits} match${hits === 1 ? '' : 'es'} in ${files} page${files === 1 ? '' : 's'}${!count && hits > shown ? `, first ${shown} shown (grep -c ${q} counts per page)` : ''}`, 'dim');
-    scrollDown();
   }
 
   /* ---------- blackjack: main.rs from blackjack-rust, ported ----------
@@ -912,7 +910,6 @@
     });
   }
   async function blackjack() {
-    if (session || game) return;
     session = true;
     out.textContent = '';
     fetchBlock.forEach((el) => { el.hidden = true; });
@@ -1110,7 +1107,6 @@
       deal();
       input.placeholder = 'type help';
       line(`blackjack: you leave with ${Math.max(0, chips)} chips`, 'dim');
-      scrollDown();
     }
   }
 
@@ -1129,25 +1125,34 @@
     if (!words.length && op !== ';') return `parse error near \`${op}'`;
     return steps.filter((s) => s.words.length);
   }
+  function month(one) { // of cal, in letters
+    const cells = [...one.lastChild.children].map((c) => c.textContent.padStart(2));
+    cells.splice(7, 0, ...Array(one.querySelector('[style]').style.gridColumnStart - 1).fill('  '));
+    return [one.firstChild.textContent, ...cells.flatMap((_, i) => (i % 7 ? [] : cells.slice(i, i + 7).join(' ')))].join('\n');
+  }
   // what a command printed, taken off the screen again as text for the next one in the pipe
   function take(from) {
     const got = [];
     while (out.lastChild && out.lastChild !== from) { got.unshift(out.lastChild); out.lastChild.remove(); }
-    const said = got.filter((el) => !el.matches('.err')), last = said[said.length - 1];
-    out.append(...got.filter((el) => el.matches('.err')));
-    if (said.length > 1 && last.matches('.dim') && /^\S/.test(last.textContent)) said.pop(); // a remark to the reader
+    const said = got.filter((el) => !el.matches('.err, .tip')), end = said[said.length - 1];
+    out.append(...got.filter((el) => el.matches('.err, .tip')));
+    if (said.length > 1 && end.matches('.dim') && /^\S/.test(end.textContent)) said.pop(); // a remark to the reader
     return said.map((el) => (el.matches('.term-ls') ? [...el.children].map((c) => c.textContent).join('\n')
+      : el.matches('.term-cal') ? [...el.children].map(month).join('\n')
       : el.matches('dl') ? [...el.querySelectorAll('dt')].map((dt) => `${dt.textContent}  ${dt.nextSibling.textContent}`).join('\n') : el.textContent)).join('\n');
   }
 
   let piping = false; // what is running now hands its output on
-  async function run(raw) {
+  // one line at a time: what you type while a line waits for its data comes after it
+  let last = Promise.resolve();
+  const run = (raw) => { last = last.catch(() => {}).then(() => runLine(raw)); };
+  async function runLine(raw) {
     const cmdline = raw.trim().replace(/(^|\s)!!(?=\s|$)/g, (_, gap) => gap + (history[history.length - 1] ?? '!!'));
     if (cmdline) win.classList.add('term-on');
     echo(cmdline);
-    if (!cmdline) return scrollDown();
-    history.push(cmdline);
+    if (cmdline) history.push(cmdline);
     hIdx = history.length;
+    if (!cmdline) return scrollDown();
     const steps = parse(cmdline);
     if (typeof steps === 'string') { line(`zsh: ${steps}`, 'err'); return scrollDown(); }
     let r, piped, skip = false;
@@ -1159,10 +1164,11 @@
       failed = false;
       win.classList.add('term-on'); // clear took it off
       r = exec(words, piped);
-      if (r?.then) { scrollDown(); await r; r = 'noscroll'; } // it does that itself once it has its data
+      if (r?.then) { if (!game) scrollDown(); r = await r; }
       if (piping) piped = take(from);
     }
     piping = false;
+    if (out.firstChild) win.classList.add('term-on'); // Ctrl+L while it waited took it off
     if (r !== 'noscroll') scrollDown();
   }
 
@@ -1176,9 +1182,9 @@
     else if (program) return openPage(program);
     else {
       line(`zsh: command not found: ${cmd}`, 'err');
-      const near = name.length > 2 && [...visibleCommands, ...projects.map((p) => p.slug)].map((w) => [Desk.slips(name, w), w]).filter(([n, w]) => n <= (w.length > 7 ? 2 : 1)).sort((a, b) => a[0] - b[0])[0]?.[1];
+      const near = name.length > 2 && [...visibleCommands, ...projects.map((p) => p.slug)].filter((w) => Math.abs(w.length - name.length) < 3).map((w) => [Desk.slips(name, w), w]).filter(([n, w]) => n <= (w.length > 7 ? 2 : 1)).sort((a, b) => a[0] - b[0])[0]?.[1];
       if (near) { // one slip away from something that exists: offer that, with the rest of the line as typed
-        line('close to it: ', 'dim').append(runButton([near, ...args.map((a) => (/[\s;|&]/.test(a) ? `"${a}"` : a))].join(' ')));
+        line('close to it: ', 'dim tip').append(runButton([near, ...args.map((a) => (/[\s;|&]/.test(a) ? `"${a}"` : a))].join(' ')));
       }
     }
   }
@@ -1228,11 +1234,12 @@
   let draft = ''; // what stood at the prompt before going up into the history
   input.addEventListener('keydown', (e) => {
     if (e.isComposing) return; // Enter picks a word there
-    if (game && game.key(e)) return;
+    if (game) return game.key(e);
     if (session) {
       // a program (blackjack) is reading the prompt: Enter answers it, Ctrl+C / Esc ends it
       if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; line(`> ${v}`, 'dim'); scrollDown(); answer(v.trim()); }
       else if (e.key === 'Escape' || (e.key === 'c' && e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); input.value = ''; answer(null); }
+      else if (e.key === 'l' && e.ctrlKey) e.preventDefault(); // the browser's address bar
       return;
     }
     if (e.key === 'Enter') { e.preventDefault(); run(input.value); input.value = ''; return; }
@@ -1258,7 +1265,7 @@
   // several lines pasted stand one after another on the prompt, instead of run together
   input.addEventListener('paste', (e) => {
     const lines = (e.clipboardData?.getData('text/plain') || '').split('\n').map((l) => l.trim()).filter((l) => l);
-    if (session || lines.length < 2) return;
+    if (session || game || lines.length < 2) return;
     e.preventDefault();
     input.setRangeText(lines.join('; '), input.selectionStart, input.selectionEnd, 'end');
   });
@@ -1294,6 +1301,6 @@
   });
   Desk.focusTerminal = focusTerminal;
   // blackjack-rust's page has a link that starts the game: it leaves the command here
-  Desk.typeIn = () => { const cmd = Desk.toType; Desk.toType = ''; if (!cmd) return; focusTerminal(); if (!session && !game) run(cmd); };
+  Desk.typeIn = () => { const cmd = Desk.toType; Desk.toType = ''; if (!cmd) return; focusTerminal(); if (session) return; game?.quit(); run(cmd); };
   Desk.typeIn();
 })();
