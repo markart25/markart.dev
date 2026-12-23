@@ -70,8 +70,10 @@ let FEED_EVENTS = [];
     buildFeed(events);
     buildLastPush(events);
   } else {
-    // No events: replace the loading skeleton with a note
-    const feed = document.getElementById('activity-feed');
+    // No events (GitHub allows 60 requests an hour from one address): the
+    // commits that came with the site instead, or a note
+    const commits = commitEvents(await STATS), feed = document.getElementById('activity-feed');
+    if (commits.length) return buildFeed(commits);
     document.querySelector('.feed-skeleton')?.remove();
     if (feed) {
       const p = document.createElement('p');
@@ -412,9 +414,10 @@ function renderRow(cells, startingLastMonth = -1) {
     const firstOfWeek = cells[w * 7];
     const span = document.createElement('span');
     if (firstOfWeek?.date) {
-      const m = new Date(firstOfWeek.date).getUTCMonth();
+      const m = new Date(firstOfWeek.date).getUTCMonth(), next = cells[(w + 1) * 7]?.date;
       if (m !== lastMonth) {
-        span.textContent = new Date(firstOfWeek.date).toLocaleString('en', { month: 'short', timeZone: 'UTC' });
+        // a month with one week left has no room for its name before the next one's
+        if (!next || new Date(next).getUTCMonth() === m) span.textContent = new Date(firstOfWeek.date).toLocaleString('en', { month: 'short', timeZone: 'UTC' });
         lastMonth = m;
       }
     }
@@ -466,9 +469,10 @@ function renderRow(cells, startingLastMonth = -1) {
 // The markup holds the numbers from when it was written; a tile whose data
 // didn't load keeps them.
 function buildNums(contribs, stats) {
-  const set = (id, value, label) => {
+  const set = (id, value, label, dust) => {
     const el = document.getElementById(`gn-${id}`);
     if (!el || value == null) return;
+    if (dust?.length) el.parentElement.dataset.dust = dust.join(' '); // the days it counts light up in the dust
     el.textContent = typeof value === 'number' ? value.toLocaleString('en-GB') : value;
     if (label) document.getElementById(`gn-${id}-label`).textContent = label;
   };
@@ -487,11 +491,12 @@ function buildNums(contribs, stats) {
     set('followers', stats.followers);
     const upTo = new Date(stats.generated || Date.now()).toLocaleDateString('sv-SE', { timeZone: 'Europe/London' }); // the week the numbers were made in
     const from = before(upTo, 6);
-    set('week', Object.entries(byDay).reduce((n, [d, list]) => n + (d >= from ? list.length : 0), 0));
+    const week = Object.keys(byDay).filter((d) => d >= from);
+    set('week', week.reduce((n, d) => n + byDay[d].length, 0), '', week);
   }
   if (!days.length) return;
   const year = days[days.length - 1].date.slice(0, 4);
-  set('year', days.reduce((n, d) => n + (d.date.startsWith(year) ? d.count : 0), 0), `contributions in ${year}`);
+  set('year', days.reduce((n, d) => n + (d.date.startsWith(year) ? d.count : 0), 0), `contributions in ${year}`, days.filter((d) => d.count && d.date.startsWith(year)).map((d) => d.date));
 
   // The two files can end on different days, so a day counts if either has
   // something on it. The last day may not be over yet: if it is empty, the
@@ -499,14 +504,14 @@ function buildNums(contribs, stats) {
   const active = new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(byDay)]);
   const dates = [...active].sort();
   const last = [days[days.length - 1].date, dates[dates.length - 1] || ''].sort().pop();
-  let current = 0, best = 0;
+  let current = 0, best = 0, end = 0;
   for (let d = active.has(last) ? last : before(last, 1); active.has(d); d = before(d, 1)) current++;
   for (let i = 0, run = 0; i < dates.length; i++) {
     run = i && before(dates[i], 1) === dates[i - 1] ? run + 1 : 1;
-    best = Math.max(best, run);
+    if (run >= best) [best, end] = [run, i + 1];
   }
-  set('streak', inDays(current));
-  set('best', inDays(best));
+  set('streak', inDays(current), '', current ? dates.slice(-current) : []);
+  set('best', inDays(best), '', dates.slice(end - best, end));
   document.getElementById('gn-bar')?.style.setProperty('--w', `${best ? Math.round((current / best) * 100) : 0}%`);
 }
 
@@ -518,7 +523,7 @@ function buildGraphFromEvents(events) {
 
   const counts = {};
   events.forEach(e => {
-    const day = e.created_at.slice(0, 10);
+    const day = ukDate(e.created_at);
     counts[day] = (counts[day] || 0) + 1;
   });
 
@@ -543,16 +548,26 @@ function buildGraphFromEvents(events) {
 
 /* ---------- Activity feed ---------- */
 
+// the newest commits in /stats.json, in the shape of GitHub's events
+function commitEvents(stats) {
+  const days = Object.entries(stats?.commits?.byDay || {}).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 15);
+  return days.flatMap(([day, list]) => [...list].reverse().map(([name, , time, message]) => {
+    const utc = new Date(`${day}T${time}:00Z`), uk = new Date(`${utc.toLocaleString('sv-SE', { timeZone: 'Europe/London' }).replace(' ', 'T')}Z`);
+    return { type: 'Commit', created_at: new Date(2 * utc - uk).toISOString(), repo: { name }, payload: { commits: [{ message }] } }; // the times there are UK time
+  }));
+}
+
 // Runs of the same thing on the same day collapse into one row: four pushes
 // to markart.dev on 13 Dec read as one line, not four identical ones.
 // (GitHub's events API stopped listing the commits inside a push, so rows
 // say "pushed", never a made-up commit count.)
 function groupEvents(events) {
-  const dayOf = (e) => new Date(e.created_at).toDateString();
+  const dayOf = (e) => ukDate(e.created_at); // the rows say UK time, wherever they are read
   const keyOf = (e) => {
     const p = e.payload || {};
     switch (e.type) {
       case 'PushEvent':         return `push|${e.repo.name}|${p.ref || ''}`;
+      case 'Commit':            return `commit|${e.repo.name}`;
       case 'WatchEvent':        return 'star';
       case 'IssueCommentEvent': return `comment|${e.repo.name}|${p.issue?.number}`;
       default:                  return null; // never merged
@@ -584,6 +599,7 @@ function feedLabel(g) {
       const br = branchOf(e);
       return br ? `${what} to ${br} in` : `${what} to`;
     }
+    case 'Commit':            return `${n} commit${n === 1 ? '' : 's'} to`;
     case 'PullRequestEvent': {
       const n = p.number ?? p.pull_request?.number;
       // GitHub files "my PR got merged" under my account as action "merged"
@@ -608,6 +624,7 @@ const titleOf = (e) => told(
   e.payload?.issue?.title || '');
 function told(title) { return title === 'markart25' ? '' : title; } // a pull request opened without a title gets the branch's name
 
+const ukDate = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 const stamp = (d) => d.toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const clock = (d) => d.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 
@@ -661,7 +678,7 @@ function buildFeed(events) {
 
     const item = document.createElement('div');
     item.className = 'activity-item';
-    item.dataset.dust = [...new Set(g.items.map((x) => new Date(x.created_at).toLocaleDateString('en-CA', { timeZone: 'Europe/London' })))].join(' ');
+    item.dataset.dust = [...new Set(g.items.map((x) => ukDate(x.created_at)))].join(' ');
     item.style.setProperty('--ai', i);
 
     const header = document.createElement('div');
@@ -682,7 +699,7 @@ function buildFeed(events) {
   // the whole log, already expanded: the window scrolls if it runs long
   const n = groups.reduce((sum, g) => sum + g.items.length, 0);
   const count = document.getElementById('feed-count');
-  if (count) count.textContent = `${n} event${n === 1 ? '' : 's'}`;
+  if (count) count.textContent = `${n} ${events[0].type === 'Commit' ? 'commit' : 'event'}${n === 1 ? '' : 's'}`;
 }
 
 // ~/stats teaser (activity) and the fastfetch GitHub line (home): fresh numbers
@@ -706,7 +723,8 @@ function buildFeed(events) {
   const peak = h.indexOf(max);
   const pad = (n) => String(n).padStart(2, '0');
   const note = `most between ${pad(peak)}:00 and ${pad((peak + 1) % 24)}:00`;
-  set('stt-note', `peak ${pad(peak)}:00–${pad((peak + 1) % 24)}:00`);
+  const hour = (i) => `${pad(i)}:00–${pad((i + 1) % 24)}:00`;
+  set('stt-note', `peak ${hour(peak)}`);
   const lrows = document.getElementById('stt-lrows');
   const langs = (stats.languages || []).slice(0, 3);
   if (lrows && langs.length) {
@@ -727,8 +745,13 @@ function buildFeed(events) {
   if (!bars || !max) return;
   bars.setAttribute('aria-label', `Commits by hour of the day: ${note}`);
   bars.textContent = '';
+  const byDay = Object.entries(stats.commits.byDay || {});
+  bars.addEventListener('pointerover', (e) => set('stt-note', e.target.dataset.say || `peak ${hour(peak)}`));
+  bars.addEventListener('pointerleave', () => set('stt-note', `peak ${hour(peak)}`));
   h.forEach((v, i) => {
     const b = document.createElement('i');
+    b.dataset.say = `${hour(i)} · ${fmt(v)}`;
+    if (v) b.dataset.dust = byDay.filter(([, list]) => list.some((c) => Number(c[2].slice(0, 2)) === i)).map(([d]) => d).join(' '); // as on /stats/
     b.style.setProperty('--h', `${Math.round((v / max) * 100)}%`);
     if (i === peak) b.className = 'pk';
     bars.appendChild(b);
@@ -912,16 +935,26 @@ const DayPop = (() => {
         name.href = `https://github.com/${repo}`; name.target = '_blank'; name.rel = 'noopener';
         block.append(name);
         const ul = el('ul', 'dp-list');
-        const shown = list.filter((c) => c[3]).slice(0, MAX_PER_REPO);
-        for (const [r, sha, time, msg] of shown) {
+        const rows = list.filter((c) => c[3]).map(([r, sha, time, msg]) => {
           const li = el('li');
           const a = el('a', null, msg);
           a.href = `https://github.com/${r}/commit/${sha}`; a.target = '_blank'; a.rel = 'noopener';
           li.append(el('time', null, time), a);
+          return li;
+        });
+        const more = rows.splice(MAX_PER_REPO), silent = list.length - rows.length - more.length; // silent: no message to show
+        ul.append(...rows);
+        if (more.length) {
+          const li = el('li', 'dp-more'), b = el('button', null, `+${more.length + silent} more`);
+          b.type = 'button';
+          b.addEventListener('click', () => {
+            li.replaceWith(...more, ...(silent ? [el('li', 'dp-more', `+${silent} more`)] : []));
+            place(cell);
+            more[0].querySelector('a').focus({ preventScroll: true });
+          });
+          li.append(b);
           ul.append(li);
-        }
-        const rest = list.length - shown.length;
-        if (rest) ul.append(el('li', 'dp-more', `+${rest} more`));
+        } else if (silent) ul.append(el('li', 'dp-more', `+${silent} more`));
         block.append(ul);
         sec.append(block);
       }

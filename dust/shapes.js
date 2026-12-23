@@ -1031,7 +1031,7 @@ window.DustShapes = (() => {
     activity() {
       if (!days.some((d) => d.count)) return build([], 1);
       const C0 = days,
-        of = (new Date(C0[0].date + 'T12:00Z').getUTCDay() + 6) % 7,
+        of = new Date(C0[0].date + 'T12:00Z').getUTCDay(), // weeks from Sunday, like the squares
         mx = Math.max(...C0.map((d) => d.count)),
         D = C0.map((d, i) => [((((i + of) / 7) | 0) / 52) * 2.3 - 1.15, (((i + of) % 7) - 3) * 0.0445 * 1.9, Math.sqrt(d.count / mx), d.level, d.date]),
         B = D.filter((d) => d[2]);
