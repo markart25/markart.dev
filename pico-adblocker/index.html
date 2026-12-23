@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=42">
+  <link rel="stylesheet" href="/style.css?v=43">
   <script src="/theme.js?v=21"></script>
 
   <style>
@@ -141,8 +141,7 @@
               <li><strong>Not blocked: pass it on.</strong> The original packet goes to <code>1.1.1.1</code> unchanged, and whatever comes back within 2 seconds is sent to the device that asked.</li>
             </ul>
 
-            <div class="terminal-mock" role="img" aria-label="The is_blocked function from main.py">
-              <div class="tm-body">def is_blocked(domain):
+<pre class="src"><code>def is_blocked(domain):
     domain = domain.lower().rstrip(&quot;.&quot;)
     parts = domain.split(&quot;.&quot;)
     # Check the domain itself and every parent suffix, so &quot;ads.example.com&quot;
@@ -150,8 +149,7 @@
     for i in range(len(parts)):
         if &quot;.&quot;.join(parts[i:]) in BLOCKLIST:
             return True
-    return False</div>
-            </div>
+    return False</code></pre>
           </section>
 
           <section>

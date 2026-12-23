@@ -43,7 +43,7 @@ How a frame is drawn
   its shading and a small, sharp glint on the cornea; the lids cast a soft
   shadow along their edges. Glyph and colour. Brightness picks one of 15
   characters, from a space up to @. The colour keeps its hue saturated, so
-  most of the light and dark comes from how much ink the character has. #
+  most of the light and dark comes from how much ink the character has. //
   the ramp, from empty to dense ink. `: - = + * # % & A W M @ The noise is a
   small hash-based value noise written for this, with no crate behind it. It
   is deterministic and cheap enough to call several times for every cell.

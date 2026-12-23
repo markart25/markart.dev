@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=42">
+  <link rel="stylesheet" href="/style.css?v=43">
   <script src="/theme.js?v=21"></script>
 </head>
 <body class="sub" data-ws="projects">
@@ -161,10 +161,8 @@
               light and dark comes from how much ink the character has.
             </li>
           </ol>
-          <div class="terminal-mock" role="img" aria-label="The glyph ramp from empty to dense">
-            <pre><span class="tm-dim"># the ramp, from empty to dense ink</span>
- . ` : - = + * # % &amp; A W M @</pre>
-          </div>
+<pre class="src"><code>// the ramp, from empty to dense ink
+ . ` : - = + * # % &amp; A W M @</code></pre>
           <p>
             The noise is a small hash-based value noise written for this, with no crate
             behind it. It is deterministic and cheap enough to call several times for
