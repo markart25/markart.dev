@@ -349,7 +349,7 @@ div.compare-table { overflow-x: auto; }
 .compare-table td.yes { color: var(--good); }
 .compare-table td.no { color: var(--bad); }
 .compare-table td.ct-highlight { color: var(--text); font-weight: 500; }
-@media (hover: hover) { article tbody tr:has(td):hover > * { background: var(--surface); } }
+@media (hover: hover) { article tbody tr:has(td):hover > :is(td, th) { background: var(--surface); } } /* not > *: after a :has() that made Chromium style the whole document again whenever anything on it was added or taken away */
 
 /* ---------- Code and terminals ---------- */
 .pre-wrap { position: relative; margin: 1.25rem 0; }

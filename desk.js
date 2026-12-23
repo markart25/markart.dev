@@ -506,13 +506,14 @@
 
     // Turning a tablet or tiling the window swaps what scrolls (the panel or the
     // whole document): what stood at the top goes back there
-    let at = null, off = 0;
+    let at = null, off = 0, rest = 0;
     const under = () => barEl.getBoundingClientRect().height + (roomy() ? 46 * zoom() : 0);
-    if (article) onScroll(() => {
+    const note = () => {
       const line = under();
       at = scrollEl().scrollTop > 60 ? [...article.querySelectorAll('h1, h2, h3, p, li, pre, tr, figure')].find((e) => e.getBoundingClientRect().bottom > line + 4) : null;
       off = at ? at.getBoundingClientRect().top - line : 0;
-    });
+    };
+    if (article) onScroll(() => { clearTimeout(rest); rest = setTimeout(note, 120); }); // once it rests: it goes through the whole page
     document.addEventListener('layout-change', () => { if (at) scrollEl().scrollTop += (at.getBoundingClientRect().top - under() - off) / zoom(); }, { signal });
 
     // The button back names where it goes: about, activity and the first screen open pages too

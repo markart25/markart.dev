@@ -122,7 +122,7 @@
     .mste-try .mste-ed-row { grid-template-columns: 3ch 1fr; }
     .mste-ed-all, .mste-try:has(.mste-sel:is(:hover, :focus-within)) :is(.mste-ed-at, .mste-cursor) { display: none; }
     .mste-try:has(.mste-sel:is(:hover, :focus-within)) .mste-ed-all { display: inline; }
-    .mste-try:has(.mste-sel:is(:hover, :focus-within)) .mste-ed-row > :last-child { justify-self: start; background: var(--selection_bg, var(--s6)); color: var(--selection_fg, var(--s0)); }
+    .mste-try:has(.mste-sel:is(:hover, :focus-within)) .mste-ed-row > span:last-child { justify-self: start; background: var(--selection_bg, var(--s6)); color: var(--selection_fg, var(--s0)); }
     .mste-try .mste-ed-help { flex-wrap: nowrap; overflow: hidden; }
     [data-slot] { position: relative; }
     [data-slot]:has(select) { color: var(--accent); text-decoration: underline dotted; text-underline-offset: 0.25em; }

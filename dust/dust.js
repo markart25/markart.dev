@@ -194,9 +194,12 @@
   const where = new Float32Array(256 * 16 * 4); // the places of up to 4,096 bodies of a simulation
   function equip() { // everything that lives on the graphics card
     frames = [];
+    wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float'); // first of all: the answer waits for everything asked before it, compilers too
     move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour']); dots = program(DOTS, DOT); blur = program(SCREEN, BLUR); finish = program(SCREEN, FINISH);
-    state = [buffer(begin, gl.DYNAMIC_COPY), buffer(begin, gl.DYNAMIC_COPY)];
-    toPlace = buffer(new Float32Array(N * 4)); toColour = buffer(new Float32Array(N * 4)); seeds = buffer(new Float32Array(N * 4).map(Math.random), gl.STATIC_DRAW); toLit = buffer(new Uint8Array(N));
+    state = [buffer(begin, gl.DYNAMIC_COPY), buffer(begin.byteLength, gl.DYNAMIC_COPY)]; // the first frame fills the second
+    const chance = new Float32Array(N * 4);
+    for (let i = 0; i < N * 4; i++) chance[i] = Math.random();
+    toPlace = buffer(N * 16); toColour = buffer(N * 16); seeds = buffer(chance, gl.STATIC_DRAW); toLit = buffer(N);
     arrays = state.map((b) => {
       const v = gl.createVertexArray();
       gl.bindVertexArray(v);
@@ -211,7 +214,6 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 256, 16, 0, gl.RGBA, gl.FLOAT, where);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     empty = gl.createVertexArray(); feedback = gl.createTransformFeedback();
-    wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
   }
 
   /* ------------------------------------------------------------------

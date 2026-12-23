@@ -40,7 +40,7 @@ window.DustShapes = (() => {
     order[j] = v;
   }
 
-  let place, look, next = 0, pieces, names, piece = 0;
+  let place, look, next = 0, pieces, names, piece = 0, wide = 1;
   const named = (name) => { let n = names.get(name); if (!n) names.set(name, (n = names.size + 1)); return n; };
   function dot(x, y, z, colour = 0.5, bright = 1, size = 0, group = 0, own = -1) {
     const k = order[next++] * 4;
@@ -50,7 +50,7 @@ window.DustShapes = (() => {
   }
   function loose() {
     const s = rnd();
-    dot(between(-1.5, 1.5) * aspect(), between(-1.35, 1.35), between(-1.8, 1.1), rnd(), between(0.12, 0.5), s > 0.985 ? between(2, 4.5) : s * 0.5, 9);
+    dot(between(-1.5, 1.5) * wide, between(-1.35, 1.35), between(-1.8, 1.1), rnd(), between(0.12, 0.5), s > 0.985 ? between(2, 4.5) : s * 0.5, 9);
   }
   // the parts share the dots out by weight; `air` is how much stays loose
   function* fill(parts, air) {
@@ -66,11 +66,12 @@ window.DustShapes = (() => {
   // more(until) puts dots in place until that time, so a big shape can be made between two
   // frames instead of holding one up. It is gone once the shape is finished
   function build(parts, air = 0.13) {
-    const s = { place: new Float32Array(N * 4), look: new Float32Array(N * 4), pieces: new Uint16Array(N), names: new Map() }, work = fill(parts, air);
+    const s = { place: new Float32Array(N * 4), look: new Float32Array(N * 4), pieces: new Uint16Array(N), names: new Map() }, work = fill(parts, air), across = aspect(); // asked once, not for each of twenty thousand loose dots
     let at = 0;
     s.more = (until = Infinity) => {
       ({ place, look, pieces, names } = s);
       next = at;
+      wide = across;
       let done;
       do done = work.next().done; while (!done && performance.now() < until);
       at = next;
