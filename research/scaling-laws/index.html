@@ -23,6 +23,16 @@
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=46">
   <script src="/theme.js?v=23"></script>
+  <style>
+    /* the demo's bars: the weights in grey, then the text in the row's colour */
+    #weights-demo .demo-bar { grid-template-columns: 5.2rem 1fr 4.4rem; }
+    #weights-demo .demo-bar i { background: linear-gradient(90deg, var(--muted-soft) var(--m), var(--c) 0); }
+    #weights-demo [data-says] { margin-bottom: 0; }
+    #weights-demo .is-least > span { color: var(--text); font-weight: 650; }
+    #weights-demo .demo-field:first-child { flex: 1 1 17rem; }
+    #weights-demo input { flex: 1; width: 5rem; }
+    #weights-demo output { min-width: 5.4em; font-variant-numeric: tabular-nums; }
+  </style>
 </head>
 <body class="sub" data-ws="research">
 
@@ -109,6 +119,18 @@
             <a href="https://github.com/markart25/markart.dev/blob/main/tools/research/scaling.py" target="_blank" rel="noopener">tools/research/scaling.py</a>
             in this site’s repo.
           </p>
+          <figure class="demo" id="weights-demo">
+            <figcaption class="demo-head"><span><b>live</b> · if the weights are sent too</span><span>worked out from the table</span></figcaption>
+            <div class="demo-body">
+              <div class="demo-row">
+                <label class="demo-field">characters <input type="range" min="0" max="60" value="0" autocomplete="off" data-chars aria-label="Length of the text"> <output>100,000</output></label>
+                <label class="demo-field">bytes per weight <select class="demo-input" autocomplete="off" data-size aria-label="Bytes per weight"><option>4</option><option selected>2</option><option>1</option></select></label>
+              </div>
+              <div class="demo-bars" data-bars></div>
+              <p data-says aria-live="polite"></p>
+              <p class="demo-note">Grey is the weights, colour is the text. The bits per character were measured once, on 100,000 characters with 4-byte weights. Longer texts are worked out from that, not measured, and 2 or 1 bytes assume that rounding the weights costs nothing.</p>
+            </div>
+          </figure>
 
           <h2>What it taught me</h2>
           <p>
@@ -136,5 +158,6 @@
   <script src="/effects.js?v=17"></script>
   <script src="/research-nav.js?v=2"></script>
   <script src="/reading.js?v=4"></script>
+  <script src="/demos/weights.js?v=1"></script>
 </body>
 </html>
