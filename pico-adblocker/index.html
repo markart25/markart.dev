@@ -80,7 +80,7 @@
 
         <article>
           <h1>pico-adblocker</h1>
-          <p class="meta">MicroPython · Raspberry Pi Pico 2 W · DNS · one <code>main.py</code></p>
+          <p class="meta">MicroPython · Raspberry Pi Pico 2&nbsp;W · DNS · one <code>main.py</code></p>
 
           <p>
             A DNS ad blocker that runs on a Raspberry Pi Pico 2 W. The board listens on UDP
@@ -137,7 +137,7 @@
             <ul>
               <li data-dust="wifi"><strong>Wi-Fi first.</strong> On boot it joins the network (up to 40 tries, half a second apart), then prints its IP address, which is the address to give your router as its DNS server.</li>
               <li data-dust="board"><strong>One UDP socket on port 53.</strong> Each packet is read (up to 512 bytes) and the domain is decoded from the question, label by label.</li>
-              <li><strong>The check walks up the name.</strong> <code>stats.g.doubleclick.net</code> is tried as itself, then <code>g.doubleclick.net</code>, then <code>doubleclick.net</code>, then <code>net</code>. If any of those is on the list, it is blocked, so one entry covers every subdomain.</li>
+              <li data-dust="board"><strong>The check walks up the name.</strong> <code>stats.g.doubleclick.net</code> is tried as itself, then <code>g.doubleclick.net</code>, then <code>doubleclick.net</code>, then <code>net</code>. If any of those is on the list, it is blocked, so one entry covers every subdomain.</li>
               <li data-dust="blocked"><strong>Blocked: answer it here.</strong> For an address lookup (type A) the board builds a reply by hand that says the domain lives at <code>0.0.0.0</code>, valid for 60 seconds. For any other record type it replies “no error” with no answer.</li>
               <li data-dust="passed"><strong>Not blocked: pass it on.</strong> The original packet goes to <code>1.1.1.1</code> unchanged, and whatever comes back within 2 seconds is sent to the device that asked.</li>
             </ul>
@@ -176,7 +176,7 @@
               without touching the code: one domain per line in a <code>blocklist.txt</code>
               next to it.
             </p>
-            <details class="db-full">
+            <details class="db-full" data-dust="blocked">
               <summary>All 60 built-in domains</summary>
               <ul class="ab-list"><li>doubleclick.net</li><li>googlesyndication.com</li><li>googleadservices.com</li><li>google-analytics.com</li><li>googletagmanager.com</li><li>googletagservices.com</li><li>adservice.google.com</li><li>pagead2.googlesyndication.com</li><li>adnxs.com</li><li>adsrvr.org</li><li>adsafeprotected.com</li><li>scorecardresearch.com</li><li>outbrain.com</li><li>taboola.com</li><li>criteo.com</li><li>criteo.net</li><li>amazon-adsystem.com</li><li>media.net</li><li>pubmatic.com</li><li>rubiconproject.com</li><li>openx.net</li><li>smartadserver.com</li><li>adform.net</li><li>bidswitch.net</li><li>casalemedia.com</li><li>contextweb.com</li><li>exelator.com</li><li>mathtag.com</li><li>quantserve.com</li><li>flashtalking.com</li><li>moatads.com</li><li>serving-sys.com</li><li>2mdn.net</li><li>admob.com</li><li>applovin.com</li><li>chartboost.com</li><li>inmobi.com</li><li>mopub.com</li><li>unityads.unity3d.com</li><li>vungle.com</li><li>adcolony.com</li><li>startappservice.com</li><li>adjust.com</li><li>appsflyer.com</li><li>branch.io</li><li>hotjar.com</li><li>crazyegg.com</li><li>mouseflow.com</li><li>yieldmo.com</li><li>sharethrough.com</li><li>tribalfusion.com</li><li>zedo.com</li><li>adtech.de</li><li>advertising.com</li><li>bluekai.com</li><li>demdex.net</li><li>krxd.net</li><li>turn.com</li><li>rlcdn.com</li><li>tapad.com</li></ul>
             </details>
@@ -186,11 +186,11 @@
             <h2>What it doesn’t do</h2>
             <p>Reading the code honestly, these are its limits:</p>
             <ul>
-              <li><strong>One lookup at a time.</strong> It is a single loop. While it waits on <code>1.1.1.1</code> (up to 2 seconds), every other device waits too.</li>
+              <li data-dust="passed"><strong>One lookup at a time.</strong> It is a single loop. While it waits on <code>1.1.1.1</code> (up to 2 seconds), every other device waits too.</li>
               <li data-dust="passed"><strong>No cache.</strong> Every allowed lookup makes a fresh trip upstream.</li>
               <li data-dust="blocked"><strong>A short list.</strong> 60 domains is a starting point; the big public blocklists have hundreds of thousands, which would need a different way of storing them on a board this small.</li>
               <li><strong>Plain DNS only.</strong> UDP, replies up to 512 bytes. A browser using DNS-over-HTTPS goes straight past it.</li>
-              <li><strong>If upstream is slow, the lookup is dropped</strong> and the device has to ask again.</li>
+              <li data-dust="passed"><strong>If upstream is slow, the lookup is dropped</strong> and the device has to ask again.</li>
             </ul>
           </section>
         </article>

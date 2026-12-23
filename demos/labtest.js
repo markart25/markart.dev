@@ -1,4 +1,6 @@
-// demos/labtest.js — `labscreen.py --test` as four kinds of panel would show it, on /labscreen/.
+// demos/labtest.js — the two live things on /labscreen/.
+//
+// First `labscreen.py --test` as four kinds of panel would show it.
 //
 // The pattern is test_pattern() from labscreen.py: the same blocks in the same
 // places, each row packed to 16 bits by to_pixels() with different flags. The
@@ -45,10 +47,62 @@
       });
     });
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.value === row)));
+    host.nextElementSibling.querySelectorAll('tbody tr').forEach((tr) => tr.lastElementChild.classList.toggle('ct-highlight', tr.cells[0].textContent === row)); // what to set for it, in the table below
     host.querySelector('[data-says]').textContent = `Row ${row} is the one where every block matches its label.`;
   }
   buttons.forEach((b) => b.addEventListener('click', () => draw(b.value)));
   host.hidden = false;
   draw('A');
   document.fonts?.ready.then(() => draw(buttons.find((b) => b.getAttribute('aria-pressed') === 'true').value)); // once the site's font is here
+})();
+
+// Then group_severity() and exit_code() from labscreen.py, line for line, on three
+// containers. Each is what Portainer passes on from Docker: a State and a Status.
+(() => {
+  const host = document.getElementById('ls-judge');
+  if (!host) return;
+  const OK = 0, WARN = 1, BAD = 2, STOPPED = -1;
+  const exitCode = (c) => +(/exited \((-?\d+)\)/.exec(c.Status.toLowerCase())?.[1] ?? 0);
+  function groupSeverity(cs) {
+    if (!cs.length) return BAD;
+    if (!cs.some((c) => c.State === 'running')) return cs.some((c) => ['restarting', 'dead'].includes(c.State)) ? BAD : STOPPED;
+    let sev = OK;
+    for (const c of cs) {
+      const status = c.Status.toLowerCase();
+      if (['restarting', 'dead'].includes(c.State) || status.includes('unhealthy')) return BAD;
+      if (c.State === 'exited' && exitCode(c) !== 0) sev = WARN;
+      else if (['paused', 'created'].includes(c.State) || status.includes('health: starting')) sev = WARN;
+    }
+    return sev;
+  }
+  // what to pick from: its name here, State, Status, and how to say it
+  const STATES = [
+    ['running', 'running', 'Up 3 hours'],
+    ['health: starting', 'running', 'Up 5 seconds (health: starting)', 'is still starting its healthcheck'],
+    ['unhealthy', 'running', 'Up 3 hours (unhealthy)', 'is unhealthy'],
+    ['paused', 'paused', 'Up 3 hours (Paused)', 'is paused'],
+    ['created', 'created', 'Created', 'was created but isn’t running'],
+    ['restarting', 'restarting', 'Restarting (1) 5 seconds ago', 'keeps restarting'],
+    ['exited (0)', 'exited', 'Exited (0) 3 hours ago'],
+    ['exited (1)', 'exited', 'Exited (1) 3 hours ago', 'exited with an error code'],
+    ['dead', 'dead', 'Dead', 'is dead'],
+  ];
+  const LOOK = { [OK]: ['ok', 'green'], [WARN]: ['warn', 'amber'], [BAD]: ['bad', 'red'], [STOPPED]: ['off', 'grey'] };
+  const picks = [...host.querySelectorAll('select')], row = host.querySelector('[data-row]');
+  function judge() {
+    const cs = picks.map((p) => { const [, State, Status, why] = STATES[p.value]; return { State, Status, why }; });
+    const sev = groupSeverity(cs), up = cs.filter((c) => c.State === 'running').length, [look, colour] = LOOK[sev];
+    row.className = `ls-row ls-${look}`;
+    row.querySelector('[data-count]').textContent = sev === STOPPED ? 'off' : `${up}/${cs.length}`;
+    // with one running container beside it, would this one alone make the stack that colour?
+    const worst = cs.findIndex((c) => groupSeverity([c, { State: 'running', Status: 'Up' }]) === sev);
+    host.querySelector('[data-why]').textContent = sev === STOPPED ? 'Grey: nothing in it is running, so it counts as stopped, not as a problem.'
+      : sev === OK ? (up === cs.length ? 'Green: every container is running.' : 'Green: what isn’t running finished with code 0.')
+        : `${colour[0].toUpperCase()}${colour.slice(1)}: container ${worst + 1} ${cs[worst].why}.`;
+    const part = host.dataset.dust = `list-${look === 'bad' ? 'down' : look}`; // the stacks of that colour on the screen beside the page
+    if (matchMedia('(hover: hover)').matches && host.matches(':hover, :focus-within')) window.Dust?.light?.([part]);
+  }
+  picks.forEach((p, i) => { STATES.forEach(([name], n) => p.add(new Option(name, n))); p.value = [0, 0, 7][i]; p.addEventListener('change', judge); });
+  host.hidden = false;
+  judge();
 })();

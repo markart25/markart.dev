@@ -30,9 +30,8 @@
     .hs-fanout .sd-label { color: var(--c); }
     /* the branch from one layer into three */
     .hs-tree { position: relative; height: 1.5rem; }
-    .hs-tree::before { content: ""; position: absolute; top: 0; left: 50%; height: 0.75rem; border-left: 1px solid var(--accent-line); }
+    .hs-tree::before { content: ""; position: absolute; top: 0; left: 50%; height: 100%; border-left: 1px solid var(--accent-line); }
     .hs-tree::after { content: ""; position: absolute; top: 0.75rem; left: 16.6%; right: 16.6%; height: 0.75rem; border: 1px solid var(--accent-line); border-bottom: 0; }
-    .hs-ticks { display: none; }
     .stack-diagram > [data-dust] { border-top: 2px solid var(--c1); } /* on the box, as the legend says */
     .hs-shared { border-top-style: dashed; }
     .hs-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.8rem 0 1.4rem; color: var(--muted); font-size: 0.875rem; }
@@ -59,7 +58,18 @@
     .hs-lessons > li::before { content: counter(lesson); position: absolute; left: 0; top: 0.68rem; color: var(--c); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
     .hs-lesson-title { margin: 0; font-weight: 650; }
     .hs-lesson-body { margin: 0.15rem 0 0; }
-    @media (max-width: 45em) { .hs-deploy, .hs-fanout { grid-template-columns: 1fr; gap: 0.6rem; } .hs-tree { display: none; } }
+    #server-demo b a { font-weight: inherit; }
+    @media (max-width: 45em) {
+      .hs-deploy { grid-template-columns: 1fr; gap: 0.6rem; }
+      /* one under the other, the branch runs down the side */
+      .hs-tree { display: none; }
+      .hs-fanout { grid-template-columns: 1fr; gap: 0; padding: 0.5rem 0 0.5rem 1.6rem; }
+      .hs-fanout .sd-layer { position: relative; min-height: 0; }
+      .hs-fanout .sd-layer::before { content: ""; position: absolute; top: -2px; left: -1.6rem; width: 1.6rem; border-top: 1px solid var(--accent-line); }
+      .hs-fanout .sd-layer::after { content: ""; position: absolute; top: -2px; bottom: 0; left: -1.6rem; border-left: 1px solid var(--accent-line); }
+      .hs-fanout .sd-layer:first-child::after { top: calc(-0.5rem - 2px); }
+      .hs-fanout .sd-layer:last-child::after { bottom: 100%; }
+    }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -167,7 +177,6 @@
             </div>
 
             <div class="hs-tree" aria-hidden="true"></div>
-            <div class="hs-ticks" aria-hidden="true"><span></span></div>
 
             <div class="hs-fanout" aria-hidden="true">
               <div class="sd-layer" data-dust="markart.dev">
@@ -208,12 +217,13 @@
           <p>
             Each service lives in its own Compose file so it can be updated, rolled
             back, or thrown away without touching the others.
+            <a href="/labscreen/">labscreen</a> shows how they’re all doing on a small screen.
           </p>
 
           <ul class="hs-services" aria-label="Running services">
             <li class="hs-service" data-dust="markart.dev">
               <span class="hs-service-badge" aria-hidden="true">M</span>
-              <div class="hs-service-name">markart.dev <span class="hs-tag public">public</span></div>
+              <div class="hs-service-name"><a href="/markart-dev/">markart.dev</a> <span class="hs-tag public">public</span></div>
               <p class="hs-service-desc">This site. A tiny nginx container serving static HTML, rebuilt on every push to <code>main</code> and once every night.</p>
             </li>
             <li class="hs-service" data-dust="artyukhov.co.uk">
@@ -233,7 +243,7 @@
             </li>
             <li class="hs-service" data-dust="dice-bot">
               <span class="hs-service-badge" aria-hidden="true">D</span>
-              <div class="hs-service-name">dice-bot</div>
+              <div class="hs-service-name"><a href="/dice-bot/">dice-bot</a></div>
               <p class="hs-service-desc">A Discord dice-rolling bot, idling in the background 24/7 and burning almost no CPU.</p>
             </li>
             <li class="hs-service" data-dust="nginx-proxy-manager">
@@ -347,7 +357,7 @@
                 a restore once a quarter.
               </p>
             </li>
-            <li>
+            <li data-dust="nginx-proxy-manager markart.dev">
               <p class="hs-lesson-title">Pin your base images.</p>
               <p class="hs-lesson-body">
                 <code>:latest</code> is a time bomb. A silent upstream bump broke
@@ -367,7 +377,7 @@
                 chain mystery.
               </p>
             </li>
-            <li>
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail">
               <p class="hs-lesson-title">Compose files live in git.</p>
               <p class="hs-lesson-body">
                 Early on I was editing stacks in a web UI and losing my changes
@@ -376,7 +386,7 @@
                 box is enough to recover a cold start.
               </p>
             </li>
-            <li>
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail">
               <p class="hs-lesson-title">Alerts beat dashboards.</p>
               <p class="hs-lesson-body">
                 A pretty Grafana dashboard tells you nothing when you're not

@@ -66,6 +66,7 @@
       $('why').textContent = `Tried ${tried.map((t) => `“${t}”`).join(', ')}: none of them is on the list.`;
     }
   }
+  window.Desk?.page?.signal.addEventListener('abort', () => clearTimeout(typing)); // the page was closed: nothing left to drop
   input.addEventListener('input', () => check(600));
   type.addEventListener('change', () => check(0));
   host.querySelectorAll('[data-try]').forEach((btn) => btn.addEventListener('click', () => { input.value = btn.dataset.try; check(0); }));

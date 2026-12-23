@@ -39,10 +39,26 @@
     .ls-off { --dot: rgb(120, 128, 138); }
     .ls-test canvas { max-width: 30rem; margin-inline: auto; }
     /* settings and commands in the tables never break mid-word */
-    .compare-table th code, #settings td:first-child code { white-space: nowrap; }
+    .compare-table th code, #settings td:first-child code, #shows code { white-space: nowrap; }
     .compare-table table { width: 100%; border-collapse: collapse; }
-    /* the settings table keeps readable columns on phones and scrolls sideways */
-    @media (max-width: 35em) { .compare-table { overflow-x: auto; } #settings table { min-width: 34rem; } }
+    /* on phones a setting and its default share a line, with what it does under them */
+    @media (max-width: 35em) {
+      #settings tr { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 0.6rem 0; border-top: 1px solid var(--border); }
+      #settings thead tr { padding-top: 0; border-top: 0; }
+      #settings :is(th, td) { padding: 0; border-top: 0; }
+      #settings td:last-child { grid-column: 1 / -1; }
+      #settings thead th:last-child { display: none; }
+    }
+    /* one stack as the screen draws it, for the containers picked above it */
+    .ls-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem 1rem; }
+    .ls-pick .demo-field { display: grid; gap: 0.25rem; }
+    .ls-pick .demo-input { width: 100% !important; }
+    @media (max-width: 35em) { .ls-pick { grid-template-columns: 1fr; } .ls-pick .demo-field { grid-template-columns: 6rem 1fr; align-items: center; } }
+    .ls-row { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); background: #000; color: #fff; font-weight: 700; }
+    .ls-row i { flex: none; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--dot); }
+    .ls-row span { margin-left: auto; color: rgb(175, 185, 195); }
+    .ls-row:is(.ls-warn, .ls-bad) span { color: var(--dot); }
+    .ls-row.ls-off b { color: var(--dot); }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -143,6 +159,14 @@
               grouped into one row called <code>other</code>, which is left out of the
               stacks count.
             </p>
+            <figure class="demo" id="ls-judge" hidden>
+              <figcaption class="demo-head"><span><b>live</b> · judge a stack</span><span>the program’s own rules</span></figcaption>
+              <div class="demo-body">
+                <div class="ls-pick"><label class="demo-field"><span>container 1</span><select class="demo-input"></select></label><label class="demo-field"><span>container 2</span><select class="demo-input"></select></label><label class="demo-field"><span>container 3</span><select class="demo-input"></select></label></div>
+                <p class="ls-row" data-row><i aria-hidden="true"></i><b>your-stack</b><span data-count></span></p>
+                <p class="demo-note" data-why aria-live="polite"></p>
+              </div>
+            </figure>
           </section>
 
           <section class="anchor" id="data">
@@ -196,7 +220,7 @@
               At 16 bits per pixel that is RGB565: 5 bits of red, 6 of green and 5 of
               blue. Cheap panels disagree about the order of those bytes and about
               whether red or blue comes first, which is what the two flags are for.
-              <code>labscreen.py --test</code> fills the screen with four rows of red,
+              <code class="nw">labscreen.py --test</code> fills the screen with four rows of red,
               green, blue and white blocks, each row packed a different way, and you
               pick the row that looks right:
             </p>
@@ -321,8 +345,10 @@ sudo cp labscreen.py /opt/labscreen/
 sudo cp labscreen.service /etc/systemd/system/
 sudo cp labscreen.env.example /etc/labscreen.env
 
-sudo nano /etc/labscreen.env        # PORTAINER_URL and PORTAINER_TOKEN
-sudo chmod 600 /etc/labscreen.env   # only root can read the token
+# set PORTAINER_URL and PORTAINER_TOKEN
+sudo nano /etc/labscreen.env
+# only root can read the token
+sudo chmod 600 /etc/labscreen.env
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now labscreen</code></pre>
