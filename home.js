@@ -230,7 +230,7 @@
     if (!Desk.roomy()) { // the page itself scrolls: j and k go by section, the arrows along its row of names
       const d = { j: 1, ArrowRight: 1, k: -1, ArrowLeft: -1 }[k], to = steps[cur + d], here = performance.now() - went < 700 ? goal : ids.indexOf(steps[cur].section.id);
       if (k.length > 1) { if (to?.row && to.section === steps[cur].section) { e.preventDefault(); if (e.target.matches('.prow')) to.row.focus({ preventScroll: true }); to.row.click(); } }
-      else if (ids[here + d]) { goal = here + d; went = performance.now(); showSection(ids[goal]); }
+      else if (ids[here + d]) { goal = here + d; went = performance.now(); showSection(ids[goal], { focus: true }); }
       return;
     }
     if (k === ' ' && e.target.closest('button, summary')) return;

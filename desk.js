@@ -80,7 +80,8 @@
     return 'elsewhere';
   };
 
-  const typing = (el) => el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]');
+  // a slider or a box to tick takes no letters: the shortcuts go on working there
+  const typing = (el) => el && el.closest && el.closest('input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select, [contenteditable="true"]');
 
   /* ------------------------------------------------------------------
      Clock + awake / asleep. The big clock and fastfetch are on the home page,
@@ -533,6 +534,15 @@
       if (typeof y === 'number') scrollBack(y); else t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); } // so the keys go on from there
       light(t?.id);
+    };
+    // { and }: the heading before or after the one at the top, or the one you just went to
+    let hopped = -1e3;
+    p.hop = (d) => {
+      const list = heads.filter((h) => h.offsetParent), top = (h) => h.getBoundingClientRect().top - under(), s = scrollEl(), now = performance.now(), a = list.indexOf(document.activeElement);
+      const there = a >= 0 && (now - hopped < 700 || (s.scrollTop + s.clientHeight >= s.scrollHeight - 4 && top(list[a]) > -9)); // the last few can't reach the top
+      const to = list[there ? a + d : d > 0 ? list.filter((h) => top(h) < 40 * zoom()).length : list.filter((h) => top(h) < -9).length - 1];
+      hopped = now;
+      if (to) p.land(to.id); else if (d < 0) { scroller?.focus({ preventScroll: true }); scrollPage(-Infinity); }
     };
     const here = plain(location.hash.slice(1));
     if (here && (!first || performance.getEntriesByType('navigation')[0]?.type === 'navigate')) {
@@ -1006,8 +1016,8 @@
       nothing = launcher.querySelector('[role="status"]'); // says it when nothing matches: the results speak for themselves
       input.addEventListener('input', () => { sel = 0; renderLauncher(); });
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown' || (e.key === 'n' && e.ctrlKey)) { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); mark(); }
-        else if (e.key === 'ArrowUp' || (e.key === 'p' && e.ctrlKey)) { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(1, shown.length); mark(); }
+        if (e.key === 'ArrowDown' || (/^[nj]$/.test(e.key) && e.ctrlKey)) { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); mark(); }
+        else if (e.key === 'ArrowUp' || (e.key === 'p' && e.ctrlKey) || (e.key === 'k' && e.ctrlKey && sel)) { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(1, shown.length); mark(); }
         else if (e.key === 'Enter') { e.preventDefault(); if (shown[sel]) run(shown[sel]); }
         else if (e.key === 'Escape') { e.preventDefault(); closeOverlay(launcher); }
         else if (e.key === 'Tab') { e.preventDefault(); }
@@ -1031,15 +1041,18 @@
           <span class="wh-right"><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
         <ul class="keys-list" tabindex="0">
           <li><kbd>1</kbd>–<kbd>7</kbd><span>go to a section</span></li>
-          <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous</span></li>
+          <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous, or down / up a page</span></li>
+          <li><kbd>g</kbd> <kbd>g</kbd> / <kbd>G</kbd><span>first / last, or top / bottom of a page</span></li>
           <li><kbd>⏎</kbd><span>open the project or write-up on screen</span></li>
+          <li><kbd>p</kbd> <kbd>n</kbd><span>previous / next one, from its page</span></li>
+          <li><kbd>{</kbd> <kbd>}</kbd><span>previous / next heading on a page</span></li>
           <li><kbd>/</kbd> <kbd>Ctrl</kbd>+<kbd>K</kbd><span>search everything</span></li>
           <li><kbd>t</kbd><span>jump into the terminal</span></li>
           <li><kbd>q</kbd> <kbd>Esc</kbd><span>close the open page</span></li>
           <li><kbd>w</kbd><span>random wallpaper</span></li>
           <li><kbd>Shift</kbd>+<kbd>W</kbd><span>pick a wallpaper</span></li>
           <li><kbd>d</kbd><span>light / dark</span></li>
-          <li><kbd>f</kbd><span>just the dust, no words</span></li>
+          <li class="k-dust"><kbd>f</kbd><span>just the dust, no words</span></li>
           <li><kbd>g</kbd> <kbd>h</kbd> / <kbd>p</kbd> / <kbd>c</kbd><span>go home / projects / contact</span></li>
           <li><kbd>?</kbd><span>this sheet</span></li>
         </ul>
@@ -1110,8 +1123,8 @@
         if (i < 0) return;
         const top = items[0].offsetTop;
         const cols = Math.max(1, items.filter((b) => b.offsetTop === top).length);
-        const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
-        if (!step) return;
+        const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, l: 1, h: -1, j: cols, k: -cols }[e.key];
+        if (!step || e.ctrlKey || e.metaKey) return;
         e.preventDefault();
         const to = Math.min(items.length - 1, Math.max(0, i + step));
         if (Math.abs(step) === 1 || items[to].offsetTop !== items[i].offsetTop) items[to].focus(); // up from the top row stays there
@@ -1175,7 +1188,7 @@
     let ov = openOverlayEl();
     const plainKey = !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target);
     // the keys on the sheet work while you read it: it closes and they do what it says
-    if (ov && ov === keys && plainKey && /^[1-7jktwWdfg/]$/.test(e.key)) {
+    if (ov && ov === keys && plainKey && /^[1-7jktwWdfgGpn{}/]$/.test(e.key)) {
       if (typing(lastFocus)) lastFocus = null; // or the letter lands in there
       closeOverlay(ov);
       ov = null;
@@ -1199,7 +1212,10 @@
       openLauncher();
       return;
     }
+    if (e.key === 'Escape' && !alone && typing(e.target) && !e.defaultPrevented && !e.isComposing) { e.target.blur(); return; } // out of the box: the keys are the page's again
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    // nothing has the keys (you came by a link to a #part, or f hid what had them): they are for the page
+    if (page && roomy() && e.target === body && /^( |Arrow|Page|Home|End)/.test(e.key)) page.el.querySelector('.win-scroll')?.focus({ preventScroll: true });
     if (e.key === '?') { e.preventDefault(); openKeys(); return; }
     if (e.key === 'W') { e.preventDefault(); openWallpapers(); return; }
     if (e.key === 'w') { window.__wall?.reroll(); return; }
@@ -1216,6 +1232,7 @@
       gMode = false;
       const id = { h: 'home', p: 'projects', c: 'contact', r: 'research', a: 'about' }[e.key];
       if (id) { e.stopImmediatePropagation(); goSection(id); }
+      else if (e.key === 'g') toEnd(-1);
       return;
     }
     if (e.key === 'd') { window.__theme.toggle(); return; }
@@ -1223,7 +1240,30 @@
     if (e.key === 'f' && Dust.ok && roomy()) bare(!root.classList.contains('bare'));
     else if (e.key === 't') { e.preventDefault(); toTerminal(); }
     else if (page && /^[1-7]$/.test(e.key)) goSection(SECTIONS[e.key - 1].id);
+    else if (e.key === 'G') toEnd(1);
+    else if (page && /^[jk]$/.test(e.key)) scrollPage(e.key === 'j' ? 70 : -70);
+    else if (page && /^[{}]$/.test(e.key)) page.hop(e.key === '}' ? 1 : -1);
+    else if (page && /^[pn]$/.test(e.key) && !e.repeat) page.el.querySelector(e.key === 'n' ? '.pn-next' : '.pn-prev')?.click();
   });
+  const toEnd = (d) => (page ? scrollPage(d * Infinity) : goSection(d < 0 ? 'home' : 'contact'));
+  // The browser's own smooth scroll starts over at every repeat of a held key and hardly
+  // moves, so this one runs to the goal by itself; each press moves the goal on
+  let goal = 0, went = -1e3;
+  function scrollPage(by) {
+    const box = (roomy() && page.el.querySelector('.win-scroll')) || document.scrollingElement, now = performance.now(), id = held, on = page;
+    goal = Math.max(0, Math.min(box.scrollHeight - box.clientHeight, (now - went < 300 ? goal : box.scrollTop) + by));
+    went = now;
+    let y = box.scrollTop, last = now;
+    const run = (t) => {
+      if (id !== held || page !== on) return; // another key, the wheel, another page
+      y += (goal - y) * (reduceMotion.matches ? 1 : 1 - Math.min(1, Math.exp((last - t) / 60)));
+      if (Math.abs(goal - y) < 1) y = goal;
+      last = t;
+      box.scrollTo({ top: y, behavior: 'instant' });
+      if (y !== goal) requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  }
   let unsay = null;
   function bare(on) {
     root.classList.toggle('bare', on);

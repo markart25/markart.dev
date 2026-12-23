@@ -117,7 +117,7 @@ function initLightbox(root) {
           const b = [...box.querySelectorAll('img[tabindex="0"], button')].filter((x) => x.getClientRects().length);
           b[(b.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
         }
-        const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        const by = { ArrowLeft: -1, ArrowRight: 1, h: -1, l: 1 }[e.key];
         if (by && all.length > 1 && !box.classList.contains('real') && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(by); } // at real size the arrows move around the picture
         if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); }
       }, true);

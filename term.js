@@ -559,7 +559,8 @@
     sec('KEYS');
     table([
       ['1-7', 'go to a section'],
-      ['j/k, arrows, scroll', 'next / previous'],
+      ['j/k, arrows, scroll', 'next / previous, or down / up a page'],
+      ['gg / G', 'first / last, or top / bottom of a page'],
       ['f', 'just the dust'],
       ['d', 'light / dark'],
       ['t', 'this terminal'],

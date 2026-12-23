@@ -656,6 +656,8 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 .keys-list li { display: flex; align-items: center; gap: 0.35rem; padding: 0.34rem 0; border-top: 1px solid var(--border); font-size: 0.9375rem; color: var(--muted); }
 .keys-list li span { margin-left: auto; text-align: right; }
 .keys-list kbd { flex: none; }
+html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big layout */
+@media (max-height: 50em) { .keys-list li { padding: 0.16rem 0; } } /* all of it fits a small laptop */
 .keys-hint { margin: 0; padding: 0.3rem 1.2rem 1rem; color: var(--muted-soft); font-size: 0.84375rem; }
 .keys-code { letter-spacing: 0.14em; white-space: nowrap; }
 @media (max-height: 43.75em) { .overlay:not(.wp-overlay) { padding-top: 4vh; } html .overlay:not(.wp-overlay) .win { max-height: min(92vh, calc(var(--seen, 100vh) - 4vh - 10px)); } }
@@ -755,7 +757,7 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 @media (min-width: 187.5em) and (min-height: 109.375em) { html.desk { --z: 1.6; } }
 html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .to-top, .lb-close, .wg-dialog, .skip-link) { zoom: var(--z, 1); }
 html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) - 2 * var(--m))); }
-:where(html.desk) .overlay:not(.wp-overlay) .win { max-height: calc(72vh / var(--z, 1)); } /* :where, so the one for short windows still wins */
+:where(html.desk) .overlay:not(.wp-overlay) .win { max-height: calc(72vh / var(--z, 1)); } :where(html.desk) .overlay .win:has(.keys-list) { max-height: calc(84vh / var(--z, 1)); } /* :where, so the one for short windows still wins */
 html.desk .wp-overlay .win { max-height: calc(62vh / var(--z, 1)); }
 html.desk .day-pop { max-height: min(26rem, calc(62vh / var(--z, 1))); }
 html.desk .wg-dialog { max-height: calc(100vh / var(--z, 1) - 4rem); }
