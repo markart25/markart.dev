@@ -29,10 +29,25 @@
   const quote = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
 
   // how long that is on the clock beside the page: its rim, five minutes at a time, from the hour hand on
-  function arc(secs) {
+  function rim(secs) {
     const now = new Date(), from = Math.floor(((now.getHours() % 12) * 60 + now.getMinutes()) / 5), n = Math.min(144, Math.max(1, Math.round(secs / 300)));
-    window.Dust?.hold?.(secs ? Array.from({ length: n }, (_, i) => `rim-${(from + i) % 144}`) : null, 0.5);
+    return Array.from({ length: n }, (_, i) => `rim-${(from + i) % 144}`);
   }
+  const arc = (secs) => window.Dust?.hold?.(secs ? rim(secs) : null, 0.5);
+  // the times in the table above are shown there too while you point at them
+  const until = (text) => { // seconds until @18:30 or 6pm
+    const m = text.match(/^@?(\d{1,2})(?::(\d\d))?(am|pm)?$/), end = new Date();
+    if (!m) return 0;
+    end.setHours((m[1] % (m[3] ? 12 : 24)) + (m[3] === 'pm' ? 12 : 0), m[2] || 0, 0, 0);
+    if (end <= new Date()) end.setDate(end.getDate() + 1);
+    return (end - new Date()) / 1000;
+  };
+  document.querySelector('[data-times]')?.addEventListener('pointerover', (e) => {
+    const row = e.target.closest('tr'), codes = [...row?.cells[1]?.querySelectorAll('code') || []];
+    const code = codes.includes(e.target) ? e.target : codes[0], t = code?.textContent.trim() || '';
+    const long = t === 'inf' ? 12 * 3600 : /^@|[ap]m$/.test(t) ? until(t) : duration(t);
+    if (typeof long === 'number' && long > 0) (codes.includes(e.target) ? code : row).dataset.dust = rim(long).join(' ');
+  }, true);
   const at = (secs) => new Date(Date.now() + secs * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
   function build(e) {
