@@ -98,8 +98,8 @@ From the project or the world:
 - **Two layouts.** `html.desk` is the big one: 900×540 or more, and wider than it is tall. `html:not(.desk)` is one scrolling column with the dust above it. `theme.js` sets the class before the first paint. With larger text it takes a larger window.
 - **Home, big:** words stand at the sides (`.side-l`, `.side-r`, `.side-b`) and the shape has the middle. One section is on screen at a time. A year of commits runs along the bottom of every section but activity.
 - **A page, big:** the dust on the left with the outline under it, the page on the right (`--page-w`), scrolling by itself.
-- **Very big screens** show everything larger: `--z` is 1.1 from 1800×940, 1.25 from 2200×1180 and 1.6 from 3000×1750. Anything that measures in window pixels goes through `Desk.zoom()`, and so does the sharpness of a canvas.
-- **Very wide ones** (over 11:5) keep the words near the middle by growing `--m`, the margin.
+- **Very big screens** show everything larger: `--z` is 1.1 from 1800×940, 1.25 from 2200×1180 and 1.6 from 3000×1750. Anything that measures in window pixels goes through `Desk.zoom()`, and so does the sharpness of a canvas. Upright ones have a single column, so there it is the root text that grows, from 1600 px high.
+- **Very wide ones** (over 11:5) keep the words near the middle: `--side` is what stays empty on each side. `--m`, the margin, has it in it; a panel or a button at the window's right edge adds it.
 - **Short ones:** check 1366×768. `home.css` has a `max-height: 50em` block for it.
 - **On paper** everything is black on white, all seven sections in a row, and charts keep their bars.
 

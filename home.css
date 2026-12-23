@@ -200,7 +200,7 @@ button.term-link { padding: 0; }
 @media (pointer: coarse) { .tr-back kbd { display: none; } }
 .desk .side-r:has(.tool-results:not([hidden])) .tl { display: none; } /* the results take its place */
 
-.tl-list li { display: grid; grid-template-columns: 5.125rem 1fr; font-size: 0.90625rem; }
+.tl-list li { display: grid; grid-template-columns: minmax(5.125rem, max-content) 1fr; font-size: 0.90625rem; }
 .tl-list time { color: var(--muted); }
 .tl-list a { color: var(--text); }
 .tl-list a:hover { color: var(--accent); }
@@ -465,7 +465,7 @@ html:has(.rrow.is-on) #dust:not(:active) { cursor: pointer; }
 .mf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-top: 14px; }
 .mf-note { color: var(--muted-soft); font-size: 0.875rem; }
 .mf-note button { padding: 4px 0; color: var(--accent); }
-.badge-strip-wrap { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); }
+.badge-strip-wrap { zoom: calc(round(var(--z, 1), 1) / var(--z, 1)); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); } /* the badges are drawn dot by dot: on big screens (--z) once or twice their size, not 1.25 times */
 .badge-strip { display: flex; gap: 6px; width: max-content; will-change: transform; }
 .badge-strip a { line-height: 0; }
 .badge-strip a:focus-visible { outline-offset: -2px; } /* the strip cuts off what is outside */

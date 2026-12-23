@@ -41,6 +41,7 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --m: clamp(16px, 2vw, 30px); /* the margin round everything */
+  --side: 0px; /* what a very wide window leaves empty on each side */
   --bar-h: 58px;
   --page-w: min(56.25rem, 64vw); /* a page, beside the dust */
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23868c9b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -181,7 +182,7 @@ html { -webkit-tap-highlight-color: var(--accent-soft); }
 @media (max-width: 88.75em) { .last-push { display: none; } }
 @media (max-width: 77.5em) { .bar-nav a, .bar-mod { padding: 0 8px; } .wc-name, .bl-label { display: none; } }
 html:not(.desk) .bar { gap: 0; background: color-mix(in oklab, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 0 14px; }
-html:not(.desk) { --bar-h: 50px; }
+html:not(.desk) { --bar-h: 50px; --col: max(18px, calc((100% - 47rem) / 2 + 18px)); } /* --col: what is left beside the column */
 html:not(.desk) .bar-nav { --ends: linear-gradient(90deg, transparent, #000 14px calc(100% - 22px), transparent); flex: 1; -webkit-mask: var(--ends); mask: var(--ends); padding: 9px 24px 9px 14px; } /* what scrolls cuts off the focus ring, and the room for a thumb under it */
 html:not(.desk) :is(.bar-clock, .bar-logo span) { display: none; }
 html:not(.desk) .bar-mod { padding: 0 7px; }
@@ -224,7 +225,7 @@ html.desk .doc { padding: clamp(1.4rem, 3.4vh, 2.6rem) var(--pad) 4rem; }
 html:not(.desk) .win-doc { padding-top: 38vh; padding-top: 38svh; pointer-events: none; }
 html:not(.desk):is(.no-dust, :not(.js)) .win-doc { padding-top: 5rem; } /* nothing to leave room for */
 html:not(.desk) .win-doc > * { pointer-events: auto; }
-html:not(.desk) .win-doc > .win-head { height: 58px; padding: 0 max(18px, calc((100% - 47rem) / 2 + 18px)); background: linear-gradient(transparent, var(--bg) 88%); }
+html:not(.desk) .win-doc > .win-head { height: 58px; padding: 0 var(--col); background: linear-gradient(transparent, var(--bg) 88%); }
 html:not(.desk) .win-progress { position: fixed; top: var(--bar-h); }
 html:not(.desk) .doc { padding: 0.6rem 18px 5.2rem; } /* room at the end for the button back to the top */
 
@@ -704,7 +705,7 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
 @media (pointer: coarse), (max-width: 35em) { .wp-hint, .wp-foot kbd { display: none; } }
 @media (max-width: 35em) { .wp-grid { grid-template-columns: repeat(2, 1fr); } }
 
-.lightbox { position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center; padding: 3rem; background: color-mix(in oklab, var(--bg) 90%, transparent); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s, visibility 0s 0.2s; }
+.lightbox { position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center; padding: calc(3rem * var(--z, 1)); background: color-mix(in oklab, var(--bg) 90%, transparent); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s, visibility 0s 0.2s; }
 .lightbox.visible { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.2s; cursor: zoom-out; }
 .lightbox img { max-height: 100%; border-radius: var(--radius); transform: scale(0.97); transition: transform 0.35s var(--ease-out); }
 .lightbox.visible img { transform: none; }
@@ -712,7 +713,7 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
 .lightbox.real { align-items: flex-start; justify-content: flex-start; padding: 0; overflow: auto; scrollbar-width: none; }
 .lightbox.real img { flex: none; width: var(--real); max-width: none; max-height: none; margin: auto; border-radius: 0; }
 .lb-close, .to-top { position: fixed; display: grid; place-items: center; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
-.lb-close { top: 1rem; right: 1rem; width: 40px; height: 40px; }
+.lb-close { top: 1rem; right: calc(1rem + var(--side)); width: 40px; height: 40px; }
 @media (max-width: 43.75em) { .lightbox { padding: 4rem 0.6rem; } }
 .lb-foot { position: absolute; inset: auto 0.6rem 0; display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; pointer-events: none; }
 .lb-about { margin: 0; color: var(--muted); font-size: 0.875rem; line-height: 1.3; text-align: center; }
@@ -720,7 +721,7 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
 @media (hover: hover) { .lb-step:hover { background: var(--surface-strong); } }
 .lb-one .lb-step, .real .lb-foot { display: none; }
 
-.to-top { right: 24px; bottom: 24px; z-index: 70; width: 42px; height: 42px; opacity: 0; transform: translateY(10px); visibility: hidden; transition: opacity 0.25s, transform 0.35s var(--ease-out), background-color 0.2s, visibility 0s 0.25s; }
+.to-top { right: calc(24px + var(--side)); bottom: 24px; z-index: 70; width: 42px; height: 42px; opacity: 0; transform: translateY(10px); visibility: hidden; transition: opacity 0.25s, transform 0.35s var(--ease-out), background-color 0.2s, visibility 0s 0.25s; }
 .to-top.visible { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 :is(.bare, body:has(:is(input:not([type="range"]), textarea):focus)) .to-top { opacity: 0; pointer-events: none; } /* not over what you are typing */
 .to-top:hover { background: var(--text); }
@@ -781,11 +782,16 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
 @media (min-width: 112.5em) and (min-height: 58.75em) { html.desk { --z: 1.1; } }
 @media (min-width: 137.5em) and (min-height: 73.75em) { html.desk { --z: 1.25; } }
 @media (min-width: 187.5em) and (min-height: 109.375em) { html.desk { --z: 1.6; } }
-html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .to-top, .lb-close, .wg-dialog, .skip-link) { zoom: var(--z, 1); }
+/* and upright ones, where everything stands in one column */
+@media (min-width: 58.75em) and (min-height: 100em) { html:not(.desk) { font-size: 110%; } }
+@media (min-width: 73.75em) and (min-height: 125em) { html:not(.desk) { font-size: 125%; } }
+@media (min-width: 109.375em) and (min-height: 175em) { html:not(.desk) { font-size: 160%; } }
+html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .to-top, .lb-close, .lb-foot, .wg-dialog, .skip-link) { zoom: var(--z, 1); }
+html.desk :is(.now-tag, .fetch-list dt, .facts dt, .tl-list time, .cr-label, .mf-k) { min-width: 5.125rem; } /* Safari doesn't make the columns of a grid larger with it: these labels hold theirs open */
 html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) - 2 * var(--m))); }
 @media (min-aspect-ratio: 11/5) and (min-width: 112.5em) {
-  html.desk { --m: max(30px, calc((100vw - 220vh) / 2 / var(--z, 1))); }
-  html.desk .win-doc { width: calc(var(--page-w) + var(--m) - 30px); padding-right: calc(var(--m) - 30px); }
+  html.desk { --side: max(0px, calc((100vw - 220vh) / 2 / var(--z, 1) - 30px)); --m: calc(30px + var(--side)); }
+  html.desk .win-doc { width: calc(var(--page-w) + var(--side)); padding-right: var(--side); }
 }
 @media (min-width: 84em) { .wp-grid { grid-template-columns: repeat(var(--half, 8), 1fr); } .wp-overlay .win > * { padding-inline: max(1.2rem, calc(50% - 50rem)); } } /* --half: desk.js */
 
