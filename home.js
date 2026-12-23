@@ -16,7 +16,7 @@
   const calm = Desk.reduceMotion, bar = document.getElementById('bar');
   const sections = [...main.querySelectorAll('.ws')], ids = sections.map((s) => s.id);
   const EASE = 'cubic-bezier(.2, .8, .2, 1)';
-  const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  const num = (n) => n.toLocaleString('en-GB'), plural = (n, one) => `${num(n)} ${one}${n === 1 ? '' : 's'}`;
   const date = (day, how) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC', ...how });
   const set = (id, text) => { const el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; };
   const plain = (e) => !(e.ctrlKey || e.metaKey || e.shiftKey); // a click that doesn't ask for a new tab or window
@@ -312,7 +312,7 @@
     if (!days?.length) throw new Error('no days');
     const top = Math.max(1, ...days.map((d) => d.count)), W = days.length;
     const bars = days.map((d, i) => { const h = d.count ? Math.max(1.5, Math.sqrt(d.count / top) * 36) : 1; return `<rect x="${i + 0.12}" y="${(36 - h).toFixed(1)}" width=".76" height="${h.toFixed(1)}"/>`; }).join('');
-    const say = year.querySelector('.year-say'), sum = `${total?.lastYear ?? days.reduce((s, d) => s + d.count, 0)} GitHub contributions in the last 12 months`;
+    const say = year.querySelector('.year-say'), sum = `${num(total?.lastYear ?? days.reduce((s, d) => s + d.count, 0))} GitHub contributions in the last 12 months`;
     year.querySelector('.year-bars').innerHTML = `<svg viewBox="0 0 ${W} 36" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
     say.textContent = sum;
     const svg = year.querySelector('svg');
@@ -324,7 +324,7 @@
       day = d.date;
       on.classList.add('hit');
       say.style.setProperty('--at', `${((i + 0.5) / W * 100).toFixed(2)}%`);
-      say.textContent = `${plural(d.count, 'contribution')} on ${date(d.date, { year: 'numeric' })}`;
+      say.textContent = `${plural(d.count, 'contribution')}${i === W - 1 ? ' so far' : ''} on ${date(d.date, { year: 'numeric' })}`; // the last day has only begun
     });
     svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); day = null; say.textContent = sum; say.style.removeProperty('--at'); });
     year.addEventListener('click', () => {

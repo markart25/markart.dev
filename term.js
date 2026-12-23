@@ -99,7 +99,7 @@
     out.textContent = '';
     fetchBlock.forEach((el) => { el.hidden = !showFetch; });
   }
-  const plural = (n, word, end = 's') => `${n} ${word}${n === 1 ? '' : end}`;
+  const plural = (n, word, end = 's') => `${n.toLocaleString('en-GB')} ${word}${n === 1 ? '' : end}`;
 
   function openPage(f) {
     line(`opening ${f.href} …`, 'dim');

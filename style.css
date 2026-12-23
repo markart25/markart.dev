@@ -427,6 +427,8 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .clog-size svg { display: block; width: 100%; height: 4.6rem; }
 .cs-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .cs-area { fill: var(--accent); opacity: 0.13; }
+.clog-size rect { fill: transparent; }
+.clog-size rect.on { fill: var(--surface-strong); }
 
 /* =====================================================================
    Demos: small working things inside pages (/demos/*.js)

@@ -120,6 +120,8 @@ function buildGraph(days) {
   while (cells.length % 7) cells.push(null);
   const totalWeeks = cells.length / 7;
   const redrawn = dayPopup(wrapper, days);
+  const darkest = days.filter((d) => d.level === 4).map((d) => d.count), ends = document.querySelectorAll('.contrib-legend span:not(.cell)');
+  if (darkest.length) [ends[0].textContent, ends[1].textContent] = ['0', `${fmt(Math.min(...darkest))}+ a day`];
 
   const monthOf = (week) => cells[week * 7]?.date.slice(0, 7);
   function monthLabel(week) {
@@ -132,7 +134,7 @@ function buildGraph(days) {
     const cell = el('div', 'contrib-cell');
     cell.style.setProperty('--ci', i);
     if (!d) { cell.dataset.future = 1; return cell; }
-    const what = `${dayName(d.date)} · ${contributions(d.count)}`;
+    const what = `${dayName(d.date)} · ${contributions(d.count)}${d === days.at(-1) ? ' so far' : ''}`;
     cell.dataset.level = d.level;
     cell.dataset.date = cell.dataset.dust = d.date; // pointing at it lights up its day in the dust
     cell.title = what;
@@ -218,10 +220,10 @@ const LineGraph = (() => {
       const pts = [];
       for (let i = days.length; i >= 7; i -= 7) {
         const week = days.slice(i - 7, i), value = total(week);
-        pts.unshift({ value, dust: week.map((d) => d.date), label: dayMonth(week[0].date), tip: `${dayMonth(week[0].date)} – ${dayMonth(week[6].date)} · ${many(value, 'contribution')}` });
+        pts.unshift({ value, dust: week.map((d) => d.date), label: dayMonth(week[6].date), tip: `${dayMonth(week[0].date)} – ${dayMonth(week[6].date)} · ${many(value, 'contribution')}` });
       }
       const n = total(days), top = best(pts);
-      return { pts, text: `${many(n, 'contribution')} over the last year${n ? ` · ${rate(n / pts.length)} a week · busiest week ${fmt(top.value)}, from ${top.label}` : ''}` };
+      return { pts, text: `${many(n, 'contribution')} over the last year${n ? ` · ${rate(n / pts.length)} a week · busiest week ${fmt(top.value)}, to ${top.label}` : ''}` };
     }
     const list = days.slice(-range), n = total(list);
     const pts = list.map((d) => ({ value: d.count, dust: [d.date], label: dayMonth(d.date), tip: `${weekday(d.date)} · ${many(d.count, 'contribution')}` }));
@@ -247,6 +249,7 @@ const LineGraph = (() => {
     if (!w || !h) return;
     cancelAnimationFrame(frame);
     const { pts, text } = series();
+    pts.at(-1).tip += ' so far'; // today, or this month, isn't over
     const { step, top } = scale(Math.max(...pts.map((p) => p.value)));
     const k = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16; // the text grows with the browser's
     const left = 10 + 6.5 * k * fmt(top).length, right = w - 6, base = h - 20 * k, head = 6;
@@ -265,8 +268,8 @@ const LineGraph = (() => {
     // the same number of days between every two dates, counted back from the last one
     const end = pts.length - 1, gap = Math.max(1, Math.ceil(end / Math.max(1, Math.floor((right - left) / (95 * k)))));
     for (let i = end; i >= 0; i -= gap) axis.appendChild(svgEl('text', { x: x(i), y: h - 3, 'text-anchor': i === end ? 'end' : i ? 'middle' : 'start' }, pts[i].label));
-    const reveal = svgEl('g', { class: 'cl-reveal' }), area = svgEl('path', { class: 'cl-area' }), stroke = svgEl('path', { class: 'cl-line' });
-    reveal.append(area, stroke);
+    const reveal = svgEl('g', { class: 'cl-reveal' }), area = svgEl('path', { class: 'cl-area' }), stroke = svgEl('path', { class: 'cl-line' }), tail = svgEl('path', { class: 'cl-line cl-tail' });
+    reveal.append(area, stroke, tail);
     const hover = svgEl('g', { class: 'cl-hover' }), guide = svgEl('line', { class: 'cl-guide', y1: head, y2: base }), dot = svgEl('circle', { class: 'cl-dot', r: 4.5 });
     hover.append(guide, dot);
     svg.append(grid, axis, reveal, hover);
@@ -274,9 +277,11 @@ const LineGraph = (() => {
     plot.replaceChildren(svg, tip);
     parts = { pts, line, w, hover, guide, dot, tip };
 
+    const over = range === 'year' ? 1 : 1 - 1 / Math.max(1, end); // how much of the line is final: the way to the last day, or month, is dashed
     const put = (p) => {
-      const d = path(p);
-      stroke.setAttribute('d', d);
+      const d = path(p), at = Math.round((p.length - 1) * over);
+      stroke.setAttribute('d', path(p.slice(0, at + 1)));
+      tail.setAttribute('d', path(p.slice(at)));
       area.setAttribute('d', `${d}L${right} ${base}L${left} ${base}Z`);
     };
     const to = sample(line), from = shown;
@@ -447,23 +452,26 @@ STATS.then((stats) => {
   set(fmt(own.reduce((n, r) => n + r.stars, 0)), 'gn-stars');
   set(fmt(stats.followers), 'gn-followers');
 
-  const top = stats.languages.slice(0, 3);
-  document.getElementById('stt-lrows').replaceChildren(...top.map((l) => {
+  document.getElementById('stt-lrows').replaceChildren(...stats.languages.slice(0, 3).map((l) => {
     const bar = el('i');
-    bar.style.setProperty('--w', `${Math.round((l.share / top[0].share) * 100)}%`);
-    return el('span', 'stt-lang', el('span', 'stt-ln', l.name), el('span', 'stt-lt', bar), el('span', 'stt-lp', `${Math.round(l.share * 100)}%`));
+    const share = `${Math.round(l.share * 100)}%`;
+    bar.style.setProperty('--w', share);
+    return el('span', 'stt-lang', el('span', 'stt-ln', l.name), el('span', 'stt-lt', bar), el('span', 'stt-lp', share));
   }));
 
   const { byHour, byDay } = stats.commits, max = Math.max(...byHour), peak = byHour.indexOf(max);
   const oclock = (h) => `${String(h % 24).padStart(2, '0')}:00`, hour = (h) => `${oclock(h)}–${oclock(h + 1)}`;
-  const note = (text = `peak ${hour(peak)}`) => set(text, 'stt-note');
+  const bars = document.getElementById('stt-bars'), cap = bars.previousElementSibling;
+  const note = (text) => {
+    cap.style.minHeight = text ? `${cap.offsetHeight}px` : ''; // a shorter note must not move the bars, as on /stats/
+    set(text || `peak ${hour(peak)} · ${fmt(max)}`, 'stt-note');
+  };
   note();
-  const bars = document.getElementById('stt-bars');
   bars.setAttribute('aria-label', `Commits by hour of the day: most between ${oclock(peak)} and ${oclock(peak + 1)}`);
   bars.addEventListener('pointerover', (e) => note(e.target.dataset.say));
   bars.addEventListener('pointerleave', () => note());
   bars.replaceChildren(...byHour.map((n, h) => {
-    const bar = el('i', h === peak && 'pk');
+    const bar = el('i', h === peak ? 'pk' : !n && 'zero');
     bar.dataset.say = `${hour(h)} · ${fmt(n)}`;
     if (n) bar.dataset.dust = Object.keys(byDay).filter((d) => byDay[d].some(([, , time]) => +time.slice(0, 2) === h)).join(' '); // as on /stats/
     bar.style.setProperty('--h', `${Math.round((n / max) * 100)}%`);
@@ -680,7 +688,9 @@ function dayPopup(wrapper, days) {
     x.type = 'button'; x.setAttribute('aria-label', 'Close');
     x.addEventListener('click', () => close(true));
     pop.setAttribute('aria-label', `What happened on ${dayName(date)}`);
-    pop.replaceChildren(el('div', 'dp-head', square, el('span', 'dp-date', dayName(date)), x), el('p', 'dp-count', `${contributions(day.count)} on GitHub`));
+    // the last day had only begun when it was counted, which is no quiet day
+    const early = day === days.at(-1) && (stats && ukDate(stats.generated) === date ? `by ${clock(stats.generated)}, the last update` : 'so far');
+    pop.replaceChildren(el('div', 'dp-head', square, el('span', 'dp-date', dayName(date)), x), el('p', 'dp-count', `${contributions(day.count)} ${early || 'on GitHub'}`));
 
     // commits, grouped by repo
     const commits = stats?.commits.byDay[date] || [], repos = [...new Set(commits.map(([repo]) => repo))];
@@ -704,8 +714,8 @@ function dayPopup(wrapper, days) {
 
     // everything else from the public feed (the last few weeks): PRs, comments,
     // new repos and branches, stars. Pushes only where no commit above covers
-    // them, e.g. a push to a branch that isn't main.
-    const events = FEED_EVENTS.filter((e) => ukDate(e.created_at) === date && !(e.type === 'PushEvent' && repos.includes(e.repo.name)));
+    // them, e.g. a push to a branch that isn't main, or one from after the numbers were made.
+    const events = FEED_EVENTS.filter((e) => ukDate(e.created_at) === date && !(e.type === 'PushEvent' && repos.includes(e.repo.name) && e.created_at < stats.generated));
     const inFeed = (pr) => events.some((e) => e.type === 'PullRequestEvent' && e.repo.name === pr.repo && e.payload.number === pr.number);
     const merged = (stats?.upstream || []).filter((pr) => ukDate(pr.merged) === date && !inFeed(pr));
     const others = [
@@ -715,7 +725,7 @@ function dayPopup(wrapper, days) {
     if (others.length) pop.append(el('div', 'dp-sec', el('p', 'dp-k', commits.length ? 'also' : 'activity'), el('ul', 'dp-list dp-events', ...others)));
 
     const listed = commits.length + others.length;
-    if (!listed) {
+    if (!listed && (day.count || !early)) {
       pop.append(el('p', 'dp-empty', !stats ? 'The details for this day didn’t load.' : day.count
         ? 'Nothing to list here: the details for this day aren’t in the public data this site reads.'
         : 'A quiet day.'));

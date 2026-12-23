@@ -140,7 +140,7 @@
       delta('st-commits', commits.length);
       delta('st-repos', own.filter((r) => ukTime(r.created) > cut).length);
     }
-    $('st-updated').textContent = ` · updated ${inUK(stats.generated, { day: 'numeric', month: 'short' })}`;
+    $('st-updated').textContent = ` · updated ${inUK(stats.generated, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
   }
 
   /* ---------- when I commit ---------- */
@@ -226,7 +226,7 @@
     const data = stats.languages.slice(0, 7), rest = stats.languages.slice(7), sum = (what) => rest.reduce((n, l) => n + l[what], 0);
     if (rest.length) data.push({ name: 'other', share: sum('share'), bytes: sum('bytes'), list: rest.map((l) => l.name).join(', ') });
     const pct = (v) => (v >= 0.095 ? `${Math.round(v * 100)}%` : v < 0.0005 ? '<0.1%' : `${(v * 100).toFixed(1)}%`);
-    const kb = (b) => `${b < 10240 ? (b / 1024).toFixed(1) : fmt(Math.round(b / 1024))} KB`;
+    const kb = (b) => `${b < 1e4 ? (b / 1e3).toFixed(1) : fmt(Math.round(b / 1e3))} KB`; // of 1,000, as in the projects list
     rows($('lang-chart'), data.map((l) => ({ name: l.name, value: l.share, tip: `${l.list || l.name} · ${pct(l.share)} · ${kb(l.bytes)}` })), {
       label: 'Languages by share of code',
       valueText: (d) => pct(d.value),

@@ -170,8 +170,14 @@ try {
   const now = ukDay.format(new Date());
   const counted = (every.contributions || []).filter((d) => d.count > 0 && d.date <= now).map((d) => [d.date, d.count]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   if (counted.length) history = counted;
-  // contributions.json (the heatmap) comes from the same answer, so the two files agree
+  // contributions.json (the heatmap) comes from the same answer, so the two files agree.
+  // The levels are worked out here, in quarters of the busiest day, as GitHub does. Its own come a calendar year at
+  // a time: in January one commit would be as bright as 29 in December. And one huge day (over twice what 95% of
+  // the days stay under) doesn't set the scale, or it would leave all the others the palest
   const year = (every.contributions || []).filter((d) => d.date <= now).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-366);
+  const busy = year.map((d) => d.count).filter(Boolean).sort((a, b) => a - b), most = busy.at(-1) || 1, usual = busy[Math.ceil(busy.length * 0.95) - 1];
+  const top = most > 2 * usual ? usual : most;
+  for (const d of year) d.level = Math.min(4, Math.ceil((d.count / top) * 4));
   if (year.length === 366) heatmap = { total: { lastYear: year.reduce((n, d) => n + d.count, 0) }, contributions: year };
 } catch (e) { console.log(`stats: kept the last all-time contributions (${e.message})`); }
 

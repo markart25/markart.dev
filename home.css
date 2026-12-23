@@ -307,6 +307,7 @@ html:not(.desk) .ws-activity .side-r { order: 1; padding-bottom: 3rem; backgroun
 .stt-bars { position: relative; overflow: hidden; display: flex; align-items: flex-end; gap: 2px; height: clamp(44px, 9vh, 84px); margin-top: 5px; }
 .stt-bars i { flex: 1; height: max(2px, var(--h, 0%)); border-radius: 2px 2px 0 0; background: color-mix(in oklab, var(--accent) 45%, var(--bg)); }
 .stt-bars i.pk { background: var(--accent); }
+.stt-bars i.zero { background: var(--border-strong); }
 .stt-bars i::after { content: ''; position: absolute; top: 0; bottom: 0; width: calc(100% / 24); } /* point anywhere above a bar */
 .stt-bars i:hover { background: var(--text); }
 .stt-axis { margin-top: 3px; color: var(--muted-soft); font-size: 0.78125rem; }
@@ -369,6 +370,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .cl-grid line { stroke: var(--border); }
 .cl-plot text { fill: var(--muted-soft); font-size: 0.75rem; }
 .cl-line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cl-tail { stroke-dasharray: 4 7; }
 .cl-area { fill: var(--accent); opacity: 0.15; }
 .cl-guide { stroke: var(--border-strong); }
 .cl-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
