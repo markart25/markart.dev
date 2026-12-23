@@ -29,6 +29,8 @@
     .db-cmd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0 1.8rem; list-style: none; padding: 0; margin: 1.2rem 0 1.7rem; }
     .db-cmd-grid li { display: grid; align-content: start; margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--border); }
     .db-cmd-grid .db-syntax { padding: 0; background: none; color: var(--accent); font: 600 0.90625rem/1.5 var(--font-mono); letter-spacing: 0; }
+    .db-cmd-grid button.db-syntax { justify-self: start; margin: -0.5rem 0; padding: 0.5rem 0; border: 0; text-align: left; cursor: pointer; }
+    @media (hover: hover) { .db-cmd-grid button:hover { text-decoration: underline; text-underline-offset: 0.2em; } }
     .db-cmd-grid .db-syntax-more { color: var(--muted); }
     .db-cmd-grid .db-desc { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
     .db-at { padding: 0 0.15em; border-radius: 3px; background: rgba(88, 101, 242, 0.3); color: #c9cdfb; font-weight: 500; }
@@ -200,7 +202,7 @@
             </div>
           </div>
 
-          <h3>Try it</h3>
+          <h2 id="try" class="anchor">Try it</h2>
           <p>
             Type a command below. The replies are the bot's own, word for word, and the
             checks run in the same order as in <code>main.py</code>; only the dice are
@@ -231,31 +233,31 @@
 
           <ul class="db-cmd-grid" aria-label="Supported commands">
             <li>
-              <span class="db-syntax">!dice</span>
+              <span class="db-syntax" data-say="!dice">!dice</span>
               <span class="db-desc">Rolls a single six-sided die.</span>
             </li>
             <li>
-              <span class="db-syntax">!twodice</span>
+              <span class="db-syntax" data-say="!twodice">!twodice</span>
               <span class="db-desc">Rolls two d6s and shows both faces plus the total.</span>
             </li>
             <li>
-              <span class="db-syntax">!dicesides N</span>
+              <span class="db-syntax" data-say="!dicesides 20">!dicesides N</span>
               <span class="db-desc">Rolls an N-sided die. Rejects 0, 1, negatives and anything above a million.</span>
             </li>
             <li>
-              <span class="db-syntax">!dicemm min max</span>
+              <span class="db-syntax" data-say="!dicemm 5 10">!dicemm min max</span>
               <span class="db-desc">Rolls a number between <var>min</var> and <var>max</var>. Complains if <var>min</var> ≥ <var>max</var>.</span>
             </li>
             <li>
-              <span class="db-syntax">!coinflip</span>
+              <span class="db-syntax" data-say="!coinflip">!coinflip</span>
               <span class="db-desc">Heads or tails. That's it.</span>
             </li>
             <li>
-              <span class="db-syntax">!job</span>
+              <span class="db-syntax" data-say="!job">!job</span>
               <span class="db-desc">Posts two job-board links. For when someone needs a hint.</span>
             </li>
             <li>
-              <span class="db-syntax">!mark</span>
+              <span class="db-syntax" data-say="!mark">!mark</span>
               <span class="db-desc">Pings me, says the bot's creator is cool. I wrote the bot.</span>
             </li>
             <li>

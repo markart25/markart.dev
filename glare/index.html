@@ -26,6 +26,8 @@
   <style>
     .terminal-mock pre { white-space: pre-wrap; } /* the numbers at its end are the point */
     .os-pick:has([data-os]:not([data-os="mobile"], [hidden])) + p > .os-said { display: none; } /* the box above has just said it */
+    .glare .demo-row { gap: 0.6rem 0.4rem; } /* the seven keys on one line */
+    .glare .demo-btn { justify-content: center; } .glare [data-act="run"] { min-width: 4.4rem; }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -107,15 +109,15 @@
             <div class="demo-body">
               <div class="demo-row">
                 <button class="demo-btn" type="button" data-act="palette">palette <kbd>c</kbd></button>
-                <button class="demo-btn" type="button" data-act="blink">blink <kbd>b</kbd></button>
+                <button class="demo-btn" type="button" data-act="blink" data-dust="lids">blink <kbd>b</kbd></button>
                 <button class="demo-btn" type="button" data-act="glitch">glitch <kbd>g</kbd></button>
-                <button class="demo-btn" type="button" data-act="rage" aria-pressed="false">rage <kbd>r</kbd></button>
-                <button class="demo-btn" type="button" data-act="narrower" aria-label="Constrict the pupil">pupil <kbd>-</kbd></button>
-                <button class="demo-btn" type="button" data-act="wider" aria-label="Dilate the pupil">pupil <kbd>+</kbd></button>
+                <button class="demo-btn" type="button" data-act="rage" aria-pressed="false" data-dust="lids veins pupil">rage <kbd>r</kbd></button>
+                <button class="demo-btn" type="button" data-act="narrower" data-dust="pupil" aria-label="Constrict the pupil">pupil <kbd>-</kbd></button>
+                <button class="demo-btn" type="button" data-act="wider" data-dust="pupil" aria-label="Dilate the pupil">pupil <kbd>+</kbd></button>
                 <button class="demo-btn" type="button" data-act="hud">hud <kbd>h</kbd></button>
-                <button class="demo-btn" type="button" data-act="run">pause</button>
               </div>
               <div class="demo-row">
+                <button class="demo-btn" type="button" data-act="run">pause</button>
                 <button class="demo-btn" type="button" data-save="text">copy as text</button>
                 <button class="demo-btn" type="button" data-save="png">save as image</button>
                 <span class="demo-note">takes the frame on screen right now: pause first to pick your moment</span>
@@ -216,6 +218,7 @@
 <pre><code>git clone https://github.com/markart25/glare
 cd glare
 cargo run --release
+
 cargo run --release -- --palette venom   <span class="cm"># crimson | ember | venom | abyss | void</span></code></pre>
 
           <h2>How fast it is</h2>

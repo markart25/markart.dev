@@ -30,6 +30,8 @@
     .bj-grid-2 .callout { margin: 0; }
     @media (min-width: 35.0625em) { .compare-table thead th { white-space: nowrap; } }
     @media (min-width: 23em) { .callout code { white-space: nowrap; } }
+    .bj-real { container-type: inline-size; }
+    @container (min-width: 36rem) { .bj-real .tm-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; } .bj-half + .bj-half { padding-left: 1.1rem; border-left: 1px solid var(--border); } } /* half as long, and no empty half beside the cards */
     .bj-picks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.4rem; }
     .bj-picks .demo-btn { justify-content: center; padding: 0.4rem 0; }
     .bj-turn { min-height: 10.6rem; } /* four cards: most hands end by then, so the page stays put */
@@ -192,7 +194,7 @@
             </p>
 
             <div class="terminal-mock bj-real" role="img" aria-label="Terminal transcript of a real blackjack-rust session: login, a bet of 50, a hit to 20, and a push against the dealer’s 20.">
-              <div class="tm-body"><span class="tm-prompt">$</span> ./target/debug/blackjack
+              <div class="tm-body"><span class="bj-half"><span class="tm-prompt">$</span> ./target/debug/blackjack
 <span class="tm-dim">    (a large ASCII-art “cli blackjack” banner prints here; cut to save space)</span>
 
 <span class="tm-dim">    Welcome to CLI blakjack written in rust.</span>
@@ -232,7 +234,7 @@ DEALER CARDS
 │/////////│
 │/////////│
 └─────────┘
-----------
+</span><span class="bj-half">----------
 PLAYER CARDS
 ┌─────────┐
 │ 5       │
@@ -283,7 +285,7 @@ the dealers cards were:
 Amount of chips: 1000
 Keep Playing: 1
  Stop: 2
-<span class="tm-dim">_</span></div>
+<span class="tm-dim">_</span></span></div>
             </div>
 
             <p class="bj-caption" style="margin-top:0.5rem;">

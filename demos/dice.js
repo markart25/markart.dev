@@ -118,8 +118,17 @@
     send(b.textContent);
     if (b.dataset.fill) fill(b.dataset.fill);
   }));
-  // the commands under the title are sent from up there
-  document.querySelectorAll('.db-hero-dice [data-say]').forEach((b) => b.addEventListener('click', () => {
+  // the names in the list can be pressed too. They are buttons only here: without this script they would do nothing
+  document.querySelectorAll('.db-cmd-grid [data-say]').forEach((s) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = s.className;
+    b.dataset.say = s.dataset.say;
+    b.textContent = s.textContent;
+    s.replaceWith(b);
+  });
+  // under the title and in the list: sent from there, and the page moves to the answer
+  document.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => {
     send(b.dataset.say);
     fill(b.dataset.say.includes(' ') ? b.dataset.say : '');
     host.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
