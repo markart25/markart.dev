@@ -332,10 +332,10 @@
   function check() {
     input.parentElement.dataset.text = input.value; // what it grows with
     const command = input.value.trim(), { level, reasons, inside } = classify(command), parts = split(command);
-    host.classList.toggle('is-empty', !parts.length);
+    host.classList.toggle('is-empty', !command);
     const [name, cls, then] = LEVEL[level], v = $('verdict');
     v.className = `sf-verdict ${cls}`;
-    v.replaceChildren(...(parts.length ? [text('b', name), ' ', then, ...(level === DANGER ? [text('kbd', 'y', 'kbd')] : [])] : ['type a command']));
+    v.replaceChildren(...(command ? [text('b', name), ' ', then, ...(level === DANGER ? [text('kbd', 'y', 'kbd')] : [])] : ['type a command']));
     $('why').replaceChildren(...reasons.map((r) => text('li', r)));
     const seen = $('seen');
     seen.replaceChildren();

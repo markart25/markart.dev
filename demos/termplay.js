@@ -32,8 +32,8 @@
     let at = 0, next = 0, playing = false, raf = 0, last = 0;
     let started = false, away = false; // away: it stopped because it was scrolled off, not by hand
     const paint = () => {
-      const now = {}; // a jump runs through many frames: only the last state of each row is drawn
-      for (; next < frames.length && frames[next][0] <= at; next++) {
+      const now = {}; // the first screen is there from 0 on. A jump runs through many frames: only the last state of each row is drawn
+      for (; next < frames.length && frames[next][0] <= Math.max(at, 0.1); next++) {
         const [, changed, cur] = frames[next];
         Object.assign(now, changed);
         cursor.hidden = !cur;
@@ -49,7 +49,7 @@
     };
     const reset = () => { at = 0; next = 0; lines.forEach((d) => { d.textContent = ' '; }); };
     const tick = (now) => {
-      if (!playing) return;
+      if (!playing || !host.isConnected) return; // or the page was closed
       at += Math.min(0.1, (now - last) / 1000); last = now;
       paint();
       if (at >= total) { playing = false; btn.textContent = 'play again'; return; }
@@ -74,7 +74,7 @@
     at = Math.min(1.7, total); paint(); at = 0; next = 0; showTime();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       new IntersectionObserver((es) => {
-        const vis = es[0].isIntersecting;
+        const vis = es.at(-1).isIntersecting; // in and out again can come in one go
         if (vis && !playing && (!started || away)) play();
         else if (!vis && playing) { pause(); away = true; }
       }, { threshold: 0.4 }).observe(host);

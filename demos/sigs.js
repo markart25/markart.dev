@@ -37,7 +37,8 @@
     return (neg ? '-' : '') + grouped + (frac ? `.${frac}` : '');
   }
   // what a column of this is to tennis: only floats are rounded, and long runs of digits are IDs, so text
-  const kind = (text) => (text.endsWith('%') ? 'percent' : /^\d{13,}$/.test(text) ? 'text' : /[.eE]/.test(text) ? 'float' : 'int');
+  const fits = (n) => n === BigInt.asIntN(64, n); // an i64: a longer one with a sign is read as a float
+  const kind = (text) => (text.endsWith('%') ? 'percent' : /^\d{13,}$/.test(text) ? 'text' : /[.eE]/.test(text) || !fits(BigInt(text.replace('+', ''))) ? 'float' : 'int');
 
   const whole = (text) => BigInt(text.replace('+', '')).toLocaleString('en-GB'); // any length, digit for digit
 

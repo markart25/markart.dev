@@ -28,6 +28,7 @@
     const d = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (d && d.matches('.sol') && !d.open) { wanted = d; d.open = true; }
   };
+  for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { wanted = null; }, { passive: true, signal }); // you have moved on
 
   let turn = 0;
   for (const [name, list] of groups) {
@@ -66,11 +67,13 @@
           if (!got.ok) throw new Error(got.status);
           pre.textContent = (await got.text()).replace(/\s+$/, '');
           const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'copy-btn'; btn.textContent = 'copy'; // as copy.js does
+          let back = 0;
           btn.addEventListener('click', async () => {
             let ok = false;
             try { await navigator.clipboard.writeText(pre.textContent); ok = true; } catch {}
             btn.textContent = ok ? 'copied!' : 'couldn’t copy'; btn.classList.toggle('copied', ok);
-            setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+            clearTimeout(back); // pressed twice
+            back = setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
           });
           wrap.appendChild(btn);
         } catch { pre.textContent = 'could not load this file'; delete d.dataset.loaded; } // opening it again tries again

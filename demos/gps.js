@@ -83,7 +83,7 @@
   btn.addEventListener('pointerleave', () => release(false));
   btn.addEventListener('pointercancel', () => release(false));
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
-  btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
+  btn.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } }); // held down, Enter would click again and again
   btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
   btn.addEventListener('click', () => { if (performance.now() - lifted > 500) { press(); release(); } }); // from a screen reader, which sends nothing else
   btn.addEventListener('blur', () => release(false));

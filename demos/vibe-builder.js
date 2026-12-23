@@ -58,14 +58,14 @@
     day.setDate(day.getDate() + 1);
     return `${end.toDateString() === day.toDateString() ? 'tomorrow' : end.toLocaleDateString('en-GB', { weekday: 'short' })} ${time}`;
   };
-  // vibe starts one program itself, so what only a shell understands (a && b, a | b, A=1 cmd) has to go through sh -c
+  // vibe starts one program itself, so what only a shell understands (a && b, a & b, a | b, A=1 cmd) has to go through sh -c
   function wrap(cmd) {
     let q = '', plain = '';
     for (let i = 0; i < cmd.length; i++) {
-      if (cmd[i] === '\\' && q !== "'") { i++; plain += '_'; } else if (q) { if (cmd[i] === q) q = ''; } else if (cmd[i] === '"' || cmd[i] === "'") q = cmd[i]; else plain += cmd[i];
+      if (cmd[i] === '\\' && q !== "'") { if (++i === cmd.length) return null; plain += '_'; } else if (q) { if (cmd[i] === q) q = ''; } else if (cmd[i] === '"' || cmd[i] === "'") q = cmd[i]; else plain += cmd[i];
     }
     if (q || /(\||&&)\s*$/.test(plain)) return null; // not finished
-    return /[;|]|&&|^\(|^\w+=/.test(plain) ? `sh -c ${quote(cmd)}` : cmd;
+    return /[;|]|[^<>]&(?!>|$)|^\(|^\w+=/.test(plain) ? `sh -c ${quote(cmd)}` : cmd;
   }
 
   function build(e) {
@@ -128,11 +128,14 @@
   }
   host.addEventListener('input', build);
   host.addEventListener('change', build);
+  let back = 0;
   $('copy').addEventListener('click', async () => {
     let ok = false;
     try { await navigator.clipboard.writeText(out.textContent); ok = true; } catch {}
-    $('copy').textContent = ok ? 'copied' : 'select it and copy by hand';
-    setTimeout(() => { $('copy').textContent = 'copy'; }, 1600);
+    if (!ok) getSelection()?.selectAllChildren(out); // ready to copy by hand
+    $('copy').textContent = ok ? 'copied' : 'couldn’t copy';
+    clearTimeout(back); // pressed twice
+    back = setTimeout(() => { $('copy').textContent = 'copy'; }, 1600);
   });
   build();
   const signal = window.Desk?.page?.signal, clock = setInterval(() => { if (!document.hidden) build(); }, 10000); // "until 18:30" is from now on
