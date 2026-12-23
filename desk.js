@@ -1055,8 +1055,10 @@
         li.appendChild(b);
         grid.appendChild(li);
       });
+      grid.style.setProperty('--half', Math.ceil(W.list.length / 2)); // two even rows on a big screen
       const mark = () => {
         const cur = W.current();
+        if (document.activeElement?.matches('.wp-item.is-current')) grid.querySelector(`[data-url="${cur}"]`)?.focus(); // w: the keys go on from the new one
         grid.querySelectorAll('.wp-item').forEach((b) => {
           const on = b.dataset.url === cur;
           b.classList.toggle('is-current', on);
@@ -1084,7 +1086,8 @@
         const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
         if (!step) return;
         e.preventDefault();
-        items[Math.min(items.length - 1, Math.max(0, i + step))].focus();
+        const to = Math.min(items.length - 1, Math.max(0, i + step));
+        if (Math.abs(step) === 1 || items[to].offsetTop !== items[i].offsetTop) items[to].focus(); // up from the top row stays there
       });
     }
     walls.markCurrent();

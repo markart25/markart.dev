@@ -46,7 +46,7 @@
       file: (slug) => `${slug}-kitty.conf`,
       make: (name, slug, { accent, palette: p }) => {
         const sixteen = [...p.slice(0, 8), mix(p[0], p[7], 0.35), ...p.slice(1, 7), p[7]];
-        return [`# ${name}: colours from markart.dev/wallpapers`, '# use: put this in ~/.config/kitty/ and add `include ' + `${slug}-kitty.conf` + '` to kitty.conf', '',
+        return [`# ${name}: colours from markart.dev/wallpapers`, '# use: put this in ~/.config/kitty/', '# and add this line to kitty.conf:', `# include ${slug}-kitty.conf`, '',
           `background ${hex(p[0])}`, `foreground ${hex(p[7])}`, `cursor ${hex(accent)}`, `selection_background ${hex(accent)}`, `selection_foreground ${hex(p[0])}`,
           `active_border_color ${hex(accent)}`, `inactive_border_color ${hex(mix(p[0], p[7], 0.2))}`, '',
           ...sixteen.map((c, i) => `color${i} ${hex(c)}`), ''].join('\n');
@@ -58,7 +58,7 @@
       file: (slug) => `${slug}-hyprland.lua`,
       make: (name, slug, { accent, palette: p }) => {
         const h = (c) => `"rgb(${hex(c).slice(1)})"`;
-        return [`-- ${name}: colours from markart.dev/wallpapers`, '-- use: put this in ~/.config/hypr/ and add `require("' + `${slug}-hyprland` + '")` to hyprland.lua', '',
+        return [`-- ${name}: colours from markart.dev/wallpapers`, '-- use: put this in ~/.config/hypr/', '-- and add this line to hyprland.lua:', `-- require("${slug}-hyprland")`, '',
           'local colours = {', `    accent = ${h(accent)},`, `    background = ${h(p[0])},`, `    foreground = ${h(p[7])},`, ...p.map((c, i) => `    color${i} = ${h(c)},`), '}', '',
           'hl.config({', '    general = {', '        col = {', '            active_border = colours.accent,', `            inactive_border = ${h(mix(p[0], p[7], 0.2))},`, '        },', '    },', '})', '', 'return colours', ''].join('\n');
       },
@@ -68,7 +68,7 @@
       file: (slug) => `${slug}-hyprland.conf`,
       make: (name, slug, { accent, palette: p }) => {
         const h = (c) => `rgb(${hex(c).slice(1)})`;
-        return [`# ${name}: colours from markart.dev/wallpapers`, '# use: `source = ~/.config/hypr/' + `${slug}-hyprland.conf` + '` in hyprland.conf', '',
+        return [`# ${name}: colours from markart.dev/wallpapers`, '# use: put this in ~/.config/hypr/', '# and add this line to hyprland.conf:', `# source = ~/.config/hypr/${slug}-hyprland.conf`, '',
           `$accent = ${h(accent)}`, `$background = ${h(p[0])}`, `$foreground = ${h(p[7])}`, ...p.map((c, i) => `$color${i} = ${h(c)}`), '',
           'general {', '    col.active_border = $accent', `    col.inactive_border = ${h(mix(p[0], p[7], 0.2))}`, '}', ''].join('\n');
       },
@@ -118,7 +118,13 @@
     const show = () => {
       dialog.dataset.fmt = fmt;
       dialog.querySelectorAll('[data-fmt]').forEach((b) => { const on = b.dataset.fmt === fmt; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-      dialog.querySelector('.wgd-code').textContent = FORMATS[fmt].make(name, slug, colours);
+      const code = dialog.querySelector('.wgd-code');
+      code.textContent = '';
+      for (const part of FORMATS[fmt].make(name, slug, colours).split(/(#[0-9a-f]{6}\b|rgb\([0-9a-f]{6}\))/)) { // each colour with a dot of itself
+        const c = part.match(/^(?:#|rgb\()([0-9a-f]{6})\)?$/)?.[1], i = document.createElement('i');
+        if (c) i.style.setProperty('--dot', `#${c}`);
+        code.append(c ? i : '', part);
+      }
       dialog.querySelector('[data-file]').textContent = FORMATS[fmt].file(slug);
     };
     dialog.querySelector('.wgd-title').textContent = `${name} · colours`;

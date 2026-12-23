@@ -79,6 +79,7 @@
   const view = $('st-view'), edit = $('st-edit'), box = $('st-conf'), errors = $('st-errors'), editBtn = $('st-edit-btn');
   let links = [];
   let before = ''; // what was saved when the editor opened
+  let told = ''; // what the editor has already warned about: doing it again goes ahead
 
   function render() {
     const { groups } = parse(store.get(KEY) || '');
@@ -117,7 +118,12 @@
     box.setSelectionRange(from, from + rows[n].length);
     box.scrollTo(0, n * parseFloat(getComputedStyle(box).lineHeight) - box.clientHeight / 3);
   }
+  const warn = (about, text) => { if (told === about) return false; told = about; errors.textContent = text; show(); return true; };
+  const changed = () => box.value.trim() !== before.trim();
+  const leaving = (e) => { if (changed()) e.preventDefault(); }; // the browser asks before it closes the tab
   function setEditing(on) {
+    told = '';
+    (on ? addEventListener : removeEventListener)('beforeunload', leaving); // only then: some browsers don't keep a page that has one for Back
     edit.hidden = !on;
     view.hidden = on;
     editBtn.hidden = on;
@@ -130,17 +136,24 @@
     const now = store.get(KEY) || '';
     if (now !== before && now !== box.value.trim()) { // another tab saved while this one was open
       before = now; // told once: saving again goes ahead
+      told = 'cancel';
       errors.textContent = 'your links were changed in another tab while this was open.\nsave again to replace them with these, or cancel to keep them';
       show();
       return;
     }
+    if (now && !box.value.trim() && warn('empty', 'this removes all your links.\nsave again to go ahead, or cancel to keep them')) return;
     if (!store.set(KEY, box.value.trim())) { errors.textContent = 'this browser won’t let the page save anything (private mode, or site data is blocked)'; show(); return; }
     render();
     setEditing(false);
   }
   editBtn.addEventListener('click', () => setEditing(true));
   edit.addEventListener('submit', (e) => { e.preventDefault(); save(); });
-  $('st-cancel').addEventListener('click', () => { render(); setEditing(false); }); // another tab may have saved
+  $('st-cancel').addEventListener('click', () => {
+    if (changed() && box.value.trim() && warn('cancel', 'your changes aren’t saved yet.\ncancel again to drop them')) return;
+    render(); // another tab may have saved
+    setEditing(false);
+  });
+  box.addEventListener('input', () => { told = ''; });
   box.addEventListener('keydown', (e) => {
     if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
   });
@@ -170,10 +183,12 @@
     if (s.startsWith('?')) return s.slice(1).trim() ? search(s.slice(1).trim()) : null;
     const mine = links.find((l) => l.name.toLowerCase() === s.toLowerCase());
     if (mine) return { href: mine.url.href, says: `open ${mine.name} (${hostOf(mine.url)})` };
+    const nth = /^[1-9]$/.test(s) && links[s - 1]; // its number, typed in here instead of beside the box
+    if (nth) return { href: nth.url.href, nth, says: `open ${nth.name} · put ? in front to search instead` };
     const url = toUrl(s);
     return url ? { href: url.href, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
   }
-  const idle = matchMedia('(pointer: coarse)').matches ? '' : 'a search, an address or the name of one of your links';
+  const idle = matchMedia('(pointer: coarse)').matches ? '' : 'a search, an address, or one of your links by name or number';
   const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; suggest(); };
 
   /* ---------- remembered searches ---------- */
@@ -241,7 +256,7 @@
   showPast();
   q.addEventListener('input', showHint);
   engine.addEventListener('change', () => { store.set('start-engine', engine.value); showHint(); q.focus(); });
-  form.addEventListener('submit', (e) => { e.preventDefault(); const t = target(); if (t) { remember(q.value); location.href = t.href; } });
+  form.addEventListener('submit', (e) => { e.preventDefault(); const t = target(); if (t) { if (!t.nth) remember(q.value); location.href = t.href; } });
   showHint();
   // coming Back to this page: the old search is done with
   addEventListener('pageshow', (e) => { if (e.persisted) { q.value = ''; showHint(); } });
