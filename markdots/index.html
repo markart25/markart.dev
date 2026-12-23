@@ -49,9 +49,7 @@
     .md-keys td:first-child { width: 1%; white-space: nowrap; }
     /* the caption lives below the picture, closer to it than to the next one */
     .gallery-grid { row-gap: 1.3rem; }
-    .gallery-grid figure { aspect-ratio: auto; border-radius: 0; cursor: default; }
     .gallery-grid figure img { aspect-ratio: 16 / 10; height: auto; border-radius: var(--radius-sm); cursor: zoom-in; }
-    .gallery-grid figure:hover img { transform: none; }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -133,7 +131,7 @@
           <h2 class="anchor" id="gallery">Gallery</h2>
           <p>
             Same configs, different wallpaper — every shot below is the exact same markdots
-            setup, re-themed from whatever was on the lockscreen that day. kitty, wofi, the
+            setup, <span class="nw">re-themed</span> from whatever was on the lockscreen that day. kitty, wofi, the
             lavat/pipes screensavers and the ASCII sysinfo panels all pick up the new palette
             on the next reload.
           </p>

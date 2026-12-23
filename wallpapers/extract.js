@@ -84,7 +84,7 @@ window.Extract = (() => {
       let l = light ? 0.44 - i * 0.035 : 0.58 + i * 0.055, rgb = toRgb(c.h, s, l);
       for (let n = 0; n < 14; n++) {
         const a = luminance(rgb), b = luminance(bg);
-        if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= (light ? 4.9 : 6)) break;
+        if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= (light ? 5.05 : 6)) break; // 5.05 on the page is 4.5 on a demo's grey panel
         l += light ? -0.03 : 0.03;
         rgb = toRgb(c.h, s, l);
       }

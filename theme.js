@@ -53,21 +53,21 @@
   // tools/wallpapers/build.mjs: don't edit by hand.
   /* colours:start */
   const COLOURS = {
-    'wallpaper': { dark: ['#0b0c0c', '#54bed4', '#6adabe', '#81a7df', '#91ebaf', '#fa9eaf',4], light: ['#f1f1f1', '#217283', '#1d745f', '#265497', '#167736', '#910821',4] },
-    'a-building-with-a-flag-on-the-roof': { dark: ['#070c10', '#3795f1', '#4eeaf6', '#6f9ef1', '#87f5cf', '#faaa9e',4], light: ['#edf1f5', '#0c62b5', '#07737c', '#1049ac', '#0a734f', '#911a08',4] },
+    'wallpaper': { dark: ['#0b0c0c', '#54bed4', '#6adabe', '#81a7df', '#91ebaf', '#fa9eaf',4], light: ['#f1f1f1', '#1e6776', '#1a6855', '#265497', '#136a30', '#910821',4] },
+    'a-building-with-a-flag-on-the-roof': { dark: ['#070c10', '#3795f1', '#4eeaf6', '#6f9ef1', '#87f5cf', '#faaa9e',4], light: ['#edf1f5', '#0c62b5', '#06666d', '#1049ac', '#0a734f', '#911a08',4] },
     'beach-landscape': { dark: ['#0a0c0d', '#5497d4', '#6ad4da', '#81cadf', '#87f4cc', '#faa89e',4], light: ['#f0f1f2', '#27649b', '#1d7074', '#20697e', '#0a734c', '#911708',4] },
-    'blue-tree': { dark: ['#070a10', '#608bf6', '#4ec5f6', '#699ef7', '#83f8ea', '#fabe9e',4], light: ['#edeff5', '#0c46d4', '#086e99', '#0949b3', '#05685c', '#913808',4] },
+    'blue-tree': { dark: ['#070a10', '#608bf6', '#4ec5f6', '#699ef7', '#83f8ea', '#fabe9e',4], light: ['#edeff5', '#0c46d4', '#07648a', '#0949b3', '#05685c', '#913808',4] },
     'bluelake': { dark: ['#060c11', '#34a2f4', '#9d88f9', '#6991f7', '#ad83f8', '#ec9efa',4], light: ['#edf2f5', '#0965aa', '#2c0ac4', '#093ab3', '#4009a2', '#7d0891',4] },
     'clouds': { dark: ['#090a0e', '#788edd', '#838fe0', '#8188df', '#b197e5', '#ebadca',0], light: ['#eff0f3', '#2d4ab4', '#293aa5', '#262e97', '#442289', '#7a1f49',0] },
     'cloudy-day': { dark: ['#0d0e09', '#bbd454', '#dac16a', '#81dfd2', '#f8ad83', '#9eadfa',4], light: ['#f2f3ef', '#5b6a1b', '#74611d', '#1d7266', '#a23f09', '#081e91',4] },
     'dark-bright-mountains': { dark: ['#070a10', '#5f94f7', '#69c0db', '#819edf', '#83f8e3', '#fab99e',4], light: ['#edf0f5', '#0b51d5', '#1f6b82', '#264997', '#056856', '#913008',4] },
     'foggy-green': { dark: ['#0e090b', '#da6c93', '#daa26a', '#94cc94', '#b9dd9f', '#e4ebad',4], light: ['#f3eff0', '#b42d5c', '#8d5823', '#336b33', '#416825', '#5a6218',4] },
     'gir-house': { dark: ['#0c0c0b', '#d49e54', '#da8e6a', '#9ed18f', '#f8838f', '#9ed7fa',4], light: ['#f1f1f1', '#835921', '#994b26', '#3d702e', '#a20918', '#085d91',4] },
-    'japan-car': { dark: ['#0b0f08', '#8cc860', '#c9da6a', '#dfcc81', '#f8d983', '#b19efa',4], light: ['#f1f4ee', '#456e26', '#5c681a', '#72611d', '#856307', '#250891',4] },
-    'my-neighbor-totoro-sunflowers': { dark: ['#0c0c0b', '#9ccc5c', '#4edbf6', '#f7cf69', '#9eddb8', '#f7e3a1',2], light: ['#f1f2f0', '#4f7123', '#07697c', '#795906', '#287346', '#7e640b',2] },
+    'japan-car': { dark: ['#0b0f08', '#8cc860', '#c9da6a', '#dfcc81', '#f8d983', '#b19efa',4], light: ['#f1f4ee', '#456e26', '#5c681a', '#72611d', '#775806', '#250891',4] },
+    'my-neighbor-totoro-sunflowers': { dark: ['#0c0c0b', '#9ccc5c', '#4edbf6', '#f7cf69', '#9eddb8', '#f7e3a1',2], light: ['#f1f2f0', '#47651f', '#07697c', '#795906', '#287346', '#70590a',2] },
     'sakura': { dark: ['#0c0b0b', '#d47e54', '#da6a94', '#df8781', '#f883e0', '#a0f8dc',4], light: ['#f1f1f1', '#9b4d27', '#a52958', '#972d26', '#a20983', '#087251',4] },
-    'snowy-house': { dark: ['#0a0d0b', '#5ccb94', '#7ec584', '#81dfd9', '#b0ea92', '#fa9eed',4], light: ['#f0f2f1', '#24704a', '#326f37', '#1d726c', '#377517', '#91087e',4] },
-    'trees': { dark: ['#0d0d0a', '#d4d454', '#daab6a', '#c4dd82', '#f89683', '#9ebffa',4], light: ['#f2f2f0', '#6a6a1b', '#815820', '#5a711e', '#a22109', '#083a91',4] },
+    'snowy-house': { dark: ['#0a0d0b', '#5ccb94', '#7ec584', '#81dfd9', '#b0ea92', '#fa9eed',4], light: ['#f0f2f1', '#24704a', '#326f37', '#1d726c', '#316914', '#91087e',4] },
+    'trees': { dark: ['#0d0d0a', '#d4d454', '#daab6a', '#c4dd82', '#f89683', '#9ebffa',4], light: ['#f2f2f0', '#6a6a1b', '#815820', '#50641b', '#a22109', '#083a91',4] },
   };
   /* colours:end */
 
@@ -204,19 +204,21 @@
   }
 
   /* ---------- changing it ---------- */
-  let swapping = false;
+  let swapping = null; // the one on its way. Picking another before it is here is fine: the last one counts
   function setWallpaper(next, { announce = true, done } = {}) {
-    if (swapping || !next || next === current()) { done?.(); return; }
-    swapping = true;
+    if (!next || next === current()) { done?.(); return; }
+    swapping = next;
     store.setItem('wallpaper', next);
     keepInAddress(next);
     // the picture first, so the dust and the page change together
     const pre = new Image();
-    pre.onload = pre.onerror = () => colour(next).then(() => {
-      swapping = false;
-      label();
-      if (announce) window.Desk?.notify?.({ app: 'wallpaper', title: 'new wallpaper', body: `${nameOf(next)} · every colour now comes from it`, timeout: 2800 });
-      document.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { url: next } }));
+    pre.onload = pre.onerror = () => (swapping === next ? colour(next) : Promise.resolve()).then(() => {
+      if (swapping === next) {
+        swapping = null;
+        label();
+        if (announce) window.Desk?.notify?.({ app: 'wallpaper', title: 'new wallpaper', body: `${nameOf(next)} · every colour now comes from it`, timeout: 2800 });
+        document.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { url: next } }));
+      }
       done?.();
     });
     pre.src = thumbOf(next);
@@ -271,7 +273,6 @@
     reroll,
     name: nameOf,
     thumb: thumbOf,
-    busy: () => swapping,
     colours: () => now,
     // the accent and palette a wallpaper gives, without applying it (/wallpapers/)
     inspect: (u) => extractor().then((X) => X.scheme(u)).then((c) => {

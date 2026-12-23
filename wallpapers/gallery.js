@@ -180,7 +180,7 @@
     sw.setAttribute('aria-label', `Accent and palette for ${W.name(url)}`);
     if (slug in known) swatches(sw, known[slug] || eight(W.pal(url))); else { sw.textContent = '…'; lazy.observe(li); }
 
-    const use = () => { if (!W.busy()) W.set(url, { announce: false }); };
+    const use = () => W.set(url, { announce: false });
     li.querySelector('.wg-pick').addEventListener('click', use);
     li.querySelector('.wg-use').addEventListener('click', use);
     li.querySelector('.wg-link').addEventListener('click', async () => {

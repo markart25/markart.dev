@@ -1124,7 +1124,7 @@
       walls.markCurrent = mark;
       grid.addEventListener('click', (e) => {
         const b = e.target.closest('.wp-item');
-        if (!b || W.busy()) return;
+        if (!b) return;
         grid.querySelectorAll('.wp-item').forEach((x) => x.classList.toggle('is-loading', x === b));
         W.set(b.dataset.url, { announce: false, done: () => { b.classList.remove('is-loading'); mark(); } });
       });
