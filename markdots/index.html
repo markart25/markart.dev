@@ -256,11 +256,11 @@
             </li>
             <li>
               <h3>wofi <span class="md-tag">launcher</span></h3>
-              <p>Minimal app launcher. Theme pulls from <code>~/.cache/wal/colors-wofi.css</code> so it always matches the rest of the rice.</p>
+              <p>Minimal app launcher. Theme pulls from <code>~/.cache/wal/colors-waybar.css</code>, the same file the bar uses, so it always matches the rest of the rice.</p>
             </li>
             <li data-dust="pywal palette">
-              <h3>wall.sh <span class="md-tag">script</span></h3>
-              <p>Tiny shell wrapper around <code>swww</code> and <code>wal</code> — swaps the wallpaper with a crossfade, then refreshes the palette.</p>
+              <h3>set-wallpaper.sh <span class="md-tag">script</span></h3>
+              <p>Tiny shell wrapper around <code>awww</code> and <code>wal</code> — swaps the wallpaper, the new one growing out from the centre, then refreshes the palette.</p>
             </li>
           </ul>
 
@@ -271,7 +271,7 @@
               <tr><th>Keys</th><th>Action</th></tr>
             </thead>
             <tbody>
-              <tr>
+              <tr data-dust="kitty">
                 <td><kbd>SUPER</kbd>+<kbd>Q</kbd></td>
                 <td>Open kitty terminal</td>
               </tr>
@@ -283,21 +283,21 @@
                 <td><kbd>SUPER</kbd>+<kbd>C</kbd></td>
                 <td>Close focused window</td>
               </tr>
-              <tr>
+              <tr data-dust="bar">
                 <td><kbd>SUPER</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td>
                 <td>Jump to workspace</td>
               </tr>
-              <tr>
+              <tr data-dust="bar">
                 <td><kbd>SUPER</kbd>+<kbd>SHIFT</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td>
                 <td>Move window to workspace</td>
               </tr>
               <tr>
                 <td><kbd>SUPER</kbd>+<kbd>SHIFT</kbd>+<kbd>S</kbd></td>
-                <td>Region screenshot (grim + slurp)</td>
+                <td>Region screenshot (hyprshot)</td>
               </tr>
-              <tr>
+              <tr data-dust="pywal palette">
                 <td><kbd>SUPER</kbd>+<kbd>W</kbd></td>
-                <td>Cycle wallpaper &amp; re-theme</td>
+                <td>Pick a wallpaper &amp; re-theme (<kbd>R</kbd> for a random one)</td>
               </tr>
             </tbody>
           </table>
