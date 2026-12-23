@@ -468,6 +468,8 @@
         else t.textContent = t.dataset.tag.split(' · ').pop().replace(' merged', ''); // PR #95: the chosen row has no room for more
       });
       listSteps(); // the scenes follow the list
+      const on = !Desk.roomy() && steps.find((s) => s.row?.matches('.plist [aria-current]'));
+      if (on) pick(on); // its name has moved along the row
       if (byMouse) sortSel.blur(); // so the arrow keys move through the list, not the menu
     });
     if (sortSel.value) sortSel.dispatchEvent(new Event('change', { bubbles: true })); // Firefox had put the last choice back already
@@ -503,7 +505,7 @@
   Desk.goWorkspace = (id) => showSection(id, { push: true, focus: true });
 
   // stacked, every list shows its details, also one you haven't been to
-  const fillLists = () => steps.forEach((s) => { if (s.row && !last[s.section.id]) { last[s.section.id] = s.shape; pick(s); } });
+  const fillLists = () => steps.forEach((s) => { if (s.row && s.shape === (last[s.section.id] ??= s.shape)) pick(s); });
   const { section: at, from, y: left, push } = Desk.arriveAt || {}, again = performance.getEntriesByType('navigation')[0]?.type !== 'navigate';
   const start = at || Desk.sectionIn(new URL(location.href)) || ids[0];
   if (Desk.roomy()) showSection(start, { from, push, item: history.state?.item });
