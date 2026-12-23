@@ -383,7 +383,7 @@
     if (!mine(url)) return;
     e.preventDefault();
     const section = url.pathname === '/' && sectionIn(url);
-    if (url.pathname === '/' && !page) toSection(section || 'home', { push: true });
+    if (url.pathname === '/' && !page) toSection(section || 'home', { push: true, focus: a.matches(':focus-visible') }); // by keyboard, the keys go along
     else {
       if (section && a.matches(':focus-visible')) a.blur(); // by keyboard: the keys go along (showSection in home.js)
       if (section) { url.searchParams.set('ws', section); url.hash = ''; }
@@ -613,7 +613,6 @@
       mark();
     };
     outline();
-    el.querySelectorAll('[data-launch]').forEach((b) => b.addEventListener('click', openLauncher));
 
     // "updated <date>" in the footer, from /updated.json: the day the page's own
     // content last changed in git (tools/site/build.mjs)
@@ -1164,7 +1163,7 @@
     });
   }
 
-  document.addEventListener('click', (e) => { if (e.target.closest('.bar [data-launch]')) openLauncher(); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-launch]')) openLauncher(); });
   // to what is open or showing, without a #main in the address
   document.querySelector('.skip-link')?.addEventListener('click', (e) => {
     const to = page ? page.el.querySelector('.win-scroll') || page.el : (roomy() && home?.querySelector('.ws.is-active')) || home;

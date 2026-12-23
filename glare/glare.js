@@ -216,7 +216,6 @@
   await document.fonts.load('500 10px "JetBrains Mono"').catch(() => {});
   glyphs = new Map(); // it may have been moving already, in whatever font there was
   status.hidden = true;
-  host.classList.add('is-ready');
   setRunning(running);
   if (!running) draw(true);
 })();

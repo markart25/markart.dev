@@ -19,7 +19,6 @@ html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; backgrou
 .st-field.has-tab .st-ghost { right: 3.4rem; padding-right: 0; }
 .st-ghost span:first-child { visibility: hidden; }
 .st-tab { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); padding: 0.2rem 0.5rem; border: 0; border-radius: 5px; background: var(--surface-strong); color: var(--muted); font-size: 0.8125rem; cursor: pointer; }
-.st-search input::placeholder, .st-edit textarea::placeholder { color: var(--muted-soft); opacity: 1; }
 :is(.st-search input, .st-search select, .st-edit textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 9px; }
 .st-search select { appearance: none; -webkit-appearance: none; padding: 0 2.1rem 0 0.9rem; cursor: pointer; background-image: var(--select-arrow); background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 11px; }
 .st-hint { grid-column: 1 / -1; min-height: 1.5em; color: var(--muted-soft); font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

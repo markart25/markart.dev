@@ -260,11 +260,6 @@
     choose(steps.findIndex((s) => s.row === row));
   });
   main.querySelectorAll('.prow').forEach((r) => r.addEventListener('focus', () => { if (Desk.roomy() && r.matches(':focus-visible')) show(steps.findIndex((s) => s.row === r)); }));
-  document.querySelectorAll('.bar-nav a, [data-goto]').forEach((a) => a.addEventListener('click', (e) => {
-    if (Desk.reading || !plain(e)) return;
-    e.preventDefault();
-    showSection(a.dataset.goto || a.dataset.ws, { push: true, focus: a.matches(':focus-visible') }); // by keyboard, the keys go along
-  }));
   // "play it": the command it names, typed into the terminal
   main.querySelectorAll('[data-type]').forEach((a) => a.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); Desk.toType = a.dataset.type; Desk.typeIn?.(); }));
   // rest on a project's name and it says what it is

@@ -12,7 +12,7 @@
   const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   // A picture with no strong colour (null in the file) gets its eight from the five
-  // the site makes for it, in the order of --pal-0 to --pal-7 in style.css
+  // the site makes for it, dark to light
   const eight = ({ bg, pal, ac }) => ({ accent: pal[ac], palette: [mix(bg, pal[0], 0.15), ...pal, pal[ac], [238, 240, 245]] });
 
   /* ---------- export: the palette as config files ----------

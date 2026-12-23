@@ -103,7 +103,6 @@ html:not(.desk) .hello-hint { display: none; }
 .term-line { display: flex; align-items: baseline; gap: 1ch; }
 .term-line label { flex: none; cursor: text; }
 .term-input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); caret-color: var(--accent); outline: none; }
-.term-input::placeholder { color: var(--muted-soft); opacity: 1; }
 @media (pointer: coarse) { .term-input::placeholder { font-size: 0.8125rem; } } /* what you type is 16px there (style.css), or iPhones zoom in; a hint can be as small as the rest, and fits */
 .term-input[placeholder*=" help"]:focus::placeholder { opacity: 0; } /* a game's hints stay */
 .term-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
@@ -379,7 +378,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 @keyframes cl-fade { from { opacity: 0; } }
 
 /* what happened on a day */
-.day-pop { position: fixed; z-index: 70; width: min(25rem, calc(100vw - 24px)); max-height: min(26rem, 62vh); overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 1.1rem 1rem; border-radius: var(--radius); background: var(--bg-elev); box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.6); font-size: 0.90625rem; opacity: 0; transform: translateY(5px); transition: opacity 0.14s, transform 0.18s var(--ease-out); transition: opacity 0.14s, transform 0.18s var(--ease-out), display 0.14s allow-discrete; } /* the second one, where the browser knows it: it goes as it came */
+.day-pop { position: fixed; z-index: 70; width: min(25rem, calc(100vw - 24px)); max-height: min(26rem, calc(62vh / var(--z, 1))); overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 1.1rem 1rem; border-radius: var(--radius); background: var(--bg-elev); box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.6); font-size: 0.90625rem; opacity: 0; transform: translateY(5px); transition: opacity 0.14s, transform 0.18s var(--ease-out); transition: opacity 0.14s, transform 0.18s var(--ease-out), display 0.14s allow-discrete; } /* the second one, where the browser knows it: it goes as it came */
 .day-pop.on { opacity: 1; transform: none; }
 .day-pop:not(.on) { pointer-events: none; }
 .day-pop.sheet { left: 10px; right: 10px; bottom: 10px; width: auto; max-height: 58vh; }
@@ -447,7 +446,6 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .mf-row:focus-within { border-top-color: var(--accent); }
 .mf-row:focus-within .mf-k { color: var(--accent); }
 .mf-input { width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--text); line-height: 1.5; resize: none; outline: none; }
-.mf-input::placeholder { color: var(--muted-soft); opacity: 1; }
 .mf-msg { align-items: start; } /* Firefox takes the last line of a textarea for its baseline */
 .mf-msg .mf-input { field-sizing: content; min-height: 4.5em; max-height: clamp(4.5em, 24vh, 13.5em); } /* three lines, more as you write */
 .mf-row:has(textarea) { border-bottom: 1px solid var(--border); }
