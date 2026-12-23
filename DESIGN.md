@@ -39,6 +39,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 
 - **Onest** (variable) for all words, in English and Russian. Headings are 700, tight (-0.035em), and big: `clamp(34px, 3.5vw, 54px)` on the home page.
 - **JetBrains Mono** only for what really is a terminal, code or a path. It is not decoration.
+- Text sizes are in `rem` and switch points in `em`, never `px`, so the site follows the text size set in the visitor's browser (16 px unless they changed it). Columns that hold labels are in `rem` too.
 - Nothing above a heading: no small labels in capitals, no numbers, no `//`.
 
 ## Layout

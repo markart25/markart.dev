@@ -157,7 +157,7 @@ function buildGraph(days) {
   // here is how many rows the year needs, and how tall a square is.
   const fit = () => {
     if (!wrapper.clientWidth) return; // a page is open over the home page on a phone
-    const PITCH = 12, DAY_COL = 34; // the narrowest a week gets; the names of the days
+    const PITCH = 12, DAY_COL = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.875 + 4; // the narrowest a week gets; the names of the days
     const wide = window.Desk?.roomy(), room = wrapper.clientWidth - DAY_COL;
     // in equal rows, so a phone gets three short years rather than two and a bit
     const rows = wide ? 1 : Math.ceil(totalWeeks / Math.max(8, Math.floor(room / PITCH)));

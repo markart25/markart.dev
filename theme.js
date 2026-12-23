@@ -12,7 +12,7 @@
   // Two layouts. On a screen with room for it (`desk`), the home page is a set
   // of scenes that fill the window and a page opens beside the dust; otherwise
   // everything is one scrolling column with the dust above it.
-  const ROOMY = matchMedia('(min-width: 900px) and (min-height: 540px) and (min-aspect-ratio: 1/1)');
+  const ROOMY = matchMedia('(min-width: 56.25em) and (min-height: 33.75em) and (min-aspect-ratio: 1/1)');
   const layout = () => root.classList.toggle('desk', ROOMY.matches);
   layout();
   // The first section shows before the scripts are in, unless the link asks for another

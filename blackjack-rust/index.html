@@ -21,30 +21,30 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=40">
-  <script src="/theme.js?v=20"></script>
+  <link rel="stylesheet" href="/style.css?v=41">
+  <script src="/theme.js?v=21"></script>
   <style>
     /* only this page: the table */
     .bj-table { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 1.6rem; margin: 1.4rem 0 1.4rem; padding: 1.3rem 1.4rem; border-radius: var(--radius-lg); background: var(--surface); }
     .bj-felt { display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; min-height: 320px; }
     .bj-seat { display: flex; flex-direction: column; gap: 0.4rem; }
-    .bj-seat-label { display: flex; align-items: baseline; gap: 0.7rem; color: var(--muted); font-size: 15px; }
+    .bj-seat-label { display: flex; align-items: baseline; gap: 0.7rem; color: var(--muted); font-size: 0.9375rem; }
     .bj-seat-label .bj-total { color: var(--accent); font-weight: 700; }
     .bj-panel { display: flex; flex-direction: column; gap: 0.7rem; }
-    .bj-panel h3 { margin: 0; color: var(--accent); font-size: 15px; }
+    .bj-panel h3 { margin: 0; color: var(--accent); font-size: 0.9375rem; }
     .bj-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; }
     .bj-chip { padding-top: 0.35rem; border-top: 2px solid var(--c); }
-    .bj-chip-lbl { color: var(--muted); font-size: 13.5px; }
+    .bj-chip-lbl { color: var(--muted); font-size: 0.84375rem; }
     .bj-chip-val { color: var(--c); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
     .bj-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
-    .bj-action { padding: 0.5rem 0.4rem; border-radius: var(--radius-sm); background: var(--surface-strong); color: var(--muted); font-size: 14px; font-weight: 500; text-align: center; }
+    .bj-action { padding: 0.5rem 0.4rem; border-radius: var(--radius-sm); background: var(--surface-strong); color: var(--muted); font-size: 0.875rem; font-weight: 500; text-align: center; }
     .bj-action.focus { background: var(--accent); color: var(--on-accent); }
-    .bj-hint { color: var(--muted-soft); font-size: 13.5px; line-height: 1.45; }
-    .bj-caption { margin: -0.6rem 0 1.5rem; color: var(--muted-soft); font-size: 14px; }
+    .bj-hint { color: var(--muted-soft); font-size: 0.84375rem; line-height: 1.45; }
+    .bj-caption { margin: -0.6rem 0 1.5rem; color: var(--muted-soft); font-size: 0.875rem; }
     .bj-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
     .bj-grid-2 .callout { margin: 0; }
-    @media (min-width: 561px) { .compare-table thead th { white-space: nowrap; } }
-    @media (max-width: 720px) { .bj-table { grid-template-columns: 1fr; } .bj-panel { order: 2; } }
+    @media (min-width: 35.0625em) { .compare-table thead th { white-space: nowrap; } }
+    @media (max-width: 45em) { .bj-table { grid-template-columns: 1fr; } .bj-panel { order: 2; } }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -457,7 +457,7 @@ Keep Playing: 1
 
   <script src="/dust/shapes.js?v=13"></script>
   <script src="/dust/dust.js?v=14"></script>
-  <script src="/desk.js?v=37"></script>
+  <script src="/desk.js?v=38"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>

@@ -134,7 +134,7 @@
   // Big screens show everything larger (--z in style.css), and on very wide ones the
   // sides are left empty: both are needed to measure in the window's own pixels
   const zoom = () => (roomy() && +getComputedStyle(root).getPropertyValue('--z')) || 1;
-  const wide = () => (innerWidth >= 1800 ? Math.max(0, (innerWidth - 2.2 * innerHeight) / 2) : 0);
+  const wide = () => (matchMedia('(min-width: 112.5em)').matches ? Math.max(0, (innerWidth - 2.2 * innerHeight) / 2) : 0);
   function room(name) {
     if (!page) return Desk.homeRoom?.(name) ?? { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
     const top = barEl?.getBoundingClientRect().height || 0;

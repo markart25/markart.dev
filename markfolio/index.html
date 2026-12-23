@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=40">
-  <script src="/theme.js?v=20"></script>
+  <link rel="stylesheet" href="/style.css?v=41">
+  <script src="/theme.js?v=21"></script>
 
   <style>
     /* only this page (prefix: mf-) */
@@ -32,17 +32,17 @@
     .mf-ba figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
     .mf-ba-tag { color: var(--muted); font-weight: 600; }
     .mf-ba-tag.now { color: var(--accent); }
-    .mf-ba-arrow { margin: 0 0 1.4rem; color: var(--muted); font-size: 15px; }
+    .mf-ba-arrow { margin: 0 0 1.4rem; color: var(--muted); font-size: 0.9375rem; }
     .mf-timeline { margin: 1.3rem 0 2rem; padding: 0; list-style: none; }
     .mf-timeline li { position: relative; margin: 0; padding: 0.1rem 0 1.3rem 1.9rem; border-left: 2px solid var(--border-strong); }
     .mf-timeline li:last-child { padding-bottom: 0; }
     .mf-timeline li::before { content: ""; position: absolute; left: -8px; top: 0.4rem; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
     .mf-timeline li.mf-pivot::before { box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--c); }
-    .mf-tl-date { color: var(--muted-soft); font-size: 14.5px; }
+    .mf-tl-date { color: var(--muted-soft); font-size: 0.90625rem; }
     .mf-tl-title { margin: 0; font-weight: 650; }
     .mf-tl-note { margin: 0; }
     .mf-sub-h { margin: 1.4rem 0 0.4rem; font-size: 1.12rem; }
-    @media (max-width: 720px) { .mf-ba { grid-template-columns: 1fr; } }
+    @media (max-width: 45em) { .mf-ba { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -366,7 +366,7 @@
 
   <script src="/dust/shapes.js?v=13"></script>
   <script src="/dust/dust.js?v=14"></script>
-  <script src="/desk.js?v=37"></script>
+  <script src="/desk.js?v=38"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>

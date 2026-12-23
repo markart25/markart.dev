@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=40">
-  <script src="/theme.js?v=20"></script>
+  <link rel="stylesheet" href="/style.css?v=41">
+  <script src="/theme.js?v=21"></script>
 
   <style>
     /* only this page (prefix: md-) */
@@ -31,10 +31,10 @@
     /* wallpaper → palette → desktop. The three pictures are of the real dark desktop, in either theme */
     .md-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 14px; margin: 1.3rem 0 0.8rem; }
     .md-flow-step { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-    .md-flow .md-flow-step h3 { margin: 0; color: var(--muted); font-size: 14px; font-weight: 500; }
-    .md-flow-arrow { align-self: center; color: var(--accent); font-size: 20px; line-height: 1; }
-    @media (max-width: 720px) { .md-flow { grid-template-columns: 1fr; } .md-flow-arrow { justify-self: center; transform: rotate(90deg); } }
-    .md-ui-mock { display: flex; flex-direction: column; min-height: 11rem; border-radius: var(--radius); overflow: hidden; background: var(--md-ui-bg, #1b1b22); color: var(--md-ui-fg, #e8e6e3); font: 11px/1.5 var(--font-mono); letter-spacing: 0; }
+    .md-flow .md-flow-step h3 { margin: 0; color: var(--muted); font-size: 0.875rem; font-weight: 500; }
+    .md-flow-arrow { align-self: center; color: var(--accent); font-size: 1.25rem; line-height: 1; }
+    @media (max-width: 45em) { .md-flow { grid-template-columns: 1fr; } .md-flow-arrow { justify-self: center; transform: rotate(90deg); } }
+    .md-ui-mock { display: flex; flex-direction: column; min-height: 11rem; border-radius: var(--radius); overflow: hidden; background: var(--md-ui-bg, #1b1b22); color: var(--md-ui-fg, #e8e6e3); font: 0.6875rem/1.5 var(--font-mono); letter-spacing: 0; }
     .md-ui-bar { display: flex; justify-content: space-between; padding: 4px 8px; background: var(--md-ui-accent, var(--accent)); color: #0b0b10; font-weight: 600; }
     .md-ui-body { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 10px; }
     .md-ui-body .md-ui-dim { color: var(--md-ui-dim, #8a8793); }
@@ -43,15 +43,15 @@
     .md-ui-body .md-ui-err { color: var(--md-ui-err, #d87070); }
     .md-ui-caret { color: var(--md-ui-accent, var(--accent)); }
     .md-wallpaper-card { position: relative; flex: 1; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: radial-gradient(60% 40% at 30% 30%, #5a7bcc 0%, transparent 60%), radial-gradient(50% 50% at 80% 70%, #c66a9e 0%, transparent 60%), linear-gradient(135deg, #1a1a22 0%, #2a243a 100%); }
-    .md-wallpaper-card::after { content: "wallpaper.jpg"; position: absolute; left: 10px; bottom: 7px; color: rgba(255, 255, 255, 0.8); font: 11px var(--font-mono); letter-spacing: 0; }
+    .md-wallpaper-card::after { content: "wallpaper.jpg"; position: absolute; left: 10px; bottom: 7px; color: rgba(255, 255, 255, 0.8); font: 0.6875rem var(--font-mono); letter-spacing: 0; }
     .md-components { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 1.8rem; margin: 1rem 0 0; padding: 0; list-style: none; }
     .md-components > li { margin: 0; padding: 0.8rem 0; border-top: 1px solid var(--border); }
     .md-components h3 { margin: 0; color: var(--c); }
-    .md-components h3 .md-tag { margin-left: 8px; color: var(--muted-soft); font-size: 13.5px; font-weight: 400; letter-spacing: 0; }
-    .md-components p { margin: 0.1rem 0 0; font-size: 15px; line-height: 1.5; }
-    .md-keys { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 15px; }
+    .md-components h3 .md-tag { margin-left: 8px; color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; letter-spacing: 0; }
+    .md-components p { margin: 0.1rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
+    .md-keys { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 0.9375rem; }
     .md-keys :is(th, td) { padding: 0.5rem 1rem 0.5rem 0; border-top: 1px solid var(--border); text-align: left; font-weight: 400; }
-    .md-keys thead th { border-top: 0; color: var(--muted-soft); font-size: 13.5px; }
+    .md-keys thead th { border-top: 0; color: var(--muted-soft); font-size: 0.84375rem; }
     .md-keys td:first-child { width: 1%; white-space: nowrap; }
     /* the caption lives below the picture */
     .gallery-grid figure { aspect-ratio: auto; border-radius: 0; cursor: default; }
@@ -343,7 +343,7 @@
 
   <script src="/dust/shapes.js?v=13"></script>
   <script src="/dust/dust.js?v=14"></script>
-  <script src="/desk.js?v=37"></script>
+  <script src="/desk.js?v=38"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>

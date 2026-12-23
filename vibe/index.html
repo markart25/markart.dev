@@ -21,18 +21,18 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=40">
-  <script src="/theme.js?v=20"></script>
+  <link rel="stylesheet" href="/style.css?v=41">
+  <script src="/theme.js?v=21"></script>
   <style>
     /* short commands in the tables never break mid-flag */
     section:has(> #modes) .compare-table code { white-space: nowrap; }
     /* vibe log is a table: keep its columns, scroll sideways on phones */
     .vb-log .tm-body { white-space: pre; }
-    @media (max-width: 560px) { .vb-log .tm-body { font-size: 11.5px; } }
+    @media (max-width: 35em) { .vb-log .tm-body { font-size: 0.71875rem; } }
     /* phone messages, drawn like ntfy notifications */
     .vb-msgs { display: grid; gap: 0.45rem; margin: 1.2rem 0 1.4rem; padding: 0 !important; list-style: none; }
-    .vb-msgs li { position: relative; margin: 0; padding: 0.7rem 1rem 0.7rem 3.2rem; border-radius: 12px; background: var(--surface); font-size: 15px; line-height: 1.45; }
-    .vb-msgs li::before { content: "vibe"; position: absolute; left: 0.8rem; top: 0.68rem; width: 1.7rem; height: 1.7rem; border-radius: 7px; background: var(--accent); color: var(--on-accent); font: 700 10px/1.7rem var(--font-body); text-align: center; }
+    .vb-msgs li { position: relative; margin: 0; padding: 0.7rem 1rem 0.7rem 3.2rem; border-radius: 12px; background: var(--surface); font-size: 0.9375rem; line-height: 1.45; }
+    .vb-msgs li::before { content: "vibe"; position: absolute; left: 0.8rem; top: 0.68rem; width: 1.7rem; height: 1.7rem; border-radius: 7px; background: var(--accent); color: var(--on-accent); font: 700 0.625rem/1.7rem var(--font-body); text-align: center; }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -419,7 +419,7 @@ vibe log                # past sessions</code></pre>
 
   <script src="/dust/shapes.js?v=13"></script>
   <script src="/dust/dust.js?v=14"></script>
-  <script src="/desk.js?v=37"></script>
+  <script src="/desk.js?v=38"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>

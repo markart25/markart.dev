@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=40">
-  <script src="/theme.js?v=20"></script>
+  <link rel="stylesheet" href="/style.css?v=41">
+  <script src="/theme.js?v=21"></script>
   <style>
     /* only this page (prefix: hs-) */
     .hs-fanout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -34,7 +34,7 @@
     .hs-tree::after { content: ""; position: absolute; top: 0.75rem; left: 16.6%; right: 16.6%; height: 0.75rem; border: 1px solid var(--accent-line); border-bottom: 0; }
     .hs-ticks { display: none; }
     .hs-shared { border-top-style: dashed; }
-    .hs-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.8rem 0 1.4rem; color: var(--muted); font-size: 14px; }
+    .hs-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.8rem 0 1.4rem; color: var(--muted); font-size: 0.875rem; }
     .hs-legend span::before { content: ""; display: inline-block; width: 0.8rem; height: 0; margin-right: 0.45rem; border-top: 3px solid var(--accent); vertical-align: 0.28em; }
     .hs-legend .lg-net::before { border-top: 1px solid var(--border-strong); }
     .hs-legend .lg-host::before { border-top: 2px solid var(--c1); }
@@ -44,21 +44,21 @@
     .hs-stage { display: flex; flex-direction: column; padding-top: 0.5rem; border-top: 2px solid var(--c); }
     .hs-stage-num { color: var(--c); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
     .hs-stage-title { font-weight: 600; line-height: 1.3; }
-    .hs-stage-note { margin-top: 0.15rem; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
-    .hs-deploy-caption { margin: 0 0 1.5rem; color: var(--muted-soft); font-size: 14px; }
+    .hs-stage-note { margin-top: 0.15rem; color: var(--muted); font-size: 0.84375rem; line-height: 1.4; }
+    .hs-deploy-caption { margin: 0 0 1.5rem; color: var(--muted-soft); font-size: 0.875rem; }
     .hs-services { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 1.8rem; margin: 1rem 0 1.5rem; padding: 0; list-style: none; }
     .hs-service { display: grid; grid-template-columns: 2.6rem 1fr; align-content: start; margin: 0; padding: 0.8rem 0; border-top: 1px solid var(--border); }
     .hs-service-badge { grid-row: span 2; color: var(--c); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
     .hs-service-name { font-weight: 600; line-height: 1.35; }
-    .hs-service-name .hs-tag { margin-left: 0.4rem; color: var(--muted-soft); font-size: 13px; font-weight: 400; }
+    .hs-service-name .hs-tag { margin-left: 0.4rem; color: var(--muted-soft); font-size: 0.8125rem; font-weight: 400; }
     .hs-service-name .hs-tag.public { color: var(--accent); }
-    .hs-service-desc { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+    .hs-service-desc { margin: 0; color: var(--muted); font-size: 0.90625rem; line-height: 1.45; }
     .hs-lessons { margin: 1rem 0 1.5rem; padding: 0; list-style: none; counter-reset: lesson; }
     .hs-lessons > li { position: relative; margin: 0; padding: 0.85rem 0 0.85rem 2.6rem; border-top: 1px solid var(--border); counter-increment: lesson; }
     .hs-lessons > li::before { content: counter(lesson); position: absolute; left: 0; top: 0.68rem; color: var(--c); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; }
     .hs-lesson-title { margin: 0; font-weight: 650; }
     .hs-lesson-body { margin: 0.15rem 0 0; }
-    @media (max-width: 720px) { .hs-deploy, .hs-fanout { grid-template-columns: 1fr; gap: 0.6rem; } .hs-tree { display: none; } }
+    @media (max-width: 45em) { .hs-deploy, .hs-fanout { grid-template-columns: 1fr; gap: 0.6rem; } .hs-tree { display: none; } }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -409,7 +409,7 @@
 
   <script src="/dust/shapes.js?v=13"></script>
   <script src="/dust/dust.js?v=14"></script>
-  <script src="/desk.js?v=37"></script>
+  <script src="/desk.js?v=38"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>
   <script src="/reading.js?v=3"></script>

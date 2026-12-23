@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=40">
-  <script src="/theme.js?v=20"></script>
+  <link rel="stylesheet" href="/style.css?v=41">
+  <script src="/theme.js?v=21"></script>
 </head>
 <body class="sub" data-ws="projects">
 
@@ -106,7 +106,7 @@
     @keyframes mste-blink { 56%, 100% { opacity: 0.1; } }
     .mste-ed-status { background: var(--surface-strong); color: var(--muted); font-weight: 400; }
     .mste-dirty { color: var(--accent-2); font-weight: 600; }
-    .mste-ed-help { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0.6rem 1.1rem 0.8rem; color: var(--muted); font-size: 12.5px; }
+    .mste-ed-help { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0.6rem 1.1rem 0.8rem; color: var(--muted); font-size: 0.78125rem; }
     .mste-ed-help span { white-space: nowrap; }
     .mste-chip { margin-right: 0.3rem; color: var(--accent); font-weight: 700; }
     .mste-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 1.8rem; margin: 1.2rem 0 1.5rem; padding: 0; list-style: none; }
@@ -115,10 +115,10 @@
     .mste-keys .mste-plus { color: var(--muted-soft); }
     .mste-palette-wrap { margin: 0.8rem 0 1.1rem; }
     .mste-palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 4px; }
-    .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; color: #000; font: 11px var(--font-mono); }
+    .mste-sw { display: flex; align-items: flex-end; justify-content: center; height: 2.3rem; padding-bottom: 3px; border-radius: 4px; color: #000; font: 0.6875rem var(--font-mono); }
     .mste-sw:first-child { color: #fff; } /* 0 and 8 are the dark ones */
-    .mste-palette-cap { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--muted-soft); font-size: 13.5px; }
-    @media (max-width: 560px) { .mste-editor { font-size: 10.5px; } .mste-ed-row { grid-template-columns: 1.2rem 1fr; column-gap: 0.5rem; padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
+    .mste-palette-cap { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--muted-soft); font-size: 0.84375rem; }
+    @media (max-width: 35em) { .mste-editor { font-size: 0.65625rem; } .mste-ed-row { grid-template-columns: 1.2rem 1fr; column-gap: 0.5rem; padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help { padding-left: 0.7rem; padding-right: 0.7rem; } .mste-sw { font-size: 0; height: 1.5rem; } }
   </style>
 
           <div class="terminal-mock mste-editor" role="img"
@@ -417,7 +417,7 @@ mste notes.txt</code></pre>
 
   <script src="/dust/shapes.js?v=13"></script>
   <script src="/dust/dust.js?v=14"></script>
-  <script src="/desk.js?v=37"></script>
+  <script src="/desk.js?v=38"></script>
   <script src="/copy.js?v=5"></script>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>

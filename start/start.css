@@ -19,40 +19,40 @@ html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; backgrou
 .st-ghost { position: absolute; z-index: 1; inset: 0; padding: 0.85rem 1rem; font-size: 1.1rem; line-height: 1.5; white-space: pre; overflow: hidden; pointer-events: none; color: var(--muted-soft); }
 .st-field.has-tab .st-ghost { right: 3.4rem; padding-right: 0; }
 .st-ghost span:first-child { visibility: hidden; }
-.st-tab { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); padding: 0.2rem 0.5rem; border: 0; border-radius: 5px; background: var(--surface-strong); color: var(--muted); font-size: 13px; cursor: pointer; }
+.st-tab { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); padding: 0.2rem 0.5rem; border: 0; border-radius: 5px; background: var(--surface-strong); color: var(--muted); font-size: 0.8125rem; cursor: pointer; }
 .st-search input::placeholder, .st-edit textarea::placeholder { color: var(--muted-soft); opacity: 1; }
 :is(.st-search input, .st-search select, .st-edit textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 9px; }
 .st-search select { appearance: none; -webkit-appearance: none; padding: 0 2.1rem 0 0.9rem; cursor: pointer; background-image: var(--select-arrow); background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 11px; }
-.st-hint { grid-column: 1 / -1; min-height: 1.5em; color: var(--muted-soft); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-past { color: var(--muted-soft); font-size: 14px; }
+.st-hint { grid-column: 1 / -1; min-height: 1.5em; color: var(--muted-soft); font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-past { color: var(--muted-soft); font-size: 0.875rem; }
 .st-past button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
 .st-past button:hover, .st-help summary:hover { color: var(--accent); }
-.st-help { color: var(--muted); font-size: 15px; }
-.st-help summary { width: max-content; max-width: 100%; cursor: pointer; font-size: 14px; }
+.st-help { color: var(--muted); font-size: 0.9375rem; }
+.st-help summary { width: max-content; max-width: 100%; cursor: pointer; font-size: 0.875rem; }
 .st-help p { margin: 0.6rem 0 0; max-width: 60ch; }
 
 .st-links .win-head { height: 40px; }
 .st-group + .st-group { margin-top: 1.2rem; }
-.st-group h2 { margin: 0 0 0.2rem; color: var(--accent); font-size: 15.5px; letter-spacing: -0.012em; }
+.st-group h2 { margin: 0 0 0.2rem; color: var(--accent); font-size: 0.96875rem; letter-spacing: -0.012em; }
 .st-group ul { list-style: none; margin: 0; padding: 0; }
 .st-link { display: grid; grid-template-columns: 1fr auto 1.6rem; align-items: baseline; gap: 0.9rem; padding: 0.45rem 0; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
 .st-name { min-width: 0; font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; transition: color 0.2s; }
 .st-link:is(:hover, :focus-visible) .st-name { color: var(--accent); }
-.st-host { max-width: 15rem; color: var(--muted-soft); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-host { max-width: 15rem; color: var(--muted-soft); font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-link kbd { justify-self: end; }
 .st-empty p { margin: 0 0 1.1rem; max-width: 46ch; }
 
 .st-view, .st-edit { padding-top: 0.5rem; }
 .st-edit { display: flex; flex-direction: column; gap: 0.8rem; scroll-margin-bottom: 2rem; }
-.st-edit label { color: var(--muted); font-size: 15px; }
-.st-edit textarea { width: 100%; min-height: 15rem; padding: 0.9rem 1rem; font: 14px/1.7 var(--font-mono); letter-spacing: 0; resize: none; white-space: pre; overflow: auto; }
+.st-edit label { color: var(--muted); font-size: 0.9375rem; }
+.st-edit textarea { width: 100%; min-height: 15rem; padding: 0.9rem 1rem; font: 0.875rem/1.7 var(--font-mono); letter-spacing: 0; resize: none; white-space: pre; overflow: auto; }
 .st-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.st-errors { color: var(--bad); font-size: 14px; white-space: pre-line; }
+.st-errors { color: var(--bad); font-size: 0.875rem; white-space: pre-line; }
 .st-errors:empty { display: none; }
 
-@media (max-width: 560px) { .st-search { grid-template-columns: 1fr; } .st-search select { padding-block: 0.7rem; } .st-link { grid-template-columns: 1fr auto; } .st-link kbd { display: none; } .st-host { max-width: 9rem; } }
-@media (pointer: coarse) { .st-link kbd { visibility: hidden; } .st-ghost { font-size: 16px; } } /* what is typed is 16px there too (style.css) */
-@media (max-height: 800px) { /* a laptop: the editor has to fit under the clock */
+@media (max-width: 35em) { .st-search { grid-template-columns: 1fr; } .st-search select { padding-block: 0.7rem; } .st-link { grid-template-columns: 1fr auto; } .st-link kbd { display: none; } .st-host { max-width: 9rem; } }
+@media (pointer: coarse) { .st-link kbd { visibility: hidden; } .st-ghost { font-size: 1rem; } } /* what is typed is 16px there too (style.css) */
+@media (max-height: 50em) { /* a laptop: the editor has to fit under the clock */
   .desk .st-page { gap: 1.2rem; }
   .desk .st-now { gap: 0.9rem; }
   .desk .st-time { font-size: clamp(4.5rem, 8vw, 7rem); }
