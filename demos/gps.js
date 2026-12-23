@@ -32,7 +32,7 @@
     () => [['Speed', `${EXAMPLE.kmph.toFixed(1)} km/h`], ['Speed', 'No fix']],
     () => [['Altitude', `${EXAMPLE.metres.toFixed(1)} m`], ['Altitude', 'No fix']],
     () => [['Satellites', `In view: ${EXAMPLE.sats}`], ['No signal', `RX ok c:${heard()}`]],
-    () => [['Time (UTC)', new Date().toISOString().slice(11, 19)], ['Time (UTC)', 'No fix']],
+    () => [['Time (UTC)', new Date().toISOString().slice(11, 19)], ['Time (UTC)', '00:00:00']], // TinyGPS++ calls a time valid from the module's first sentence on, even an empty one
   ];
   function drawScreen() {
     const lines = SCREENS[mode]()[fixBox.checked ? 0 : 1];

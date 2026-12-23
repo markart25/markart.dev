@@ -395,7 +395,7 @@ shellfish</code></pre>
                 <li>The inner terminal has no kitty graphics, kitty keyboard protocol or sixel.</li>
                 <li>Selecting text uses kitty’s own selection (hold Shift). There is no in-app copy mode for scrollback yet.</li>
                 <li>The bash hooks use a <code>DEBUG</code> trap, which conflicts with bash-preexec. zsh and fish don’t have this problem.</li>
-                <li>Inside double quotes the danger checker reads <code>$(…)</code> as plain text, so <code>echo "$(rm -rf ~)"</code> is still marked SAFE.</li>
+                <li>Inside double quotes the danger checker reads <code>$(…)</code> as plain text, so <code>echo "$(rm -rf ~)"</code> is still marked SAFE. It also mistakes words like <code>do</code> and <code>then</code> for the command itself, so <code>for f in *; do rm -rf ~; done</code> is marked SAFE too.</li>
                 <li>“Explain last error” can’t see the output of full-screen programs.</li>
                 <li>Chat history and the model you picked last only for the session.</li>
                 <li>Ollama has no authentication, so only expose a remote one on a network you trust.</li>

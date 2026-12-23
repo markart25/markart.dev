@@ -795,7 +795,7 @@
     let to = eye.to;
     if (mouse && (still || performance.now() - eye.moved < 3000)) to = [(mouse[0] - offset[0]) / 1.2, mouse[1] - offset[1]];
     else if (!still && T >= eye.next) { to = eye.to = Math.random() < 0.3 ? [0, 0] : [chance(-0.89, 0.89), chance(-0.6, 0.6)]; eye.next = T + chance(0.5, 2.4); }
-    for (let i = 0; i < 2; i++) eye.at[i] += (Math.max(-1, Math.min(1, to[i])) - eye.at[i]) * eased(dt, 12);
+    for (let i = 0; i < 2; i++) eye.at[i] += (Math.max(-1, Math.min(1, to[i])) - eye.at[i]) * eased(dt, 16);
     eye.open = 1;
     if (still) return;
     if (eye.since === null && T >= eye.blink && age > 2) eye.since = T; // once it has come together
