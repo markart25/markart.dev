@@ -24,8 +24,8 @@
       s.style.setProperty('--p', p[at].toFixed(2));
       s.dataset.cost = `letter ${t}${t === probe.most ? ' or later' : ''} of its word, the probe says ${p[at].toFixed(1)}`;
     }
-    const off = (l) => (read.reduce((sum, { t, p }) => sum + Math.abs(p[l] - t), 0) / read.length).toFixed(1);
-    status.textContent = read.length ? `after ${at ? names[at] : 'the embedding'} the probe is ${off(at)} letters out on average` : `type more than ${probe.skip} characters, with a word after them`;
+    const mean = (f) => read.reduce((sum, r) => sum + f(r), 0) / read.length, usual = mean(({ t }) => t);
+    status.textContent = read.length ? `after ${at ? names[at] : 'the embedding'} the probe is ${mean(({ t, p }) => Math.abs(p[at] - t)).toFixed(1)} letters out on average; always guessing ${usual.toFixed(1)} would be ${mean(({ t }) => Math.abs(usual - t)).toFixed(1)}` : `type more than ${probe.skip} characters, with a word after them`;
   }
 
   async function go() {

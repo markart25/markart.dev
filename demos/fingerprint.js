@@ -37,7 +37,7 @@
       const base = { monospace: w('monospace'), serif: w('serif') };
       const have = test.filter((f) => w(`"${f}", monospace`) !== base.monospace || w(`"${f}", serif`) !== base.serif);
       return `${have.length} of ${test.length} tested: ${have.join(', ') || 'none'}`;
-    }, 'which fonts are installed, found by measuring text'],
+    }, 'which fonts are installed or have a stand-in, found by measuring text'], // Linux has Liberation Sans answer for Arial
     ['screen', screenSize, 'screen and window size'],
     ['timezone', () => {
       const off = -new Date().getTimezoneOffset(), m = Math.abs(off);

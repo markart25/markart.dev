@@ -536,6 +536,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .pb-table td, .demo-stats b, .demo-bar > span:last-child, .demo-field output { font-variant-numeric: tabular-nums; }
 .pb-u { color: var(--muted-soft); font-size: 0.8125rem; }
 .sc-table th:first-child { text-align: right; }
+.sc-table thead th { vertical-align: bottom; } /* on a phone the others take two lines */
 .sc-bar { width: 30%; min-width: 4rem; }
 .sc-bar span { display: block; height: 0.6rem; margin-top: 0.45rem; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--w) 100% no-repeat var(--surface-strong); } /* the whole track is the text as it is stored */
 

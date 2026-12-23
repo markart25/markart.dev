@@ -17,7 +17,7 @@
   const $ = (k) => host.querySelector(`[data-${k}]`);
   const canvas = host.querySelector('canvas'), ctx = canvas.getContext('2d');
   const slider = $('n'), outN = $('n-out'), btnRun = $('run'), btnReset = $('reset'), btnLines = $('lines');
-  const sPairs = $('pairs'), sMs = $('ms'), sFps = $('fps');
+  const sPairs = $('pairs'), sMs = $('ms'), sFps = $('fps'), sOff = $('off');
   const btnTest = $('test'), checks = $('checks'), testNote = $('test-note');
   const btnBench = $('bench'), bars = $('bars'), benchNote = $('bench-note');
 
@@ -123,7 +123,7 @@
     const good = names.filter(passed).length, off = 100 * Math.abs(was.off / was.e0);
     testNote.classList.toggle('is-bad', over && good < names.length);
     const says = !over ? `The Python prototype’s reference test, run on this page’s own step: a small body on a circular orbit around a large one, for ${ORBITS} periods.`
-      : `${good === names.length ? 'All good' : 'Something is wrong'}: ${good} of the test’s ${names.length} checks pass, but it only covers two bodies in steps of ${DT}. The other ${fmt(was.n)} take steps of ${was.DT}${was.age ? `, and after ${fmt(was.age)} of them their energy is ${off < 0.01 ? 'less than 0.01' : off.toFixed(off < 1 ? 2 : off < 10 ? 1 : 0)}% off` : ''}.`;
+      : `${good === names.length ? 'All good' : 'Something is wrong'}: ${good} of the test’s ${names.length} checks pass, but it only covers two bodies in steps of ${DT}. The other ${fmt(was.n)} take steps of ${was.DT}${was.age ? `, and after ${fmt(was.age)} of them their energy is ${off < 0.01 ? 'less than 0.01' : tidy(off)}% off` : ''}.`;
     if (testNote.textContent !== says) testNote.textContent = says; // or it is read out again and again
   }
 
@@ -201,7 +201,7 @@
     }
   }
 
-  const fmt = (v) => v.toLocaleString('en-GB');
+  const fmt = (v) => v.toLocaleString('en-GB'), tidy = (v) => v.toFixed(v < 1 ? 2 : v < 10 ? 1 : 0);
   const ms = (v) => (v < 0.1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v)) + ' ms';
 
   let lines = false, due = 0, was = 0; // due: steps the clock says it is time for
@@ -221,6 +221,7 @@
     const t0 = performance.now();
     if (test) follow(A_FRAME * ticks); else { step(); age++; }
     spent += performance.now() - t0; steps++; frames++;
+    if (!test && age % 30 === 0) sOff.textContent = `${tidy(100 * Math.abs((energy() - e0) / e0))}%`; // costs less than a step
     draw();
     // four times a second, so they can be read. A clock that only ticks every 1 ms
     // (Firefox) needs many steps for a true average, so older ones still count a little
@@ -257,6 +258,7 @@
     spent = steps = 0;
     outN.textContent = fmt(n);
     sPairs.textContent = fmt(n * n);
+    sOff.textContent = '0.00%';
     if (!running) sMs.textContent = sFps.textContent = '–'; // while it runs the next numbers are a moment away, and dragging the slider would keep them blank
     draw();
   }

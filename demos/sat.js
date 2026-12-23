@@ -203,8 +203,8 @@
       const a = results[i - 1], b = results[i];
       if (a.satFrac >= 0.5 && b.satFrac < 0.5) { half = a.ratio + ((a.satFrac - 0.5) / (a.satFrac - b.satFrac)) * (b.ratio - a.ratio); break; }
     }
-    sPeak.textContent = peak.ratio.toFixed(2);
-    sHalf.textContent = half ? half.toFixed(2) : '–';
+    sPeak.textContent = peak.ratio;
+    sHalf.textContent = half ? half.toFixed(1) : '–'; // from 30 instances a ratio it moves by about 0.1 from run to run
     note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
     running = false; btn.textContent = 'run it again';
   }

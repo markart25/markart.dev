@@ -51,7 +51,8 @@
     if (chars.length < 2) { status.textContent = 'type at least two characters'; return; }
     const ids = chars.map((c) => model.stoi.get(c));
     for (const k of ['heat', 'key', 'stats', 'hex']) $(k).hidden = false;
-    for (const k of ['raw', 'out', 'bpc', 'gzip']) $(k).textContent = '–'; // not the last text's numbers
+    for (const k of ['raw', 'out', 'saved', 'gzip']) $(k).textContent = '–'; // not the last text's numbers
+    $('bpc').textContent = 'after the model and coder'; $('than').textContent = 'fewer bits';
     sent = null; $('back').hidden = true; heat.style.minHeight = '';
     heat.textContent = ''; $('hex').textContent = ''; $('note').textContent = '';
     add(chars[0]);
@@ -75,9 +76,13 @@
     const packed = bits.join('').match(/.{1,8}/g).map((b) => parseInt(b.padEnd(8, '0'), 2).toString(16).padStart(2, '0'));
     $('raw').textContent = `${ids.length} B`;
     $('out').textContent = `${bytes} B`;
-    $('bpc').textContent = (bits.length / ids.length).toFixed(2);
+    // as print_conclusion() in the project's script: against 8 bits a character, and next to Shannon's estimate for English
+    const each = bits.length / ids.length, saved = Math.round(100 * (1 - each / 8));
+    $('bpc').textContent += `, ${each.toFixed(2)} bits a character`;
+    $('saved').textContent = `${Math.abs(saved)}%`;
+    $('than').textContent = `${saved < 0 ? 'more' : 'fewer'} bits. Shannon put English at about 1 a character, 88% fewer`;
     poured = true;
-    window.Dust?.remake?.('/research/shannon-entropy/', { bits: bits.length / ids.length }); // the funnel now ends where this model got to
+    window.Dust?.remake?.('/research/shannon-entropy/', { bits: each }); // the funnel now ends where this model got to
     const gz = await gzipSize(chars.join(''));
     if (mine !== run) return;
     $('gzip').textContent = gz == null ? 'n/a' : `${gz} B`;

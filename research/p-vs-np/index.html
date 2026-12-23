@@ -90,7 +90,8 @@
           <p>
             This is a small DPLL solver written in JavaScript for this page (not the one from
             my own experiments), running in your browser now. It makes 30 random 3-SAT
-            instances at each ratio of clauses to variables, solves all of them, and counts
+            instances at each ratio of clauses to variables (a clause is something like “a or
+            not b or c”, and a solution makes every clause true), solves all of them, and counts
             how many times it had to guess. The tree made of dust is one of those searches:
             <span data-dust="forks">every fork is a guess</span>, for the hardest instance at the ratio being solved, and at
             the end the hardest of the whole run. On a big screen, pointing at a bar grows

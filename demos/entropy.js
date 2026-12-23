@@ -107,8 +107,8 @@
 
     const saved = 100 * (1 - m.h2 / 8), size = `${m.n.toLocaleString('en-GB')} byte${m.n === 1 ? '' : 's'}`;
     note.textContent = m.h2 >= 8
-      ? `${size}. The adaptive model needs ${f2(m.h2)} bits per byte here: it has not seen enough yet to predict anything, so short text does not shrink. Paste a few paragraphs.`
-      : `${size}. The adaptive model would spend ${f2(m.h2)} bits per byte, ${Math.round(saved)}% smaller than stored. “Byte counts” is the entropy of how often each byte appears; it looks good on short text only because it gets to know those counts for free, which is the question this write-up is about.`;
+      ? `${size}. The adaptive model needs ${f2(m.h2)} bits per byte here, no fewer than storing it takes: nothing it has read helps it guess the next one. English gets below 8 within a line; random characters barely do, however many there are.`
+      : `${size}. The adaptive model would spend ${f2(m.h2)} bits per byte, ${Math.round(saved)}% smaller than stored. “Byte counts” is the entropy of how often each byte appears; ${m.h0 < m.h2 ? 'it looks good on short text only because it gets to know those counts for free, which is the question this write-up is about' : 'it gets to know those counts for free, but not the order they come in, and the order is what gives this text away'}.`;
   }
 
   // the funnel beside the page takes the shape of what you typed
