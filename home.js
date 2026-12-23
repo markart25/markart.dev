@@ -22,8 +22,9 @@
   const plain = (e) => !(e.ctrlKey || e.metaKey || e.shiftKey); // a click that doesn't ask for a new tab or window
 
   let steps = [], cur = -1;
-  // On a slow line the first section's words were up before this file: they stay, instead of fading out and in again
-  let early = !Desk.arriveAt && performance.getEntriesByName('first-contentful-paint').length > 0;
+  // The first section's words can be up before this file (home.css): they stay, instead of fading out and in again.
+  // Not asked of the browser: it says that it has painted some frames after it did
+  let early = !Desk.arriveAt;
   const last = {}; // section → the step you were on there
   function listSteps() {
     const was = steps[cur];
@@ -559,9 +560,9 @@
     let announce = false;
     try { announce = !sessionStorage.getItem('since-told'); sessionStorage.setItem('since-told', '1'); } catch {}
     const [sinceDay] = since.split(' ');
+    const [stats, updated] = await Promise.all([Desk.stats(), Desk.file('/updated.json').catch(() => ({}))]);
     // commits count from the data the visitor last saw, not from the visit itself (see desk.js)
     const { sinceData: cut, seenUpdated: seen } = Desk, [cutDay] = cut.split(' ');
-    const [stats, updated] = await Promise.all([Desk.stats(), Desk.file('/updated.json').catch(() => ({}))]);
     const when = date(sinceDay, { weekday: 'short' });
     const fresh = {}; // repo → commits since the last visit
     if (stats) {

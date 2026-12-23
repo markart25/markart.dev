@@ -81,6 +81,7 @@
      ------------------------------------------------------------------ */
   const put = (id, text) => { const el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; };
   const tick = () => {
+    if (!minute && !roomy()) return; // the first date written takes a slow phone a moment, and there the clocks are further down: the dust goes first, this a second later
     const now = new Date();
     const t = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
     const hour = Number(now.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/London' }));
@@ -1303,7 +1304,7 @@
   let since = atFirst('last-visit', 'since');
   if (!isTime(since)) since = '';
   // the start page opens all day long: it doesn't count as visiting the site
-  if (!('noVisit' in body.dataset)) try { localStorage.setItem('last-visit', ukTime(new Date())); } catch {}
+  if (!('noVisit' in body.dataset)) setTimeout(() => { try { localStorage.setItem('last-visit', ukTime(new Date())); } catch {} }, 1000); // after the dust, like the clocks
 
   /* The site only changes when the home server pulls a new image, so a
      commit made before the last visit can still be new to the visitor if it
@@ -1312,8 +1313,7 @@
      page dates in /updated.json (seen-updated). sinceData is the earlier of
      the last visit and that build's time: commits after it are new to this
      visitor. */
-  const built = ukTime(new Date(atFirst('seen-build', 'since-build')));
-  const sinceData = isTime(built) && built < since ? built : since;
+  const seenBuild = atFirst('seen-build', 'since-build');
   let seenUpdated = null;
   try { seenUpdated = JSON.parse(atFirst('seen-updated', 'since-updated') || 'null'); } catch {}
   const sawUpdated = (map) => { try { if (map && Object.keys(map).length) localStorage.setItem('seen-updated', JSON.stringify(map)); } catch {} };
@@ -1325,7 +1325,8 @@
   const stats = () => file('/stats.json').then((s) => { try { localStorage.setItem('seen-build', s.generated); } catch {} return s; }, () => null);
 
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
-    since, sinceData, seenUpdated, sawUpdated, stats, file,
+    since, seenUpdated, sawUpdated, stats, file,
+    get sinceData() { const built = ukTime(new Date(seenBuild)); return isTime(built) && built < since ? built : since; },
     reduceMotion, roomy, zoom, wide, notify, bare, openLauncher, openKeys, openWallpapers, copyWallLink,
     SECTIONS, SITE: { PROJECTS, RESEARCH, PAGES },
     visit, markSection, sectionIn, stay, slips, copy, copyAddress, noPointer,

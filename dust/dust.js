@@ -384,6 +384,8 @@
     keep(name, s);
   }
   const between = (wanted) => () => new Promise((go) => requestAnimationFrame(() => go(wanted() && Math.max(3, Math.min(16, every * 0.5)))));
+  // the first one has no frames to fit between, but a tap on a slow phone shouldn't have to wait for all of it
+  const inTurn = (wanted) => async () => { await (window.scheduler?.yield?.() ?? new Promise((go) => setTimeout(go))); return wanted() && 30; };
   let age = 0, count = N, shown = N, late = 0, redraw = 3;
   const stir = () => { redraw = 3; if (!loop && scene) loop = requestAnimationFrame(frame); }; // something changed: the loop may be asleep
   calm.addEventListener('change', stir);
@@ -473,8 +475,8 @@
     if (WORDS.has(name)) root.classList.toggle('no-words', !ready(name)); // then the heading is shown as text
     if (!ready(name)) asked = null;
     const want = asked, to = want || 'none', first = !scene, there = to === scene && made(to); // there: asked back before the other one was ready
-    while (!first && !made(to)) { // the old shape stays in motion until the new one is ready
-      await grow(to, between(() => asked === want));
+    while (!made(to)) { // the old shape stays in motion until the new one is ready
+      await grow(to, (first ? inTurn : between)(() => asked === want));
       if (asked !== want || stopped) return;
     }
     if (to !== scene) { // what went with the old one
