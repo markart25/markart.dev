@@ -27,11 +27,10 @@
   <style>
     /* only this page (prefix: ud-) */
     .ud-tagline { margin: 0.75rem 0 1.5rem; font-size: 1.15rem; line-height: 1.5; }
-    .ud-quote { margin: 1rem 0 0; font-size: 1.25rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; }
-    .ud-quote code { background: none; }
+    .ud-quote { margin: 1rem 0 0; font-size: 1.25rem; font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; text-wrap: balance; }
+    .ud-quote code { padding: 0; background: none; } /* or the line under the link has gaps */
     .ud-quote cite { display: block; margin-top: 0.4rem; color: var(--muted-soft); font-size: 0.90625rem; font-style: normal; font-weight: 400; letter-spacing: 0; }
     .ud-credit { margin: 2rem 0 0; color: var(--muted); font-size: 0.9375rem; }
-    .ud-pr-link { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.25rem; }
   </style>
 </head>
 <body class="sub" data-ws="projects">
@@ -106,7 +105,7 @@
             and a thumbnail. Mine went in <code>assets/dotfiles/markdots/</code>:
           </p>
 
-          <div class="terminal-mock" role="img" aria-label="Terminal showing the manifest.yaml from the pull request: author markart25, title markdots, a description of the Arch Linux Hyprland setup, a link to the markdots repo, wm Hyprland and tags Hyprland, Waybar and pywal16.">
+          <div class="terminal-mock" data-dust="mine" role="img" aria-label="Terminal showing the manifest.yaml from the pull request: author markart25, title markdots, a description of the Arch Linux Hyprland setup, a link to the markdots repo, wm Hyprland and tags Hyprland, Waybar and pywal16.">
             <div class="tm-bar"><span class="tm-title">unixporn-dots.github.io</span></div>
             <div class="tm-body"><span class="tm-prompt">$</span> cat assets/dotfiles/markdots/manifest.yaml
 author: markart25
@@ -140,8 +139,8 @@ tags: ['Hyprland', 'Waybar', 'pywal16']</div>
             this one. The rice itself, with the install guide, is on the <a href="/markdots/">markdots page</a>.
           </p>
 
-          <p>
-            <a class="ud-pr-link" href="https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62"
+          <p class="repo-link">
+            <a href="https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62"
                aria-label="View pull request #62 on GitHub">View the PR</a>
           </p>
         </article>

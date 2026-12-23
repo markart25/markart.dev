@@ -35,7 +35,8 @@
     .mf-ba-arrow { margin: 0 0 1.4rem; color: var(--muted); font-size: 0.9375rem; }
     .mf-timeline { margin: 1.3rem 0 2rem; padding: 0; list-style: none; }
     .mf-timeline li { position: relative; margin: 0; padding: 0.1rem 0 1.3rem 1.9rem; border-left: 2px solid var(--border-strong); }
-    .mf-timeline li:last-child { padding-bottom: 0; }
+    .mf-timeline li:last-child { padding-bottom: 0; border-image: linear-gradient(var(--border-strong) 0.8rem, transparent 0) 1; } /* the line goes from the first dot to the last */
+    .mf-timeline li:first-child { border-image: linear-gradient(transparent 0.8rem, var(--border-strong) 0) 1; }
     .mf-timeline li::before { content: ""; position: absolute; left: -8px; top: 0.4rem; width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
     .mf-timeline li.mf-pivot::before { box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--c); }
     .mf-tl-date { color: var(--muted-soft); font-size: 0.90625rem; }
@@ -219,6 +220,14 @@
                 markfolio stays online, pinned in time, as its older sibling.
               </p>
             </li>
+            <li>
+              <span class="mf-tl-date">22 Dec 2026 · 19:19</span>
+              <p class="mf-tl-title">New look: dust</p>
+              <p class="mf-tl-note">
+                The Hyprland-desktop look from the 14th makes way for one canvas of dust
+                that takes a new shape for every page: the “after” picture at the top.
+              </p>
+            </li>
           </ol>
 
           <!-- ====================================================== -->
@@ -248,7 +257,7 @@
                 </tr>
                 <tr>
                   <th scope="row">Build step</th>
-                  <td class="no">Yes — <code>astro build</code></td>
+                  <td class="no">Yes — <code class="nw">astro build</code></td>
                   <td class="yes">None — F5 and it's live</td>
                 </tr>
                 <tr>
@@ -258,7 +267,7 @@
                 </tr>
                 <tr>
                   <th scope="row">Domain</th>
-                  <td><code>markart25.github.io</code></td>
+                  <td><code>markart25.<wbr>github.io</code></td>
                   <td class="yes"><code>markart.dev</code></td>
                 </tr>
                 <tr data-dust="repos">
