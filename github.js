@@ -846,7 +846,7 @@ const DayPop = (() => {
     let left = fit(r.left + r.width / 2 - pw / 2);
     let top = g.bottom + 10;
     if (top + ph > innerHeight - m && g.top - ph - 10 >= m) top = g.top - ph - 10;
-    else if (top + ph > innerHeight - m) top = innerHeight - m - ph;
+    else if (top + ph > innerHeight - m) { top = innerHeight - m - ph; left = r.left - pw - m >= m ? r.left - pw - m : fit(r.right + m); } // a phone on its side: next to the square, not on it
     // a long one would hide the towers, and this day's is lit: over to the nearer side
     const room = window.Dust?.ok && window.Desk?.roomy?.() && window.Desk.homeRoom?.('activity');
     if (room && top < room.top + (room.bottom - room.top) * 0.7 && left < room.right && left + pw > room.left) {

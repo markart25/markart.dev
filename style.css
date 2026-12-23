@@ -641,6 +641,7 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 /* the picker stays see-through, so the colours can be seen changing behind it */
 .wp-overlay { background: none; align-items: flex-end; padding: 0; }
 .wp-overlay .win { width: 100%; max-height: 62vh; border-radius: 0; box-shadow: none; transform: translateY(100%); }
+@media (max-height: 30em) { .wp-overlay .win { max-height: 74vh; } } /* a phone on its side: a whole row, with its names */
 .wp-count { color: var(--muted-soft); }
 .wp-grid { list-style: none; margin: 0; padding: 0.4rem 1.2rem 0.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.4rem, 1fr)); gap: 0.9rem; overflow: auto; min-height: 0; }
 .wp-item { position: relative; display: grid; gap: 0.4rem; width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.875rem; font-weight: 500; text-align: left; cursor: pointer; transition: color 0.18s; }
@@ -707,7 +708,7 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 @media (pointer: coarse) {
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem) !important; }
   .doc-foot > span:last-child, .hello-hint, .launch-foot { display: none; } /* keyboard hints mean nothing here */
-  html:not(.desk) .tl-list li { line-height: 1.8; } .sol-link, .repo-page { padding-block: 4px; } /* room for a thumb */
+  html.desk .tl-list li { line-height: 1.5rem; } html:not(.desk) .tl-list li { line-height: 1.8; } .sol-link, .repo-page { padding-block: 4px; } /* room for a thumb */
 }
 /* Windows' high contrast: what says something with colour keeps its own */
 @media (forced-colors: active) {

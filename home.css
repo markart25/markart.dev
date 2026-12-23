@@ -10,6 +10,7 @@
 .t { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 7px; color: var(--c, var(--accent)); font-size: 0.96875rem; letter-spacing: -0.012em; line-height: 1.35; }
 .t-more { color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; letter-spacing: 0; text-decoration: none; }
 a.t-more:hover { color: var(--accent); }
+@media (pointer: coarse) { a:is(.t-more, .fetch-link) { position: relative; } a:is(.t-more, .fetch-link)::after { content: ""; position: absolute; inset: -12px -6px -6px; } } /* easier to hit than they look */
 /* the dust writes these two itself */
 .js:not(.no-dust, .no-words) .hello-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -505,6 +506,12 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 }
 @media (max-height: 50em) { .desk .prow { line-height: 1.25rem; } }
 @media (max-height: 43.75em) { .desk .ws-home:has(.term-on) .hello-lede-ru { display: none; } }
+@media (max-height: 43.75em) { .desk .fetch { padding: 4px 0; } .desk .fetch-top { margin-bottom: 4px; } } /* the prompt under it has to be on the screen */
+@media (min-height: 38.8125em) and (max-height: 43.75em) { /* all nine pages: the last one matters more than the line above them */
+  .desk .ws-elsewhere .in > .r-note { display: none; }
+  .desk .ew .rrow { padding: 3px 0; }
+}
+@media (max-height: 38.75em), (max-width: 77.5em) and (max-height: 42.5em) { .desk .about-body .currently { display: none; } } /* the first section says it too */
 @media (max-height: 42.5em) {
   .desk .ws-activity .side > .in > * + * { margin-top: 9px; }
   .desk .ws-activity .gn-grid { row-gap: 2px; }
@@ -516,4 +523,5 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .desk .pv-desc, .desk .pv-tags { margin-top: 10px !important; }
   .desk .pv .st { gap: 6px 22px; margin-top: 12px !important; }
   .desk .pv .go { margin-top: 12px; }
+  .desk .ew .r-more { display: none; } /* all nine pages, in one line each */
 }
