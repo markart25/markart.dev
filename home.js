@@ -489,12 +489,13 @@
   // a first visit gets one hello
   let seen = false;
   try { seen = localStorage.getItem('desk-welcomed') === '1'; localStorage.setItem('desk-welcomed', '1'); } catch {}
-  if (!seen && !Desk.arriveAt && Desk.roomy()) setTimeout(() => Desk.notify({
+  const hello = () => (Desk.overlayOpen() ? setTimeout(hello, 700) : Desk.notify({ // not on top of an open search
     app: 'markart.dev',
     title: 'welcome to markart.dev',
     body: matchMedia('(pointer: coarse)').matches ? 'swipe to go on, tap a name to open it.' : 'scroll to go on, drag a shape to turn it, press ? for every shortcut.',
     timeout: 9000,
-  }), 2600);
+  }));
+  if (!seen && !Desk.arriveAt && Desk.roomy()) setTimeout(hello, 2600);
 
   /* ------------------------------------------------------------------
      Since you were last here. The browser remembers when you last opened

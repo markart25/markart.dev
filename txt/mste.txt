@@ -4,15 +4,15 @@ mste
   https://markart.dev/mste/
 
   mste Python · curses · AUR · MIT A nano-style terminal text editor that
-  borrows its colours from your shell. Zero dependencies, around a thousand
-  lines of Python, and it retints itself the moment your ANSI palette
-  changes. View on GitHub AUR package Python curses AUR MIT ~1k LOC 0 deps
-  mark@mark ~/src/mste mste — hello.py UTF-8 · PY · 24 lines 1 # hello.py —
-  a tiny greeting 2 from sys import argv 3 4 def greet (name: str ) -> None:
-  5 print ( f"hello, {name}!" ) 6 7 if __name__ == "__m ain__": 8 name =
-  argv[ 1 ] if len (argv) > 1 else "world" 9 greet(name) hello.py · modified
-  Ln 7, Col 14 · spaces:4 · UTF-8 ^S Save ^X Exit ^W Where Is ^K Cut Line ^U
-  Paste ^O Write Out ^G Help
+  borrows its colours from your shell. Zero dependencies, under 800 lines of
+  Python, and it retints itself the moment your ANSI palette changes. View
+  on GitHub AUR package Python curses AUR MIT 775 lines 0 deps mark@mark
+  ~/src/mste mste — hello.py UTF-8 · PY · 24 lines 1 # hello.py — a tiny
+  greeting 2 from sys import argv 3 4 def greet (name: str ) -> None: 5
+  print ( f"hello, {name}!" ) 6 7 if __name__ == "__m ain__": 8 name = argv[
+  1 ] if len (argv) > 1 else "world" 9 greet(name) hello.py · modified Ln 7,
+  Col 14 · spaces:4 · UTF-8 ^S Save ^X Exit ^W Where Is ^K Cut Line ^U Paste
+  ^O Write Out ^G Help
 
 Why I built it
 --------------
@@ -38,7 +38,7 @@ What it does
   Five things, as well as I could make them: Nano-style keybindings covered
   Retints with the terminal palette live Save / Save As with unsaved-changes
   warning solid Incremental search (^W) good Cut / paste a line (^K / ^U)
-  line-only ~1k lines of Python 0 deps beyond stdlib 16 ANSI colour slots 2
+  line-only 775 lines of Python 0 deps beyond stdlib 16 ANSI colour slots 2
   files to read
 
 Keybindings cheat sheet

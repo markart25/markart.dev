@@ -186,7 +186,7 @@ html.desk.bare :is(.bar, .side, .year, .win-doc, .side > .in) { pointer-events: 
 .win-head { display: flex; align-items: center; gap: 0.75rem; color: var(--muted-soft); font: 400 0.8125rem/1.4 var(--font-mono); letter-spacing: 0; white-space: nowrap; }
 .wh-path { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .wh-right { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; }
-.win-btn { display: inline-flex; align-items: center; gap: 0.45rem; height: 32px; padding: 0 0.8rem; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 0.84375rem/1 var(--font-body); letter-spacing: -0.008em; text-decoration: none; cursor: pointer; transition: background-color 0.18s, color 0.18s; }
+.win-btn { display: inline-flex; align-items: center; gap: 0.45rem; height: 32px; white-space: nowrap; padding: 0 0.8rem; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 0.84375rem/1 var(--font-body); letter-spacing: -0.008em; text-decoration: none; cursor: pointer; transition: background-color 0.18s, color 0.18s; }
 .win-btn:hover { background: var(--surface-strong); }
 .win-btn svg { width: 13px; height: 13px; }
 .win-doc .win-close { background: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -610,11 +610,13 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 .li-desc .li-hit { font-weight: 600; }
 .launch-item[aria-selected="true"] .li-hit { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .launch-empty { padding: 0.6rem 0.7rem 1rem; color: var(--muted); }
-.launch-foot { display: flex; gap: 1.2rem; padding: 0.6rem 1.2rem; border-top: 1px solid var(--border); color: var(--muted-soft); font-size: 0.84375rem; }
+.launch-foot { display: flex; flex-wrap: wrap; white-space: nowrap; gap: 0 1.2rem; padding: 0.6rem 1.2rem; border-top: 1px solid var(--border); color: var(--muted-soft); font-size: 0.84375rem; }
 .keys-list { list-style: none; margin: 0; padding: 0 1.2rem 0.6rem; overflow: auto; }
 .keys-list li { display: flex; align-items: center; gap: 0.35rem; padding: 0.34rem 0; border-top: 1px solid var(--border); font-size: 0.9375rem; color: var(--muted); }
-.keys-list li span { margin-left: auto; }
+.keys-list li span { margin-left: auto; text-align: right; }
+.keys-list kbd { flex: none; }
 .keys-hint { margin: 0; padding: 0.3rem 1.2rem 1rem; color: var(--muted-soft); font-size: 0.84375rem; }
+.keys-code { letter-spacing: 0.14em; white-space: nowrap; }
 @media (max-height: 43.75em) { .overlay:not(.wp-overlay) { padding-top: 4vh; } html .overlay:not(.wp-overlay) .win { max-height: min(92vh, calc(var(--seen, 100vh) - 4vh - 10px)); } }
 
 /* the picker stays see-through, so the colours can be seen changing behind it */
@@ -634,7 +636,7 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 .wp-foot { display: flex; align-items: center; gap: 0.6rem; flex: none; padding: 0.7rem 1.2rem; border-top: 1px solid var(--border); }
 .wp-hint { margin-left: auto; color: var(--muted-soft); font-size: 0.84375rem; }
 @media (pointer: coarse) { .wp-hint, .wp-random kbd, .wp-share kbd { display: none; } }
-@media (max-width: 35em) { .wp-grid { grid-template-columns: repeat(2, 1fr); } .launch-item, .launch-item.launch-text { grid-template-columns: 4.6rem 1fr; row-gap: 0; } .li-desc { grid-column: 2; text-align: left; } .overlay:not(.wp-overlay) { padding-top: 58px; } html .overlay:not(.wp-overlay) .win { max-height: min(38rem, calc(var(--seen, 100vh) - 68px)); } } /* --seen: what the keyboard leaves */
+@media (max-width: 35em) { .wp-hint, .wp-foot kbd { display: none; } .wp-grid { grid-template-columns: repeat(2, 1fr); } .launch-item, .launch-item.launch-text { grid-template-columns: 4.6rem 1fr; row-gap: 0; } .li-desc { grid-column: 2; text-align: left; } .overlay:not(.wp-overlay) { padding-top: 58px; } html .overlay:not(.wp-overlay) .win { max-height: min(38rem, calc(var(--seen, 100vh) - 68px)); } } /* --seen: what the keyboard leaves */
 
 .lightbox { position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center; padding: 3rem; background: color-mix(in oklab, var(--bg) 90%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .lightbox.visible { opacity: 1; pointer-events: auto; cursor: zoom-out; }

@@ -686,11 +686,13 @@
     overlays.forEach((o) => o !== ov && closeOverlay(o));
     lastFocus = document.activeElement;
     ov.classList.add('visible');
+    notifyStack?.querySelectorAll('.notify').forEach((n) => n.click()); // a message would lie on top of it
   }
   function closeOverlay(ov) {
     if (!ov.classList.contains('visible')) return;
     ov.classList.remove('visible');
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    if (ov.contains(document.activeElement)) document.activeElement.blur(); // or the next key goes into a box you can't see
   }
   const openOverlayEl = () => overlays.find((o) => o.classList.contains('visible'));
 
@@ -896,7 +898,7 @@
           <li><kbd>g</kbd> <kbd>h</kbd> / <kbd>p</kbd> / <kbd>c</kbd><span>go home / projects / contact</span></li>
           <li><kbd>?</kbd><span>this sheet</span></li>
         </ul>
-        <p class="keys-hint">drag a shape to turn it. also try ↑↑↓↓←→←→BA</p>`);
+        <p class="keys-hint">drag a shape to turn it. also try <span class="keys-code">↑↑↓↓←→←→BA</span></p>`);
       keys.querySelector('.win-close').addEventListener('click', () => closeOverlay(keys));
     }
     openOverlay(keys);
