@@ -109,9 +109,12 @@
                 <li><b data-ms>–</b><span>to compute one step</span></li>
                 <li><b data-fps>–</b><span>steps per second, 60 at most</span></li>
               </ul>
+              <ul class="demo-stats" data-checks hidden></ul>
               <div class="demo-row">
                 <button class="demo-btn is-primary" type="button" data-bench>time it at 100 → 1,600 bodies</button>
+                <button class="demo-btn" type="button" data-test aria-pressed="false">two-body test</button>
               </div>
+              <p class="demo-note" data-test-note aria-live="polite" hidden></p>
               <div class="demo-bars" data-bars></div>
               <p class="demo-note" data-bench-note aria-live="polite">Each row doubles the bodies. If the cost really grows as n², each one should take about four times as long as the row above.</p>
             </div>
