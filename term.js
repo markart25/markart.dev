@@ -66,6 +66,11 @@
     out.append(p);
   }
   const link = (href, text) => Object.assign(make('a', 'term-link', text), { href });
+  function wordsLink(page, words, text, part = '') { // to these words on a page, lit up there, as from a search. part: the heading they are under
+    const a = link(`${page}#:~:text=${encodeURIComponent(words).replace(/-/g, '%2D')}`, text);
+    a.dataset.part = part;
+    return a;
+  }
   function dirLink(dir, text = `${dir}/`) { // goes to a section
     const a = link(`/#${dir}`, text);
     a.classList.add('term-dir');
@@ -270,7 +275,7 @@
     fortune() {
       const [text, from] = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
       line(text);
-      line(`    — ${from}`, 'dim');
+      line('    — ', 'dim').append(wordsLink(from, text, from));
     },
     cowsay(args, piped) { cowsay((args.join(' ') || piped || '').trim() || 'moo'); },
     snake,
@@ -759,14 +764,21 @@
           let a = Math.max(0, at - 36), b = Math.min(body.length, at + long + 44);
           if (a > 0) a = body.indexOf(' ', a) + 1;
           if (b < body.length) b = body.lastIndexOf(' ', b);
+          // the link takes the words around the match, and the next ones too if they are also further up
+          const from = body.lastIndexOf(' ', at) + 1, all = `${h} ${body}`.toLowerCase(), at0 = all.length - body.length + from;
+          let to = from, said = '';
+          do {
+            to = body.indexOf(' ', Math.max(to + 1, at + long));
+            said = body.slice(from, to < 0 ? body.length : to).replace(/[.,;:!?)”’"]+$/, '');
+          } while (to > 0 && all.indexOf(said.toLowerCase()) < at0);
           line('', 'term-grep').append(
-            make('span', 'tg-file', `${path}${h ? `:${h}` : ''}: `),
+            wordsLink(page.u, said, `${path}${h ? `:${h}` : ''}`, h), make('span', 'tg-file', ': '),
             `${a > 0 ? '…' : ''}${body.slice(a, at)}`, make('mark', '', body.slice(at, at + long)), `${body.slice(at + long, b)}${b < body.length ? '…' : ''}`,
           );
           shown++;
         }
       }
-      if (inPage) { files++; if (count) line(names ? path : `${path}: ${inPage}`); }
+      if (inPage) { files++; if (count) line().append(link(page.u, path), names ? '' : `: ${inPage}`); }
     }
     failed = !hits;
     if (!hits) return piping ? null : line(`grep: nothing matches “${q}”${where === pageText ? '' : ` in ${file.href}`}`, 'dim');
@@ -1200,6 +1212,7 @@
     const f = everything.find((x) => x.href === a.getAttribute('href'));
     // site pages open in place; anything else (a ?wall= share link) is a plain link
     if (f) { e.preventDefault(); openPage(f); }
+    else if (a.dataset.part != null) { e.preventDefault(); Desk.visit(a.href, { part: a.dataset.part }); }
   });
 
   function focusTerminal() {

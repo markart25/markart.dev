@@ -681,6 +681,9 @@ function dayPopup(wrapper, days) {
     pop.style.top = `${Math.max(m, top) / z}px`;
   }
 
+  // a repo's page here, as on /stats/: its row under projects knows it, or the page has its name
+  const pageOf = (name) => document.querySelector(`.prow[data-repo="${name}"]`)?.getAttribute('href') || Object.values(window.Desk?.SITE || {}).flat().find(([href]) => href.endsWith(`/${name}/`))?.[0];
+
   function fill(date, stats) {
     const day = byDate.get(date), row = (time, ...what) => el('li', null, el('time', null, time), ...what);
     const square = el('span', 'dp-sq'), x = el('button', 'dp-x', '×');
@@ -708,7 +711,8 @@ function dayPopup(wrapper, days) {
         });
         list.append(li);
       } else list.append(...last);
-      return el('div', 'dp-repo', extLink(`https://github.com/${repo}`, repo.replace('markart25/', ''), 'dp-rname'), list);
+      const name = repo.replace('markart25/', ''), href = pageOf(name), page = href ? [Object.assign(el('a', 'dp-page', 'page →'), { href, ariaLabel: `${name} page` })] : [];
+      return el('div', 'dp-repo', extLink(`https://github.com/${repo}`, name, 'dp-rname'), ...page, list);
     });
     if (commits.length) pop.append(el('div', 'dp-sec', el('p', 'dp-k', many(commits.length, 'commit')), ...blocks));
 

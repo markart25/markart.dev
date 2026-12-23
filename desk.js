@@ -505,7 +505,7 @@
       const sec = h.closest('section[id]');
       if (!h.id && sec && sec.querySelector('h2') === h) { h.id = sec.id; sec.removeAttribute('id'); idsBefore.add(h.id); }
       if (!h.id) {
-        const base = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
+        const base = (h.matches('span:first-child + h2') ? h.previousElementSibling : h).textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
         let id = base, n = 2;
         while (el.querySelector(`#${CSS.escape(id)}`)) id = `${base}-${n++}`;
         h.id = id;
@@ -1108,7 +1108,7 @@
     if (!walls) {
       walls = makeOverlay('Pick a wallpaper', `
         <div class="win-head"><span class="wh-path">~/wallpapers</span>
-          <span class="wh-right"><span class="wp-count">${W.list.length} wallpapers</span><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
+          <span class="wh-right"><a class="wp-count" href="/wallpapers/" title="Every wallpaper and its colours">${W.list.length} wallpapers →</a><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
         <ul class="wp-grid" role="list"></ul>
         <div class="wp-foot">
           <button class="win-btn wp-random" type="button"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>random <kbd>w</kbd></button>
@@ -1144,6 +1144,7 @@
       document.addEventListener('wallpaper-change', mark);
       walls.querySelector('.wp-random').addEventListener('click', () => W.reroll());
       walls.querySelector('.wp-share').addEventListener('click', copyWallLink);
+      walls.querySelector('.wp-count').addEventListener('click', () => closeOverlay(walls));
       // arrow keys move through the grid by its real column count
       grid.addEventListener('keydown', (e) => {
         const i = tiles.indexOf(document.activeElement), row = (b) => b.offsetTop;
@@ -1213,7 +1214,7 @@
       else if (ov === walls && plainKey && e.key === 'c') { e.preventDefault(); copyWallLink(); }
       else if (e.key === 'Tab') { // stays among its own buttons
         e.preventDefault();
-        const all = [...ov.querySelectorAll('button, input, [tabindex="0"]')].filter((b) => b.offsetWidth);
+        const all = [...ov.querySelectorAll('a[href], button, input, [tabindex="0"]')].filter((b) => b.offsetWidth);
         all[(all.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
       }
       return;

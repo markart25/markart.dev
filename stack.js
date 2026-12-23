@@ -50,7 +50,7 @@
       const a = document.createElement('a');
       a.className = 'tr-item';
       a.href = href;
-      const kind = href.startsWith('/research/') ? 'research' : href === '/solutions/' ? 'puzzles' : href.startsWith('http') ? 'github ↗\uFE0E' : 'project';
+      const kind = href.startsWith('/research/') ? 'research' : href === '/solutions/' ? 'puzzles' : href.startsWith('/resources/') ? 'guide' : href.startsWith('http') ? 'github ↗\uFE0E' : 'project';
       if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
       a.innerHTML = '<span class="tr-kind"></span><span class="tr-title"></span><span class="tr-note"></span>';
       a.children[0].textContent = kind;
