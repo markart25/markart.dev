@@ -29,9 +29,9 @@
   --well: rgba(0, 0, 0, 0.34); /* something sunk into the page: code, inputs */
 }
 :root {
-  --c0: #9db4ff; --c1: #9db4ff; --c2: #9db4ff; --c3: #9db4ff; --c4: #9db4ff; --ac: #9db4ff; --ac-dark: #9db4ff; --ac2-dark: #c4b5fd;
-  --d0: #9db4ff; --d1: #9db4ff; --d2: #9db4ff; --d3: #9db4ff; --d4: #9db4ff; /* the dark theme's five, for what stays dark in the light one */
-  --accent-r: 157; --accent-g: 176; --accent-b: 255; --accent-2-r: 196; --accent-2-g: 181; --accent-2-b: 253;
+  --c0: #54bed4; --c1: #6adabe; --c2: #81a7df; --c3: #91ebaf; --c4: #fa9eaf; --ac: #fa9eaf; --ac-dark: #fa9eaf; --ac2-dark: #6adabe; /* the first wallpaper's: all there is without JavaScript */
+  --d0: #54bed4; --d1: #6adabe; --d2: #81a7df; --d3: #91ebaf; --d4: #fa9eaf; /* the dark theme's five, for what stays dark in the light one */
+  --accent-r: 250; --accent-g: 158; --accent-b: 175; --accent-2-r: 106; --accent-2-g: 218; --accent-2-b: 190;
   --accent: var(--ac);
   --pal-2: var(--c1); --pal-4: var(--c3); --pal-6: var(--ac); /* confetti (effects.js) */
   --accent-2: rgb(var(--accent-2-r), var(--accent-2-g), var(--accent-2-b));
@@ -111,7 +111,9 @@ html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
 .desk.no-dust { --fade: var(--thick) 34%, var(--thin) 48% 54%, var(--thick) 68%; }
 .desk.no-dust:is(.reading, :has(> body:not(.home))) { --fade: var(--thin) 36%, var(--thick) 52%; }
 .no-dust body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--fade)), var(--picture, none) center / cover; }
-html:not(.js) :is(#dust, .bar button) { display: none; } /* they do nothing without it */
+html:is(.no-dust, :not(.js)) .for-dust { display: none; } /* what speaks of it, or needs it */
+html:not(.js) :is(#dust, .bar button, [data-launch], .doc-foot > span:last-child, .demo-head ~ *, .demo-head > span + span) { display: none; } /* they do nothing without it: of a demo there is one line, that says so */
+html:not(.js) .demo-head { padding-bottom: 0.8rem; }
 html:not(.js) .demo-head::after { content: "needs JavaScript"; color: var(--warn); }
 
 ::selection { background: var(--accent); color: var(--on-accent); }
@@ -763,6 +765,7 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
   :is(.bar-nav a[aria-current], .seg button[aria-pressed="true"], .launch-item[aria-selected="true"], .wgd-tabs .win-btn[aria-selected="true"]),
   :is(.prow, .doc-toc a, .ls-states li)::before, .cal-days [data-level] { forced-color-adjust: none; }
   .ent-heat span { color: CanvasText; }
+  .ck-k { position: relative; } /* above the black box that Windows puts behind the big clock */
   :is(.btn-primary, .btn-ghost, .demo-btn, .win-btn, .to-top, .lb-close, .overlay .win, .wg-dialog, .notify, .day-pop) { border: 1px solid; } /* their fill is gone */
   :is(.wp-item.is-current .wp-name, .wg-item.is-current .wg-name, .tool[aria-pressed="true"] .tool-name, .demo-btn[aria-pressed="true"]) { text-decoration: underline; } /* and so is the ring or line that marked these */
 }
@@ -801,18 +804,23 @@ html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) 
   }
   html, body, html.desk, html.desk body, html.desk .win-doc, html.desk .win-scroll { display: block; position: static; width: auto; height: auto; min-height: 0; overflow: visible; }
   .win-doc { padding: 0 !important; }
-  #dust, .bar, .skip-link, .doc-toc, .win-progress, .win-head .wh-right, .prev-next, .to-top, .notify-stack, .overlay, .lightbox, .year, .copy-btn, .win-doc::before, .ws::before, .no-dust body::before, .seg, .clog-more, .doc-foot > span:last-child { display: none !important; }
+  #dust, .bar, .skip-link, .doc-toc, .win-progress, .win-head .wh-right, .prev-next, .to-top, .notify-stack, .overlay, .lightbox, .year, .copy-btn, .win-doc::before, .ws::before, .no-dust body::before, .seg, .clog-more, .doc-foot > span:last-child, .reading main.home { display: none !important; }
+  .term-line, .tools-hint, .cr-act, .ck, #mail-form, #badges, .plist, .rlist, :is(.cta-row, .go) a:not([href^="http"]) { display: none !important; } /* only good on a screen */
+  .cta-row, .go { gap: 0 1.6rem; } :is(.cta-row, .go) a[href^="http"] { padding: 0; box-shadow: none; }
+  :is(.cta-row, .go) a[href^="http"]::after { content: "\a0" attr(href) !important; }
+  .pv { display: block !important; margin-top: 1.4rem !important; break-inside: avoid; } /* every project, not only the one that was chosen */
+  .st { grid-template-columns: repeat(4, 1fr) !important; } :is(.pv-title, .pv-q) { font-size: 1.5rem !important; }
   html.desk .ws { visibility: visible; opacity: 1; }
   html.desk .ws :is(.side, .side > .in, .pv.is-shown) { position: static; zoom: 1; width: auto; max-height: none; margin: 0; overflow: visible; visibility: visible; opacity: 1; mask: none; -webkit-mask: none; }
   html.desk .ws .side > .in > * { visibility: visible; }
   :is(.vc-bar, .hc-bar, .contrib-cell, .contrib-legend .cell, .demo-bar i, .fb-track, .stt-bars, .stt-lt, .m-bar, .gn-bar, .sc-bar, .ent-heat, .wg-sw, .md-palette) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* a chart is its colours */
   .side { padding: 0 0 1rem !important; background: none !important; }
-  .hello-title { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
+  .hello-title, #projects-heading { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
+  #projects-heading { font-size: 2.125rem; }
   .btn-primary, .btn-ghost, .demo-btn, .win-btn { background: none !important; color: #111 !important; box-shadow: inset 0 0 0 1px #999; }
   .mock-chat, .mock-chat *, .tp-screen span, .db-big-die, .mste-ed-title, .mste-ed-status, .vb-msgs li::before { background: none !important; color: #111 !important; } /* light words on a dark fill, and the fill isn't printed */
   img { opacity: 1 !important; }
   .px-prompt { max-height: none; break-inside: auto; } /* paper doesn't scroll, and it is longer than a sheet */
-  html:not(.desk) :is(.plist, .rlist) { flex-wrap: wrap; overflow: visible; }
   pre, .tm-body { white-space: pre-wrap; }
   h2, h3 { break-after: avoid; }
   pre, figure, tr, li { break-inside: avoid; }

@@ -28,6 +28,7 @@
     .os-pick:has([data-os]:not([data-os="mobile"], [hidden])) + p > .os-said { display: none; } /* the box above has just said it */
     .glare .demo-row { gap: 0.6rem 0.4rem; } /* the seven keys on one line */
     .glare .demo-btn { justify-content: center; } .glare [data-act="run"] { min-width: 4.4rem; }
+    @media (prefers-reduced-motion: reduce) { .for-dust { display: none; } } /* that eye stands still then */
   </style>
 </head>
 <body data-ws="projects">
@@ -184,7 +185,7 @@
             <li data-dust="lids veins"><strong>Rage.</strong> The lids squint, the veins flare, the tremor grows and glitches come more often.</li>
             <li><strong>Glitches.</strong> Whole rows get torn sideways and stray characters flicker in, changing about 24 times a second.</li>
           </ul>
-          <p>The eye made of dust on this page tracks, wanders and blinks by the same rules.</p>
+          <p class="for-dust">The eye made of dust on this page tracks, wanders and blinks by the same rules.</p>
 
           <h2>Controls</h2>
           <div class="compare-table">

@@ -53,6 +53,8 @@ a.t-more:hover { color: var(--accent); }
 html:not(.desk) .ws { position: relative; }
 html:not(.desk) .ws::before { content: ""; display: block; height: 44vh; height: 44svh; }
 html:not(.desk):is(.no-dust, :not(.js)) .ws::before { height: 5rem; }
+/* no JavaScript: what only it can fill in or answer is left out */
+html:not(.js) :is(.fetch-list div:has(#sys-uptime, #fetch-time), .term-line, .tools-hint, .js-copy .cr-act, .ck, .ws-activity .side-b, .ws-activity .side-r .in > div) { display: none; }
 html:not(.desk) .side { padding: 0 18px 1.8rem; background: var(--bg); transition: background-color 0.5s; }
 html:not(.desk) .side:first-of-type { padding-top: 1.6rem; background: linear-gradient(transparent, var(--bg) 3rem); }
 html:not(.desk) .side:last-of-type { padding-bottom: 3rem; background: linear-gradient(var(--bg) calc(100% - 3rem), transparent); }
@@ -463,8 +465,8 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .badge-strip a { line-height: 0; }
 .badge-strip a:focus-visible { outline-offset: -2px; } /* the strip cuts off what is outside */
 .badge-strip img { display: block; image-rendering: pixelated; height: 31px; border-radius: 2px; }
-.badge-strip-wrap.is-still { -webkit-mask-image: none; mask-image: none; }
-.is-still .badge-strip { flex-wrap: wrap; width: auto; will-change: auto; }
+:is(.is-still, html:not(.js) .badge-strip-wrap) { -webkit-mask-image: none; mask-image: none; }
+:is(.is-still, html:not(.js)) .badge-strip { flex-wrap: wrap; width: auto; will-change: auto; }
 .site-foot { color: var(--muted-soft); font-size: 0.84375rem; line-height: 1.45; text-wrap: balance; }
 .site-foot a { color: var(--muted); }
 

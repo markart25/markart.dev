@@ -3,6 +3,7 @@
 .desk .st-page { position: fixed; z-index: 20; top: var(--bar-h); right: 0; bottom: 0; width: min(48vw, 700px); padding: 1rem calc(var(--m) + 1vw) 2rem 1rem; overflow-y: auto; scrollbar-width: none; }
 html:not(.desk) .st-page { padding: 34vh 18px 3rem; padding-top: 34svh; background: linear-gradient(transparent 26svh, var(--bg) 40svh); min-height: 100svh; align-content: start; }
 html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; background: none; }
+html:not(.js) :is(.st-clock, .st-search, .st-help, #st-edit-btn) { display: none; }
 .st-page p { margin: 0; }
 
 .st-now { display: grid; gap: 1.2rem; }

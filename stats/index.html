@@ -26,6 +26,7 @@
   <style>
     /* only this page: the charts */
     .stats-offline { color: var(--muted); }
+    html:not(.js) #stats > :is(.stat-tiles, section) { display: none; }
     .chart { margin: 1.5rem 0 2.2rem; }
     .anchor > h2 + .chart { margin-top: 0.8rem; } .anchor > .stats-repos { margin-top: 0.3rem; } /* as close to their heading as a paragraph is */
     .chart-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; margin-bottom: 0.9rem; }
@@ -121,7 +122,7 @@
             <li><span class="st-num" id="st-streak">—</span><span class="st-lbl" id="st-streak-lbl">longest streak</span></li>
           </ul>
           <p class="stats-offline" id="stats-offline" hidden>The numbers couldn’t load just now. Try again in a bit.</p>
-          <noscript><p class="stats-offline">The charts on this page are drawn with JavaScript.</p></noscript>
+          <noscript><p class="stats-offline">The charts on this page are drawn with JavaScript. The same numbers are here <a href="/txt/stats.txt">as text</a>.</p></noscript>
 
           <section class="anchor" id="when">
             <h2>When I commit</h2>

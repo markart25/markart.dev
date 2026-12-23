@@ -192,7 +192,7 @@
       draw();
       sCount.textContent = done.toLocaleString('en-GB');
       if (!most || big.decisions > most.decisions) most = big;
-      if (document.documentElement.classList.contains('desk') && at === null && performance.now() - shown > 450) { grow(big.tree); shown = performance.now(); }
+      if (document.documentElement.classList.contains('desk') && at === null && performance.now() - shown > 450 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { grow(big.tree); shown = performance.now(); } // with less motion only the last one is drawn
       last = performance.now();
     }
     if (at === null) grow(most.tree);

@@ -19,6 +19,7 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **It has to show something true:** the number that was rolled, the days a bar counts.
 - **A finger taps instead.** Where the shape has scrolled away on a phone, a strip of it comes to the line you tapped, and goes when you scroll on.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
+- **What only makes sense with the dust** has the class `for-dust`, a sentence about it or a thing to try with it: without WebGL or JavaScript it is left out.
 - **A link shows where it goes.** Rest the pointer on one to another page and the dust becomes that page; leave it and the old shape comes back (big layout only). `data-dust` on the link lights a part of that shape, like the MacBook on `/uses/`.
 
 What a script can ask for:

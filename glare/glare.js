@@ -116,34 +116,39 @@
 
   let lastCells = null;
   let raf = 0, onScreen = true, running = !reduce.matches, until = 0; // until: a paused eye moves up to here
+  let answers = !running; // still because its visitor asked for less motion, not because it was paused: it moves when they do
   const moving = () => onScreen && !document.hidden && (running || t < until);
   function loop() {
     raf = 0;
+    if (until && t >= until && !running) { until = 0; t += 0.24; return draw(true); } // a blink takes 0.24 s: it doesn't stop with its lids half shut
     if (!moving()) return;
     draw();
     raf = requestAnimationFrame(loop);
   }
   const kick = () => { if (moving() && !raf) { last = fpsClock = performance.now(); frames = 0; raf = requestAnimationFrame(loop); } };
   function setRunning(on) {
-    running = on;
+    running = on; until = 0;
     $('[data-act="run"]').textContent = on ? 'pause' : 'run';
     kick();
   }
 
   /* ---------- input: the same controls as the terminal version ---------- */
+  const answer = (s) => { if (answers) { until = Math.max(until, t + s); kick(); } };
   const look = (e) => {
     const r = canvas.getBoundingClientRect();
     x.glare_mouse(((e.clientX - r.left) / r.width) * cols, ((e.clientY - r.top) / r.height) * rows, t);
+    answer(0.35);
   };
   canvas.addEventListener('pointermove', look);
   canvas.addEventListener('pointerdown', (e) => {
     look(e);
-    if (e.button === 2) x.glare_blink(t);
-    else if (e.button === 0 && e.pointerType === 'mouse') { x.glare_rage_held(1); canvas.setPointerCapture(e.pointerId); }
-    else if (e.button === 0) { clearTimeout(hold); hold = setTimeout(() => x.glare_rage_held(1), 300); } // a finger that stays: a quick one is a look or a scroll
+    if (e.button === 2) { x.glare_blink(t); answer(TAKES.blink); }
+    else if (e.button === 0 && e.pointerType === 'mouse') { held(1); canvas.setPointerCapture(e.pointerId); }
+    else if (e.button === 0) { clearTimeout(hold); hold = setTimeout(held, 300, 1); } // a finger that stays: a quick one is a look or a scroll
   });
   let hold = 0;
-  const calm = () => { clearTimeout(hold); x.glare_rage_held(0); };
+  const held = (on) => { x.glare_rage_held(on); answer(TAKES.rage); };
+  const calm = () => { clearTimeout(hold); held(0); };
   canvas.addEventListener('pointerup', calm);
   canvas.addEventListener('pointercancel', calm);
   canvas.addEventListener('lostpointercapture', calm);
@@ -157,7 +162,7 @@
     wider: () => x.glare_pupil(0.08),
     narrower: () => x.glare_pupil(-0.08),
     hud: () => { hudEl.hidden = !hudEl.hidden; },
-    run: () => setRunning(!running),
+    run: () => { answers = false; setRunning(!running); },
   };
   // paused, a new colour or a glitch shows on the frame as it is, and what takes time gets just that time
   const TAKES = { blink: 0.3, rage: 0.8, wider: 0.5, narrower: 0.5 };

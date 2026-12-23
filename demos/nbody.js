@@ -259,7 +259,12 @@
     outN.textContent = fmt(n);
     sPairs.textContent = fmt(n * n);
     sOff.textContent = '0.00%';
-    if (!running) sMs.textContent = sFps.textContent = '–'; // while it runs the next numbers are a moment away, and dragging the slider would keep them blank
+    if (!running) { // while it runs the next numbers are a moment away. Paused, a step is timed where it stands
+      let took = 0, k = 0;
+      for (const t0 = performance.now(); took < 8 && k < 2000; k++) { accelerations(); took = performance.now() - t0; }
+      sMs.textContent = took ? ms(took / k) : '–';
+      sFps.textContent = '–';
+    }
     draw();
   }
 
@@ -340,7 +345,7 @@
   addEventListener('resize', fit, { signal });
 
   size();
-  reset();
   setRunning(!reduce.matches);
+  reset();
   if (window.Share?.get('test') === 'on') showTest(true);
 })();
