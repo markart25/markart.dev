@@ -263,16 +263,20 @@ window.DustShapes = (() => {
     ], 1 - 0.87 * size);
   }
 
+  // “mark” as wide as its room, a few small words on it, `wide` of that width, and the wallpaper behind
+  function greeting(f, say, wide) {
+    const w = f.w * 0.93, mark = word('mark', w), hi = word(say, w * wide), top = f.y - 0.05 - mark.h / 2 + mark.xh;
+    return build([
+      [50, relief(0.85, -0.6, { ...f, h: mark.h * 1.15 })],
+      [41, letters(mark, f, w, f.x, f.y - 0.05)],
+      [7, letters(hi, f, w, f.x + w * (wide - 1) / 2 + 0.017, top + w * 0.012 + hi.h / 2)],
+    ], 0.06);
+  }
+
   const SHAPES = {
-    // these two are words: `f` is the room they have, { x, y, w } in dust units
-    hello(f) {
-      const w = f.w * 0.93, mark = word('mark', w), hi = word('hi, i’m', w * 0.36), top = f.y - 0.05 - mark.h / 2 + mark.xh;
-      return build([
-        [50, relief(0.85, -0.6, { ...f, h: mark.h * 1.15 })],
-        [41, letters(mark, f, w, f.x, f.y - 0.05)],
-        [7, letters(hi, f, w, f.x - w / 2 + w * 0.18 + 0.017, top + w * 0.012 + hi.h / 2)],
-      ], 0.06);
-    },
+    // these three are words: `f` is the room they have, { x, y, w } in dust units
+    hello: (f) => greeting(f, 'hi, i’m', 0.36),
+    '/start/': (f) => greeting(f, 'hi', 0.14),
     contact(f) {
       const w = f.w * 0.93, hi = word('say hi.', w);
       return build([
@@ -1110,12 +1114,13 @@ window.DustShapes = (() => {
     elsewhere() {
       const at = (p, x, y, z = 0) => [p[0] + x, p[1] + y, p[2] + z], hill = (x) => Math.max(0.35 - Math.abs(x + 0.3) * 0.9, 0.05 - Math.abs(x - 0.45) * 0.8) - 0.1;
       const row = (tall, w, d, step, floor) => { const i = upTo(tall.length); return at(shown(w, tall[i], d, 0.6), (i - (tall.length - 1) / 2) * step, tall[i] / 2 - floor); };
+      const mark = word('mark', 2.1);
       const SMALL = [ // now, uses, devices, shelf, start, stats, resources, solutions, wallpapers
         () => { const y = between(-1, 1), a = rnd() * TAU, k = rnd(), r = k < 0.3 ? 0.7 : k < 0.6 ? 0.06 + 0.56 * Math.abs(y) ** 0.8 : Math.sqrt(rnd()) * 0.5; return [Math.cos(a) * r, k < 0.3 ? Math.sign(y) * between(0.86, 1) : k < 0.6 ? y * 0.86 : -0.86 + rnd() * 0.6 * (1 - r / 0.52), Math.sin(a) * r, k < 0.6 ? 0.7 : 1.5]; },
         () => { if (rnd() > 0.62) return at(box(0.9, 0.2, 0.24, 0.3), 0.5, -0.6); const p = strand([-0.9, side() * 0.62, 0], [-0.15, 0, 0], 0.09); p[2] = between(-0.12, 0.12); return p; },
         () => { const k = rnd(); return k < 0.6 ? at(tilt(box(1.7, 1.1, 0.04, k < 0.3 ? 1 : 0), -0.24), 0, 0.2, -0.45) : at(box(1.7, 0.08, 0.95, 0.6), 0, -0.42, 0.1); },
         () => (rnd() < 0.25 ? at(shown(2, 0.1, 0.8, 0.7), 0, -0.85) : row([1.5, 1.1, 1.3], 0.46, 0.6, 0.54, 0.78)),
-        () => { const a = between(0.5, TAU - 0.5), b = rnd() * TAU, r = 0.78 + Math.cos(b) * 0.13; return rnd() < 0.78 ? [Math.sin(a) * r, Math.cos(a) * r, Math.sin(b) * 0.13] : [Math.cos(b) * 0.13, between(0.1, 1), Math.sin(b) * 0.13, 1.5]; },
+        () => { const [x, y] = mark(); return [x, y, between(-0.1, 0.1), 1.3]; }, // as on its page
         () => row([0.5, 1, 0.75, 1.7, 1.25], 0.3, 0.3, 0.42, 0.85),
         () => { const k = rnd(), u = k < 0.45 ? between(0.15, 0.85) : rnd(), v = k < 0.45 ? upTo(5) * 0.24 - 0.48 : k < 0.6 ? side() * 0.7 : between(-0.7, 0.7); return tilt([side() * u, Math.sin(u * 2.6) * 0.3 - 0.1, v], 0.85); },
         () => { const p = [between(-0.66, 0.66), between(-0.66, 0.66), between(-0.66, 0.66)], i = upTo(3); p[i] = 0.66; if (rnd() < 0.6) p[(i + 1 + upTo(2)) % 3] = upTo(4) * 0.44 - 0.66; return tilt(turn(p, -0.7), 0.4); },
@@ -1262,14 +1267,6 @@ window.DustShapes = (() => {
       for (const { kind } of things) group(shape, kind, things.filter((t) => t.kind === kind).map((t) => t.title)); // and by kind (book, manga, game)
       return shape;
     },
-    // a power button
-    '/start/'() {
-      return build([
-        [62, () => { const a = between(0.42, TAU - 0.42) + Math.PI / 2, b = rnd() * TAU, r = 0.1; dot(Math.cos(a) * (0.68 + Math.cos(b) * r), Math.sin(a) * (0.68 + Math.cos(b) * r), Math.sin(b) * r, 0.5 + Math.sin(a) * 0.45, 0.7 + Math.max(0, Math.sin(b)) * 0.7, 0.1); }],
-        [20, () => { const b = rnd() * TAU; dot(Math.cos(b) * 0.1, between(0.12, 0.86), Math.sin(b) * 0.1, 1, 0.8 + Math.max(0, Math.sin(b)) * 0.8, 0.2); }],
-        [12, () => { const a = rnd() * TAU, r = between(1.02, 1.3); dot(Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.12, rnd(), 0.5, 0.1); }],
-      ]);
-    },
     // a puzzle cube, its top layer turning. A piece of it for each solution on the page: eight round
     // the middle layer, then the bottom one, then the top
     '/solutions/'() {
@@ -1406,7 +1403,7 @@ window.DustShapes = (() => {
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph } = what); },
     ready: (name) => {
-      const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
+      const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];
     },
   };

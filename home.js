@@ -256,14 +256,29 @@
   main.addEventListener('click', (e) => {
     const row = plain(e) && e.target.closest('.prow');
     if (!row || row.hasAttribute('aria-current')) return; // the chosen one opens its page (desk.js)
-    if (!Desk.noPointer(e)) e.preventDefault(); // and so does any other by Enter or a screen reader, which wouldn't say what a first press shows
+    if (!(mouse && Desk.roomy()) && !Desk.noPointer(e)) e.preventDefault(); // a finger's first tap only chooses. A mouse has seen what it is, and Enter or a screen reader wouldn't say what a first press shows
     choose(steps.findIndex((s) => s.row === row));
   });
+  // Point at a name and it is chosen. The mouse itself has to move there: the wheel and the arrow keys take
+  // the names along under one at rest. And it stays a moment, so that one on its way to the links on the right doesn't
+  let mouse = null, still = [0, 0], aim = 0, aimed = null; // mouse: where it is, null after a finger. still: where it was at the last wheel or key
+  main.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    mouse = [e.clientX, e.clientY];
+    const row = Desk.roomy() && !e.buttons && Math.hypot(mouse[0] - still[0], mouse[1] - still[1]) > 6 ? e.target.closest('.prow') : null;
+    if (row === aimed) return;
+    aimed = row;
+    clearTimeout(aim);
+    if (row) aim = setTimeout(() => { if (!busy()) show(steps.findIndex((s) => s.row === row)); }, 70);
+  }, { passive: true });
+  main.addEventListener('pointerleave', () => { clearTimeout(aim); aimed = null; });
+  addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') mouse = null; }, { passive: true, capture: true });
+  for (const by of ['wheel', 'keydown']) addEventListener(by, () => { still = mouse || still; clearTimeout(aim); aimed = null; }, { passive: true, capture: true });
   main.querySelectorAll('.prow').forEach((r) => r.addEventListener('focus', () => { if (Desk.roomy() && r.matches(':focus-visible')) show(steps.findIndex((s) => s.row === r)); }));
   // "play it": the command it names, typed into the terminal
   main.querySelectorAll('[data-type]').forEach((a) => a.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); Desk.toType = a.dataset.type; Desk.typeIn?.(); }));
-  // rest on a project's name and it says what it is
-  main.querySelectorAll('.plist .prow, .tl-list a').forEach((a) => { a.title = main.querySelector(`.plist .prow[href="${a.getAttribute('href')}"] .pr-desc`)?.textContent || ''; });
+  // rest on a name in the timeline and it says what it is
+  main.querySelectorAll('.tl-list a').forEach((a) => { a.title = main.querySelector(`.plist .prow[href="${a.getAttribute('href')}"] .pr-desc`)?.textContent || ''; });
   // the keys named under the buttons work with the mouse too
   main.querySelector('.hello-hint').addEventListener('click', (e) => {
     const key = e.target.closest('[data-key]')?.dataset.key;

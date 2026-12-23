@@ -283,7 +283,7 @@
   /* ------------------------------------------------------------------
      The shape: where it goes in the window, and how big
      ------------------------------------------------------------------ */
-  const WORDS = new Set(['hello', 'contact']); // drawn to fit the room, with the wallpaper across the whole window
+  const WORDS = new Set(['hello', 'contact', '/start/']); // drawn to fit the room, with the wallpaper across the whole window
   const SOLID = new Set(['about', 'surface', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
