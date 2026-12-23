@@ -664,7 +664,7 @@
     about: () => mul(rx(0.62), ry(facing)),
     activity: terrain,
     '/stats/': terrain,
-    elsewhere: (t) => mul(rx(0.42), ry(t * 0.16)),
+    elsewhere: sway(0.2, 0, 0.42, 0.18),
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
     '/tennis/': (t) => mul(rx(t * 0.35), ry(t * 0.5)),
     '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),

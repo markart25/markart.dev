@@ -1095,29 +1095,25 @@ window.DustShapes = (() => {
         }],
       ]);
     },
-    // its nine pages, joined up
+    // ~ and the nine pages in it, in the order they are listed: each is a small copy of its own shape
     elsewhere() {
-      const n = 9,
-        at = (i) => {
-          const a = (i / n) * TAU;
-          return [Math.cos(a) * 0.9, Math.sin(a * 2) * 0.28, Math.sin(a) * 0.9];
-        };
+      const line = (z, ...p) => { const i = Math.floor(rnd() * (p.length - 1)), q = strand([...p[i], 0], [...p[i + 1], 0], 0.09); q[2] = between(-z, z); return q; };
+      const at = (p, x, y, z = 0) => [p[0] + x, p[1] + y, p[2] + z], hill = (x) => Math.max(0.35 - Math.abs(x + 0.3) * 0.9, 0.05 - Math.abs(x - 0.45) * 0.8) - 0.1;
+      const SMALL = [ // now, uses, devices, shelf, start, stats, resources, solutions, wallpapers
+        () => { const y = between(-1, 1), a = rnd() * TAU, k = rnd(), r = k < 0.3 ? 0.7 : k < 0.6 ? 0.06 + 0.56 * Math.abs(y) ** 0.8 : Math.sqrt(rnd()) * 0.5; return [Math.cos(a) * r, k < 0.3 ? Math.sign(y) * between(0.86, 1) : k < 0.6 ? y * 0.86 : -0.86 + rnd() * 0.6 * (1 - r / 0.52), Math.sin(a) * r, k < 0.6 ? 0.7 : 1.5]; },
+        () => (rnd() < 0.62 ? line(0.12, [-0.9, 0.62], [-0.15, 0], [-0.9, -0.62]) : at(box(0.9, 0.2, 0.24, 0.3), 0.5, -0.6)),
+        () => { const k = rnd(); return k < 0.6 ? at(tilt(box(1.7, 1.1, 0.04, k < 0.3 ? 1 : 0), -0.24), 0, 0.2, -0.45) : at(box(1.7, 0.08, 0.95, 0.6), 0, -0.42, 0.1); },
+        () => { const i = Math.floor(rnd() * 4), h = [1.5, 1.1, 1.3, 0][i]; return i > 2 ? at(shown(2, 0.1, 0.8, 0.7), 0, -0.85) : at(shown(0.46, h, 0.6, 0.6), i * 0.54 - 0.54, h / 2 - 0.78); },
+        () => { const a = between(0.5, TAU - 0.5), b = rnd() * TAU, r = 0.78 + Math.cos(b) * 0.13; return rnd() < 0.78 ? [Math.sin(a) * r, Math.cos(a) * r, Math.sin(b) * 0.13] : [Math.cos(b) * 0.13, between(0.1, 1), Math.sin(b) * 0.13, 1.5]; },
+        () => { const i = Math.floor(rnd() * 5), h = [0.5, 1, 0.75, 1.7, 1.25][i]; return at(shown(0.3, h, 0.3, 0.6), i * 0.42 - 0.84, h / 2 - 0.85); },
+        () => { const k = rnd(), u = k < 0.45 ? between(0.15, 0.85) : rnd(), v = k < 0.45 ? Math.floor(rnd() * 5) * 0.24 - 0.48 : k < 0.6 ? (rnd() < 0.5 ? -0.7 : 0.7) : between(-0.7, 0.7); return tilt([rnd() < 0.5 ? -u : u, Math.sin(u * 2.6) * 0.3 - 0.1, v], 0.85); },
+        () => { const p = [between(-0.66, 0.66), between(-0.66, 0.66), between(-0.66, 0.66)], i = Math.floor(rnd() * 3); p[i] = 0.66; if (rnd() < 0.6) p[(i + 1 + Math.floor(rnd() * 2)) % 3] = Math.floor(rnd() * 4) * 0.44 - 0.66; return tilt(turn(p, -0.7), 0.4); },
+        () => { const k = rnd(), x = between(-0.92, 0.92), p = ball(0.13, 0); return k < 0.4 ? box(2, 1.34, 0.1, 1) : k < 0.5 ? [p[0] + 0.45, p[1] + 0.32, 0, 1.5] : [x, between(-0.6, hill(x)), 0]; },
+      ], n = SMALL.length, spots = SMALL.map((_, i) => { const a = i / n * TAU, x = Math.sin(a), y = Math.cos(a), z = Math.sin(a * 2) * 0.2; return [[x * 0.82, y * 0.82, z], [x * 0.3, y * 0.3, 0], [x * 0.56, y * 0.56, z * 0.7]]; });
       return build([
-        [54, () => {
-          const i = (rnd() * n) | 0,
-            p = ball(0.105, 0.55),
-            c = at(i);
-          dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], i / (n - 1), 1.15, 0.1);
-        }],
-        [26, () => {
-          const i = (rnd() * n) | 0,
-            j = (i + 1 + ((rnd() * 4) | 0)) % n;
-          dot(...strand(at(i), at(j), 0.002), i / (n - 1), 0.45);
-        }],
-        [16, () => {
-          const p = ball(0.24, 0.2);
-          dot(...p, 0.8, 0.9, 0.1);
-        }],
+        ...SMALL.map((small, i) => [9, () => { const p = small(), c = spots[i][0]; dot(c[0] + p[0] * 0.2, c[1] + p[1] * 0.2, c[2] + p[2] * 0.2, (i + 1) % 5 / 4, p[3] || 1, 0.1); }]), // coloured as its line in the list
+        [6, () => { const i = Math.floor(rnd() * n); dot(...strand(spots[i][1], spots[i][2], 0.003), (i + 1) % 5 / 4, 0.7); }],
+        [6, () => { const k = between(-1, 1), a = rnd() * TAU, r = 0.025; dot(k * 0.16 + Math.cos(a) * r, Math.sin(k * 3.6) * -0.055 + Math.sin(a) * r, between(-0.05, 0.05), 0.5 + k * 0.5, 1.2, 0.15); }],
       ]);
     },
     /* ---------- the pages under elsewhere/ ---------- */
@@ -1155,37 +1151,43 @@ window.DustShapes = (() => {
         [5, () => { piece = named('window'); dot(between(-0.95, 0.95), 0.53 + fuzz() * 0.004, between(-0.07, 0.07), 0.6, 1, 0.1); }],
       ]);
     },
-    // a laptop, a second one behind it, and the tower
+    // two laptops, the tower, and a third laptop on the shelf above
     '/devices/'() {
-      const laptop = (name, s, x, z, a, colour) => {
-        const put = ([px, py, pz]) => { const q = turn([px * s, (py + 0.54) * s - 0.54, pz * s], a); return [q[0] + x, q[1], q[2] + z]; };
+      // what is open on a screen, as [left, top, wide, high]: a bar over tiles, and a window over a panel
+      const TILES = [[-0.5, 0.66, 1, 0.025], [-0.5, 0.6, 0.49, 0.53], [0.02, 0.6, 0.48, 0.25], [0.02, 0.32, 0.48, 0.25]], PLASMA = [[-0.5, 0.1, 1, 0.05], [-0.34, 0.59, 0.68, 0.4]];
+      const laptop = (name, s, x, z, a, colour, open) => {
+        const co = Math.cos(a) * s, si = Math.sin(a) * s, put = ([px, py, pz]) => [px * co + pz * si + x, (py + 0.54) * s - 0.54, pz * co - px * si + z];
+        const up = Math.cos(0.24), back = Math.sin(0.24), screen = (px, py, pz) => put([px, py * up + pz * back - 0.5, pz * up - py * back - 0.34]); // it leans back
         return () => {
           const k = rnd();
           piece = named(name);
-          if (k < 0.45) { const p = box(1.1, 0.7, 0.02, 0.6), q = tilt([p[0], p[1] + 0.35, p[2]], -0.24); dot(...put([q[0], q[1] - 0.5, q[2] - 0.34]), colour, 1.05, 0.1); }
-          else if (k < 0.62) { const q = tilt([between(-0.5, 0.5), between(0.05, 0.65), 0.02], -0.24); dot(...put([q[0], q[1] - 0.5, q[2] - 0.34]), colour + 0.1, 0.4 + 0.5 * (Math.floor(q[1] * 14) % 2), 0.05); }
-          else if (k < 0.85) { const p = box(1.1, 0.045, 0.72, 0.7); dot(...put([p[0], p[1] - 0.52, p[2]]), colour - 0.1, 0.8, 0.05); }
+          if (k < 0.25) { const p = box(1.1, 0.7, 0.02, 0.85); dot(...screen(p[0], p[1] + 0.35, p[2]), colour, 1.05, 0.1); }
+          else if (k < 0.62) {
+            const [l, t, w, h] = open[Math.floor(rnd() * open.length)], row = Math.floor(rnd() * h / 0.05), edge = h < 0.06 || rnd() < 0.4, p = edge ? box(w, h, 0, 1) : [(rnd() * (0.3 + (row * 7 + open.length) % 5 * 0.13) - 0.46) * w, h / 2 - 0.05 - row * 0.05 + fuzz() * 0.009, 0];
+            dot(...screen(p[0] + l + w / 2, p[1] + t - h / 2, 0.02), edge ? colour + 0.15 : 0.95, edge ? 0.9 : 1.2, 0.05);
+          }
+          else if (k < 0.85) { const p = shown(1.1, 0.045, 0.72, 0.6); dot(...put([p[0], p[1] - 0.52, p[2]]), colour - 0.1, 0.8, 0.05); }
           else dot(...put([(Math.floor(rnd() * 12) - 5.5) * 0.085 + fuzz() * 0.03, -0.49, -0.22 + Math.floor(rnd() * 4) * 0.095 + fuzz() * 0.03]), 0.9, 1, 0.1);
         };
       };
-      const at = ([x, y, z]) => [x + 0.9, y - 0.02, z - 0.4];
+      const at = ([x, y, z]) => [x + 0.82, y - 0.02, z - 0.32];
       return build([
-        [36, laptop('main-laptop', 0.92, -0.14, 0.1, 0.2, 0.75)],
-        [18, laptop('macbook-air', 0.58, -0.93, 0.34, 0.42, 0.35)],
-        [21, () => { piece = named('gaming-pc'); dot(...at(box(0.44, 1.04, 0.86, 0.75)), 0.5, 0.95, 0.1); }],
+        [38, laptop('main-laptop', 0.92, -0.05, 0.1, 0.2, 0.75, TILES)],
+        [18, laptop('macbook-air', 0.58, -0.79, 0.38, 0.42, 0.35, PLASMA)],
+        [21, () => { piece = named('gaming-pc'); const p = shown(0.44, 1.04, 0.64, 0.4); dot(...at(p), 0.5, p[0] < 0.22 ? 0.95 : 0.6, 0.1); }],
         // its fans: a ring, a hub and seven blades with room between them, or they look like a loudspeaker's
         [8, () => {
           piece = named('gaming-pc');
           const k = rnd(), r = k < 0.34 ? 0.165 + fuzz() * 0.006 : k < 0.4 ? Math.sqrt(rnd()) * 0.035 : Math.sqrt(between(0.003, 0.021)), s = rnd() < 0.5 ? 0.22 : -0.22;
           const a = k < 0.4 ? rnd() * TAU : (Math.floor(rnd() * 7) + rnd() * 0.45) / 7 * TAU + r * 6;
-          dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.44]), 1, k < 0.4 ? 1.5 : 1.1, 0.1);
+          dot(...at([Math.cos(a) * r, s + Math.sin(a) * r, 0.33]), 1, k < 0.4 ? 1.5 : 1.1, 0.1);
         }],
         // the home server: lid shut, on its shelf
-        [9, () => { piece = named('home-server'); const lid = rnd() < 0.5, p = box(0.62, lid ? 0.018 : 0.036, 0.42, 0.7); dot(p[0] - 0.52, p[1] + (lid ? 0.655 : 0.608), p[2] - 0.35, 0.65, 1, 0.1); }],
-        [5, () => { piece = named('home-server'); const p = box(0.86, 0.02, 0.5, 0.7); dot(p[0] - 0.52, p[1] + 0.57, p[2] - 0.35, 0.3, 0.75, 0.05); }],
-        [3, () => { piece = named('home-server'); const x = rnd() < 0.5 ? -0.84 : -0.2, foot = [x, 0.34, -0.58]; dot(...strand(foot, rnd() < 0.4 ? [x, 0.56, -0.58] : [x, 0.56, -0.2], 0.005), 0.3, 1, 0.05); }], // what holds the shelf up
-        [1, () => { piece = named('home-server'); const p = ball(0.014, 0.2); dot(p[0] - 0.27, p[1] + 0.608, p[2] - 0.13, 1, 2, 0.3); }],
-        [6, () => dot(between(-1.2, 1.2), -0.56, between(-0.9, 0.7), 0.1, 0.3)],
+        [9, () => { piece = named('home-server'); const lid = rnd() < 0.5, p = shown(0.86, lid ? 0.022 : 0.045, 0.56, 0.6); dot(p[0] - 0.4, p[1] + (lid ? 0.662 : 0.612), p[2] - 0.35, 0.65, 1, 0.1); }],
+        [5, () => { piece = named('home-server'); const p = shown(1.1, 0.03, 0.64, 0.6); dot(p[0] - 0.4, p[1] + 0.565, p[2] - 0.35, 0.3, 0.75, 0.05); }],
+        [3, () => { piece = named('home-server'); const x = rnd() < 0.5 ? -0.82 : 0.02, foot = [x, 0.32, -0.66]; dot(...strand(foot, rnd() < 0.4 ? [x, 0.55, -0.66] : [x, 0.55, -0.14], 0.005), 0.3, 1, 0.05); }], // what holds the shelf up
+        [1, () => { piece = named('home-server'); const p = ball(0.014, 0.2); dot(p[0] - 0.05, p[1] + 0.612, p[2] - 0.06, 1, 2, 0.3); }],
+        [6, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); dot(Math.cos(a) * r * 1.15, -0.56, Math.sin(a) * r * 0.75 - 0.1, 0.1, 0.3); }],
       ]);
     },
     // a shelf of books, one of them leaning
@@ -1210,13 +1212,14 @@ window.DustShapes = (() => {
           lines.forEach((l, n) => { g.fillStyle = tint(0, 1); g.fillText(l, W / 2, H / 2 + (n - (lines.length - 1) / 2) * px * 1.02); });
         }, 1100);
         x += w + 0.035 * k;
-        return { ...it, w, h, d, at, title, colour: [0.55, 0.95, 0.25, 0.75][i % 4], tip: i === shelf.length - 1 ? lean : 0 };
+        const after = shelf[i + 1] ? (SIZES[shelf[i + 1].kind] || GAME)[1] : 0; // how much of its right side the next one hides
+        return { ...it, w, h, d, at, title, after, colour: [0.55, 0.95, 0.25, 0.75][i % 4], tip: i === shelf.length - 1 ? lean : 0 };
       });
-      const put = (t, p, ...rest) => { const q = roll([p[0], p[1], p[2]], t.tip); piece = named(t.name); dot(q[0] + t.at + t.tip * 0.62, q[1] - 0.52 + t.tip * 0.02, q[2], ...rest); };
+      const put = (t, p, ...rest) => { const q = t.tip ? roll(p, t.tip) : p; piece = named(t.name); dot(q[0] + t.at + t.tip * 0.62, q[1] - 0.52 + t.tip * 0.02, q[2], ...rest); };
       const shape = build([
         ...things.map((t) => [40 / things.length * (t.w * t.h / 0.35) ** 0.5, () => { const [u, v] = t.title(); put(t, [v, t.h / 2 - u, t.d / 2 + 0.012], t.colour, 1.7, 0.12); }]), // read from the top down
-        ...things.map((t) => [40 / things.length, () => { const p = box(t.w, t.h, t.d, 0.62); put(t, [p[0], p[1] + t.h / 2, p[2]], t.colour, p[2] > t.d / 2 - 0.01 ? 0.85 : 0.5, 0.05); }]),
-        [15, () => { const p = box(1.94, 0.07, 0.8, 0.7); dot(p[0], p[1] - 0.555, p[2], 0.3, 0.85, 0.05); }],
+        ...things.map((t) => [40 / things.length, () => { const p = shown(t.w, t.h, t.d, 0.45), top = p[1] === t.h / 2; if (p[0] === t.w / 2 && !top && p[1] + t.h / 2 < t.after) { p[0] = between(-p[0], p[0]); p[2] = t.d / 2; } put(t, [top && t.kind !== 'game' ? (Math.round(p[0] / t.w * 14) / 14 + fuzz() * 0.012) * t.w : p[0], p[1] + t.h / 2, p[2]], t.colour, top ? 1.1 : p[2] === t.d / 2 ? 0.75 : 0.5, 0.05); }]), // the pages show on top of a book
+        [15, () => { const p = shown(1.94, 0.07, 0.8, 0.7); if (p[2] < 0.3 && Math.abs(p[0]) < wide * k / 2) { p[1] = between(-0.035, 0.035); p[2] = 0.4; } dot(p[0], p[1] - 0.555, p[2], 0.3, 0.85, 0.05); }],
       ]);
       // and by kind (book, manga, game). It is drawn later, so the numbers are given out here
       const { names } = shape;
@@ -1238,13 +1241,13 @@ window.DustShapes = (() => {
       return build([
         [92, () => {
           const f = Math.floor(rnd() * 6), axis = f % 3, side = f < 3 ? 1 : -1, u = Math.floor(rnd() * 3) - 1, v = Math.floor(rnd() * 3) - 1;
-          const edge = rnd() < 0.42, half = s * 0.45;
+          const edge = rnd() < 0.2, half = s * 0.44;
           let a = between(-half, half), b = between(-half, half);
           if (edge) { if (rnd() < 0.5) a = rnd() < 0.5 ? -half : half; else b = rnd() < 0.5 ? -half : half; }
           const p = [0, 0, 0];
           p[axis] = side * s * 1.5; p[(axis + 1) % 3] = u * s + a; p[(axis + 2) % 3] = v * s + b;
           const c = (u * 2 + v * 5 + f * 3 + 20) % 7 < 2 ? colours[(f + 2) % 6] : colours[f];
-          dot(...p, c, edge ? 1.5 : 0.72, edge ? 0.2 : 0.05, p[1] > s * 0.5 ? 1 : 0);
+          dot(...p, c, edge ? 1.4 : 1, edge ? 0.2 : 0.1, p[1] > s * 0.5 ? 1 : 0);
         }],
       ]);
     },
@@ -1335,6 +1338,14 @@ window.DustShapes = (() => {
     },
   };
   SHAPES['/stats/'] = SHAPES.activity;
+  // a box you can't see through: what would be on its back, underside or left goes to the front, top and right
+  function shown(w, h, d, edges) {
+    const p = box(w, h, d, edges);
+    if (p[2] === -d / 2 && p[1] !== h / 2 && p[0] !== w / 2) p[2] = d / 2;
+    if (p[1] === -h / 2 && p[2] !== d / 2 && p[0] !== w / 2) p[1] = h / 2;
+    if (p[0] === -w / 2 && p[2] !== d / 2 && p[1] !== h / 2) p[0] = w / 2;
+    return p;
+  }
 
   return {
     N,
