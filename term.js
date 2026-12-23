@@ -409,6 +409,7 @@
     // stats.json goes back to the first day but has no levels: they follow the last year's
     for (const [date, count] of stats?.history || []) days.set(date, { count, level: steps.find((d) => d.count >= count)?.level ?? 4 });
     for (const d of recent) if (d.count || !days.has(d.date)) days.set(d.date, d);
+    days.from = recent[0]?.date ?? '9'; // the heatmap has nothing before this
     return days;
   }));
 
@@ -435,7 +436,7 @@
       first.setUTCFullYear(year); last.setUTCFullYear(year, m, 0); // Date.UTC would take 26 for 1926
       for (let n = 1; n <= last.getUTCDate(); n++) {
         const date = `${String(year).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(n).padStart(2, '0')}`, d = days.get(date), count = d?.count || 0;
-        const cell = grid.appendChild(document.createElement(count ? 'a' : 'span'));
+        const there = count && date >= days.from, cell = grid.appendChild(document.createElement(there ? 'a' : 'span'));
         cell.textContent = n;
         if (n === 1) cell.style.gridColumnStart = (first.getUTCDay() + 6) % 7 + 1;
         if (date === today) cell.className = 'cal-today';
@@ -444,6 +445,7 @@
         if (!best || count > best.count) best = { date, count };
         cell.dataset.level = d.level;
         cell.title = `${count} contribution${count === 1 ? '' : 's'}`;
+        if (!there) continue;
         cell.setAttribute('aria-label', `${n} ${title}: ${cell.title}`);
         cell.href = '/#activity';
         cell.dataset.day = date;
@@ -453,7 +455,7 @@
     }
     out.appendChild(box);
     const when = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
-    line(!days.size ? 'no colours: the contributions did not load' : !total ? 'nothing on GitHub then' : `${total} contribution${total === 1 ? '' : 's'} on ${active} day${active === 1 ? '' : 's'}${active > 1 ? `, most on ${when(best.date)} (${best.count})` : ''}. pick a day to see it`, 'dim');
+    line(!days.size ? 'no colours: the contributions did not load' : !total ? 'nothing on GitHub then' : `${total} contribution${total === 1 ? '' : 's'} on ${active} day${active === 1 ? '' : 's'}${active > 1 ? `, most on ${when(best.date)} (${best.count})` : ''}${box.querySelector('a') ? '. pick a day to see it' : ''}`, 'dim');
     scrollDown();
   }
 
@@ -470,8 +472,8 @@
       const c = document.querySelector(`.contrib-cell[data-date="${day}"]`), r = c?.getBoundingClientRect(), at = r && `${r.top | 0} ${r.left | 0}`;
       still = r?.width && at === was ? still + 1 : 0;
       was = at;
-      if (still < 8 && performance.now() - t0 < 2500) return requestAnimationFrame(look);
-      if (!r?.width) return; // from before the year on the heatmap
+      if (still < 8 && performance.now() - t0 < (r?.width ? 2500 : 1100)) return requestAnimationFrame(look);
+      if (!r?.width) return window.Dust?.hold?.([day]); // the line graph has no squares, but the towers are there
       if (r.top < 70 || r.bottom > innerHeight - 20) c.scrollIntoView({ block: 'center', behavior: 'instant' });
       c.click();
     })();
