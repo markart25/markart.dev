@@ -588,7 +588,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .wg-sw code { margin-left: 0.4rem; padding: 0; background: none; color: var(--muted); }
 .wg-acts { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .wg-acts .win-btn { padding: 0 0.56rem; font-size: 0.8125rem; }
-.wg-dialog { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); padding: 1.1rem 1.2rem; border: 0; border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--text); }
+.wg-dialog { width: min(40rem, calc(100vw - 2rem)); max-height: calc(var(--seen, 100vh) - 4rem); padding: 1.1rem 1.2rem; border: 0; border-radius: var(--radius-lg); background: var(--bg-elev); color: var(--text); }
 .wg-dialog::backdrop { background: color-mix(in oklab, var(--bg) 66%, transparent); }
 /* it comes and goes like the search box, where the browser can do that */
 .wg-dialog, .wg-dialog::backdrop { opacity: 0; transition: opacity 0.18s, transform 0.35s var(--ease-out), display 0.18s allow-discrete, overlay 0.18s allow-discrete; }
@@ -672,6 +672,9 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 .keys-hint { margin: 0; padding: 0.3rem 1.2rem 1rem; color: var(--muted-soft); font-size: 0.84375rem; }
 .keys-code { letter-spacing: 0.14em; white-space: nowrap; }
 @media (max-height: 43.75em) { .overlay:not(.wp-overlay) { padding-top: 4vh; } html .overlay:not(.wp-overlay) .win { max-height: min(92vh, calc(var(--seen, 100vh) - 4vh - 10px)); } }
+
+/* until --seen is measured (desk.js): 100vh on a phone is the window without the browser's bars, and the end of a tall pop-up would lie under them */
+@supports (height: 100dvh) { html { --seen: 100dvh; } }
 
 /* the picker stays see-through, so the colours can be seen changing behind it */
 .wp-overlay { background: none; align-items: flex-end; padding: 0; }

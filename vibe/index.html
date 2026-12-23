@@ -178,20 +178,20 @@
                       <option value="inf">until I stop it</option>
                     </select>
                   </label>
-                  <label class="demo-field" data-for="timer"><span>how long</span><input class="demo-input" data-dur type="text" value="2h" size="8" spellcheck="false"></label>
+                  <label class="demo-field" data-for="timer"><span>how long</span><input class="demo-input" data-dur type="text" value="2h" size="8" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
                   <label class="demo-field" data-for="clock" hidden><span>until</span><input class="demo-input" data-time type="time" value="18:30"></label>
-                  <label class="demo-field" data-for="cmd" hidden style="flex:1"><span>command</span><input class="demo-input" data-cmd type="text" value="make build" spellcheck="false"></label>
-                  <label class="demo-field" data-for="pid" hidden><span>PID or name</span><input class="demo-input" data-pid type="text" value="cargo" size="10" spellcheck="false"></label>
+                  <label class="demo-field" data-for="cmd" hidden style="flex:1"><span>command</span><input class="demo-input" data-cmd type="text" value="make build" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+                  <label class="demo-field" data-for="pid" hidden><span>PID or name</span><input class="demo-input" data-pid type="text" value="cargo" size="10" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
                 </div>
                 <div class="demo-row vb-row">
                   <label class="demo-field"><span>screen</span><select class="demo-input" data-screen><option value="">as in my config</option><option value="on">keep it on</option><option value="off">let it turn off</option></select></label>
                   <label class="demo-field" data-for="timer clock claude cmd pid"><span>when it ends</span><select class="demo-input" data-end><option value="">as in my config</option><option value="nothing">do nothing</option><option value="sleep">sleep</option><option value="lock">lock</option></select></label>
                   <label class="demo-field"><span>stop below battery %</span><input class="demo-input" data-battery type="text" inputmode="numeric" size="4" placeholder="15"></label>
-                  <label class="demo-field" data-for="timer clock"><span>warn before the end</span><input class="demo-input" data-warn type="text" size="6" placeholder="5m" spellcheck="false"></label>
-                  <label class="demo-field" data-for="claude" hidden><span>wait after Claude exits</span><input class="demo-input" data-grace type="text" size="6" placeholder="2m" spellcheck="false"></label>
+                  <label class="demo-field" data-for="timer clock"><span>warn before the end</span><input class="demo-input" data-warn type="text" size="6" placeholder="5m" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+                  <label class="demo-field" data-for="claude" hidden><span>wait after Claude exits</span><input class="demo-input" data-grace type="text" size="6" placeholder="2m" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
                 </div>
                 <div class="demo-row vb-row">
-                  <label class="demo-field" style="flex:1"><span>phone alerts (ntfy URL)</span><input class="demo-input" data-push type="text" placeholder="https://ntfy.sh/your-topic" spellcheck="false"></label>
+                  <label class="demo-field" style="flex:1"><span>phone alerts (ntfy URL)</span><input class="demo-input" data-push type="text" placeholder="https://ntfy.sh/your-topic" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
                   <label class="demo-field vb-check" data-for="timer clock claude pid inf"><input type="checkbox" data-headless> <span>no TUI</span></label>
                 </div>
                 <div class="vb-out"><code data-out>vibe 2h</code><button class="demo-btn primary" type="button" data-copy>copy</button></div>

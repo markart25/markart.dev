@@ -12,6 +12,9 @@
   // Pictures fade in once they are there (style.css). Here, so none stays invisible if a later script doesn't arrive
   for (const ev of ['load', 'error']) document.addEventListener(ev, (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('loaded'); }, true);
 
+  // An iPhone makes a phone link of any number that could be one, like the 0.0000000234 on /tennis/. None here is
+  document.head.append(Object.assign(document.createElement('meta'), { name: 'format-detection', content: 'telephone=no' }));
+
   // Two layouts. On a screen with room for it (`desk`), the home page is a set
   // of scenes that fill the window and a page opens beside the dust; otherwise
   // everything is one scrolling column with the dust above it.

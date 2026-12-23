@@ -451,6 +451,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .mf-row:focus-within .mf-k { color: var(--accent); }
 .mf-input { width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; line-height: 1.5; resize: none; outline: none; }
 .mf-input::placeholder { color: var(--muted-soft); opacity: 1; }
+.mf-msg { align-items: start; } /* Firefox takes the last line of a textarea for its baseline */
 .mf-msg .mf-input { field-sizing: content; min-height: 4.5em; max-height: clamp(4.5em, 24vh, 13.5em); } /* three lines, more as you write */
 .mf-row:has(textarea) { border-bottom: 1px solid var(--border); }
 .mf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-top: 14px; }
