@@ -459,7 +459,7 @@
   // the words are drawn to fit a room that is only known once their section is up, so only their pictures are fetched early
   const warm = (name) => { if (WORDS.has(name)) { needs(name).catch(() => {}); return; } if (!shapes.has(name) && has(name)) needs(name).then(() => { if (!made(name) && ready(name)) return grow(name, () => new Promise((go) => later((d) => go(Math.max(1, Math.min(8, d?.timeRemaining() ?? 4))), { timeout: 1200 }))); }).catch(() => {}); };
 
-  document.addEventListener('colours', () => { readColours(); shapes.delete('/unixporn-dots/'); growing.delete('/unixporn-dots/'); if (scene) upload(true); stir(); }); // in light its dark parts are the ink
+  document.addEventListener('colours', () => { readColours(); for (const k of ['/unixporn-dots/', PICTURE]) { shapes.delete(k); growing.delete(k); } if (scene) upload(true); stir(); }); // pictures: in light their dark parts are the ink
   document.addEventListener('theme-change', () => { ground = [...groundTo]; }); // with the words on it, not after them
   document.addEventListener('wallpaper-change', () => getWall().then(async () => {
     const at = scene;

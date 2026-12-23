@@ -169,26 +169,28 @@ window.DustShapes = (() => {
   let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
-  // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
+  // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there.
+  // On a light page a framed one is printed: what is dark or colourful is the ink
   function relief(dim = 1, z = -0.55, clear, size) {
-    const { d, w, h } = wall, tones = [];
+    const { d, w, h } = wall, tones = [], print = size && document.documentElement.dataset.theme === 'light';
     for (let i = 0; i < w * h * 4; i += 388) tones.push(light(d, i));
     tones.sort((a, b) => a - b);
     const lo = tones[Math.floor(tones.length * 0.03)] / 255, hi = Math.max(lo + 0.15, tones[Math.floor(tones.length * 0.96)] / 255);
     const wide = size ? size[0] / 2 : Math.max(aspect(), w / h) * 1.34, high = size ? size[1] / 2 : wide * h / w;
     return () => {
-      let i, l;
+      let i, l, k;
       do {
         i = Math.floor(rnd() * w * h) * 4;
         l = Math.max(0, Math.min(1, (light(d, i) / 255 - lo) / (hi - lo)));
-      } while (rnd() > (size ? 0.5 : 0.16) + l);
+        k = print ? Math.min(1, Math.max(1 - l, (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 110)) : l;
+      } while (rnd() > (print ? 0.12 : size ? 0.5 : 0.16) + k);
       const px = (i / 4) % w, py = Math.floor(i / 4 / w);
       const x = (px + rnd() - w / 2) / w * 2 * wide, y = -(py + rnd() - h / 2) / h * 2 * high;
       const away = clear ? Math.max((Math.abs(x / 1.17 - clear.x) - clear.w / 2) / 0.25, (Math.abs(y / 1.17 - clear.y) - clear.h / 2) / 0.2) : 1;
       // its own colour, a little stronger than in the picture
-      const rgb = [d[i], d[i + 1], d[i + 2]], grey = (rgb[0] + rgb[1] + rgb[2]) / 3, lift = Math.min(3.2, (0.22 + l * 0.7) * 255 / Math.max(12, grey));
+      const rgb = [d[i], d[i + 1], d[i + 2]], grey = (rgb[0] + rgb[1] + rgb[2]) / 3, lift = print ? 1 + 22 / Math.max(22, grey) : Math.min(3.2, (0.22 + l * 0.7) * 255 / Math.max(12, grey));
       const own = rgb.reduce((sum, v) => (sum << 8) | Math.max(0, Math.min(255, Math.floor((grey + (v - grey) * 1.45) * lift))), 0);
-      dot(x, y, z + (l - 0.5) * (size ? 0.42 : 0.7) - (away < 1 ? 0.25 : 0), 0, dim * (0.7 + l * 0.9) * (0.2 + 0.8 * Math.max(0, Math.min(1, away))), 0.7 + l * 0.7, 0, own);
+      dot(x, y, z + (l - 0.5) * (size ? 0.42 : 0.7) - (away < 1 ? 0.25 : 0), 0, print ? 1 : dim * (0.7 + l * 0.9) * (0.2 + 0.8 * Math.max(0, Math.min(1, away))), 0.7 + k * 0.7, 0, own);
     };
   }
 
