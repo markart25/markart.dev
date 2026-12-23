@@ -437,7 +437,7 @@
   /* ---------- cal: laid out like the real one (weeks from Monday), each day in
      the heatmap's colour. A day the heatmap has opens its popup there. ---------- */
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const getDays = () => Promise.all([getStats(), soon(fetch('/contributions.json').then((r) => (r.ok ? r.json() : null)).catch(() => null))]).then(([stats, year]) => {
+  const getDays = () => Promise.all([getStats(), soon((window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json').then((r) => (r.ok ? r.json() : null))).catch(() => null))]).then(([stats, year]) => {
     const recent = year?.contributions || [], steps = recent.filter((d) => d.count).sort((a, b) => a.count - b.count), days = new Map();
     // stats.json goes back to the first day but has no levels: they follow the last year's
     for (const [date, count] of stats?.history || []) days.set(date, { count, level: steps.find((d) => d.count >= count)?.level ?? 4 });
@@ -904,8 +904,9 @@
       if (!D?.ok || location.pathname !== '/') return;
       Desk.homeShape = felt ? 'table' : ''; // and still there when you come back to this section
       if (!felt) { if (D.info().scene === 'table') D.show('hello'); return; }
-      D.remake('table', { hand: felt });
+      const laid = D.remake('table', { hand: felt });
       await D.show('table');
+      await laid;
       D.hold(felt?.won || felt?.turn || null, 0.4);
     });
   }

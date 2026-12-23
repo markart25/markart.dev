@@ -321,7 +321,7 @@
   /* ------------------------------------------------------------------
      A year of commits along the bottom, from /contributions.json
      ------------------------------------------------------------------ */
-  if (year) fetch('/contributions.json', { cache: 'no-cache' }).then((r) => r.json()).then(({ contributions: days, total }) => {
+  if (year) Desk.file('/contributions.json').then(({ contributions: days, total }) => {
     const top = Math.max(1, ...days.map((d) => d.count)), W = days.length;
     const bars = days.map((d, i) => { const h = d.count ? Math.max(1.5, Math.sqrt(d.count / top) * 36) : 1; return `<rect x="${i + 0.12}" y="${(36 - h).toFixed(1)}" width=".76" height="${h.toFixed(1)}"/>`; }).join('');
     const say = year.querySelector('.year-say'), sum = `${total?.lastYear ?? days.reduce((s, d) => s + d.count, 0)} GitHub contributions in the last 12 months`;
@@ -455,7 +455,7 @@
   // a line of tags breaks after a dot, never before one
   main.querySelectorAll('.pv-tags').forEach((p) => { const t = p.firstChild; if (t?.data) t.data = t.data.replaceAll(' ·', '\u00a0·'); });
   // when each page last changed, after its tags
-  fetch('/updated.json').then((r) => r.json()).then((updated) => {
+  Desk.file('/updated.json').then((updated) => {
     main.querySelectorAll('.pv-when[data-page]').forEach((el) => {
       const day = updated[el.dataset.page];
       if (!day) return;
@@ -556,7 +556,7 @@
   (async () => {
     const since = window.Desk?.since || '';
     if (!since) { // first visit: nothing to compare with, but remember what was seen
-      fetch('/updated.json').then((r) => r.json()).then((u) => window.Desk?.sawUpdated?.(u)).catch(() => {});
+      Desk.file('/updated.json').then((u) => window.Desk?.sawUpdated?.(u)).catch(() => {});
       return;
     }
     let announce = false;
@@ -567,7 +567,7 @@
     const seen = window.Desk?.seenUpdated;
     const [stats, updated] = await Promise.all([
       (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)),
-      fetch('/updated.json').then((r) => r.json()).catch(() => ({})),
+      Desk.file('/updated.json').catch(() => ({})),
     ]);
     const when = new Date(`${sinceDay}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     const fresh = {}; // repo → commits since the last visit

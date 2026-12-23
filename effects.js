@@ -80,7 +80,8 @@ function initLightbox(root) {
     last = img;
     box.classList.remove('real');
     const big = box.querySelector('img'), about = img.closest('figure')?.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim();
-    big.src = img.currentSrc || img.src;
+    big.src = img.currentSrc || img.src; // the page may only have its small copy (srcset): the whole one takes its place when it is here
+    if (big.src !== img.src) { const whole = new Image(); whole.onload = () => { if (last === img) big.src = whole.src; }; whole.src = img.src; }
     big.alt = img.alt || '';
     box.querySelector('.lb-about').textContent = [all.length > 1 && `${all.indexOf(img) + 1} of ${all.length}`, about].filter(Boolean).join(' · ');
   };

@@ -10,7 +10,7 @@
   host.innerHTML = '<p class="demo-note">loading the list…</p>';
   let rows;
   try { rows = await (await fetch('/solutions/index.json')).json(); }
-  catch { host.textContent = 'could not load the list'; return; }
+  catch { host.textContent = 'could not load the list'; host.style.minHeight = 0; document.getElementById('sol-stats')?.remove(); return; }
   if (signal?.aborted) return;
   host.textContent = '';
   const groups = new Map();

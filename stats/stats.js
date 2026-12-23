@@ -13,7 +13,7 @@
   };
 
   const load = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [stats, contribs] = await Promise.all([window.Desk?.stats?.() ?? load('/stats.json'), load('/contributions.json')]);
+  const [stats, contribs] = await Promise.all([window.Desk?.stats?.() ?? load('/stats.json'), window.Desk?.file?.('/contributions.json').catch(() => null) ?? load('/contributions.json')]);
   if (signal?.aborted) return;
   if (!stats) $('stats-offline').hidden = false;
   if (!stats && !contribs) return;

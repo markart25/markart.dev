@@ -407,9 +407,10 @@
     const list = [WORDS.has(name) ? document.fonts.load('800 100px Onest').catch(() => {}) : fonts()]; // the first thing you see waits for nothing it doesn't use
     if (FROM_WALL.includes(name)) list.push(getWall());
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
-    if (name === 'activity' || name === '/stats/') list.push(load('days', () => fetch('/contributions.json').then((r) => r.json()).then((d) => use({ days: d.contributions }))));
+    if (name === 'activity' || name === '/stats/') list.push(load('days', () => (window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json').then((r) => r.json())).then((d) => use({ days: d.contributions }))));
     if (name === '/unixporn-dots/') list.push(load('shot', () => pixels('/projects/thumbs/unixporn-dots.webp').then((shot) => use({ shot }))));
-    if (READS[name]) list.push(load(name, () => fetch(name).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => use(READS[name](new DOMParser().parseFromString(html, 'text/html'))))));
+    // the page that is open is read as it stands; another one is fetched
+    if (READS[name]) list.push(load(name, () => (document.querySelector('link[rel="canonical"]')?.href.endsWith(name) ? Promise.resolve(document) : fetch(name).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => new DOMParser().parseFromString(html, 'text/html'))).then((doc) => use(READS[name](doc)))));
     return Promise.all(list);
   };
 
@@ -424,7 +425,7 @@
     if (!ready(name)) { name = 'none'; asked = null; }
     if (!first && !made(name)) { // the old shape stays in motion until the new one is ready
       const want = asked;
-      await grow(name, between(() => asked === want));
+      do await grow(name, between(() => asked === want)); while (asked === want && !stopped && !made(name)); // again if what it is made from changed on the way
       if (asked !== want || stopped) return;
     }
     if (name !== scene) { if (peeked) { peeked = null; shapes.delete('/wallpapers/'); } if (heldFor !== name) held = null; glow = glowTo = 0; die.throws = []; die.rest = 0; drop = null; }
@@ -438,6 +439,19 @@
     if (!glowTo && held) light(...held);
     settle(first);
     if (first) { first = false; startedAt = performance.now(); if (trial) age = 9; loop = requestAnimationFrame(frame); }
+  }
+  // made from something new, between frames like any other. A page that closes puts its own back: that waits until it is shown again
+  async function remake(name, what) {
+    use(what);
+    if ('masses' in what) crowded = !!what.masses;
+    if (scene !== name) { shapes.delete(name); return; }
+    const was = shapes.get(name);
+    lacking.add(name);
+    while (asked === name && shapes.get(name) === was) await grow(name, between(() => asked === name));
+    if (asked !== name || scene !== name || stopped) return;
+    lacking.delete(name);
+    upload(true);
+    settle(false);
   }
   const later = window.requestIdleCallback || ((f) => setTimeout(f, 30));
   // the words are drawn to fit a room that is only known once their section is up, so only their pictures are fetched early
@@ -835,7 +849,7 @@
     ok: true,
     has, names, show, warm, settle, light, peek,
     bodies,
-    remake: (name, what) => { use(what); if ('masses' in what) crowded = !!what.masses; shapes.delete(name); if (scene === name) { upload(true); settle(false); } }, // made from something new
+    remake,
     hold: (list, rest) => { held = list && [list, rest]; heldFor = asked; if (!pointedAt || !list) light(list, rest); }, // stays lit while nothing is pointed at
     roll: (list) => { die.throws = [...list]; if (die.rest > 0 && !die.now) die.rest = 0; stir(); },
     drop: (blocked) => { if (calm.matches) return; drop = { blocked, t: performance.now() }; jump = 1; },

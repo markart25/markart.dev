@@ -624,7 +624,7 @@
     // "updated <date>" in the footer, from /updated.json: the day the page's own
     // content last changed in git (tools/site/build.mjs)
     const foot = el.querySelector('.doc-foot');
-    if (foot) fetch('/updated.json').then((r) => (r.ok ? r.json() : {})).then((d) => {
+    if (foot) file('/updated.json').then((d) => {
       const day = d[clean(p.path).replace(/\/?$/, '/')];
       if (!day) return;
       const span = document.createElement('span'), t = document.createElement('time');
@@ -1272,8 +1272,13 @@
   const stats = () => (statsP ||= fetch('/stats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
     .then((s) => { try { if (s?.generated) localStorage.setItem('seen-build', s.generated); } catch {} return s; }));
 
+  // the same for /contributions.json and /updated.json; one that failed is asked for again
+  const files = {};
+  const file = (path) => (files[path] ||= fetch(path, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path}: ${r.status}`))))
+    .catch((e) => { delete files[path]; throw e; }));
+
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
-    since, sinceData, seenUpdated, sawUpdated, stats,
+    since, sinceData, seenUpdated, sawUpdated, stats, file,
     reduceMotion, roomy, zoom, wide, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
     SITE: { PROJECTS, RESEARCH, PAGES },
     visit, markSection, sectionIn, stay, slips,

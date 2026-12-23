@@ -24,7 +24,7 @@ let FEED_EVENTS = [];
     new Promise((done) => setTimeout(done, 8000)),
   ]);
   // the graph and the numbers don't wait for GitHub
-  const contribs = await fetch('/contributions.json', { cache: 'no-cache' }).then(json).catch(() => null);
+  const contribs = await (window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json', { cache: 'no-cache' }).then(json)).catch(() => null);
   const stats = contribs?.contributions?.length ? null : await STATS;
   const days = contribs?.contributions?.length ? contribs.contributions : stats?.history?.length ? yearFrom(stats) : null;
   STATS.then((s) => buildNums(days && { contributions: days }, s));
@@ -174,8 +174,8 @@ const LineGraph = (() => {
     return e;
   };
   const fmt = (n) => n.toLocaleString('en-GB');
-  const date = (iso, opts) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...opts });
-  const DM = { day: 'numeric', month: 'short' }, MY = { month: 'short', year: 'numeric' };
+  const dates = (o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }), date = (iso, how) => how.format(new Date(`${iso}T12:00:00Z`));
+  const DM = dates({ day: 'numeric', month: 'short' }), MY = dates({ month: 'short', year: 'numeric' }), WDM = dates({ weekday: 'short', day: 'numeric', month: 'short' });
   const many = (n, what) => `${fmt(n)} ${what}${n === 1 ? '' : 's'}`;
 
   let days = [], stats = null, view = 'heat', range = 'year', frame = 0, shown = null, parts = null;
@@ -211,7 +211,7 @@ const LineGraph = (() => {
       return { pts, text: `${many(n, 'contribution')} over the last year · ${rate(n / pts.length)} a week · busiest week ${fmt(best.value)}, from ${best.label}` };
     }
     const list = days.slice(-Number(range)), n = total(list);
-    const pts = list.map((d) => ({ value: d.count, dust: [d.date], label: date(d.date, DM), tip: `${date(d.date, { weekday: 'short', ...DM })} · ${many(d.count, 'contribution')}` }));
+    const pts = list.map((d) => ({ value: d.count, dust: [d.date], label: date(d.date, DM), tip: `${date(d.date, WDM)} · ${many(d.count, 'contribution')}` }));
     const best = top(pts);
     const name = range === '90' ? '3 months' : `${range} days`;
     return { pts, text: `${many(n, 'contribution')} over the last ${name} · ${rate(n / list.length)} a day${n ? ` · peak ${fmt(best.value)} on ${best.label}` : ''}` };
@@ -573,9 +573,13 @@ const titleOf = (e) => told(
   e.payload?.issue?.title || '');
 function told(title) { return title === 'markart25' ? '' : title; } // a pull request opened without a title gets the branch's name
 
-const ukDate = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
-const stamp = (d) => d.toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const clock = (d) => d.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
+// made once: toLocaleDateString() makes a new one each time, which for a year of squares held a phone up for a moment
+const inUK = (lang, o) => new Intl.DateTimeFormat(lang, { timeZone: 'Europe/London', ...o });
+const UK_DAY = inUK('en-CA'), UK_STAMP = inUK('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), UK_CLOCK = inUK('en-GB', { hour: '2-digit', minute: '2-digit' });
+const DAY_NAME = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const ukDate = (iso) => UK_DAY.format(new Date(iso));
+const stamp = (d) => UK_STAMP.format(d);
+const clock = (d) => UK_CLOCK.format(d);
 
 const repoLink = (name) => {
   const a = document.createElement('a');
@@ -709,7 +713,7 @@ function buildFeed(events) {
 
 // "Sun 14 Dec 2026" for a YYYY-MM-DD (the date itself, no timezone shift)
 function dayName(date) {
-  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
+  return DAY_NAME.format(new Date(`${date}T12:00:00Z`)).replace(',', '');
 }
 
 const DayPop = (() => {

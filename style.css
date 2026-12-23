@@ -593,6 +593,9 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 /* ---------- /solutions/ ---------- */
 .sol-stats { margin: 1.5rem 0 0.5rem !important; }
 .sol-stats b { font-variant-numeric: normal; }
+/* room for what a script is about to fetch, so nothing jumps when it comes */
+.js #sol-stats[hidden] { display: grid !important; visibility: hidden; }
+.js #sol-list:not(:has(details)), .js .wg:empty { min-height: 100vh; }
 .sol { border-top: 1px solid var(--border); scroll-margin-top: 1.4rem; }
 html:not(.desk) .sol { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .sol summary { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; cursor: pointer; list-style: none; }
