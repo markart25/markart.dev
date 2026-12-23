@@ -206,7 +206,7 @@
   }
 
   // the title, and what a share button reads: these change with the page
-  const HEAD = [['link[rel="canonical"]', 'href'], ['meta[name="description"]', 'content'], ['meta[property="og:url"]', 'content']];
+  const HEAD = [['link[rel="canonical"]', 'href'], ['meta[name="description"]', 'content'], ...['url', 'title', 'description', 'image'].map((p) => [`meta[property="og:${p}"]`, 'content'])];
   const headOf = (d) => [d.title, ...HEAD.map(([q, a]) => d.querySelector(q)?.getAttribute(a))];
   const setHead = ([title, ...v]) => { document.title = title; HEAD.forEach(([q, a], i) => { if (v[i]) document.querySelector(q)?.setAttribute(a, v[i]); }); };
   let homeHead = home && headOf(document);

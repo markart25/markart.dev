@@ -5,42 +5,50 @@
 <title>og card</title>
 <!-- Template for the 1200×630 link-preview images in /og/: the page's own shape
      in dust, with its title beside it. Drawn by tools/og/build.mjs; not part of
-     the site. -->
+     the site. Chats show it 300 to 500 px wide, so every word has to be read at
+     a third of its size. -->
 <link rel="stylesheet" href="/style.css">
 <script src="/theme.js"></script>
 <style>
   html, body { width: 1200px; height: 630px; min-height: 0; overflow: hidden; }
-  .text { position: fixed; z-index: 2; left: 628px; right: 56px; top: 0; bottom: 34px; display: flex; flex-direction: column; justify-content: center; }
-  .tags { color: var(--accent); font-size: 23px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; }
-  h1 { margin: 14px 0 0; font-size: 104px; font-weight: 700; letter-spacing: -0.055em; line-height: 0.96; text-wrap: balance; }
-  .desc { margin: 24px 0 0; color: var(--text); opacity: 0.82; font-size: 27px; line-height: 1.38; letter-spacing: -0.018em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .url { position: fixed; z-index: 2; left: 48px; bottom: 36px; font-size: 27px; font-weight: 600; letter-spacing: -0.03em; }
+  #dust { filter: brightness(1.3); } /* made that small, thin lines of dots grow dim */
+  .text { position: fixed; z-index: 2; left: 620px; right: 40px; top: 0; bottom: 34px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { margin: 0; font-size: 112px; font-weight: 700; letter-spacing: -0.055em; line-height: 0.96; text-wrap: balance; }
+  .desc { margin: 26px 0 0; font-size: 33px; line-height: 1.3; letter-spacing: -0.022em; text-wrap: pretty; }
+  .desc.what { font-size: 43px; line-height: 1.18; letter-spacing: -0.032em; text-wrap: balance; }
+  .desc::first-letter { text-transform: uppercase; }
+  .tags { margin: 26px 0 0; color: var(--accent); font-size: 29px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.3; white-space: nowrap; }
+  .url { position: fixed; z-index: 2; left: 44px; bottom: 34px; font-size: 30px; font-weight: 600; letter-spacing: -0.03em; }
   .url b { color: var(--accent); font-weight: 600; }
   .nb { white-space: nowrap; }
 </style>
 </head>
 <body>
-<div class="text"><div class="tags"></div><h1></h1><p class="desc"></p></div>
+<div class="text"><h1></h1><p class="desc"></p><p class="tags"></p></div>
 <div class="url"></div>
 <script src="/dust/shapes.js"></script>
 <script src="/dust/dust.js"></script>
 <script>
-  Dust.room(() => ({ left: 36, top: 24, right: 604, bottom: 536 }));
+  Dust.room(() => ({ left: 24, top: 16, right: 604, bottom: 528 }));
   const $ = (s) => document.querySelector(s);
   // build.mjs calls draw() with what the page says about itself
   window.draw = async (d) => {
-    $('.tags').textContent = d.tags;
-    const h = $('h1');
-    h.textContent = '';
+    const h = $('h1'), desc = $('.desc'), tags = $('.tags'), about = d.what || d.desc;
     // a word with a hyphen in it stays on one line
-    d.title.split(' ').forEach((w, i) => { const s = document.createElement('span'); s.className = 'nb'; s.textContent = w; h.append(i ? ' ' : '', s); });
-    $('.desc').textContent = d.desc;
+    const put = (el, said) => { el.textContent = ''; said.split(' ').forEach((w, i) => { const s = document.createElement('span'); s.className = 'nb'; s.textContent = w; el.append(i ? ' ' : '', s); }); };
+    put(h, d.title);
+    put(desc, about);
+    desc.classList.toggle('what', !!d.what);
     $('.url').innerHTML = 'markart.dev<b></b>';
     $('.url b').textContent = d.url;
     await document.fonts.ready;
+    if (desc.offsetHeight > 180) put(desc, about.split(/[:;.—] /)[0]); // more than four lines: its first part says enough
+    // as many tags as one line takes; a line that isn't tags says the same as the description
+    const list = d.tags.includes(' · ') ? d.tags.split(' · ') : [];
+    do tags.textContent = list.join(' · '); while (tags.scrollWidth > tags.clientWidth && list.pop());
     // long titles shrink until they fit beside the shape
-    let size = 104;
-    const fits = () => h.scrollWidth <= h.clientWidth + 1 && h.getClientRects()[0].height <= size * 0.96 * 3 + 6 && $('.desc').getBoundingClientRect().bottom - $('.tags').getBoundingClientRect().top <= 520;
+    let size = 112;
+    const fits = () => h.scrollWidth <= h.clientWidth + 1 && h.offsetHeight <= size * 0.96 * 3 + 6 && tags.getBoundingClientRect().bottom - h.getBoundingClientRect().top <= 520;
     h.style.fontSize = '';
     while (!fits() && size > 44) { size -= 3; h.style.fontSize = `${size}px`; }
     await Dust.show(d.url);

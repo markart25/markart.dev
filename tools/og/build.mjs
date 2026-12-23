@@ -29,10 +29,10 @@ const only = process.argv.slice(2);
 const text = (html) => words(parse(html));
 function readPage(rel, i) {
   const html = read(`${rel}/index.html`);
-  const title = text(html.match(/<title>(.*?)<\/title>/s)[1]).replace(/ · markart\.dev$/, '');
+  const [title, what] = text(html.match(/<title>(.*?)<\/title>/s)[1]).replace(/ · markart\.dev$/, '').split(/: (.*)/); // "mste: a nano-style…"
   const desc = unesc(html.match(/<meta name="description" content="([^"]*)"/)[1]);
   const meta = html.match(/<p class="meta">(.*?)<\/p>/s)?.[1] ?? '';
-  return { rel, i, slug: rel.replace(/\//g, '-'), url: `/${rel}/`, title, desc, tags: text(meta).split(' · ').slice(0, 4).join(' · ') };
+  return { rel, i, slug: rel.replace(/\//g, '-'), url: `/${rel}/`, title, what, desc, tags: text(meta).split(' · ').slice(0, 4).join(' · ') };
 }
 // the pages inside another folder last: a page's place says which wallpaper its default card gets
 const deep = (rel) => rel.includes('/');

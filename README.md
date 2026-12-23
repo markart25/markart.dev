@@ -211,7 +211,7 @@ node tools/og/build.mjs                      # everything, a few minutes
 WALL=sakura node tools/og/build.mjs <slug>   # only one wallpaper
 ```
 
-It draws `tools/og/card.html`: the page's shape beside its title, description and `.meta` line, once for every wallpaper. The home page and its sections are pictures of the real thing. The words for the sections are in `SECTIONS` in `tools/site/build.mjs`.
+It draws `tools/og/card.html`: the page's shape beside its name, what the `<title>` says after the name (`mste: a nano-style…`) or else the description, and the `.meta` line, once for every wallpaper. The home page and its sections are pictures of the real thing. The words for the sections are in `SECTIONS` in `tools/site/build.mjs`.
 
 It needs Playwright and its Chromium; the commands to install them are at the top of `tools/og/build.mjs`. If they aren't installed globally, say where they are with the `PLAYWRIGHT_MODULE` and `CHROMIUM` environment variables. `tools/wallpapers/build.mjs` uses the same two.
 

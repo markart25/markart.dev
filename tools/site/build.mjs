@@ -49,7 +49,7 @@ const listed = pages.filter((p) => !p.unlisted);
 
 /* ---------- search.json ---------- */
 const index = listed.map(({ u, html }) => {
-  const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)[1]).replace(/ · markart\.dev$/, '');
+  const title = text(html.match(/<title>([\s\S]*?)<\/title>/i)[1]).replace(/(: .*)? · markart\.dev$/, ''); // "mste: a nano-style…" is mste
   // split the article at its h2s: each part is searched, and shown, on its own
   const parts = sections(article(html)).map(([h, nodes]) => [h ? words(h) : '', words({ kids: nodes })]);
   return { u, t: title, s: parts.filter(([, body]) => body) };
@@ -72,6 +72,8 @@ for (const { u, file, html } of listed) {
   }
 }
 write('updated.json', JSON.stringify(updated));
+// the write-ups tell search engines too
+for (const { u, file, html } of listed) if (html.includes('"dateModified"')) write(file, html.replace(/("dateModified": ")[^"]*/, `$1${updated[u]}`));
 
 // search engines look at a page again when its date here changes
 const sitemap = read('sitemap.xml');
@@ -225,6 +227,8 @@ for (const [name, said] of Object.entries(txt)) {
     default "${normal}";
 ${HOME_SECTIONS.map((id) => `    ${id} "${value(id, ...SECTIONS[id])}";`).join('\n')}
 }`;
+  // [ground, five colours, which of them is the accent] in theme.js
+  const accent = Object.fromEntries([...read('theme.js').matchAll(/^ *'([a-z0-9-]+)': \{ dark: \[(.*?),(\d)\]/gm)].map(([, name, row, i]) => [name, row.match(/#\w+/g)[+i + 1]]));
   write('docker/walls.conf', `# Written by tools/site/build.mjs from the list in theme.js: don't edit.
 
 # the wallpaper in the link, from a part of its name or a looser spelling
@@ -259,6 +263,11 @@ ${slugs.map((s, i) => `    ${i === slugs.length - 1 ? '*' : `${share}%`} ${s};`)
 map $wall_asked $wall {
     default $wall_asked;
     "" $wall_today;
+}
+
+# its accent colour, for the edge of a preview in Discord
+map $wall $wall_accent {
+${slugs.map((s) => `    ${s} "${accent[s] || accent.wallpaper}";`).join('\n')}
 }
 
 # The section named in a link to the home page (/?ws=projects), and what its

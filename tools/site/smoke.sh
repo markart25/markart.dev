@@ -73,6 +73,7 @@ check "tools hidden"         "$BROWSER" /tools/site/smoke.sh 404
 check "preview from the link" "$BROWSER" "/now/?wall=sakura" 200 text/html 'content="https://markart.dev/og/sakura/now.jpg"'
 check "shared link in og:url" "$BROWSER" "/now/?wall=sakura" 200 text/html 'og:url" content="https://markart.dev/now/?wall=sakura"'
 check "wallpaper for theme.js" "$BROWSER" "/?wall=sakura"  200 text/html '<html lang="en" data-wall="sakura">'
+check "Discord's edge colour" "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)" "/now/?wall=sakura" 200 text/html '<meta name="theme-color" content="#a0f8dc">'
 check "random preview"       "$BROWSER" /now/             200 text/html 'content="https://markart.dev/og/[a-z-][a-z-]*/now.jpg"'
 check "part of a name"       "$BROWSER" "/now/?wall=totoro" 200 text/html 'content="https://markart.dev/og/my-neighbor-totoro-sunflowers/now.jpg"'
 check "name with _ and .png" "$BROWSER" "/now/?wall=Beach_landscape.png" 200 text/html 'content="https://markart.dev/og/beach-landscape/now.jpg"'
