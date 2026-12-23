@@ -36,6 +36,7 @@
     .mad-egg-name { color: var(--c); font-weight: 650; }
     .mad-egg-where { color: var(--muted-soft); font-size: 0.875rem; }
     .mad-egg-desc { margin: 0.1rem 0 0; }
+    .mad-formula { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; }
     @media (pointer: coarse) { html:not(.desk) :is(#try-it, .mad-try-list) { display: none; } } /* all of it needs a keyboard */
   </style>
 </head>
@@ -240,6 +241,27 @@
             swirl of wind carries the dots over, which is all the animation there is.
           </p>
           <p>
+            So a formula is enough for a shape. Type one and the dust draws it: a curve if
+            there is only an <code>x</code> in it, a surface if there is a <code>y</code> as well.
+          </p>
+          <figure class="demo" id="formula">
+            <figcaption class="demo-head"><span><b>live</b> · your own shape</span><span>also <code>plot</code> in the terminal</span></figcaption>
+            <form class="demo-body">
+              <div class="mad-formula">
+                <input class="demo-input" aria-label="Formula" aria-describedby="formula-says" value="sin(x) * cos(y)" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+                <button class="demo-btn primary" type="submit" data-dust="*">draw it</button>
+              </div>
+              <div class="demo-row" data-dust="*">
+                <button class="demo-btn" type="button" data-formula>sin(r) / r</button>
+                <button class="demo-btn" type="button" data-formula>x^3 - 3x y^2</button>
+                <button class="demo-btn" type="button" data-formula>sin(x), cos(x)</button>
+                <button class="demo-btn" type="button" data-formula>tan(x)</button>
+              </div>
+              <p class="demo-note" id="formula-says" role="status"></p>
+              <button class="demo-btn" type="button" data-back hidden>back to the M</button>
+            </form>
+          </figure>
+          <p>
             If your computer can’t keep up it draws fewer dots<span data-dots></span>. If your system asks for
             less motion, the shapes appear in place and hold still. Without WebGL 2 you
             get the wallpaper itself, faded, and everything else works the same.
@@ -298,7 +320,7 @@
             <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">stylesheets</span></li>
             <li><span class="st-num">14</span><span class="st-lbl">shared JS files</span></li>
-            <li><span class="st-num" data-js-size>~144 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
+            <li><span class="st-num" data-js-size>~141 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">self-hosted font families</span></li>
           </ul>
           <p>
@@ -417,6 +439,8 @@
   <script src="/effects.js?v=18"></script>
   <script src="/prev-next.js?v=17"></script>
   <script src="/reading.js?v=4"></script>
+  <script src="/demos/share.js?v=4"></script>
+  <script src="/demos/plot.js?v=1"></script>
   <script>
     // how many dots there are on this screen, for as long as the page is open
     (() => {

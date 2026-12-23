@@ -1,7 +1,7 @@
 // term.js — the terminal on the home page is a (tiny) working shell.
 // Type `help`. Tab completes, ↑/↓ walk history, Ctrl+R searches it, Ctrl+L clears.
 // It only knows about this site: ls, cd, open, cat, grep, tree, git log, cal,
-// man, wal, dust, fortune, cowsay, snake, blackjack and a few jokes.
+// man, wal, dust, plot, fortune, cowsay, snake, blackjack and a few jokes.
 
 (() => {
   const input = document.getElementById('term-input');
@@ -112,7 +112,7 @@
   let hIdx = 0;
 
   // every shape the dust knows, by the last part of its address: glare → /glare/
-  const shapes = () => new Map((Dust.names || []).filter((n) => !['404', '/start/', 'table'].includes(n)).map((n) => [lastPart(n), n]));
+  const shapes = () => new Map((Dust.names || []).filter((n) => !['404', '/start/', 'table', 'curve', 'surface'].includes(n)).map((n) => [lastPart(n), n]));
   // the letters of the options: -l -a and -la are both "la". Which ones a command knows is in OPTIONS
   const letters = (args) => args.filter((a) => /^-\w/.test(a)).join('');
 
@@ -130,6 +130,7 @@
         ['fastfetch', 'the system info again'],
         ['wal [-p | -l | -s | name]', 'new wallpaper · picker · list · share link · set one'],
         ['dust <name>', 'turn the dust into something else (dust glare)'],
+        ['plot <formula>', 'or into a graph (plot sin(x), plot sin(x)*cos(y))'],
         ['theme [light | dark]', 'switch between light and dark'],
         ['snake · blackjack', 'snake (arrows / wasd / hjkl) · my Rust blackjack, same rules'],
         ['fortune · cowsay', 'lines from around the site · a cow'],
@@ -196,6 +197,20 @@
       if (!name) return line(`dust: no shape called ${args[0]} (dust -l lists them)`, 'err');
       Dust.show(all.get(name));
       line(name === 'hello' ? 'back to hello' : `that is ${name}. dust hello puts it back`, 'dim');
+    },
+    async plot(args) {
+      if (!Dust.ok) return line('plot: this browser is showing the picture instead', 'err');
+      if (!args.length) {
+        line('', 'term-ls').append(...['sin(x)', 'sin(x)*cos(y)', 'sin(r)/r', 'x^3 - 3x*y^2', 'sin(x), cos(x)', 'tan(x)'].map((f) => runButton(f, `plot ${f}`)));
+        return line('click one, or plot <formula>: a curve, or a surface if there is a y in it', 'dim');
+      }
+      try { if (!window.Plot) await import('/demos/plot.js?v=1'); } catch { return line('plot: could not load what reads the formula', 'err'); }
+      const { Plot } = window;
+      let graph;
+      try { graph = Plot.read(args.join(' ')); } catch (e) { return line(`plot: ${e.message}`, 'err'); }
+      graph.formulas.forEach(({ text }, i) => { line(`${graph.surface ? 'z' : 'y'} = ${text}`).dataset.dust = graph.surface ? 'top' : `f${i + 1}`; });
+      line(`${Plot.says(graph)} · drag turns it · dust hello ends it`, 'dim');
+      Plot.draw(graph);
     },
     blackjack,
     grep,
@@ -1055,7 +1070,7 @@
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'dust', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'head', 'tail', 'wc', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'dust', 'plot', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'head', 'tail', 'wc', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   let listed = null; // what Tab or Ctrl+R showed last: the next one, or Enter, takes it away
   function list(text) {
     listed?.remove();

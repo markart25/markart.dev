@@ -36,12 +36,12 @@ This file is how the site works and how to change it. [DESIGN.md](DESIGN.md) is 
 - **Terminal**, under the fastfetch on `~`. A small working shell; `help` lists the commands.
   - `ls`, `cd projects`, `open mste`, `cat mste` (a summary), `tree`, `grep`, `man markart`
   - `git log`, `ls -l projects` and `cal` show real dates and commits
-  - `wal` changes the wallpaper, `dust <name>` turns the dust into any shape on the site
+  - `wal` changes the wallpaper, `dust <name>` turns the dust into any shape on the site, `plot sin(x)*cos(y)` into a graph
   - `snake`, `blackjack` (a port of my `blackjack-rust`, same rules and messages), `fortune` (real lines from the site), `cowsay`
   - pipes, `;`, `&&`, quotes, `$USER` and `$(…)` work as in a shell: `fortune | cowsay`, `git log | head -3`
   - Tab completes, ↑/↓ walks the history, Ctrl+R searches it
 - **Wallpapers.** Click the five coloured dots in the bar for the picker. "Copy link" there copies a link that opens the page in the same colours. "Get colours" on [/wallpapers/](https://markart.dev/wallpapers/) turns one into a kitty, Hyprland, CSS or pywal-style JSON file.
-- **Tools.** Click one in the about section to see which projects and write-ups use it.
+- **Tools.** Click one in the about section to see which projects and write-ups use it. The tags on the project pages lead there too: `/?tool=rust#about`.
 - **[/stats/](https://markart.dev/stats/)**: when I commit, my languages, every repo and the PRs merged upstream. Every chart has its numbers in a table too.
 - **Plain text.** `curl markart.dev` and `curl markart.dev/mste` answer in text.
 - **Since you were last here.** Projects with new commits get a dot, or a ring if only the page changed. Changed write-ups and pages get an "updated" tag, and one notification sums it up. The date of your last visit stays in your browser.
@@ -70,6 +70,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | pico-adblocker | checks a domain against the real blocklist |
 | tennis | rounds numbers with a `--sigs` slider |
 | home server | shows the machine's uptime |
+| this site | the dust draws the graph of a formula you type |
 
 ## Running it
 
@@ -144,7 +145,7 @@ After any of these, raise the [version numbers](#version-numbers) of the scripts
 3. Beside the list, add its `<div class="pv" data-slug="<slug>">`: the title, a few facts and the links. This is what shows when the row is chosen.
 4. Give it a shape in `dust/shapes.js`: `SHAPES['/<slug>/'] = () => build([...])`, next to the line for `/stats/`. The top of that file explains how. A page without one gets loose dust, but its link preview can't be drawn.
 5. Add it to `PROJECTS` in `desk.js` (search and the terminal) and to `ORDER` in `prev-next.js`.
-6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`.
+6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`, and make its tag on the page a link: `/?tool=python#about`.
 7. If it has a public repo, add a line to the timeline in the about section, and the repo to
    - `REPO` in `prev-next.js` (commit log and size over time)
    - `PAGES` in `stats/stats.js`
@@ -225,7 +226,7 @@ CSS and JS are linked with `?v=N`, and browsers keep them for a week. When you c
 grep -rl 'desk\.js?v=44' --include='*.html' . | xargs sed -i 's/desk\.js?v=44/desk.js?v=45/'
 ```
 
-Two numbers are not in the HTML: `wallpapers/extract.js` in `theme.js`, and `glare.wasm` in `glare/glare.js`.
+Two numbers are not only in the HTML: `demos/plot.js` in `term.js`, and `glare.wasm` in `glare/glare.js`.
 
 ## Files that are made, not written
 

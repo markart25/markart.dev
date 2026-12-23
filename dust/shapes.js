@@ -166,7 +166,7 @@ window.DustShapes = (() => {
   const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null;
+  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, graph = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there.
@@ -590,6 +590,66 @@ window.DustShapes = (() => {
       });
       const { dealer, hands } = hand || { dealer: [10, null], hands: [[11, 10]] }, n = hands.length;
       return build([...lay(dealer, 'dealer', 0.5, 0, n ? 0.42 : 0, 1.9), ...hands.flatMap((h, i) => lay(h, `you-${i + 1}`, 0.95, (i - (n - 1) / 2) * 1.2, -0.42, n > 1 ? 1.08 : 1.9))]);
+    },
+    // y = f(x), or a few of them, from demos/plot.js: `plot` in the terminal, the formula on /markart-dev/
+    curve() {
+      const { formulas, x: [a, b], lo, hi } = graph, W = 1.04, H = 0.7;
+      const across = (x) => ((x - a) / (b - a) * 2 - 1) * W, up = (y) => ((y - lo) / (hi - lo) * 2 - 1) * H;
+      // spots the same way apart, so steep parts get their share. A line ends where it leaves the picture or jumps
+      const lines = formulas.map(({ f }) => {
+        const spots = [];
+        for (let i = 0, was = null; i <= 6000; i++) {
+          const x = a + (b - a) * i / 6000, y = f(x), at = y >= lo && y <= hi ? [across(x), up(y)] : null, long = at && was ? Math.hypot(at[0] - was[0], at[1] - was[1]) : 1;
+          if (long < 0.06) for (let k = 0; k < long; k += 0.002) spots.push([was[0] + (at[0] - was[0]) * k / long, was[1] + (at[1] - was[1]) * k / long]);
+          was = at;
+        }
+        return spots;
+      });
+      // round numbers between two others, and where the axes cross
+      const ticks = (from, to, most) => {
+        const p = 10 ** Math.floor(Math.log10((to - from) / most)), step = [1, 2, 5, 10].map((k) => k * p).find((k) => (to - from) / k <= most), first = Math.ceil(from / step - 1e-9);
+        return Array.from({ length: Math.floor(to / step + 1e-9) - first + 1 }, (_, i) => +((first + i) * step).toPrecision(9)).filter(Boolean); // 0 is where the axes are
+      };
+      const xs = ticks(a, b, 8), ys = ticks(lo, hi, 5), x0 = across(Math.min(b, Math.max(a, 0))), y0 = up(Math.min(hi, Math.max(lo, 0)));
+      let digits = 0;
+      const px = innerWidth < 900 ? 78 : 46; // of 1500 for the whole width
+      const numbers = ink(2.6, 1.8, (g, w, h) => {
+        const say = (n, x, y) => { const t = String(n).replace('-', '\u2212'); digits += t.length; g.fillText(t, w / 2 + x * w / 2.6, h / 2 - y * w / 2.6); };
+        g.fillStyle = tint(0.8, 0.8);
+        g.font = `600 ${px}px "JetBrains Mono"`;
+        g.textAlign = 'center';
+        for (const n of xs) say(n, across(n), y0 - px / 660);
+        g.textAlign = 'right';
+        for (const n of ys) say(n, x0 - 0.035, up(n));
+      }, 1500);
+      return build([
+        ...lines.map((spots, i) => [spots.length && 56 / lines.length, () => {
+          const [x, y] = oneOf(spots), front = rnd() < (lines.length > 1 ? 0.8 : 0.6); // a band, its edge towards you
+          piece = named(`f${i + 1}`);
+          dot(x + fuzz() * 0.007, y + fuzz() * 0.007, front ? 0.09 + fuzz() * 0.01 : between(-0.13, 0.09), lines.length > 1 ? [0.95, 0.3, 0.65, 0.05][i] : 0.45 + (y / H) * 0.45, front ? 1.7 : 0.5, front ? 0.25 : 0.05);
+        }]),
+        [lines.length === 1 && lines[0].length && 9, () => { const [x, y] = oneOf(lines[0]); dot(x, y0 + (y - y0) * Math.sqrt(rnd()), fuzz() * 0.01, 0.35, 0.3); }], // as if it cast light down to the axis
+        [9, () => dot(...(rnd() < 0.6 ? strand([-W - 0.05, y0, 0], [W + 0.05, y0, 0], 0.003) : strand([x0, -H - 0.05, 0], [x0, H + 0.05, 0], 0.003)), 0.6, 1.1, 0.1)],
+        [10, () => { const v = rnd() < 0.6; dot(v ? across(oneOf(xs)) : between(-W, W), v ? between(-H, H) : up(oneOf(ys)), -0.13, 0.2, 0.35); }],
+        [digits / 4, () => { const [x, y, t, k] = numbers(); dot(x, y, 0.02, t, k * 1.25); }],
+      ]);
+    },
+    // z = f(x, y), as a net over a floor
+    surface() {
+      const { formulas: [{ f }], x: [a, b], lo, hi } = graph, H = 0.56, LINES = 28;
+      const put = (u, v, bright, size) => { // u and v from 0 to 1, y going away from you
+        const k = (f(a + (b - a) * u, a + (b - a) * v) - lo) / (hi - lo);
+        if (!(k > -1e-3 && k < 1.001)) return loose(); // no value there, or one that is far out
+        if (k > 0.94 || k < 0.06) piece = named(k > 0.5 ? 'top' : 'bottom');
+        dot(u * 2 - 1, (k * 2 - 1) * H, 1 - v * 2, 0.05 + k * 0.9, bright * (0.45 + k * 0.95), size);
+      };
+      const zero = -a / (b - a), axes = zero > 0 && zero < 1;
+      return build([
+        [56, () => { const line = upTo(LINES + 1) / LINES, k = rnd(); if (rnd() < 0.5) put(line, k, 1.35, 0.12); else put(k, line, 1.35, 0.12); }],
+        [30, () => put(rnd(), rnd(), 0.5, 0.03)],
+        [8, () => { const v = rnd() < 0.5, line = upTo(11) / 5 - 1, k = between(-1, 1); dot(v ? line : k, -H - 0.16, v ? k : line, 0.2, 0.4); }],
+        [axes && 6, () => { const v = rnd() < 0.5, line = zero * 2 - 1, k = between(-1.12, 1.12); dot(v ? line : k, -H - 0.16, v ? k : -line, 0.7, 1.2, 0.1); }],
+      ]);
     },
     '/glare/'() {
       // by the rules of eye.rs in glare: two curves for the lids, 22 spikes out of the pupil, each
@@ -1245,9 +1305,9 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, graph = graph } = what); },
     ready: (name) => {
-      const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text };
+      const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];
     },
   };

@@ -270,7 +270,7 @@
      The shape: where it goes in the window, and how big
      ------------------------------------------------------------------ */
   const WORDS = new Set(['hello', 'contact']); // drawn to fit the room, with the wallpaper across the whole window
-  const SOLID = new Set(['about', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
+  const SOLID = new Set(['about', 'surface', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const FROM_WALL = ['hello', 'contact', '/wallpapers/'];
   const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
@@ -670,6 +670,8 @@
     activity: terrain,
     '/stats/': terrain,
     elsewhere: sway(0.2, 0, 0.42, 0.18),
+    curve: sway(0.05, -0.1, 0.3, 0.24),
+    surface: (t) => mul(rx(0.55), ry(0.6 + Math.sin(t * 0.17) * 0.55)),
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
     '/tennis/': () => mul(rx(tumbled[0]), ry(tumbled[1])),
     '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),
