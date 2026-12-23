@@ -16,6 +16,8 @@
   function duration(text, allowZero = false) {
     const t = text.trim().toLowerCase().replace(/\s+/g, '');
     if (allowZero && ['0', 'off', 'no', 'none', 'never'].includes(t)) return 0;
+    if (['inf', 'infinite', 'infinity', 'forever', '∞'].includes(t)) return allowZero ? 'it can’t be endless' : 'for that, pick “until I stop it”';
+    if (!allowZero && /^@|\d[ap]m$/.test(t)) return 'for that, pick “until a time of day”';
     let secs = null, m;
     if (/^\d+(\.\d+)?$/.test(t)) secs = parseFloat(t) * 3600;
     else if ((m = t.match(/^(\d+):([0-5]?\d)$/))) secs = m[1] * 3600 + m[2] * 60;
@@ -23,7 +25,7 @@
     if (secs === null) return 'try 2h, 90m, 1h30m, 1:30 or a number of hours';
     secs = Math.round(secs);
     if (secs <= 0) return 'a duration must be more than zero';
-    if (secs > 99 * 3600 + 59 * 60) return 'the longest timer is 99h 59m; use “forever” for longer';
+    if (secs > 99 * 3600 + 59 * 60 + 59) return `the longest is 99h 59m${allowZero ? '' : '; for more, pick “until I stop it”'}`;
     return secs;
   }
   const quote = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
@@ -48,59 +50,80 @@
     const long = t === 'inf' ? 12 * 3600 : /^@|[ap]m$/.test(t) ? until(t) : duration(t);
     if (typeof long === 'number' && long > 0) (codes.includes(e.target) ? code : row).dataset.dust = rim(long).join(' ');
   }, true);
-  const at = (secs) => new Date(Date.now() + secs * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  // vibe's ends_at: 18:30, tomorrow 01:10, Fri 09:00
+  const at = (secs) => {
+    const end = new Date(Date.now() + secs * 1000), day = new Date();
+    const time = end.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    if (end.toDateString() === day.toDateString()) return time;
+    day.setDate(day.getDate() + 1);
+    return `${end.toDateString() === day.toDateString() ? 'tomorrow' : end.toLocaleDateString('en-GB', { weekday: 'short' })} ${time}`;
+  };
+  // vibe starts one program itself, so what only a shell understands (a && b, a | b, A=1 cmd) has to go through sh -c
+  function wrap(cmd) {
+    let q = '', plain = '';
+    for (let i = 0; i < cmd.length; i++) {
+      if (cmd[i] === '\\' && q !== "'") { i++; plain += '_'; } else if (q) { if (cmd[i] === q) q = ''; } else if (cmd[i] === '"' || cmd[i] === "'") q = cmd[i]; else plain += cmd[i];
+    }
+    if (q || /(\||&&)\s*$/.test(plain)) return null; // not finished
+    return /[;|]|&&|^\(|^\w+=/.test(plain) ? `sh -c ${quote(cmd)}` : cmd;
+  }
 
   function build(e) {
     let lasts = 0; // seconds, when it is known
     const parts = ['vibe'], problems = [], says = [];
-    const v = (k) => $(k).value.trim();
+    const shown = (k) => !$(k).closest('[data-for]')?.hidden, v = (k) => (shown(k) ? $(k).value.trim() : '');
     host.querySelectorAll('[data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(mode.value); });
     let tail = '';
     if (mode.value === 'timer') {
       const d = duration(v('dur') || '2h');
-      if (typeof d === 'string') problems.push(d); else { parts.push(v('dur').replace(/\s+/g, '') || '2h'); lasts = d; says.push(`stays awake for that long${d < 864e2 ? ` (until ${at(d)} if you start it now)` : ''}, then lets the machine sleep again`); }
+      if (typeof d === 'string') problems.push(d); else { parts.push(v('dur').replace(/\s+/g, '') || '2h'); lasts = d; says.push(`stays awake for that long (until ${at(d)} if you start it now), then lets the machine sleep again`); }
     } else if (mode.value === 'clock') {
       const t = v('time');
-      if (!/^\d{1,2}:\d{2}$/.test(t)) problems.push('pick a time of day'); else { const [h, m] = t.split(':').map(Number), end = new Date(); end.setHours(h, m, 0, 0); if (end <= new Date()) end.setDate(end.getDate() + 1); lasts = (end - Date.now()) / 1000; parts.push(`@${t}`); says.push(`stays awake until ${t} (tomorrow, if that time has already passed today)`); }
+      if (!/^\d{1,2}:\d{2}$/.test(t)) problems.push('pick a time of day'); else { const [h, m] = t.split(':').map(Number), end = new Date(); end.setHours(h, m, 0, 0); if (end <= new Date()) end.setDate(end.getDate() + 1); lasts = (end - Date.now()) / 1000; parts.push(`@${t}`); says.push(`stays awake until ${t} ${end.getDate() === new Date().getDate() ? 'today' : 'tomorrow'}, then lets the machine sleep again`); }
     } else if (mode.value === 'claude') { parts.push('claude'); says.push('stays awake until Claude Code is done'); }
     else if (mode.value === 'inf') { parts.push('inf'); says.push('stays awake until you stop it'); }
     else if (mode.value === 'pid') {
-      const p = v('pid');
-      if (!p) problems.push('give a process ID or a process name'); else { parts.push('--pid', quote(p)); says.push(`stays awake until ${/^\d+$/.test(p) ? `process ${p}` : `the process called ${p}`} exits`); }
+      const p = v('pid'), list = p.split(/[,\s]+/).filter(Boolean), pids = list.every((x) => /^\d+$/.test(x)); // make_watcher: several PIDs, or one name
+      if (!list.length || p[0] === '-') problems.push('give a process ID or a process name');
+      else if (!pids && list.length > 1) problems.push('one process name at a time, or several PIDs');
+      else { parts.push('--pid', quote(pids ? list.join(',') : p)); says.push(`stays awake until ${/^claude$/i.test(p) ? 'Claude Code is done' : `${list.length > 1 ? `processes ${list.join(', ')} have` : `${pids ? 'process' : 'every process called'} ${p} has`} exited (has to be running when you start vibe)`}`); }
     } else if (mode.value === 'cmd') {
       const c = v('cmd');
-      if (!c) problems.push('give the command to run'); else { tail = ` -- ${c}`; says.push('runs the command and stays awake until it finishes'); }
+      const run = wrap(c);
+      if (!c) problems.push('give the command to run'); else if (!run) problems.push('the command isn’t finished'); else { tail = ` -- ${run}`; says.push(`runs the command${run === c ? '' : ', all of it in one shell,'} and stays awake until it finishes`); }
     }
-    if ($('headless').checked) { parts.push('--headless'); says.push('no TUI: it prints what happens and exits when the session ends'); }
+    if ($('headless').checked && shown('headless')) { parts.push('--headless'); says.push('no TUI: it prints what happens and exits when the session ends'); }
     if ($('screen').value === 'on') { parts.push('--screen'); says.push('keeps the screen on too'); }
     if ($('screen').value === 'off') { parts.push('--no-screen'); says.push('lets the screen turn off'); }
     if (v('battery') !== '') {
-      const b = Number(v('battery'));
-      if (!Number.isInteger(b) || b < 0 || b > 99) problems.push('battery is a percent from 0 to 99'); else { parts.push('--battery', String(b)); says.push(b ? `on battery, stops below ${b}%` : 'never stops for a low battery'); }
+      const t = v('battery').toLowerCase().replace(/[%\s]+$/, ''), b = ['off', 'no', 'none'].includes(t) ? 0 : /^\d+$/.test(t) ? Number(t) : 100;
+      if (b > 99) problems.push('battery is a percent from 0 to 99'); else { parts.push('--battery', String(b)); says.push(b ? `on battery, stops below ${b}%` : 'never stops for a low battery'); }
     }
-    if ($('end').value) { parts.push('--at-end', $('end').value); says.push({ nothing: 'does nothing special when the session ends', sleep: 'puts the machine to sleep when the session ends by itself', lock: 'locks the screen when the session ends by itself' }[$('end').value]); }
+    if (v('end')) { parts.push('--at-end', $('end').value); says.push({ nothing: 'does nothing special when the session ends', sleep: 'puts the machine to sleep when the session ends by itself', lock: 'locks the screen when the session ends by itself' }[$('end').value]); }
     if (['timer', 'clock'].includes(mode.value) && v('warn') !== '') {
       const w = duration(v('warn'), true);
-      if (typeof w === 'string') problems.push(`warn: ${w}`); else { parts.push('--warn', v('warn').replace(/\s+/g, '')); says.push(w ? 'notifies you that long before a timer ends' : 'no warning before a timer ends'); }
+      if (typeof w === 'string') problems.push(`warn: ${w}`); else { parts.push('--warn', v('warn').replace(/\s+/g, '')); says.push(!w ? 'no warning before the end' : w < lasts ? 'notifies you that long before the end' : 'no warning, as it’s over sooner than that'); }
     }
     if (mode.value === 'claude' && v('grace') !== '') {
       const g = duration(v('grace'), true);
-      if (typeof g === 'string') problems.push(`grace: ${g}`); else { parts.push('--grace', v('grace').replace(/\s+/g, '')); says.push('waits that long after the last Claude Code exits'); }
+      if (typeof g === 'string') problems.push(`grace: ${g}`); else { parts.push('--grace', v('grace').replace(/\s+/g, '')); says.push(g ? 'waits that long after the last Claude Code exits' : 'lets go as soon as the last Claude Code exits'); }
     }
     if (v('push') !== '') {
       if (!/^https?:\/\/[^\s/]+/.test(v('push'))) problems.push('push needs an http(s) URL'); else { parts.push('--push', quote(v('push'))); says.push('also sends end and battery alerts to that ntfy topic'); }
     }
     const ok = !problems.length;
     if (e) arc(ok ? lasts : 0); // only once you have changed something
-    out.textContent = '';
-    (ok ? parts.join(' ') + tail : '…').split(' ').forEach((word, i) => { // a flag stays in one piece at the end of a line
+    const line = ok ? parts.join(' ') + tail : '…', said = ok ? `This ${says.join('; ')}.` : problems.join(' · ');
+    if (line !== out.textContent) out.textContent = ''; // what hasn't changed stays: you may be selecting it
+    if (!out.firstChild) line.split(' ').forEach((word, i) => { // a flag stays in one piece at the end of a line
       const w = document.createElement('span');
       w.textContent = word;
       if (word.startsWith('--')) w.className = 'nw';
       out.append(i ? ' ' : '', w);
     });
     $('copy').disabled = !ok;
-    note.textContent = ok ? `This ${says.join('; ')}.` : problems.join(' · ');
+    note.setAttribute('aria-live', e ? 'polite' : 'off'); // the clock moving on isn't news
+    if (said !== note.textContent) note.textContent = said;
     note.classList.toggle('is-bad', !ok);
   }
   host.addEventListener('input', build);
@@ -112,4 +135,6 @@
     setTimeout(() => { $('copy').textContent = 'copy'; }, 1600);
   });
   build();
+  const signal = window.Desk?.page?.signal, clock = setInterval(() => { if (!document.hidden) build(); }, 10000); // "until 18:30" is from now on
+  signal?.addEventListener('abort', () => clearInterval(clock)); // the page was closed
 })();

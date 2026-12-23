@@ -446,7 +446,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .demo-text { min-height: 7.5rem; resize: vertical; }
 :is(.demo-input, .demo-text)::placeholder { color: var(--muted-soft); opacity: 1; }
 .demo-input:focus-visible, .demo-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.demo-input[aria-invalid="true"] { border-color: var(--bad); }
+.demo-input[aria-invalid="true"] { border-color: var(--bad); outline-color: var(--bad); }
 .demo-stats { margin: 0; gap: 0.8rem 1.2rem; }
 .demo-stats b { font-size: 1.4rem; }
 .demo canvas { display: block; width: 100%; border-radius: var(--radius-sm); background: #000; }
@@ -528,7 +528,7 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .vb-row .demo-field { display: grid; gap: 0.25rem; }
 .vb-row .demo-input { height: 42px; }
 @media (min-width: 35.0625em) { .vb-row:nth-of-type(2) { display: grid; grid-template-columns: 1fr 1fr; } .vb-row:nth-of-type(2) .demo-input { width: 100%; } } /* two and two, not three and one */
-.vb-check { display: flex !important; align-items: center; gap: 0.4rem; padding-bottom: 0.45rem; }
+.vb-check:not([hidden]) { display: flex !important; align-items: center; gap: 0.4rem; padding-bottom: 0.45rem; }
 .vb-out { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.85rem; border-radius: var(--radius-sm); background: var(--well); }
 .vb-out code { flex: 1; padding: 0; background: none; font-size: 0.90625rem; overflow-wrap: anywhere; }
 .vb-out code::before { content: "$ "; color: var(--accent); }

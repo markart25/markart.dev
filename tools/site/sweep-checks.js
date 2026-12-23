@@ -397,7 +397,7 @@
         await sleep(1000);
         const host = $('#sf-demo');
         if (!host) return { demo: false };
-        const input = $('input', host), said = () => `${text('[data-verdict]', host)} · ${[...host.querySelectorAll('[data-why] li')].map((li) => li.textContent).join(' · ')}`;
+        const input = $('textarea', host), said = () => `${text('[data-verdict]', host)} · ${[...host.querySelectorAll('[data-why] li')].map((li) => li.textContent).join(' · ')}`;
         const shared = said();
         type(input, "echo 'rm -rf /' && ls"); await sleep(100);
         const quoted = said(), seen = text('[data-seen]', host);

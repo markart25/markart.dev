@@ -24,19 +24,20 @@
   // Rust rounds an exact half to the even digit, JavaScript rounds it up
   function fixed(value, digits) {
     const up = value.toFixed(digits);
-    if (Math.abs(value) >= 1e21) return up;
+    if (Math.abs(value) >= 1e21) return `${BigInt(value)}${digits ? `.${'0'.repeat(digits)}` : ''}`; // toFixed gives up and writes 1e+21
     const long = value.toFixed(digits + 40), down = long.slice(0, -40).replace(/\.$/, '');
     return /^50*$/.test(long.slice(-40)) && /[02468]$/.test(down) ? down : up;
   }
-  // thousands separators on the whole part, a fixed number of decimals after it
+  // thousands separators on the whole part, a fixed number of decimals after it (format_float)
   function format(value, digits) {
     const [whole, frac] = fixed(value, digits).split('.');
-    const neg = whole.startsWith('-');
-    const grouped = (neg ? whole.slice(1) : whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const digitsOnly = whole.replace('-', ''), big = BigInt(digitsOnly) >= 2n ** 64n; // too long for a u64: left ungrouped
+    const grouped = big ? digitsOnly : digitsOnly.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const neg = value < 0 && /[1-9]/.test(whole + (frac || '')); // -0.0001 rounds to 0.000, without a sign
     return (neg ? '-' : '') + grouped + (frac ? `.${frac}` : '');
   }
-  // tennis only treats a cell as a float if it is written like one; whole numbers are ints and are left alone
-  const isFloat = (text) => /[.eE]/.test(text);
+  // what a column of this is to tennis: only floats are rounded, and long runs of digits are IDs, so text
+  const kind = (text) => (text.endsWith('%') ? 'percent' : /^\d{13,}$/.test(text) ? 'text' : /[.eE]/.test(text) ? 'float' : 'int');
 
   const whole = (text) => BigInt(text.replace('+', '')).toLocaleString('en-GB'); // any length, digit for digit
 
@@ -46,11 +47,11 @@
     cmd.textContent = `--sigs ${sigs}`;
     tbody.textContent = '';
     values.forEach((text) => {
-      const v = Number(text);
+      const v = Number(text), is = kind(text), same = is === 'int' ? whole(text) : text;
       const tr = document.createElement('tr');
-      const cells = isFloat(text)
+      const cells = is === 'float'
         ? [text, format(v, 3), format(v, sigDigits(v, sigs)), `${sigDigits(v, sigs)}`]
-        : [text, whole(text), whole(text), 'int: unchanged'];
+        : [text, same, same, `${is} column: unchanged`];
       cells.forEach((c, i) => {
         const td = document.createElement(i === 0 ? 'th' : 'td');
         if (i === 0) td.scope = 'row';
@@ -66,13 +67,15 @@
     e.preventDefault();
     const field = add.querySelector('input');
     const text = field.value.trim();
-    const ok = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(text) && Number.isFinite(Number(text));
+    const ok = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/.test(text) && Number.isFinite(parseFloat(text));
     field.setAttribute('aria-invalid', String(!ok));
     if (!ok) return;
-    if (!values.includes(text)) values.unshift(text);
+    if (values.includes(text)) values.splice(values.indexOf(text), 1); // seen before: back to the top
+    values.unshift(text);
     if (values.length > 9) values.pop();
     field.value = '';
     render();
   });
+  add.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
   render();
 })();

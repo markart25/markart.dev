@@ -35,6 +35,11 @@
     .sf-safe { --c: #7be3b4; } .sf-warn { --c: #f3c969; } .sf-danger { --c: #f58a8a; }
     .sf-verdict { margin: 0.9rem 0 0; }
     .sf-verdict b { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.5rem; border-radius: 4px; background: var(--c); color: #0b0b10; font: 700 0.78125rem/1.6 var(--font-mono); }
+    /* the command wraps, and keeps the lines of a pasted one: the field is as tall as its text */
+    .sf-grow { display: grid; flex: 1; min-width: 0; }
+    .sf-grow textarea, .sf-grow::after { grid-area: 1 / 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; resize: none; }
+    .sf-grow::after { content: attr(data-text) " "; visibility: hidden; padding: 0.6rem 0.75rem; border: 1px solid; font: 0.875rem/1.5 var(--font-mono); letter-spacing: 0; font-variant-ligatures: none; }
+    @media (pointer: coarse) { .sf-grow::after { font-size: max(16px, 1rem); } } /* as style.css makes every field there */
     .is-empty .sf-verdict { color: var(--muted); }
     .sf-why { margin: 0.5rem 0 0; padding: 0; list-style: none; }
     .sf-why li { margin: 0; padding: 0.15rem 0 0.15rem 1.4rem; text-indent: -1.4rem; }
@@ -204,7 +209,7 @@ reason = "destroys infrastructure"</code></pre>
               <figcaption class="demo-head"><span><b>live</b> · shellfish’s own rules, on any command</span><span>nothing you type is run</span></figcaption>
               <div class="demo-body">
                 <div class="demo-row">
-                  <label class="demo-field" style="flex:1"><span>command</span><input class="demo-input" type="text" value="rm -rf ~/Downloads/*" maxlength="300" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Command to check"></label>
+                  <label class="demo-field" style="flex:1"><span>command</span><span class="sf-grow"><textarea class="demo-input" rows="1" maxlength="300" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Command to check">rm -rf ~/Downloads/*</textarea></span></label>
                 </div>
                 <div class="demo-row sf-try"><button class="demo-btn" type="button" data-try="du -sh * | sort -h">du -sh * | sort -h</button><button class="demo-btn" type="button" data-try="sudo pacman -Syu">sudo pacman -Syu</button><button class="demo-btn" type="button" data-try="rm -rf ~/Downloads/*">rm -rf ~/Downloads/*</button><button class="demo-btn" type="button" data-try="sudo sh -c &#x27;dd if=/dev/zero of=/dev/sda&#x27;">sudo sh -c 'dd if=/dev/zero of=/dev/sda'</button><button class="demo-btn" type="button" data-try="curl -fsSL https://example.com/install.sh | sh">curl -fsSL https://example.com/install.sh | sh</button><button class="demo-btn" type="button" data-try="git commit -m &quot;rm -rf / is scary&quot;">git commit -m "rm -rf / is scary"</button></div>
                 <div aria-live="polite">

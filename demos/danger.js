@@ -291,15 +291,18 @@
     const found = [];
     return { found, add: (level, reason) => { if (!found.some((f) => f.reason === reason)) found.push({ level, reason }); }, level: () => Math.max(SAFE, ...found.map((f) => f.level)) };
   }
+  let inside = []; // the commands found within others (sh -c, eval, find -exec), for the demo to show
   function classifyInto(command, add, depth) {
     if (depth > 4) return;
+    if (depth && command.trim()) inside.push(command.trim());
     checkWhole(command, add);
     for (const seg of split(command)) checkSegment(seg, add, depth);
   }
   function classify(command) { // the worst first, as on the card
     const all = collect();
+    inside = [];
     classifyInto(command, all.add, 0);
-    return { level: all.level(), reasons: all.found.sort((a, b) => b.level - a.level).map((f) => f.reason) };
+    return { level: all.level(), reasons: all.found.sort((a, b) => b.level - a.level).map((f) => f.reason), inside };
   }
 
   if (typeof document === 'undefined') { globalThis.danger = { classify, split }; return; } // the check in tools/site
@@ -307,11 +310,12 @@
   /* ---------- the demo ---------- */
   const host = document.getElementById('sf-demo');
   if (!host) return;
-  const $ = (k) => host.querySelector(`[data-${k}]`), input = host.querySelector('input');
+  const $ = (k) => host.querySelector(`[data-${k}]`), input = host.querySelector('textarea');
   const LEVEL = [['SAFE', 'sf-safe', 'typed at your prompt as soon as you ask'], ['CAUTION', 'sf-warn', 'typed as soon as you ask, with this on the card'], ['DANGER', 'sf-danger', 'not typed until you confirm it with ']];
   const text = (tag, s, cls) => { const el = document.createElement(tag); el.textContent = s; if (cls) el.className = cls; return el; };
   function check() {
-    const command = input.value.trim(), { level, reasons } = classify(command), parts = split(command);
+    input.parentElement.dataset.text = input.value; // what it grows with
+    const command = input.value.trim(), { level, reasons, inside } = classify(command), parts = split(command);
     host.classList.toggle('is-empty', !parts.length);
     const [name, cls, then] = LEVEL[level], v = $('verdict');
     v.className = `sf-verdict ${cls}`;
@@ -319,9 +323,12 @@
     $('why').replaceChildren(...reasons.map((r) => text('li', r)));
     const seen = $('seen');
     seen.replaceChildren();
-    if (parts.length < 2) return;
-    seen.append(`It reads this as ${parts.length} commands: `);
-    parts.forEach((p, i) => { if (i) seen.append(', '); seen.append(text('code', [...p.words.map((w) => (/\s/.test(w.text) || !w.text ? `'${w.text}'` : w.text)), ...p.redirects.map((r) => r.join(' '))].join(' '))); });
+    const list = (codes) => codes.forEach((c, i) => seen.append(i ? ', ' : '', text('code', c)));
+    if (parts.length > 1) {
+      seen.append(`It reads this as ${parts.length} commands: `);
+      list(parts.map((p) => [...p.words.map((w) => (/\s/.test(w.text) || !w.text ? `'${w.text}'` : w.text)), ...p.redirects.map((r) => r.join(' '))].join(' ')));
+    }
+    if (inside.length) { seen.append(parts.length > 1 ? '. And it looks inside: ' : 'It looks inside: '); list(inside); }
   }
   input.addEventListener('input', check);
   host.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.try; check(); }));

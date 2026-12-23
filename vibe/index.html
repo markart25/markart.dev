@@ -170,14 +170,14 @@
                 </div>
                 <div class="demo-row vb-row">
                   <label class="demo-field"><span>screen</span><select class="demo-input" data-screen><option value="">as in my config</option><option value="on">keep it on</option><option value="off">let it turn off</option></select></label>
-                  <label class="demo-field"><span>when it ends</span><select class="demo-input" data-end><option value="">as in my config</option><option value="nothing">do nothing</option><option value="sleep">sleep</option><option value="lock">lock</option></select></label>
-                  <label class="demo-field"><span>stop below battery %</span><input class="demo-input" data-battery type="text" inputmode="numeric" size="4" placeholder="–"></label>
-                  <label class="demo-field" data-for="timer clock"><span>warn before the end</span><input class="demo-input" data-warn type="text" size="6" placeholder="–" spellcheck="false"></label>
-                  <label class="demo-field" data-for="claude" hidden><span>wait after Claude exits</span><input class="demo-input" data-grace type="text" size="6" placeholder="–" spellcheck="false"></label>
+                  <label class="demo-field" data-for="timer clock claude cmd pid"><span>when it ends</span><select class="demo-input" data-end><option value="">as in my config</option><option value="nothing">do nothing</option><option value="sleep">sleep</option><option value="lock">lock</option></select></label>
+                  <label class="demo-field"><span>stop below battery %</span><input class="demo-input" data-battery type="text" inputmode="numeric" size="4" placeholder="15"></label>
+                  <label class="demo-field" data-for="timer clock"><span>warn before the end</span><input class="demo-input" data-warn type="text" size="6" placeholder="5m" spellcheck="false"></label>
+                  <label class="demo-field" data-for="claude" hidden><span>wait after Claude exits</span><input class="demo-input" data-grace type="text" size="6" placeholder="2m" spellcheck="false"></label>
                 </div>
                 <div class="demo-row vb-row">
                   <label class="demo-field" style="flex:1"><span>phone alerts (ntfy URL)</span><input class="demo-input" data-push type="text" placeholder="https://ntfy.sh/your-topic" spellcheck="false"></label>
-                  <label class="demo-field vb-check"><input type="checkbox" data-headless> <span>no TUI</span></label>
+                  <label class="demo-field vb-check" data-for="timer clock claude pid inf"><input type="checkbox" data-headless> <span>no TUI</span></label>
                 </div>
                 <div class="vb-out"><code data-out>vibe 2h</code><button class="demo-btn primary" type="button" data-copy>copy</button></div>
                 <p class="demo-note" data-note aria-live="polite"></p>
