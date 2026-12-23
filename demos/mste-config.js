@@ -33,7 +33,7 @@
     const key = el.dataset.slot, pick = document.createElement('select');
     conf[key] = Number(el.textContent);
     pick.setAttribute('aria-label', key);
-    for (let n = -1; n < 16; n++) { const o = new Option('', n); o.label = n < 0 ? '-1, the terminal’s own' : n; pick.append(o); } // a label, not text: the copy button takes all the text there is
+    for (let n = -1; n < 16; n++) { const o = new Option('', n); o.label = n < 0 ? '-1, the terminal’s own' : n; o.setAttribute('aria-label', o.label); pick.append(o); } // a label, not text: the copy button takes all the text there is (and a screen reader reads only the aria one)
     pick.value = conf[key];
     el.append(pick); // see-through, over the number
     pick.addEventListener('change', () => { conf[key] = Number(pick.value); el.firstChild.data = pick.value; changed = true; draw(); dust(); });

@@ -296,6 +296,7 @@
       if (PAGES[r.name]) {
         const p = el('a', 'repo-page', 'page →');
         p.href = PAGES[r.name];
+        p.setAttribute('aria-label', `${r.name} page`); // or a list of links has thirteen called “page”
         name.appendChild(p);
       }
       tr.append(
@@ -327,6 +328,7 @@
       if (WRITEUPS[p.repo]) {
         const w = el('a', 'repo-page', 'write-up →');
         w.href = WRITEUPS[p.repo];
+        w.setAttribute('aria-label', `${p.repo} write-up`);
         head.appendChild(w);
       }
       ul.appendChild(li);

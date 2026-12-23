@@ -253,7 +253,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .desk .prow[aria-current] .r-new { display: none; } /* the date beside it says so, and its name keeps to one line */
 
 /* on small screens the names are a row you can push along */
-html:not(.desk) :is(.plist, .rlist) { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 0 18px; position: relative; }
+html:not(.desk) :is(.plist, .rlist) { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; margin: -5px -18px; padding: 5px 18px; position: relative; } /* 5px: the focus ring */
 html:not(.desk) :is(.plist, .rlist) li { flex: none; }
 html:not(.desk) :is(.plist, .rlist) .prow { display: block; padding: 7px 0; font-weight: 500; white-space: nowrap; border-bottom: 3px solid transparent; }
 html:not(.desk) .prow[aria-current] { color: var(--text); font-weight: 700; border-color: var(--accent); }
@@ -455,6 +455,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .badge-strip-wrap { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px calc(100% - 24px), transparent); }
 .badge-strip { display: flex; gap: 6px; width: max-content; will-change: transform; }
 .badge-strip a { display: block; line-height: 0; }
+.badge-strip a:focus-visible { outline-offset: -2px; } /* the strip cuts off what is outside */
 .badge-strip img { display: block; image-rendering: pixelated; height: 31px; width: 88px; border-radius: 2px; }
 .badge-strip-wrap.is-still { -webkit-mask-image: none; mask-image: none; }
 .is-still .badge-strip { flex-wrap: wrap; width: auto; will-change: auto; }

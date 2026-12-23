@@ -34,6 +34,7 @@
       });
     };
     block.appendChild(switcher);
+    block.querySelector('[data-os-lead]').setAttribute('role', 'status'); // the keys go on to another button, so the change is said
     if (detected && has(detected)) show(detected, true);
     else { show(options[0].dataset.os, false); block.querySelector('[data-os-lead]').textContent = 'We couldn’t tell what system you’re on.'; }
     block.hidden = false;

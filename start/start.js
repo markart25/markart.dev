@@ -261,7 +261,10 @@
   addEventListener('storage', (e) => { if (e.key === PAST) { showPast(); suggest(); } });
   showPast();
   q.addEventListener('input', showHint);
-  engine.addEventListener('change', () => { store.set('start-engine', engine.value); showHint(); q.focus(); });
+  let byMouse = false; // the arrow keys change it at every step: the box would take them away after the first
+  engine.addEventListener('pointerdown', () => { byMouse = true; });
+  engine.addEventListener('keydown', () => { byMouse = false; });
+  engine.addEventListener('change', () => { store.set('start-engine', engine.value); showHint(); if (byMouse) q.focus(); });
   form.addEventListener('submit', (e) => { e.preventDefault(); const t = target(); if (t) { if (!t.nth) remember(q.value); location.href = t.href; } });
   showHint();
   // coming Back to this page: the old search is done with
