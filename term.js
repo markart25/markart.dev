@@ -901,6 +901,7 @@
       if (hand.aces) { hand.total -= 10; hand.aces -= 1; } else hand.bust = true;
     }
     const hit = (hand) => { give(hand, deck.pop()); cards(hand.cards); };
+    const at21 = (hand) => hand.total === 21 && !!line('21! standing'); // there it stands by itself
 
     try {
       while (chips > 0) {
@@ -930,7 +931,7 @@
 
         if (dealerNatural) line('DEALER HAS NATURAL BLACKJACK');
         else {
-          for (let firstTurn = true; ; firstTurn = false) {
+          for (let firstTurn = true; !at21(you); firstTurn = false) {
             const canDouble = firstTurn && chips >= bet * 2, canSplit = canDouble && first === second;
             const play = await choice(canDouble, canSplit);
             if (play === 1) {
@@ -949,7 +950,7 @@
               for (const [i, hand] of hands.entries()) {
                 if (i) { line('----------'); line('NEXT HAND'); }
                 felt.turn = ['dealer', `you-${i + 1}`]; // the hand that has to wait is dimmer
-                do { hit(hand); } while (!hand.bust && (await choice()) === 1);
+                do { hit(hand); } while (!hand.bust && !at21(hand) && (await choice()) === 1);
               }
               felt.turn = null;
               break;
