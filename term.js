@@ -192,7 +192,7 @@
       const all = shapes(), names = [...all.keys()], q = (args[0] || '').toLowerCase().replace(/^\/|\/$/g, '');
       if (!q || q === '-l') {
         line('', 'term-ls').append(...names.map((n) => button(n, (e) => { Dust.show(all.get(n)); Dust.near(e.target); })));
-        return line('click one, or dust <name> · dust hello puts it back', 'dim');
+        return line('pick one, or dust <name> · dust hello puts it back', 'dim');
       }
       const name = q === 'random' ? names[Math.floor(Math.random() * names.length)] : all.has(q) ? q : names.find((n) => n.startsWith(q));
       if (!name) return line(`dust: no shape called ${args[0]} (dust -l lists them)`, 'err');
@@ -204,7 +204,7 @@
       if (!Dust.ok) return line('plot: this browser is showing the picture instead', 'err');
       if (!args.length) {
         line('', 'term-ls').append(...['sin(x)', 'sin(x)*cos(y)', 'sin(r)/r', 'x^3 - 3x*y^2', 'sin(x), cos(x)', 'tan(x)'].map((f) => runButton(f, `plot ${f}`)));
-        return line('click one, or plot <formula>: a curve, or a surface if there is a y in it', 'dim');
+        return line('pick one, or plot <formula>: a curve, or a surface if there is a y in it', 'dim');
       }
       try { if (!window.Plot) await import('/demos/plot.js?v=1'); } catch { return line('plot: could not load what reads the formula', 'err'); }
       const { Plot } = window;
@@ -477,7 +477,7 @@
     heading('KEYS');
     table([
       ['1-7', 'go to a section'],
-      ['j/k, arrows, scroll', 'next / previous, or down / up a page'],
+      ['j/k, arrows, scroll', 'next / previous, or down / up on a page'],
       ['gg / G', 'first / last, or top / bottom of a page'],
       ['f', 'just the dust'],
       ['d', 'light / dark'],

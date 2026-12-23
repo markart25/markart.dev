@@ -1078,7 +1078,7 @@
           <span class="wh-right"><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
         <ul class="keys-list" tabindex="0">${document.getElementById('own-keys')?.innerHTML || `
           <li><kbd>1</kbd>–<kbd>7</kbd><span>go to a section</span></li>
-          <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous, or down / up a page</span></li>
+          <li><kbd>scroll</kbd> <kbd>j</kbd> <kbd>k</kbd><span>next / previous, or down / up on a page</span></li>
           <li><kbd>g</kbd> <kbd>g</kbd> / <kbd>G</kbd><span>first / last, or top / bottom of a page</span></li>
           <li><kbd>⏎</kbd><span>open the project or write-up on screen</span></li>
           <li><kbd>p</kbd> <kbd>n</kbd><span>previous / next one, from its page</span></li>

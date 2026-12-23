@@ -20,7 +20,7 @@
 
   const two = (n) => Number(n.toPrecision(2)); // the steps and the crossings are said to two figures
   const chars = (n) => (n < 1e6 ? n.toLocaleString('en-GB') : `${n / 1e6} million`);
-  const bytes = (n) => (n < 999500 ? `${(n / 1e3).toPrecision(3)} kB` : `${(n / 1e6).toPrecision(3)} MB`);
+  const bytes = (n) => (n < 999500 ? `${(n / 1e3).toPrecision(3)} KB` : `${(n / 1e6).toPrecision(3)} MB`);
 
   for (const w of ways) {
     w.row = document.createElement('div');
