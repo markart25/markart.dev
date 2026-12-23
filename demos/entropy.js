@@ -103,13 +103,21 @@
       : `${m.n.toLocaleString('en-GB')} bytes. The adaptive model would spend ${f2(m.h2)} bits per byte, ${Math.round(saved)}% smaller than stored. “Byte counts” is the entropy of how often each byte appears; it looks good on short text only because it gets to know those counts for free, which is the question this write-up is about.`;
   }
 
-  let t = 0;
-  box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 80); });
+  // the funnel beside the page takes the shape of what you typed
+  function pour() {
+    const m = measure(box.value);
+    if (m) window.Dust?.remake?.('/research/shannon-entropy/', { bits: m.h2 });
+  }
+  window.Desk?.page?.signal.addEventListener('abort', () => window.Dust?.remake?.('/research/shannon-entropy/', { bits: null }));
+
+  let t = 0, p = 0;
+  box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 80); clearTimeout(p); p = setTimeout(pour, 350); });
   host.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener('click', () => {
     box.value = b.dataset.sample === 'repeat' ? 'the cat sat on the mat. '.repeat(12).trim()
       : b.dataset.sample === 'random' ? Array.from(crypto.getRandomValues(new Uint8Array(240)), (v) => String.fromCharCode(33 + (v % 94))).join('')
       : box.defaultValue;
     render();
+    pour();
   }));
   render();
 })();

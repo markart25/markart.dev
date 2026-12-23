@@ -141,7 +141,7 @@ window.DustShapes = (() => {
   };
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, debate = [], prompt = { idea: '', text: '' };
+  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, debate = [], prompt = { idea: '', text: '' };
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim = 1, z = -0.55, clear, size) {
@@ -669,13 +669,13 @@ window.DustShapes = (() => {
             x = between(-1.08, 1.08);
             y = between(-0.56, 0.56);
           } while (Math.abs(y) > Math.abs(lid(x, 1)) * 0.97 || Math.hypot(x, y) < 0.28);
-          dot(x, y, Math.sqrt(Math.max(0, 1.3 - x * x - y * y)) * 0.55 - 0.33, 0.1, 0.35);
+          dot(x, y, Math.sqrt(Math.max(0, 1.3 - x * x - y * y)) * 0.55 - 0.33, 0.1, 0.35, 0, 2);
         }],
         [24, () => {
           const x = between(-1.1, 1.1),
             s = rnd() < 0.5 ? -1 : 1,
             k = rnd() * rnd() * 0.24;
-          dot(x, lid(x, s) + s * k * (1 - x * x * 0.6), 0.2 + k * 0.3, 0.6 + k, 1.35 - k * 4, 0.15);
+          dot(x, lid(x, s) + s * k * (1 - x * x * 0.6), 0.2 + k * 0.3, 0.6 + k, 1.35 - k * 4, 0.15, 2);
         }],
       ]);
     },
@@ -836,15 +836,18 @@ window.DustShapes = (() => {
       ]);
     },
     '/research/shannon-entropy/'() {
+      // wide at the top for the text as it is stored, 8 bits a character. Once you have typed in
+      // the demo, the end is as much narrower as your text got, and the block grows with it
+      const end = bits === null ? 0.1 : 0.96 * Math.min(1, Math.max(0.04, bits / 8)), cube = bits === null ? 0.16 : Math.max(0.1, end * 1.15);
       return build([
         [88, () => {
           const y = rnd(),
-            r = 0.1 + 0.86 * Math.pow(y, 2.4),
+            r = end + (0.96 - end) * Math.pow(y, 2.4),
             a = (((rnd() * 7) | 0) / 7) * TAU + y * 7 + fuzz() * 0.16;
           dot(Math.cos(a) * r, y * 1.7 - 0.85, Math.sin(a) * r, y, 0.6 + (1 - y) * 0.9, 0.15, 3);
         }],
         [9, () => {
-          const p = box(0.16, 0.16, 0.16, 0.6);
+          const p = box(cube, 0.16, cube, 0.6);
           dot(p[0], p[1] - 0.93, p[2], 1, 1.6, 0.2);
         }],
       ]);
@@ -1245,7 +1248,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days
     // of /contributions.json
-    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; },
+    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if ('bits' in what) bits = what.bits; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; },
     ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : name === '/resources/agent-debate/' ? debate.length > 0 : name === '/resources/prompt-expander/' ? !!prompt.text : true),
   };
 })();

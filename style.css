@@ -720,7 +720,7 @@ html.desk .day-pop { max-height: min(26rem, calc(62vh / var(--z, 1))); }
   html, body, html.desk, html.desk body, html.desk .win-doc, html.desk .win-scroll { display: block; position: static; width: auto; height: auto; min-height: 0; overflow: visible; }
   html .win-doc, html:not(.desk) .win-doc { padding: 0; }
   #dust, .bar, .skip-link, html.desk .doc-toc, .win-progress, .win-head .wh-right, .prev-next, .to-top, .notify-stack, .overlay, .lightbox, .year, .copy-btn, html.desk .win-doc::before, html .ws::before, .no-dust body::before { display: none !important; }
-  html.desk .ws, html.desk .ws.is-active { position: static; visibility: visible; opacity: 1; break-inside: avoid-page; }
+  html.desk .ws, html.desk .ws.is-active { position: static; visibility: visible; opacity: 1; }
   html.desk .ws :is(.side, .side > .in, .pv.is-shown) { position: static; zoom: 1; width: auto; max-height: none; margin: 0; overflow: visible; visibility: visible; opacity: 1; mask: none; -webkit-mask: none; }
   html.desk .ws .side > .in > * { visibility: visible; }
   :is(.vc-bar, .hc-bar, .contrib-cell, .contrib-legend .cell, .demo-bar i, .fb-track, .fb-track i, .stt-bars, .stt-bars *, .m-bar, .m-bar i, .gn-bar) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* a chart is its colours */

@@ -463,6 +463,7 @@
     const p = toDust(e.clientX, e.clientY);
     if (mouse) wind = [wind[0] * 0.5 + (p[0] - mouse[0]) * 12, wind[1] * 0.5 + (p[1] - mouse[1]) * 12];
     mouse = p;
+    eye.moved = performance.now();
     if (!drag || e.pointerId !== drag.id) return;
     spin = (e.clientX - drag.x) * 0.0075;
     yaw += spin;
@@ -599,10 +600,28 @@
     '/resources/': sway(0.78, 0, 0.4, 0.2),
     '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),
   };
+  // the eye behaves as the real one does (src/brain.rs in glare): it follows the pointer, looks
+  // around once that has been still for three seconds, and blinks, now and then twice
+  const eye = { moved: -9e9, to: [0, 0], next: 0, blink: 2, since: null, open: 1 };
+  function watch(dt, still) {
+    const chance = (a, b) => a + Math.random() * (b - a);
+    let to = eye.to;
+    if (mouse && (still || performance.now() - eye.moved < 3000)) to = [(mouse[0] - offset[0]) / 1.2, mouse[1] - offset[1]];
+    else if (!still && T >= eye.next) { to = eye.to = Math.random() < 0.3 ? [0, 0] : [chance(-0.89, 0.89), chance(-0.6, 0.6)]; eye.next = T + chance(0.5, 2.4); }
+    for (let i = 0; i < 2; i++) gaze[i] += (Math.max(-1, Math.min(1, to[i])) - gaze[i]) * (1 - Math.exp(-dt * 12));
+    eye.open = 1;
+    if (still) return;
+    if (eye.since === null && T >= eye.blink && age > 2) eye.since = T; // once it has come together
+    if (eye.since === null) return;
+    const k = (T - eye.since) / 0.24, up = (k - 0.35) / 0.65;
+    if (k >= 1) { eye.since = null; eye.blink = T + (Math.random() < 0.15 ? 0.12 : chance(2.5, 6.5)); }
+    else eye.open = Math.max(0.09, k < 0.35 ? 1 - k / 0.35 : up * up * (3 - 2 * up));
+    jump = 1; // too quick for the dust to drift after it
+  }
   const quarter = (t) => { const k = (t / 2.2) % 1, e = k < 0.45 ? 0 : Math.min(1, (k - 0.45) / 0.4); return (Math.floor(t / 2.2) + e * e * (3 - 2 * e)) * Math.PI / 2; };
   const PART = {
     '/vibe/': () => { const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000; return [rz(-(d.getMinutes() + s / 60) / 60 * Math.PI * 2), rz(-s / 60 * Math.PI * 2), rz(-(d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2)]; }, // the clock's hands
-    '/glare/': () => [mul(ry(gaze[0] * 0.62), rx(-gaze[1] * 0.5)), STILL], // it watches the pointer
+    '/glare/': () => { const lid = [1, 0, 0, 0, eye.open, 0, 0, 0, 1]; return [mul(lid, mul(ry(gaze[0] * 0.62), rx(-gaze[1] * 0.5))), lid]; }, // it watches the pointer, and blinks
     '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7) * 3)); return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.4, 1], STILL]; }, // happy, sad
     '/handheld-gps/': (t) => [mul(rx(0.9), ry(t * 0.45)), mul(rx(-0.7), mul(rz(0.5), ry(-t * 0.36)))],
     '/solutions/': (t) => [ry(quarter(t)), STILL],
@@ -653,8 +672,7 @@
     if (!drag) { yaw += spin; spin *= 0.94; yaw *= 1 - dt * 0.35; pitch *= 1 - dt * 0.6; }
     wind[0] *= 0.86;
     wind[1] *= 0.86;
-    const look = mouse ? [(mouse[0] - offset[0]) / 1.2, mouse[1] - offset[1]] : [Math.sin(T * 0.6) * 0.7, Math.sin(T * 0.43) * 0.35];
-    for (let i = 0; i < 2; i++) gaze[i] += (Math.max(-1, Math.min(1, look[i])) - gaze[i]) * (1 - Math.exp(-dt * 7));
+    if (scene === '/glare/') watch(dt, still);
     const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
     const view = WORDS.has(scene) ? mul(rx(-my * 0.04), ry(mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
     const [part1, part2, part3 = STILL] = PART[scene]?.(T) || [STILL, STILL], paper = isLight() ? 1 : 0;
@@ -753,6 +771,6 @@
     room: (fn) => { askRoom = fn; },
     dim: (fn) => { askQuiet = fn; },
     swipe: (fn) => { onSwipe = fn; },
-    info: () => ({ scene, count, ratio, slow, age, size, reach: shapes.get(scene)?.reach }),
+    info: () => ({ scene, count, ratio, slow, age, size, open: eye.open, reach: shapes.get(scene)?.reach }),
   };
 })();

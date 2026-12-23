@@ -32,12 +32,13 @@ Try it
   reads. My real model was a neural network; this one is a counting table,
   so its predictions are far weaker. The mechanism is the same: a character
   the model expected costs almost nothing, and a surprising one costs a lot.
-  live · bits per byte computed in your browser The more of a sentence you
-  have already read, the easier the next letter is to guess. That is all
-  compression is: guess well, and only write down the surprises. English is
-  easy to guess, which is why it squashes so far. something repetitive
-  random characters the paragraph again what the adaptive model paid for
-  each character (brighter = more bits; hover for the number)
+  On a big screen the funnel beside the page then narrows by as much as your
+  text did. live · bits per byte computed in your browser The more of a
+  sentence you have already read, the easier the next letter is to guess.
+  That is all compression is: guess well, and only write down the surprises.
+  English is easy to guess, which is why it squashes so far. something
+  repetitive random characters the paragraph again what the adaptive model
+  paid for each character (brighter = more bits; hover for the number)
 
 The real model
 --------------
