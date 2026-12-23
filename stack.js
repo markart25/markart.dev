@@ -12,8 +12,6 @@
 
   const grid = win.querySelector('.tools');
   const panel = win.querySelector('.tool-results');
-  const term = panel.querySelector('.tr-term');
-  const count = panel.querySelector('.tr-count');
   const list = panel.querySelector('.tr-list');
   const back = panel.querySelector('.tr-back');
   const path = document.getElementById('tools-path');
@@ -37,8 +35,6 @@
     const name = tool.querySelector('.tool-name').textContent;
     const rows = MAP[key] || [];
     opener = tool;
-    term.textContent = name.toLowerCase();
-    count.textContent = rows.length ? `${rows.length} match${rows.length === 1 ? '' : 'es'}` : '0 matches';
     list.textContent = '';
     // "_notes" in the map: a line about a tool whose builds were too small for a page
     const noteText = MAP._notes?.[key];

@@ -183,7 +183,6 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .tool:hover, .tool[aria-pressed="true"] { color: var(--text); }
 .tool[aria-pressed="true"] .tool-name { box-shadow: 0 2px 0 var(--accent); }
 .tool-results { margin-top: 8px; }
-.tr-query { display: none; }
 .tr-item { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 5px 0; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; line-height: 1.35; }
 .tr-title { font-weight: 600; transition: color 0.2s; }
 .tr-kind { order: 1; color: var(--muted-soft); font-size: 0.84375rem; }
@@ -206,7 +205,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
    3 · projects and 4 · research: names on the left, the chosen one on the right
    ===================================================================== */
 .desk .ws-projects { --lw: 18.125rem; --rw: min(29vw, 25.625rem); }
-.desk .ws-research { --lw: min(28vw, 20.625rem); --rw: min(30vw, 27.5rem); }
+.desk .ws-research { --lw: 20.625rem; --rw: min(30vw, 27.5rem); }
 .prow { color: var(--muted); text-decoration: none; }
 .pr-desc, .pr-tag, .ws-research .r-tags, .rlist .r-q { display: none; }
 .desk .prow { position: relative; display: flex; align-items: center; padding: clamp(1px, 0.4vh, 5px) 0; font-weight: 500; font-size: 1rem; line-height: 1.375rem; transition: color 0.2s, font-size 0.35s var(--ease-out); }
@@ -215,6 +214,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .desk .prow[aria-current] { color: var(--text); font-weight: 700; font-size: 1.1875rem; letter-spacing: -0.02em; }
 .desk .prow[aria-current]::before { width: 22px; margin-right: 10px; }
 .desk .prow { scroll-margin-block: 60px; } /* clear of the fade at the end of the list */
+@media (hover: hover) and (pointer: fine) { .desk :is(.ws-projects, .ws-research) .side-l > .in { overflow: hidden; } } /* the wheel changes the row, which moves a long list along: scrolling it as well made it jump */
 .desk .prow[aria-current]:focus-visible { outline: none; } /* the bar and the bold text say it already */
 .desk .prow[aria-current]:focus-visible::before { width: 34px; } /* and longer while it has the keys, or Tab seems to do nothing */
 .pr-spark { margin-left: auto; padding-left: 12px; line-height: 0; }
@@ -248,7 +248,6 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .desk .ws-research .prow { font-size: 1.03125rem; line-height: 1.3125rem; padding: clamp(3px, 0.8vh, 8px) 0; }
 .desk .ws-research .prow[aria-current] { font-size: 1.15625rem; }
 .r-note { color: var(--muted); font-size: 0.90625rem; line-height: 1.45; text-wrap: balance; }
-.r-count { display: none; }
 .r-new { display: inline-block; margin-left: 8px; color: var(--accent); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; }
 .desk .prow[aria-current] .r-new { display: none; } /* the date beside it says so, and its name keeps to one line */
 
@@ -410,10 +409,10 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .desk .ws-elsewhere .in > .r-note { margin-top: 10px; }
 .desk .ws-elsewhere .in > .ew { margin-top: 18px; }
 .ew .rrow { display: grid; grid-template-columns: 7.75rem 1fr; gap: 0 14px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--border); transition: border-color 0.2s; color: var(--text); text-decoration: none; }
-.ew .r-title { color: var(--c); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.025em; transition: transform 0.3s var(--ease-out); }
+.ew .r-title { grid-area: 1 / 1; color: var(--c); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.025em; transition: transform 0.3s var(--ease-out); }
 .ew .rrow:hover { border-top-color: var(--c, var(--accent)); }
 .ew .rrow:hover .r-title { transform: translateX(5px); }
-.ew .r-new { grid-column: 2; margin: 0; }
+.ew .r-new { grid-area: 2 / 1; margin: 0; } /* under the name: a line of its own pushed the last pages off the screen */
 .ew .r-q { grid-column: 2; }
 .ew .r-more { grid-column: 2; display: grid; color: var(--muted); font-size: 0.84375rem; line-height: 1.4; }
 .ew .r-more > * { grid-area: 1 / 1; transition: opacity 0.2s; }
@@ -489,7 +488,9 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .desk .prow[aria-current] { font-size: 1.09375rem; }
 }
 @media (max-width: 77.5em) {
-  .desk .ws-projects { --lw: 230px; --rw: 33vw; }
+  .desk .ws-projects { --lw: 15.25rem; --rw: 33vw; }
+  .desk .ws-research { --lw: 19rem; }
+  .desk .ws-research .prow[aria-current] { font-size: 1.03125rem; } /* bold is enough: any bigger and it needs a second line */
   .desk .pr-spark { display: none; }
   .desk .ws-home { --rw: 33vw; }
   .desk .ws-about { --lw: 37vw; --rw: 33vw; }
@@ -502,6 +503,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .ck-time { grid-row: auto; }
   .ew .rrow { grid-template-columns: 1fr; }
   .ew .rrow > * { grid-column: 1; }
+  .ew .r-new { grid-row: 1; justify-self: end; }
   .e-peek { display: none; }
   .ew .r-tags { opacity: 1 !important; }
   .contact-row { grid-template-columns: clamp(4.625rem, 23vw, 5.125rem) 1fr auto; font-size: 1rem; } /* in line with the form under it */
@@ -523,6 +525,11 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
   .desk .ws-activity .side > .in > * + * { margin-top: 9px; }
   .desk .ws-activity .gn-grid { row-gap: 2px; }
 }
+@media (max-width: 77.5em), (max-height: 38.75em) { /* no room for the word "updated": the ring projects have */
+  .desk .r-new { flex: none; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); font-size: 0; }
+  .desk .ew .r-new { grid-area: 1 / 1; place-self: center end; }
+}
+@media (max-height: 46em) { .desk .tl-list li { line-height: 1.27; } } /* the whole timeline at 1280×720 */
 @media (max-height: 38.75em) { /* very short: the words and the shape before the extras */
   .desk :is(.year-say, .hello-hint) { display: none; }
   .desk .ws:not(.ws-activity) .side { bottom: 58px; }

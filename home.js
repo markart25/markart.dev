@@ -363,7 +363,6 @@
     const research = main.querySelectorAll('.ws-research .prow').length;
     set('fetch-projects', `${built} built${upstream ? ` · ${plural(upstream, 'PR')} merged upstream` : ''}`);
     set('fetch-research', plural(research, 'write-up'));
-    set('r-count', plural(research, 'write-up'));
     set('e-count', plural(main.querySelectorAll('.ew a').length, 'page'));
     if (window.__wall) set('e-wall-count', window.__wall.list.length);
   }
@@ -446,7 +445,7 @@
         const tag = row(li).querySelector('.pr-tag'), r = repo(li);
         tag.textContent = SHOW[key] && stats ? (r ? SHOW[key](r) : row(li).dataset.repo ? 'not counted yet' : 'no public repo') : tag.dataset.tag;
       });
-      tags.filter((t) => t.closest('.plist-group ~ li')).forEach((t) => { t.textContent = SHOW[key] && stats ? t.dataset.tag.split(' · ').pop() : t.dataset.tag; }); // PR #95 merged
+      tags.filter((t) => t.closest('.plist-group ~ li')).forEach((t) => { t.textContent = SHOW[key] && stats ? t.dataset.tag.split(' · ').pop().replace(' merged', '') : t.dataset.tag; }); // PR #95: the chosen row has no room for more
       listSteps(); // the scenes follow the list
       if (byMouse) sortSel.blur(); // so the arrow keys move through the list, not the menu
     });
@@ -584,10 +583,12 @@
     const changed = (href) => (updated[href] ? (seen ? updated[href] !== seen[href] : updated[href] > sinceDay) : false);
     window.Desk?.sawUpdated?.(updated);
     const lines = [];
+    let pages = 0;
     document.querySelectorAll('.plist .prow').forEach((a) => {
       const n = a.dataset.repo ? fresh[`markart25/${a.dataset.repo}`] || 0 : 0;
       const page = changed(a.getAttribute('href'));
       if (!n && !page) return;
+      if (page) pages++;
       const dot = document.createElement('i');
       dot.className = n ? 'pr-new' : 'pr-new is-page'; // a ring if only its page changed
       dot.title = [n ? `${n} new commit${n === 1 ? '' : 's'}` : '', page ? 'page updated' : ''].filter(Boolean).join(' · ') + ` since ${when}`;
@@ -595,7 +596,6 @@
       if (n) main.querySelector(`.pv[data-slug="${a.dataset.slug}"] .pv-when`)?.after('\u00a0· ', Object.assign(document.createElement('span'), { className: 'pv-new', textContent: `${n} new commit${n === 1 ? '' : 's'} since ${when}`.replaceAll(' ', '\u00a0') }));
       if (n) lines.push([n, `${a.querySelector('.pr-name').textContent.trim()}: ${n} new commit${n === 1 ? '' : 's'}`]);
     });
-    let pages = 0;
     document.querySelectorAll('a.rrow[href]').forEach((a) => {
       if (!changed(a.getAttribute('href'))) return;
       pages++;
