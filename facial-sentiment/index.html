@@ -105,8 +105,8 @@
             <li>capture<span class="fs-pl-note"><code>cv2.VideoCapture(0)</code> reads a BGR frame from the webcam</span></li>
             <li data-dust="box">detect<span class="fs-pl-note">Haar cascade on a grayscale copy returns face bounding boxes</span></li>
             <li data-dust="face">preprocess<span class="fs-pl-note">crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std 0.5)</span></li>
-            <li data-dust="eyes mouth">classify<span class="fs-pl-note">CNN forward pass → softmax over 2 classes (happy / sad)</span></li>
-            <li data-dust="box">overlay<span class="fs-pl-note">draw a green rectangle + label + confidence back onto the frame</span></li>
+            <li data-dust="eyes mouth label">classify<span class="fs-pl-note">CNN forward pass → softmax over 2 classes (happy / sad)</span></li>
+            <li data-dust="box label">overlay<span class="fs-pl-note">draw a green rectangle + label + confidence back onto the frame</span></li>
           </ol>
 
           <h2>Model architecture</h2>
@@ -131,7 +131,7 @@
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer"><span class="sd-label">dense · 512 · relu · dropout 0.5</span><span class="sd-note">512</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">dense · 2 → softmax</span><span class="sd-note">happy · sad</span></div>
+            <div class="sd-layer" data-dust="label"><span class="sd-label">dense · 2 → softmax</span><span class="sd-note">happy · sad</span></div>
           </div>
 
           <h2 id="training">Training</h2>
@@ -153,7 +153,7 @@
 
           <h2>Numbers</h2>
           <ul class="stat-tiles" aria-label="Facts about the project">
-            <li data-dust="mouth"><span class="st-num">2</span><span class="st-lbl">classes (happy, sad)</span></li>
+            <li data-dust="mouth label"><span class="st-num">2</span><span class="st-lbl">classes (happy, sad)</span></li>
             <li><span class="st-num">4</span><span class="st-lbl">conv blocks</span></li>
             <li><span class="st-num">128²</span><span class="st-lbl">input size (RGB)</span></li>
             <li><span class="st-num">15</span><span class="st-lbl">epochs</span></li>
@@ -169,7 +169,7 @@
               lightweight. Real faces are messier than that:
             </p>
             <ul>
-              <li data-dust="mouth"><strong>Two classes only.</strong> Neutral, angry, surprised, tired: every face gets labelled "happy" or "sad". The webcam loop always shows whichever scores higher, with no confidence cut-off, so it has no way to say "I don't know".</li>
+              <li data-dust="mouth label"><strong>Two classes only.</strong> Neutral, angry, surprised, tired: every face gets labelled "happy" or "sad". The webcam loop always shows whichever scores higher, with no confidence cut-off, so it has no way to say "I don't know".</li>
               <li data-dust="box"><strong>The face detector.</strong> Haar cascades are fast but not the most accurate face detector. In difficult lighting a face can be missed before the CNN runs at all.</li>
               <li><strong>No validation split.</strong> Training uses everything in <code>data/</code>, so only a separate <code>test_accuracy.py</code> run on <code>test_data/</code> shows how it does on faces it hasn't seen.</li>
               <li><strong>Bias.</strong> It only knows the faces in its training folder. If those lean towards some skin tones or ages, so will its accuracy, and nothing in the code checks for that.</li>

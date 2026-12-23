@@ -151,7 +151,7 @@ window.DustShapes = (() => {
   };
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' };
+  let wall = null, land = null, days = [], shelf = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null;
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim = 1, z = -0.55, clear, size) {
@@ -698,29 +698,47 @@ window.DustShapes = (() => {
       return build([...lay(dealer, 'dealer', 0.5, 0, 0.42, 1.9), ...hands.flatMap((h, i) => lay(h, `you-${i + 1}`, 0.95, (i - (n - 1) / 2) * 1.2, -0.42, n > 1 ? 1.08 : 1.9))]);
     },
     '/glare/'() {
-      const lid = (x, s) => s * 0.56 * Math.pow(Math.max(0, 1 - (x * x) / 1.21), 0.8);
+      // by the rules of eye.rs in glare: two curves for the lids, 22 spikes out of the pupil, each
+      // with its own length, veins creeping in from the edges, and one glint
+      const lid = (x, s) => { const k = Math.max(0, 1 - (x * x) / 1.21); return s > 0 ? 0.62 * Math.pow(k, 0.72) : -0.5 * Math.pow(k, 0.9); };
+      const iris = (a, r, ...rest) => dot(Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(0.5184 - r * r) - 0.2, ...rest, 1);
+      const white = (x, y, ...rest) => dot(x, y, Math.sqrt(Math.max(0, 1.3 - x * x - y * y)) * 0.55 - 0.33, ...rest, 2);
+      const spikes = Array.from({ length: 22 }, (_, i) => [i + between(-0.15, 0.15), between(0.45, 1)]);
+      const veins = [];
+      for (let i = 0; i < 20; i++) {
+        let x = (i % 2 ? 1 : -1) * between(0.7, 1.04), y = lid(x, i % 4 < 2 ? 1 : -1) * between(0.05, 0.9);
+        for (let n = 0, long = between(7, 15); n < long && Math.hypot(x, y) > 0.5; n++) {
+          const from = [x, y], a = Math.atan2(-y, -x) + fuzz() * 1.3;
+          x += Math.cos(a) * 0.035; y += Math.sin(a) * 0.035;
+          veins.push([...from, x, y, 1 - n / long]);
+        }
+      }
       return build([
-        [44, () => {
-          let a = rnd() * TAU,
-            r = Math.sqrt(between(0.09, 1)) * 0.42;
-          const f = 0.5 + 0.5 * Math.sin(a * 46 + Math.sin(r * 30) * 2);
+        [18, () => {
+          const [n, long] = spikes[Math.floor(rnd() * 22)], t = 1 - Math.sqrt(rnd()); // wide at the pupil, thin at the tip
           piece = named('iris');
-          dot(Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(0.72 * 0.72 - r * r) - 0.2, 0.35 + r * 1.5, 0.45 + f * 1.2, f * 0.25, 1);
+          iris((n + between(-0.36, 0.36) * (1 - t) + Math.sin(n + t * 4) * 0.12) / 22 * TAU, 0.15 + t * long * 0.25, 1, 1.2, 0.2);
         }],
-        [7, () => {
-          const a = rnd() * TAU,
-            r = 0.42 + fuzz() * 0.012;
+        [30, () => {
+          const a = rnd() * TAU, r = Math.sqrt(between(0.0225, 0.176)), f = 0.5 + 0.5 * Math.sin(a * 66 + Math.sin(r * 30) * 2);
           piece = named('iris');
-          dot(Math.cos(a) * r, Math.sin(a) * r, 0.4, 0.95, 1.6, 0.3, 1);
+          iris(a, r, 0.3 + r * 1.1, 0.4 + f * 0.9, f * 0.2);
         }],
+        [4, () => { piece = named('pupil'); iris(rnd() * TAU, Math.sqrt(rnd()) * 0.135, 0.8, 0.1, 0); }],
+        [1, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.02; piece = named('glint'); dot(-0.06 + Math.cos(a) * r, 0.1 + Math.sin(a) * r, 0.54, 1, 2.4, 0.4, 2); }],
         [20, () => {
           let x, y;
           do {
             x = between(-1.08, 1.08);
-            y = between(-0.56, 0.56);
-          } while (Math.abs(y) > Math.abs(lid(x, 1)) * 0.97 || Math.hypot(x, y) < 0.28);
+            y = between(-0.5, 0.62);
+          } while (Math.abs(y) > Math.abs(lid(x, y)) * 0.97);
           piece = named('white');
-          dot(x, y, Math.sqrt(Math.max(0, 1.3 - x * x - y * y)) * 0.55 - 0.33, 0.1, 0.35, 0, 2);
+          white(x, y, 0.1, 0.3, 0);
+        }],
+        [5, () => {
+          const [x0, y0, x1, y1, k] = veins[Math.floor(rnd() * veins.length)], t = rnd();
+          piece = named('veins');
+          white(x0 + (x1 - x0) * t + fuzz() * 0.005, y0 + (y1 - y0) * t + fuzz() * 0.005, 0.9, 0.3 + k * 0.45, 0.05);
         }],
         [24, () => {
           const x = between(-1.1, 1.1),
@@ -736,7 +754,10 @@ window.DustShapes = (() => {
         const p = ball(0.8);
         return [p[0] * 0.86, p[1] * 1.06, p[2] * 0.8];
       };
+      const label = (s, w, group) => { const p = word(s, w, '800 200px "JetBrains Mono"', 0); return () => { const [x, y] = p(); piece = named('label'); dot(x, 0.94 + y, 0.35, 1, 1.3, 0.1, group); }; };
       return build([
+        [4.5, label('happy', 0.5, 2)], // one of them is out of sight (PART in dust.js)
+        [2.7, label('sad', 0.3, 7)],
         [54, () => {
           let p = e();
           if (p[2] < 0 && rnd() < 0.6) p[2] *= -1;
@@ -795,6 +816,7 @@ window.DustShapes = (() => {
       ]);
     },
     '/pico-adblocker/'() {
+      const rain = (name, put) => () => { piece = named(name); put(); };
       return build([
         [24, () => {
           const p = box(1.5, 0.07, 0.62, 0.6);
@@ -805,6 +827,7 @@ window.DustShapes = (() => {
           const k = (rnd() * 20) | 0,
             s = rnd() < 0.5 ? -1 : 1,
             a = rnd() * TAU;
+          piece = named('board');
           dot(-0.69 + k * 0.0726 + Math.cos(a) * 0.02, 0.045, s * 0.265 + Math.sin(a) * 0.02, 1, 1.5, 0.2);
         }],
         [10, () => {
@@ -814,20 +837,22 @@ window.DustShapes = (() => {
         }],
         [8, () => {
           const p = box(0.3, 0.06, 0.36, 0.7);
+          piece = named('wifi');
           dot(p[0] + 0.5, p[1] + 0.06, p[2], 0.6, 1, 0.1);
         }],
+        [5, () => { const p = box(0.17, 0.08, 0.23, 0.75); piece = named('board'); dot(p[0] - 0.7, p[1] + 0.07, p[2], 0.9, 1.1, 0.1); }], // USB, at the end with pin 1
         // the LED on GPIO 9, which is pin 12: its two legs, its dome, and its light (LED in dust.js)
         [1.2, () => { const s = rnd() < 0.5 ? -1 : 1, k = rnd(); dot(0.109 + s * 0.018 + fuzz() * 0.003, 0.04 + k * 0.1, 0.265 + k * 0.155 + fuzz() * 0.003, 0.5, 1.1); }],
         [0.8, () => { const p = ball(0.042); dot(0.109 + p[0], 0.16 + p[1], 0.42 + p[2], 0.9, 0.45); }],
         [1.5, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); piece = named('led'); dot(Math.cos(a) * r, Math.sin(a) * r, 1, 1, 1.6, 0.35, 7); }],
-        [8, drops(70, () => [between(-0.7, 0.7), between(-0.28, 0.28)], -1.1, 1.1, () => 0.95, 4)],
-        [9, drops(80, () => [between(-0.7, 0.7), between(-0.28, 0.28)], 0.08, 1.1, () => 0.12, 6)],
+        [8, rain('passed', drops(70, () => [between(-0.7, 0.7), between(-0.28, 0.28)], -1.1, 1.1, () => 0.95, 4))],
+        [9, rain('blocked', drops(80, () => [between(-0.7, 0.7), between(-0.28, 0.28)], 0.08, 1.1, () => 0.12, 6))],
         // the domain typed on the page: one drop that is stopped, one that gets through (PART in dust.js)
         ...[[0.3, 1], [1, 2]].map(([colour, group]) => [2, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); piece = named('board'); dot(Math.cos(a) * r, Math.sin(a) * r, 1, colour, 1.2, 0.2, group); }]),
       ]);
     },
     '/markart-dev/'() {
-      const p = word('M', 1.35, '800 600px Onest', 0);
+      const p = word('M', 1.35, '800 600px Onest', 0), all = Object.keys(SHAPES).length;
       return build([
         [88, () => {
           const [x, y] = p(),
@@ -835,39 +860,40 @@ window.DustShapes = (() => {
             z = k < 0.36 ? 0.24 : k < 0.6 ? -0.24 : between(-0.24, 0.24);
           dot(x, y, z, 0.5 + (x + y) * 0.45, k < 0.36 ? 1.4 : 0.6, 0.15);
         }],
-        [8, () => {
-          const a = rnd() * TAU,
-            r = between(1.02, 1.2);
-          dot(Math.cos(a) * r, fuzz() * 0.02, Math.sin(a) * r, rnd(), 0.8, 0.15, 3);
+        [10, () => { // a bead for every shape in this file
+          const n = Math.floor(rnd() * all), a = n / all * TAU, b = ball(0.026);
+          piece = named('shapes');
+          dot(Math.cos(a) * 1.12 + b[0], b[1], Math.sin(a) * 1.12 + b[2], n / all, 1.3, 0.15, 1);
         }],
       ]);
     },
     '/markfolio/'() {
-      const pg = ink(
-        1,
-        1.3,
-        (g, W, H) => {
-          g.lineWidth = 12;
-          g.strokeStyle = tint(0.8, 1.1);
-          rrect(g, 8, 8, W - 16, H - 16, 36);
-          g.stroke();
-          g.fillStyle = tint(1, 1.2);
-          g.fillRect(80, 90, W * 0.5, 74);
-          g.fillStyle = tint(0.5, 0.75);
-          for (let i = 0; i < 4; i++) g.fillRect(80, 220 + i * 48, W * [0.76, 0.8, 0.7, 0.42][i], 20);
-          for (let i = 0; i < 6; i++) {
-            g.fillStyle = tint(i / 6, 0.9);
-            rrect(g, 80 + ((i % 3) * (W - 160)) / 3, 440 + ((i / 3) | 0) * 214, (W - 220) / 3, 190, 20);
-            g.fill();
-          }
-        },
-        700,
-      );
+      // the site as projects/markfolio-2025.png shows it: the prompt, the line typed after it, 13 icons, and the repos
+      const page = ink(1.2, 1.43, (g, W) => {
+        const say = (t, x, y, size, c, b = 1) => { g.fillStyle = tint(c, b); g.font = `800 ${size}px "JetBrains Mono"`; g.fillText(t, x, y); };
+        const frame = (x, y, w, h, r, c, b, wide = 4) => { g.strokeStyle = tint(c, b); g.lineWidth = wide; rrect(g, x, y, w, h, r); g.stroke(); };
+        g.scale(W / 585, W / 585);
+        frame(4, 4, 577, 689, 18, 0.8, 1.1, 6);
+        say('mark@arch:~/projects', 28, 30, 12, 0.4, 0.8); say('projects  github', 440, 30, 12, 0.7, 0.8);
+        g.fillStyle = tint(0.4, 0.6); g.fillRect(18, 48, 549, 2);
+        say('mark@arch:~$ whoami', 28, 100, 15, 0.45, 0.95);
+        say('student · arch user · builds terminal', 28, 136, 23.5, 1, 1.35);
+        for (let i = 0; i < 13; i++) { g.fillStyle = tint((i * 5 % 13) / 12, 0.95); rrect(g, 28 + (i % 7) * 36, i < 7 ? 170 : 206, 29, 29, 7); g.fill(); }
+        frame(18, 262, 549, 460, 16, 0.6, 0.9);
+        say('~/projects', 42, 300, 20, 0.9, 1.2); say('10 repos', 478, 300, 13, 0.5, 0.8);
+        g.fillStyle = tint(0.4, 0.6); g.fillRect(42, 324, 440, 6);
+        [[42, 0.2], [300, 0.75]].forEach(([x, c]) => frame(x, 350, 242, 400, 12, c, 1.1));
+        say('11:02', 88, 520, 50, 0.3, 1.2); // markdots and mste, the first two
+        g.fillStyle = tint(0.75, 0.9); g.fillRect(302, 378, 238, 34); [150, 190, 90, 130].forEach((w, i) => g.fillRect(324, 450 + i * 52, w, 12));
+        g.clearRect(0, 696, 585, 60);
+      }, 900);
       return build([
         [96, () => {
-          const k = Math.min(4, (rnd() * rnd() * 6) | 0),
-            [x, y, t, b] = pg();
-          dot(x * 0.95 - 0.3 + k * 0.17, y * 0.95 + 0.05 - k * 0.03, 0.34 - k * 0.23, t, b * (1.15 - k * 0.17), 0.1);
+          const k = rnd() < 0.55 ? 0 : 1 + Math.min(3, (rnd() * rnd() * 5) | 0);
+          let q = page();
+          while (k && q[0] < 0.38 && rnd() < 0.97) q = page(); // mostly covered by the page in front
+          piece = named(q[1] < 0.18 ? 'repos' : 'page');
+          dot(q[0] * 0.95 - 0.3 + k * 0.17, q[1] * 0.95 + 0.05 - k * 0.03, 0.34 - k * 0.23, q[2], q[3] * (1.15 - k * 0.17), 0.1);
         }],
       ]);
     },
@@ -889,15 +915,30 @@ window.DustShapes = (() => {
       ]);
     },
     '/unixporn-dots/'() {
+      // the gallery, a wall of other people's desktops, and the picture I submitted in front of its place there
+      const [W, H] = [0.4, 0.25], wall = ink(2.2, 2.06, (g, w) => {
+        const u = w / 2.2;
+        for (let i = 0; i < 35; i++) {
+          if (i === 17) continue;
+          const x = ((i % 5) * 0.45) * u, y = (((i / 5) | 0) * 0.302) * u, c = (i * 7 % 11) / 10;
+          g.lineWidth = 0.009 * u; g.strokeStyle = tint(c, 1);
+          rrect(g, x + 4, y + 4, W * u - 8, H * u - 8, 0.03 * u); g.stroke();
+          g.fillStyle = tint(c, 0.38);
+          [[[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]], [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]], [[0, 0, 0.62, 0.6], [0.62, 0, 0.38, 0.6], [0, 0.6, 1, 0.4]], [[0.2, 0.18, 0.6, 0.64]]][i * 5 % 4]
+            .forEach(([a, b, p, q]) => { rrect(g, x + (0.03 + a * 0.34 + 0.006) * u, y + (0.05 + b * 0.17 + 0.006) * u, (p * 0.34 - 0.012) * u, (q * 0.17 - 0.012) * u, 6); g.fill(); });
+        }
+      }, 1100);
+      const paper = document.documentElement.dataset.theme === 'light'; // there its bright parts are the ink, so they have to be dark
       return build([
-        [96, () => {
-          const n = 62,
-            x = (((rnd() * n) | 0) / n) * 2 - 1,
-            z = (((rnd() * n) | 0) / n) * 2 - 1,
-            a = rnd() * TAU,
-            r = Math.sqrt(rnd()) * 0.011;
-          dot(x * 1.35 + Math.cos(a) * r, Math.sin(a) * r - 0.05, z * 1.05, (x + z + 2) / 4, 1.15, 0.12, 5);
-        }],
+        [40, () => { const [x, y, c, b] = wall(); piece = named('gallery'); dot(x, y, fuzz() * 0.006 - 0.2, c, b, 0.08); }],
+        [6, () => { const s = rnd() < 0.5 ? -0.5 : 0.5, k = rnd() - 0.5, flat = rnd() < 0.61; piece = named('mine'); dot((flat ? k : s) * 1.14, (flat ? s : k) * 0.72, 0.35, 0.95, 1.3, 0.15, 1); }],
+        ...(shot ? [[50, () => {
+          let i, l;
+          do { i = Math.floor(rnd() * shot.w * shot.h) * 4; l = (shot.d[i] * 0.3 + shot.d[i + 1] * 0.59 + shot.d[i + 2] * 0.11) / 255; } while (rnd() > (paper ? l ** 3 : l ** 1.5 + 0.02));
+          const p = i / 4, k = paper ? Math.min(1, 0.3 / l) : 1;
+          piece = named('mine');
+          dot(((p % shot.w) / shot.w - 0.5) * 1.1, (0.5 - Math.floor(p / shot.w) / shot.h) * 0.6875, 0.35, 0, 1.2, 0.1, 1, (shot.d[i] * k << 16) | (shot.d[i + 1] * k << 8) | shot.d[i + 2] * k);
+        }]] : []),
       ]);
     },
     '/research/shannon-entropy/'() {
@@ -1327,7 +1368,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, and the days
     // of /contributions.json
-    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if ('bits' in what) bits = what.bits; if (what.hand) hand = what.hand; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; },
+    use: (what) => { if (what.wall) wall = what.wall; if (what.land) land = what.land; if (what.days) days = what.days; if (what.shelf) shelf = what.shelf; if (what.print) print = what.print; if (what.tree) tree = what.tree; if ('masses' in what) masses = what.masses; if ('bits' in what) bits = what.bits; if (what.hand) hand = what.hand; if (what.debate) debate = what.debate; if (what.prompt) prompt = what.prompt; if (what.shot) shot = what.shot; },
     ready: (name) => (/^(about|\/handheld-gps\/)$/.test(name) ? !!land : /^(hello|contact|\/wallpapers\/)$/.test(name) ? !!wall : name === '/shelf/' ? shelf.length > 0 : name === '/resources/agent-debate/' ? debate.length > 0 : name === '/resources/prompt-expander/' ? !!prompt.text : true),
   };
 })();

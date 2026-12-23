@@ -404,6 +404,7 @@
     if (FROM_WALL.includes(name)) list.push(getWall());
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
     if (name === 'activity' || name === '/stats/') list.push(load('days', () => fetch('/contributions.json').then((r) => r.json()).then((d) => use({ days: d.contributions }))));
+    if (name === '/unixporn-dots/') list.push(load('shot', () => pixels('/projects/thumbs/unixporn-dots.webp').then((shot) => use({ shot }))));
     if (READS[name]) list.push(load(name, () => fetch(name).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => use(READS[name](new DOMParser().parseFromString(html, 'text/html'))))));
     return Promise.all(list);
   };
@@ -438,7 +439,7 @@
   // the words are drawn to fit a room that is only known once their section is up, so only their pictures are fetched early
   const warm = (name) => { if (WORDS.has(name)) { needs(name).catch(() => {}); return; } if (!shapes.has(name) && has(name)) needs(name).then(() => { if (!made(name) && ready(name)) return grow(name, () => new Promise((go) => later((d) => go(Math.max(1, Math.min(8, d?.timeRemaining() ?? 4))), { timeout: 1200 }))); }).catch(() => {}); };
 
-  document.addEventListener('colours', () => { readColours(); if (scene) upload(true); stir(); });
+  document.addEventListener('colours', () => { readColours(); shapes.delete('/unixporn-dots/'); growing.delete('/unixporn-dots/'); if (scene) upload(true); stir(); }); // in light its dark parts are the ink
   document.addEventListener('theme-change', () => { ground = [...groundTo]; }); // with the words on it, not after them
   document.addEventListener('wallpaper-change', () => getWall().then(async () => {
     const at = scene;
@@ -618,12 +619,12 @@
     elsewhere: (t) => mul(rx(0.42), ry(t * 0.16)),
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
     '/tennis/': (t) => mul(rx(t * 0.35), ry(t * 0.5)),
-    '/unixporn-dots/': sway(0.62, 0, 0.4, 0.14),
+    '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),
     '/pico-adblocker/': sway(0.42, -0.4, 0.3, 0.2),
     '/handheld-gps/': (t) => mul(rx(0.25), ry(t * 0.12)),
     '/homeserver/': sway(0.22, -0.42, 0.32, 0.22),
     '/markart-dev/': sway(0.12, 0, 0.7, 0.35),
-    '/markfolio/': sway(0.08, -0.5, 0.22, 0.25),
+    '/markfolio/': sway(0.08, -0.5, 0.14, 0.25),
     '/shellfish/': sway(-0.1, 0, 0.62, 0.28),
     '/glare/': () => STILL,
     '/research/nbody/': (t) => (crowded ? mul(rx(0.28), ry(t * 0.14)) : rx(0.72)),
@@ -658,12 +659,16 @@
     jump = 1; // too quick for the dust to drift after it
   }
   const quarter = (t) => { const k = (t / 2.2) % 1, e = k < 0.45 ? 0 : Math.min(1, (k - 0.45) / 0.4); return (Math.floor(t / 2.2) + e * e * (3 - 2 * e)) * Math.PI / 2; };
+  let smiles = true;
+  const AWAY = [1, 0, 0, 0, 1, 0, 0, 26, 1]; // far above the window
   const PART = {
     '/vibe/': () => { const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000; return [rz(-(d.getMinutes() + s / 60) / 60 * Math.PI * 2), rz(-s / 60 * Math.PI * 2), rz(-(d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2)]; }, // the clock's hands
     '/glare/': () => { const lid = [1, 0, 0, 0, eye.open, 0, 0, 0, 1]; return [mul(lid, mul(ry(gaze[0] * 0.62), rx(-gaze[1] * 0.5))), lid]; }, // it watches the pointer, and blinks
-    '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7) * 3)); return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.4, 1], STILL]; }, // happy, sad
+    '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7 + 0.5) * 3)), up = s > 0; if (up !== smiles) { smiles = up; jump = 1; } return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.4, 1], up ? STILL : AWAY, up ? AWAY : STILL]; }, // happy, sad, and the word for it
     '/handheld-gps/': (t) => [mul(rx(0.9), ry(t * 0.45)), mul(rx(-0.7), mul(rz(0.5), ry(-t * 0.36)))],
     '/solutions/': (t) => [ry(quarter(t)), STILL],
+    '/markart-dev/': (t) => [mul(rx(0.22), ry(t * 0.22)), STILL], // the ring of beads
+    '/unixporn-dots/': () => (pointedAt?.dataset.merged === undefined ? [STILL, STILL] : [[0.35, 0, 0, 0, 0.35, 0, 0, 0, -0.5], STILL]), // the picture goes to its place in the gallery
     '/pico-adblocker/': () => [falling(true), falling(false), lit() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };
 

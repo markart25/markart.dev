@@ -135,11 +135,11 @@
           <section>
             <h2>How it works</h2>
             <ul>
-              <li><strong>Wi-Fi first.</strong> On boot it joins the network (up to 40 tries, half a second apart), then prints its IP address, which is the address to give your router as its DNS server.</li>
-              <li><strong>One UDP socket on port 53.</strong> Each packet is read (up to 512 bytes) and the domain is decoded from the question, label by label.</li>
+              <li data-dust="wifi"><strong>Wi-Fi first.</strong> On boot it joins the network (up to 40 tries, half a second apart), then prints its IP address, which is the address to give your router as its DNS server.</li>
+              <li data-dust="board"><strong>One UDP socket on port 53.</strong> Each packet is read (up to 512 bytes) and the domain is decoded from the question, label by label.</li>
               <li><strong>The check walks up the name.</strong> <code>stats.g.doubleclick.net</code> is tried as itself, then <code>g.doubleclick.net</code>, then <code>doubleclick.net</code>, then <code>net</code>. If any of those is on the list, it is blocked, so one entry covers every subdomain.</li>
-              <li><strong>Blocked: answer it here.</strong> For an address lookup (type A) the board builds a reply by hand that says the domain lives at <code>0.0.0.0</code>, valid for 60 seconds. For any other record type it replies “no error” with no answer.</li>
-              <li><strong>Not blocked: pass it on.</strong> The original packet goes to <code>1.1.1.1</code> unchanged, and whatever comes back within 2 seconds is sent to the device that asked.</li>
+              <li data-dust="blocked"><strong>Blocked: answer it here.</strong> For an address lookup (type A) the board builds a reply by hand that says the domain lives at <code>0.0.0.0</code>, valid for 60 seconds. For any other record type it replies “no error” with no answer.</li>
+              <li data-dust="passed"><strong>Not blocked: pass it on.</strong> The original packet goes to <code>1.1.1.1</code> unchanged, and whatever comes back within 2 seconds is sent to the device that asked.</li>
             </ul>
 
 <pre class="src"><code>def is_blocked(domain):
@@ -187,8 +187,8 @@
             <p>Reading the code honestly, these are its limits:</p>
             <ul>
               <li><strong>One lookup at a time.</strong> It is a single loop. While it waits on <code>1.1.1.1</code> (up to 2 seconds), every other device waits too.</li>
-              <li><strong>No cache.</strong> Every allowed lookup makes a fresh trip upstream.</li>
-              <li><strong>A short list.</strong> 60 domains is a starting point; the big public blocklists have hundreds of thousands, which would need a different way of storing them on a board this small.</li>
+              <li data-dust="passed"><strong>No cache.</strong> Every allowed lookup makes a fresh trip upstream.</li>
+              <li data-dust="blocked"><strong>A short list.</strong> 60 domains is a starting point; the big public blocklists have hundreds of thousands, which would need a different way of storing them on a board this small.</li>
               <li><strong>Plain DNS only.</strong> UDP, replies up to 512 bytes. A browser using DNS-over-HTTPS goes straight past it.</li>
               <li><strong>If upstream is slow, the lookup is dropped</strong> and the device has to ask again.</li>
             </ul>
