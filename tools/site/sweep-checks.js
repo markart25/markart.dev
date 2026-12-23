@@ -378,6 +378,30 @@
       },
     },
     {
+      name: 'nbody-test', path: '/research/nbody/?wall=sakura', width: 1440,
+      run: async () => {
+        await sleep(1200);
+        const button = $('#nbody-demo [data-test]');
+        if (!button) return { demo: false };
+        $('#nbody-demo').scrollIntoView({ block: 'center' });
+        button.click();
+        const said = () => $('#nbody-demo').textContent.match(/(All good|Something is wrong): \d+ of the test.s \d+ checks/)?.[0];
+        await until(said, 20000);
+        return { demo: true, said: said() };
+      },
+    },
+    {
+      name: 'weights', path: '/research/scaling-laws/?wall=sakura', width: 1440,
+      run: async () => {
+        await sleep(1000);
+        const host = $('#weights-demo');
+        if (!host) return { demo: false };
+        const slider = $('[data-chars]', host), says = () => text('[data-says]', host), first = says();
+        slider.value = slider.max; slider.dispatchEvent(new Event('input', { bubbles: true }));
+        return { demo: true, first, last: says(), bars: host.querySelectorAll('.demo-bar').length };
+      },
+    },
+    {
       name: 'adblock', path: '/pico-adblocker/?wall=sakura&domain=ads.criteo.com', width: 1440,
       run: async () => {
         await sleep(1200);
