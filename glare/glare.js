@@ -45,7 +45,7 @@
   function layout() {
     const width = canvas.clientWidth;
     if (!width) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, (window.devicePixelRatio || 1) * (window.Desk?.zoom?.() || 1));
     // small cells = more detail, the same as zooming a terminal out
     W = Math.max(4, Math.round((width < 480 ? 4.2 : 5) * dpr));
     H = W * 2;

@@ -43,7 +43,7 @@
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --m: clamp(16px, 2vw, 30px); /* the margin round everything */
   --bar-h: 58px;
-  --page-w: min(900px, 64vw); /* a page, beside the dust */
+  --page-w: min(56.25rem, 64vw); /* a page, beside the dust */
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -723,11 +723,13 @@ html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflo
 @media (min-width: 112.5em) and (min-height: 58.75em) { html.desk { --z: 1.1; } }
 @media (min-width: 137.5em) and (min-height: 73.75em) { html.desk { --z: 1.25; } }
 @media (min-width: 187.5em) and (min-height: 109.375em) { html.desk { --z: 1.6; } }
-html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .to-top) { zoom: var(--z, 1); }
+html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .to-top, .lb-close, .wg-dialog, .skip-link) { zoom: var(--z, 1); }
 html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) - 2 * var(--m))); }
 html.desk .overlay:not(.wp-overlay) .win { max-height: calc(72vh / var(--z, 1)); }
 html.desk .wp-overlay .win { max-height: calc(62vh / var(--z, 1)); }
 html.desk .day-pop { max-height: min(26rem, calc(62vh / var(--z, 1))); }
+html.desk .wg-dialog { max-height: calc(100vh / var(--z, 1) - 4rem); }
+html.desk .wgd-code { max-height: calc(45vh / var(--z, 1)); }
 @media (min-aspect-ratio: 11/5) and (min-width: 112.5em) {
   html.desk { --m: max(30px, calc((100vw - 220vh) / 2 / var(--z, 1))); }
   html.desk .win-doc { width: calc(var(--page-w) + var(--m) - 30px); padding-right: calc(var(--m) - 30px); }

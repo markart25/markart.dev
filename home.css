@@ -63,7 +63,7 @@ html:not(.desk).reading :where(main).home { display: none; }
 /* =====================================================================
    1 · hello
    ===================================================================== */
-.desk .ws-home { --lw: min(50vw, 740px); --rw: min(29vw, 430px); }
+.desk .ws-home { --lw: min(50vw, 46.25rem); --rw: min(29vw, 26.875rem); }
 .desk .ws-home .side-l { justify-content: flex-end; }
 .hello-ledes { display: grid; gap: 12px; }
 .hello-lede { max-width: 42rem; font-size: 1.09375rem; line-height: 1.5; }
@@ -149,14 +149,14 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .snake-board { display: block; max-width: 100%; border-radius: var(--radius-sm); background: var(--well); touch-action: none; cursor: pointer; }
 .snake-board.is-over { outline: 2px solid var(--bad); }
 .desk .ws-home .side { transition: width 0.45s var(--ease-out), opacity 0.25s; }
-.desk .ws-home:has(.term-on) { --rw: min(46vw, 660px); --lw: min(40vw, 560px); }
+.desk .ws-home:has(.term-on) { --rw: min(46vw, 41.25rem); --lw: min(40vw, 35rem); }
 .desk .side-r:has(.term-on) .now-body { display: none; }
 .desk .term-on { padding: 16px 20px 18px; border-radius: var(--radius); background: var(--bg-elev); }
 
 /* =====================================================================
    2 · about
    ===================================================================== */
-.desk .ws-about { --lw: min(33vw, 480px); --rw: min(30vw, 430px); }
+.desk .ws-about { --lw: min(33vw, 30rem); --rw: min(30vw, 26.875rem); }
 .about-body p { font-size: 1.0625rem; line-height: 1.5; margin-top: 14px; }
 .about-body .currently { color: var(--muted); font-size: 0.96875rem; text-wrap: balance; }
 @media (min-width: 68.75em) { :is(.now-what, .currently) em { white-space: nowrap; } } /* a title stays in one piece */
@@ -204,8 +204,8 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 /* =====================================================================
    3 · projects and 4 · research: names on the left, the chosen one on the right
    ===================================================================== */
-.desk .ws-projects { --lw: 290px; --rw: min(29vw, 410px); }
-.desk .ws-research { --lw: min(25vw, 330px); --rw: min(30vw, 440px); }
+.desk .ws-projects { --lw: 18.125rem; --rw: min(29vw, 25.625rem); }
+.desk .ws-research { --lw: min(25vw, 20.625rem); --rw: min(30vw, 27.5rem); }
 .prow { color: var(--muted); text-decoration: none; }
 .pr-desc, .pr-tag, .ws-research .r-tags, .rlist .r-q { display: none; }
 .desk .prow { position: relative; display: flex; align-items: center; padding: clamp(1px, 0.4vh, 5px) 0; font-weight: 500; font-size: 1rem; line-height: 1.375rem; transition: color 0.2s, font-size 0.35s var(--ease-out); }
@@ -263,7 +263,7 @@ html:not(.desk) .pv-title { font-size: 2.5rem; }
 /* =====================================================================
    5 · activity
    ===================================================================== */
-.desk .ws-activity { --lw: min(27vw, 390px); --rw: min(27vw, 390px); }
+.desk .ws-activity { --lw: min(27vw, 24.375rem); --rw: min(27vw, 24.375rem); }
 .desk .ws-activity :is(.side-l, .side-r) { bottom: var(--graph-h, 236px); }
 .gn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
 :where(main).home .gn { padding-top: 6px; border-top: 2px solid var(--c); }
@@ -399,7 +399,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 /* =====================================================================
    6 · elsewhere
    ===================================================================== */
-.desk .ws-elsewhere { --rw: min(44vw, 620px); }
+.desk .ws-elsewhere { --rw: min(44vw, 38.75rem); }
 .desk .ws-elsewhere .in > .r-note { margin-top: 10px; }
 .desk .ws-elsewhere .in > .ew { margin-top: 18px; }
 .ew .rrow { display: grid; grid-template-columns: 7.75rem 1fr; gap: 0 14px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--border); transition: border-color 0.2s; color: var(--text); text-decoration: none; }
@@ -418,7 +418,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 /* =====================================================================
    7 · contact
    ===================================================================== */
-.desk .ws-contact { --lw: min(42vw, 600px); --rw: min(31vw, 440px); }
+.desk .ws-contact { --lw: min(42vw, 37.5rem); --rw: min(31vw, 27.5rem); }
 .desk .ws-contact .side-l { justify-content: flex-end; }
 .ck { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: baseline; }
 .ck-k { grid-column: 1 / -1; color: var(--accent); font-weight: 600; font-size: 0.96875rem; }
@@ -458,7 +458,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
    Short and narrow windows
    ===================================================================== */
 @media (max-height: 50em) {
-  .desk .side:not(.side-b) { top: 62px; bottom: 76px; }
+  .desk .side:not(.side-b) { top: 62px; bottom: calc(56px + 1.25rem); }
   .desk .side > .in > * + * { margin-top: 15px; }
   .desk .ws-activity :is(.side-l, .side-r) { bottom: calc(var(--graph-h, 200px) - 8px); }
   .desk .cl-plot { min-height: 84px; }

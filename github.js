@@ -135,7 +135,7 @@ function buildGraph(days) {
   // here is how many rows the year needs, and how tall a square is.
   const fit = () => {
     if (!wrapper.clientWidth) return; // a page is open over the home page on a phone
-    const PITCH = 12, DAY_COL = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.875 + 4; // the narrowest a week gets; the names of the days
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), PITCH = 12, DAY_COL = rem * 1.875 + 4; // the narrowest a week gets; the names of the days
     const wide = window.Desk?.roomy(), room = wrapper.clientWidth - DAY_COL;
     // in equal rows, so a phone gets three short years rather than two and a bit
     const rows = wide ? 1 : Math.ceil(totalWeeks / Math.max(8, Math.floor(room / PITCH)));
@@ -144,7 +144,7 @@ function buildGraph(days) {
     const tall = wide ? Math.min(pitch, Math.max(12, Math.min(26, innerHeight * 0.018))) : Math.min(pitch, 26);
     if (weeks !== weeksEach) render(weeks);
     wrapper.style.setProperty('--cell', `${(tall - 3).toFixed(2)}px`);
-    if (wide) document.querySelector('.ws-activity')?.style.setProperty('--graph-h', `${Math.round(tall * 7 + 92)}px`); // the sides end above it
+    if (wide) document.querySelector('.ws-activity')?.style.setProperty('--graph-h', `${Math.round(tall * 7 + 44 + rem * 3)}px`); // the sides end above it
   };
 
   fit();
@@ -233,7 +233,8 @@ const LineGraph = (() => {
     cancelAnimationFrame(frame);
     const { pts, text } = series();
     const { step, top } = scale(Math.max(...pts.map((p) => p.value)));
-    const left = 10 + 6.5 * fmt(top).length, right = w - 6, base = h - 20, head = 6;
+    const k = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16; // the text grows with the browser's
+    const left = 10 + 6.5 * k * fmt(top).length, right = w - 6, base = h - 20 * k, head = 6;
     const x = (i) => left + (i / Math.max(1, pts.length - 1)) * (right - left);
     const y = (v) => base - (v / top) * (base - head);
     const line = pts.map((p, i) => [x(i), y(p.value)]);
@@ -243,10 +244,10 @@ const LineGraph = (() => {
     const axis = svgEl('g', { class: `cl-axis${morph ? ' is-new' : ''}` }), grid = svgEl('g', { class: 'cl-grid' });
     for (let v = 0; v <= top; v += step) {
       grid.appendChild(svgEl('line', { x1: left, x2: right, y1: y(v), y2: y(v) }));
-      axis.appendChild(svgEl('text', { x: left - 8, y: y(v) + 3.5, 'text-anchor': 'end' }, fmt(v)));
+      axis.appendChild(svgEl('text', { x: left - 8, y: y(v) + 3.5 * k, 'text-anchor': 'end' }, fmt(v)));
     }
     // the same number of days between every two dates, counted back from the last one
-    const end = pts.length - 1, gap = Math.max(1, Math.ceil(end / Math.max(1, Math.floor((right - left) / 95) - 1)));
+    const end = pts.length - 1, gap = Math.max(1, Math.ceil(end / Math.max(1, Math.floor((right - left) / (95 * k)) - 1)));
     for (let i = end; i >= 0; i -= gap) axis.appendChild(svgEl('text', { x: x(i), y: h - 3, 'text-anchor': i === end ? 'end' : i ? 'middle' : 'start' }, pts[i].label));
     const reveal = svgEl('g', { class: 'cl-reveal' }), area = svgEl('path', { class: 'cl-area' }), stroke = svgEl('path', { class: 'cl-line' });
     reveal.append(area, stroke);
@@ -308,7 +309,7 @@ const LineGraph = (() => {
     if (parts.at !== i) { parts.at = i; window.Dust?.light?.(pts[i].dust); }
     const tw = parts.tip.offsetWidth;
     const tx = x + 12 + tw > w ? x - 12 - tw : x + 12;
-    parts.tip.style.transform = `translate(${Math.max(0, tx)}px, ${Math.max(0, y - 34)}px)`;
+    parts.tip.style.transform = `translate(${Math.max(0, tx)}px, ${Math.max(0, y - 6 - parts.tip.offsetHeight)}px)`;
     parts.hover.classList.add('on'); parts.tip.classList.add('on');
   }
   const unpoint = () => {
