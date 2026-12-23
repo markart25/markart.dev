@@ -248,7 +248,7 @@ window.DustShapes = (() => {
       const earth = world(0.86), day = daylight();
       return build([
         [48, () => { const p = earth.far(), d = day(p); dot(...p, 0.16 + p[1] * 0.2 + d * 0.22, 0.34 + d * 0.76, 0.08 + d * 0.12); }],
-        [15, () => { const p = earth.home(); dot(...p, 1, 1.05 + day(p) * 0.25, 0.25); }],
+        [15, () => { const p = earth.home(); piece = named(Math.abs(Math.atan2(p[0], p[2]) + 0.07) < 0.16 ? 'uk' : 'russia'); dot(...p, 1, 1.05 + day(p) * 0.25, 0.25); }], // told apart by longitude
         [16, () => { const p = ball(0.85), d = day(p); dot(...p, 0.05 + d * 0.1, 0.13 + d * 0.29); }],
         [9, () => { const a = rnd() * TAU, r = between(1.04, 1.2); dot(...tilt([Math.cos(a) * r, fuzz() * 0.012, Math.sin(a) * r], 0.32), 0.6 + rnd() * 0.3, 0.55, 0.1, 3); }],
       ]);

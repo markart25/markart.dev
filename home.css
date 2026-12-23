@@ -188,6 +188,7 @@ button.term-link { padding: 0; border: 0; background: none; cursor: pointer; }
 .tr-item:hover .tr-title { color: var(--accent); }
 .tr-empty { padding: 4px 0 8px; color: var(--muted); font-size: 0.90625rem; }
 .tr-back { margin-top: 8px; }
+@media (pointer: coarse) { .tr-back kbd { display: none; } }
 .desk .side-r:has(.tool-results:not([hidden])) .tl { display: none; } /* the results take its place */
 
 .tl-cap { color: var(--accent); font-size: 0.96875rem; font-weight: 700; letter-spacing: -0.012em; margin-bottom: 5px !important; }

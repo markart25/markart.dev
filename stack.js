@@ -54,7 +54,7 @@
       a.className = 'tr-item';
       a.href = href;
       a.style.setProperty('--i', i);
-      const kind = href.startsWith('/research/') ? 'research' : href.startsWith('http') ? 'github ↗\uFE0E' : 'project';
+      const kind = href.startsWith('/research/') ? 'research' : href === '/solutions/' ? 'puzzles' : href.startsWith('http') ? 'github ↗\uFE0E' : 'project';
       if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; }
       a.innerHTML = '<span class="tr-kind"></span><span class="tr-title"></span><span class="tr-note"></span>';
       a.children[0].textContent = kind;
@@ -69,6 +69,7 @@
     const wasOpen = !panel.hidden, box = win.closest('.in');
     if (!wasOpen && document.documentElement.classList.contains('desk')) box.style.height = `${box.offsetHeight}px`; // the tools stay under the pointer
     panel.hidden = false;
+    box.dispatchEvent(new Event('scroll')); // home.js fades the end of a long list: now, not once it has settled
     if (!reduce.matches) {
       list.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
       if (!wasOpen) panel.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -82,6 +83,7 @@
     tools.forEach((t) => t.removeAttribute('aria-pressed'));
     panel.hidden = true;
     win.closest('.in').style.height = '';
+    win.closest('.in').dispatchEvent(new Event('scroll'));
     opener?.focus({ preventScroll: true });
     return true;
   }

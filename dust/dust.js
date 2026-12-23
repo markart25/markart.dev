@@ -456,6 +456,8 @@
   const wake = () => { awake = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(ev, wake, { passive: true, capture: true });
   document.addEventListener('visibilitychange', wake);
+  // back at a tab that was left open: the sun has moved on
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !stopped && GLOBES.has(scene) && Date.now() - shapeOf(scene).made > 6e5) { shapes.delete(scene); upload(true); redraw = 3; } });
   addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary && e.target.matches?.('#dust, html, body, main, .ws')) drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), id: e.pointerId }; });
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' && !drag) return;
@@ -582,8 +584,10 @@
   const rz = (a) => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1];
   const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1], sway = (tip, mid, by, speed) => (t) => mul(rx(tip), ry(mid + Math.sin(t * speed) * by));
   const terrain = sway(0.55, 0, 0.45, 0.13);
+  const FRONT = { uk: 0.03, russia: -1.6 }; // the globe sways like the rest, and brings the country you point at round to the front
+  let facing = -0.85;
   const TURN = {
-    about: sway(0.62, -0.85, 0.5, 0.16),
+    about: () => mul(rx(0.62), ry(facing)),
     activity: terrain,
     '/stats/': terrain,
     elsewhere: (t) => mul(rx(0.42), ry(t * 0.16)),
@@ -683,6 +687,7 @@
     wind[0] *= 0.86;
     wind[1] *= 0.86;
     if (scene === '/glare/') watch(dt, still);
+    if (scene === 'about') facing += (((glowTo && !still && FRONT[lastLit?.[0][0]]) || -0.85 + Math.sin(T * 0.16) * 0.5) - facing) * (1 - Math.exp(-dt * 2.5));
     const mx = mouse && !still ? mouse[0] / aspect() : 0, my = mouse && !still ? mouse[1] : 0;
     const view = WORDS.has(scene) ? mul(rx(-my * 0.04), ry(mx * 0.05)) : mul(rx(pitch - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || sway(0, 0, 0.36, 0.3))(T)));
     const [part1, part2, part3 = STILL] = PART[scene]?.(T) || [STILL, STILL], paper = isLight() ? 1 : 0;
