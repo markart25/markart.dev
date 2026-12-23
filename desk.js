@@ -21,7 +21,7 @@
   const roomy = () => root.classList.contains('desk'); // the big-screen layout, see theme.js
 
   /* ------------------------------------------------------------------
-     Site map (for search, the terminal and closing a page)
+     Site map (for search and the terminal)
      ------------------------------------------------------------------ */
   const SECTIONS = [
     { id: 'home', name: '~', desc: 'hello · fastfetch · now' },
@@ -72,14 +72,6 @@
     ['/wallpapers/', 'wallpapers', 'every wallpaper and its colours'],
   ];
 
-  // which section a page belongs to: closing it goes back there
-  const sectionFor = (path) => {
-    if (path.startsWith('/research/')) return 'research';
-    if (path === '/stats/') return 'activity';
-    if (PROJECTS.some(([href]) => href === path)) return 'projects';
-    return 'elsewhere';
-  };
-
   // a slider or a box to tick takes no letters: the shortcuts go on working there
   const typing = (el) => el && el.closest && el.closest('input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select, [contenteditable="true"]');
 
@@ -95,7 +87,7 @@
     const asleep = hour >= 1 && hour < 9;
     put('profile-time', asleep ? `${t} · asleep` : `${t} UK`);
     put('fetch-time', asleep ? `${t} (asleep)` : t);
-    document.querySelector('.bar .status-dot')?.classList.toggle('sleeping', asleep);
+    document.querySelector('.bar .status-dot').classList.toggle('sleeping', asleep);
     // how far the visitor's clock is from mine, from the two wall-clock times
     // (both read as UTC: read as local times they are an hour out around a clock change)
     const wall = (tz) => Date.parse(`${now.toLocaleString('sv-SE', { timeZone: tz }).replace(' ', 'T')}Z`);
@@ -103,8 +95,7 @@
     const n = Math.abs(h), hrs = `${Math.floor(n)}${['', '¼', '½', '¾'][n % 1 * 4]} hour${n === 1 ? '' : 's'}`;
     // Firefox hiding who you are gives everyone Iceland's clock (UTC before that), so there the difference isn't known
     const gap = /^UTC$|Reykjavik$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? '' : h === 0 ? 'The same time as yours.' : `You’re ${hrs} ${h > 0 ? 'ahead of' : 'behind'} me.`;
-    const barClock = document.querySelector('.bar-clock');
-    if (barClock) barClock.title = `${gap} I’m probably ${asleep ? 'asleep' : 'awake'}.`.trim();
+    document.querySelector('.bar-clock').title = `${gap} I’m probably ${asleep ? 'asleep' : 'awake'}.`.trim();
     put('ck-time', t);
     put('ck-date', `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })} · UK time`);
     put('ck-diff', `${gap} ${asleep ? 'I’m probably asleep, so I’ll see a message in the morning.' : 'I’m probably awake.'}`.trim());
@@ -113,13 +104,12 @@
   // on the minute, and at once after the computer has slept
   let minute = 0;
   setInterval(() => { const m = Math.floor(Date.now() / 6e4); if (m !== minute) { minute = m; tick(); } }, 1000);
-  addEventListener('pageshow', (e) => { if (e.persisted) tick(); }); // back on a page the browser had kept
 
   const markSection = (id) => document.querySelectorAll('.bar-nav a').forEach((a) => {
     if (a.dataset.ws === id) {
       a.setAttribute('aria-current', 'true');
       const nav = a.parentNode, at = (el) => el.offsetLeft - nav.offsetLeft; // the one before it stays in view: on a project's page that is "about"
-      if (!roomy()) nav.scrollTo?.({ left: Math.max(at(a.previousElementSibling || a) - 14, at(a) + a.offsetWidth + 24 - nav.clientWidth), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      if (!roomy()) nav.scrollTo({ left: Math.max(at(a.previousElementSibling || a) - 14, at(a) + a.offsetWidth + 24 - nav.clientWidth), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     } else a.removeAttribute('aria-current');
   });
 
@@ -130,13 +120,13 @@
   // The home page stays in the document while you read, so going back is instant.
   // what speaks of clicking or pointing says it for a finger: data-tap="tap one"
   const forFinger = (el) => { if (matchMedia('(pointer: coarse)').matches) el?.querySelectorAll('[data-tap]').forEach((n) => { n.textContent = n.dataset.tap; }); };
+  const clean = (path) => path.replace(/index\.html$/, '');
   let home = body.classList.contains('home') ? document.querySelector('main') : null;
   forFinger(home);
-  let page = home ? null : { path: location.pathname, el: document.querySelector('main') };
+  let page = home ? null : { path: clean(location.pathname), el: document.querySelector('main') };
   if (page) page.el.prepend(...document.head.querySelectorAll('style')); // its own styles, so they leave with it
   const alone = 'alone' in body.dataset; // /start/: a page for a browser's home button, nothing swaps in or out
-  const clean = (path) => path.replace(/index\.html$/, '');
-  const shapeFor = (el, path) => el?.dataset.shape || clean(path);
+  const shapeOf = (p) => p.el.dataset.shape || p.path;
 
   // the room the dust has: next to an open page, or what home.js says
   const barEl = document.getElementById('bar');
@@ -145,11 +135,11 @@
   const zoom = () => (roomy() && +getComputedStyle(root).getPropertyValue('--z')) || 1;
   const wide = () => (matchMedia('(min-width: 112.5em)').matches ? Math.max(0, (innerWidth - 2.2 * innerHeight) / 2) : 0);
   function room(name) {
-    const top = barEl?.getBoundingClientRect().height || 0;
-    if (!page) return Desk.homeRoom?.(name) ?? { left: 0, top, right: innerWidth, bottom: innerHeight * (roomy() ? 1 : 0.44) }; // while home.js is on its way; 0.44: the gap above a section (home.css)
+    const top = barEl.getBoundingClientRect().height;
+    if (!page) return Desk.homeRoom ? Desk.homeRoom(name) : { left: 0, top, right: innerWidth, bottom: innerHeight * (roomy() ? 1 : 0.44) }; // while home.js is on its way; 0.44: the gap above a section (home.css)
     if (roomy()) { // above a long outline, not behind it
       const list = page.el.querySelector('.doc-toc')?.getBoundingClientRect().top || innerHeight;
-      const edge = parseFloat(getComputedStyle(barEl || body).paddingLeft) * zoom() || 0; // clear of the window's edge, like everything else
+      const edge = parseFloat(getComputedStyle(barEl).paddingLeft) * zoom(); // clear of the window's edge, like everything else
       return { left: Math.max(wide(), edge * 0.7), top, right: innerWidth - page.el.getBoundingClientRect().width, bottom: Math.max(innerHeight * 0.68, Math.min(innerHeight - 20, list + 90)) };
     }
     const sheet = page.el.querySelector('.win-scroll, .err-body, .st-now')?.getBoundingClientRect().top ?? 0;
@@ -172,40 +162,54 @@
   // a link this file can follow by itself: a page of this site, not a file. A path
   // that starts with // would be read as another site's address, so never those.
   const mine = (url) => url.origin === location.origin && !alone && /\/$|\/index\.html$/.test(url.pathname) && url.pathname !== '/start/' && !url.pathname.startsWith('//');
+  // the page such a link goes to, unless it is the one you are on
+  const pageOf = (a) => {
+    if (!a || a.target === '_blank') return '';
+    const url = new URL(a.href), path = clean(url.pathname);
+    return mine(url) && path !== clean(location.pathname) ? path : '';
+  };
 
-  const EVERYWHERE = /^\/(theme|desk|effects)\.js$|^\/dust\//; // already running
+  const EVERYWHERE = /^\/(theme|desk|effects)\.js|^\/dust\//; // already running
   // Scripts that came in as text don't run, so they are made again, in order
   function runScripts(from, into) {
     for (const old of from) {
+      const src = old.getAttribute('src');
+      if (old.type || EVERYWHERE.test(src)) continue; // with a type it is data
       const s = document.createElement('script');
-      if (old.src || old.getAttribute('src')) {
-        const url = new URL(old.getAttribute('src'), location.origin);
-        if (EVERYWHERE.test(url.pathname)) continue;
-        s.src = url.href;
-        s.async = false;
-      } else if (!old.type || old.type === 'text/javascript') s.textContent = old.textContent;
-      else continue;
+      if (src) { s.src = src; s.async = false; } else s.textContent = old.textContent;
       into.append(s);
     }
   }
-  const styled = new Map(); // style sheet → when it is there: a second click has to wait for it as well
-  const sheets = (doc) => Promise.all([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => {
-    const href = l.getAttribute('href');
-    if (!styled.has(href)) styled.set(href, document.querySelector(`link[rel="stylesheet"][href="${CSS.escape(href)}"]`) ? null
-      : new Promise((done, fail) => { const n = document.createElement('link'); n.rel = 'stylesheet'; n.href = href; n.onload = done; n.onerror = () => { n.remove(); styled.delete(href); fail(new Error(`${href} didn’t load`)); }; document.head.append(n); })); // no page without its styles: the one you have stays
+  const sheetsOf = (doc) => [...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'));
+  const styled = new Map(sheetsOf(document).map((href) => [href])); // style sheet → when it is there: a second click has to wait for it as well
+  function addSheet(href) {
+    if (!styled.has(href)) styled.set(href, new Promise((done, fail) => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = href;
+      l.onload = done;
+      l.onerror = () => { l.remove(); styled.delete(href); fail(new Error(`${href} didn’t load`)); }; // no page without its styles: the one you have stays
+      document.head.append(l);
+    }));
     return styled.get(href);
-  }));
+  }
   // A tab can stay open while the site is updated. A page that comes with newer versions of these
   // than the ones running here gets a fresh start, instead of old scripts and styles under new words
-  const shared = (doc) => [...doc.querySelectorAll('script[src], link[rel="stylesheet"]')].map((n) => n.getAttribute('src') || n.getAttribute('href')).filter((u) => /^\/(theme\.js|desk\.js|style\.css|dust\/)/.test(u)).join(' ');
+  const shared = (doc) => [...[...doc.scripts].map((s) => s.getAttribute('src')), ...sheetsOf(doc)].filter((u) => /^\/(theme\.js|desk\.js|style\.css|dust\/)/.test(u)).join(' ');
   const running = shared(document);
-  const check = (doc) => { if (shared(doc) !== running) throw new Error('the site has been updated'); };
+  // a page's document, once it can be shown
+  async function load(path) {
+    const doc = new DOMParser().parseFromString(await fetchPage(path), 'text/html');
+    if (shared(doc) !== running) throw new Error('the site has been updated');
+    await Promise.all(sheetsOf(doc).map(addSheet));
+    return doc;
+  }
 
-  // what a share button reads: these change with the page
+  // the title, and what a share button reads: these change with the page
   const HEAD = [['link[rel="canonical"]', 'href'], ['meta[name="description"]', 'content'], ['meta[property="og:url"]', 'content']];
-  const headOf = (d) => HEAD.map(([q, a]) => d.querySelector(q)?.getAttribute(a));
-  const setHead = (v) => HEAD.forEach(([q, a], i) => { if (v?.[i]) document.querySelector(q)?.setAttribute(a, v[i]); });
-  let homeHead = home ? headOf(document) : null;
+  const headOf = (d) => [d.title, ...HEAD.map(([q, a]) => d.querySelector(q)?.getAttribute(a))];
+  const setHead = ([title, ...v]) => { document.title = title; HEAD.forEach(([q, a], i) => { if (v[i]) document.querySelector(q)?.setAttribute(a, v[i]); }); };
+  let homeHead = home && headOf(document);
 
   let going = 0; // counts visits, so a slow one can't land on top of a newer one
   // Where you were goes into the history entry you are leaving, so Back can put you there again
@@ -217,6 +221,7 @@
   };
   document.addEventListener('scroll', () => { clearTimeout(saving); saving = setTimeout(saveScroll, 250); }, { passive: true, capture: true });
   addEventListener('pagehide', saveScroll);
+  const push = (state, to) => { saveScroll(); history.pushState(state, '', to); window.__wall?.keep(); };
   // held there for a moment, since a page is still growing while its pictures and demos start
   let held = 0;
   function scrollBack(y) {
@@ -232,58 +237,25 @@
   // you went somewhere else on the home page: a page still on its way shouldn't open over it
   const stay = () => { going++; moving = false; root.classList.remove('loading'); };
 
-  async function visit(href, { pop = false, back = false, part = '' } = {}) {
+  async function visit(href, { pop = false, part = '' } = {}) {
     const url = new URL(href, location.href), path = clean(url.pathname), id = ++going;
     if (!mine(url)) { location.href = url.href; return; }
     const words = url.hash.startsWith('#:~:') && plain(url.hash.split('text=')[1] || ''); // a search hit: go to these words
-    if (page && path === clean(page.path)) { // somewhere else on the same page
+    if (path === page?.path) { // somewhere else on the same page
       stay();
-      if (words) { held++; root.classList.remove('bare'); showWords(page.el.querySelector('article') || page.el, words, part); return; }
-      if (!pop && url.hash !== location.hash) { saveScroll(); history.pushState({ from: 'page', at: history.state?.at }, '', path + url.search + url.hash); window.__wall?.keep(); }
-      if (url.hash) page.land?.(url.hash.slice(1)); else scrollBack();
+      if (words) { held++; root.classList.remove('bare'); showWords(words, part); return; }
+      if (url.hash !== location.hash) push({ from: 'page', at: history.state?.at }, path + url.search + url.hash);
+      if (url.hash) page.land(url.hash.slice(1)); else scrollBack();
       return;
     }
     try { history.scrollRestoration = 'manual'; } catch {}
     const slow = setTimeout(() => { if (id === going) root.classList.add('loading'); }, 250);
     try {
-      if (path === '/') { await goHome(url, { pop, back, id }); return; }
-      const doc = new DOMParser().parseFromString(await fetchPage(path), 'text/html'), el = doc.querySelector('main');
-      if (!el) throw new Error('no <main>');
-      check(doc);
-      await sheets(doc);
+      const toHome = path === '/', doc = toHome && home ? null : await load(path);
       if (id !== going) return;
-      if (!pop) {
-        saveScroll();
-        history.pushState({ from: page ? clean(page.path) : 'home', at: page ? undefined : Desk.home?.section }, '', path + url.search + (words ? '' : url.hash));
-        window.__wall?.keep();
-      }
-      const beside = !!page, was = page && clean(page.path);
-      leave();
-      root.classList.remove('bare'); // a page you can't see is no use
-      const styles = [...doc.querySelectorAll('style')].filter((s) => !el.contains(s));
-      const scripts = [...doc.querySelectorAll('script')].filter((s) => doc.body.contains(s) && !el.contains(s));
-      const inside = [...el.querySelectorAll('script')];
-      el.prepend(...styles);
-      document.title = doc.title;
-      setHead(headOf(doc));
-      for (const k of Object.keys(body.dataset)) delete body.dataset[k];
-      Object.assign(body.dataset, doc.body.dataset);
-      hideHome(true);
-      (home || barEl).after(el);
-      page = { path, el, came: performance.now() };
+      if (!pop) push(toHome ? null : { from: page?.path || 'home', at: page ? undefined : Desk.home?.section }, path + url.search + (toHome || words ? '' : url.hash));
       moving = false;
-      runScripts(inside.filter((s) => !s.type || s.type === 'text/javascript'), el);
-      scrollBack(); // from the top, whatever becomes of the #part or the words
-      start(page, { words, part });
-      runScripts(scripts, el);
-      enter(el, beside);
-      if (pop && typeof history.state?.y === 'number') scrollBack(history.state.y);
-      if (pop && was) { // the keys go on from the link you left by, as on the home page. Previous and next come with their script
-        const seen = (a) => { const b = a.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
-        const resume = () => requestAnimationFrame(() => { if (document.activeElement?.matches('[tabindex="-1"]')) [...el.querySelectorAll(`a[href="${was}"]`)].find(seen)?.focus({ preventScroll: true }); });
-        resume();
-        el.addEventListener('load', resume, { capture: true, signal: page.stop.signal });
-      }
+      if (toHome) goHome(sectionIn(url) || 'home', doc); else openPage(path, doc, { pop, words, part });
     } catch (e) {
       // no connection, a wifi without internet, the server starting again: the ordinary way would only swap this page for an error
       const up = pop || (navigator.onLine && await fetch('/robots.txt', { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false));
@@ -294,6 +266,30 @@
     } finally {
       clearTimeout(slow);
       if (id === going) root.classList.remove('loading');
+    }
+  }
+
+  function openPage(path, doc, { pop, words, part }) {
+    const el = doc.querySelector('main'), scripts = [...doc.scripts], was = page?.path, y = history.state?.y;
+    leave();
+    root.classList.remove('bare'); // a page you can't see is no use
+    el.prepend(...doc.head.querySelectorAll('style'));
+    setHead(headOf(doc));
+    for (const k of Object.keys(body.dataset)) delete body.dataset[k];
+    Object.assign(body.dataset, doc.body.dataset);
+    hideHome(true);
+    (home || barEl).after(el);
+    page = { path, el, came: performance.now() };
+    scrollBack(); // from the top, whatever becomes of the #part or the words
+    start(page, { words, part });
+    runScripts(scripts, el);
+    enter(el, was);
+    if (typeof y === 'number') scrollBack(y);
+    if (pop && was) { // the keys go on from the link you left by, as on the home page. Previous and next come with their script
+      const seen = (a) => { const b = a.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
+      const resume = () => requestAnimationFrame(() => { if (document.activeElement?.matches('[tabindex="-1"]')) [...el.querySelectorAll(`a[href="${was}"]`)].find(seen)?.focus({ preventScroll: true }); });
+      resume();
+      el.addEventListener('load', resume, { capture: true, signal: page.stop.signal });
     }
   }
 
@@ -310,18 +306,18 @@
     const { el, stop } = page;
     document.querySelector('.lightbox.visible .lb-close')?.click(); // its picture goes with it
     restingOn = '';
-    stop?.abort();
+    stop.abort();
     el.querySelectorAll('script').forEach((s) => nowhere.adoptNode(s)); // one still on its way must not run on the next page
     page = null;
-    if (!slide || reduceMotion.matches || !roomy() || !el.animate) { el.remove(); return; }
+    if (!slide || reduceMotion.matches || !roomy()) { el.remove(); return; }
     el.inert = true;
     el.removeAttribute('id');
     el.querySelector('.doc-toc')?.remove(); // the names of the section come back in its place
     el.animate([{ transform: getComputedStyle(el).transform }, { transform: 'translateX(103%)' }], { duration: 300, easing: 'cubic-bezier(.55, 0, 1, .45)', fill: 'forwards' }).finished.finally(() => el.remove());
   }
   function enter(el, beside) {
-    if (reduceMotion.matches || !el.animate) return;
-    if (!beside && roomy()) { slide = el.animate([{ transform: 'translateX(103%)' }, { transform: 'none' }], SLIDE); slide.finished.then(() => Dust.settle(), () => {}); steady(el); }
+    if (reduceMotion.matches) return;
+    if (!beside && roomy()) { slide = el.animate([{ transform: 'translateX(103%)' }, { transform: 'none' }], SLIDE); steady(el); }
     else el.querySelector('.doc, .err-body')?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
   }
 
@@ -337,56 +333,41 @@
     slide.ready.then((s) => { if (a.startTime !== s.startTime) a.startTime = s.startTime; }, () => {}); // one that came later joins in half-way
   }
 
-  // the home page, brought in now if this tab started on another page
-  async function goHome(url, { pop, id }) {
-    const section = Desk.sectionIn(url) || 'home', from = page?.path;
-    if (!home) {
-      const doc = new DOMParser().parseFromString(await fetchPage('/'), 'text/html'), el = doc.querySelector('main');
-      check(doc);
-      await sheets(doc);
-      if (id !== going) return;
-      const scripts = [...doc.querySelectorAll('body > script')];
-      if (!pop) { saveScroll(); history.pushState(null, '', url.pathname + url.search); }
-      home = el;
+  // home.js shows a section, or will when it is here
+  const toSection = (section, how) => { if (Desk.home) Desk.home.show(section, how); else Desk.arriveAt = { ...Desk.arriveAt, section, ...how }; };
+  // the home page: under the page that goes, or brought in now (doc) if this tab started on another page
+  function goHome(section, doc) {
+    const from = page?.path, y = history.state?.y;
+    leave(true);
+    if (doc) {
+      home = doc.querySelector('main');
+      homeHead = headOf(doc);
       forFinger(home);
-      leave(true);
       body.classList.add('home');
-      barEl.after(home);
-      hideHome(false);
       root.classList.add('to-section'); // home.js says which one shows
-      Desk.arriveAt = { section, from, y: pop ? history.state?.y : null };
-      if (!roomy()) scrollTo({ top: Desk.arriveAt.y ?? (section === 'home' ? 0 : document.getElementById(section).offsetTop), behavior: 'instant' }); // or the first section shows until home.js is here
-      moving = false;
-      document.title = homeTitle = doc.title;
-      setHead(homeHead = headOf(doc));
-      document.dispatchEvent(new CustomEvent('page', { detail: { el: home } }));
-      runScripts(scripts, home);
-      home.querySelector('script[src*="/home.js"]')?.addEventListener('error', () => location.reload()); // no section shows without it. Loaded in full, they all do (theme.js)
-      tick();
-    } else {
-      if (!pop) { saveScroll(); history.pushState(null, '', url.pathname + url.search); }
-      leave(true);
-      hideHome(false);
-      document.title = homeTitle;
-      setHead(homeHead);
-      const y = pop ? history.state?.y : null;
-      moving = false;
-      Desk.home?.show(section, { from, y });
-      Dust.settle(); // the same shape has another place there: it goes as the page goes
+      barEl.after(home);
     }
+    hideHome(false);
+    setHead(homeHead);
+    toSection(section, { from, y });
+    if (doc) {
+      if (!roomy()) scrollTo({ top: y ?? (section === 'home' ? 0 : document.getElementById(section).offsetTop), behavior: 'instant' }); // or the first section shows until home.js is here
+      document.dispatchEvent(new CustomEvent('page', { detail: { el: home } }));
+      runScripts(doc.scripts, home);
+      home.querySelector('script[src^="/home.js"]').addEventListener('error', () => location.reload()); // no section shows without it. Loaded in full, they all do (theme.js)
+      tick();
+    } else Dust.settle(); // the same shape has another place there: it goes as the page goes
     body.dataset.ws = section;
     delete body.dataset.back;
-    window.__wall?.keep();
   }
-  let homeTitle = home ? document.title : 'Mark · markart.dev';
 
   // Close the open page. Back is really "back" if that is where you came from
   function closePage() {
     if (!page || moving) return; // the second click of a double click would go back twice
-    if (alone) { location.href = `/?ws=${body.dataset.ws || 'home'}`; return; }
+    if (alone) { location.href = `/?ws=${body.dataset.ws}`; return; }
     const from = history.state?.from;
     if (from && (from === 'home' || from === body.dataset.back)) { saveScroll(); moving = true; history.back(); return; }
-    visit(history.state?.at ? `/?ws=${history.state.at}` : body.dataset.back || `/?ws=${body.dataset.ws || sectionFor(clean(page.path))}`);
+    visit(history.state?.at ? `/?ws=${history.state.at}` : body.dataset.back || `/?ws=${body.dataset.ws}`);
   }
 
   // the second click of a double click isn't meant for the picture or the link of the page the first one brought
@@ -396,15 +377,12 @@
     const a = e.target.closest('a[href]');
     if (!a) return;
     if (a.hasAttribute('data-close')) { e.preventDefault(); closePage(); return; }
-    if (a.target === '_blank' || a.hasAttribute('download') || a.getAttribute('href').startsWith('#')) return;
+    if (a.target === '_blank' || a.hasAttribute('download')) return;
     const url = new URL(a.href);
     if (!mine(url)) return;
     e.preventDefault();
-    const section = url.pathname === '/' && Desk.sectionIn(url);
-    if (url.pathname === '/' && !page) {
-      if (Desk.home) Desk.home.show(section || 'home', { push: true });
-      else Desk.arriveAt = { ...Desk.arriveAt, section: section || 'home' }; // home.js is still on its way
-    }
+    const section = url.pathname === '/' && sectionIn(url);
+    if (url.pathname === '/' && !page) toSection(section || 'home', { push: true });
     else {
       if (section && a.matches(':focus-visible')) a.blur(); // by keyboard: the keys go along (showSection in home.js)
       visit(section ? `/?ws=${section}` : url.href);
@@ -412,10 +390,8 @@
   });
   // fetched when the pointer reaches the link, so it is usually there by the click
   document.addEventListener('pointerover', (e) => {
-    const a = e.target.closest?.('a[href]');
-    if (!a || a.target === '_blank') return;
-    const url = new URL(a.href, location.href), path = clean(url.pathname);
-    if (path === '/' || !mine(url) || path === location.pathname) return;
+    const path = pageOf(e.target.closest?.('a[href]'));
+    if (!path || path === '/') return;
     fetchPage(path).catch(() => {});
     if (page) Dust.warm(path);
   }, { passive: true });
@@ -424,12 +400,12 @@
   let resting = 0, restingOn = '';
   for (const ev of ['pointerover', 'pointermove']) document.addEventListener(ev, (e) => {
     if (!page || !roomy() || e.pointerType !== 'mouse') return;
-    const a = e.target.closest?.('article a[href], .prev-next a[href]'), url = a && a.target !== '_blank' && new URL(a.href, location.href), path = url && mine(url) ? clean(url.pathname) : '', at = page;
-    const to = ev === 'pointermove' && path && path !== clean(page.path) && Dust.has(path) ? path : '';
+    const path = pageOf(e.target.closest?.('article a[href], .prev-next a[href]')), at = page;
+    const to = ev === 'pointermove' && Dust.has(path) ? path : '';
     if (to === restingOn) return;
     restingOn = to;
     clearTimeout(resting);
-    resting = setTimeout(() => { if (page === at) Dust.show(to || shapeFor(at.el, at.path)); }, to ? 260 : 420);
+    resting = setTimeout(() => { if (page === at) Dust.show(to || shapeOf(at)); }, to ? 260 : 420);
   }, { passive: true });
   // Going back to a page, Chrome refills its sliders and boxes after the demos have
   // read them. Tell the demos, so what they show matches what the controls say.
@@ -444,32 +420,27 @@
   }
   addEventListener('popstate', () => {
     if (alone) return;
-    moving = false;
     window.__wall?.keep(); // it may have changed since this address was left
     overlays.forEach(closeOverlay); // search or a picture belongs to the page you are leaving
     document.querySelector('.lightbox.visible .lb-close')?.click();
-    const path = clean(location.pathname);
+    const path = clean(location.pathname), { y, item } = history.state || {};
     if (path === '/' && !page) {
       stay();
-      if (location.hash && !sectionNamed(location.hash.slice(1))) return; // the skip link, say: the browser has gone there itself
-      Desk.home?.show(Desk.sectionIn(new URL(location.href)) || 'home', { item: history.state?.item, y: history.state?.y });
-      return;
-    }
-    if (page && path === clean(page.path)) {
+      toSection(sectionIn(new URL(location.href)) || 'home', { item, y });
+    } else if (path === page?.path) {
       stay();
-      if (location.hash) page.land?.(location.hash.slice(1), history.state?.y);
-      else if (roomy() || history.scrollRestoration === 'manual') scrollBack(history.state?.y);
-      return;
+      if (location.hash) page.land(location.hash.slice(1), y);
+      else if (roomy() || history.scrollRestoration === 'manual') scrollBack(y);
+    } else {
+      moving = true;
+      visit(location.href, { pop: true });
     }
-    moving = true;
-    clearTimeout(saving);
-    visit(location.href, { pop: true });
   });
   // /#projects, /?ws=projects and a few old names for them
   const OLD_NAMES = { intro: 'home', stack: 'about', contributions: 'activity', resources: 'elsewhere', badges: 'contact' };
   const plain = (text) => { try { return decodeURIComponent(text); } catch { return ''; } }; // a bad escape throws, and that would stop the page
   const sectionNamed = (text) => {
-    const name = plain(text).toLowerCase(), id = Object.hasOwn(OLD_NAMES, name) ? OLD_NAMES[name] : name;
+    const name = plain(text).toLowerCase(), id = OLD_NAMES[name] || name;
     return SECTIONS.some((s) => s.id === id) ? id : '';
   };
   const sectionIn = (url) => sectionNamed(url.hash.slice(1)) || sectionNamed(url.searchParams.get('ws') || '');
@@ -491,18 +462,18 @@
     };
     Desk.page = { el, signal };
     forFinger(el);
-    markSection(body.dataset.ws || sectionFor(clean(p.path)));
-    Dust.show(shapeFor(el, p.path));
+    markSection(body.dataset.ws);
+    Dust.show(shapeOf(p));
     // so Space and Page Down scroll it right away
     if (scroller) { scroller.setAttribute('role', 'region'); scroller.setAttribute('aria-label', el.querySelector('h1')?.textContent.trim() || document.title); }
-    if (scroller && (roomy() ? !first || !location.hash : !first)) keysTo(scroller);
+    if (scroller && (!first || (roomy() && !location.hash))) keysTo(scroller);
 
     const prog = el.querySelector('.win-progress');
     const fill = prog && onScroll(() => {
       const s = scrollEl(), max = Math.max(1, s.scrollHeight - s.clientHeight);
       prog.style.setProperty('--progress', Math.min(1, s.scrollTop / max).toFixed(4));
     });
-    if (fill && window.ResizeObserver) new ResizeObserver(fill).observe(el.querySelector('.doc') || el); // reloaded halfway down, or the page grew: nothing scrolls then
+    if (fill) new ResizeObserver(fill).observe(el.querySelector('.doc') || el); // reloaded halfway down, or the page grew: nothing scrolls then
 
     // Turning a tablet or tiling the window swaps what scrolls (the panel or the
     // whole document): what stood at the top goes back there
@@ -532,7 +503,7 @@
       const sec = h.closest('section[id]');
       if (!h.id && sec && sec.querySelector('h2') === h) { h.id = sec.id; sec.removeAttribute('id'); idsBefore.add(h.id); }
       if (!h.id) {
-        const base = (h.textContent || `s${i}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
+        const base = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
         let id = base, n = 2;
         while (el.querySelector(`#${CSS.escape(id)}`)) id = `${base}-${n++}`;
         h.id = id;
@@ -549,10 +520,10 @@
       clearTimeout(lit);
       lit = setTimeout(() => h.classList.remove('is-landed'), 1400);
     };
-    const find = (hash) => { const id = plain(hash); return id ? el.querySelector(`#${CSS.escape(id)}`) : null; };
+    const find = (id) => (id ? el.querySelector(`#${CSS.escape(id)}`) : null);
     p.land = (hash, y) => { // y: where you had read on to from there, when you come back
       held++;
-      const t = find(hash);
+      const t = find(plain(hash));
       unfold(t);
       if (typeof y === 'number') scrollBack(y); else t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       if (t) keysTo(t);
@@ -569,7 +540,7 @@
     };
     const here = plain(location.hash.slice(1));
     if (here && (!first || performance.getEntriesByType('navigation')[0]?.type === 'navigate')) {
-      const late = (!first || !idsBefore.has(here)) && el.querySelector(`#${CSS.escape(here)}`);
+      const late = (!first || !idsBefore.has(here)) && find(here);
       if (late) {
         unfold(late);
         late.scrollIntoView();
@@ -580,16 +551,7 @@
       }
       light(here);
     }
-    if (words) showWords(article || el, words, part);
-    el.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href^="#"]:not(.h-link)');
-      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const id = a.getAttribute('href').slice(1);
-      if (!find(id)) return;
-      e.preventDefault();
-      if (location.hash !== `#${id}`) { saveScroll(); history.pushState({ ...history.state, from: 'page', y: undefined }, '', `#${id}`); }
-      p.land(id);
-    }, { signal });
+    if (words) showWords(words, part);
 
     // the # in front of a heading copies a link to it. Only for pointers: the
     // outline has the same links for the keyboard and screen readers.
@@ -651,14 +613,13 @@
       mark();
     };
     outline();
-    el.querySelectorAll('button[data-close]').forEach((b) => b.addEventListener('click', closePage));
     el.querySelectorAll('[data-launch]').forEach((b) => b.addEventListener('click', openLauncher));
 
     // "updated <date>" in the footer, from /updated.json: the day the page's own
     // content last changed in git (tools/site/build.mjs)
     const foot = el.querySelector('.doc-foot');
     if (foot) file('/updated.json').then((d) => {
-      const day = d[clean(p.path).replace(/\/?$/, '/')];
+      const day = d[p.path];
       if (!day) return;
       const span = document.createElement('span'), t = document.createElement('time');
       t.dateTime = day;
@@ -668,7 +629,7 @@
     }).catch(() => {});
     tick();
     if (!first) document.dispatchEvent(new CustomEvent('page', { detail: { el, signal } }));
-    setTimeout(() => Dust.settle(), 60);
+    Dust.settle(); // until the new shape is ready, the old one goes to its place
   }
 
   // the next Tab goes on from here, or will once the search you are typing in closes
@@ -678,7 +639,8 @@
   // Search found these words in a page that was swapped in, where the browser's
   // own #:~:text= doesn't work: scroll to them and light them up
   let foundFor = 0;
-  function showWords(el, words, part) {
+  function showWords(words, part) {
+    const el = page.el.querySelector('article') || page.el;
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('script, style, noscript, [hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const nodes = [];
     let all = '', was;
@@ -694,12 +656,12 @@
       }
     }
     // from the heading the result named, if it is there
-    const h = part && [...el.querySelectorAll('h2')].find((x) => x.textContent.replace(/^#/, '').trim() === part);
+    const h = part && [...el.querySelectorAll('h2')].find((x) => x.textContent.trim() === part);
     const top = h && h.matches('span:first-child + h2') ? h.previousElementSibling : h; // its label counts as part of it
-    const from = h ? nodes.findIndex(([n]) => top.contains(n)) : 0, low = all.toLowerCase(), w = words.toLowerCase();
+    const from = h ? Math.max(0, nodes.findIndex(([n]) => top.contains(n))) : 0, low = all.toLowerCase(), w = words.toLowerCase();
     const place = (t) => { const at = placeOf(t, w, true); return at < 0 ? anywhere(t, w) : at; }; // "LED", not "ledger" or the end of "scheduled"
-    let at = place(low.slice(Math.max(0, from)));
-    at = at < 0 ? place(low) : at + Math.max(0, from);
+    let at = place(low.slice(from));
+    at = at < 0 ? place(low) : at + from;
     if (at < 0) { if (h) for (const ms of [0, 300]) setTimeout(() => h.scrollIntoView(), ms); return; }
     unfold(nodes[at][0]);
     const range = document.createRange(), last = nodes[at + words.length - 1];
