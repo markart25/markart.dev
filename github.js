@@ -643,7 +643,7 @@ function feedBody(g) {
   if (title) {
     const t = document.createElement('span');
     t.className = 'activity-title';
-    t.textContent = ': ' + title;
+    t.textContent = `: ${title.length > 100 ? `${title.slice(0, 100).replace(/[\s,;:.]*\s\S*$/, '')}…` : title}`; // as long as /stats.json keeps them
     body.appendChild(t);
   }
   return body;

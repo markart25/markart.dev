@@ -30,8 +30,9 @@
   $('up-note').textContent = `since the machine last booted, ${when(s.boot)}`;
   $('run-note').textContent = `since this site’s container started, ${when(s.started)}`;
   const gb = s.mem_kb ? `${(s.mem_kb / 1048576).toFixed(1)} GB` : '';
-  $('hw').textContent = [s.cores ? `${s.cores} threads` : '', gb].filter(Boolean).join(' · ') || '–';
-  $('hw-note').textContent = s.cpu || 'the machine';
+  $('hw').textContent = s.cores ? `${s.cores} threads` : gb || '–';
+  const cpu = (s.cpu || 'the machine').replace(/\((R|TM)\)/g, '').replace(/ CPU\b/, '').replace(/\s+/g, ' ').trim();
+  $('hw-note').textContent = s.cores && gb ? `${gb} of memory, ${cpu}` : cpu;
   if (s.built) host.querySelector('[data-note]').textContent += ` The image it is running was built ${when(s.built)} (UK time).`;
   host.hidden = false;
   // which commit the running site was built from (deploy.json, written in CI)
@@ -40,7 +41,8 @@
     if (/^[0-9a-f]{40}$/.test(d.commit)) {
       const li = document.createElement('li'), b = document.createElement('b'), a = document.createElement('a'), note = document.createElement('span');
       a.href = `https://github.com/markart25/markart.dev/commit/${d.commit}`; a.target = '_blank'; a.rel = 'noopener'; a.textContent = d.commit.slice(0, 7);
-      b.appendChild(a); note.textContent = `the commit this site was built from: “${d.subject}”`;
+      const s = String(d.subject || ''), short = s.length > 64 ? `${s.slice(0, 64).replace(/[\s,;:.]*\s\S*$/, '')}…` : s; // whole words, about three lines
+      b.appendChild(a); note.textContent = `the commit this site was built from${short ? `: “${short}”` : ''}`; if (short !== s) note.title = s;
       li.append(b, note); host.querySelector('.demo-stats').appendChild(li);
     }
   } catch {}
