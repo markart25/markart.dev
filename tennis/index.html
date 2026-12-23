@@ -31,12 +31,10 @@
     .tn-twin figure { margin: 0; }
     .tn-twin figcaption { padding: 0 0 0.4rem; color: var(--accent); font-weight: 600; }
     .tn-twin figcaption.tn-before { color: var(--muted); }
-    .tn-twin .tn-dot { display: none; }
     .tn-twin .terminal-mock { margin: 0; font-size: 0.78125rem; }
     .tn-flag { color: var(--accent); white-space: nowrap; font-family: var(--font-mono); font-size: 0.88em; }
     .tn-note-small { margin-top: 0.4rem; color: var(--muted-soft); font-size: 0.90625rem; }
     .tn-credit { margin: 2rem 0 0; color: var(--muted); font-size: 0.9375rem; }
-    .tn-magnitude { font-family: var(--font-mono); font-size: 0.875rem; }
     @media (min-width: 23em) { article :is(p, li) code { white-space: nowrap; } } /* 9.996 --sigs 3 in one piece */
     @media (min-width: 75em) { .compare-table tbody th { white-space: nowrap; } }
     .tn-add { flex-wrap: nowrap; }
@@ -45,7 +43,7 @@
     .tn-review li { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--border); }
   </style>
 </head>
-<body class="sub" data-ws="projects">
+<body data-ws="projects">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -60,9 +58,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
@@ -127,7 +125,7 @@
           <div class="tn-twin">
             <figure>
               <figcaption class="tn-before" aria-label="Before, without the flag">
-                <span class="tn-dot" aria-hidden="true"></span> Before · <code>tennis measurements.csv</code>
+                Before · <code>tennis measurements.csv</code>
               </figcaption>
               <div class="terminal-mock" role="img" aria-label="Terminal output without the sigs flag: every mass_kg and conc_mol_L value has collapsed to 0.000 because the default is three decimal places.">
 <pre>$ tennis measurements.csv
@@ -146,7 +144,7 @@
 
             <figure>
               <figcaption aria-label="After, with the sigs flag">
-                <span class="tn-dot" aria-hidden="true"></span> After · <code>tennis measurements.csv --sigs 3</code>
+                After · <code>tennis measurements.csv --sigs 3</code>
               </figcaption>
               <div class="terminal-mock" role="img" aria-label="Terminal output with --sigs 3: the tiny values now show three significant figures, and the whole-number half-life column is untouched.">
 <pre>$ tennis measurements.csv --sigs 3
@@ -281,9 +279,9 @@
 
           <h2>How it went</h2>
 
-          <div class="callout note" role="note" aria-label="Pull request summary">
+          <div class="callout" role="note" aria-label="Pull request summary">
             <strong>PR #95 · <code>add --sigs for significant figures</code></strong>
-            <p style="margin-top: 0.5rem; margin-bottom: 0;">
+            <p style="margin-top: 0.5rem;">
               I opened <a href="https://github.com/gurgeous/tennis/issues/94">issue #94</a> first and
               proposed the idea. The maintainer liked it, suggested the name <code>--sigs</code>, and
               we talked through how big numbers should round. I argued for textbook sig figs
@@ -314,7 +312,7 @@
             <p style="margin-top: 0.4rem;">
               A few things stuck with me from this one:
             </p>
-            <ul style="margin: 0.4rem 0 0; padding-left: 1.1rem;">
+            <ul style="padding-left: 1.1rem;">
               <li>
                 <strong>Agree the design in the issue.</strong> The naming and the big-number
                 behaviour were both settled in <a href="https://github.com/gurgeous/tennis/issues/94">#94</a>

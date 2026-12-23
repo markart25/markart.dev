@@ -25,7 +25,7 @@
   <script src="/theme.js?v=24"></script>
   <style>
     /* only this page */
-    .bj-caption { margin: -0.6rem 0 1.5rem; color: var(--muted-soft); font-size: 0.875rem; }
+    .bj-caption { margin: 0.5rem 0 1.5rem; color: var(--muted-soft); font-size: 0.875rem; }
     .bj-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
     .bj-grid-2 .callout { margin: 0; }
     @media (min-width: 35.0625em) { .compare-table thead th { white-space: nowrap; } }
@@ -46,7 +46,7 @@
     @media (max-width: 35em) { .bj-picks { grid-template-columns: repeat(5, 1fr); } .bj-turn table { font-size: 0.75rem; } .bj-turn :is(th, td) { padding-right: 0.7rem; } }
   </style>
 </head>
-<body class="sub" data-ws="projects">
+<body data-ws="projects">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -61,9 +61,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
@@ -85,7 +85,7 @@
           <h1>blackjack-rust</h1>
           <p class="meta">Rust · CLI · one <code>main.rs</code> · US rules</p>
 
-          <div class="callout tip bj-noai">
+          <div class="callout tip">
             <p><strong>Written with very little AI.</strong> No copy-pasted chunks of code: I typed every line of it myself.</p>
           </div>
 
@@ -111,7 +111,6 @@
             <li>One runtime dep: <code>rand</code></li>
           </ul>
 
-          <!-- Rules checklist -->
           <section id="rules" aria-labelledby="bj-rules-heading">
             <h2 id="bj-rules-heading">What’s actually in it</h2>
             <p>
@@ -184,7 +183,6 @@
             </div>
           </section>
 
-          <!-- Game session -->
           <section id="session" aria-labelledby="bj-session-heading">
             <h2 id="bj-session-heading">What it actually prints</h2>
             <p>
@@ -288,7 +286,7 @@ Keep Playing: 1
 <span class="tm-dim">_</span></span></div>
             </div>
 
-            <p class="bj-caption" style="margin-top:0.5rem;">
+            <p class="bj-caption">
               This is the first hand of the recording further down, copied as it was printed,
               with a throwaway “guest” account. What you type is echoed on its own line,
               password included. A clean win would print <code>YOU WON</code>, a natural <code>YOU WON with natural</code>,
@@ -296,31 +294,29 @@ Keep Playing: 1
             </p>
           </section>
 
-          <!-- Numbers from the code -->
           <section aria-labelledby="bj-features-heading">
             <h2 id="bj-features-heading">Numbers</h2>
 
             <ul class="stat-tiles" aria-label="Game statistics">
               <li data-dust="shoe">
-                <div class="st-num">312</div>
-                <div class="st-lbl">cards in the shoe (6&nbsp;×&nbsp;52)</div>
+                <span class="st-num">312</span>
+                <span class="st-lbl">cards in the shoe (6&nbsp;×&nbsp;52)</span>
               </li>
               <li data-dust="ace king">
-                <div class="st-num">3:2</div>
-                <div class="st-lbl">natural blackjack payout</div>
+                <span class="st-num">3:2</span>
+                <span class="st-lbl">natural blackjack payout</span>
               </li>
               <li data-dust="shoe">
-                <div class="st-num">&lt; 15</div>
-                <div class="st-lbl">cards left &rarr; reshuffle</div>
+                <span class="st-num">&lt; 15</span>
+                <span class="st-lbl">cards left &rarr; reshuffle</span>
               </li>
               <li>
-                <div class="st-num">1</div>
-                <div class="st-lbl">source file (<code>main.rs</code>)</div>
+                <span class="st-num">1</span>
+                <span class="st-lbl">source file (<code>main.rs</code>)</span>
               </li>
             </ul>
           </section>
 
-          <!-- How a few things work -->
           <section aria-labelledby="bj-dealer-heading">
             <h2 id="bj-dealer-heading">A few bits of the logic</h2>
             <p>
@@ -330,7 +326,7 @@ Keep Playing: 1
             </p>
 
             <div class="bj-grid-2">
-              <div class="callout note" data-dust="ace">
+              <div class="callout" data-dust="ace">
                 <strong>Soft-ace handling is a counter, not a type.</strong>
                 Cards are plain <code>i32</code>s and an ace is just 11. Each hand
                 keeps a <code>player_amount_aces</code> count; if the total busts and
@@ -345,7 +341,7 @@ Keep Playing: 1
                 is set and the player hit loop is skipped entirely — no wasted hits
                 against a natural.
               </div>
-              <div class="callout note">
+              <div class="callout">
                 <strong>Save file is plain CSV.</strong>
                 Login reads <code>saves.csv</code> line-by-line, matches the account
                 name, checks the password, and returns the chips. On exit the matched
@@ -373,7 +369,6 @@ Keep Playing: 1
             </figure>
           </section>
 
-          <!-- Recording -->
           <section aria-labelledby="bj-watch-heading">
             <h2 id="bj-watch-heading">Watch a game</h2>
             <p>
@@ -394,7 +389,6 @@ Keep Playing: 1
             </figure>
           </section>
 
-          <!-- Try it -->
           <section aria-labelledby="bj-try-heading">
             <h2 id="bj-try-heading">Try it</h2>
             <div class="callout tip os-pick" data-os-pick hidden>
@@ -425,7 +419,6 @@ Keep Playing: 1
 
           </section>
 
-          <!-- What I learned -->
           <section aria-labelledby="bj-learned-heading">
             <h2 id="bj-learned-heading">What I’d change if I came back to it</h2>
 
@@ -438,14 +431,14 @@ Keep Playing: 1
               it all into one place and let the compiler catch missed cases.
             </div>
 
-            <div class="callout note" style="margin-top:0.75rem">
+            <div class="callout">
               <strong>Also:</strong> the <code>split</code> function is almost a full
               copy of the single-hand hit loop. Pulling that out into a reusable
               “play one hand” helper would fix the long function signature with
               seven mutable references in it.
             </div>
 
-            <div class="callout warn" style="margin-top:0.75rem">
+            <div class="callout warn">
               <strong>Passwords are stored in plaintext in <code>saves.csv</code>.</strong>
               Fine for a CLI game played by one person offline; absolutely not what
               you’d ship. Would hash them (even just SHA-256 + salt) next time.

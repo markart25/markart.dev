@@ -38,12 +38,12 @@
     .db-chat-divider { height: 1px; margin: 0.4rem 0; background: rgba(255, 255, 255, 0.06); }
     .db-roll-num { font-weight: 700; color: #fff; }
     .db-hero-dice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.5rem 0 1.2rem; }
-    .db-hero-dice .db-big-die { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7rem; height: 2.7rem; padding: 0 0.75rem; border: 0; border-radius: 9px; background: var(--c); color: var(--bg); font: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+    .db-hero-dice .db-big-die { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7rem; height: 2.7rem; padding: 0 0.75rem; border: 0; border-radius: 9px; background: var(--c); color: var(--bg); font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
     .db-hero-dice .db-big-die.more { background: none; color: var(--muted); font-weight: 400; }
     @media (hover: hover) { .db-hero-dice .db-big-die:hover { background: var(--text); color: var(--bg); } .db-hero-dice .more:hover { background: none; color: var(--text); } }
   </style>
 </head>
-<body class="sub" data-ws="projects">
+<body data-ws="projects">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -58,9 +58,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
@@ -111,7 +111,7 @@
             <li>Self-hosted</li>
           </ul>
 
-          <h2 id="in-action" class="anchor">In action</h2>
+          <h2 id="in-action">In action</h2>
           <p>
             A mocked-up slice of what it looks like in the server — a plain <code>!dice</code>,
             a coinflip and a custom-sided roll.
@@ -202,7 +202,7 @@
             </div>
           </div>
 
-          <h2 id="try" class="anchor">Try it</h2>
+          <h2 id="try">Try it</h2>
           <p>
             Type a command below. The replies are the bot’s own, word for word, and the
             checks run in the same order as in <code>main.py</code>; only the dice are
@@ -224,7 +224,7 @@
             </form>
           </div>
 
-          <h2 id="commands" class="anchor">Supported commands</h2>
+          <h2 id="commands">Supported commands</h2>
           <p>
             Every command uses the <code>!</code> prefix. The parser is as dumb as it looks — one
             command per message, args split on spaces, friendly error messages when you give it
@@ -266,7 +266,7 @@
             </li>
           </ul>
 
-          <h2 id="runs" class="anchor">Where it runs</h2>
+          <h2 id="runs">Where it runs</h2>
           <p>
             One Python file, one Dockerfile, one <code>.env</code> with the bot token. The container
             sits on my home server and talks to Discord’s gateway over WebSocket.
@@ -294,7 +294,7 @@
             </div>
           </div>
 
-          <h2 id="facts" class="anchor">Facts</h2>
+          <h2 id="facts">Facts</h2>
           <ul class="stat-tiles" aria-label="Project facts">
             <li><span class="st-num">1</span><span class="st-lbl">Python file</span></li>
             <li><span class="st-num">10</span><span class="st-lbl">commands</span></li>
@@ -302,7 +302,7 @@
             <li><span class="st-num">months</span><span class="st-lbl">uptime between reboots</span></li>
           </ul>
 
-          <h2 id="install" class="anchor">Install on your own server</h2>
+          <h2 id="install">Install on your own server</h2>
           <p>
             Full setup — cloning the repo, filling in <code>DISCORD_TOKEN</code>, the Dockerfile and
             the required Discord developer-portal intents — lives in the README.
@@ -311,9 +311,9 @@
             <a class="btn-primary" href="https://github.com/markart25/dice-bot">Install guide on GitHub</a>
           </p>
 
-          <h2 id="notes" class="anchor">Notes</h2>
+          <h2 id="notes">Notes</h2>
 
-          <div class="callout note">
+          <div class="callout">
             <p>
               The bot stores nothing — no database, no per-server config, no history. Every roll is a
               one-shot <code>random.randint</code> inside a command handler, logged to

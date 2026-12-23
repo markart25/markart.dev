@@ -25,7 +25,7 @@
   <script src="/theme.js?v=24"></script>
   <style>
     /* only this page (prefix: mad-) */
-    .mad-you-are-here { border-top-color: var(--accent) !important; }
+    .mad-you-are-here { border-top-color: var(--accent); }
     .mad-you-are-here .sd-label { color: var(--accent); }
     .mad-tiles { grid-template-columns: repeat(3, 1fr); }
     .mad-fine-print { color: var(--muted-soft); font-size: 0.875rem; }
@@ -35,11 +35,11 @@
     .mad-egg-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
     .mad-egg-name { color: var(--c); font-weight: 650; }
     .mad-egg-where { color: var(--muted-soft); font-size: 0.875rem; }
-    .mad-egg-desc { margin: 0.1rem 0 0 !important; }
+    .mad-egg-desc { margin: 0.1rem 0 0; }
     @media (pointer: coarse) { html:not(.desk) :is(#try-it, .mad-try-list) { display: none; } } /* all of it needs a keyboard */
   </style>
 </head>
-<body class="sub" data-ws="projects">
+<body data-ws="projects">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -54,9 +54,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
@@ -93,7 +93,7 @@
           </p>
 
           <div class="cta-row">
-            <a class="btn-primary" href="https://github.com/markart25/markart.dev" rel="noopener">View source on GitHub</a>
+            <a class="btn-primary" href="https://github.com/markart25/markart.dev">View source on GitHub</a>
             <a class="btn-ghost" href="/">Back home</a>
           </div>
 
@@ -110,7 +110,7 @@
             <li>0 build steps</li>
           </ul>
 
-          <h2 id="the-dust" class="anchor">The dust</h2>
+          <h2 id="the-dust">The dust</h2>
           <p>
             The idea is that the site should take its colours the way my computer does.
             My daily driver is Arch with Hyprland (<a href="/markdots/">dotfiles here</a>),
@@ -229,7 +229,7 @@
             </li>
           </ul>
 
-          <h2 id="how" class="anchor">How the dust works</h2>
+          <h2 id="how">How the dust works</h2>
           <p data-dust="shapes">
             <code>dust/shapes.js</code> is about forty small functions, one for each
             shape. There are no 3D models: a function says where a dot goes, what colour
@@ -245,7 +245,7 @@
             get the wallpaper itself, faded, and everything else works the same.
           </p>
 
-          <h2 id="transition" class="anchor">How pages open</h2>
+          <h2 id="transition">How pages open</h2>
           <p>
             Every page is still a separate HTML file, and every link still works with
             JavaScript turned off. When you click one, <code>desk.js</code> fetches that
@@ -260,7 +260,7 @@
             browser just loads the page the normal way.
           </p>
 
-          <h2 id="pipeline" class="anchor">Pipeline</h2>
+          <h2 id="pipeline">Pipeline</h2>
           <p>
             Every edit is one <code>git push</code> and a night’s sleep away from
             this tab. No preview URLs, no staging, no Vercel dashboard.
@@ -291,7 +291,7 @@
             is off, a tradeoff I’m fine with.
           </p>
 
-          <h2 id="stack" class="anchor">Stack</h2>
+          <h2 id="stack">Stack</h2>
           <p>Measured from the repo, December 2026.</p>
           <ul class="stat-tiles mad-tiles" aria-label="Stack at a glance">
             <li><span class="st-num">0</span><span class="st-lbl">build steps</span></li>
@@ -319,7 +319,7 @@
             alphabet so you only download the letters a page uses.
           </p>
 
-          <h2 id="design-decisions" class="anchor">Design decisions</h2>
+          <h2 id="design-decisions">Design decisions</h2>
           <p>
             Choices I made on purpose, next to the usual alternative. None of these
             are objectively correct; they’re what fits a one-person portfolio I expect
@@ -344,7 +344,7 @@
             </table>
           </div>
 
-          <div class="callout note">
+          <div class="callout">
             <p>
               The “no analytics” line is a choice, not an accident. I’d rather have a
               slow page than a page that quietly phones home. If someone wants to tell
@@ -352,7 +352,7 @@
             </p>
           </div>
 
-          <h2 id="why-vanilla" class="anchor">Why vanilla</h2>
+          <h2 id="why-vanilla">Why vanilla</h2>
           <div class="callout tip">
             <p>
               <strong>Control, longevity, fundamentals, fun.</strong> I wanted a site
@@ -371,7 +371,7 @@
             place. Most don’t.
           </p>
 
-          <h2 id="redo" class="anchor">What I’d do differently</h2>
+          <h2 id="redo">What I’d do differently</h2>
           <ul>
             <li>
               <strong>Component-ise the shared pieces earlier.</strong> I let the
@@ -387,7 +387,7 @@
             </li>
           </ul>
 
-          <h2 id="try-it" class="anchor">Try it</h2>
+          <h2 id="try-it">Try it</h2>
           <ul class="mad-try-list">
             <li>Press <span class="kbd">q</span> to close this page.</li>
             <li>Press <span class="kbd">f</span> to hide the words, then drag the shape around.</li>

@@ -28,7 +28,7 @@
     .stats-offline { color: var(--muted); }
     .chart { margin: 1.5rem 0 2.2rem; }
     .anchor > h2 + .chart { margin-top: 0.8rem; } .anchor > .stats-repos { margin-top: 0.3rem; } /* as close to their heading as a paragraph is */
-    .chart-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; margin-bottom: 0.9rem; color: var(--muted-soft); font-size: 0.875rem; }
+    .chart-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; margin-bottom: 0.9rem; }
     .chart-note { color: var(--text); }
     .js .vchart:empty { min-height: 14.5rem; } .js .hchart:empty { min-height: 13rem; } /* their room, until they are drawn */
     .vchart { position: relative; padding: 0.7rem 2.2rem 0 0; }
@@ -60,17 +60,17 @@
     .stats-repos .num { text-align: right; white-space: nowrap; }
     :is(.stats-repos td, .up-head) > :not(:last-child) { margin-right: 0.45rem; } /* not a left margin: on a phone the last one can start a line */
     .stats-repos .repo-tag, .repo-page { color: var(--muted-soft); font-size: 0.8125rem; white-space: nowrap; }
-    .upstream-list { padding: 0 !important; list-style: none; }
+    .upstream-list { padding: 0; list-style: none; }
     .upstream-list li { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--border); }
     .upstream-list .up-meta { display: block; color: var(--muted); font-size: 0.9375rem; }
     .stats-tip { position: fixed; z-index: 80; pointer-events: none; padding: 0.3rem 0.65rem; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 0.84375rem; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity 0.12s; }
     .stats-tip.on { opacity: 1; }
     html.desk .stats-tip { zoom: var(--z, 1); } /* as big as the page it is about */
-    @media (max-width: 35em) { .vchart { padding-right: 1.6rem; } .vc-grid span { right: -1.6rem; } .vc-plot { height: 150px; } .hc-row { grid-template-columns: 5.4rem 1fr 3rem; column-gap: 0.6rem; } .stats-repos :is(th, td):nth-child(2) { display: none; } .stats-repos :is(th, td) { padding-right: 0.6rem; } .stats-repos :is(th, td):last-child { padding-right: 0; } .stats-repos a { overflow-wrap: anywhere; } }
+    @media (max-width: 35em) { .vchart { padding-right: 1.6rem; } .vc-grid span { right: -1.6rem; } .vc-plot { height: 150px; } .hc-row { grid-template-columns: 5.4rem 1fr 3rem; column-gap: 0.6rem; } .stats-repos :is(th, td):nth-child(2) { display: none; } .stats-repos :is(th, td) { padding-right: 0.6rem; } .stats-repos a { overflow-wrap: anywhere; } }
     @media (max-width: 25em) { .vc-x .alt { visibility: hidden; } }
   </style>
 </head>
-<body class="sub" data-ws="activity">
+<body data-ws="activity">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -85,9 +85,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>

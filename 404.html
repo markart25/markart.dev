@@ -15,7 +15,6 @@
   <script src="/theme.js?v=24"></script>
   <style>
     .err-body { max-width: 34rem; padding: 0 var(--m); }
-    .err-term { font: 0.875rem/1.7 var(--font-mono); letter-spacing: 0; }
     .err-body p { max-width: 34rem; margin: 0; }
     .err-cmd .p-user { color: var(--accent); font-weight: 600; }
     .err-cmd .p-path { color: var(--accent-2); }
@@ -33,7 +32,7 @@
     html:not(.desk) .err-body { flex: 1; max-width: none; padding: 1.4rem 18px 3rem; background: linear-gradient(transparent, var(--bg) 2.4rem); }
   </style>
 </head>
-<body class="sub" data-ws="home">
+<body data-ws="home">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -48,9 +47,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
@@ -61,7 +60,7 @@
       <p class="err-out">cd: no such file or directory: <span id="err-path-2">/this/page</span></p>
       <p class="err-code">404</p>
       <h1 class="err-title">this page has drifted off</h1>
-      <p class="err-lede">Nothing’s at this URL. Maybe a typo, a renamed page, or something I never built. Head back home or check out the projects.</p>
+      <p>Nothing’s at this URL. Maybe a typo, a renamed page, or something I never built. Head back home or check out the projects.</p>
       <div class="err-actions">
         <a class="btn-primary" href="/"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>home</a>
         <a class="btn-ghost" href="/#projects">~/projects</a>

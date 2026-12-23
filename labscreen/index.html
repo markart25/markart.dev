@@ -30,7 +30,7 @@
     /* the panel drawing is a plot on white paper */
     .ls-case img { background: #fff; }
     /* the four states a stack can be in, in the screen's own colours */
-    .ls-states { margin: 1.2rem 0 1.5rem; padding: 0 !important; list-style: none; }
+    .ls-states { margin: 1.2rem 0 1.5rem; padding: 0; list-style: none; }
     .ls-states li { position: relative; margin: 0; padding: 0.65rem 0 0.65rem 2rem; border-top: 1px solid var(--border); }
     .ls-states li::before { content: ""; position: absolute; left: 0.1rem; top: 1.02rem; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--dot); }
     .ls-ok { --dot: rgb(0, 220, 90); }
@@ -51,7 +51,7 @@
     /* one stack as the screen draws it, for the containers picked above it */
     .ls-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem 1rem; }
     .ls-pick .demo-field { display: grid; gap: 0.25rem; }
-    .ls-pick .demo-input { width: 100% !important; }
+    .ls-pick select.demo-input { width: 100%; }
     @media (max-width: 35em) { .ls-pick { grid-template-columns: 1fr; } .ls-pick .demo-field { grid-template-columns: 6rem 1fr; align-items: center; } }
     .ls-row { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); background: #000; color: #fff; font-weight: 700; }
     .ls-row i { flex: none; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--dot); }
@@ -60,7 +60,7 @@
     .ls-row.ls-off b { color: var(--dot); }
   </style>
 </head>
-<body class="sub" data-ws="projects">
+<body data-ws="projects">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -75,9 +75,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>

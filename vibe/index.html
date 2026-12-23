@@ -51,12 +51,12 @@
       .vb-lock tbody th { grid-column: 1 / -1; padding-bottom: 0.25rem; }
     }
     /* phone messages, drawn like ntfy notifications */
-    .vb-msgs { display: grid; gap: 0.45rem; margin: 1.2rem 0 1.4rem; padding: 0 !important; list-style: none; }
+    .vb-msgs { display: grid; gap: 0.45rem; margin: 1.2rem 0 1.4rem; padding: 0; list-style: none; }
     .vb-msgs li { position: relative; margin: 0; padding: 0.7rem 1rem 0.7rem 3.2rem; border-radius: 12px; background: var(--surface); font-size: 0.9375rem; line-height: 1.45; }
     .vb-msgs li::before { content: "vibe"; position: absolute; left: 0.8rem; top: 0.68rem; width: 1.7rem; height: 1.7rem; border-radius: 7px; background: var(--accent); color: var(--on-accent); font: 700 0.625rem/1.7rem var(--font-body); text-align: center; }
   </style>
 </head>
-<body class="sub" data-ws="projects">
+<body data-ws="projects">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -71,9 +71,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
@@ -237,7 +237,7 @@
             </p>
 
             <div class="terminal-mock" role="img" aria-label="Terminal output of vibe hooks, vibe status and vibe statusline while vibe keeps the machine awake for a working Claude Code session.">
-              <div class="tm-bar"><span class="tm-title">~</span></div>
+              <div class="tm-bar"><span>~</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe hooks
 hooks: installed in ~/.claude/settings.json
 claude 378848 <span class="vb-gap">  </span><span class="tm-good">● working</span> <span class="vb-gap">         </span>for 4m 38s <span class="vb-gap">  </span>~/coding/markart.dev
@@ -293,7 +293,7 @@ vibe 378118 <span class="vb-gap">  </span>tui <span class="vb-gap">      </span>
               shows the same in the TUI. These are mine from the day it got the feature:
             </p>
             <div class="terminal-mock vb-log" role="img" aria-label="Terminal output of vibe log: Monday 14 December, awake 14 minutes 52 seconds in total, with three sessions, two in Claude mode and one infinite.">
-              <div class="tm-bar"><span class="tm-title">~</span></div>
+              <div class="tm-bar"><span>~</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe log
 Mon 14 Dec<span class="vb-gap">                </span>                            awake 14m 52s
 <span data-dust="rim-110 rim-111 rim-112"><span class="vb-gap">  </span>21:10 → 21:22  11m 47s  ∞          <span class="vb-gap">           </span>  vibe closed</span>
@@ -368,7 +368,7 @@ Mon 14 Dec<span class="vb-gap">                </span>                          
               suite:
             </p>
             <div class="terminal-mock" role="img" aria-label="Terminal output: vibe wrapping python3 -m unittest discover tests, which runs 77 tests and passes.">
-              <div class="tm-bar"><span class="tm-title">~/coding/vibe</span></div>
+              <div class="tm-bar"><span>~/coding/vibe</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe -- python3 -m unittest discover tests
 <span class="tm-dim vb-dots">.............................................................................</span>
 ----------------------------------------------------------------------

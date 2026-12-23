@@ -8,7 +8,6 @@
   <meta name="theme-color" content="#0c0c11">
   <link rel="canonical" href="https://markart.dev/">
 
-  <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://markart.dev/">
   <meta property="og:title" content="Mark · markart.dev">
@@ -18,7 +17,6 @@
   <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="markart.dev">
 
-  <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mark · markart.dev">
   <meta name="twitter:description" content="GCSE student from the UK building small, useful things with Linux, code and electronics.">
@@ -54,9 +52,9 @@
     </nav>
     <div class="bar-right">
       <a class="bar-mod last-push" id="last-push" href="https://github.com/markart25?tab=overview" target="_blank" rel="noopener" hidden><span class="lp-dot" aria-hidden="true"></span><span class="lp-label">last push</span> <span id="last-push-when">—</span></a>
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
@@ -119,7 +117,7 @@
               </dl>
             </div>
             <div class="term-out" id="term-out" aria-live="polite"></div>
-            <p class="fetch-cmd fetch-cmd-end term-line"><label for="term-input"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span></label> <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal: type help to see commands" placeholder="try help or snake"></p>
+            <p class="fetch-cmd term-line"><label for="term-input"><span class="p-user">mark@portfolio</span> <span class="p-path">~</span> <span class="p-sym">❯</span></label> <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal: type help to see commands" placeholder="try help or snake"></p>
           </div>
       </div></div>
     </section>
@@ -155,7 +153,7 @@
             <li style="--v:40"><span class="m-name">ESP32 / electronics</span><span class="m-bar" aria-hidden="true"></span><span class="m-pct">40%</span></li>
           </ul>
           </div>
-          <div class="tools-body" id="tools-used">
+          <div id="tools-used">
             <h2 class="t"><span id="tools-path" aria-live="polite">Tools I reach for</span> <span class="t-more tools-hint" data-tap="tap one">click one</span></h2>
             <ul class="tools" id="tools" aria-label="Tools. Pick one to see where I used it">
             <li><button class="tool" type="button" data-tech="python"><img src="/icons/python.svg" alt="" width="28" height="28"><span class="tool-name">Python</span><span class="tool-n" aria-hidden="true"></span></button></li>
@@ -402,7 +400,7 @@
       <div class="side side-l"><div class="in">
           <h2 class="big" id="activity-heading">Activity</h2>
           <ul class="gn-grid" aria-label="GitHub numbers">
-            <li class="gn gn-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M2.5 12h6M15.5 12h6"/></svg><b id="gn-total">422</b><span id="gn-total-label">contributions · all time</span></li>
+            <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M2.5 12h6M15.5 12h6"/></svg><b id="gn-total">422</b><span id="gn-total-label">contributions · all time</span></li>
             <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg><b id="gn-year">363</b><span id="gn-year-label">contributions in 2026</span></li>
             <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4M8 14.5h8"/></svg><b id="gn-week">58</b><span id="gn-week-label">commits, last 7 days</span></li>
             <li class="gn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.8.3 1.4 1 2.2 1.8 2.6C10.3 8.5 10.5 5.5 12 3z"/></svg><b id="gn-streak">9 days</b><span id="gn-streak-label">current streak</span><i class="gn-bar" aria-hidden="true"><i id="gn-bar" style="--w:100%"></i></i></li>
@@ -430,9 +428,9 @@
           </span>
             <span class="stt-go">open /stats <span aria-hidden="true">→</span></span>
           </a>
-          <div class="feed-body">
+          <div>
             <h2 class="t">Recent activity <span class="t-more" id="feed-count"></span></h2>
-            <div id="activity-feed" class="activity-feed">
+            <div id="activity-feed">
             <div class="feed-skeleton" aria-hidden="true">
               <div class="fs-line"></div><div class="fs-line short"></div>
               <div class="fs-line"></div><div class="fs-line short"></div>
@@ -443,7 +441,7 @@
       </div></div>
       <div class="side side-b"><div class="in">
           <!-- two views of the same days: github.js switches data-view -->
-          <div class="contrib-main" id="contrib-main" data-view="heat">
+          <div id="contrib-main" data-view="heat">
               <div class="cv-bar">
                 <div class="contrib-legend">
                   <span>less</span>
@@ -517,11 +515,11 @@
           </ul>
       </div></div>
       <div class="side side-r"><div class="in">
-          <form class="mail-form" id="mail-form" action="mailto:mark@artyukhov.co.uk" method="get" enctype="text/plain">
-            <div class="mf-row"><span class="mf-k">to</span><span class="mf-v">mark@artyukhov.co.uk</span></div>
+          <form id="mail-form" action="mailto:mark@artyukhov.co.uk" method="get" enctype="text/plain">
+            <div class="mf-row"><span class="mf-k">to</span><span>mark@artyukhov.co.uk</span></div>
             <label class="mf-row"><span class="mf-k">subject</span><input class="mf-input" name="subject" type="text" placeholder="hi mark" autocomplete="off"></label>
             <label class="mf-row mf-msg"><span class="mf-k">message</span><textarea class="mf-input" name="body" rows="3" placeholder="write something, it opens in your mail app"></textarea></label>
-            <div class="mf-actions"><button class="btn-primary mf-send" type="submit">send ↗&#xFE0E;</button><span class="mf-note">opens your mail app with this filled in</span></div>
+            <div class="mf-actions"><button class="btn-primary" type="submit">send ↗&#xFE0E;</button><span class="mf-note">opens your mail app with this filled in</span></div>
           </form>
           <div id="badges">
             <h2 class="t">Web buttons I like</h2>

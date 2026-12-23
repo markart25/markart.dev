@@ -28,15 +28,14 @@
     .now-lane { margin: 1.4rem 0 1.6rem; }
     .now-item { padding: 1.3rem 0 1.1rem; border-top: 2px solid var(--c); }
     .now-item .now-tag { color: var(--muted); font-size: 0.9375rem; }
-    .now-item h2 { margin: 0.1rem 0 0.4rem; color: var(--c); }
+    .now-item h2 { margin: 0.1rem 0 0.4rem; }
     .now-item p { margin: 0.4rem 0; }
-    .now-item p, .now-lane + p { text-wrap: pretty; }
     html:not(.desk) article .now-item h2 { scroll-margin-top: calc(var(--bar-h) + 2.6rem); } /* a link to it shows the word above it too */
     .doc-toc a { text-wrap: balance; }
     .now-stamp { color: var(--muted-soft); font-size: 0.9375rem; }
   </style>
 </head>
-<body class="sub" data-ws="elsewhere">
+<body data-ws="elsewhere">
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -51,9 +50,9 @@
         <a href="/#contact" data-ws="contact">contact</a>
     </nav>
     <div class="bar-right">
-      <button class="bar-mod bar-launch" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
-      <button class="bar-mod wallpaper-credit" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
-      <button class="bar-mod bar-theme" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
     </div>
   </header>
@@ -76,34 +75,22 @@
           <p class="meta">What I’m actually working on at the moment</p>
 
           <p>
-            This is a <a href="https://nownownow.com/about" rel="noopener">/now page</a> —
+            This is a <a href="https://nownownow.com/about">/now page</a> —
             a short, honest list of what I’m giving my attention to right now.
             Updated when something real changes, not on a schedule.
           </p>
           <span class="now-stamp">updated Dec 2026</span>
 
-          <!-- =============================================================
-               HOW TO EDIT THIS PAGE
-               =============================================================
-               Every card below is one <div class="now-item"> block. To
-               change what's on this page:
-
-                 - Change a card:  edit the <h2> and <p> text inside it.
-                 - Add a card:     copy any <div class="now-item">…</div>
-                                   block and paste it inside <div class="now-lane">.
-                 - Remove a card:  delete its <div class="now-item">…</div>
-                                   block (the whole opening-to-closing tag).
-                 - Change the tag: edit the word inside <span class="now-tag">.
-                                   One or two words works best (Studying, School,
-                                   Reading, Playing, Building, Writing…).
-
-               The timestamp just above ("updated …") is the <span class="now-stamp">
-               a few lines up. Bump it by hand when you make real changes.
-               ============================================================= -->
+          <!-- HOW TO EDIT THIS PAGE
+               Each card is one <div class="now-item"> … </div> in <div class="now-lane">.
+               - Add one: copy a whole block and change the text. Remove one: delete its block.
+               - <span class="now-tag"> is the small label, one or two words: Studying,
+                 School, Reading, Playing, Building, Writing…
+               - "updated …", just above, is <span class="now-stamp">: change it by hand
+                 when you make real changes. -->
 
           <div class="now-lane">
 
-            <!-- ============ RUST ============ -->
             <div class="now-item">
               <span class="now-tag">Studying</span>
               <h2>Rust, properly this time</h2>
@@ -116,7 +103,6 @@
               </p>
             </div>
 
-            <!-- ============ SCHOOL ============ -->
             <div class="now-item">
               <span class="now-tag">School</span>
               <h2>GCSE year — maths, CS, triple science, DT</h2>
@@ -127,7 +113,6 @@
               </p>
             </div>
 
-            <!-- ============ READING ============ -->
             <div class="now-item">
               <span class="now-tag"><a href="/shelf/#reading" data-dust="book manga">Reading</a></span>
               <h2><em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></h2>
@@ -136,7 +121,6 @@
               </p>
             </div>
 
-            <!-- ============ GAMING ============ -->
             <div class="now-item">
               <span class="now-tag"><a href="/shelf/#playing" data-dust="game">Playing</a></span>
               <h2>Ultrakill and Haste</h2>
@@ -149,7 +133,7 @@
           </div>
 
           <p style="margin-top:2rem; color: var(--muted-soft); font-size: 0.85rem;">
-            Inspired by <a href="https://sive.rs/now" rel="noopener">Derek Sivers’
+            Inspired by <a href="https://sive.rs/now">Derek Sivers’
             /now page</a>, and the hundreds of other people who’ve made one since.
           </p>
         </article>
