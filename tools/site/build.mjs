@@ -86,7 +86,7 @@ const linker = () => {
   const list = [];
   return { list, link: (n) => {
     const href = n.tag === 'a' ? attr(n, 'href').replace(/^mailto:/, '').replace(/^\/(?!\/)/, 'https://markart.dev/') : '';
-    if (!href || href[0] === '#') return '';
+    if (!href || href[0] === '#' || href.includes('/?tool=')) return ''; // a tag is a tag here
     return ` [${(list.includes(href) ? list.indexOf(href) : list.push(href) - 1) + 1}]`;
   } };
 };

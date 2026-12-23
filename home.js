@@ -69,6 +69,7 @@
     here.hash = '';
     if (push) here.pathname = '/'; // Forward may have put a page's address there that was still on its way
     if (id === ids[0]) here.searchParams.delete('ws'); else here.searchParams.set('ws', id);
+    if (id !== 'about') here.searchParams.delete('tool'); // see stack.js
     const state = { ...history.state, item: step.row ? step.shape : undefined };
     try { // Safari throws after 100 of these in ten seconds: an arrow key held down can get there
       if (push && here.href !== location.href) history.pushState(state, '', here);

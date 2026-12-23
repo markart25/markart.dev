@@ -290,6 +290,8 @@ article .repo-link > a { display: inline-flex; align-items: center; gap: 0.5rem;
 /* ---------- Numbers, lists of tags, meters ---------- */
 .pill-row { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; list-style: none; padding: 0; margin: 0 0 1.8rem; color: var(--muted); font-size: 0.9375rem; }
 .pill-row li { margin: 0; }
+.pill-row a { color: inherit; font-weight: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 0.25em; }
+.pill-row a:hover { color: var(--accent); text-decoration-color: currentColor; }
 html.desk .stat-tiles:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); } /* not five and one */
 .stat-tiles, .demo-stats, .st { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); gap: 1rem 1.2rem; margin: 1.6rem 0; padding: 0; list-style: none; }
 @media (max-width: 24.4375em) { :is(.stat-tiles, .demo-stats, .st) > li:last-child:nth-child(odd) { grid-column: 1 / -1; } } /* two to a row: no gap after the last one */

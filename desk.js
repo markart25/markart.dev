@@ -350,6 +350,7 @@
     hideHome(false);
     setHead(homeHead);
     toSection(section, { from, y });
+    dispatchEvent(new Event('home'));
     if (doc) {
       if (!roomy()) scrollTo({ top: y ?? (section === 'home' ? 0 : document.getElementById(section).offsetTop), behavior: 'instant' }); // or the first section shows until home.js is here
       document.dispatchEvent(new CustomEvent('page', { detail: { el: home } }));
@@ -385,7 +386,8 @@
     if (url.pathname === '/' && !page) toSection(section || 'home', { push: true });
     else {
       if (section && a.matches(':focus-visible')) a.blur(); // by keyboard: the keys go along (showSection in home.js)
-      visit(section ? `/?ws=${section}` : url.href);
+      if (section) { url.searchParams.set('ws', section); url.hash = ''; }
+      visit(url.href);
     }
   });
   // fetched when the pointer reaches the link, so it is usually there by the click

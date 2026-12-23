@@ -1,6 +1,7 @@
 // stack.js — "Tools I reach for", on the about section.
 // Click a tool to list the projects and write-ups that use it
-// (data: #stack-map in index.html).
+// (data: #stack-map in index.html). /?tool=rust#about opens one: the tags on the
+// project pages lead there, and the address keeps it.
 
 (() => {
   const win = document.getElementById('tools-used'), box = win.closest('.in');
@@ -15,6 +16,11 @@
   const tools = [...grid.querySelectorAll('.tool')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let opener = null;
+  const address = (key) => {
+    const here = new URL(location.href);
+    if (key) here.searchParams.set('tool', key); else here.searchParams.delete('tool');
+    history.replaceState(history.state, '', here);
+  };
 
   // little usage counts on each tool
   tools.forEach((t) => {
@@ -29,6 +35,7 @@
     const name = tool.querySelector('.tool-name').textContent;
     const rows = MAP[key] || [];
     opener = tool;
+    address(key);
     list.textContent = '';
     // "_notes" in the map: a line about a tool whose builds were too small for a page
     const noteText = MAP._notes?.[key];
@@ -66,6 +73,7 @@
   }
 
   function close() {
+    address('');
     path.textContent = name0;
     hint.textContent = hint0;
     tools.forEach((t) => t.removeAttribute('aria-pressed'));
@@ -79,6 +87,16 @@
     if (t.getAttribute('aria-pressed') === 'true') close(); else open(t);
   }));
   back.addEventListener('click', close);
+
+  function asked() {
+    const key = new URLSearchParams(location.search).get('tool'), tool = tools.find((t) => t.dataset.tech === key);
+    if (!tool) return;
+    open(tool);
+    if (document.activeElement !== document.body) tool.focus({ preventScroll: true }); // the keys come along from the page you were on
+    if (window.Desk && !Desk.roomy()) Desk.home.show('about', { y: win.getBoundingClientRect().top + scrollY - 76 }); // the tools are further down there
+  }
+  addEventListener('home', asked);
+  asked();
 
   addEventListener('resize', () => { box.style.height = ''; });
   // Esc goes back from anywhere on the section, not only from inside the list
