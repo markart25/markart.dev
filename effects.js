@@ -82,6 +82,13 @@ function initLightbox(root) {
       pic.addEventListener('load', fit);
       window.addEventListener('resize', () => { box.classList.remove('real'); fit(); });
       box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') look(e); }); // a finger scrolls it
+      let from = null; // a finger pulls the next one in from the side. Not at real size, or zoomed in with two: there it looks around
+      box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !box.classList.contains('real') && !(window.visualViewport?.scale > 1.05) ? e.touches[0] : null; }, { passive: true });
+      box.addEventListener('touchend', (e) => {
+        const to = e.changedTouches[0], x = from ? to.clientX - from.clientX : 0;
+        if (all.length > 1 && Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(to.clientY - from.clientY)) step(x < 0 ? 1 : -1);
+        from = null;
+      });
       box.addEventListener('click', e => {
         const by = e.target.closest('.lb-step')?.dataset.by;
         if (by) { step(+by); return; }

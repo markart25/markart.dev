@@ -680,9 +680,11 @@
   function showWords(el, words, part) {
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest('script, style, noscript, [hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const nodes = [];
-    let all = '';
+    let all = '', was;
     while (walk.nextNode()) {
-      const n = walk.currentNode;
+      const n = walk.currentNode, box = n.parentElement.closest(':not(:is(a, abbr, b, cite, code, em, i, kbd, small, strong, sub, sup, time, var):not([class]), .nw)');
+      if (box !== was && all && !all.endsWith(' ')) { all += ' '; nodes.push([n, 0]); } // the next cell of a table is another word, as in tools/site/text.mjs
+      was = box;
       for (let i = 0; i < n.data.length; i++) { // every run of white space counts as one space
         const space = /\s/.test(n.data[i]);
         if (space && (all.endsWith(' ') || !all)) continue;
@@ -692,23 +694,40 @@
     }
     // from the heading the result named, if it is there
     const h = part && [...el.querySelectorAll('h2')].find((x) => x.textContent.replace(/^#/, '').trim() === part);
-    const from = h ? nodes.findIndex(([n]) => h.contains(n)) : 0, low = all.toLowerCase(), w = words.toLowerCase();
-    let at = anywhere(low.slice(Math.max(0, from)), w); // "LED", not the end of "scheduled"
-    at = at < 0 ? anywhere(low, w) : at + Math.max(0, from);
+    const top = h && h.matches('span:first-child + h2') ? h.previousElementSibling : h; // its label counts as part of it
+    const from = h ? nodes.findIndex(([n]) => top.contains(n)) : 0, low = all.toLowerCase(), w = words.toLowerCase();
+    const place = (t) => { const at = placeOf(t, w, true); return at < 0 ? anywhere(t, w) : at; }; // "LED", not "ledger" or the end of "scheduled"
+    let at = place(low.slice(Math.max(0, from)));
+    at = at < 0 ? place(low) : at + Math.max(0, from);
     if (at < 0) { if (h) for (const ms of [0, 300]) setTimeout(() => h.scrollIntoView(), ms); return; }
     for (let d = nodes[at][0].parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     const range = document.createRange(), last = nodes[at + words.length - 1];
-    range.setStart(...nodes[at]);
-    range.setEnd(last[0], last[1] + 1);
+    const aim = () => { range.setStart(...nodes[at]); range.setEnd(last[0], last[1] + 1); };
+    aim();
     if (window.CSS?.highlights && window.Highlight) {
       CSS.highlights.set('found', new Highlight(range));
       clearTimeout(foundFor); // or the last search's six seconds would end this one's
       foundFor = setTimeout(() => CSS.highlights.delete('found'), 6000);
     }
-    const go = () => range.startContainer.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const go = () => {
+      aim(); // copy.js puts a box round every listing, and a range loses what is moved
+      const p = range.startContainer.parentElement, pre = p.closest('pre'), box = (roomy() && p.closest('.win-scroll')) || document.scrollingElement, z = zoom();
+      if (!range.getClientRects().length) return; // a part that phones don't show
+      p.scrollIntoView({ block: 'center', behavior: 'instant' });
+      // the middle of a long listing isn't where the words are, and a line of code can go on past the edge
+      let b = range.getBoundingClientRect();
+      if (pre) {
+        const edge = pre.getBoundingClientRect();
+        if (b.top < edge.top || b.bottom > edge.bottom) pre.scrollTop += (b.top - edge.top - edge.height / 2) / z;
+        if (b.right > edge.right - 10) pre.scrollLeft += (b.left - edge.left - 40) / z;
+        b = range.getBoundingClientRect();
+      }
+      if (b.top < 100 || b.bottom > innerHeight - 40) box.scrollTop += (b.top - innerHeight / 2) / z;
+    };
     go();
     keysTo(range.startContainer.parentElement);
     setTimeout(go, 300);
+    setTimeout(aim, 1500); // on a slow line copy.js comes later
   }
 
   /* ------------------------------------------------------------------
@@ -812,59 +831,65 @@
     { kind: 'action', name: 'keybinds', desc: 'show keyboard shortcuts', action: () => openKeys() },
     { kind: 'action', name: 'terminal', desc: 'open the prompt on ~', action: () => toTerminal() },
     { kind: 'link', name: 'github', desc: 'github.com/markart25', href: 'https://github.com/markart25', external: true },
+    // only when one is typed, and after everything else that has the word
+    ...(window.__wall?.list || []).map((u) => ({ kind: 'wallpaper', name: window.__wall.name(u), desc: 'use this one', action: () => window.__wall.set(u), late: 45 })),
   ];
   // What people type that isn't in the name or the line beside it
   const ALSO = {
-    '~ home': 'neovim editor uk russia',
-    about: 'who are you who is mark school gcse a-levels maths physics geography french english russia russian fpv drones learning timeline tools',
+    '~ home': 'neovim vim uk russia',
+    elsewhere: 'start page new tab',
+    about: 'who are you who is mark old age live lives cv resume school gcse exams a-levels maths physics cs computer science geography french russia russian fpv drones learning timeline tools',
     projects: 'code work apps',
     activity: 'heatmap commits contributions streak calendar github',
-    contact: 'email mail message discord time clock',
-    mste: 'python curses nano aur',
+    contact: 'email mail message discord time clock hire 88x31 badges buttons',
+    mste: 'python curses nano aur text editor',
     vibe: 'python curses sleep caffeinate claude code',
     shellfish: 'rust ai ollama llm shell',
-    markdots: 'hyprland linux arch rice waybar kitty wofi pywal config',
+    markdots: 'dots hyprland linux arch rice waybar kitty wofi pywal config',
     'dice-bot': 'python discord',
-    'home server': 'homelab docker portainer nginx nextcloud vaultwarden cloudflare linux',
-    labscreen: 'homelab python portainer 3d print raspberry pi rpi',
+    'home server': 'homelab self-hosting docker portainer nginx nextcloud vaultwarden cloudflare linux',
+    labscreen: 'homelab python portainer 3d printer raspberry pi rpi',
     'blackjack-rust': 'card game casino',
     glare: 'webassembly wasm eye',
-    'facial sentiment': 'python pytorch opencv face neural network machine learning ml ai',
+    'facial sentiment': 'python pytorch opencv face detection recognition neural network machine learning ml ai',
     'handheld GPS': 'c++ cpp arduino satellites electronics',
-    'pico-adblocker': 'python micropython raspberry pi blocklist electronics',
-    'markart.dev': 'website source code dust javascript webgl',
-    markfolio: 'astro react old website',
+    'pico-adblocker': 'python micropython raspberry pi pihole pi-hole blocklist electronics',
+    'markart.dev': 'website site source code dust javascript webgl',
+    markfolio: 'astro react old first website site',
     tennis: 'csv table rust open source pull request',
     'unixporn-dots': 'hyprland rice open source pull request',
     'How compressible is English?': 'compression shannon entropy neural network python',
-    'n-body simulation': 'nbody gravity stars',
+    'n-body simulation': 'nbody gravity stars galaxy',
     'Anti-fingerprinting browser': 'fingerprinting firefox tracking',
     'What do tiny language models actually learn?': 'lm lms llm transformer neural network ai machine learning ml',
     'Scaling laws on a laptop': 'language model neural network',
     'P vs NP through SAT solvers': '3-sat dpll',
-    now: 'school reading studying', shelf: 'books book games manga chainsaw man ultrakill haste',
-    uses: 'software linux arch', devices: 'laptop macbook pc hardware', stats: 'languages commits hours',
-    solutions: 'aoc codeforces cses olympiad puzzles python', 'learn-linux': 'terminal shell bash commands',
-    wallpapers: 'colours colors themes picker change', 'new wallpaper': 'change', terminal: 'snake blackjack games', 'light / dark': 'light mode dark mode theme', keybinds: 'shortcuts keys',
+    now: 'school studying currently latest', shelf: 'reading books book games manga chainsaw man ultrakill haste',
+    uses: 'software linux arch os operating system', devices: 'laptop macbook pc hardware os operating system', stats: 'programming languages commits hours',
+    solutions: 'aoc codeforces cses bio british informatics olympiad puzzles python', 'learn-linux': 'terminal shell bash commands',
+    wallpapers: 'colours colors color scheme palette background themes picker change', 'new wallpaper': 'change', terminal: 'snake blackjack games', 'light / dark': 'light mode dark mode theme', keybinds: 'shortcuts keys easter egg konami secret',
   };
   for (const it of items) it.also = ALSO[it.name] || '';
   let launcher = null, input, list, nothing, sel = 0, shown = [];
 
   const simple = (t) => t.toLowerCase().replace(/[’‘]/g, "'"); // same length, so places in the text still match
   const score = (item, q) => {
-    if (!q) return 100;
+    if (!q) return item.late ? 0 : 100;
+    if (item.late) return Math.max(0, score({ ...item, late: 0 }, q) - item.late);
     const name = simple(item.name), hay = simple(`${item.name} ${item.kind} ${item.desc} ${item.href || ''}`);
     if (name.startsWith(q)) return 100 - name.length;
     if (placeOf(name, q) >= 0) return 80 - placeOf(name, q);
-    if (placeOf(item.also, q) >= 0) return 60;
+    if (placeOf(item.also, q, true) >= 0) return 65; // "laptop" is looking for the devices before "Scaling laws on a laptop"
+    const start = q.length > 2; // "pi" is not looking for "picker"
+    if (start && placeOf(item.also, q) >= 0) return 60;
     if (name.includes(q)) return 55; // "arch" is not looking for "research"
-    if (placeOf(hay, q) >= 0) return 50;
+    if (placeOf(hay, q, !start) >= 0) return 50;
     if (hay.includes(q)) return 10;
     const letters = (t) => t.replace(/[^\p{L}\p{N}]/gu, ''), short = letters(q);
     return short.length > 2 && letters(name).includes(short) ? 20 : 0;
   };
   // Several words can stand anywhere, in any order: "rust projects", "how to install mste"
-  const SMALL = /^(an?|and|are|do|does|for|how|i|in|is|it|mark|my|of|on|the|to|vs|what|which|who|with|you|your)$/;
+  const SMALL = /^(an?|all|and|any|are|at|can|did|do|does|for|from|go|have|he|his|how|i|in|is|it|made?|mark('?s)?|my|of|on|other|she|her|the|their|there|they|this|to|use|vs|was|what('?s)?|when|where|which|who|why|with|you|your)$/;
   const wordsOf = (q) => { const all = [...new Set(q.split(/\s+/).filter(Boolean))], big = all.filter((w) => !SMALL.test(w)); return big.length ? big : all; };
   const one = (w) => (w.length > 3 ? w.replace(/s$/, '') : w); // "projects" is looking for "project" too
   const scoreAll = (item, words) => { const s = words.map((w) => score(item, one(w))); return s.length && s.every((x) => x > 10) ? s.reduce((a, b) => a + b) / s.length / 2 : 0; };
@@ -883,10 +908,11 @@
     }).catch(() => { pageText = null; textFailed = true; }) // try again the next time it opens
       .then(() => { if (launcher?.classList.contains('visible') && input.value.trim()) renderLauncher(); });
   }
-  // where q starts a word, or else anywhere: "rust" is not looking for "trust"
-  const placeOf = (text, q) => {
+  // where q starts a word, or else anywhere: "rust" is not looking for "trust". whole: and ends it, give or take an s
+  const inWord = /^[\p{L}\p{N}]/u;
+  const placeOf = (text, q, whole) => {
     let at = text.indexOf(q);
-    while (at > 0 && /[\p{L}\p{N}]/u.test(text[at - 1])) at = text.indexOf(q, at + 1);
+    while (at >= 0 && (inWord.test(text[at - 1] || '') || (whole && inWord.test(text.slice(at + q.length).replace(q.length > 2 ? /^s/ : '', ''))))) at = text.indexOf(q, at + 1);
     return at;
   };
   const anywhere = (text, q) => { const at = placeOf(text, q); return at < 0 ? text.indexOf(q) : at; };
@@ -898,6 +924,12 @@
     }
     return [];
   }
+  // how much a text is about w: a long one says everything once, and "example" is hardly "exam"
+  const weight = (text, w) => {
+    let n = 0;
+    for (let at = -1; (at = text.indexOf(w, at + 1)) >= 0;) n += placeOf(text.slice(Math.max(0, at - 1), at + w.length + 2), w, true) >= 0 ? 4 : 1;
+    return n / (1 + text.length / 2000);
+  };
   function hitsIn(words, find) {
     const out = [], many = words.length > 1;
     for (const page of pageText) for (const [h, body, low] of page.s) {
@@ -915,7 +947,7 @@
         continue;
       }
       // the snippet: whole words around the match
-      const at = find(low, w);
+      const whole = placeOf(low, w, true), at = whole < 0 ? find(low, w) : whole;
       let a = Math.max(0, at - 40), b = Math.min(body.length, at + w.length + 70);
       if (a > 0) a = body.indexOf(' ', a) + 1;
       if (b < body.length) b = body.lastIndexOf(' ', b);
@@ -924,7 +956,7 @@
       if (fb < 0) fb = body.length;
       const frag = body.slice(fa, fb).replace(/[.,;:!?)”’"]+$/, '');
       out.push({
-        kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t, page, s: inHead ? 98 : low.split(w).length,
+        kind: 'in page', part: h, name: h ? `${page.t} › ${h}` : page.t, page, s: inHead ? 98 : Math.min(97, weight(low, w)),
         desc: `${a > 0 ? '…' : ''}${body.slice(a, b)}${b < body.length ? '…' : ''}`,
         href: `${page.u}#:~:text=${encodeURIComponent(frag).replace(/-/g, '%2D')}`,
       });
@@ -951,16 +983,17 @@
     }
     return d[a.length][b.length];
   }
-  // only when nothing matches: the names one slip away from what was typed (two in a long word)
+  // only when nothing matches: the names one slip away from what was typed (two in a long word),
+  // or with most of its words: "aoc 2025"
   function nearly(words) {
     const off = (it, q) => {
       if (score(it, one(q)) > 10) return 0;
-      if (q.length < 4) return 99;
-      const s = Math.min(...simple(`${it.name} ${it.kind} ${it.desc} ${it.also}`).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).map((w) => slips(q, w)));
-      return s <= (q.length > 7 ? 2 : 1) ? s : 99;
+      if (q.length < 4) return 3;
+      const s = Math.min(...simple(`${it.name} ${it.name.replace(/\W/g, '')} ${it.kind} ${it.desc} ${it.also}`).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3).map((w) => slips(q, w)));
+      return s <= (q.length > 7 ? 2 : 1) ? s : 3;
     };
     return items.map((it) => ({ it, s: words.reduce((n, w) => n + off(it, w), 0) }))
-      .filter((x) => x.s < 99).sort((a, b) => a.s - b.s).slice(0, 6).map((x) => x.it);
+      .filter((x) => x.s < words.length * 3).sort((a, b) => a.s - b.s).slice(0, 6).map((x) => x.it);
   }
 
   // text, with the part that was searched for marked
@@ -979,7 +1012,7 @@
   }
 
   function renderLauncher() {
-    const q = simple(input.value.trim()), words = wordsOf(q);
+    const q = simple(input.value.trim()).replace(/[?!.,]+$/, ''), words = wordsOf(q);
     shown = found(q, words);
     sel = Math.min(sel, Math.max(0, shown.length - 1));
     list.textContent = nothing.textContent = '';
@@ -1040,7 +1073,7 @@
   function openLauncher() {
     if (!launcher) {
       launcher = makeOverlay('Search', `
-        <input class="launch-input" type="text" placeholder="search projects, research, pages and every word in them…"
+        <input class="launch-input" type="text"
                role="combobox" aria-expanded="true" aria-controls="launch-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
         <button class="win-btn win-close launch-close" type="button" aria-label="Close">${CROSS}</button>
         <ul class="launch-list" id="launch-list" role="listbox" aria-label="Results"></ul>
@@ -1060,6 +1093,7 @@
       });
     }
     input.value = '';
+    input.placeholder = innerWidth < 560 ? 'search every page and word…' : 'search projects, research, pages and every word in them…';
     sel = 0;
     renderLauncher();
     loadPageText();
@@ -1230,7 +1264,7 @@
       ov = null;
     }
     if (ov) {
-      if (e.key === 'k' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (ov !== launcher) { closeOverlay(ov); openLauncher(); } return; }
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && plainKey)) { e.preventDefault(); if (ov !== launcher) { closeOverlay(ov); openLauncher(); } return; }
       if (e.key === 'Escape' || (plainKey && (e.key === 'q' || (ov === keys && e.key === '?')))) { e.preventDefault(); closeOverlay(ov); }
       if (ov === walls && e.key === 'w' && !typing(e.target)) { e.preventDefault(); window.__wall?.reroll(); }
       if (ov === walls && e.key === 'c' && !e.ctrlKey && !e.metaKey && !typing(e.target)) { e.preventDefault(); copyWallLink(); }
