@@ -494,7 +494,7 @@
   let glow = 0, glowTo = 0, others = 0.3, lastLit = null; // others: how bright the rest stays
   function light(names, rest = 0.3) {
     lastLit = names?.length ? [names, rest] : null;
-    const { pieces, names: known } = (scene && names?.length && shapeOf(scene)) || {}, on = new Set((known?.size ? names : []).map((n) => known.get(n)).filter(Boolean));
+    const { pieces, names: known } = (scene && names?.length && shapeOf(scene)) || {}, on = new Set((known?.size ? names : []).flatMap((n) => known.get(n)).filter(Boolean));
     glowTo = on.size ? 1 : 0;
     redraw = 3;
     if (!on.size) return;

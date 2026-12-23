@@ -63,6 +63,7 @@
     $('raw').textContent = `${ids.length} B`;
     $('out').textContent = `${bytes} B`;
     $('bpc').textContent = (bits.length / ids.length).toFixed(2);
+    window.Dust?.remake?.('/research/shannon-entropy/', { bits: bits.length / ids.length }); // the funnel now ends where this model got to
     const gz = await gzipSize(chars.join(''));
     if (mine !== run) return;
     $('gzip').textContent = gz == null ? 'n/a' : `${gz} B`;

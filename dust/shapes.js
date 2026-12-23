@@ -216,9 +216,9 @@ window.DustShapes = (() => {
     const line = (i) => strand(spots[up[i]], spots[i], 0.004), any = () => 1 + Math.floor(rnd() * (n - 1));
     const good = found.filter((i) => i > 0);
     return build([
-      ...(n > 1 ? [[64, () => { const i = any(); dot(...line(i), deep[i] / D, 0.8); }]] : []),
-      [20, () => { const i = Math.floor(rnd() * n), p = ball(0.019), c = spots[i]; dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 0.35 + deep[i] / D * 0.5, 1.2, 0.05); }],
-      ...(good.length ? [[9, () => dot(...line(good[Math.floor(rnd() * good.length)]), 1, 1.5, 0.3)], [3, () => { const p = ball(0.05, 0.3), c = spots[good[good.length - 1]]; dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 1, 1.5, 0.3); }]] : []),
+      ...(n > 1 ? [[64, () => { const i = any(); piece = named('search'); dot(...line(i), deep[i] / D, 0.8); }]] : []),
+      [20, () => { const i = Math.floor(rnd() * n), p = ball(0.019), c = spots[i]; piece = named('forks'); dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 0.35 + deep[i] / D * 0.5, 1.2, 0.05); }],
+      ...(good.length ? [[9, () => { piece = named('answer'); dot(...line(good[Math.floor(rnd() * good.length)]), 1, 1.5, 0.3); }], [3, () => { const p = ball(0.05, 0.3), c = spots[good[good.length - 1]]; piece = named('answer'); dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 1, 1.5, 0.3); }]] : []),
     ], 1 - 0.87 * size);
   }
 
@@ -884,10 +884,12 @@ window.DustShapes = (() => {
           const y = rnd(),
             r = end + (0.96 - end) * Math.pow(y, 2.4),
             a = (((rnd() * 7) | 0) / 7) * TAU + y * 7 + fuzz() * 0.16;
+          if (y > 0.86) piece = named('stored'); else if (y < 0.3) piece = named('coded');
           dot(Math.cos(a) * r, y * 1.7 - 0.85, Math.sin(a) * r, y, 0.6 + (1 - y) * 0.9, 0.15, 3);
         }],
         [9, () => {
           const p = box(cube, 0.16, cube, 0.6);
+          piece = named('coded');
           dot(p[0], p[1] - 0.93, p[2], 1, 1.6, 0.2);
         }],
       ]);
@@ -944,25 +946,30 @@ window.DustShapes = (() => {
       ]);
     },
     '/research/tiny-lm/'() {
-      const L = [5, 8, 8, 5], LAYERS = ['embedding', 'block-1', 'block-2', 'block-3'],
-        at = (l, i) => [(l - 1.5) * 0.62, (i - (L[l] - 1) / 2) * (1.7 / 8), Math.sin(l * 2 + i * 1.3) * 0.24];
-      return build([
+      // the table on the page: a column for each layer and a ball for each question, bigger the
+      // further its probe got from always guessing (0) to always right (1)
+      const LAYERS = ['embedding', 'block-1', 'block-2', 'block-3'], READ = [[1, 1, 1, 1], [1, 1, 1, 1], [0.04, 0.22, 0.39, 0.49], [0.38, 0.51, 0.53, 0.56], [0.12, 0.43, 0.73, 0.74], [0.01, 0.02, 0.09, 0.1]],
+        Q = READ.length, at = (l, q) => [(l - 1.5) * 0.62, (2.5 - q) * 0.27, Math.sin(l * 2 + q * 1.3) * 0.24], any = () => (rnd() * Q) | 0;
+      const shape = build([
         [46, () => {
           const l = (rnd() * 4) | 0;
-          piece = named(LAYERS[l]);
-          const p = ball(0.058, 0.3),
-            c = at(l, (rnd() * L[l]) | 0);
+          let q, r;
+          do { q = any(); r = 0.03 + 0.06 * READ[q][l]; } while (rnd() > (r / 0.09) ** 2); // a small ball gets less dust, not brighter dust
+          const p = ball(r, 0.3), c = at(l, q);
+          piece = named(`${LAYERS[l]}-${q + 1}`);
           dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], l / 3, 1.35, 0.15);
         }],
         [50, () => {
-          const l = (rnd() * 3) | 0,
-            a = (rnd() * L[l]) | 0,
-            b = (rnd() * L[l + 1]) | 0,
-            s = (a * 7 + b * 5 + l * 3) % 6;
-          piece = named(LAYERS[l + 1]); // what goes into a layer lights up with it
-          dot(...strand(at(l, a), at(l + 1, b), 0.002), (l + 0.5) / 3, s ? 0.42 : 1.4);
+          const l = (rnd() * 3) | 0, a = any(), b = any();
+          piece = named(`${LAYERS[l + 1]}-${b + 1}`); // what goes into a ball lights up with it
+          dot(...strand(at(l, a), at(l + 1, b), 0.002), (l + 0.5) / 3, a === b ? 1.4 : 0.42);
         }],
       ]);
+      // and by the row or the column
+      const group = (name, list) => shape.names.set(name, list.map((n) => shape.names.get(n)));
+      LAYERS.forEach((l) => group(l, READ.map((_, q) => `${l}-${q + 1}`)));
+      READ.forEach((_, q) => group(`question-${q + 1}`, LAYERS.map((l) => `${l}-${q + 1}`)));
+      return shape;
     },
     '/research/scaling-laws/'() {
       const WIDTHS = ['16', '32', '64', '128'], D = [
@@ -979,6 +986,7 @@ window.DustShapes = (() => {
         }],
         [20, () => {
           const i = (rnd() * 3) | 0;
+          piece = named(`step-${i + 1}`);
           dot(...strand(D[i], D[i + 1], 0.01), 0.75, 1.4, 0.15);
         }],
         [14, () => {
@@ -1008,21 +1016,25 @@ window.DustShapes = (() => {
         [64, () => {
           const d = Math.min(D - 1, (Math.sqrt(rnd()) * D) | 0),
             i = (rnd() * 2 ** d) | 0;
+          piece = named('search');
           dot(...strand(at(d, i), at(d + 1, i * 2 + (rnd() < 0.5 ? 0 : 1)), 0.003), d / D, 0.75);
         }],
         [20, () => {
           const d = 1 + ((Math.sqrt(rnd()) * D) | 0),
             p = ball(0.017),
             c = at(Math.min(D, d), (rnd() * 2 ** Math.min(D, d)) | 0);
+          piece = named('forks');
           dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 0.35 + (d / D) * 0.5, 1.2, 0.05);
         }],
         [9, () => {
           const d = (rnd() * D) | 0;
+          piece = named('answer');
           dot(...strand(at(d, path[d]), at(d + 1, path[d + 1]), 0.008), 1, 1.5, 0.3);
         }],
         [3, () => {
           const p = ball(0.05, 0.3),
             c = at(D, path[D]);
+          piece = named('answer');
           dot(c[0] + p[0], c[1] + p[1], c[2] + p[2], 1, 1.5, 0.3);
         }],
       ]);
@@ -1107,10 +1119,11 @@ window.DustShapes = (() => {
         g.fillStyle = tint(1, 1);
         g.fillRect(W * 0.54, H * 0.71, W * 0.36, H * 0.15);
       });
+      const edge = pane(1.9, 1.3, 0.14, 0.4);
       return build([
-        [70, () => { const [x, y, c] = p(), k = rnd(); dot(x, y, k < 0.4 ? 0.12 : k < 0.6 ? -0.12 : between(-0.12, 0.12), c * 0.75 + x * 0.3 + 0.1, k < 0.4 ? 1.5 : 0.65, 0.15); }],
-        [20, pane(1.9, 1.3, 0.14, 0.4)],
-        [5, () => dot(between(-0.95, 0.95), 0.53 + fuzz() * 0.004, between(-0.07, 0.07), 0.6, 1, 0.1)],
+        [70, () => { const [x, y, c] = p(), k = rnd(); piece = named('prompt'); dot(x, y, k < 0.4 ? 0.12 : k < 0.6 ? -0.12 : between(-0.12, 0.12), c * 0.75 + x * 0.3 + 0.1, k < 0.4 ? 1.5 : 0.65, 0.15); }],
+        [20, () => { piece = named('window'); edge(); }],
+        [5, () => { piece = named('window'); dot(between(-0.95, 0.95), 0.53 + fuzz() * 0.004, between(-0.07, 0.07), 0.6, 1, 0.1); }],
       ]);
     },
     // a laptop, a second one behind it, and the tower
@@ -1146,17 +1159,18 @@ window.DustShapes = (() => {
       const wide = shelf.reduce((sum, it) => sum + (SIZES[it.kind] || GAME)[0] + 0.035, 0), k = Math.min(1.12, 1.66 / wide), lean = wide * k < 1.62 && shelf.length > 1 ? 0.17 : 0;
       let x = -wide * k / 2 - lean * 0.45;
       const things = shelf.map((it, i) => {
-        const [w, h, d] = (SIZES[it.kind] || GAME).map((v, j) => (j ? v : v * k)), words = it.title.split(' '), lines = [it.title], at = x + w / 2;
-        // a long title goes on two lines, cut where they come out most alike
-        if (it.title.length > 14 && words.length > 1) {
-          const cut = words.map((_, n) => n).slice(1).reduce((best, n) => { const f = (m) => Math.max(words.slice(0, m).join(' ').length, words.slice(m).join(' ').length); return f(n) < f(best) ? n : best; }, 1);
-          lines.splice(0, 1, words.slice(0, cut).join(' '), words.slice(cut).join(' '));
-        }
+        const [w, h, d] = (SIZES[it.kind] || GAME).map((v, j) => (j ? v : v * k)), words = it.title.split(' '), at = x + w / 2;
         const long = h * 0.86, title = ink(long, w, (g, W, H) => {
           g.textAlign = 'center';
-          g.font = '800 100px Onest';
-          const px = Math.min(...lines.map((l) => W / g.measureText(l).width), (H * 0.86) / lines.length / 100 / 0.95) * 100;
-          g.font = `800 ${px}px Onest`;
+          g.font = '700 100px Onest';
+          // on as many lines as let the letters be biggest
+          let px = 0, lines;
+          for (let most = 1; most <= it.title.length; most++) {
+            const ls = words.reduce((all, w) => { const last = all.length - 1; if (last >= 0 && `${all[last]} ${w}`.length <= most) all[last] += ` ${w}`; else all.push(w); return all; }, []);
+            const fits = Math.min(...ls.map((l) => W / g.measureText(l).width), (H * 0.86) / ls.length / 95) * 100;
+            if (fits > px) { px = fits; lines = ls; }
+          }
+          g.font = `700 ${px}px Onest`;
           lines.forEach((l, n) => { g.fillStyle = tint(0, 1); g.fillText(l, W / 2, H / 2 + (n - (lines.length - 1) / 2) * px * 1.02); });
         }, 1100);
         x += w + 0.035 * k;
@@ -1199,22 +1213,22 @@ window.DustShapes = (() => {
     },
     // an open book
     '/resources/'() {
-      const page = (side, lift) => { const u = rnd(), v = between(-0.62, 0.62); return [side * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * lift, v]; };
+      const page = (side, lift) => { const u = rnd(), v = between(-0.62, 0.62); return [side * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * lift - 0.3, v]; }; // low enough for the page that is being turned
       return build([
         [44, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0.05); dot(...p, 0.35 + Math.abs(p[0]) * 0.35, 0.55, 0.05); }],
-        [30, () => { const s = rnd() < 0.5 ? -1 : 1, row = Math.floor(rnd() * 9), u = between(0.14, row % 4 === 3 ? 0.55 : 0.86); dot(s * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * 0.05 + 0.012, -0.5 + row * 0.125 + fuzz() * 0.012, s < 0 ? 0.9 : 0.65, 1.5, 0.15); }],
+        [30, () => { const s = rnd() < 0.5 ? -1 : 1, row = Math.floor(rnd() * 9), u = between(0.14, row % 4 === 3 ? 0.55 : 0.86); dot(s * u * 0.98, Math.sin(u * Math.PI * 0.82) * 0.24 + u * 0.05 - 0.288, -0.5 + row * 0.125 + fuzz() * 0.012, s < 0 ? 0.9 : 0.65, 1.5, 0.15); }],
         [10, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0.05); dot(p[0], p[1], (rnd() < 0.5 ? -1 : 1) * 0.62, 0.8, 1.2, 0.1); }],
-        [8, () => { const u = rnd(), a = 0.55; dot(Math.sin(a) * u * 0.8 * (u < 0.5 ? 1 : 1.05), 0.1 + Math.cos(a) * u * 0.9, between(-0.62, 0.62), 1, 0.7, 0.05); }],
-        [6, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0); dot(p[0] * 1.03, p[1] * 0.4 - 0.1, p[2] * 1.03, 0.1, 0.8, 0.05); }],
+        [8, () => { const u = rnd(), a = 0.55; dot(Math.sin(a) * u * 0.8 * (u < 0.5 ? 1 : 1.05), -0.2 + Math.cos(a) * u * 0.9, between(-0.62, 0.62), 1, 0.7, 0.05); }],
+        [6, () => { const p = page(rnd() < 0.5 ? -1 : 1, 0); dot(p[0] * 1.03, p[1] * 0.4 - 0.28, p[2] * 1.03, 0.1, 0.8, 0.05); }],
       ]);
     },
-    // / and what hangs off it
+    // / and what hangs off it. A chapter on the page lights the directories the guide uses in it
     '/resources/learn-linux/'() {
       const dirs = [['/', 0, 0.72, 0, 0.34], ['bin', -0.88, 0.12, 0.2, 0.3], ['etc', -0.3, 0.12, -0.25, 0.3], ['home', 0.32, 0.12, 0.25, 0.44], ['var', 0.92, 0.12, -0.15, 0.3], ['mark', 0.06, -0.52, 0.42, 0.42], ['log', 0.94, -0.52, -0.1, 0.28]];
       const links = [[0, 1], [0, 2], [0, 3], [0, 4], [3, 5], [4, 6]];
       return build([
-        ...dirs.map(([name, x, y, z, w], i) => { const p = word(name, w * 0.8, '700 300px "JetBrains Mono"', 0); return [i ? 11 : 8, () => { const [px, py] = p(); dot(x + px, y + py, z + fuzz() * 0.02, i ? 0.35 + i * 0.1 : 1, 1.5, 0.2); }]; }),
-        [22, () => { const [a, b] = links[Math.floor(rnd() * links.length)].map((i) => dirs[i]); dot(...strand([a[1], a[2] - 0.17, a[3]], [b[1], b[2] + 0.17, b[3]], 0.004), 0.5, 0.95, 0.05); }],
+        ...dirs.map(([name, x, y, z, w], i) => { const p = word(name, w * 0.8, '600 300px "JetBrains Mono"', 24); return [i ? 7 : 6, () => { const [px, py] = p(); piece = named(name); dot(x + px, y + py, z, i ? 0.35 + i * 0.1 : 1, 1.15, 0.05); }]; }),
+        [22, () => { const [a, b] = links[Math.floor(rnd() * links.length)].map((i) => dirs[i]); piece = named(b[0]); dot(...strand(a[0] === '/' ? [-0.09, 0.47, 0] : [a[1], a[2] - 0.17, a[3]], [b[1], b[2] + 0.17, b[3]], 0.004), 0.5, 0.95, 0.05); }],
       ]);
     },
     // two sides, and what passes between them

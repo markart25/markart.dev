@@ -84,15 +84,15 @@
               <thead><tr><th scope="col">#</th><th scope="col">Chapter</th><th scope="col">What you’ll learn</th></tr></thead>
               <tbody>
                 <tr><th scope="row">01</th><td><a href="https://github.com/markart25/learn-linux/blob/master/01-getting-started.md" target="_blank" rel="noopener">Getting Started</a></td><td>What Linux is, distros, the shell, and how to get help</td></tr>
-                <tr><th scope="row">02</th><td><a href="https://github.com/markart25/learn-linux/blob/master/02-filesystem-and-navigation.md" target="_blank" rel="noopener">The Filesystem &amp; Navigation</a></td><td>The directory tree, paths, and moving around</td></tr>
-                <tr><th scope="row">03</th><td><a href="https://github.com/markart25/learn-linux/blob/master/03-file-management.md" target="_blank" rel="noopener">File Management</a></td><td>Creating, copying, moving, deleting, linking, and archiving files</td></tr>
-                <tr><th scope="row">04</th><td><a href="https://github.com/markart25/learn-linux/blob/master/04-users-and-permissions.md" target="_blank" rel="noopener">Users &amp; Permissions</a></td><td>Users, groups, <code>chmod</code>/<code>chown</code>, and <code>sudo</code></td></tr>
-                <tr><th scope="row">05</th><td><a href="https://github.com/markart25/learn-linux/blob/master/05-the-shell-and-bash.md" target="_blank" rel="noopener">The Shell &amp; Bash</a></td><td>Variables, redirection, pipes, globbing, and your config</td></tr>
+                <tr data-dust="/ bin etc home mark var log"><th scope="row">02</th><td><a href="https://github.com/markart25/learn-linux/blob/master/02-filesystem-and-navigation.md" target="_blank" rel="noopener">The Filesystem &amp; Navigation</a></td><td>The directory tree, paths, and moving around</td></tr>
+                <tr data-dust="home mark"><th scope="row">03</th><td><a href="https://github.com/markart25/learn-linux/blob/master/03-file-management.md" target="_blank" rel="noopener">File Management</a></td><td>Creating, copying, moving, deleting, linking, and archiving files</td></tr>
+                <tr data-dust="etc home mark"><th scope="row">04</th><td><a href="https://github.com/markart25/learn-linux/blob/master/04-users-and-permissions.md" target="_blank" rel="noopener">Users &amp; Permissions</a></td><td>Users, groups, <code>chmod</code>/<code>chown</code>, and <code>sudo</code></td></tr>
+                <tr data-dust="home mark"><th scope="row">05</th><td><a href="https://github.com/markart25/learn-linux/blob/master/05-the-shell-and-bash.md" target="_blank" rel="noopener">The Shell &amp; Bash</a></td><td>Variables, redirection, pipes, globbing, and your config</td></tr>
                 <tr><th scope="row">06</th><td><a href="https://github.com/markart25/learn-linux/blob/master/06-text-processing.md" target="_blank" rel="noopener">Text Processing</a></td><td><code>grep</code>, <code>sed</code>, <code>awk</code>, <code>cut</code>, <code>sort</code>, and friends</td></tr>
-                <tr><th scope="row">07</th><td><a href="https://github.com/markart25/learn-linux/blob/master/07-process-management.md" target="_blank" rel="noopener">Process Management</a></td><td>Viewing, controlling, and killing processes; <code>systemd</code></td></tr>
+                <tr data-dust="var log"><th scope="row">07</th><td><a href="https://github.com/markart25/learn-linux/blob/master/07-process-management.md" target="_blank" rel="noopener">Process Management</a></td><td>Viewing, controlling, and killing processes; <code>systemd</code></td></tr>
                 <tr><th scope="row">08</th><td><a href="https://github.com/markart25/learn-linux/blob/master/08-package-management.md" target="_blank" rel="noopener">Package Management</a></td><td>Installing software on Debian, Fedora, Arch, and more</td></tr>
-                <tr><th scope="row">09</th><td><a href="https://github.com/markart25/learn-linux/blob/master/09-networking.md" target="_blank" rel="noopener">Networking</a></td><td>IP, DNS, SSH, transferring files, and firewalls</td></tr>
-                <tr><th scope="row">10</th><td><a href="https://github.com/markart25/learn-linux/blob/master/10-shell-scripting.md" target="_blank" rel="noopener">Shell Scripting</a></td><td>Writing real Bash scripts with logic and loops</td></tr>
+                <tr data-dust="etc"><th scope="row">09</th><td><a href="https://github.com/markart25/learn-linux/blob/master/09-networking.md" target="_blank" rel="noopener">Networking</a></td><td>IP, DNS, SSH, transferring files, and firewalls</td></tr>
+                <tr data-dust="bin"><th scope="row">10</th><td><a href="https://github.com/markart25/learn-linux/blob/master/10-shell-scripting.md" target="_blank" rel="noopener">Shell Scripting</a></td><td>Writing real Bash scripts with logic and loops</td></tr>
               </tbody>
             </table>
           </div>
@@ -100,7 +100,7 @@
           <h2>How to use it</h2>
           <ol>
             <li><strong>Open a terminal.</strong> Everything is meant to be typed, not just read. Reading about a command teaches you almost nothing; running it teaches you a lot.</li>
-            <li><strong>Experiment in a safe place.</strong> Make a scratch directory (<code>mkdir ~/sandbox</code>) and play there so you can’t break anything important.</li>
+            <li data-dust="home mark"><strong>Experiment in a safe place.</strong> Make a scratch directory (<code>mkdir ~/sandbox</code>) and play there so you can’t break anything important.</li>
             <li><strong>Read the manual.</strong> When a command is new to you, run <code>man &lt;command&gt;</code> or <code class="nw">&lt;command&gt; --help</code>. Chapter 01 covers how to get help.</li>
             <li><strong>Do the exercises.</strong> Most chapters end with a short set of tasks. Don’t skip them.</li>
           </ol>

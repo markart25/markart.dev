@@ -101,9 +101,9 @@
             </table>
           </div>
           <p>
-            Every step up in size compresses better: 42 times the parameters takes the text
-            from 47,621 bytes to 39,305, a 17% saving. It is not a clean straight line, though.
-            The middle step (48k to 171k) bought much less than the steps either side, and with
+            Every step up in size compresses better: <span data-dust="16 128">42 times the parameters takes the text
+            from 47,621 bytes to 39,305</span>, a 17% saving. It is not a clean straight line, though.
+            <span data-dust="32 step-2 64">The middle step (48k to 171k)</span> bought much less than <span data-dust="step-1 step-3">the steps either side</span>, and with
             one run per size I can’t say whether that is the real shape or just noise. The
             bytes are the size an arithmetic coder would reach (bits ÷ 8), and the script is
             <a href="https://github.com/markart25/markart.dev/blob/main/tools/research/scaling.py" target="_blank" rel="noopener">tools/research/scaling.py</a>

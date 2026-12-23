@@ -60,9 +60,10 @@
   }
 
   const f2 = (v) => v.toFixed(2);
-  function bar(label, bitsPer, n) {
+  function bar(label, bitsPer, n, dust) {
     const row = document.createElement('div');
     row.className = 'demo-bar';
+    if (dust) row.dataset.dust = dust; // the end of the funnel it stands for
     const a = document.createElement('span'); a.textContent = label;
     const b = document.createElement('i'); b.style.setProperty('--w', `${Math.min(100, (bitsPer / 8) * 100)}%`);
     const c = document.createElement('span'); c.textContent = `${f2(bitsPer)} bits · ${Math.ceil((bitsPer * n) / 8).toLocaleString('en-GB')} B`;
@@ -76,7 +77,7 @@
     bars.textContent = '';
     heat.textContent = '';
     if (!m) { note.textContent = 'type something above.'; return; }
-    bars.append(bar('as stored', 8, m.n), bar('byte counts', m.h0, m.n), bar('adaptive model', m.h2, m.n));
+    bars.append(bar('as stored', 8, m.n, 'stored'), bar('byte counts', m.h0, m.n), bar('adaptive model', m.h2, m.n, 'coded'));
 
     // tint each character by what the adaptive model paid for it
     const frag = document.createDocumentFragment();
