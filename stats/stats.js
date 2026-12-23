@@ -72,7 +72,7 @@
     const peak = data.findIndex((d) => d.value === max && max > 0);
     host.style.setProperty('--n', data.length);
     host.setAttribute('role', 'img');
-    host.setAttribute('aria-label', `${label}. Highest: ${data[peak]?.long} with ${fmt(max)} ${unit}.`);
+    host.setAttribute('aria-label', `${label}. ${data[peak] ? `Highest: ${data[peak].long} with ${fmt(max)}` : 'No'} ${unit}.`);
 
     const plot = el('div', 'vc-plot');
     for (const frac of [0.5, 1]) {
@@ -121,20 +121,20 @@
   }
 
   const ukDate = (iso, withYear) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'Europe/London' });
-  const thisYear = new Date().getFullYear();
+  const thisYear = new Date().getUTCFullYear(); // the UK's, not the visitor's: the dates are UK dates
   // the days with a commit that passes `test`: pointing at a bar lights them up in the dust (data-dust, see dust.js)
   const daysWith = (test) => Object.entries(stats.commits.byDay).filter(([day, list]) => list.some((c) => test(c, day))).map(([day]) => day);
-  const dateFor = (iso) => ukDate(iso, new Date(iso).getFullYear() !== thisYear);
+  const dateFor = (iso) => ukDate(iso, new Date(iso).getUTCFullYear() !== thisYear);
 
   /* ---------- tiles ---------- */
   const days = contribs?.contributions || [];
-  if (contribs?.total) {
-    const total = contribs.total.lastYear ?? days.reduce((s, d) => s + d.count, 0);
+  if (days.length) {
+    const total = contribs.total?.lastYear ?? days.reduce((s, d) => s + d.count, 0);
     $('st-contribs').textContent = fmt(total);
   }
   if (days.length) {
     // a day counts if either file has something on it, as on the home page
-    const on = [...new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(stats?.commits?.byDay || {})])].sort();
+    const on = [...new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(stats?.commits?.byDay || {}), ...(stats?.history || []).map(([d]) => d)])].sort();
     let best = 0, run = 0, end = 0;
     on.forEach((d, i) => { run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1; if (run > best) { best = run; end = i; } });
     $('st-streak').textContent = `${fmt(best)} day${best === 1 ? '' : 's'}`;
@@ -158,7 +158,7 @@
       let commits = 0;
       for (const [d, list] of Object.entries(stats.commits.byDay)) if (d >= cutDay) for (const c of list) if (`${d} ${c[2]}` > cut) commits++;
       const repos = stats.repos.filter((r) => !r.fork && new Date(r.created).toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16) > cut).length;
-      const when = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      const when = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
       const delta = (id, n) => {
         const el = document.createElement('span');
         el.className = n ? 'st-delta is-up' : 'st-delta';

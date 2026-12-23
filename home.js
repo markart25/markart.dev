@@ -322,6 +322,7 @@
      A year of commits along the bottom, from /contributions.json
      ------------------------------------------------------------------ */
   if (year) Desk.file('/contributions.json').then(({ contributions: days, total }) => {
+    if (!days?.length) throw new Error('no days');
     const top = Math.max(1, ...days.map((d) => d.count)), W = days.length;
     const bars = days.map((d, i) => { const h = d.count ? Math.max(1.5, Math.sqrt(d.count / top) * 36) : 1; return `<rect x="${i + 0.12}" y="${(36 - h).toFixed(1)}" width=".76" height="${h.toFixed(1)}"/>`; }).join('');
     const say = year.querySelector('.year-say'), sum = `${total?.lastYear ?? days.reduce((s, d) => s + d.count, 0)} GitHub contributions in the last 12 months`;
@@ -417,7 +418,7 @@
     const row = (li) => li.querySelector('.prow');
     const tags = [...list.querySelectorAll('.pr-tag')];
     tags.forEach((t) => { t.dataset.tag = t.textContent; });
-    const ago = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const ago = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
     const kb = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
     const SHOW = {
       created: (r) => ago(r.created),
@@ -459,7 +460,7 @@
     main.querySelectorAll('.pv-when[data-page]').forEach((el) => {
       const day = updated[el.dataset.page];
       if (!day) return;
-      const at = new Date(`${day}T12:00:00Z`), old = at.getFullYear() !== new Date().getFullYear();
+      const at = new Date(`${day}T12:00:00Z`), old = at.getUTCFullYear() !== new Date().getUTCFullYear();
       el.textContent = `\u00a0· ${`updated ${at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(old && { year: 'numeric' }), timeZone: 'UTC' })}`.replaceAll(' ', '\u00a0')}`; // the date stays in one piece
     });
   }).catch(() => {});
@@ -475,10 +476,11 @@
     const START = Date.UTC(2026, 10, 1);
     const tickUp = () => {
       const diff = Math.max(0, Date.now() - START);
-      upEl.textContent = `${Math.floor(diff / 86_400_000)}d ${Math.floor(diff % 86_400_000 / 3_600_000)}h ${Math.floor(diff % 3_600_000 / 60_000)}m`;
+      const up = `${Math.floor(diff / 86_400_000)}d ${Math.floor(diff % 86_400_000 / 3_600_000)}h ${Math.floor(diff % 3_600_000 / 60_000)}m`;
+      if (upEl.textContent !== up) upEl.textContent = up;
     };
     tickUp();
-    setInterval(tickUp, 60_000);
+    setInterval(tickUp, 1000); // so it changes together with the clock under it
   }
 
   /* ------------------------------------------------------------------
@@ -569,7 +571,7 @@
       (window.Desk?.stats?.() ?? fetch('/stats.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)),
       Desk.file('/updated.json').catch(() => ({})),
     ]);
-    const when = new Date(`${sinceDay}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const when = new Date(`${sinceDay}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
     const fresh = {}; // repo → commits since the last visit
     if (stats) {
       for (const [day, list] of Object.entries(stats.commits.byDay)) {

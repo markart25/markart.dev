@@ -187,7 +187,7 @@ const LineGraph = (() => {
     const top = (pts) => pts.reduce((a, b) => (b.value > a.value ? b : a));
     if (range === 'all') {
       // every contribution since the first one, from the stats build
-      const what = 'contribution', list = stats.history;
+      const what = 'contribution', list = [...new Map([...stats.history, ...days.filter((d) => d.count).map((d) => [d.date, d.count])])]; // a build can fail to renew the history, but not the year
       const months = new Map();
       const sorted = [...list].sort((a, b) => (a[0] < b[0] ? -1 : 1));
       const end = [days[days.length - 1].date, sorted[sorted.length - 1][0]].sort().pop().slice(0, 7);
@@ -208,7 +208,7 @@ const LineGraph = (() => {
         pts.unshift({ value, dust: week.map((d) => d.date), label: date(week[0].date, DM), tip: `${date(week[0].date, DM)} – ${date(week[6].date, DM)} · ${many(value, 'contribution')}` });
       }
       const n = total(days), best = top(pts);
-      return { pts, text: `${many(n, 'contribution')} over the last year · ${rate(n / pts.length)} a week · busiest week ${fmt(best.value)}, from ${best.label}` };
+      return { pts, text: `${many(n, 'contribution')} over the last year · ${rate(n / pts.length)} a week${n ? ` · busiest week ${fmt(best.value)}, from ${best.label}` : ''}` };
     }
     const list = days.slice(-Number(range)), n = total(list);
     const pts = list.map((d) => ({ value: d.count, dust: [d.date], label: date(d.date, DM), tip: `${date(d.date, WDM)} · ${many(d.count, 'contribution')}` }));
@@ -460,6 +460,9 @@ function buildNums(contribs, stats) {
   const before = (date, n) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
   const days = contribs?.contributions || [];
   const byDay = stats?.commits?.byDay || {};
+  const uk = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/London' });
+  // "15 Dec", once the daily build has missed a day: what is about now then says up to when
+  const late = (date) => date < before(uk(Date.now()), 1) && new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
   if (stats) {
     const own = stats.repos.filter((r) => !r.fork);
@@ -469,19 +472,21 @@ function buildNums(contribs, stats) {
     set('stars', own.reduce((n, r) => n + r.stars, 0));
     set('repos', own.length);
     set('followers', stats.followers);
-    const upTo = new Date(stats.generated || Date.now()).toLocaleDateString('sv-SE', { timeZone: 'Europe/London' }); // the week the numbers were made in
+    const upTo = uk(stats.generated || Date.now()); // the week the numbers were made in
     const from = before(upTo, 6);
-    const week = Object.keys(byDay).filter((d) => d >= from);
-    set('week', week.reduce((n, d) => n + byDay[d].length, 0), '', week);
-  }
-  if (!days.length) return;
+    const week = Object.keys(byDay).filter((d) => d >= from), n = week.reduce((n, d) => n + byDay[d].length, 0);
+    set('week', n, `commit${n === 1 ? '' : 's'}, ${late(upTo) ? `week to ${late(upTo)}` : 'last 7 days'}`, week);
+  } else set('week', '—'); // the one in the markup is some other week's
+  if (!days.length) { set('streak', '—'); return; }
   const year = days[days.length - 1].date.slice(0, 4);
-  set('year', days.reduce((n, d) => n + (d.date.startsWith(year) ? d.count : 0), 0), `contributions in ${year}`, days.filter((d) => d.count && d.date.startsWith(year)).map((d) => d.date));
+  const inYear = days.reduce((n, d) => n + (d.date.startsWith(year) ? d.count : 0), 0);
+  set('year', inYear, `contribution${inYear === 1 ? '' : 's'} in ${year}`, days.filter((d) => d.count && d.date.startsWith(year)).map((d) => d.date));
 
   // The two files can end on different days, so a day counts if either has
-  // something on it. The last day may not be over yet: if it is empty, the
-  // current streak is counted from the day before.
-  const active = new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(byDay)]);
+  // something on it (history goes back further than the graph's year: without
+  // it a record would shrink as its days drop off the graph). The last day may
+  // not be over yet: if it is empty, the current streak is counted from the day before.
+  const active = new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(byDay), ...(stats?.history || []).map(([d]) => d)]);
   const dates = [...active].sort();
   const last = [days[days.length - 1].date, dates[dates.length - 1] || ''].sort().pop();
   let current = 0, best = 0, end = 0;
@@ -490,7 +495,7 @@ function buildNums(contribs, stats) {
     run = i && before(dates[i], 1) === dates[i - 1] ? run + 1 : 1;
     if (run >= best) [best, end] = [run, i + 1];
   }
-  set('streak', inDays(current), '', current ? dates.slice(-current) : []);
+  set('streak', inDays(current), late(last) && `streak on ${late(last)}`, current ? dates.slice(-current) : []);
   set('best', inDays(best), '', dates.slice(end - best, end));
   document.getElementById('gn-bar')?.style.setProperty('--w', `${best ? Math.round((current / best) * 100) : 0}%`);
 }

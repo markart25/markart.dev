@@ -629,7 +629,7 @@
       if (!day) return;
       const span = document.createElement('span'), t = document.createElement('time');
       t.dateTime = day;
-      t.textContent = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      t.textContent = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
       span.append('updated ', t);
       foot.insertBefore(span, foot.children[1] || null);
     }).catch(() => {});

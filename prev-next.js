@@ -50,7 +50,7 @@
         for (const [repo, sha, , msg] of [...d.commits.byDay[day]].reverse()) if (repo === full) rows.push([day, sha, msg]);
       }
       if (!rows.length) return;
-      const fmt = (day) => new Date(day + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' });
+      const fmt = (day) => new Date(day + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' });
       const SHOW = 8;
       log.innerHTML = `<p class="clog-head"><span><b>git log</b> · ${rows.length} commit${rows.length === 1 ? '' : 's'}</span><span>first ${fmt(rows[rows.length - 1][0])} · latest ${fmt(rows[0][0])}</span></p><ol></ol>`;
       const ol = log.querySelector('ol');
