@@ -318,7 +318,7 @@
       table([...document.querySelectorAll('.now-list li')].map((li) => [li.querySelector('.now-tag')?.textContent || '', li.querySelector('.now-what')?.textContent || '']));
     } else if (row) {
       heading(`# ${row.querySelector('.pr-name')?.textContent || f.name}`);
-      line(row.querySelector('.pr-tag')?.textContent || '', 'dim');
+      line(row.querySelector('.pr-tag')?.dataset.tag || row.querySelector('.pr-tag')?.textContent || '', 'dim'); // a sorted list shows something else there
       line(row.querySelector('.pr-desc')?.textContent || f.desc || '');
     } else if (tile) {
       heading(`# ${tile.querySelector('.r-title')?.textContent || f.name}`);
