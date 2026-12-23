@@ -3,7 +3,7 @@
 (() => {
   const ORDER = [
     { slug: 'mste',             title: 'mste',             tag: 'Terminal editor' },
-    { slug: 'vibe',             title: 'vibe',             tag: 'Sleep lock TUI' },
+    { slug: 'vibe',             title: 'vibe',             tag: 'Keeps the machine awake' },
     { slug: 'shellfish',        title: 'shellfish',        tag: 'AI + shell TUI · Rust' },
     { slug: 'markdots',         title: 'markdots',         tag: 'Dotfiles' },
     { slug: 'dice-bot',         title: 'dice-bot',         tag: 'Discord bot' },
@@ -16,8 +16,8 @@
     { slug: 'pico-adblocker',   title: 'pico-adblocker',   tag: 'Pico 2 W · DNS' },
     { slug: 'markart-dev',      title: 'markart.dev',      tag: 'This site' },
     { slug: 'markfolio',        title: 'markfolio',        tag: 'Earlier portfolio' },
-    { slug: 'tennis',           title: 'tennis',           tag: 'OSS contribution' },
-    { slug: 'unixporn-dots',    title: 'unixporn-dots',    tag: 'OSS contribution' },
+    { slug: 'tennis',           title: 'tennis',           tag: 'Open-source contribution' },
+    { slug: 'unixporn-dots',    title: 'unixporn-dots',    tag: 'Open-source contribution' },
   ];
 
   const path = location.pathname.replace(/\/+$/, '').split('/').pop();

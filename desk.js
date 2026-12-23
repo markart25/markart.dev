@@ -228,7 +228,7 @@
     if (page && path === clean(page.path)) { // somewhere else on the same page
       stay();
       if (words) { held++; root.classList.remove('bare'); showWords(page.el.querySelector('article') || page.el, words, part); return; }
-      if (!pop && url.hash !== location.hash) { saveScroll(); history.pushState({ from: 'page' }, '', path + url.search + url.hash); window.__wall?.keep(); }
+      if (!pop && url.hash !== location.hash) { saveScroll(); history.pushState({ from: 'page', at: history.state?.at }, '', path + url.search + url.hash); window.__wall?.keep(); }
       if (url.hash) page.land?.(url.hash.slice(1)); else scrollBack();
       return;
     }
@@ -242,7 +242,7 @@
       if (id !== going) return;
       if (!pop) {
         saveScroll();
-        history.pushState({ from: page ? clean(page.path) : 'home' }, '', path + url.search + (words ? '' : url.hash));
+        history.pushState({ from: page ? clean(page.path) : 'home', at: page ? undefined : Desk.home?.section }, '', path + url.search + (words ? '' : url.hash));
         window.__wall?.keep();
       }
       const beside = !!page, was = page && clean(page.path);
@@ -353,7 +353,7 @@
     if (alone) { location.href = `/?ws=${body.dataset.ws || 'home'}`; return; }
     const from = history.state?.from;
     if (from && (from === 'home' || from === body.dataset.back)) { history.back(); return; }
-    visit(body.dataset.back || `/?ws=${body.dataset.ws || sectionFor(clean(page.path))}`);
+    visit(history.state?.at ? `/?ws=${history.state.at}` : body.dataset.back || `/?ws=${body.dataset.ws || sectionFor(clean(page.path))}`);
   }
 
   document.addEventListener('click', (e) => {
@@ -476,6 +476,12 @@
       off = at ? at.getBoundingClientRect().top - line : 0;
     });
     document.addEventListener('layout-change', () => { if (at) scrollEl().scrollTop += (at.getBoundingClientRect().top - under() - off) / zoom(); }, { signal });
+
+    // The button back names where it goes: about, activity and the first screen open pages too
+    const up = el.querySelector('.win-head a.win-btn[data-close]'), at0 = history.state?.at;
+    if (up && at0 && (at0 !== body.dataset.ws || body.dataset.back)) { up.lastChild.data = at0; up.href = `/#${at0}`; }
+    // ↗ opens a new tab everywhere, as on the home page
+    article?.querySelectorAll('a[href^="http"]:not([target], [href*="//markart.dev"])').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
 
     let heads = article ? [...article.querySelectorAll('h2')] : [];
     // Every section can be linked to. Ids made here come too late for the
@@ -1192,7 +1198,13 @@
     else if (e.key === 't') { e.preventDefault(); toTerminal(); }
     else if (page && /^[1-7]$/.test(e.key)) goSection(SECTIONS[e.key - 1].id);
   });
-  function bare(on) { root.classList.toggle('bare', on); Dust.settle(); }
+  let unsay = null;
+  function bare(on) {
+    root.classList.toggle('bare', on);
+    Dust.settle();
+    unsay?.();
+    unsay = on ? notify({ app: 'just the dust', body: 'f brings the words back', timeout: 2600 }) : null; // the bar is gone too
+  }
 
   /* ------------------------------------------------------------------
      What this browser has seen before

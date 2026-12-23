@@ -325,7 +325,7 @@
   if (year) fetch('/contributions.json', { cache: 'no-cache' }).then((r) => r.json()).then(({ contributions: days, total }) => {
     const top = Math.max(1, ...days.map((d) => d.count)), W = days.length;
     const bars = days.map((d, i) => { const h = d.count ? Math.max(1.5, Math.sqrt(d.count / top) * 36) : 1; return `<rect x="${i + 0.12}" y="${(36 - h).toFixed(1)}" width=".76" height="${h.toFixed(1)}"/>`; }).join('');
-    const say = year.querySelector('.year-say'), sum = `${total?.lastYear ?? days.reduce((s, d) => s + d.count, 0)} contributions in the last 12 months`;
+    const say = year.querySelector('.year-say'), sum = `${total?.lastYear ?? days.reduce((s, d) => s + d.count, 0)} GitHub contributions in the last 12 months`;
     year.querySelector('.year-bars').innerHTML = `<svg viewBox="0 0 ${W} 36" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
     say.textContent = sum;
     const svg = year.querySelector('svg');
@@ -530,13 +530,20 @@
   // a first visit gets one hello
   let seen = false;
   try { seen = localStorage.getItem('desk-welcomed') === '1'; localStorage.setItem('desk-welcomed', '1'); } catch {}
-  const hello = () => (Desk.overlayOpen() ? setTimeout(hello, 700) : Desk.notify({ // not on top of an open search
+  let soon = 0, bye = null;
+  const hello = () => (Desk.overlayOpen() ? soon = setTimeout(hello, 700) : bye = Desk.notify({ // not on top of an open search
     app: 'welcome to markart.dev',
     // one line on the first screen, or it lies over the words under it; the keys are named there already
     body: matchMedia('(pointer: coarse)').matches ? 'swipe to go on, tap a name to open it.' : `scroll to go on${Dust.ok ? ', drag a shape to turn it' : ''}${steps[cur]?.section.id === ids[0] ? '' : ', press ? for every shortcut'}.`,
     timeout: 9000,
   }));
-  if (!seen && !Desk.arriveAt && Desk.roomy()) setTimeout(hello, 2600);
+  if (!seen && !Desk.arriveAt && Desk.roomy()) {
+    soon = setTimeout(hello, 2600);
+    // once you have gone on it is old news, and it would lie over what you went to
+    const done = () => { clearTimeout(soon); bye?.(); };
+    addEventListener('ws:switch', done, { once: true });
+    document.addEventListener('page', done, { once: true });
+  }
 
   /* ------------------------------------------------------------------
      Since you were last here. The browser remembers when you last opened
