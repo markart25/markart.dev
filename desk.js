@@ -145,8 +145,8 @@
   const zoom = () => (roomy() && +getComputedStyle(root).getPropertyValue('--z')) || 1;
   const wide = () => (matchMedia('(min-width: 112.5em)').matches ? Math.max(0, (innerWidth - 2.2 * innerHeight) / 2) : 0);
   function room(name) {
-    if (!page) return Desk.homeRoom?.(name) ?? { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
     const top = barEl?.getBoundingClientRect().height || 0;
+    if (!page) return Desk.homeRoom?.(name) ?? { left: 0, top, right: innerWidth, bottom: innerHeight * (roomy() ? 1 : 0.44) }; // while home.js is on its way; 0.44: the gap above a section (home.css)
     if (roomy()) { // above a long outline, not behind it
       const list = page.el.querySelector('.doc-toc')?.getBoundingClientRect().top || innerHeight;
       const edge = parseFloat(getComputedStyle(barEl || body).paddingLeft) * zoom() || 0; // clear of the window's edge, like everything else
@@ -270,7 +270,7 @@
       Object.assign(body.dataset, doc.body.dataset);
       hideHome(true);
       (home || barEl).after(el);
-      page = { path, el };
+      page = { path, el, came: performance.now() };
       moving = false;
       runScripts(inside.filter((s) => !s.type || s.type === 'text/javascript'), el);
       scrollBack(); // from the top, whatever becomes of the #part or the words
@@ -317,7 +317,7 @@
     el.inert = true;
     el.removeAttribute('id');
     el.querySelector('.doc-toc')?.remove(); // the names of the section come back in its place
-    el.animate([{ transform: 'none' }, { transform: 'translateX(103%)' }], { duration: 300, easing: 'cubic-bezier(.55, 0, 1, .45)', fill: 'forwards' }).finished.finally(() => el.remove());
+    el.animate([{ transform: getComputedStyle(el).transform }, { transform: 'translateX(103%)' }], { duration: 300, easing: 'cubic-bezier(.55, 0, 1, .45)', fill: 'forwards' }).finished.finally(() => el.remove());
   }
   function enter(el, beside) {
     if (reduceMotion.matches || !el.animate) return;
@@ -355,6 +355,7 @@
       hideHome(false);
       root.classList.add('to-section'); // home.js says which one shows
       Desk.arriveAt = { section, from, y: pop ? history.state?.y : null };
+      if (!roomy()) scrollTo({ top: Desk.arriveAt.y ?? (section === 'home' ? 0 : document.getElementById(section).offsetTop), behavior: 'instant' }); // or the first section shows until home.js is here
       moving = false;
       document.title = homeTitle = doc.title;
       setHead(homeHead = headOf(doc));
@@ -388,6 +389,8 @@
     visit(history.state?.at ? `/?ws=${history.state.at}` : body.dataset.back || `/?ws=${body.dataset.ws || sectionFor(clean(page.path))}`);
   }
 
+  // the second click of a double click isn't meant for the picture or the link of the page the first one brought
+  document.addEventListener('click', (e) => { if (e.detail > 1 && performance.now() - page?.came < 500 && page.el.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     const a = e.target.closest('a[href]');
@@ -416,12 +419,13 @@
     fetchPage(path).catch(() => {});
     if (page) Dust.warm(path);
   }, { passive: true });
-  // rest on a link to another page and the dust becomes that page, as in the list under Elsewhere
+  // rest on a link to another page and the dust becomes that page, as in the list under Elsewhere.
+  // It takes a move to begin: pointerover also comes when a page opens or scrolls under a pointer at rest
   let resting = 0, restingOn = '';
-  document.addEventListener('pointerover', (e) => {
+  for (const ev of ['pointerover', 'pointermove']) document.addEventListener(ev, (e) => {
     if (!page || !roomy() || e.pointerType !== 'mouse') return;
     const a = e.target.closest?.('article a[href], .prev-next a[href]'), url = a && a.target !== '_blank' && new URL(a.href, location.href), path = url && mine(url) ? clean(url.pathname) : '', at = page;
-    const to = path && path !== clean(page.path) && Dust.has(path) ? path : '';
+    const to = ev === 'pointermove' && path && path !== clean(page.path) && Dust.has(path) ? path : '';
     if (to === restingOn) return;
     restingOn = to;
     clearTimeout(resting);
@@ -441,6 +445,7 @@
   addEventListener('popstate', () => {
     if (alone) return;
     moving = false;
+    window.__wall?.keep(); // it may have changed since this address was left
     overlays.forEach(closeOverlay); // search or a picture belongs to the page you are leaving
     document.querySelector('.lightbox.visible .lb-close')?.click();
     const path = clean(location.pathname);
@@ -490,9 +495,7 @@
     Dust.show(shapeFor(el, p.path));
     // so Space and Page Down scroll it right away
     if (scroller) { scroller.setAttribute('role', 'region'); scroller.setAttribute('aria-label', el.querySelector('h1')?.textContent.trim() || document.title); }
-    if (scroller && (roomy() ? !first || !location.hash : !first)) {
-      if (openOverlayEl()) lastFocus = scroller; else scroller.focus({ preventScroll: true }); // you may be typing in the search
-    }
+    if (scroller && (roomy() ? !first || !location.hash : !first)) keysTo(scroller);
 
     const prog = el.querySelector('.win-progress');
     const fill = prog && onScroll(() => {
@@ -535,7 +538,6 @@
       }
     });
 
-
     // the heading a link landed on lights up for a moment
     let lit = 0;
     const light = (id) => {
@@ -547,7 +549,6 @@
       lit = setTimeout(() => h.classList.remove('is-landed'), 1400);
     };
     const find = (hash) => { const id = plain(hash); return id ? el.querySelector(`#${CSS.escape(id)}`) : null; };
-    const unfold = (t) => { for (let d = t?.parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }; // the transcript of agent-debate, say
     p.land = (hash, y) => { // y: where you had read on to from there, when you come back
       held++;
       const t = find(hash);
@@ -571,11 +572,9 @@
       if (late) {
         unfold(late);
         late.scrollIntoView();
-        if (!openOverlayEl()) keysTo(late);
+        keysTo(late);
         // again once fonts and pictures have settled, unless the reader has moved on
-        let moved = false;
-        for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { moved = true; }, { once: true, passive: true, signal });
-        const again = () => document.fonts.ready.then(() => { if (!moved && !signal.aborted) late.scrollIntoView(); });
+        const then = held, again = () => document.fonts.ready.then(() => { if (then === held && !signal.aborted) late.scrollIntoView(); });
         if (document.readyState === 'complete') setTimeout(again, 250); else addEventListener('load', again, { once: true, signal });
       }
       light(here);
@@ -671,8 +670,9 @@
     setTimeout(() => Dust.settle(), 60);
   }
 
-  // the next Tab goes on from here
-  const keysTo = (t) => { if (t.tabIndex < 0) t.tabIndex = -1; t.focus({ preventScroll: true }); };
+  // the next Tab goes on from here, or will once the search you are typing in closes
+  const keysTo = (t) => { if (t.tabIndex < 0) t.tabIndex = -1; if (openOverlayEl()) lastFocus = t; else t.focus({ preventScroll: true }); };
+  const unfold = (t) => { for (let d = t?.parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }; // the transcript of agent-debate, say
 
   // Search found these words in a page that was swapped in, where the browser's
   // own #:~:text= doesn't work: scroll to them and light them up
@@ -700,7 +700,7 @@
     let at = place(low.slice(Math.max(0, from)));
     at = at < 0 ? place(low) : at + Math.max(0, from);
     if (at < 0) { if (h) for (const ms of [0, 300]) setTimeout(() => h.scrollIntoView(), ms); return; }
-    for (let d = nodes[at][0].parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    unfold(nodes[at][0]);
     const range = document.createRange(), last = nodes[at + words.length - 1];
     const aim = () => { range.setStart(...nodes[at]); range.setEnd(last[0], last[1] + 1); };
     aim();
@@ -726,7 +726,8 @@
     };
     go();
     keysTo(range.startContainer.parentElement);
-    setTimeout(go, 300);
+    const then = held;
+    setTimeout(() => { if (then === held) go(); }, 300);
     setTimeout(aim, 1500); // on a slow line copy.js comes later
   }
 
@@ -1309,7 +1310,7 @@
     if (alone) return;
     if (e.key === 'f' && Dust.ok && roomy()) bare(!root.classList.contains('bare'));
     else if (e.key === 't') { e.preventDefault(); toTerminal(); }
-    else if (page && /^[1-7]$/.test(e.key)) goSection(SECTIONS[e.key - 1].id);
+    else if (page && /^[1-7]$/.test(e.key)) { e.preventDefault(); goSection(SECTIONS[e.key - 1].id); } // or home.js, open again by then, goes there as well
     else if (e.key === 'G') toEnd(1);
     else if (page && /^[jk]$/.test(e.key)) scrollPage(e.key === 'j' ? 70 : -70);
     else if (page && /^[{}]$/.test(e.key)) page.hop(e.key === '}' ? 1 : -1);

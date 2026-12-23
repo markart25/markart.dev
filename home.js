@@ -113,7 +113,7 @@
   let held = null;
   for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { held = null; }, { passive: true, capture: true });
   if (window.ResizeObserver) new ResizeObserver(() => {
-    if (held && !Desk.roomy() && !Desk.reading && performance.now() < held.until) scrollTo({ top: held.el.offsetTop, behavior: 'instant' });
+    if (held && !Desk.roomy() && !Desk.reading && performance.now() < held.until) scrollTo({ top: held.y ?? held.el.offsetTop, behavior: 'instant' });
   }).observe(main);
   function toSection(id, { from, item, y, push, focus, now } = {}) {
     if (push) Desk.stay();
@@ -124,7 +124,8 @@
     pick(steps[i]);
     last[id] = steps[i].shape;
     const top = typeof y === 'number' ? y : id === ids[0] ? 0 : steps[i].section.offsetTop;
-    held = typeof y === 'number' || id === ids[0] ? null : { el: steps[i].section, until: performance.now() + 6000 };
+    const back = typeof y === 'number'; // to where you were: that moves too if this page has only just come in
+    held = (back ? cur >= 0 : id === ids[0]) ? null : { y, el: steps[i].section, until: performance.now() + 6000 };
     scrollTo({ top, behavior: now || from || typeof y === 'number' || calm.matches ? 'instant' : 'smooth' });
     if (push) address(id, steps[i], true);
     if (from || typeof y === 'number') cur = -1; // a page had the dust and the bar: take them back
