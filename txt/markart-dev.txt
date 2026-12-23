@@ -52,20 +52,20 @@ The dust
   them back. Project preview section 3 Moving down the project list changes
   the preview and the dust with it. Enter opens the selected one. A terminal
   that answers press t, section 1 Type help. It knows ls, cd, open,
-  fastfetch, wal, dust, hyprctl dispatch workspace and a few jokes. Tab
-  completes, arrow keys go through history. Play blackjack and the dust
-  deals your cards. Tools that point at projects section 2 Click a tool icon
-  (Rust, Python, ESP32…) and it lists every project and write-up that uses
-  it. Search / or Ctrl + K, on every page A launcher over every project,
-  write-up and page, plus a few actions. Wallpaper theming a new one every
-  day · w for another theme.js takes the wallpaper this page has today,
-  looks up the colours worked out from it beforehand, and sets them on
-  :root. The dust, the headings, the links and the contribution graph all
-  follow. Notifications copy an address, change the wallpaper Little
-  mako-style popups instead of alerts. The email and Discord rows on the
-  contact section copy on click. Konami code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A
-  Confetti in the palette colours and an achievement notification. That’s
-  the whole payoff.
+  fastfetch, wal, dust, cal (a calendar in the heatmap’s colours), hyprctl
+  dispatch workspace and a few jokes. Tab completes, arrow keys go through
+  history. Play blackjack and the dust deals your cards. Tools that point at
+  projects section 2 Click a tool icon (Rust, Python, ESP32…) and it lists
+  every project and write-up that uses it. Search / or Ctrl + K, on every
+  page A launcher over every project, write-up and page, plus a few actions.
+  Wallpaper theming a new one every day · w for another theme.js takes the
+  wallpaper this page has today, looks up the colours worked out from it
+  beforehand, and sets them on :root. The dust, the headings, the links and
+  the contribution graph all follow. Notifications copy an address, change
+  the wallpaper Little mako-style popups instead of alerts. The email and
+  Discord rows on the contact section copy on click. Konami code anywhere ·
+  ↑ ↑ ↓ ↓ ← → ← → B A Confetti in the palette colours and an achievement
+  notification. That’s the whole payoff.
 
 How the dust works
 ------------------

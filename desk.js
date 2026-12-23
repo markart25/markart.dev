@@ -1174,7 +1174,7 @@
     since, sinceData, seenUpdated, sawUpdated, stats,
     reduceMotion, roomy, zoom, wide, notify, openLauncher, openKeys, openWallpapers, copyWallLink,
     SITE: { PROJECTS, RESEARCH, PAGES }, SECTIONS,
-    visit, closePage, goSection, markSection, sectionIn, stay, tick,
+    visit, closePage, goSection, markSection, sectionIn, stay, tick, slips,
     overlayOpen: () => !!openOverlayEl() || !!document.querySelector('dialog[open], .lightbox.visible'),
     get reading() { return !!page; },
   }));

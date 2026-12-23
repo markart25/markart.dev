@@ -194,7 +194,7 @@
           input.focus(); input.value = cmd; key(input, 'Enter'); await sleep(wait);
           return out.innerText.split('\n').map((l) => l.trim()).filter(Boolean).slice(-2).map((l) => l.slice(0, 80));
         };
-        return { terminal: true, grep: await send('grep -c Rust', 1600), sanitizer: await send('grep sanitizer'), whoami: await send('whoami'), log: await send('git log -2'), cal: await send('cal 2 2024'), notcal: await send('cal 13') };
+        return { terminal: true, grep: await send('grep -c Rust', 1600), sanitizer: await send('grep sanitizer'), whoami: await send('whoami'), log: await send('git log -2'), cal: await send('cal 2 2024'), notcal: await send('cal 13'), typo: await send('hlep') };
       },
     },
     {

@@ -1051,7 +1051,17 @@
     const program = !fn && everything.find((f) => f.slug.replace(/\.md$/, '') === name.replace(/^\.\//, '').replace(/\.md$/, '')); // `mste` starts mste
     if (fn) r = fn(args);
     else if (program) r = openPage(program);
-    else line(`zsh: command not found: ${cmd}`, 'err');
+    else {
+      line(`zsh: command not found: ${cmd}`, 'err');
+      const near = name.length > 2 && [...visibleCommands, ...projects.map((p) => p.slug)].map((w) => [Desk.slips(name, w), w]).filter(([n, w]) => n <= (w.length > 7 ? 2 : 1)).sort((a, b) => a[0] - b[0])[0]?.[1];
+      if (near) { // one slip away from something that exists: offer that, with the rest of the line as typed
+        const b = line('close to it: ', 'dim').appendChild(document.createElement('button'));
+        b.type = 'button';
+        b.className = 'term-link';
+        b.textContent = [near, ...args].join(' ');
+        b.addEventListener('click', () => { run(b.textContent); if (Desk.roomy()) input.focus({ preventScroll: true }); });
+      }
+    }
     if (r !== 'noscroll') scrollDown();
   }
 
