@@ -21,40 +21,43 @@
     }
     return null;
   }
-  // the question a device would send for an A record, then the board's reply
-  function blockResponse(domain) {
+  // the question a device would send for that type of record, then the board's reply
+  function blockResponse(domain, qtype) {
     const question = [];
     for (const label of domain.split('.')) { question.push(label.length, ...[...label].map((c) => c.charCodeAt(0))); }
-    question.push(0, 0, 1, 0, 1);                         // end of name, TYPE A, CLASS IN
+    question.push(0, 0, qtype, 0, 1);                     // end of name, TYPE, CLASS IN
     const txid = [Math.floor(Math.random() * 256), Math.floor(Math.random() * 256)];
-    const header = [...txid, 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0];
-    const answer = [0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, DNS_TTL, 0, 4, ...BLOCK_IP.split('.').map(Number)];
+    const a = qtype === 1;                                // only an A record gets an answer
+    const header = [...txid, 0x81, 0x80, 0, 1, 0, a ? 1 : 0, 0, 0, 0, 0];
+    const answer = a ? [0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, DNS_TTL, 0, 4, ...BLOCK_IP.split('.').map(Number)] : [];
     return { header, question, answer };
   }
 
   const $ = (k) => host.querySelector(`[data-${k}]`);
-  const input = host.querySelector('input'), led = $('led');
+  const input = host.querySelector('input'), type = host.querySelector('select'), led = $('led');
   const hex = (bytes) => bytes.map((b) => b.toString(16).padStart(2, '0')).join(' ');
   let typing = 0;
   function check(wait) { // wait: how long to go without typing before it falls onto the board beside the page
     clearTimeout(typing);
-    const name = input.value.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/[/?#].*$/, '').replace(/\.+$/, '');
-    const ok = /^([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)*[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$/.test(name);
+    let name = input.value.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/[/?#].*$/, '').replace(/:\d+$/, '').replace(/\.+$/, '');
+    if (/[^\0-\x7f]/.test(name)) try { name = new URL(`http://${name}`).hostname; } catch {} // пример.рф is looked up as xn--e1afmkfd.xn--p1ai
+    const ok = name.length < 254 && /^([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)*[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$/.test(name);
     input.setAttribute('aria-invalid', String(!ok && name !== ''));
     $('hex').hidden = $('hexnote').hidden = true;
     if (!ok) { $('verdict').textContent = name ? 'that is not a domain name' : 'type a domain'; $('why').textContent = ''; return; }
-    const hit = isBlocked(name);
+    if (/^((25[0-5]|2[0-4]\d|1?\d?\d)(\.(?!$)|$)){4}$/.test(name)) { $('verdict').textContent = 'that is an address already, so nothing would ask the board'; $('why').textContent = ''; return; }
+    const hit = isBlocked(name), a = type.value === '1';
     if (wait >= 0) typing = setTimeout(() => window.Dust?.drop?.(!!hit), wait);
     const v = $('verdict'); v.textContent = '';
     const b = document.createElement('b');
     if (hit) {
       b.className = 'blocked'; b.textContent = `BLOCKED: ${name}`;
-      v.append(b, '  → answered with 0.0.0.0');
+      v.append(b, a ? '  → answered with 0.0.0.0' : '  → answered “no error”, with no address');
       $('why').textContent = hit === name ? `“${hit}” is on the list.` : `“${hit}” is on the list, and that covers every name under it.`;
-      const r = blockResponse(name);
+      const r = blockResponse(name, +type.value);
       const p = $('hex'); p.textContent = '';
-      for (const [cls, bytes] of [['h', r.header], ['q', r.question], ['a', r.answer]]) { const s = document.createElement('span'); s.className = cls; s.textContent = hex(bytes); p.append(s, ' '); }
-      p.hidden = $('hexnote').hidden = false;
+      for (const [cls, bytes] of [['h', r.header], ['q', r.question], ['a', r.answer]]) if (bytes.length) { const s = document.createElement('span'); s.className = cls; s.textContent = hex(bytes); p.append(s, ' '); }
+      p.hidden = $('hexnote').hidden = false; $('answer').hidden = !a;
       led.classList.remove('blip'); void led.offsetWidth; led.classList.add('blip');
     } else {
       b.className = 'forwarded'; b.textContent = `forwarded: ${name}`;
@@ -64,11 +67,13 @@
     }
   }
   input.addEventListener('input', () => check(600));
+  type.addEventListener('change', () => check(0));
   host.querySelectorAll('[data-try]').forEach((btn) => btn.addEventListener('click', () => { input.value = btn.dataset.try; check(0); }));
   {
     const d = window.Share?.get('domain');
     if (d) input.value = d.slice(0, 253);
-    window.Share?.button(host.querySelector('[data-try]').parentElement, () => ({ domain: input.value.trim() }), '#ab-demo');
+    if (window.Share?.get('type') === 'AAAA') type.value = '28';
+    window.Share?.button(host.querySelector('[data-try]').parentElement, () => ({ domain: input.value.trim(), type: type.value === '28' ? 'AAAA' : '' }), '#ab-demo');
   }
   check();
 })();

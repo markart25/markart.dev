@@ -9,6 +9,7 @@
 (async () => {
   const host = document.getElementById('server-demo');
   if (!host) return;
+  const { signal } = window.Desk?.page ?? {}; // this page's: another may be open by the time the file is here
   let s;
   try { const r = await fetch('/server.json', { cache: 'no-cache' }); if (!r.ok) return; s = await r.json(); } catch { return; }
   if (!(s?.boot > 0 && s?.started > 0)) return;
@@ -24,9 +25,10 @@
     $('up').textContent = span(now - s.boot);
     $('run').textContent = span(now - s.started);
   };
+  if (signal?.aborted) return;
   tick();
   const clock = setInterval(tick, 30000);
-  window.Desk?.page?.signal.addEventListener('abort', () => clearInterval(clock)); // the page was closed
+  signal?.addEventListener('abort', () => clearInterval(clock)); // the page was closed
   $('up-note').textContent = `since the machine last booted, ${when(s.boot)}`;
   $('run-note').textContent = `since this site’s container started, ${when(s.started)}`;
   const gb = s.mem_kb ? `${(s.mem_kb / 1048576).toFixed(1)} GB` : '';

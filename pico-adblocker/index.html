@@ -120,13 +120,14 @@
               <figcaption class="demo-head"><span><b>live</b> · the real blocklist and matching rule</span><span>checked in your browser, no lookup is made</span></figcaption>
               <div class="demo-body">
                 <div class="demo-row">
-                  <label class="demo-field" style="flex:1"><span>domain</span><input class="demo-input" type="text" value="stats.g.doubleclick.net" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Domain to check"></label>
+                  <label class="demo-field" style="flex:1 1 16rem"><span>domain</span><input class="demo-input" type="text" value="stats.g.doubleclick.net" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Domain to check"></label>
+                  <label class="demo-field"><span>record</span><select class="demo-input"><option value="1">A (IPv4)</option><option value="28">AAAA (IPv6)</option></select></label>
                 </div>
                 <div class="demo-row"><button class="demo-btn" type="button" data-try="doubleclick.net">doubleclick.net</button><button class="demo-btn" type="button" data-try="stats.g.doubleclick.net">stats.g.doubleclick.net</button><button class="demo-btn" type="button" data-try="example.org">example.org</button><button class="demo-btn" type="button" data-try="google.com">google.com</button><button class="demo-btn" type="button" data-try="notdoubleclick.net">notdoubleclick.net</button></div>
                 <div class="ab-verdict" aria-live="polite"><i class="ab-led" data-led aria-hidden="true"></i><span data-verdict></span></div>
                 <p class="demo-note" data-why></p>
                 <p class="ab-hex" data-hex hidden></p>
-                <p class="demo-note" data-hexnote hidden><span class="ab-hex"><span class="h">header</span> <span class="q">your question, copied back</span> <span class="a">the answer: an A record, TTL 60, 0.0.0.0</span></span></p>
+                <p class="demo-note" data-hexnote hidden><span class="ab-hex"><span class="h">header</span> <span class="q">your question, copied back</span> <span class="a" data-answer>the answer: an A record, TTL 60, 0.0.0.0</span></span></p>
               </div>
             </figure>
           </section>

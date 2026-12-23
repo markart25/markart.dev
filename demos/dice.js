@@ -13,8 +13,8 @@
   const ME = '@you';
   const randint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const show = (...rolled) => window.Dust?.roll?.(rolled); // the die beside the page lands on the same numbers
-  // Python's int(): optional sign, digits, nothing else
-  const toInt = (s) => (/^[+-]?\d+$/.test(s) ? Number(s) : null);
+  // Python's int(): optional sign, digits of any length, 1_000 too, nothing else
+  const toInt = (s) => (/^[+-]?\d+(_\d+)*$/.test(s) ? BigInt(s.replace(/[+_]/g, '')) : null);
 
   const COMMANDS = {
     dice: () => { const n = randint(1, 6); show(n); return `${ME} mate you rolled a **${n}** nice one`; },
@@ -22,12 +22,12 @@
     dicesides: (msg) => {
       const sides = toInt(msg.trim());
       if (sides === null) return null;
-      if (sides === 0) return `${ME} i cant roll a 0 sided dice bro`;
+      if (sides === 0n) return `${ME} i cant roll a 0 sided dice bro`;
       if (sides < 0) return `${ME} i cant roll a negative sided dice bro, lock tf in`;
-      if (sides === 1) return `${ME} i cant roll a 1 sided dice bro`;
+      if (sides === 1n) return `${ME} i cant roll a 1 sided dice bro`;
       if (sides > 1000000) return `${ME} too many sides`;
-      const n = randint(1, sides);
-      if (sides === 6) show(n);
+      const n = randint(1, Number(sides));
+      if (sides === 6n) show(n);
       return `${ME} rolled a ${sides} sided dice, mate you rolled a **${n}** nice one`;
     },
     dicemm: (msg) => {
@@ -35,10 +35,10 @@
       const min = toInt(parts[0] || ''), max = toInt(parts[1] || '');
       if (min === null || max === null) return null;
       if (min >= max) return `${ME} min side has to be more than maxside btw`;
-      if (max === 0) return `${ME} i cant roll a 0 sided dice bro`;
-      if (max === 1) return `${ME} i cant roll a 1 sided dice bro`;
+      if (max === 0n) return `${ME} i cant roll a 0 sided dice bro`;
+      if (max === 1n) return `${ME} i cant roll a 1 sided dice bro`;
       if (max > 1000000) return `${ME} too many sides`;
-      return `${ME} rolled a dice between ${min} and ${max} sided dice, mate you rolled a **${randint(min, max)}** nice one `;
+      return `${ME} rolled a dice between ${min} and ${max} sided dice, mate you rolled a **${min + BigInt(randint(0, Number(max - min)))}** nice one `;
     },
     coinflip: () => `${ME} mate you flipped a **${randint(1, 2) === 1 ? 'head' : 'tail'}** nice one`,
     job: () => `${ME} you can find jobs here: https://www.seek.com.au/ or here: https://www.linkedin.com/jobs/ `,
@@ -109,7 +109,9 @@
 
   form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); input.value = ''; });
   host.querySelectorAll('.mc-chips button').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.fill) { input.value = b.dataset.fill; input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
-    else send(b.textContent);
+    send(b.textContent);
+    if (!b.dataset.fill) return;
+    input.value = b.dataset.fill; // and it stays in the box with its numbers selected, to try others
+    if (matchMedia('(hover: hover)').matches) { input.focus(); input.setSelectionRange(input.value.indexOf(' ') + 1, input.value.length); } // on a phone the keyboard would cover the reply
   }));
 })();

@@ -33,6 +33,7 @@
     .hs-tree::before { content: ""; position: absolute; top: 0; left: 50%; height: 0.75rem; border-left: 1px solid var(--accent-line); }
     .hs-tree::after { content: ""; position: absolute; top: 0.75rem; left: 16.6%; right: 16.6%; height: 0.75rem; border: 1px solid var(--accent-line); border-bottom: 0; }
     .hs-ticks { display: none; }
+    .stack-diagram > [data-dust] { border-top: 2px solid var(--c1); } /* on the box, as the legend says */
     .hs-shared { border-top-style: dashed; }
     .hs-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.8rem 0 1.4rem; color: var(--muted); font-size: 0.875rem; }
     .hs-legend span::before { content: ""; display: inline-block; width: 0.8rem; height: 0; margin-right: 0.45rem; border-top: 3px solid var(--accent); vertical-align: 0.28em; }
@@ -133,7 +134,7 @@
                 <li><b data-run>–</b><span data-run-note>since this site’s container started</span></li>
                 <li><b data-hw>–</b><span data-hw-note>the machine</span></li>
               </ul>
-              <p class="demo-note" data-note>There is no backend behind this: when the container starts it writes one small file with these facts, and your browser does the sums. The container restarts when a new version of the site is pulled, so the second number is also how long ago the last deploy was.</p>
+              <p class="demo-note" data-note>There is no backend behind this: when the container starts it writes one small file with these facts, and your browser does the sums. The container restarts when a newer image is pulled, and one is built on every push and once every night, for the contribution graph.</p>
             </div>
           </figure>
 
@@ -213,7 +214,7 @@
             <li class="hs-service" data-dust="markart.dev">
               <span class="hs-service-badge" aria-hidden="true">M</span>
               <div class="hs-service-name">markart.dev <span class="hs-tag public">public</span></div>
-              <p class="hs-service-desc">This site. A tiny nginx container serving static HTML, rebuilt on every push to <code>main</code>.</p>
+              <p class="hs-service-desc">This site. A tiny nginx container serving static HTML, rebuilt on every push to <code>main</code> and once every night.</p>
             </li>
             <li class="hs-service" data-dust="artyukhov.co.uk">
               <span class="hs-service-badge" aria-hidden="true">A</span>
@@ -261,7 +262,7 @@
           <div
             class="hs-deploy"
             role="img"
-            aria-label="Deployment flow: git push to main, GitHub Actions builds an image, pushes to GHCR, the home server pulls the new image every morning around 5am, then the container restarts on it."
+            aria-label="Deployment flow: git push to main, GitHub Actions builds an image and tests it, pushes to GHCR, the home server pulls the new image every morning around 5am, then the container restarts on it."
           >
             <div class="hs-stage">
               <span class="hs-stage-num">01</span>
@@ -271,7 +272,7 @@
             <div class="hs-stage">
               <span class="hs-stage-num">02</span>
               <span class="hs-stage-title">GitHub Actions</span>
-              <span class="hs-stage-note">refresh the contribution graph, build the nginx:alpine image</span>
+              <span class="hs-stage-note">refresh the contribution graph, build the nginx:alpine image, start it and test it</span>
             </div>
             <div class="hs-stage">
               <span class="hs-stage-num">03</span>
@@ -296,6 +297,7 @@
 <span class="tm-dim">→ workflow triggered: Build image</span>
 <span class="tm-good">✓</span> checkout
 <span class="tm-good">✓</span> refresh contributions.json
+<span class="tm-good">✓</span> test the image
 <span class="tm-good">✓</span> docker push ghcr.io/markart25/markart.dev:latest
 <span class="tm-dim">… overnight …</span>
 <span class="tm-good">✓</span> ~05:00 home server pulls :latest
@@ -352,8 +354,9 @@
                 the reverse proxy config one evening while I was out. The other
                 services are pinned to a specific tag now, and Renovate opens a PR
                 when a new one appears so upgrades are deliberate. This site is the
-                exception: the server pulls its <code>:latest</code> every morning,
-                but an image only gets that tag after it passes a smoke test.
+                exception: it is built on plain <code>nginx:alpine</code> and the server
+                pulls its <code>:latest</code> every morning, but an image only gets
+                that tag after it passes a smoke test.
               </p>
             </li>
             <li>

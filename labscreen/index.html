@@ -37,6 +37,7 @@
     .ls-warn { --dot: rgb(255, 180, 0); }
     .ls-bad { --dot: rgb(255, 55, 55); }
     .ls-off { --dot: rgb(120, 128, 138); }
+    .ls-test canvas { max-width: 30rem; margin-inline: auto; }
     /* settings and commands in the tables never break mid-word */
     .compare-table th code, #settings td:first-child code { white-space: nowrap; }
     .compare-table table { width: 100%; border-collapse: collapse; }
@@ -133,7 +134,7 @@
             <ul class="ls-states">
               <li data-dust="list-ok" class="ls-ok"><strong>Green.</strong> Every container is running, and healthy if it has a healthcheck.</li>
               <li data-dust="list-warn" class="ls-warn"><strong>Amber.</strong> Something is paused, created or still starting its healthcheck, or part of the stack has exited with an error code while the rest runs.</li>
-              <li data-dust="list-down" class="ls-bad"><strong>Red.</strong> A container is unhealthy, restarting in a loop or dead.</li>
+              <li data-dust="list-down" class="ls-bad"><strong>Red.</strong> A container is unhealthy, restarting in a loop or dead, or the stack has no containers at all.</li>
               <li data-dust="list-off" class="ls-off"><strong>Grey.</strong> The stack is stopped. It shows as <code>off</code> and isn’t counted as a problem.</li>
             </ul>
             <p>
@@ -199,6 +200,14 @@
               green, blue and white blocks, each row packed a different way, and you
               pick the row that looks right:
             </p>
+            <figure class="demo ls-test" id="ls-test" hidden>
+              <figcaption class="demo-head"><span><b>live</b> · the colour test</span><span>as four kinds of panel would show it</span></figcaption>
+              <div class="demo-body">
+                <div class="demo-row" role="group" aria-label="What the panel expects"><button class="demo-btn" type="button" value="A">usual order</button><button class="demo-btn" type="button" value="B">bytes swapped</button><button class="demo-btn" type="button" value="C">blue first</button><button class="demo-btn" type="button" value="D">both</button></div>
+                <canvas width="960" height="640" role="img" aria-label="Four rows, A to D, of blocks labelled red, green, blue and white. In one row the colours match the labels."></canvas>
+                <p class="demo-note" data-says aria-live="polite"></p>
+              </div>
+            </figure>
             <div class="compare-table">
               <table>
                 <thead>
@@ -212,6 +221,10 @@
                 </tbody>
               </table>
             </div>
+            <p>
+              The example settings file already has <code>FB_BGR=1</code> in it, so for
+              rows A and B take that line out.
+            </p>
             <p>
               Before it draws anything, it unbinds the kernel’s text console from the
               framebuffer and turns off the blinking cursor, so boot text doesn’t print
@@ -365,5 +378,6 @@ sudo systemctl enable --now labscreen</code></pre>
   <script src="/effects.js?v=15"></script>
   <script src="/prev-next.js?v=15"></script>
   <script src="/reading.js?v=3"></script>
+  <script src="/demos/labtest.js?v=1"></script>
 </body>
 </html>

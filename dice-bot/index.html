@@ -206,8 +206,8 @@
           </p>
           <div class="mock-chat" id="dice-demo">
             <div class="mc-header">dice</div>
-            <div class="mc-body mc-live" aria-live="polite" aria-label="Your conversation with dice-bot"></div>
-            <div class="mc-chips" aria-label="Commands to try">
+            <div class="mc-body mc-live" role="log" aria-label="Your conversation with dice-bot"></div>
+            <div class="mc-chips" role="group" aria-label="Commands to try">
               <button type="button">!dice</button>
               <button type="button">!twodice</button>
               <button type="button">!coinflip</button>
@@ -216,7 +216,7 @@
               <button type="button">!dicesides 0</button>
             </div>
             <form class="mc-compose">
-              <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Message #dice" aria-label="Message dice-bot">
+              <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Message #dice" aria-label="Message dice-bot" maxlength="200" enterkeyhint="send">
             </form>
           </div>
 
