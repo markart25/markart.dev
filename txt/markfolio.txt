@@ -20,7 +20,7 @@ Why I built it
   update. The idea was simple: write a GitHub API call at build time, let
   the site list every public repo I had, and re-skin the whole thing from
   the wallpaper so it stayed aesthetically mine without me having to pick
-  colors. Astro was the fashionable choice for content sites, and I wanted
+  colours. Astro was the fashionable choice for content sites, and I wanted
   an excuse to learn it. React islands made the interactive bits feel
   familiar. It worked — for a while. The build pipeline produced something I
   was proud to link to. Then the friction started showing.
@@ -57,23 +57,23 @@ markfolio vs markart.dev
   Honest ledger. markfolio did some things well — enough that I kept the
   ideas. It also made some choices I wouldn't make again. Axis markfolio
   markart.dev Stack Astro + React + TypeScript Vanilla HTML / CSS / JS Build
-  step Yes — astro build None — F5 and it's live Deploy target GitHub Pages
-  ( gh-pages branch) Own home server + domain Domain markart25.github.io
-  markart.dev Repo list Pulled at build time (fresh each deploy) Pulled at
-  page load (fresh every visit) Theming Wallpaper palette, baked in at build
-  Wallpaper palette, applied at load Who owns the stack Framework does a lot
-  I own every line Page weight ~310 KB JS (hydration) ~114 KB JS, gzipped
-  (home page, hand-rolled) Dark mode Followed wallpaper Dark or light,
-  colours from the wallpaper Still online? Yes — archived snapshot Yes —
-  actively updated
+  step Yes — astro build None — F5 and it's live Deploy target GitHub Pages,
+  from GitHub Actions Own home server + domain Domain markart25.github.io
+  markart.dev Repo list Pulled at build time, rebuilt every day Written by
+  hand; the activity feed is pulled at page load Theming Wallpaper palette,
+  baked in at build Wallpaper palette, applied at load Who owns the stack
+  Framework does a lot I own every line Page weight ~63 KB JS, gzipped (home
+  page, nearly all of it React) ~130 KB JS, gzipped (home page, hand-rolled)
+  Dark mode Followed wallpaper Dark or light, colours from the wallpaper
+  Still online? Yes — archived snapshot Yes — actively updated
 
 Features worth keeping
 ----------------------
   Credit where it's due. Two ideas from markfolio survived the rewrite and
-  shipped here, basically unchanged: pulling the repo list live from GitHub,
-  and re-skinning the site from whichever wallpaper I'm running. The new
-  site renders them at page load instead of build time, but the thinking is
-  markfolio's.
+  shipped here, basically unchanged: filling part of the site straight from
+  GitHub (the activity now, not the repo list), and re-skinning it from a
+  wallpaper. The new site renders them at page load instead of build time,
+  but the thinking is markfolio's.
 
 Why I moved on
 --------------
@@ -90,10 +90,10 @@ Why I moved on
 
 Still live?
 -----------
-  As of writing, yes. markart25.github.io was last deployed in June 2026 and
-  is intentionally kept online as a snapshot. No new commits are planned, so
-  the GitHub section may drift out of date — treat it as a time capsule, not
-  a mirror. If GitHub Pages ever takes it down, the repo is the archive.
-  View on GitHub
+  As of writing, yes. markart25.github.io had its last commit in June 2026
+  and is intentionally kept online as a snapshot. No new commits are
+  planned, so the GitHub section may drift out of date — treat it as a time
+  capsule, not a mirror. If GitHub Pages ever takes it down, the repo is the
+  archive. View on GitHub
 
   the front page:  curl markart.dev

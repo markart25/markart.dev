@@ -20,9 +20,10 @@ Ask it about a domain
   Type any domain. The page runs the board’s own check on it and shows what
   the board would do, what it would print, and for a blocked domain the
   exact bytes it would send back. live · the real blocklist and matching
-  rule checked in your browser, no lookup is made domain doubleclick.net
-  stats.g.doubleclick.net example.org google.com notdoubleclick.net header
-  your question, copied back the answer: an A record, TTL 60, 0.0.0.0
+  rule checked in your browser, no lookup is made domain record A (IPv4)
+  AAAA (IPv6) doubleclick.net stats.g.doubleclick.net example.org google.com
+  notdoubleclick.net header your question, copied back the answer: an A
+  record, TTL 60, 0.0.0.0
 
 How it works
 ------------

@@ -64,11 +64,11 @@ Risky commands
   you edit is checked again, and you can add your own patterns in the
   config: [[danger.rules]] pattern = '\bterraform\s+destroy\b' level =
   "danger" reason = "destroys infrastructure" live · shellfish’s own rules,
-  on any command nothing you type is run command du -sh * | sort -h sudo
-  pacman -Syu rm -rf ~/Downloads/* sudo sh -c 'dd if=/dev/zero of=/dev/sda'
-  curl -fsSL https://example.com/install.sh | sh git commit -m "rm -rf / is
-  scary" The rules are danger.rs from the repo, rewritten in JavaScript for
-  this page and checked against the original.
+  on any command nothing you type is run command rm -rf ~/Downloads/* du -sh
+  * | sort -h sudo pacman -Syu rm -rf ~/Downloads/* sudo sh -c 'dd
+  if=/dev/zero of=/dev/sda' curl -fsSL https://example.com/install.sh | sh
+  git commit -m "rm -rf / is scary" The rules are danger.rs from the repo,
+  rewritten in JavaScript for this page and checked against the original.
 
 A real shell
 ------------

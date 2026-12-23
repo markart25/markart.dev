@@ -38,7 +38,8 @@ Try it
   That is all compression is: guess well, and only write down the surprises.
   English is easy to guess, which is why it squashes so far. something
   repetitive random characters the paragraph again what the adaptive model
-  paid for each character (brighter = more bits; hover for the number)
+  paid for each character (more colour = more bits; point at one for the
+  number)
 
 The real model
 --------------
@@ -49,10 +50,10 @@ The real model
   loads when you ask. live · my trained model runs in your browser, nothing
   is sent Information is the resolution of uncertainty. The more predictable
   a message is, the fewer bits it takes to send. load the model and compress
-  up to 300 characters · printable ASCII brighter = the model was more
-  surprised by that character (hover for the bits and its top guess) – as
-  plain text, 8 bits a character – after the model and coder – bits per
-  character – gzip, for comparison
+  up to 300 characters · printable ASCII more colour = the model was more
+  surprised by that character (point at one for the bits and its top guess)
+  – as plain text, 8 bits a character – after the model and coder – bits per
+  character – gzip, for comparison turn the bytes back into text
 
 What it taught me
 -----------------

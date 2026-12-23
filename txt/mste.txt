@@ -7,12 +7,11 @@ mste
   borrows its colours from your shell. Zero dependencies, under 800 lines of
   Python, and it retints itself the moment your ANSI palette changes. View
   on GitHub AUR package Python curses AUR MIT 775 lines 0 deps mark@mark
-  ~/src/mste mste — hello.py UTF-8 · PY · 24 lines 1 # hello.py — a tiny
-  greeting 2 from sys import argv 3 4 def greet (name: str ) -> None: 5
-  print ( f"hello, {name}!" ) 6 7 if __name__ == "__m ain__": 8 name = argv[
-  1 ] if len (argv) > 1 else "world" 9 greet(name) hello.py · modified Ln 7,
-  Col 14 · spaces:4 · UTF-8 ^S Save ^X Exit ^W Where Is ^K Cut Line ^U Paste
-  ^O Write Out ^G Help
+  ~/src/mste mste 0.4.0 File: hello.py [Modified] 1 # hello.py — a tiny
+  greeting 2 from sys import argv 3 4 def greet(name: str) -> None: 5
+  print(f"hello, {name}!") 6 7 if __name__ == "__main__": 8 name = argv[1]
+  if len(argv) > 1 else "world" 9 greet(name) Ln 7, Col 27 ^S Save ^X Quit
+  ^Z Undo ^Y Redo ^A SelAll ^K Cut ^U Paste ^W Search ^G Help
 
 Why I built it
 --------------
@@ -37,15 +36,15 @@ What it does
 ------------
   Five things, as well as I could make them: Nano-style keybindings covered
   Retints with the terminal palette live Save / Save As with unsaved-changes
-  warning solid Incremental search (^W) good Cut / paste a line (^K / ^U)
-  line-only 775 lines of Python 0 deps beyond stdlib 16 ANSI colour slots 2
-  files to read
+  warning solid Search from the cursor on (^W) good Cut / paste a line (^K /
+  ^U) line-only 775 lines of Python 0 deps beyond stdlib 16 ANSI colour
+  slots 2 files to read
 
 Keybindings cheat sheet
 -----------------------
   If you've used nano, you already know them. The help bar at the bottom of
   the editor spells out the common ones, and these are the full set shipped
-  today: Ctrl + S Save Ctrl + O Save As Ctrl + X Exit Ctrl + Z Undo Ctrl + Y
+  today: Ctrl + S Save Ctrl + O Save As Ctrl + X Quit Ctrl + Z Undo Ctrl + Y
   Redo Ctrl + A Select all Ctrl + K Cut line Ctrl + U Paste line Ctrl + W
   Search (Where Is) Ctrl + G Help overlay
 
@@ -54,16 +53,15 @@ How the theming works
   mste doesn't store hex codes anywhere. It stores integers — the 16 ANSI
   slots that every modern terminal exposes — and asks curses to look them up
   at paint time. So the editor is always rendering with whatever colours the
-  terminal currently holds. 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 normal
-  bright On first launch mste drops a config at ~/.config/mste/config.conf.
-  It's tiny on purpose — one slot per UI element: #
-  ~/.config/mste/config.conf # values are 0–15 ANSI palette indices [ui]
-  title_bar.fg = 0 title_bar.bg = 4 # blue 'frame' status_bar.fg = 15
-  status_bar.bg = 8 help_bar.key = 6 # ctrl-x chip help_bar.label = 7
-  line_numbers = 8 cursor_line = 12 modified_marker = 11 Swap any number,
-  save the file, re-open mste — new look. Change your terminal palette with
-  pywal, open mste — new look again, with the same config. That's the whole
-  trick.
+  terminal currently holds. 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 0–7 normal
+  8–15 bright On first launch mste drops a config at
+  ~/.config/mste/config.conf. It's tiny on purpose — one slot per UI
+  element: # ~/.config/mste/config.conf # slots 0-15 of the terminal's
+  palette, -1 for its own default [colors] title_bg = 1 title_fg = 0
+  status_bg = 1 status_fg = 0 gutter_bg = -1 gutter_fg = -1 gutter_current =
+  1 selection_bg = 6 selection_fg = 0 Swap any number, save the file,
+  re-open mste — new look. Change your terminal palette with pywal, open
+  mste — new look again, with the same config. That's the whole trick.
 
 Install
 -------
@@ -78,8 +76,8 @@ Install
   device. Open this page on a computer when you want to try it. On Arch,
   it's in the AUR. Any AUR helper picks it up: install $ yay -S mste ::
   Resolving dependencies... :: Cloning mste build files... ==> Making
-  package: mste 0.4.2-1 ==> Checking runtime dependencies... ==> Package
-  built: mste-0.4.2-1-any.pkg.tar.zst ==> Installed: mste 0.4.2-1 $ mste
+  package: mste 0.4.0-1 ==> Checking runtime dependencies... ==> Package
+  built: mste-0.4.0-1-any.pkg.tar.zst ==> Installed: mste 0.4.0-1 $ mste
   notes.txt (opens the editor) Prefer pip? The repo installs cleanly too:
   git clone https://github.com/markart25/mste cd mste pip install --user.
   mste notes.txt

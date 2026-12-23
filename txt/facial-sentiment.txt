@@ -24,11 +24,13 @@ Model architecture
 ------------------
   The exact network from main.py 's EmotionCNN: four Conv → ReLU → MaxPool
   blocks, then flatten, one dense layer with dropout 0.5, and a final linear
-  layer into two classes. input 3 × 128 × 128 RGB ↓ conv2d 3→32 · 3×3 · relu
-  · maxpool 2×2 32 × 64 × 64 ↓ conv2d 32→64 · 3×3 · relu · maxpool 2×2 64 ×
-  32 × 32 ↓ conv2d 64→128 · 3×3 · relu · maxpool 2×2 128 × 16 × 16 ↓ conv2d
-  128→256 · 3×3 · relu · maxpool 2×2 256 × 8 × 8 ↓ flatten 16,384 ↓ dense ·
-  512 · relu · dropout 0.5 512 ↓ dense · 2 → softmax happy · sad
+  layer into two classes. That is about 8.8 million weights, 96% of them in
+  the dense layer after the flatten. input 3 × 128 × 128 RGB ↓ conv2d 3→32 ·
+  3×3 · relu · maxpool 2×2 32 × 64 × 64 ↓ conv2d 32→64 · 3×3 · relu ·
+  maxpool 2×2 64 × 32 × 32 ↓ conv2d 64→128 · 3×3 · relu · maxpool 2×2 128 ×
+  16 × 16 ↓ conv2d 128→256 · 3×3 · relu · maxpool 2×2 256 × 8 × 8 ↓ flatten
+  16,384 ↓ dense · 512 · relu · dropout 0.5 512 ↓ dense · 2 → softmax happy
+  · sad
 
 Training
 --------
@@ -70,6 +72,6 @@ Install & run
   Full setup — cloning the repo, pip installing torch, torchvision,
   opencv-python, pillow and numpy, training on your own data/happy and
   data/sad folders, and running the live webcam — lives in the README on
-  GitHub. Setup guide on GitHub View on GitHub
+  GitHub. Setup guide on GitHub
 
   the front page:  curl markart.dev

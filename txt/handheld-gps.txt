@@ -20,11 +20,11 @@ Hardware
   stock, so I switched to the C3 and re-checked the pinout against Seeed's
   docs. Part What it does Seeed XIAO ESP32-C3 Single-core RISC-V @ 160 MHz,
   with u.FL external antenna. Grove Air530 GNSS module Multi-constellation:
-  GPS, BeiDou, GLONASS, Galileo, QZSS. UART @ 9600 baud. Waveshare LCD1602
-  RGB 16×2 character display over I2C with an RGB backlight. ProtoMate for
-  XIAO Breadboard-style soldering protoboard everything sits on. Momentary
-  push button Mode / backlight colour control. On/off switch Hard power cut
-  when the battery pack is wired in.
+  GPS, BeiDou, GLONASS and Galileo, plus the regional QZSS. UART @ 9600
+  baud. Waveshare LCD1602 RGB 16×2 character display over I2C with an RGB
+  backlight. ProtoMate for XIAO Breadboard-style soldering protoboard
+  everything sits on. Momentary push button Mode / backlight colour control.
+  On/off switch Hard power cut when the battery pack is wired in.
 
 Wiring
 ------

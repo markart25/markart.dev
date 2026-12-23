@@ -37,8 +37,8 @@ What your browser gives away
 
 What it taught me
 -----------------
-  Full uniformity is possible for some surfaces (canvas noise, screen size,
-  timers) but costs features that real users rely on. The practical goal
+  Full uniformity is possible for some surfaces ( canvas noise, screen size,
+  timers ) but costs features that real users rely on. The practical goal
   isn't invisibility — it's being part of a large enough crowd that an
   individual probe can't single you out.
 

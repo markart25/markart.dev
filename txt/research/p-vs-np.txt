@@ -28,15 +28,16 @@ Run it
   random 3-SAT instances at each ratio of clauses to variables, solves all
   of them, and counts how many times it had to guess. The tree made of dust
   is one of those searches: every fork is a guess, for the hardest instance
-  at the ratio being solved, and at the end the hardest of the whole run.
-  live · random 3-SAT, DPLL solved in your browser, not recorded Bars:
-  average number of guesses the solver made (left scale). White line: share
-  of instances that had a solution (right scale). Dashed line: the known
-  threshold, about 4.26. variables 30 50 75 run it – ratio that needed the
-  most guesses – ratio where half were solvable 0 instances solved Below the
-  threshold almost every instance has a solution and it is found quickly.
-  Above it almost none do, and the contradiction turns up quickly. The slow
-  ones sit in between.
+  at the ratio being solved, and at the end the hardest of the whole run. On
+  a big screen, pointing at a bar grows that ratio’s hardest search. live ·
+  random 3-SAT, DPLL solved in your browser, not recorded Bars: average
+  number of guesses the solver made (left scale). White line: share of
+  instances that had a solution (right scale). Dashed line: the known
+  threshold, about 4.26. Point at a bar for its numbers. variables 30 50 75
+  run it – ratio that needed the most guesses – ratio where half were
+  solvable 0 instances solved Below the threshold almost every instance has
+  a solution and it is found quickly. Above it almost none do, and the
+  contradiction turns up quickly. The slow ones sit in between.
 
 What it taught me
 -----------------

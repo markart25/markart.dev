@@ -42,13 +42,13 @@ What the probes found
   Whether the next letter is a vowel goes from 75.3% to 82.5%. It counts
   letters within a word. A straight line fitted to the activations explains
   12% of “how many letters into this word are we?” at the embedding and 74%
-  after block 3, with most of the jump at block 2. Nothing in training asked
-  for that count. It barely tracks the sentence. Position in the sentence
-  only reaches an R² of 0.10. This model does not keep a usable count of how
-  far into a sentence it is, at least not one a linear probe can read. So
-  the answer to the question is “partly”: word-level structure shows up
-  clearly, sentence-level structure hardly at all. The script is
-  tools/research/probe.py in this site’s repo.
+  after block 3, with nearly all of the jump shared between blocks 1 and 2.
+  Nothing in training asked for that count. It barely tracks the sentence.
+  Position in the sentence only reaches an R² of 0.10. This model does not
+  keep a usable count of how far into a sentence it is, at least not one a
+  linear probe can read. So the answer to the question is “partly”:
+  word-level structure shows up clearly, sentence-level structure hardly at
+  all. The script is tools/research/probe.py in this site’s repo.
 
 What it taught me
 -----------------

@@ -14,8 +14,8 @@ home server
   booted – since this site’s container started – the machine There is no
   backend behind this: when the container starts it writes one small file
   with these facts, and your browser does the sums. The container restarts
-  when a new version of the site is pulled, so the second number is also how
-  long ago the last deploy was.
+  when a newer image is pulled, and one is built on every push and once
+  every night, for the contribution graph.
 
 The request path
 ----------------
@@ -37,31 +37,32 @@ What runs on it
   Each service lives in its own Compose file so it can be updated, rolled
   back, or thrown away without touching the others. M markart.dev public
   This site. A tiny nginx container serving static HTML, rebuilt on every
-  push to main. A artyukhov.co.uk public A second domain I own, also served
-  from this box — handy as a scratch space for subdomains. N Nextcloud
-  Self-hosted file sync, calendar and contacts. Replaced my previous cloud
-  storage subscription. V Password manager A self-hosted password vault,
-  reached through the reverse proxy on a private subdomain. D dice-bot A
-  Discord dice-rolling bot, idling in the background 24/7 and burning almost
-  no CPU. P Nginx Proxy Manager The front door. Terminates TLS and routes by
-  hostname to the right container, with a UI for managing the proxy hosts. C
-  cloudflare-ddns Tiny container that pokes Cloudflare whenever my home IP
-  changes so the A records stay honest. @ Mail A self-hosted mail stack so
-  I'm not relying on a third party for inbound.
+  push to main and once every night. A artyukhov.co.uk public A second
+  domain I own, also served from this box — handy as a scratch space for
+  subdomains. N Nextcloud Self-hosted file sync, calendar and contacts.
+  Replaced my previous cloud storage subscription. V Password manager A
+  self-hosted password vault, reached through the reverse proxy on a private
+  subdomain. D dice-bot A Discord dice-rolling bot, idling in the background
+  24/7 and burning almost no CPU. P Nginx Proxy Manager The front door.
+  Terminates TLS and routes by hostname to the right container, with a UI
+  for managing the proxy hosts. C cloudflare-ddns Tiny container that pokes
+  Cloudflare whenever my home IP changes so the A records stay honest. @
+  Mail A self-hosted mail stack so I'm not relying on a third party for
+  inbound.
 
 The deployment flow
 -------------------
   A push to main is the only thing I actually do. Everything downstream —
   build, publish, pull, restart — happens on its own. 01 git push commit
   lands on main, triggers a workflow 02 GitHub Actions refresh the
-  contribution graph, build the nginx:alpine image 03 GHCR pushed to the
-  GitHub container registry as :latest 04 docker pull the server checks for
-  a new image every morning around 5am 05 restart the container comes back
-  up on the new image push tonight → live tomorrow morning $ git push origin
-  main → workflow triggered: Build image ✓ checkout ✓ refresh
-  contributions.json ✓ docker push ghcr.io/markart25/markart.dev:latest …
-  overnight … ✓ ~05:00 home server pulls :latest ✓ container restarted on
-  the new image
+  contribution graph, build the nginx:alpine image, start it and test it 03
+  GHCR pushed to the GitHub container registry as :latest 04 docker pull the
+  server checks for a new image every morning around 5am 05 restart the
+  container comes back up on the new image push tonight → live tomorrow
+  morning $ git push origin main → workflow triggered: Build image ✓
+  checkout ✓ refresh contributions.json ✓ test the image ✓ docker push
+  ghcr.io/markart25/markart.dev:latest … overnight … ✓ ~05:00 home server
+  pulls :latest ✓ container restarted on the new image
 
 Numbers
 -------
@@ -91,18 +92,18 @@ Hard-earned lessons
   is a time bomb. A silent upstream bump broke the reverse proxy config one
   evening while I was out. The other services are pinned to a specific tag
   now, and Renovate opens a PR when a new one appears so upgrades are
-  deliberate. This site is the exception: the server pulls its :latest every
-  morning, but an image only gets that tag after it passes a smoke test.
-  Terminate TLS somewhere you control. Cloudflare only does DNS here, so TLS
-  ends at Nginx Proxy Manager on my own box. If it breaks I want the errors
-  to be mine to fix, not a cert chain mystery. Compose files live in git.
-  Early on I was editing stacks in a web UI and losing my changes every time
-  a container was recreated. Now every service's Compose file is in a
-  private repo and a single git pull on the box is enough to recover a cold
-  start. Alerts beat dashboards. A pretty Grafana dashboard tells you
-  nothing when you're not looking at it. A single push notification when a
-  container restarts more than twice in five minutes tells you plenty, right
-  when you need to know.
+  deliberate. This site is the exception: it is built on plain nginx:alpine
+  and the server pulls its :latest every morning, but an image only gets
+  that tag after it passes a smoke test. Terminate TLS somewhere you
+  control. Cloudflare only does DNS here, so TLS ends at Nginx Proxy Manager
+  on my own box. If it breaks I want the errors to be mine to fix, not a
+  cert chain mystery. Compose files live in git. Early on I was editing
+  stacks in a web UI and losing my changes every time a container was
+  recreated. Now every service's Compose file is in a private repo and a
+  single git pull on the box is enough to recover a cold start. Alerts beat
+  dashboards. A pretty Grafana dashboard tells you nothing when you're not
+  looking at it. A single push notification when a container restarts more
+  than twice in five minutes tells you plenty, right when you need to know.
 
 Where to look
 -------------

@@ -9,8 +9,8 @@ blackjack-rust
   language. A dealer, a player, a six-deck shoe, splits, double-down,
   naturals that pay 3:2, and chip balances that persist to a CSV so you can
   quit a session and come back later. One file, no frameworks. View on
-  GitHub See a session ↓ very little AI Rust Cargo CLI MIT One runtime dep:
-  rand
+  GitHub Play it here See a session ↓ very little AI Rust Cargo CLI MIT One
+  runtime dep: rand
 
 What's actually in it
 ---------------------
@@ -103,9 +103,9 @@ Try it
   the first build. $ git clone
   https://github.com/markart25/blackjack-rust.git $ cd blackjack-rust $
   cargo run Compiling blackjack v0.1.0 Finished `dev` profile target(s)
-  Running `target/debug/blackjack` # a saves.csv with at least one account
-  must sit next to the binary; # the game reads and rewrites it on login and
-  exit. > _
+  Running `target/debug/blackjack` # it reads saves.csv from the folder you
+  run it in. there is no sign-up yet, # so add a line for your account:
+  name,password,chips > _
 
 What I'd change if I came back to it
 ------------------------------------

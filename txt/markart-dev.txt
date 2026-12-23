@@ -1,5 +1,5 @@
-markart.dev
-===========
+this site
+=========
 
   https://markart.dev/markart-dev/
 
@@ -58,14 +58,17 @@ The dust
   projects section 2 Click a tool icon (Rust, Python, ESP32…) and it lists
   every project and write-up that uses it. Search / or Ctrl + K, on every
   page A launcher over every project, write-up and page, plus a few actions.
+  The site as plain text curl markart.dev/mste Ask from a terminal and any
+  page comes back as text instead of HTML. wget and httpie get the same.
   Wallpaper theming a new one every day · w for another theme.js takes the
   wallpaper this page has today, looks up the colours worked out from it
   beforehand, and sets them on :root. The dust, the headings, the links and
-  the contribution graph all follow. Notifications copy an address, change
-  the wallpaper Little mako-style popups instead of alerts. The email and
-  Discord rows on the contact section copy on click. Konami code anywhere ·
-  ↑ ↑ ↓ ↓ ← → ← → B A Confetti in the palette colours and an achievement
-  notification. That’s the whole payoff.
+  the contribution graph all follow. The address keeps the wallpaper’s name,
+  so a link you copy opens in the same colours. Notifications copy an
+  address, change the wallpaper Little mako-style popups instead of alerts.
+  The email and Discord rows on the contact section copy on click. Konami
+  code anywhere · ↑ ↑ ↓ ↓ ← → ← → B A Confetti in the palette colours and an
+  achievement notification. That’s the whole payoff.
 
 How the dust works
 ------------------
@@ -96,21 +99,23 @@ Pipeline
   Every edit is one git push and a night’s sleep away from this tab. No
   preview URLs, no staging, no Vercel dashboard. local edit plain files, no
   build ↓ git push to main triggers the workflow ↓ GitHub Actions refreshes
-  contributions.json · builds nginx:alpine + the files ↓ push to GHCR
-  ghcr.io/markart25/markart.dev:latest ↓ home server pulls the image checks
-  for a new one every morning around 5am · restarts on it ↓ you load the
-  page router, ports 80/443 → Nginx Proxy Manager → this container · hi So a
-  push goes live the next morning, not the next minute. The workflow also
-  runs on its own once a day, so the contribution graph on the activity
-  section keeps up even when I haven’t pushed anything. The home server is
-  an old HP Omen laptop from around 2020, behind my home router, which
-  forwards ports 80 and 443 to Nginx Proxy Manager on it. If the box is off,
-  the site is off, a tradeoff I’m fine with.
+  the GitHub data · builds nginx:alpine + the files · starts the image and
+  tests it ↓ push to GHCR ghcr.io/markart25/markart.dev:latest ↓ home server
+  pulls the image checks for a new one every morning around 5am · restarts
+  on it ↓ you load the page router, ports 80/443 → Nginx Proxy Manager →
+  this container · hi So a push goes live the next morning, not the next
+  minute. The workflow also runs on its own once a day, so the contribution
+  graph on the activity section keeps up even when I haven’t pushed
+  anything. An image that fails its tests is never published, so the server
+  keeps running the last good one. The home server is an old HP Omen laptop
+  from around 2020, behind my home router, which forwards ports 80 and 443
+  to Nginx Proxy Manager on it. If the box is off, the site is off, a
+  tradeoff I’m fine with.
 
 Stack
 -----
   Measured from the repo, December 2026. 0 build steps 0 npm deps 2
-  stylesheets 14 shared JS files ~114 KB home page JS, gzipped 2 self-hosted
+  stylesheets 14 shared JS files ~130 KB home page JS, gzipped 2 self-hosted
   font families style.css is shared by every page; home.css is the home
   page. Each JS file does one job: desk.js runs the bar, search,
   notifications and opening pages, home.js moves between the sections, dust/

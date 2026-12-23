@@ -31,12 +31,12 @@ How a stack gets its colour
   container wins: Green. Every container is running, and healthy if it has a
   healthcheck. Amber. Something is paused, created or still starting its
   healthcheck, or part of the stack has exited with an error code while the
-  rest runs. Red. A container is unhealthy, restarting in a loop or dead.
-  Grey. The stack is stopped. It shows as off and isn’t counted as a
-  problem. A container that exited with code 0 doesn’t count against its
-  stack: one-shot jobs finish that way. Containers that don’t belong to any
-  Portainer stack are grouped into one row called other, which is left out
-  of the stacks count.
+  rest runs. Red. A container is unhealthy, restarting in a loop or dead, or
+  the stack has no containers at all. Grey. The stack is stopped. It shows
+  as off and isn’t counted as a problem. A container that exited with code 0
+  doesn’t count against its stack: one-shot jobs finish that way. Containers
+  that don’t belong to any Portainer stack are grouped into one row called
+  other, which is left out of the stacks count.
 
 Where the numbers come from
 ---------------------------
@@ -72,8 +72,11 @@ Straight to the framebuffer
   or blue comes first, which is what the two flags are for. labscreen.py
   --test fills the screen with four rows of red, green, blue and white
   blocks, each row packed a different way, and you pick the row that looks
-  right: Row that looks right Add to /etc/labscreen.env A nothing B
-  FB_SWAP_BYTES=1 C FB_BGR=1 D FB_SWAP_BYTES=1 and FB_BGR=1 Before it draws
+  right: live · the colour test as four kinds of panel would show it usual
+  order bytes swapped blue first both Row that looks right Add to
+  /etc/labscreen.env A nothing B FB_SWAP_BYTES=1 C FB_BGR=1 D
+  FB_SWAP_BYTES=1 and FB_BGR=1 The example settings file already has
+  FB_BGR=1 in it, so for rows A and B take that line out. Before it draws
   anything, it unbinds the kernel’s text console from the framebuffer and
   turns off the blinking cursor, so boot text doesn’t print over the
   dashboard. A systemd unit starts it on every boot and restarts it if it

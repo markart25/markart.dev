@@ -20,7 +20,7 @@ My personal portfolio site. The whole thing is made of dust: 160,000 dots on one
 | **Light and dark** | The half-circle in the bar, or `d`. It follows the system until you pick one. |
 | **Terminal** | Under the fastfetch on `~` is a small working shell: `help`, `ls`, `cd projects`, `open mste`, `cat mste` / `cat about.md` (a summary), `tree`, `ls -l projects`, `git log` and `cal` (dates, commits and a calendar in the heatmap's colours, from `stats.json`), `grep`, `man markart`, `wal -p`/`-l`/`<name>`, `fortune` (real lines quoted from pages on the site), `cowsay`, `snake` (arrows/WASD/hjkl, swipe on phones, best score kept in localStorage) and `blackjack` (a port of `blackjack-rust`'s `main.rs` with the same rules and messages; chips kept in localStorage). `\|`, `;`, `&&`, quotes and `$USER` work as in a shell (`fortune \| cowsay`, `git log \| grep mste`). Tab completes, ↑/↓ walks history. `t` jumps to it from anywhere. |
 | **Stats** | "open /stats" in the activity section, the `GitHub` line in fastfetch and `stats/` in elsewhere all open `/stats/`: commits by hour and weekday, contributions by month, languages, every repo and the PRs merged upstream, drawn from `stats.json`. Every chart has a "show the numbers" table. |
-| **Demos** | Some pages have a live block (`<figure class="demo">`, scripts in `demos/`): the n-body write-up runs the stage 5 simulation and times it at doubling sizes, the Shannon write-up measures any text three ways, the GPS page has its screen and button, dice-bot answers its real commands, tennis has a `--sigs` slider, `/glare/` runs glare's Rust as WebAssembly, the P vs NP write-up solves random 3-SAT live, the anti-fingerprinting write-up reads the visitor's own browser, and `/homeserver/` shows the machine's uptime from `/server.json` (a static file the container writes when it starts; see `docker/40-server-json.sh`). Each one is a port of the project's own code, and says so. |
+| **Demos** | Some pages have a live block (`<figure class="demo">`, scripts in `demos/`): the n-body write-up runs the stage 5 simulation and times it at doubling sizes, the Shannon write-up measures any text three ways, the GPS page has its screen and button, dice-bot answers its real commands, tennis has a `--sigs` slider, `/glare/` runs glare's Rust as WebAssembly, labscreen has the colour test from its `install.sh`, the P vs NP write-up solves random 3-SAT live, the anti-fingerprinting write-up reads the visitor's own browser, and `/homeserver/` shows the machine's uptime from `/server.json` (a static file the container writes when it starts; see `docker/40-server-json.sh`). Each one is a port of the project's own code, and says so. |
 | **Tech stack** | Click a tool in the about section to see which projects and write-ups use it. |
 | **Search** | `/` or Ctrl+K searches every page, section and action. `?` lists all the shortcuts. |
 | **Contact** | The form opens the visitor's mail app with the subject and message filled in (a plain `mailto:`, nothing is sent from the site). |
@@ -57,7 +57,7 @@ Notifications (copying an email, a new wallpaper, a first-visit hello) show up t
 ├── mste/ markdots/ …     # project pages (clean URLs: each is a folder with index.html)
 ├── research/<slug>/      # research write-ups
 ├── now/ uses/ devices/ shelf/ solutions/
-├── demos/                # one small script per interactive demo (nbody, entropy, gps, dice, sigs, danger)
+├── demos/                # one small script per interactive demo (nbody, entropy, gps, dice, sigs, danger, labtest)
 ├── glare/                # project page + glare.js + glare.wasm (built by tools/glare/build.sh)
 ├── stats/                # /stats/: index.html + stats.js, drawn from stats.json + contributions.json
 ├── resources/            # one page listing every resource; each also has its own page in resources/<slug>/
@@ -126,7 +126,7 @@ The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are
 
 **Save the eye:** `/glare/` can copy the frame on screen as plain text or save the canvas as a PNG (`glare/glare.js`).
 
-**Share links for demos:** `demos/share.js` adds a "copy link" button to the n-body, SAT, Shannon model, ad-blocker and shellfish demos; the settings travel in the query string (`?bodies=800`, `?variables=30`, `?text=…`, `?domain=…`, `?cmd=…`).
+**Share links for demos:** `demos/share.js` adds a "copy link" button to the n-body, SAT, Shannon model, ad-blocker and shellfish demos; the settings travel in the query string (`?bodies=800`, `?variables=30`, `?text=…`, `?domain=…&type=AAAA`, `?cmd=…`).
 
 **vibe command builder:** `demos/vibe-builder.js` on `/vibe/` writes a `vibe …` command from the real arguments in `vibe.py` (`build_parser`). If vibe gains or loses a flag, update it by hand.
 
