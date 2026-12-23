@@ -111,7 +111,7 @@ The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are
 
 **Files worked out from the pages** (`node tools/site/build.mjs`, also run by the GitHub Action before each image build):
 
-- `search.json`: every page's text split at its headings. The search box (`/`) searches it once you have typed three letters and links to the words with a text fragment; `grep` in the home terminal reads it too.
+- `search.json`: every page's text split at its headings. The search box (`/`) searches it once you have typed three letters (two if no name matches) and links to the words with a text fragment; `grep` in the home terminal reads it too.
 - `updated.json`: the day each page's `<article>` last changed in git. `desk.js` prints it in the footer.
 - `txt/`: every page as plain text. `nginx.conf` sends curl, wget and httpie there, so `curl markart.dev` and `curl markart.dev/mste` both answer in text.
 - `solutions/index.json`: one row per file in `solutions/files/`, named after the problem (`day3p2.py`, `4A.py`, `CSES1635.py`, `BIO2026-1A.py`). Drop a file in and run the script; `/solutions/` lists it. Puzzle inputs don't go in.
@@ -122,7 +122,7 @@ The counts on the home page (fastfetch's Projects/Research lines, "9 pages") are
 
 **Since you were last here:** `desk.js` keeps the time of the last visit in `localStorage` (`last-visit`, UK time, never sent anywhere) and compares it with `stats.json` and `updated.json`: project rows get a dot for new commits (counted beside the project too) or a ring if only the page changed, pages in elsewhere get an "updated" tag, and one notification sums it up, once per tab session.
 
-**Colour export:** "get colours" on `/wallpapers/` turns a wallpaper's accent and eight-colour palette into a kitty, Hyprland, CSS or pywal-style JSON file (`wallpapers/gallery.js`, `FORMATS`).
+**Colour export:** "get colours" on `/wallpapers/` turns a wallpaper's accent and eight-colour palette into a kitty, Hyprland (`hyprland.lua`, or the older `hyprland.conf`), CSS or pywal-style JSON file (`wallpapers/gallery.js`, `FORMATS`).
 
 **Save the eye:** `/glare/` can copy the frame on screen as plain text or save the canvas as a PNG (`glare/glare.js`).
 
@@ -174,7 +174,7 @@ It reads the page's `<title>`, description and `.meta` line and renders `tools/o
 - Five of its colours, dark to light, become `--c0..--c4`: the dust, headings, rules and charts take turns with them.
 - The most vibrant one becomes `--ac`, for links, buttons, the selection and the contribution grid. Both have a dark and a light version, made to be read on the background.
 
-A `?wall=<name>` parameter (the filename without its extension; case, spaces and `_` don't matter, and a unique part like `?wall=totoro` works) overrides the random pick. The accent is worked out from the image the same way every time, so the same name always gives the same colours. `theme.js` keeps the current wallpaper's name in the address bar, so a link copied from there opens with the same one and its link preview shows it. Going back to a page doesn't bring back an old wallpaper. Unknown names are ignored. Other query parameters are kept. On the home page the address also names the section, as `?ws=projects`: a `#projects` link still opens it, but browsers never send that part to the server, so it couldn't have a preview.
+A `?wall=<name>` parameter (the filename without its extension; case, spaces and `_` don't matter, and a unique part like `?wall=totoro` works) overrides the random pick. The accent is worked out from the image the same way every time, so the same name always gives the same colours. `theme.js` keeps the current wallpaper's name in the address bar, so a link copied from there opens with the same one and its link preview shows it (not on `/start/`, where every new tab gets its own). Going back to a page doesn't bring back an old wallpaper. Unknown names are ignored. Other query parameters are kept. On the home page the address also names the section, as `?ws=projects`: a `#projects` link still opens it, but browsers never send that part to the server, so it couldn't have a preview.
 
 ## Deployment
 

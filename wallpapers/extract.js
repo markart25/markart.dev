@@ -116,9 +116,15 @@ window.Extract = (() => {
     const h = hues[0][0];
     while (hues.length < 6) hues.push([(h + hues.length * 0.09) % 1, 0.5, 0.6]);
     const bytes = (c) => c.map((v) => Math.round(v * 255));
+    const ground = toRgb(h, 0.35, 0.16);
+    const onGround = ([hh, s], i) => { // lighter until it stands out there: in a terminal these are text
+      let l = 0.48 + i * 0.05, c;
+      do { c = toRgb(hh, Math.min(0.7, Math.max(0.35, s)), l); l += 0.02; } while ((luminance(c) + 0.05) / (luminance(ground) + 0.05) < 3);
+      return c;
+    };
     return {
       accent: bytes(toRgb(h, 0.65, 0.72)),
-      palette: [toRgb(h, 0.35, 0.16), ...hues.map(([hh, s], i) => toRgb(hh, Math.min(0.7, Math.max(0.35, s)), 0.48 + i * 0.05)), toRgb(h, 0.25, 0.9)].map(bytes),
+      palette: [ground, ...hues.map(onGround), toRgb(h, 0.25, 0.9)].map(bytes),
     };
   }
 

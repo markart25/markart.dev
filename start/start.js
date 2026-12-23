@@ -31,6 +31,8 @@
   setInterval(tick, 1000);
 
   /* ---------- addresses ---------- */
+  // package.json and next.js look like addresses, but no site ends in these
+  const FILE = /\.(js|jsx|ts|tsx|mjs|css|html?|json|ya?ml|toml|xml|php|rb|lua|cpp|hpp|java|txt|conf|cfg|ini|log|csv|exe|dll|pdf|png|jpe?g|svg)$/;
   // "github.com", "192.168.1.10:8080", "https://…" → a URL; anything else → null.
   // Only http and https, so a link can never be a script.
   function toUrl(text) {
@@ -43,17 +45,21 @@
       const host = m[1].toLowerCase();
       const ip = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
       const local = host === 'localhost' || ip || /\.(local|lan|home|internal)$/.test(host);
-      if (!local && !/^([a-z0-9-]+\.)+([a-z]{2,}|xn--[a-z0-9-]+)$/.test(host)) return null;
+      if (!local && (FILE.test(host) || !/^([\p{L}\p{M}\d-]+\.)+([\p{L}\p{M}]{2,}|xn--[a-z0-9-]+)$/u.test(host))) return null;
       full = `${local ? 'http' : 'https'}://${s}`; // things at home rarely have a certificate
     }
-    try { return new URL(full); } catch { return null; }
+    try {
+      const url = new URL(full);
+      if (/(^|\.)xn--/.test(url.host)) url.typed = full.split(/[/?#]/)[2].split('@').pop().toLowerCase(); // москва.рф, not xn--80adxhks.xn--p1ai
+      return url;
+    } catch { return null; }
   }
-  const hostOf = (url) => url.host.replace(/^www\./, '');
+  const hostOf = (url) => (url.typed || url.host).replace(/^www\./, '');
 
   /* ---------- links.conf ---------- */
   function parse(text) {
     const groups = [], errors = [];
-    let group = null;
+    let group = null, at = -1; // at: the first line that is wrong
     text.split('\n').forEach((raw, i) => {
       const l = raw.trim();
       if (!l || l.startsWith('#')) return;
@@ -62,11 +68,11 @@
       // an address by itself (it may have an = in it), or name = address
       const alone = toUrl(l), named = alone ? null : l.match(/^([^=]*?)\s*=\s*(.+)$/);
       const url = alone || (named && toUrl(named[2]));
-      if (!url) { errors.push(`line ${i + 1}: ${named ? `“${named[2]}” is not a web address` : 'write it as  name = address'}`); return; }
+      if (!url) { if (at < 0) at = i; errors.push(`line ${i + 1}: ${named ? `“${named[2]}” is not a web address` : 'write it as  name = address'}`); return; }
       if (!group) { group = { name: '', links: [] }; groups.push(group); }
       group.links.push({ name: named?.[1] || hostOf(url), url });
     });
-    return { groups: groups.filter((g) => g.links.length), errors };
+    return { groups: groups.filter((g) => g.links.length), errors, at };
   }
 
   const KEY = 'start-links';
@@ -106,6 +112,11 @@
 
   // the whole editor on the screen, with its buttons and what went wrong
   const show = () => { box.focus({ preventScroll: true }); edit.scrollIntoView({ block: 'nearest' }); };
+  function goToLine(n) { // selected, a third of the way down the box
+    const rows = box.value.split('\n'), from = rows.slice(0, n).join('\n').length + (n ? 1 : 0);
+    box.setSelectionRange(from, from + rows[n].length);
+    box.scrollTo(0, n * parseFloat(getComputedStyle(box).lineHeight) - box.clientHeight / 3);
+  }
   function setEditing(on) {
     edit.hidden = !on;
     view.hidden = on;
@@ -114,8 +125,8 @@
     if (on) { box.value = before = store.get(KEY) || ''; show(); } else editBtn.focus({ preventScroll: true });
   }
   function save() {
-    const { errors: bad } = parse(box.value);
-    if (bad.length) { errors.textContent = bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : ''); show(); return; }
+    const { errors: bad, at } = parse(box.value);
+    if (bad.length) { goToLine(at); errors.textContent = bad.slice(0, 4).join('\n') + (bad.length > 4 ? `\nand ${bad.length - 4} more` : ''); show(); return; }
     const now = store.get(KEY) || '';
     if (now !== before && now !== box.value.trim()) { // another tab saved while this one was open
       before = now; // told once: saving again goes ahead

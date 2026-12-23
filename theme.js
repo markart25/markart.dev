@@ -130,6 +130,7 @@
   /* ---------- its colours, onto the page ---------- */
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   let now = null; // what is on the page: { bg, pal, ac } with colours as [r, g, b], 0 to 255
+  let shown = ''; // and the wallpaper it is from
   function paint(c) {
     now = c;
     const { style } = root, css = (v) => `rgb(${v.join(', ')})`, [r, g, b] = c.pal[c.ac], second = c.pal[(c.ac + 2) % 5];
@@ -150,6 +151,7 @@
   }
   // resolves once they are on the page: at once for a wallpaper in the table
   function colour(u) {
+    shown = u;
     const both = COLOURS[slugOf(u)], row = both?.[isLight() ? 'light' : 'dark'];
     if (row) { paint({ bg: hex(row[0]), pal: row.slice(1, 6).map(hex), ac: row[6], dark: { pal: both.dark.slice(1, 6).map(hex), ac: both.dark[6] } }); return Promise.resolve(); }
     const bytes = (c) => c.map((v) => Math.round(v * 255));
@@ -161,7 +163,7 @@
   let extracting = null;
   const extractor = () => (extracting ||= window.Extract ? Promise.resolve(window.Extract) : new Promise((done, fail) => {
     const s = document.createElement('script');
-    s.src = '/wallpapers/extract.js?v=1';
+    s.src = '/wallpapers/extract.js?v=2';
     s.onload = () => done(window.Extract);
     s.onerror = fail;
     document.head.appendChild(s);
@@ -211,14 +213,25 @@
   // The address bar always names the wallpaper, so a link copied from it opens
   // with the same one and its preview shows it. Not before the page has loaded:
   // Firefox drops a #:~:text= jump if the address changes on the way there.
+  // Never on /start/: "use current page" in a browser's settings would keep
+  // that one wallpaper for every new tab.
   function keepInAddress(u) {
     try {
       const here = new URL(location.href);
-      here.searchParams.set('wall', slugOf(u));
+      if (location.pathname.startsWith('/start')) here.searchParams.delete('wall'); else here.searchParams.set('wall', slugOf(u));
       if (here.href !== location.href) history.replaceState(history.state, '', here);
     } catch {}
   }
   addEventListener('load', () => setTimeout(() => keepInAddress(current()), 0), { once: true });
+  // Back on a page the browser had kept as it was: both may have changed on another one since
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    const u = current(), other = u !== shown;
+    let t = null;
+    try { t = localStorage.getItem('theme'); } catch {}
+    if (t && t !== root.dataset.theme) setTheme(t);
+    if (other) colour(u).then(() => { label(); keepInAddress(u); document.dispatchEvent(new CustomEvent('wallpaper-change', { detail: { url: u } })); });
+  });
 
   /* ---------- the button in the bar ---------- */
   function label() {
@@ -253,8 +266,8 @@
       return c && row ? { ...c, accent: hex(row[1 + row[6]]) } : c; // the accent the site really uses
     }).catch(() => null),
     find: findWall,
-    // the colours the site takes from it: five and the accent, as [r, g, b]
-    pal: (u) => { const r = COLOURS[slugOf(u)]?.dark; return r ? { accent: hex(r[1 + r[6]]), palette: r.slice(1, 6).map(hex) } : null; },
+    // the colours the site takes from it: the ground, five and the accent, as [r, g, b]
+    pal: (u) => { const r = COLOURS[slugOf(u)]?.dark; return r ? { bg: hex(r[0]), accent: hex(r[1 + r[6]]), palette: r.slice(1, 6).map(hex) } : null; },
     keep: () => keepInAddress(current()), // after an address change
     slug: slugOf,
     // a link to this page that opens with this wallpaper

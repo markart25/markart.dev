@@ -29,8 +29,8 @@
     .err-caret { display: inline-block; width: 0.6em; height: 1.15em; vertical-align: -0.22em; background: var(--accent); animation: err-blink 1.1s steps(1) infinite; }
     @keyframes err-blink { 50% { opacity: 0; } }
     .desk .err-win { position: fixed; z-index: 20; right: 0; top: var(--bar-h); bottom: 0; width: min(46vw, 640px); display: flex; flex-direction: column; justify-content: center; }
-    html:not(.desk) .err-win { position: relative; padding-top: 44vh; }
-    html:not(.desk) .err-body { max-width: none; padding: 1.4rem 18px 3rem; background: linear-gradient(transparent, var(--bg) 2.4rem); }
+    html:not(.desk) .err-win { position: relative; display: flex; flex-direction: column; min-height: 100vh; padding-top: 44vh; }
+    html:not(.desk) .err-body { flex: 1; max-width: none; padding: 1.4rem 18px 3rem; background: linear-gradient(transparent, var(--bg) 2.4rem); }
   </style>
 </head>
 <body class="sub" data-ws="home">
