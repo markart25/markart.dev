@@ -80,7 +80,7 @@
 
   let W = 0, H = 0;
   function size() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, (window.devicePixelRatio || 1) * (window.Desk?.zoom?.() || 1)); // big screens show the page larger
     W = canvas.clientWidth; H = Math.round(W * 0.6);
     canvas.style.height = `${H}px`;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
@@ -99,36 +99,37 @@
   }
 
   const fmt = (v) => v.toLocaleString('en-GB');
-  const ms = (v) => (v < 1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v)) + ' ms';
+  const ms = (v) => (v < 0.1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v)) + ' ms';
 
-  let running = false, onScreen = true, visible = true, raf = 0, avg = 0, lastT = 0, fps = 0, benching = false;
+  let running = false, onScreen = true, visible = true, raf = 0, spent = 0, steps = 0, frames = 0, told = 0, benching = false;
   function frame(t) {
     raf = 0;
     if (!running || !visible || benching) return;
     const t0 = performance.now();
     step();
-    const dt = performance.now() - t0;
-    avg = avg ? avg * 0.9 + dt * 0.1 : dt;
-    if (lastT) fps = fps ? fps * 0.9 + (1000 / (t - lastT)) * 0.1 : 1000 / (t - lastT);
-    lastT = t;
+    spent += performance.now() - t0; steps++; frames++;
     draw();
-    sMs.textContent = ms(avg);
-    sFps.textContent = Math.round(fps) || '–';
+    // four times a second, so they can be read. A clock that only ticks every 1 ms
+    // (Firefox) needs many steps for a true average, so older ones still count a little
+    if (!told) { told = t; frames = 0; } else if (t - told > 250) {
+      sMs.textContent = spent ? ms(spent / steps) : '–';
+      sFps.textContent = Math.round(frames * 1000 / (t - told));
+      told = t; frames = 0; spent *= 0.8; steps *= 0.8;
+    }
     raf = requestAnimationFrame(frame);
   }
   function setRunning(on) {
     running = on;
     btnRun.textContent = on ? 'pause' : 'run';
-    btnRun.setAttribute('aria-pressed', String(on));
-    lastT = 0;
+    told = 0;
     if (on && !raf) raf = requestAnimationFrame(frame);
   }
   function reset(count = Number(slider.value)) {
     alloc(count);
-    avg = 0; fps = 0;
+    spent = steps = 0;
     outN.textContent = fmt(n);
     sPairs.textContent = fmt(n * n);
-    sMs.textContent = '–'; sFps.textContent = '–';
+    if (!running) sMs.textContent = sFps.textContent = '–'; // while it runs the next numbers are a moment away, and dragging the slider would keep them blank
     draw();
   }
 
@@ -147,6 +148,7 @@
   btnBench.addEventListener('click', async () => {
     if (benching) return;
     benching = true;
+    const focused = document.activeElement; // switching a button off takes the focus from it
     // a new start in the middle would be overwritten when the bodies are put back
     btnBench.disabled = slider.disabled = btnReset.disabled = true;
     const keep = { n, px, py, pz, vx, vy, vz, ax, ay, az, mass };
@@ -173,7 +175,8 @@
     benchNote.textContent = `${fmt(last.size / first.size)}× the bodies took ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× as long in this browser. n² predicts ${fmt((last.size / first.size) ** 2)}×. Each size was run for about a tenth of a second and averaged.`;
     benching = false;
     btnBench.disabled = slider.disabled = btnReset.disabled = false;
-    if (running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
+    if (focused === btnBench && document.activeElement === document.body) btnBench.focus({ preventScroll: true });
+    if (running && !raf) { told = 0; raf = requestAnimationFrame(frame); }
   });
   function renderBars(results) {
     const max = Math.max(...results.map((r) => r.t), 1e-6);
@@ -194,15 +197,16 @@
   }
 
   // only burn CPU while the canvas is on screen and the tab is in front
-  new IntersectionObserver(([en]) => {
+  new IntersectionObserver((seen) => {
+    const en = seen.at(-1); // the newest: a busy page can get two at once
     onScreen = en.isIntersecting;
     if (en.intersectionRatio > 0.4) reached = true;
     visible = onScreen && !document.hidden;
-    if (visible && running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
+    if (visible && running && !raf) { told = 0; raf = requestAnimationFrame(frame); }
   }, { threshold: [0.05, 0.4] }).observe(canvas);
   document.addEventListener('visibilitychange', () => {
     visible = onScreen && !document.hidden;
-    if (visible && running && !raf) { lastT = 0; raf = requestAnimationFrame(frame); }
+    if (visible && running && !raf) { told = 0; raf = requestAnimationFrame(frame); }
   }, { signal: window.Desk?.page?.signal });
   new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== W) { size(); draw(); } }).observe(canvas);
 

@@ -81,21 +81,23 @@
     return { sat, decisions, tree: { up, deep, found: sat ? trying : [] } };
   }
 
-  let results = []; // per ratio: { ratio, mean, satFrac }
+  let results = []; // per ratio: { ratio, mean, satFrac, tree of the hardest one }
+  let at = null; // the ratio being pointed at
+  const L = 38, R = 38;
   function draw() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = Math.min(2, (devicePixelRatio || 1) * (window.Desk?.zoom?.() || 1)); // big screens show the page larger
     const W = canvas.clientWidth, H = Math.round(Math.min(320, Math.max(200, W * 0.45)));
     canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = `${H}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const cs = getComputedStyle(host);
     const accent = cs.getPropertyValue('--ac-dark').trim() || '#8fb4ff';
-    const muted = 'rgba(255,255,255,0.45)';
-    const L = 38, R = 38, T = 12, B = 38;
+    const muted = 'rgba(255,255,255,0.6)';
+    const T = 28, B = 38;
     const pw = W - L - R, ph = H - T - B;
     const x = (i) => L + (i + 0.5) * (pw / RATIOS.length);
     const max = Math.max(1, ...results.map((r) => r.mean));
-    ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillStyle = muted; ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(L, T + ph + 0.5); ctx.lineTo(W - R, T + ph + 0.5); ctx.stroke();
     ctx.textAlign = 'center';
@@ -104,36 +106,69 @@
     // bars: mean decisions
     const bw = Math.max(3, (pw / RATIOS.length) * 0.62);
     ctx.fillStyle = accent;
-    results.forEach((r, i) => { const h = (r.mean / max) * (ph - 14); ctx.fillRect(x(i) - bw / 2, T + ph - h, bw, h); });
+    results.forEach((r, i) => { const h = (r.mean / max) * (ph - 14); ctx.globalAlpha = at === null || at === i ? 1 : 0.45; ctx.fillRect(x(i) - bw / 2, T + ph - h, bw, h); });
+    ctx.globalAlpha = 1;
     // the known threshold
     const tx = L + ((4.26 - (RATIOS[0] - 0.125)) / (RATIOS[RATIOS.length - 1] - RATIOS[0] + 0.25)) * pw;
-    ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-    ctx.beginPath(); ctx.moveTo(tx, T + 14); ctx.lineTo(tx, T + ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(tx, T + 14); ctx.lineTo(tx, T + ph);
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.stroke(); // both lines have a black edge, or they are lost on the bars
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = muted; ctx.fillText('4.26', tx, T + 9);
     // line: fraction satisfiable
     if (results.length) {
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.beginPath();
       results.forEach((r, i) => { const y = T + ph - r.satFrac * (ph - 14); i ? ctx.lineTo(x(i), y) : ctx.moveTo(x(i), y); });
-      ctx.stroke();
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 4.5; ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = '#fff';
       results.forEach((r, i) => { ctx.beginPath(); ctx.arc(x(i), T + ph - r.satFrac * (ph - 14), 2, 0, 7); ctx.fill(); });
     }
     ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(results.length ? String(Math.round(max)) : '', 4, T + 22);
     ctx.textAlign = 'right'; ctx.fillText('100%', W - 4, T + 22); ctx.fillText('0%', W - 4, T + ph);
+    if (results[at]) {
+      const said = say(at), half = ctx.measureText(said).width / 2;
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(said, Math.max(half + 4, Math.min(W - half - 4, x(at))), 15);
+    }
   }
+
+  // point at a ratio, or step through them with the arrow keys: its numbers, and on a
+  // big screen the hardest search it had
+  const say = (i) => `${results[i].ratio.toFixed(2)}: ${Math.round(results[i].mean)} guesses, ${Math.round(results[i].satFrac * 100)}% solvable`;
+  let resting = 0, most = null; // most: the biggest search of the whole run
+  function point(i) {
+    if (!results[i]) i = null;
+    if (i === at) return;
+    at = i; draw();
+    canvas.setAttribute('aria-valuenow', i === null ? RATIOS[0] : RATIOS[i]);
+    canvas.setAttribute('aria-valuetext', i === null ? 'none' : say(i));
+    clearTimeout(resting);
+    if (document.documentElement.classList.contains('desk')) resting = setTimeout(() => { const tree = i === null ? !running && most?.tree : results[i]?.tree; if (tree) grow(tree); }, 160);
+  }
+  const under = (e) => { const b = canvas.getBoundingClientRect(), W = canvas.clientWidth; point(Math.max(0, Math.min(RATIOS.length - 1, Math.floor(((e.clientX - b.left) / b.width * W - L) / (W - L - R) * RATIOS.length)))); };
+  canvas.style.touchAction = 'pan-y'; // a finger can slide along it
+  canvas.addEventListener('pointermove', under);
+  canvas.addEventListener('click', under);
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') point(null); }); // a finger leaves when it lifts: what it chose stays
+  canvas.addEventListener('pointercancel', () => point(null)); // it was scrolling the page
+  canvas.addEventListener('blur', () => point(null));
+  canvas.addEventListener('keydown', (e) => {
+    const last = results.length - 1, by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    const to = by ? (at ?? (by > 0 ? -1 : last + 1)) + by : { Home: 0, End: last }[e.key];
+    if (to === undefined || last < 0 || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault(); point(Math.max(0, Math.min(last, to)));
+  });
 
   let running = false, token = 0;
   const signal = window.Desk?.page?.signal;
-  signal?.addEventListener('abort', () => { token++; }); // the page was closed: stop working
+  signal?.addEventListener('abort', () => { token++; clearTimeout(resting); }); // the page was closed: stop working
   document.addEventListener('colours', () => draw(), { signal });
+  const meaning = note.textContent, grow = (tree) => window.Dust?.remake?.('/research/p-vs-np/', { tree });
   async function run() {
     const my = ++token;
-    running = true; btn.textContent = 'stop'; results = [];
+    running = true; btn.textContent = 'stop'; results = []; most = null; point(null); note.textContent = meaning;
     const n = Number(selN.value);
     let solved = 0;
-    const t0 = performance.now();
-    let last = t0, shown = t0 - 500, drawing = 0, most = null; // most: the biggest search of the whole run
-    const grow = (tree) => { const a = performance.now(); window.Dust?.remake?.('/research/p-vs-np/', { tree }); shown = performance.now(); drawing += shown - a; };
+    let last = performance.now(), shown = last - 500, work = 0; // work: time spent solving, without the pauses and the drawing
     sPeak.textContent = sHalf.textContent = '–';
     for (const ratio of RATIOS) {
       const m = Math.round(ratio * n);
@@ -142,15 +177,17 @@
         const r = dpll(n, instance(n, m));
         if (!big || r.decisions > big.decisions) big = r;
         sum += r.decisions; sat += r.sat ? 1 : 0; solved++;
-        if (performance.now() - last > 12) { await new Promise((res) => setTimeout(res)); if (my !== token) return; last = performance.now(); } // let the page breathe
+        if (performance.now() - last > 12) { work += performance.now() - last; await new Promise((res) => setTimeout(res)); if (my !== token) return; last = performance.now(); } // let the page breathe
       }
-      results.push({ ratio, mean: sum / PER, satFrac: sat / PER });
+      work += performance.now() - last;
+      results.push({ ratio, mean: sum / PER, satFrac: sat / PER, tree: big.tree });
       draw();
       sCount.textContent = solved.toLocaleString('en-GB');
       if (!most || big.decisions > most.decisions) most = big;
-      if (document.documentElement.classList.contains('desk') && performance.now() - shown > 450) grow(big.tree);
+      if (document.documentElement.classList.contains('desk') && at === null && performance.now() - shown > 450) { grow(big.tree); shown = performance.now(); }
+      last = performance.now();
     }
-    grow(most.tree);
+    if (at === null) grow(most.tree);
     const peak = results.reduce((a, b) => (b.mean > a.mean ? b : a));
     // where the satisfiable fraction crosses one half
     let half = null;
@@ -160,7 +197,7 @@
     }
     sPeak.textContent = peak.ratio.toFixed(2);
     sHalf.textContent = half ? half.toFixed(2) : '–';
-    note.textContent = `${solved} random instances with ${n} variables, solved in ${((performance.now() - t0 - drawing) / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
+    note.textContent = `${solved} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
     running = false; btn.textContent = 'run it again';
   }
   btn.addEventListener('click', () => { if (running) { token++; running = false; btn.textContent = 'run it'; } else run(); });
@@ -174,6 +211,6 @@
   new ResizeObserver(draw).observe(canvas);
   draw();
   // start when it scrolls into view, once
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { threshold: 0.3 });
+  const io = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { io.disconnect(); run(); } }, { threshold: 0.3 });
   io.observe(host);
 })();

@@ -98,7 +98,7 @@
               <canvas aria-label="Dots moving under each other's gravity" role="img"></canvas>
               <div class="demo-row">
                 <label class="demo-field">bodies <input type="range" min="50" max="2000" step="50" value="300" data-n aria-label="Number of bodies"> <output data-n-out>300</output></label>
-                <button class="demo-btn" type="button" data-run aria-pressed="true">pause</button>
+                <button class="demo-btn" type="button" data-run>pause</button>
                 <button class="demo-btn" type="button" data-reset>new start</button>
               </div>
               <ul class="demo-stats" aria-live="off">
@@ -110,7 +110,7 @@
                 <button class="demo-btn is-primary" type="button" data-bench>time it at 100 → 1,600 bodies</button>
               </div>
               <div class="demo-bars" data-bars></div>
-              <p class="demo-note" data-bench-note>Each row doubles the bodies. If the cost really grows as n², each one should take about four times as long as the row above.</p>
+              <p class="demo-note" data-bench-note aria-live="polite">Each row doubles the bodies. If the cost really grows as n², each one should take about four times as long as the row above.</p>
             </div>
           </figure>
 

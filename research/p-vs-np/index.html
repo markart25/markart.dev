@@ -89,13 +89,14 @@
             instances at each ratio of clauses to variables, solves all of them, and counts
             how many times it had to guess. The tree made of dust is one of those searches:
             <span data-dust="forks">every fork is a guess</span>, for the hardest instance at the ratio being solved, and at
-            the end the hardest of the whole run.
+            the end the hardest of the whole run. On a big screen, pointing at a bar grows
+            that ratio’s hardest search.
           </p>
           <figure class="demo" id="sat-demo">
             <figcaption class="demo-head"><span><b>live</b> · random 3-SAT, DPLL</span><span>solved in your browser, not recorded</span></figcaption>
             <div class="demo-body">
-              <canvas role="img" aria-label="Bar chart: solver decisions against clause-to-variable ratio, with a line showing the share of satisfiable instances"></canvas>
-              <p class="demo-note">Bars: average number of guesses the solver made (left scale). White line: share of instances that had a solution (right scale). Dashed line: the known threshold, about 4.26.</p>
+              <canvas tabindex="0" role="slider" aria-valuemin="2" aria-valuemax="7" aria-valuenow="2" aria-valuetext="none" aria-label="Bar chart: solver decisions against clause-to-variable ratio, with a line showing the share of satisfiable instances. Arrow keys go through the ratios"></canvas>
+              <p class="demo-note">Bars: average number of guesses the solver made (left scale). White line: share of instances that had a solution (right scale). Dashed line: the known threshold, about 4.26. Point at a bar for its numbers.</p>
               <div class="demo-row">
                 <label class="demo-field">variables <select class="demo-input" data-n aria-label="Number of variables"><option>30</option><option selected>50</option><option>75</option></select></label>
                 <button class="demo-btn is-primary" type="button" data-run>run it</button>
@@ -105,7 +106,7 @@
                 <li><b data-half>–</b><span>ratio where half were solvable</span></li>
                 <li><b data-count>0</b><span>instances solved</span></li>
               </ul>
-              <p class="demo-note" data-note>Below the threshold almost every instance has a solution and it is found quickly. Above it almost none do, and the contradiction turns up quickly. The slow ones sit in between.</p>
+              <p class="demo-note" data-note aria-live="polite">Below the threshold almost every instance has a solution and it is found quickly. Above it almost none do, and the contradiction turns up quickly. The slow ones sit in between.</p>
             </div>
           </figure>
 

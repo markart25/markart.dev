@@ -24,8 +24,9 @@
   rows.push(['WebGL', safe(() => {
     const gl = document.createElement('canvas').getContext('webgl');
     if (!gl) return 'not available';
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    // Firefox names it straight away and warns about the extension, the others answer "WebKit WebGL"
+    const plain = gl.getParameter(gl.RENDERER), ext = /^WebKit/.test(plain) && gl.getExtension('WEBGL_debug_renderer_info');
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : plain;
   }), 'the name of your graphics card and driver']);
   rows.push(['fonts', safe(() => {
     const test = ['Arial', 'Helvetica', 'Times New Roman', 'Courier New', 'Verdana', 'Georgia', 'Comic Sans MS', 'Impact', 'Segoe UI', 'Roboto', 'Ubuntu', 'Noto Sans', 'DejaVu Sans', 'Liberation Sans', 'SF Pro Text', 'Menlo', 'Consolas', 'Cantarell'];
@@ -36,7 +37,7 @@
     return `${have.length} of ${test.length} tested: ${have.join(', ') || 'none'}`;
   }), 'which fonts are installed, found by measuring text']);
   rows.push(['screen', safe(() => `${screen.width}×${screen.height}, window ${innerWidth}×${innerHeight}, ${devicePixelRatio}× pixels, ${screen.colorDepth}-bit`), 'screen and window size']);
-  rows.push(['timezone', safe(() => `${Intl.DateTimeFormat().resolvedOptions().timeZone} (UTC${-new Date().getTimezoneOffset() / 60 >= 0 ? '+' : ''}${-new Date().getTimezoneOffset() / 60})`), 'where your clock says you are']);
+  rows.push(['timezone', safe(() => { const off = -new Date().getTimezoneOffset(), m = Math.abs(off); return `${Intl.DateTimeFormat().resolvedOptions().timeZone} (UTC${off < 0 ? '−' : '+'}${Math.floor(m / 60)}${m % 60 ? `:${String(m % 60).padStart(2, '0')}` : ''})`; }), 'where your clock says you are']);
   rows.push(['language', safe(() => (navigator.languages?.length ? navigator.languages.join(', ') : navigator.language)), 'your preferred languages, in order']);
   rows.push(['media', safe(() => {
     const v = document.createElement('video');
