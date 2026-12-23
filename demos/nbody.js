@@ -76,11 +76,13 @@
     if (dusted !== mass) { dusted = mass; Dust.remake('/research/nbody/', { masses: Array.from(mass) }); }
     Dust.bodies(px, py, pz, 0.039);
   }
-  window.Desk?.page?.signal.addEventListener('abort', () => { if (dusted) window.Dust.remake('/research/nbody/', { masses: null }); });
+  const signal = window.Desk?.page?.signal;
+  signal?.addEventListener('abort', () => { if (dusted) window.Dust.remake('/research/nbody/', { masses: null }); });
 
-  let W = 0, H = 0;
+  let W = 0, H = 0, dpr = 0;
+  const sharp = () => Math.min(2, (window.devicePixelRatio || 1) * (window.Desk?.zoom?.() || 1)); // big screens show the page larger
   function size() {
-    const dpr = Math.min(2, (window.devicePixelRatio || 1) * (window.Desk?.zoom?.() || 1)); // big screens show the page larger
+    dpr = sharp();
     W = canvas.clientWidth; H = Math.round(W * 0.6);
     canvas.style.height = `${H}px`;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
@@ -168,8 +170,10 @@
       results.push({ size, t: (t1 - t0) / reps });
       renderBars(results);
       await new Promise((r) => setTimeout(r, 30));
+      if (signal?.aborted) return; // the page was closed
     }
     ({ n, px, py, pz, vx, vy, vz, ax, ay, az, mass } = keep);
+    draw(); // the window may have changed in the meantime
     const first = results[0], last = results[results.length - 1];
     const ratio = last.t / Math.max(first.t, 1e-6);
     benchNote.textContent = `${fmt(last.size / first.size)}× the bodies took ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× as long in this browser. n² predicts ${fmt((last.size / first.size) ** 2)}×. Each size was run for about a tenth of a second and averaged.`;
@@ -207,8 +211,11 @@
   document.addEventListener('visibilitychange', () => {
     visible = onScreen && !document.hidden;
     if (visible && running && !raf) { told = 0; raf = requestAnimationFrame(frame); }
-  }, { signal: window.Desk?.page?.signal });
-  new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== W) { size(); draw(); } }).observe(canvas);
+  }, { signal });
+  // zooming the browser can change how sharp it has to be and not its width
+  const fit = () => { const w = canvas.clientWidth; if (w && (w !== W || sharp() !== dpr)) { size(); if (!benching) draw(); } };
+  new ResizeObserver(fit).observe(canvas);
+  addEventListener('resize', fit, { signal });
 
   size();
   reset();

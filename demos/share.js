@@ -29,8 +29,11 @@ window.Share = (() => {
     row.appendChild(btn);
     return btn;
   }
-  // a shared link names its demo in the hash: scroll there once the page has settled
+  // a shared link names its demo in the hash: scroll there once the page has settled, unless the reader has moved on
+  let moved = false;
+  for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { moved = true; }, { once: true, passive: true });
   if (location.hash && [...params.keys()].some((k) => k !== 'wall')) addEventListener('load', () => setTimeout(() => {
+    if (moved) return;
     const demo = document.getElementById(location.hash.slice(1));
     demo?.scrollIntoView({ block: demo.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
   }, 600));

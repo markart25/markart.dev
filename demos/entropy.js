@@ -87,7 +87,9 @@
     const frag = document.createDocumentFragment();
     let i = 0;
     const MAX = 4000; // keep the DOM small on a pasted chapter
-    for (const ch of letters(text.slice(0, MAX))) {
+    const shown = letters(text.slice(0, MAX));
+    if (text.length > MAX) shown.pop(); // the cut can go through an emoji
+    for (const ch of shown) {
       if (i >= MAX) break;
       const len = enc.encode(ch).length;
       let bits = 0;
@@ -112,7 +114,7 @@
   function pour() {
     window.Dust?.remake?.('/research/shannon-entropy/', { bits: last && last.h2 });
   }
-  window.Desk?.page?.signal.addEventListener('abort', () => window.Dust?.remake?.('/research/shannon-entropy/', { bits: null }));
+  window.Desk?.page?.signal.addEventListener('abort', () => { clearTimeout(p); window.Dust?.remake?.('/research/shannon-entropy/', { bits: null }); }); // and not poured after that
 
   let t = 0, p = 0;
   box.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 80); clearTimeout(p); p = setTimeout(pour, 350); });

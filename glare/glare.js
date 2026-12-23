@@ -28,6 +28,7 @@
     host.querySelectorAll('.demo-btn').forEach((b) => { b.disabled = true; });
     return;
   }
+  if (signal?.aborted) return; // closed while the eye was still on its way
 
   const seed = crypto.getRandomValues(new Uint32Array(2));
   x.glare_init(seed[0], seed[1], 0);
@@ -42,10 +43,11 @@
   let cols = 0, rows = 0, W = 0, H = 0, image = null, px = null, glyphs = new Map();
   const stamp = document.createElement('canvas');
   const sctx = stamp.getContext('2d', { willReadFrequently: true });
+  const sharp = () => Math.min(2, (window.devicePixelRatio || 1) * (window.Desk?.zoom?.() || 1));
   function layout() {
     const width = canvas.clientWidth;
     if (!width) return;
-    const dpr = Math.min(2, (window.devicePixelRatio || 1) * (window.Desk?.zoom?.() || 1));
+    const dpr = sharp();
     // small cells = more detail, the same as zooming a terminal out
     W = Math.max(4, Math.round((width < 480 ? 4.2 : 5) * dpr));
     H = W * 2;
@@ -143,7 +145,7 @@
     x.glare_mouse(c, r, t);
     if (e.button === 2) x.glare_blink(t);
     else if (e.button === 0 && e.pointerType === 'mouse') { x.glare_rage_held(1); canvas.setPointerCapture(e.pointerId); }
-    else if (e.button === 0) hold = setTimeout(() => x.glare_rage_held(1), 300); // a finger that stays: a quick one is a look or a scroll
+    else if (e.button === 0) { clearTimeout(hold); hold = setTimeout(() => x.glare_rage_held(1), 300); } // a finger that stays: a quick one is a look or a scroll
   });
   let hold = 0;
   const calm = () => { clearTimeout(hold); x.glare_rage_held(0); };
@@ -218,14 +220,18 @@
     act(name);
   });
 
-  new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; visible = onScreen && !document.hidden; kick(); }, { threshold: 0.05 }).observe(canvas);
+  new IntersectionObserver((seen) => { onScreen = seen.at(-1).isIntersecting; visible = onScreen && !document.hidden; kick(); }, { threshold: 0.05 }).observe(canvas);
   document.addEventListener('visibilitychange', () => { visible = onScreen && !document.hidden; kick(); }, { signal });
-  let lastW = 0;
-  new ResizeObserver(() => { const w = canvas.clientWidth; if (w && w !== lastW) { lastW = w; layout(); if (!running) draw(true); } }).observe(canvas);
+  // zooming the browser can change how sharp it has to be and not its width. Drawn at once: a new size empties the canvas
+  let lastW = 0, lastSharp = 0;
+  const fit = () => { const w = canvas.clientWidth; if (w && (w !== lastW || sharp() !== lastSharp)) { lastW = w; lastSharp = sharp(); layout(); draw(true); } };
+  new ResizeObserver(fit).observe(canvas);
+  addEventListener('resize', fit, { signal });
 
   layout();
-  lastW = canvas.clientWidth;
+  lastW = canvas.clientWidth; lastSharp = sharp();
   await (document.fonts?.load?.('500 10px "JetBrains Mono"').catch(() => {}));
+  glyphs = new Map(); // it may have been moving already, in whatever font there was
   status.hidden = true;
   host.classList.add('is-ready');
   setRunning(running);

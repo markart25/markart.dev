@@ -56,6 +56,7 @@
     heat.textContent = ''; $('hex').textContent = ''; $('note').textContent = '';
     add(chars[0]);
 
+    status.setAttribute('aria-busy', 'true'); // the counting is for the eye: a screen reader gets the result
     const reader = model.reader(), enc = model.encoder();
     let p = reader.push(ids[0]), ideal = 0, last = performance.now();
     for (let i = 1; i < ids.length; i++) {
@@ -81,6 +82,7 @@
     if (mine !== run) return;
     $('gzip').textContent = gz == null ? 'n/a' : `${gz} B`;
     $('hex').textContent = `the ${bytes} byte${bytes > 1 ? 's' : ''}: ${packed.join(' ')}`;
+    status.removeAttribute('aria-busy');
     status.textContent = `${ids.length} characters · ${bits.length} bits out`;
     sent = { packed, first: ids[0], length: ids.length, was: chars.join('') };
     $('match').textContent = ''; $('back').hidden = false;
@@ -107,6 +109,7 @@
       await new Promise((r) => setTimeout(r, 12)); // slow enough to watch
       if (mine !== run) return;
     }
+    heat.style.minHeight = '';
     said.textContent = out === was ? `${packed.length} byte${packed.length > 1 ? 's' : ''} in, the same ${length} characters out` : 'that is not the same text';
   });
   // a shared link carries the text (it is in the link itself, not stored anywhere)
