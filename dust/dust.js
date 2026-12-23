@@ -273,7 +273,7 @@
   const SOLID = new Set(['about', '/dice-bot/', '/tennis/', '/handheld-gps/', '/solutions/']); // seen from the front: what is behind is fainter
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const FROM_WALL = ['hello', 'contact', '/wallpapers/'];
-  const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.95, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const SIZE = { '/facial-sentiment/': 0.84, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
