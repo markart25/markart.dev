@@ -568,7 +568,8 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 /* ---------- /solutions/ ---------- */
 .sol-stats { margin: 1.5rem 0 0.5rem !important; }
 .sol-stats b { font-variant-numeric: normal; }
-.sol { border-top: 1px solid var(--border); }
+.sol { border-top: 1px solid var(--border); scroll-margin-top: 1.4rem; }
+html:not(.desk) .sol { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .sol summary { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; cursor: pointer; list-style: none; }
 .sol summary::-webkit-details-marker { display: none; }
 .sol summary:hover .sol-title { color: var(--accent); }
@@ -577,7 +578,8 @@ html:not(.desk) .demo { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .sol[open] .sol-title::before { content: "–"; }
 .sol-meta { color: var(--muted-soft); font-size: 0.875rem; white-space: nowrap; }
 .sol-body { padding: 0 0 1rem 1.1em; }
-.sol-link { display: inline-block; margin-bottom: 0.5rem; font-size: 0.875rem; }
+.sol-link { display: inline-block; margin: 0 1.2rem 0.5rem 0; font-size: 0.875rem; }
+.sol-body .pre-wrap { margin: 0; }
 .sol-code { margin: 0; font-size: 0.78125rem; white-space: pre; tab-size: 4; }
 
 /* ---------- /resources/: a real debate, a real expanded prompt ---------- */

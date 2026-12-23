@@ -93,7 +93,7 @@ async function linesOf(repo, c) {
   return lineCache[c.sha];
 }
 for (const r of repos) {
-  const commits = r.size === 0 ? [] : await all(`repos/${r.full_name}/commits?author=${USER}`);
+  const commits = await all(`repos/${r.full_name}/commits?author=${USER}`); // an empty repo answers 409, see gh(); its size says 0 for a new small one too
   let mine = 0;
   for (const c of commits) {
     if (seen.has(c.sha)) continue; // forks and mirrors can share history

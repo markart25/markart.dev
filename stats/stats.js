@@ -28,9 +28,10 @@
     const r = mark.getBoundingClientRect();
     tip.textContent = target.dataset.tip;
     const x = mark.classList.contains('hc-bar') ? r.right : r.left + r.width / 2;
-    const half = tip.offsetWidth / 2 + 8; // keep the whole tip on screen
-    tip.style.left = `${Math.min(innerWidth - half, Math.max(half, x))}px`;
-    tip.style.top = `${r.top}px`;
+    const half = tip.getBoundingClientRect().width / 2 + 8; // keep the whole tip on screen
+    const z = window.Desk?.zoom?.() || 1; // big screens show it larger, see style.css
+    tip.style.left = `${Math.min(innerWidth - half, Math.max(half, x)) / z}px`;
+    tip.style.top = `${r.top / z}px`;
     tip.classList.add('on');
   };
   document.addEventListener('pointerover', (e) => {
@@ -88,9 +89,9 @@
       col.appendChild(el('div', 'vc-bar'));
       plot.appendChild(col);
     });
-    const x = el('div', 'vc-x'), year = Math.max(0, data.findLastIndex((d) => d.tick2));
+    const x = el('div', 'vc-x'), last = data.findLastIndex((d) => d.tick);
     data.forEach((d, i) => {
-      const t = el('span', (i - year) % 2 ? 'alt' : null, d.tick || ''); // every other one, on a narrow phone
+      const t = el('span', (last - i) % 2 ? 'alt' : null, d.tick || ''); // every other one, on a narrow phone, and always the newest
       if (d.tick2) t.appendChild(el('small', null, d.tick2)); // a year under the month where it changes
       x.appendChild(t);
     });
@@ -99,7 +100,7 @@
   }
 
   /* ---------- bar rows ---------- */
-  function rows(host, data, { label, valueText, head }) {
+  function rows(host, data, { label, valueText, head, table }) {
     if (!host) return;
     const max = Math.max(0, ...data.map((d) => d.value));
     host.setAttribute('role', 'img');
@@ -116,7 +117,7 @@
       r.append(track, el('span', 'hc-val', valueText(d)));
       host.appendChild(r);
     });
-    tableView(host, head, data.map((d) => [d.name, valueText(d)]));
+    tableView(host, head, table);
   }
 
   const ukDate = (iso, withYear) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'Europe/London' });
@@ -134,12 +135,19 @@
   if (days.length) {
     // a day counts if either file has something on it, as on the home page
     const on = [...new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(stats?.commits?.byDay || {})])].sort();
-    let best = 0, run = 0;
-    on.forEach((d, i) => { run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1; best = Math.max(best, run); });
-    $('st-streak').textContent = fmt(best);
+    let best = 0, run = 0, end = 0;
+    on.forEach((d, i) => { run = i && Date.parse(d) - Date.parse(on[i - 1]) === 864e5 ? run + 1 : 1; if (run > best) { best = run; end = i; } });
+    $('st-streak').textContent = `${fmt(best)} day${best === 1 ? '' : 's'}`;
+    const streak = on.slice(end - best + 1, end + 1);
+    if (best > 1) {
+      const span = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', ...(streak.at(-1) < `${thisYear}` ? { year: 'numeric' } : {}), timeZone: 'UTC' }).formatRange(new Date(streak[0]), new Date(streak.at(-1))).replace(/^(\d+)\s*–\s*(?=\d)/, '$1–');
+      $('st-streak-lbl').append(',', el('br'), span);
+      $('st-streak').parentElement.dataset.dust = streak.join(' ');
+    }
   }
   if (stats) {
     $('st-commits').textContent = fmt(stats.commits.total);
+    if (stats.commits.first) $('st-commits-lbl').textContent = `commits since ${new Date(stats.commits.first).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'Europe/London' })}`;
     $('st-repos').textContent = fmt(stats.repos.filter((r) => !r.fork).length);
     // what changed since this browser was last here (Desk.since, see desk.js)
     const since = window.Desk?.since;
@@ -167,24 +175,30 @@
   if (stats) {
     const h = stats.commits.byHour;
     const pad = (n) => String(n).padStart(2, '0');
-    columns($('hour-chart'), h.map((v, i) => ({
+    const hours = h.map((v, i) => ({
       value: v,
       dust: daysWith((c) => Number(c[2].slice(0, 2)) === i),
       long: `${pad(i)}:00–${pad((i + 1) % 24)}:00`,
       tick: i % 6 === 0 ? pad(i) : '',
-    })), { label: 'Commits by hour of the day, UK time', unit: 'commits' });
+    }));
+    columns($('hour-chart'), hours, { label: 'Commits by hour of the day, UK time', unit: 'commits' });
     const peakH = h.indexOf(Math.max(...h));
     $('hour-note').textContent = `most between ${pad(peakH)}:00 and ${pad((peakH + 1) % 24)}:00`;
+    $('hour-note').dataset.dust = hours[peakH].dust.join(' ');
 
     const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const w = stats.commits.byWeekday;
     const wTotal = w.reduce((a, b) => a + b, 0) || 1;
-    rows($('dow-chart'), w.map((v, i) => ({
+    const share = (v) => `${Math.round((v / wTotal) * 100)}%`;
+    const week = w.map((v, i) => ({
       name: names[i].slice(0, 3), value: v,
       dust: daysWith((c, day) => (new Date(`${day}T12:00Z`).getUTCDay() + 6) % 7 === i),
-      tip: `${names[i]} · ${fmt(v)} commit${v === 1 ? '' : 's'} (${Math.round((v / wTotal) * 100)}%)`,
-    })), { label: 'Commits by day of the week', valueText: (d) => fmt(d.value), head: ['day', 'commits'] });
-    $('dow-note').textContent = `${names[w.indexOf(Math.max(...w))]}s are the busiest`;
+      tip: `${names[i]} · ${fmt(v)} commit${v === 1 ? '' : 's'} (${share(v)})`,
+    }));
+    rows($('dow-chart'), week, { label: 'Commits by day of the week', valueText: (d) => fmt(d.value), head: ['day', 'commits', 'share'], table: w.map((v, i) => [names[i], fmt(v), share(v)]) });
+    const top = w.indexOf(Math.max(...w));
+    $('dow-note').textContent = `${names[top]}s are the busiest`;
+    $('dow-note').dataset.dust = week[top].dust.join(' ');
   }
 
   /* ---------- contributions by month ---------- */
@@ -196,18 +210,26 @@
     }
     const data = [...months].map(([k, v], i) => {
       const dt = new Date(`${k}-15T12:00:00Z`);
+      const has = days.filter((d) => d.date.startsWith(k)).map((d) => Number(d.date.slice(8))), a = has[0], b = has.at(-1);
+      const cut = has.length < new Date(Date.UTC(k.slice(0, 4), k.slice(5), 0)).getUTCDate(); // the days it has aren't the whole month
       return {
+        cut,
         value: v,
         dust: days.filter((d) => d.count && d.date.startsWith(k)).map((d) => d.date),
-        long: dt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+        long: (cut ? `${a === b ? a : `${a}–${b}`} ` : '') + dt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
         tick: dt.toLocaleDateString('en-GB', { month: 'short' }).slice(0, 3),
         tick2: i === 0 || k.endsWith('-01') ? `’${k.slice(2, 4)}` : '',
       };
     });
     columns($('month-chart'), data, { label: 'Contributions by month', unit: 'contributions' });
+    const cut = [data[0].cut && 'first', data.at(-1).cut && 'last'].filter(Boolean);
+    $('month-cap').textContent = `last 12 months${cut.length ? `, the ${cut.join(' and ')} ${cut[1] ? 'are' : 'is'} partial` : ''}`;
     let busiest = days[0];
     for (const d of days) if (d.count > busiest.count) busiest = d;
-    if (busiest?.count) $('month-note').textContent = `busiest day: ${dateFor(busiest.date)}, ${fmt(busiest.count)}`;
+    if (busiest?.count) {
+      $('month-note').textContent = `busiest day: ${dateFor(busiest.date)}, with ${fmt(busiest.count)}`;
+      $('month-note').dataset.dust = busiest.date;
+    }
   }
 
   /* ---------- languages ---------- */
@@ -221,9 +243,11 @@
         list: rest.map((l) => l.name).join(', '),
       });
     }
-    const pct = (d) => (d.value >= 0.095 ? `${Math.round(d.value * 100)}%` : `${(d.value * 100).toFixed(1)}%`);
-    data.forEach((d) => { d.tip = `${d.list || d.name} · ${pct(d)} · ${fmt(Math.round(d.bytes / 1024))} KB`; });
-    rows($('lang-chart'), data, { label: 'Languages by share of code', valueText: pct, head: ['language', 'share'] });
+    const pct = (v) => (v >= 0.095 ? `${Math.round(v * 100)}%` : v < 0.0005 ? '<0.1%' : `${(v * 100).toFixed(1)}%`);
+    const kb = (b) => `${b < 10240 ? (b / 1024).toFixed(1) : fmt(Math.round(b / 1024))} KB`;
+    data.forEach((d) => { d.tip = `${d.list || d.name} · ${pct(d.value)} · ${kb(d.bytes)}`; });
+    // the table names what "other" is made of
+    rows($('lang-chart'), data, { label: 'Languages by share of code', valueText: (d) => pct(d.value), head: ['language', 'share', 'size'], table: stats.languages.map((l) => [l.name, pct(l.share), kb(l.bytes)]) });
   }
 
   /* ---------- repos ---------- */
@@ -260,7 +284,7 @@
   /* ---------- merged upstream ---------- */
   if (stats) {
     const ul = $('upstream-list');
-    stats.upstream.forEach((p) => {
+    [...stats.upstream].sort((a, b) => (a.merged < b.merged ? 1 : -1)).forEach((p) => {
       const li = el('li');
       const head = el('span', 'up-head');
       const a = el('a', null, `${p.repo} #${p.number}`);
