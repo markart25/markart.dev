@@ -23,6 +23,14 @@
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=44">
   <script src="/theme.js?v=21"></script>
+  <style>
+    /* only this page: the tool on the left, what it is for on the right. On a narrow phone it stays a plain list */
+    @media (min-width: 35em) {
+      .uses ul { list-style: none; padding: 0; }
+      .uses li { margin: 0; padding: 0.35rem 0 0.35rem 13rem; border-top: 1px solid var(--border); line-height: 1.5; }
+      .uses li > strong { float: left; width: 12.5rem; margin-left: -13rem; }
+    }
+  </style>
 </head>
 <body class="sub" data-ws="elsewhere">
 
@@ -59,7 +67,7 @@
       <div class="doc">
 
 
-        <article>
+        <article class="uses">
           <h1>uses</h1>
           <p class="meta">Software I reach for every day</p>
 
@@ -70,12 +78,12 @@
 
           <h2>OS &amp; window managers</h2>
           <ul>
-            <li><strong>Arch Linux:</strong> main OS on the HP Envy</li>
+            <li><strong>Arch Linux:</strong> main OS on the <a href="/devices/#main-laptop">HP Envy</a></li>
             <li><strong>Hyprland:</strong> primary compositor, config in Lua</li>
             <li><strong>bspwm + sxhkd:</strong> secondary X11 setup, all plain-text config</li>
             <li><strong>vxwm:</strong> dwm fork, also runs on the MacBook</li>
-            <li><strong>Gentoo + KDE Plasma:</strong> on the MacBook Air</li>
-            <li><strong>Debian + Docker:</strong> home lab server</li>
+            <li><strong>Gentoo + KDE Plasma:</strong> on the <a href="/devices/#macbook-air">MacBook Air</a></li>
+            <li><strong>Debian + Docker:</strong> <a href="/homeserver/">home lab server</a></li>
           </ul>
 
           <h2>Terminal &amp; shell</h2>
@@ -106,7 +114,7 @@
           <ul>
             <li><strong>Rust, C++, Python:</strong> what I write most</li>
             <li><strong>Git + GitHub:</strong> everything ends up on <a href="https://github.com/markart25">markart25</a></li>
-            <li><strong>AUR:</strong> publishing my own Arch packages</li>
+            <li><strong>AUR:</strong> publishing <a href="/mste/">my own Arch packages</a></li>
           </ul>
 
           <h2>Home lab</h2>
