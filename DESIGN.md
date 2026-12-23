@@ -41,6 +41,7 @@ There's no build step: plain HTML, `style.css` (shared), `home.css` (home only),
 - **JetBrains Mono** only for what really is a terminal, code or a path. It is not decoration.
 - Text sizes are in `rem` and switch points in `em`, never `px`, so the site follows the text size set in the visitor's browser (16 px unless they changed it). Columns that hold labels are in `rem` too.
 - Nothing above a heading: no small labels in capitals, no numbers, no `//`.
+- Marks: curly quotes and apostrophes in running text (code and terminals keep straight ones), `&nbsp;` between a number and its unit. Headings balance their lines, and `text-wrap: pretty` keeps a last word from standing alone.
 
 ## Layout
 

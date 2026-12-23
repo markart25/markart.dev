@@ -213,7 +213,7 @@ function initMailForm(root) {
     window.Desk?.notify?.({
       app: 'mail',
       title: 'opening your mail app',
-      body: copied ? 'your message is too long to hand over, so it’s copied: paste it in.' : `nothing happened? email ${to} directly, it's copyable on this page.`,
+      body: copied ? 'your message is too long to hand over, so it’s copied: paste it in.' : `nothing happened? email ${to} directly, it’s copyable on this page.`,
       timeout: copied ? 9000 : 5200,
     });
     if (!body || !navigator.clipboard) return;

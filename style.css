@@ -271,6 +271,7 @@ article li { margin-bottom: 0.4rem; }
 article li::marker { color: var(--accent); }
 article strong, article b { font-weight: 650; }
 article a { font-weight: 500; }
+:where(article :not(.demo, .demo *)):is(p, li, dd, th, td, figcaption), .callout { text-wrap: pretty; } /* no last word on a line of its own. Not in demos: their words change, and lines would hop */
 /* links that leave the site. Not on pictures, or the commit lists where every row is one */
 article a[href^="http"]:not([href*="//markart.dev"], :has(img), .clog a)::after { content: "\a0↗\fe0e"; content: "\a0↗\fe0e" / ""; font-size: 0.82em; font-weight: 400; }
 article blockquote { margin: 1.5rem 0; padding: 0.9rem 1.2rem; border-radius: var(--radius); background: var(--surface); }
@@ -617,7 +618,7 @@ html:not(.desk) .sol { scroll-margin-top: calc(var(--bar-h) + 1rem); }
 .db-report > :last-child { margin-bottom: 0; }
 .db-k { margin: 1.1rem 0 0.2rem; color: var(--accent); font-weight: 600; font-size: 0.90625rem; }
 .db-k:first-child { margin-top: 0; }
-.db-prop { margin: 0; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.03em; line-height: 1.25; }
+.db-prop { margin: 0; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.03em; line-height: 1.25; text-wrap: balance; }
 .db-full { margin: 1.2rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .db-full > summary { cursor: pointer; padding: 0.75rem 0; font-weight: 500; }
 .db-full > summary:hover { color: var(--accent); }

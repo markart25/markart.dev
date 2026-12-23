@@ -40,7 +40,6 @@
     .ls-test canvas { max-width: 30rem; margin-inline: auto; }
     /* settings and commands in the tables never break mid-word */
     .compare-table th code, #settings td:first-child code, li[data-dust] code { white-space: nowrap; }
-    .compare-table table { width: 100%; border-collapse: collapse; }
     /* on phones a setting and its default share a line, with what it does under them */
     @media (max-width: 35em) {
       #settings tr { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 0.6rem 0; border-top: 1px solid var(--border); }
@@ -267,8 +266,8 @@
                 <tbody>
                   <tr><th scope="row">Raspberry Pi 3B</th><td>Other Pis with the 40-pin header should work too.</td></tr>
                   <tr><th scope="row">3.5" 480×320 SPI display</th><td>ILI9486 display driver and XPT2046 touch: the common “3.5inch RPi LCD” type that plugs onto the GPIO pins.</td></tr>
-                  <tr><th scope="row">microSD card</th><td>8 GB or more, with Raspberry Pi OS Lite (64-bit).</td></tr>
-                  <tr><th scope="row">Power supply</th><td>5 V 2.5 A micro-USB. A right-angle cable makes the rack mount much easier.</td></tr>
+                  <tr><th scope="row">microSD card</th><td>8&nbsp;GB or more, with Raspberry Pi OS Lite (64-bit).</td></tr>
+                  <tr><th scope="row">Power supply</th><td>5&nbsp;V 2.5&nbsp;A micro-USB. A right-angle cable makes the rack mount much easier.</td></tr>
                   <tr><th scope="row">Network</th><td>Ethernet (recommended) or Wi-Fi.</td></tr>
                 </tbody>
               </table>
@@ -295,7 +294,7 @@ dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,
             <p>
               The repo’s <code>case/</code> folder has a 1U panel for 10-inch racks. The
               ears and mounting slots are standard 1U, and the screen sits in a tab that
-              sticks up about 28 mm above the 1U. It is designed for the top slot of a
+              sticks up about 28&nbsp;mm above the 1U. It is designed for the top slot of a
               rack, where there is nothing above it.
             </p>
             <figure class="screenshot ls-case" data-dust="panel">
@@ -314,13 +313,13 @@ dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,
               </table>
             </div>
             <ul>
-              <li><strong>Printing:</strong> both files are already oriented. The panel prints front face down for a clean front, with no supports. It is 254 mm long, so the bed has to be at least that size. PLA or PETG, 0.2 mm layers, 3–4 walls, 20–30% infill.</li>
-              <li><strong>Screws:</strong> four M2.5 × 6 mm hold the Pi to the carrier, and four M3 × 10 mm hold the carrier to the panel. Both kinds cut their own thread in the plastic.</li>
+              <li><strong>Printing:</strong> both files are already oriented. The panel prints front face down for a clean front, with no supports. It is 254&nbsp;mm long, so the bed has to be at least that size. PLA or PETG, 0.2&nbsp;mm layers, 3–4 walls, 20–30% infill.</li>
+              <li><strong>Screws:</strong> four M2.5&nbsp;×&nbsp;6&nbsp;mm hold the Pi to the carrier, and four M3&nbsp;×&nbsp;10&nbsp;mm hold the carrier to the panel. Both kinds cut their own thread in the plastic.</li>
               <li><strong>Assembly:</strong> screw the Pi to the carrier before plugging the screen on, then hold the stack against the back of the panel and screw the carrier to the four posts from behind. Ethernet exits to the right and power exits downwards.</li>
             </ul>
             <div class="callout warn">
               <p>
-                The posts are sized for a 19 mm stack, measured from the front of the
+                The posts are sized for a 19&nbsp;mm stack, measured from the front of the
                 screen glass to the back of the Pi’s circuit board. If your screen and
                 header are thicker, the carrier will press the screen into the panel.
                 Check before tightening, and add washers if you need to.

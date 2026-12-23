@@ -26,10 +26,7 @@
 
   <style>
     /* only this page (prefix: hg-) */
-    .hg-table { width: 100%; margin: 1rem 0 1.5rem; border-collapse: collapse; font-size: 0.9375rem; }
-    .hg-table :is(th, td) { padding: 0.5rem 1rem 0.5rem 0; border-top: 1px solid var(--border); text-align: left; vertical-align: top; font-weight: 400; }
-    .hg-table thead th { border-top: 0; color: var(--muted-soft); font-size: 0.84375rem; }
-    .hg-table .hg-part { font-weight: 600; }
+    .hg-table td:first-child { color: var(--text); font-weight: 600; }
     @media (min-width: 45.0625em) { .hg-table th:first-child { width: 13.4rem; } } /* the longest part on one line, and both tables in step */
     .hg-pin { color: var(--accent); font-family: var(--font-mono); font-size: 0.84375rem; white-space: nowrap; }
     .hg-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.9rem, 1fr)); gap: 1rem; margin: 1.2rem 0 1.6rem; padding: 0; list-style: none; counter-reset: hg-mode; }
@@ -114,14 +111,14 @@
           <h2>Hardware</h2>
           <p>
             One MCU, one GNSS receiver, one display, one button, and a protoboard that
-            holds it all. The original plan used the XIAO ESP32-C6, but it was out of
+            holds it all. The original plan used the XIAO <span class="nw">ESP32-C6</span>, but it was out of
             stock, so I switched to the C3 and re-checked the pinout against Seeed's
             docs.
           </p>
-          <table class="hg-table" aria-label="Bill of materials">
+          <table class="compare-table hg-table" aria-label="Bill of materials">
             <thead><tr><th>Part</th><th>What it does</th></tr></thead>
             <tbody>
-              <tr><td class="hg-part">Seeed XIAO ESP32-C3</td><td>Single-core RISC-V @ 160 MHz, with u.FL external antenna.</td></tr>
+              <tr><td class="hg-part">Seeed XIAO ESP32-C3</td><td>Single-core RISC-V @ 160&nbsp;MHz, with u.FL external antenna.</td></tr>
               <tr data-dust="satellites"><td class="hg-part">Grove Air530 GNSS module</td><td>Multi-constellation: GPS, BeiDou, GLONASS and Galileo, plus the regional QZSS. UART @ 9600 baud.</td></tr>
               <tr><td class="hg-part">Waveshare LCD1602 RGB</td><td>16×2 character display over I2C with an RGB backlight.</td></tr>
               <tr><td class="hg-part">ProtoMate for XIAO</td><td>Breadboard-style soldering protoboard everything sits on.</td></tr>
@@ -135,7 +132,7 @@
             Final pinout, after a couple of false starts. The GPS runs RX-only on
             <code>Serial1</code> because the module only needs to send data to the MCU.
           </p>
-          <table class="hg-table" aria-label="Final wiring">
+          <table class="compare-table hg-table" aria-label="Final wiring">
             <thead><tr><th>Line</th><th>XIAO pin</th></tr></thead>
             <tbody>
               <tr><td>GPS TX → MCU RX</td><td><span class="hg-pin">D3</span> (RX-only <code>Serial1</code>)</td></tr>
@@ -163,7 +160,7 @@
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer" data-dust="satellites summit"><span class="sd-label">TinyGPS++ parser</span><span class="sd-note">lat · long · alt · speed · fix · sat count</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">Mode state machine</span><span class="sd-note">short press cycles · long press ≈ 600 ms sets colour</span></div>
+            <div class="sd-layer"><span class="sd-label">Mode state machine</span><span class="sd-note">short press cycles · long press ≈&nbsp;600&nbsp;ms sets colour</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
             <div class="sd-layer"><span class="sd-label">Waveshare LCD1602RGB (I2C)</span><span class="sd-note">16×2 chars · snprintf padding, no flicker</span></div>
           </div>
@@ -187,7 +184,7 @@
             </div>
           </figure>
           <p>
-            A long press (~600 ms) cycles the backlight — blue → amber → green →
+            A long press (~600&nbsp;ms) cycles the backlight — blue → amber → green →
             magenta → white — the moment the hold threshold crosses, so releasing
             doesn't also count as a short press. Before the GPS has a fix every mode
             shows a clear status instead of garbage.
@@ -270,13 +267,13 @@
           <ul>
             <li>
               <strong>Portable power.</strong> 2×AA holder → on/off switch on the positive
-              line → <strong>MT3608</strong> boost converter tuned to 5.0 V with a
+              line → <strong>MT3608</strong> boost converter tuned to 5.0&nbsp;V with a
               multimeter <em>before</em> wiring it to the board. AAs over a power bank
               so one physical switch kills power.
             </li>
             <li>
               <strong>Enclosure.</strong> 3D-printed case designed in
-              <strong>Onshape</strong>, sized around the protoboard, LCD (~80×36 mm PCB)
+              <strong>Onshape</strong>, sized around the protoboard, LCD (~80×36&nbsp;mm PCB)
               and GPS module.
             </li>
             <li>SD-card track logging, eventually.</li>
