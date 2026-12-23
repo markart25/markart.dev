@@ -829,7 +829,7 @@
     const pattern = () => { try { return flags.includes('F') ? null : new RegExp(same(q).replace(/\\\|/g, '|'), exact ? 'g' : 'gi'); } catch { return null; } };
     if (!q) return line('usage: grep <words>   (searches every page; -c counts per page)', 'dim');
     if (piped != null) {
-      const re = pattern(), found = piped.split('\n').filter((l) => (low(l).includes(low(q)) || (re && same(l).search(re) >= 0)) !== flags.includes('v'));
+      const re = pattern(), found = piped.split('\n').filter((l) => (low(l).includes(low(q)) || !!re && same(l).search(re) >= 0) !== flags.includes('v'));
       failed = !found.length; // for || and &&, like the real one
       if (flags.includes('c')) return line(`${found.length}`);
       say(found);
