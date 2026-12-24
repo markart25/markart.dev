@@ -403,6 +403,20 @@
       },
     },
     {
+      name: 'practice', path: '/resources/learn-linux/?wall=sakura', width: 1440,
+      run: async () => {
+        const host = must('#practice'), input = must('input', host), send = async (s) => { type(input, s); key(input, 'Enter'); await sleep(60); };
+        input.focus();
+        await until(() => window.practiceShell);
+        for (const l of ['whoami', 'ls', 'mkdir -p sandbox/a/b/c', 'cd sandbox/a', 'touch 1 2 3', 'ls -F', "cut -d',' -f3 ~/people.txt | sort | uniq -c", 'find ~ -name "*.txt" | sort', 'cat nowhere', 'echo "$((6 * 7)) $(pwd)" | sed "s/4/forty-/"']) await send(l);
+        const said = $$('.pr-out > div', host).map((d) => d.textContent.trimEnd()).join(' | '), prompt = $('.pr-line label', host).textContent;
+        type(input, 'cat ~/peo'); key(input, 'Tab');
+        const tab = input.value;
+        $$('.pr-chapters button', host)[5].click(); $$('.pr-numbers button', host)[1].click();
+        return { said, prompt, tab, count: text('.pr-count', host), note: text('.pr-note', host), grew: !!window.Dust?.light?.(['/home/mark/sandbox/a/b/c']) };
+      },
+    },
+    {
       name: 'blackjack', path: '/?wall=sakura#home', width: 1440,
       run: async () => {
         await sleep(1200);
