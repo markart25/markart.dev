@@ -888,6 +888,13 @@
     }
     return null;
   }
+  // a hand on its way to somewhere else: what it only crosses isn't meant
+  let way = { x: 0, y: 0, t: 0, v: 0 };
+  addEventListener('pointermove', (e) => {
+    const t = performance.now(), v = Math.hypot(e.clientX - way.x, e.clientY - way.y) / Math.max(4, t - way.t);
+    way = { x: e.clientX, y: e.clientY, t, v: (way.v + v) / 2 };
+  }, { passive: true, capture: true });
+  const passing = () => way.v > 0.5 && performance.now() - way.t < 60; // pixels in a millisecond
   function become({ el, names }, wait) {
     clearTimeout(waiting);
     subject = el;
@@ -903,7 +910,8 @@
     };
     if (!wait) { next(); return; }
     needs(names[i]).catch(() => {}); // what it is made from is fetched while you wait
-    waiting = setTimeout(() => { warm(names[i]); waiting = setTimeout(next, wait - 60); }, 60);
+    const arrive = () => { if (passing()) waiting = setTimeout(arrive, 40); else next(); };
+    waiting = setTimeout(() => { warm(names[i]); waiting = setTimeout(arrive, wait - 60); }, 60);
   }
   function goBack(wait) {
     clearTimeout(waiting);

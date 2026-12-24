@@ -69,7 +69,7 @@
   on('pointerdown', (e) => { press = e; if (shown && onDust(e)) wait(); });
   on('click', (e) => {
     if (!onDust(e) || Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 5) return; // the end of a drag
-    const name = at(e);
+    const name = (press.pointerType === 'mouse' && pointed) || at(e); // the one the label says, however little the ring still turned
     if (asked() === HERE) {
       if (name && name !== HERE) turnInto(name);
       if (name && press.pointerType === 'touch') { Desk.tip(name, press); clearTimeout(hiding); hiding = setTimeout(() => Desk.tip(), 2500); }
