@@ -467,8 +467,9 @@ html:has(.on-shape) #dust:not(:active) { cursor: pointer; }
 .contact-row:hover :is(.cr-value, .cr-act) { color: var(--accent); }
 .mf-row { display: grid; grid-template-columns: minmax(5.125rem, max-content) 1fr; align-items: baseline; padding: 8px 0; overflow-wrap: anywhere; border-top: 1px solid var(--border); transition: border-color 0.2s; }
 .mf-k { color: var(--muted); }
-.mf-row:focus-within { border-top-color: var(--accent); }
-.mf-row:focus-within .mf-k { color: var(--accent); }
+.mf-row:is(:focus-within, .is-on) { border-top-color: var(--accent); } /* is-on: its words in the dust are pointed at */
+.mf-row:is(:focus-within, .is-on) .mf-k { color: var(--accent); }
+.mf-actions .is-on { background: var(--text); color: var(--bg); }
 .mf-input { width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--text); line-height: 1.5; resize: none; outline: none; }
 .mf-msg { align-items: start; } /* Firefox takes the last line of a textarea for its baseline */
 .mf-msg .mf-input { field-sizing: content; min-height: 4.5em; max-height: clamp(4.5em, 24vh, 13.5em); } /* three lines, more as you write */

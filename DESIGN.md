@@ -38,7 +38,7 @@ What a script can ask for:
 |---|---|
 | `Dust.show(name)` | the shape that belongs here from now on |
 | `Dust.visit(name)` | another one, only for now. `Dust.visit()` brings back the one that belongs here, with what was lit in it |
-| `Dust.under(x, y)` | what is at that point of the window: the name of a part, `''` for the rest of the shape, `null` for none of it. Pointing at one of the small shapes in projects, research or elsewhere marks its row, and a click opens its page |
+| `Dust.under(x, y)` | what is at that point of the window: the name of a part, `''` for the rest of the shape, `null` for none of it. Pointing at one of the small shapes in projects, research or elsewhere marks its row, and a click opens its page. In contact the words stand for the line you write them on, the envelope for the button |
 | `Dust.hold(names)` | keeps parts lit while something is open (a day's popup) or switched on (the GPS fix), until another shape belongs there |
 | `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
 | `Dust.roll()` `Dust.drop()` `Dust.peek()` | the die, the ad blocker's board and the wallpapers page |
@@ -67,6 +67,7 @@ From a demo:
 - `table`: the hand being played in the terminal's blackjack
 - `snake`: the game being played in the terminal, as it is this moment. Without one (`dust snake`) it plays by itself
 - `figlet`: the words you gave it in the terminal
+- `letter`: what you are writing in contact. Send it and it goes into its envelope and is off
 
 From the project or the world:
 

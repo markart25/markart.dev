@@ -46,7 +46,7 @@ This file is how the site works and how to change it. [DESIGN.md](DESIGN.md) is 
 - **[/stats/](https://markart.dev/stats/)**: when I commit, my languages, every repo and the PRs merged upstream. Every chart has its numbers in a table too.
 - **Plain text.** `curl markart.dev` and `curl markart.dev/mste` answer in text.
 - **Since you were last here.** Projects with new commits get a dot, or a ring if only the page changed. Changed write-ups and pages get an "updated" tag, and one notification sums it up. The date of your last visit stays in your browser.
-- **Contact.** The form opens your mail app with the message filled in. Nothing is sent from the site.
+- **Contact.** The dust is the letter you are writing. The form opens your mail app with it filled in; nothing is sent from the site.
 
 ### Demos
 
@@ -104,6 +104,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/gear.js          # a drone and an ESP32 board, measured in mm
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
 ├── dust/now.js           # the hourglass on /now/, and its sand
+├── dust/contact.js       # the letter you write in contact, and the front of an envelope
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications

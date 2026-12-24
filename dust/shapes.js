@@ -316,9 +316,9 @@ window.DustShapes = (() => {
     hello: (f) => greeting(f, 'hi, i’m', 0.36),
     '/start/': (f) => greeting(f, 'hi', 0.14),
     contact(f) {
-      const w = f.w * 0.93, hi = word('say hi.', w);
+      const w = f.w * 0.93, hi = word('say hi.', w), say = letters(hi, f, w, f.x, f.y);
       return build([
-        [44, letters(hi, f, w, f.x, f.y)],
+        [44, () => { piece = named('hi'); say(); }],
         [52, relief(0.85, -0.6, { ...f, h: hi.h })],
       ], 0.06, true);
     },
@@ -1391,6 +1391,7 @@ window.DustShapes = (() => {
     marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim', 'python', 'cplusplus', 'gnubash', 'git', 'linux', 'espressif', 'raspberrypi', 'github', 'discord', 'apple', 'debian', 'vim', 'firefox', 'fedora', 'ubuntu', 'docker', 'nextcloud', 'vaultwarden', 'kde', 'obsidian', 'portainer', 'nginx', 'nginxproxymanager', 'cloudflare', 'githubactions', 'openbsd', 'pytorch', 'micropython', 'javascript', 'opencv', 'ollama', 'ratatui', 'webassembly', 'typescript', 'css', 'html5', 'arduino', 'astro', 'react', 'claude', 'claudecode', 'adventofcode', 'codeforces'],
     school: ['contours', 'tower', 'quill'],
     beads: ['/markart-dev/'],
+    contact: ['letter', 'envelope'],
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],

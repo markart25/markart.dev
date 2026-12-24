@@ -22,7 +22,7 @@
   const set = (id, text) => { const el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; };
   const plain = (e) => !(e.ctrlKey || e.metaKey || e.shiftKey); // a click that doesn't ask for a new tab or window
 
-  let steps = [], cur = -1;
+  let steps = [], cur = -1, letter = false; // letter: you are writing one, in contact
   // The first section's words can be up before this file (home.css): they stay, instead of fading out and in again.
   // Not asked of the browser: it says that it has painted some frames after it did
   let early = !Desk.arriveAt;
@@ -32,7 +32,7 @@
     steps = sections.flatMap((section) => {
       const rows = [...section.querySelectorAll('.prow')].filter((row) => row.href || Dust.ok); // the first row is all of them, in the dust
       if (rows.length) return rows.map((row) => ({ section, row, shape: row.href ? new URL(row.href).pathname : section.id }));
-      return { section, get shape() { return section.id === 'home' ? Desk.homeShape || 'hello' : (section.id === 'about' && Desk.aboutShape) || section.id; } }; // aboutShape: a tool's list is open
+      return { section, get shape() { return section.id === 'home' ? Desk.homeShape || 'hello' : (section.id === 'about' && Desk.aboutShape) || (section.id === 'contact' && letter ? 'letter' : section.id); } }; // aboutShape: a tool's list is open
     });
     if (was) cur = steps.findIndex((s) => s.shape === was.shape);
   }
@@ -308,18 +308,37 @@
   addEventListener('scroll', () => { waiting ||= requestAnimationFrame(() => { waiting = 0; spy(); }); }, { passive: true });
 
   /* ------------------------------------------------------------------
+     Contact: while you write, what belongs there is the letter (dust/contact.js, which reads the form itself). It
+     stays for as long as there is something on it. Sent off, it makes room for the big words again
+     ------------------------------------------------------------------ */
+  const form = document.getElementById('mail-form'), { subject, body } = form.elements, written = () => !!(subject.value + body.value).trim();
+  function write(on) {
+    if (on === letter) return;
+    letter = on;
+    if (steps[cur].section.id === 'contact' && !Desk.reading) Dust.show(steps[cur].shape);
+  }
+  form.addEventListener('focusin', (e) => { if (e.target.matches('.mf-input')) { if (Desk.roomy()) write(true); else Dust.warm('letter'); } }); // on a phone the keys cover it
+  form.addEventListener('input', () => { if (Desk.roomy()) write(true); });
+  form.addEventListener('change', () => { if (written()) write(true); });
+  for (const by of ['focusout', 'pointerleave']) form.addEventListener(by, () => setTimeout(() => { if (!written() && !form.contains(document.activeElement) && !(Desk.roomy() && form.matches(':hover'))) write(false); }));
+  form.addEventListener('submit', (e) => { write(true); Dust.near?.(e.submitter || form); });
+  form.addEventListener('gone', () => write(false));
+
+  /* ------------------------------------------------------------------
      Pointing at the dust itself, and clicking it
      ------------------------------------------------------------------ */
   // Each thing in it stands for something on the page: elsewhere's nine small shapes for the rows of their pages, the
   // small ones on the wheel of projects and research for theirs, and round an open tool's logo (stack.js), a big one for the
-  // row that is chosen, a tower in activity for that day's square. That answers when you point at it, and gets the click
+  // row that is chosen, a tower in activity for that day's square, in contact the words for your message and the envelope for
+  // the button. That answers when you point at it, and gets the click
   const rows = [...main.querySelector('.ew').children], all = () => (steps[cur]?.row ? !steps[cur].row.href : steps[cur]?.section.id === 'about' && !!Desk.aboutShape); // all: the small ones are there
   const onDust = (e) => (Desk.roomy() || all()) && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
   function standsFor(e) {
     if (!onDust(e)) return null;
     const { section, row } = steps[cur];
     if (section.id === 'activity') return Desk.dayAt?.(e.clientX, e.clientY);
-    const name = row || section.id === 'elsewhere' || all() ? Dust.under(e.clientX, e.clientY) : null;
+    const name = row || ['elsewhere', 'contact'].includes(section.id) || all() ? Dust.under?.(e.clientX, e.clientY) : null;
+    if (section.id === 'contact') return name === 'letter-subject' ? subject.parentElement : name === 'letter-envelope' && written() ? form.querySelector('button') : name && body.parentElement;
     if (all()) return name && section.querySelector(`:is(a.prow, .tr-item)[href="${name}"]`);
     return row ? name != null && row : rows.find((a, i) => name === `row-${i}`);
   }
@@ -350,7 +369,7 @@
     const a = standsFor(e);
     if (press[2] === 'touch' && a?.matches('.tr-item')) return; // a finger's first tap says which it is (dust.js)
     point(null);
-    a?.click?.();
+    if (a?.control) a.control.focus(); else a?.click?.(); // a line to write in, or what can be pressed
     if (a?.dataset?.date && press[2] === 'mouse') point(e); // still over it, whether its popup came or went
   });
 

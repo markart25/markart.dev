@@ -325,7 +325,7 @@
             <div class="pv" data-slug="markart-dev">
               <h2 class="pv-title">markart.dev</h2>
               <p class="pv-desc">This site: plain HTML, CSS and vanilla JS, no build step. Also at artyukhov.co.uk. Accent colour pulled from a random wallpaper, deployed via Actions to my own home server.</p>
-              <ul class="st"><li><b>0</b><span>build steps</span></li><li><b>0</b><span>npm deps</span></li><li><b>2</b><span>stylesheets</span></li><li><b data-js-files>23</b><span>shared JS files</span></li></ul>
+              <ul class="st"><li><b>0</b><span>build steps</span></li><li><b>0</b><span>npm deps</span></li><li><b>2</b><span>stylesheets</span></li><li><b data-js-files>24</b><span>shared JS files</span></li></ul>
               <p class="pv-tags"><span data-shape="html5">HTML</span> · <span data-shape="css">CSS</span> · <span data-shape="docker">Docker</span> · <span data-shape="githubactions">Actions</span><span class="pv-when" data-page="/markart-dev/"></span></p>
               <p class="go"><a class="btn-primary" href="/markart-dev/">read about it</a><a class="btn-ghost" href="/markart-dev/#formula">try it</a><a class="btn-ghost" href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener" data-shape="github">github ↗&#xFE0E;</a></p>
             </div>
@@ -510,27 +510,27 @@
     <section class="ws ws-contact" id="contact" aria-labelledby="contact-heading">
       <div class="side side-l"><div class="in">
           <h2 class="hello-title" id="contact-heading">say hi.</h2>
-          <div class="ck">
+          <div class="ck" data-shape="clock">
             <p class="ck-k">my time right now</p>
             <p class="ck-time" id="ck-time">--:--</p>
             <p class="ck-date" id="ck-date">UK time</p>
-            <p class="ck-diff" id="ck-diff">I’m in the UK, so that’s when I’ll see your message.</p>
+            <p class="ck-diff" id="ck-diff" data-shape="about" data-dust="uk">I’m in the UK, so that’s when I’ll see your message.</p>
           </div>
           <ul class="contact-list">
-            <li><a class="contact-row" href="https://github.com/markart25" target="_blank" rel="noopener">
+            <li><a class="contact-row" href="https://github.com/markart25" target="_blank" rel="noopener" data-shape="github">
               <span class="cr-label">github</span><span class="cr-value">markart25</span><span class="cr-act">open ↗&#xFE0E;</span>
             </a></li>
-            <li><a class="contact-row js-copy" href="mailto:mark@artyukhov.co.uk" data-copy="mark@artyukhov.co.uk">
+            <li><a class="contact-row js-copy" href="mailto:mark@artyukhov.co.uk" data-copy="mark@artyukhov.co.uk" data-shape="envelope">
               <span class="cr-label">email</span><span class="cr-value">mark@artyukhov.co.uk</span><span class="cr-act">copy</span>
             </a></li>
-            <li><span class="contact-row js-copy" tabindex="0" role="button" data-copy="markart25">
+            <li><span class="contact-row js-copy" tabindex="0" role="button" data-copy="markart25" data-shape="discord">
               <span class="cr-label">discord</span><span class="cr-value">markart25</span><span class="cr-act">copy</span>
             </span></li>
           </ul>
       </div></div>
       <div class="side side-r"><div class="in">
-          <form id="mail-form" action="mailto:mark@artyukhov.co.uk" method="get" enctype="text/plain">
-            <div class="mf-row"><span class="mf-k">to</span><span>mark@artyukhov.co.uk</span></div>
+          <form id="mail-form" action="mailto:mark@artyukhov.co.uk" method="get" enctype="text/plain" data-shape="letter">
+            <div class="mf-row" data-shape="envelope"><span class="mf-k">to</span><span>mark@artyukhov.co.uk</span></div>
             <label class="mf-row"><span class="mf-k">subject</span><input class="mf-input" name="subject" type="text" placeholder="hi mark" autocomplete="off"></label>
             <label class="mf-row mf-msg"><span class="mf-k">message</span><textarea class="mf-input" name="body" rows="3" placeholder="write something, it opens in your mail app"></textarea></label>
             <div class="mf-actions"><button class="btn-primary" type="submit">send ↗&#xFE0E;</button><span class="mf-note">opens your mail app with this filled in</span></div>
@@ -539,19 +539,19 @@
             <h2 class="t">Web buttons I like</h2>
             <div class="badge-strip-wrap" id="badge-strip-wrap">
             <div class="badge-strip" id="badge-strip">
-              <a href="https://en.wikipedia.org/wiki/Apple_Inc." target="_blank" rel="noopener"><img src="/badges/apple.gif" alt="Apple" width="88" height="31" loading="lazy"></a>
-              <a href="https://en.wikipedia.org/wiki/Arch_Linux" target="_blank" rel="noopener"><img src="/badges/archlinux.gif" alt="Arch Linux" width="88" height="31" loading="lazy"></a>
-              <a href="https://en.wikipedia.org/wiki/Linux" target="_blank" rel="noopener"><img src="/badges/linux.gif" alt="Linux" width="88" height="31" loading="lazy"></a>
-              <a href="https://en.wikipedia.org/wiki/Neovim" target="_blank" rel="noopener"><img src="/badges/neovim.gif" alt="Neovim" width="88" height="31" loading="lazy"></a>
-              <a href="https://en.wikipedia.org/wiki/Vim_(text_editor)" target="_blank" rel="noopener"><img src="/badges/vim.gif" alt="Vim" width="88" height="31" loading="lazy"></a>
-              <a href="https://github.com/markart25" target="_blank" rel="noopener"><img src="/badges/github.gif" alt="GitHub" width="88" height="31" loading="lazy"></a>
-              <a href="https://en.wikipedia.org/wiki/Firefox" target="_blank" rel="noopener"><img src="/badges/firefox.gif" alt="Firefox" width="88" height="31" loading="lazy"></a>
-              <a href="https://en.wikipedia.org/wiki/Fedora_Linux" target="_blank" rel="noopener"><img src="/badges/fedora.gif" alt="Fedora" width="88" height="31" loading="lazy"></a>
-              <a href="https://en.wikipedia.org/wiki/Debian" target="_blank" rel="noopener"><img src="/badges/debian.gif" alt="Debian" width="88" height="31" loading="lazy"></a>
+              <a href="https://en.wikipedia.org/wiki/Apple_Inc." target="_blank" rel="noopener" data-shape="apple"><img src="/badges/apple.gif" alt="Apple" width="88" height="31" loading="lazy"></a>
+              <a href="https://en.wikipedia.org/wiki/Arch_Linux" target="_blank" rel="noopener" data-shape="arch"><img src="/badges/archlinux.gif" alt="Arch Linux" width="88" height="31" loading="lazy"></a>
+              <a href="https://en.wikipedia.org/wiki/Linux" target="_blank" rel="noopener" data-shape="linux"><img src="/badges/linux.gif" alt="Linux" width="88" height="31" loading="lazy"></a>
+              <a href="https://en.wikipedia.org/wiki/Neovim" target="_blank" rel="noopener" data-shape="neovim"><img src="/badges/neovim.gif" alt="Neovim" width="88" height="31" loading="lazy"></a>
+              <a href="https://en.wikipedia.org/wiki/Vim_(text_editor)" target="_blank" rel="noopener" data-shape="vim"><img src="/badges/vim.gif" alt="Vim" width="88" height="31" loading="lazy"></a>
+              <a href="https://github.com/markart25" target="_blank" rel="noopener" data-shape="github"><img src="/badges/github.gif" alt="GitHub" width="88" height="31" loading="lazy"></a>
+              <a href="https://en.wikipedia.org/wiki/Firefox" target="_blank" rel="noopener" data-shape="firefox"><img src="/badges/firefox.gif" alt="Firefox" width="88" height="31" loading="lazy"></a>
+              <a href="https://en.wikipedia.org/wiki/Fedora_Linux" target="_blank" rel="noopener" data-shape="fedora"><img src="/badges/fedora.gif" alt="Fedora" width="88" height="31" loading="lazy"></a>
+              <a href="https://en.wikipedia.org/wiki/Debian" target="_blank" rel="noopener" data-shape="debian"><img src="/badges/debian.gif" alt="Debian" width="88" height="31" loading="lazy"></a>
             </div>
           </div>
           </div>
-          <p class="site-foot">© <span id="footer-year">2026</span> Mark · built with plain HTML, CSS and a little JS · <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a> · <a href="/sitemap.xml">sitemap</a></p>
+          <p class="site-foot">© <span id="footer-year">2026</span> Mark · built with plain HTML, CSS and a little JS · <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener" data-shape="/markart-dev/">source</a> · <a href="/sitemap.xml">sitemap</a></p>
       </div></div>
     </section>
 
