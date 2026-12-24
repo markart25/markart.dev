@@ -80,14 +80,14 @@
 
         <article>
           <h1>pico-adblocker</h1>
-          <p class="meta">MicroPython · Raspberry Pi Pico&nbsp;2&nbsp;W · DNS · one <code>main.py</code></p>
+          <p class="meta"><span data-shape="micropython">MicroPython</span> · <span data-shape="raspberrypi">Raspberry Pi</span> Pico&nbsp;2&nbsp;W · DNS · one <code>main.py</code></p>
 
           <p>
-            A DNS ad blocker that runs on a Raspberry Pi Pico&nbsp;2&nbsp;W. The board listens on UDP
+            A DNS ad blocker that runs on a <span data-dust="board chip wifi led">Raspberry Pi Pico&nbsp;2&nbsp;W</span>. The board listens on UDP
             port 53; you point your router, or one device, at its IP address as the DNS server.
-            When something asks for an ad or tracker domain, the board answers
-            <code>0.0.0.0</code> itself, so the ad has nowhere to load from. Every other lookup
-            is passed to a real resolver (Cloudflare’s <code>1.1.1.1</code>) and the answer is
+            When something asks for <span data-dust="blocked">an ad or tracker domain</span>, the board answers
+            <code>0.0.0.0</code> itself, so the ad has nowhere to load from. <span data-dust="passed">Every other lookup</span>
+            is passed to a real resolver (<span data-shape="cloudflare">Cloudflare’s <code>1.1.1.1</code></span>) and the answer is
             relayed back, so normal browsing carries on as before.
           </p>
 
@@ -96,10 +96,10 @@
           </div>
 
           <ul class="pill-row" aria-label="Project tags">
-            <li><a href="/?tool=python#about" title="Everything here made with Python">MicroPython</a></li>
-            <li>RP2350</li>
+            <li><a href="/?tool=python#about" title="Everything here made with Python" data-shape="micropython">MicroPython</a></li>
+            <li data-dust="chip board">RP2350</li>
             <li>273 lines</li>
-            <li>60 domains built in</li>
+            <li data-dust="blocked">60 domains built in</li>
             <li>No libraries beyond the firmware</li>
           </ul>
 
@@ -137,9 +137,9 @@
             <ul>
               <li data-dust="wifi"><strong>Wi-Fi first.</strong> On boot it joins the network (up to 40 tries, half a second apart), then prints its IP address, which is the address to give your router as its DNS server.</li>
               <li data-dust="board"><strong>One UDP socket on port 53.</strong> Each packet is read (up to 512 bytes) and the domain is decoded from the question, label by label.</li>
-              <li data-dust="board"><strong>The check walks up the name.</strong> <code>stats.g.doubleclick.net</code> is tried as itself, then <code>g.doubleclick.net</code>, then <code>doubleclick.net</code>, then <code>net</code>. If any of those is on the list, it is blocked, so one entry covers every subdomain.</li>
+              <li data-dust="chip"><strong>The check walks up the name.</strong> <code>stats.g.doubleclick.net</code> is tried as itself, then <code>g.doubleclick.net</code>, then <code>doubleclick.net</code>, then <code>net</code>. If any of those is on the list, it is blocked, so one entry covers every subdomain.</li>
               <li data-dust="blocked"><strong>Blocked: answer it here.</strong> For an address lookup (type A) the board builds a reply by hand that says the domain lives at <code>0.0.0.0</code>, valid for 60 seconds. For any other record type it replies “no error” with no answer.</li>
-              <li data-dust="passed"><strong>Not blocked: pass it on.</strong> The original packet goes to <code>1.1.1.1</code> unchanged, and whatever comes back within 2 seconds is sent to the device that asked.</li>
+              <li data-dust="passed"><strong>Not blocked: pass it on.</strong> The original packet goes to <code data-shape="cloudflare">1.1.1.1</code> unchanged, and whatever comes back within 2 seconds is sent to the device that asked.</li>
             </ul>
 
 <pre class="src"><code>def is_blocked(domain):
@@ -170,7 +170,7 @@
           </section>
 
           <section>
-            <h2>The list</h2>
+            <h2 data-dust="blocked">The list</h2>
             <p>
               60 ad, tracker and analytics domains are built into the script. More can be added
               without touching the code: one domain per line in a <code>blocklist.txt</code>
@@ -205,14 +205,14 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=23"></script>
-  <script src="/dust/dust.js?v=25"></script>
+  <script src="/dust/shapes.js?v=24"></script>
+  <script src="/dust/dust.js?v=26"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/share.js?v=6"></script>
-  <script src="/demos/adblock.js?v=8"></script>
+  <script src="/demos/adblock.js?v=9"></script>
 </body>
 </html>

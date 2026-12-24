@@ -46,7 +46,7 @@ What a script can ask for:
 | `Dust.show(name)` | the shape that belongs here from now on |
 | `Dust.visit(name)` | another one, only for now. `Dust.visit()` brings back the one that belongs here, with what was lit in it |
 | `Dust.under(x, y)` | what is at that point of the window: the name of a part, `''` for the rest of the shape, `null` for none of it. Pointing at one of the small shapes in projects, research or elsewhere marks its row, and a click opens its page. In contact the words stand for the line you write them on, the envelope for the button |
-| `Dust.hold(names)` | keeps parts lit while something is open (a day's popup) or switched on (the GPS fix), until another shape belongs there |
+| `Dust.hold(names)` | keeps parts lit while something is open (a day's popup), until another shape belongs there |
 | `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
 | `Dust.roll()` `Dust.drop()` | the die and the ad blocker's board |
 | `Dust.peek(url, sorted)` | another wallpaper than this tab's in its picture, until `Dust.peek()` or another page. `sorted`: with its colours fallen out of it, into heaps |
@@ -76,6 +76,7 @@ From a demo:
 - anti-fingerprinting: the print takes its breaks from your browser's own values
 - mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
 - learn-linux: the tree grows with the directories you make in its practice shell, and the way to the one you are in is lit
+- handheld-gps: the display says what the one on the page says, in the same colour, and its button is that button too. Without a fix there is no pin
 - shellfish: the animal is out, half in or shut behind its hood, by the risk of the command in the box, or of the badge or example you point at (`data-mood` on the demo, `dust/shellfish.js`)
 - `table`: the hand being played in the terminal's blackjack, and it can be played there: the shoe, your cards and the chips do what the lines of the program do. On `/blackjack-rust/` it has the dealer's turn, the recorded game, or the rule you point at
 - `snake`: the game being played in the terminal, as it is this moment. Without one (`dust snake`) it plays by itself
@@ -87,6 +88,8 @@ From the project or the world:
 - globes: day and night where they are now. Nothing goes round one as a line: no ring, no orbit
 - now: how much of today is left, in sand that really runs (`dust/now.js`). Click the glass or drag it upside down and it turns over, then it runs until it shows the time again. At midnight it turns over for the new day
 - activity and stats: a tower for each day in `/contributions.json`, and in it a block for each contribution, with the commits from `/stats.json`. With the line graph it has the days you picked, or a tower for every month
+- handheld-gps: how high each system's satellites fly, how far their orbits are tilted and how fast they go round, next to each other. The wires are the ones in the table
+- pico-adblocker: every drop is a domain, from the board's list or from the examples on the page
 - labscreen, mste: their real screens
 - markdots: the desktop of its screenshots, on this site's wallpaper and in its colours. `data-wal="torii"` on a line of its page puts that picture and the colours pywal made from it on everything while you point at it, `any` takes another one each time (`dust/markdots.js`)
 - glare, pico-adblocker: the eye and the LED keep the timings from their source

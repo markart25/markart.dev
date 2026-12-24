@@ -83,14 +83,15 @@
 
         <article>
           <h1>handheld GPS <span class="hg-status">Prototype · battery &amp; case in progress</span></h1>
-          <p class="meta">ESP32-C3 · Arduino · C++ · GPS · I2C · UART</p>
+          <p class="meta"><span data-shape="espressif">ESP32-C3</span> · <span data-shape="arduino">Arduino</span> · <span data-shape="cplusplus">C++</span> · GPS · I2C · UART</p>
 
+          <!-- "intro" is no part of the shape: a click on a part goes to the line that names the fewest, and that is one further down -->
           <p>
-            A pocket GPS unit built around a Seeed Studio XIAO ESP32-C3. It parses live
-            NMEA sentences from an Air530 multi-GNSS module and shows location, speed,
-            altitude, satellite count and UTC time on an RGB backlit 16×2 LCD — all
-            controlled by one button. I designed it, soldered it and wrote the firmware
-            from scratch, flashing it from the terminal on Arch with <code>arduino-cli</code>.
+            A pocket GPS unit built around a <span data-dust="xiao intro">Seeed Studio XIAO ESP32-C3</span>. It parses live
+            NMEA sentences from an <span data-dust="air530 intro">Air530 multi-GNSS module</span> and shows <span data-dust="summit gps glonass beidou galileo day">location, speed,
+            altitude, satellite count and UTC time</span> on an <span data-dust="lcd intro">RGB backlit 16×2 LCD</span> — all
+            controlled by <span data-dust="button lcd intro">one button</span>. I designed it, soldered it and wrote the firmware
+            from scratch, flashing it from the terminal on <span data-shape="arch">Arch</span> with <code data-shape="arduino">arduino-cli</code>.
           </p>
 
           <div class="cta-row">
@@ -99,19 +100,19 @@
           </div>
 
           <ul class="pill-row" aria-label="Tech stack">
-            <li>XIAO ESP32-C3</li>
-            <li>RISC-V</li>
-            <li>Arduino core</li>
-            <li>C++</li>
-            <li>GPS / NMEA</li>
-            <li>UART</li>
-            <li>I2C</li>
-            <li>Soldering</li>
-            <li>arduino-cli</li>
-            <li><a href="/?tool=linux#about" title="Everything here made with Linux">Arch Linux</a></li>
+            <li data-dust="xiao intro">XIAO ESP32-C3</li>
+            <li data-dust="xiao intro">RISC-V</li>
+            <li data-shape="arduino">Arduino core</li>
+            <li data-shape="cplusplus">C++</li>
+            <li data-dust="air530 gps glonass beidou galileo">GPS / NMEA</li>
+            <li data-dust="tx intro">UART</li>
+            <li data-dust="sda scl">I2C</li>
+            <li data-dust="protoboard intro">Soldering</li>
+            <li data-shape="arduino">arduino-cli</li>
+            <li><a href="/?tool=linux#about" title="Everything here made with Linux" data-shape="arch">Arch Linux</a></li>
           </ul>
 
-          <h2>Hardware</h2>
+          <h2 data-dust="xiao air530 lcd protoboard button">Hardware</h2>
           <p>
             One MCU, one GNSS receiver, one display, one button, and a protoboard that
             holds it all. The original plan used the XIAO <span class="nw">ESP32-C6</span>, but it was out of
@@ -121,16 +122,16 @@
           <table class="compare-table hg-table" aria-label="Bill of materials">
             <thead><tr><th>Part</th><th>What it does</th></tr></thead>
             <tbody>
-              <tr><td>Seeed XIAO ESP32-C3</td><td>Single-core RISC-V @ 160&nbsp;MHz, with u.FL external antenna.</td></tr>
-              <tr data-dust="satellites"><td>Grove Air530 GNSS module</td><td>Multi-constellation: GPS, BeiDou, GLONASS and Galileo, plus the regional QZSS. UART @ 9600 baud.</td></tr>
-              <tr><td>Waveshare LCD1602 RGB</td><td>16×2 character display over I2C with an RGB backlight.</td></tr>
-              <tr><td>ProtoMate for XIAO</td><td>Breadboard-style soldering protoboard everything sits on.</td></tr>
-              <tr><td>Momentary push button</td><td>Mode / backlight colour control.</td></tr>
+              <tr data-dust="xiao"><td>Seeed XIAO ESP32-C3</td><td>Single-core RISC-V @ 160&nbsp;MHz, with u.FL external antenna.</td></tr>
+              <tr data-dust="air530"><td>Grove Air530 GNSS module</td><td>Multi-constellation: <span data-dust="gps">GPS</span>, <span data-dust="beidou">BeiDou</span>, <span data-dust="glonass">GLONASS</span> and <span data-dust="galileo">Galileo</span>, plus the regional QZSS. UART @ 9600 baud.</td></tr>
+              <tr data-dust="lcd"><td>Waveshare LCD1602 RGB</td><td>16×2 character display over I2C with an RGB backlight.</td></tr>
+              <tr data-dust="protoboard"><td>ProtoMate for XIAO</td><td>Breadboard-style soldering protoboard everything sits on.</td></tr>
+              <tr data-dust="button d1 lcd"><td>Momentary push button</td><td>Mode / backlight colour control.</td></tr>
               <tr><td>On/off switch</td><td>Hard power cut when the battery pack is wired in.</td></tr>
             </tbody>
           </table>
 
-          <h2>Wiring</h2>
+          <h2 data-dust="tx sda scl 3v3 5v d1 gnd">Wiring</h2>
           <p>
             Final pinout, after a couple of false starts. The GPS runs RX-only on
             <code>Serial1</code> because the module only needs to send data to the MCU.
@@ -138,13 +139,13 @@
           <table class="compare-table hg-table" aria-label="Final wiring">
             <thead><tr><th>Line</th><th>XIAO pin</th></tr></thead>
             <tbody>
-              <tr><td>GPS TX → MCU RX</td><td><span class="hg-pin">D3</span> (RX-only <code>Serial1</code>)</td></tr>
-              <tr><td>GPS VCC</td><td><span class="hg-pin">3V3</span></td></tr>
-              <tr><td>LCD SDA</td><td><span class="hg-pin">D4</span></td></tr>
-              <tr><td>LCD SCL</td><td><span class="hg-pin">D5</span></td></tr>
-              <tr><td>LCD VCC</td><td><span class="hg-pin">5V</span></td></tr>
-              <tr><td>Button</td><td><span class="hg-pin">D1 → GND</span> (internal pull-up)</td></tr>
-              <tr><td>Grounds</td><td>Common GND rail</td></tr>
+              <tr data-dust="tx"><td>GPS TX → MCU RX</td><td><span class="hg-pin">D3</span> (RX-only <code>Serial1</code>)</td></tr>
+              <tr data-dust="3v3"><td>GPS VCC</td><td><span class="hg-pin">3V3</span></td></tr>
+              <tr data-dust="sda"><td>LCD SDA</td><td><span class="hg-pin">D4</span></td></tr>
+              <tr data-dust="scl"><td>LCD SCL</td><td><span class="hg-pin">D5</span></td></tr>
+              <tr data-dust="5v"><td>LCD VCC</td><td><span class="hg-pin">5V</span></td></tr>
+              <tr data-dust="d1"><td>Button</td><td><span class="hg-pin">D1 → GND</span> (internal pull-up)</td></tr>
+              <tr data-dust="gnd"><td>Grounds</td><td>Common GND rail</td></tr>
             </tbody>
           </table>
 
@@ -157,24 +158,24 @@
             <code>clear()</code>, so there’s no flicker or leftover characters.
           </p>
           <div class="stack-diagram" aria-label="Firmware layers">
-            <div class="sd-layer" data-dust="satellites"><span class="sd-label">GPS bytes · 9600 baud</span><span class="sd-note">Air530 · NMEA sentences</span></div>
+            <div class="sd-layer" data-dust="air530 tx"><span class="sd-label">GPS bytes · 9600 baud</span><span class="sd-note">Air530 · NMEA sentences</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">Serial1 (RX on D3)</span><span class="sd-note">ESP32 hardware UART</span></div>
+            <div class="sd-layer" data-dust="tx xiao"><span class="sd-label">Serial1 (RX on D3)</span><span class="sd-note">ESP32 hardware UART</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" data-dust="satellites summit"><span class="sd-label">TinyGPS++ parser</span><span class="sd-note">lat · long · alt · speed · fix · sat count</span></div>
+            <div class="sd-layer" data-dust="gps glonass beidou galileo summit"><span class="sd-label">TinyGPS++ parser</span><span class="sd-note">lat · long · alt · speed · fix · sat count</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">Mode state machine</span><span class="sd-note">short press cycles · long press ≈&nbsp;600&nbsp;ms sets colour</span></div>
+            <div class="sd-layer" data-dust="button lcd xiao"><span class="sd-label">Mode state machine</span><span class="sd-note">short press cycles · long press ≈&nbsp;600&nbsp;ms sets colour</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">Waveshare LCD1602RGB (I2C)</span><span class="sd-note">16×2 chars · snprintf padding, no flicker</span></div>
+            <div class="sd-layer" data-dust="lcd sda scl"><span class="sd-label">Waveshare LCD1602RGB (I2C)</span><span class="sd-note">16×2 chars · snprintf padding, no flicker</span></div>
           </div>
 
-          <h3 id="the-button" class="anchor">What the button does</h3>
+          <h3 id="the-button" class="anchor" data-dust="button lcd">What the button does</h3>
           <ul class="hg-modes" aria-label="Display modes cycled by short press">
-            <li data-dust="summit">location<span class="hg-mode-note">lat / long</span></li>
-            <li>speed<span class="hg-mode-note">km/h from NMEA</span></li>
-            <li data-dust="summit">altitude<span class="hg-mode-note">metres above sea level</span></li>
-            <li data-dust="satellites">satellites<span class="hg-mode-note">live count; works before a fix</span></li>
-            <li>UTC time<span class="hg-mode-note">hh:mm:ss</span></li>
+            <li data-dust="summit lcd">location<span class="hg-mode-note">lat / long</span></li>
+            <li data-dust="lcd">speed<span class="hg-mode-note">km/h from NMEA</span></li>
+            <li data-dust="summit lcd">altitude<span class="hg-mode-note">metres above sea level</span></li>
+            <li data-dust="gps glonass beidou galileo lcd">satellites<span class="hg-mode-note">live count; works before a fix</span></li>
+            <li data-dust="day lcd">UTC time<span class="hg-mode-note">hh:mm:ss</span></li>
           </ul>
           <figure class="demo" id="gps-demo">
             <figcaption class="demo-head"><span><b>try it</b> · the screen and its button</span><span>short press: next screen · hold: backlight</span></figcaption>
@@ -182,7 +183,7 @@
               <div class="gps-lcd" role="img" aria-label="The 16 by 2 LCD"><span></span><span></span></div>
               <button class="gps-btn" type="button" aria-label="The button: press for the next screen, hold for the next backlight colour">BTN</button>
               <p class="demo-note" data-mode aria-live="polite"></p>
-              <label class="demo-field"><input type="checkbox" data-fix> pretend it has a fix</label>
+              <label class="demo-field"><input type="checkbox" data-fix checked> pretend it has a fix</label>
               <p class="demo-note">The screens and timings are the firmware’s. A web page has no receiver, so with a fix it shows example readings (the summit of Mount Everest); the UTC clock is real.</p>
             </div>
           </figure>
@@ -201,7 +202,7 @@
           </p>
           <ol class="hg-debug" aria-label="Debug stories">
             <li>
-              <h3>Dead board + an audible whine</h3>
+              <h3 data-dust="3v3 gnd">Dead board + an audible whine</h3>
               <p>
                 Fresh XIAO wouldn’t enumerate over USB at all. <code>dmesg</code> stayed
                 silent, which pointed at a power fault rather than a serial one.
@@ -213,7 +214,7 @@
               </p>
             </li>
             <li>
-              <h3>No GPS data because TX was wired to TX</h3>
+              <h3 data-dust="tx air530">No GPS data because TX was wired to TX</h3>
               <p>
                 The GPS module’s transmit pin was connected to the XIAO’s transmit pin
                 instead of crossing over to receive.
@@ -224,7 +225,7 @@
               </p>
             </li>
             <li>
-              <h3>GPS worked alone but died when the LCD started</h3>
+              <h3 data-dust="tx sda scl">GPS worked alone but died when the LCD started</h3>
               <p>
                 Hardest one. GPS was fine in isolation, but the moment <code>Wire.begin()</code>
                 brought up the LCD the serial byte count dropped to zero. I wrote a
@@ -245,7 +246,7 @@
               </p>
             </li>
             <li>
-              <h3>Library API mismatch on the LCD</h3>
+              <h3 data-dust="lcd">Library API mismatch on the LCD</h3>
               <p>
                 Older example sketches called <code>lcd.send_string()</code>, but the
                 current Waveshare library doesn’t define it. Nothing printed, no
@@ -275,7 +276,7 @@
               multimeter <em>before</em> wiring it to the board. AAs over a power bank
               so one physical switch kills power.
             </li>
-            <li>
+            <li data-dust="protoboard lcd air530">
               <strong>Enclosure.</strong> 3D-printed case designed in
               <strong>Onshape</strong>, sized around the protoboard, LCD (~80×36&nbsp;mm PCB)
               and GPS module.
@@ -285,11 +286,11 @@
 
           <h2>Numbers</h2>
           <ul class="stat-tiles" aria-label="At a glance">
-            <li><span class="st-num">5</span><span class="st-lbl">display modes</span></li>
-            <li><span class="st-num">1</span><span class="st-lbl">button controls everything</span></li>
-            <li data-dust="satellites"><span class="st-num">4</span><span class="st-lbl">GNSS constellations supported</span></li>
-            <li><span class="st-num">9600</span><span class="st-lbl">baud, GPS UART</span></li>
-            <li><span class="st-num">160</span><span class="st-lbl">MHz RISC-V core</span></li>
+            <li data-dust="lcd"><span class="st-num">5</span><span class="st-lbl">display modes</span></li>
+            <li data-dust="button lcd"><span class="st-num">1</span><span class="st-lbl">button controls everything</span></li>
+            <li data-dust="gps glonass beidou galileo"><span class="st-num">4</span><span class="st-lbl">GNSS constellations supported</span></li>
+            <li data-dust="tx"><span class="st-num">9600</span><span class="st-lbl">baud, GPS UART</span></li>
+            <li data-dust="xiao"><span class="st-num">160</span><span class="st-lbl">MHz RISC-V core</span></li>
           </ul>
 
           <p style="margin-top: 2rem;">
@@ -308,12 +309,12 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=23"></script>
-  <script src="/dust/dust.js?v=25"></script>
+  <script src="/dust/shapes.js?v=24"></script>
+  <script src="/dust/dust.js?v=26"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
-  <script src="/demos/gps.js?v=10"></script>
+  <script src="/demos/gps.js?v=11"></script>
 </body>
 </html>

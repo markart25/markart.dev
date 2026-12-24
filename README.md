@@ -105,6 +105,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/tools.js         # what was made with a tool, going round its logo
 ├── dust/gear.js          # a drone and an ESP32 board, measured in mm
 ├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides
+├── dust/signals.js       # the handheld GPS under its satellites, and the ad blocker's board
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
 ├── dust/now.js           # the hourglass on /now/, and its sand
 ├── dust/shelf.js         # the shelf on /shelf/, and the two books on it to leaf through

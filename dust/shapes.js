@@ -244,23 +244,6 @@ window.DustShapes = (() => {
     const b = Math.asin(Math.sin(e) * Math.sin(l)), a = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) - (18.697375 + 24.06570983 * n) * 15 * rad;
     return globe(a, b);
   }
-  // 1 in daylight, 0 at night, for a point on a globe
-  function daylight() {
-    const s = sun();
-    return (p) => { const k = Math.max(0, Math.min(1, ((p[0] * s[0] + p[1] * s[1] + p[2] * s[2]) / Math.hypot(...p) + 0.12) / 0.3)); return k * k * (3 - 2 * k); };
-  }
-
-  // the world, a dot of land at a time. land.png was drawn from Natural Earth's public domain map.
-  // The globe of the about section draws its coasts as well, and Russia and the UK (globe.js)
-  function world(radius) {
-    const { d, w, h } = land, all = [];
-    for (let y = 0; y < h; y++) {
-      const wide = Math.cos((y / h - 0.5) * Math.PI);
-      for (let x = 0; x < w; x++) if (d[(y * w + x) * 4] && rnd() < wide) all.push([x, y]);
-    }
-    return { any: () => { const [x, y] = oneOf(all); return globe((x + rnd()) / w * TAU - Math.PI, (0.5 - (y + rnd()) / h) * Math.PI, radius); } };
-  }
-
   // a search tree the solver on the P vs NP page really went through: { up: each
   // fork's parent, deep: how far down it is, found: the forks that led to an answer }
   function searched({ up, deep, found }) {
@@ -665,59 +648,6 @@ window.DustShapes = (() => {
           piece = named('lids');
           dot(x, lid(x, s) + s * k * (1 - x * x * 0.6), 0.2 + k * 0.3, 0.6 + k, 1.35 - k * 4, 0.15, 2);
         }],
-      ]);
-    },
-    '/handheld-gps/'() {
-      const sat = (g, t, ph) => () => { // a box between two wings of three solar panels
-        const k = rnd(), c = Math.cos(ph), s = Math.sin(ph), put = (out, up, along, bright) => dot(c * (1.08 + out) - s * along, up, s * (1.08 + out) + c * along, t, bright, 0.05, g);
-        piece = named('satellites');
-        if (k < 0.34) { const p = box(0.085, 0.1, 0.085, 0.8); put(p[0], p[1], p[2], 1); }
-        else {
-          const p = box(0.066, 0.12, 0, 0.3), edge = Math.abs(p[0]) > 0.032 || Math.abs(p[1]) > 0.059;
-          put(0, side() * (0.105 + ((rnd() * 3) | 0) * 0.076 + p[0]), p[1], edge ? 1.2 : 0.5);
-        }
-      };
-      const earth = world(0.58), day = daylight();
-      return build([
-        [38, () => { const p = earth.any(), d = day(p); dot(...p, 0.32 + d * 0.18, 0.55 + d * 0.6, 0.05, 0, d * 0.3 - 2); }],
-        [14, () => dot(...ball(0.575), 0.1, 0.35, 0.05)],
-        ...[0, 1.6, 3.1, 4.5].map((p, i) => [5, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
-        [0.8, () => { // a pin where the demo's example fix is, the summit of Mount Everest (EXAMPLE in demos/gps.js)
-          const head = rnd() < 0.5, p = globe(86.925 / 360 * TAU, 27.9881 / 360 * TAU, head ? 0.7 : between(0.58, 0.7));
-          piece = named('summit');
-          dot(...(head ? add(p, ball(0.022)) : p), 1, 0.7, 0.1);
-        }],
-      ]);
-    },
-    '/pico-adblocker/'() {
-      const rain = (name, put) => () => { piece = named(name); put(); }, over = () => [between(-0.7, 0.7), between(-0.28, 0.28)];
-      // a solid thing on the board: the sides you see, lit from above, and its edges
-      const part = (name, x, z, w, h, d, colour, bright, y = 0.035) => () => {
-        const k = rnd(), edge = rnd() < 0.34, p = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], a = k < 0.64 ? 1 : k < 0.84 ? 2 : 0;
-        if (edge) p[(a + (rnd() < 0.5 ? 1 : 2)) % 3] = rnd() < 0.5 ? -0.5 : 0.5;
-        p[a] = k > 0.94 ? -0.5 : 0.5;
-        piece = named(name);
-        dot(x + p[0] * w, y + (p[1] + 0.5) * h, z + p[2] * d, colour, bright * (edge ? 1.3 : [0.45, 0.8, 0.6][a]), edge ? 0.12 : 0.05);
-      };
-      return build([
-        [31, part('board', 0, 0, 1.5, 0.04, 0.62, 0.42, 0.8, -0.005)],
-        [11, () => { // its 40 pins: a hole with a ring round it
-          const [x, z] = circle(between(0.013, 0.025));
-          piece = named('board');
-          dot(-0.69 + ((rnd() * 20) | 0) * 0.0726 + x, 0.04, side() * 0.27 + z, 1, 1.35, 0.12);
-        }],
-        [8, part('board', 0.02, 0, 0.25, 0.062, 0.25, 0.75, 0.9)], // the RP2350
-        [9, part('wifi', 0.5, 0, 0.3, 0.06, 0.36, 0.62, 0.9)],
-        [5, part('board', -0.7, 0, 0.17, 0.08, 0.23, 0.9, 0.95)], // USB, at the end with pin 1
-        [1.5, part('board', -0.4, -0.1, 0.09, 0.035, 0.12, 0.95, 1)], // BOOTSEL
-        // the LED on GPIO 9, which is pin 12: its two legs, its dome, and its light (LED in dust.js)
-        [1.2, () => { const k = rnd(); dot(0.109 + side() * 0.018 + fuzz() * 0.003, 0.04 + k * 0.1, 0.265 + k * 0.155 + fuzz() * 0.003, 0.5, 1.1); }],
-        [0.8, () => dot(...add(ball(0.042), [0.109, 0.16, 0.42]), 0.9, 0.45)],
-        [1.5, () => { piece = named('led'); dot(...circle(Math.sqrt(rnd())), 1, 1, 1.6, 0.35, 7); }],
-        [8, rain('passed', drops(70, over, -1.1, 1.1, () => 0.95, 4))],
-        [9, rain('blocked', drops(80, over, 0.08, 1.1, () => 0.12, 6))],
-        // the domain typed on the page: one drop that is stopped, one that gets through (PART in dust.js)
-        ...[[0.3, 1], [1, 2]].map(([colour, group]) => [1, () => { piece = named('board'); dot(...circle(Math.sqrt(rnd())), 1, colour, 1.2, 0.2, group); }]),
       ]);
     },
     '/markfolio/'() {
@@ -1190,6 +1120,7 @@ window.DustShapes = (() => {
     time: ['clock', 'local-clock', 'month'],
     drift: ['404'],
     elsewhere: ['elsewhere'],
+    signals: ['/handheld-gps/', '/pico-adblocker/'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 
@@ -1220,7 +1151,7 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand }, // for those files
+    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said } = what); },

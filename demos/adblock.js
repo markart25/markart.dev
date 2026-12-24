@@ -64,7 +64,8 @@
       say(`Tried ${tried.join(', ')}: none of them is on the list.`, b, '  → sent on to 1.1.1.1');
     }
   }
-  window.Desk?.page?.signal.addEventListener('abort', () => clearTimeout(typing)); // the page was closed: nothing left to drop
+  const signal = window.Desk?.page?.signal;
+  signal?.addEventListener('abort', () => clearTimeout(typing)); // the page was closed: nothing left to drop
   input.addEventListener('input', () => check(600));
   type.addEventListener('change', () => check(0));
   host.querySelectorAll('[data-try]').forEach((btn) => btn.addEventListener('click', () => { input.value = btn.dataset.try; check(0); }));
@@ -75,4 +76,35 @@
     window.Share?.button(host.querySelector('[data-try]').parentElement, () => ({ domain: input.value.trim(), type: type.value === '28' ? 'AAAA' : '' }), '#ab-demo');
   }
   check();
+
+  // Every drop that falls on the board in the dust is a lookup, and has its domain for a name (dust/signals.js). Point at a
+  // domain here and its drop is lit. Point at a drop and the rain waits, with the domain beside the pointer: the field for a
+  // domain is the line about it, so a click goes there, and the drop falls and is looked up
+  document.querySelectorAll('.ab-list li').forEach((li) => { li.dataset.dust = li.textContent; });
+  host.querySelectorAll('[data-try]').forEach((btn) => { btn.dataset.dust = isBlocked(btn.dataset.try) || btn.dataset.try; });
+  const line = input.closest('.demo-field'), domain = (name) => name.split('#')[0]; // there are several drops of one that isn't on the list
+  const dropAt = (e) => {
+    const name = e.target.matches?.('#dust, html, body, main') && window.Dust?.info?.().scene === '/pico-adblocker/' && Dust.under(e.clientX, e.clientY);
+    return name?.includes?.('.') ? name : '';
+  };
+  let named = '', from = [0, 0];
+  function point(name, e) {
+    if (name === named) return;
+    named = name;
+    if (name) { line.dataset.dust = name; Dust.light([name]); } else { delete line.dataset.dust; Dust.hold(); } // hold() with nothing: lit is what is pointed at by now, if anything is
+    window.Desk?.tip?.(domain(name), e);
+  }
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && !e.buttons) point(dropAt(e), e); }, { signal, passive: true, capture: true }); // before dust.js asks which line it is
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') point(''); }, { signal });
+  addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }, { signal, passive: true });
+  addEventListener('click', (e) => {
+    const name = Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6 && dropAt(e);
+    if (!name) return;
+    input.value = domain(name);
+    check();
+    document.dispatchEvent(new CustomEvent('lookup', { detail: name }));
+    if (e.pointerType !== 'touch') return;
+    e.stopPropagation(); // on a phone the page stays where it is, or the board would be out of sight
+    window.Desk?.tip?.(domain(name), e);
+  }, { signal, capture: true });
 })();
