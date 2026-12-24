@@ -43,9 +43,10 @@ The dust
     page and the dust shows you that one first.
 
   Shapes you can push around (move the pointer · drag)
-    The pointer pushes the dots aside and dragging turns the shape. On an
-    Android phone, turning, tipping or shaking it moves them too. The eye on
-    glare [7] watches the pointer instead, and blinks.
+    The pointer pushes the dots aside and dragging turns the shape. In the
+    words on the first screen a drag draws a line, like a finger in dust. On
+    an Android phone, turning, tipping or shaking it moves them too. The eye
+    on glare [7] watches the pointer instead, and blinks.
 
   Shapes that mean something (about · activity · vibe)
     The towers on the activity section [8] are my GitHub contributions over
@@ -189,7 +190,7 @@ Stack
   0        npm deps
   2        stylesheets
   13       shared JS files
-  ~168 KB  home page JS, gzipped
+  ~170 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

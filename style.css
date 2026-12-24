@@ -100,6 +100,7 @@ html.desk, html.desk body { height: 100%; overflow: hidden; }
 #dust { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; height: 100lvh; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 0.4s; }
 .dusted #dust { opacity: 1; } /* until something is drawn it would be a black window */
 #dust:active { cursor: grabbing; }
+#dust.words:active { cursor: pointer; } /* a finger, that writes in it */
 #dust.answers:not(:active) { cursor: pointer; }
 /* what the thing under the pointer is (Desk.tip) */
 .tip-label { position: fixed; z-index: 330; left: 0; top: 0; width: max-content; max-width: min(24rem, calc(100vw - 1rem)); padding: 5px 10px; border-radius: 6px; background: var(--bg-elev); color: var(--text); font-size: 0.84375rem; line-height: 1.35; opacity: 0; transition: opacity 0.12s; pointer-events: none; }

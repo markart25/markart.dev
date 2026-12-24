@@ -85,13 +85,14 @@
      ------------------------------------------------------------------ */
   const MOVE = `#version 300 es
   layout(location=0) in vec3 aPlace; layout(location=1) in vec3 aSpeed; layout(location=2) in vec3 aColour;
-  layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed;
-  uniform float dt, T, age, size, calm, jump, loose;
+  layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=7) in vec3 aAside;
+  uniform float dt, T, age, size, calm, jump, loose, mend;
   uniform mat3 view, part1, part2, part3;
-  uniform vec3 offset, pointer, weight;
+  uniform vec3 offset, pointer, weight, pen, puff;
+  uniform vec4 line[8];
   uniform vec2 wind;
   uniform highp sampler2D bodies;
-  out vec3 vPlace, vSpeed, vColour;
+  out vec3 vPlace, vSpeed, vColour, vAside;
   vec3 curl(vec3 p) {
     return vec3(sin(p.y * 1.7 + T * .31) + cos(p.z * 2.3 + p.x), sin(p.z * 1.9 - T * .27) + cos(p.x * 2.1), sin(p.x * 1.5 + T * .23) + cos(p.y * 2.6 + p.z));
   }
@@ -111,6 +112,28 @@
     else q = view * q * size + offset;
     q += normalize(seed.xyz - .5) * seed.w * loose; // shaken: a cloud round where it was
 
+    // written in (see write): out of the finger's way, to the edge of its line. x and y are how far that is, z for how
+    // long: from 1 on it lies there, below that it is on its way home
+    vAside = age < .1 ? vec3(0.) : aAside;
+    vAside.z = max(0., vAside.z - dt * (vAside.z < 1. ? max(mend, .7) : mend));
+    float back = smoothstep(0., 1., vAside.z), k3 = 3.2 / (3.2 - q.z), edge = pen.x * (1. + .5 * seed.y * seed.y);
+    vec2 aside = vAside.xy * back, was = (q.xy + aside) * k3, now = was, shove = vec2(0.);
+    for (int i = 0; i < int(pen.y); i++) {
+      vec2 a = line[i].xy, b = line[i].zw - a, d = now - a;
+      d -= b * clamp(dot(d, b) / max(dot(b, b), 1e-8), 0., 1.);
+      float far = length(d) + 1e-5;
+      if (far < edge) now += d / far * (edge - far);
+    }
+    if (now != was) { shove = (now - was) / k3; aside += shove; shove *= .7; vAside = vec3(aside, 1. + seed.x * .6 + pen.z); back = 1.; }
+    vec3 gust = vec3(0.);
+    if (puff.z > 0.) { // a click: a little of it is blown away
+      vec2 d = now - puff.xy;
+      float n = exp(-dot(d, d) / (puff.z * puff.z));
+      if (n > .04) { gust.xy = normalize(d + (seed.xw - .5) * .02) * n * puff.z * (.3 + 1.6 * seed.y); aside += gust.xy; vAside = vec3(aside, .99); gust = vec3(gust.xy * 9., n * seed.z * 1.4); }
+    }
+    q.xy += aside;
+    if (back < 1.) q += curl(q * 2. + seed.xyz * 3.) * .16 * back * (1. - back);
+
     // a spring to where it belongs. Just after a change (age) it is weak and the air is rough
     float wait = seed.z * .4, k = smoothstep(wait, wait + .5, age), rough = exp(-age * 2.2);
     vec3 pull = (q - aPlace) * (4. + 30. * k) - aSpeed * (3.2 + 7. * k) + curl(aPlace * 1.25 + seed.xyz * .6) * (5.5 * rough + .05);
@@ -121,8 +144,8 @@
     pull.xy += (normalize(d + 1e-4) * 13. + wind * 5.) * near;
     pull.z += near * 6. * (seed.y - .3);
     pull += weight * (.7 + .6 * seed.x); // a phone that is moved leaves it behind
-    vSpeed = aSpeed + pull * dt;
-    vPlace = aPlace + vSpeed * dt;
+    vSpeed = aSpeed + pull * dt + gust;
+    vPlace = aPlace + vSpeed * dt + vec3(shove, 0.);
     if (calm > .5 || (jump > .5 && (group == 1 || group == 2 || group == 7)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size) || (group == 5 && age > .7 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
     vColour = calm > .5 ? toColour.rgb : mix(aColour, toColour.rgb, 1. - exp(-dt * (2. + seed.w * 3.)));
   }`;
@@ -225,7 +248,7 @@
     frames = [];
     read = 0;
     wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float'); // first of all: the answer waits for everything asked before it, compilers too
-    move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour']); dots = program(DOTS, DOT); blur = program(SCREEN, BLUR); finish = program(SCREEN, FINISH);
+    move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour', 'vAside']); dots = program(DOTS, DOT); blur = program(SCREEN, BLUR); finish = program(SCREEN, FINISH);
     state = [buffer(begin, gl.DYNAMIC_COPY), buffer(begin.byteLength, gl.DYNAMIC_COPY)]; // the first frame fills the second
     const chance = new Float32Array(N * 4);
     for (let i = 0; i < N * 4; i++) chance[i] = Math.random();
@@ -235,7 +258,7 @@
       const v = gl.createVertexArray();
       gl.bindVertexArray(v);
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
-      for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, i * 12); }
+      [0, 1, 2, 7].forEach((at, i) => { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 48, i * 12); });
       [toPlace, toColour, seeds].forEach((x, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 0, 0); });
       gl.bindBuffer(gl.ARRAY_BUFFER, toLit); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 2, gl.UNSIGNED_BYTE, true, 0, 0);
       return v;
@@ -257,8 +280,8 @@
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     return t;
   };
-  const spread = (k) => (Math.random() * 2 - 1) * k, begin = new Float32Array(N * 9);
-  for (let i = 0; i < N; i++) { begin[i * 9] = spread(3); begin[i * 9 + 1] = spread(2); begin[i * 9 + 2] = spread(1.7); }
+  const spread = (k) => (Math.random() * 2 - 1) * k, begin = new Float32Array(N * 12);
+  for (let i = 0; i < N; i++) { begin[i * 12] = spread(3); begin[i * 12 + 1] = spread(2); begin[i * 12 + 2] = spread(1.7); }
   let frames = [], less = 1; // less: how many of the pixels pace() leaves
   equip();
   const target = (w, h) => {
@@ -513,8 +536,10 @@
       die.throws = [];
       die.rest = 0;
       drop = null;
+      if (drag?.path) drag = null; // it isn't a word any more
     }
     scene = to;
+    canvas.classList.toggle('words', WORDS.has(to));
     if (swarm && to === base) ride(...swarm); // the visitor had its own things there
     listen(!!loop); // the die is gone
     stood = null;
@@ -602,13 +627,23 @@
     if (!document.hidden && !stopped && stale(scene)) { shapes.delete(scene); upload(true); stir(); } // a tab that was left open
   });
   setInterval(() => { if (!document.hidden && !stopped && stale(scene, 36e5)) remake(scene, {}); }, 6e4); // and one that stayed in view, or the laptop slept
-  addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary && e.target.matches?.(BARE)) drag = { yaw, x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !e.isPrimary || !e.target.matches?.(BARE)) return;
+    drag = { yaw, x: e.clientX, y: e.clientY, id: e.pointerId };
+    if (!WORDS.has(scene) || asked !== scene) return;
+    const at = toDust(e.clientX, e.clientY);
+    pen[0] = 0.012; // the tip of it, for now
+    Object.assign(drag, { path: [at, at], run: 0, was: wrote, more: performance.now() - wrote < 4000, sure: e.pointerType !== 'touch' || root.classList.contains('desk') }); // more: to what is written there already
+    try { e.target.setPointerCapture(e.pointerId); } catch { /* it has let go already */ } // the words it may run over neither answer nor get selected
+    stir();
+  });
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' && !drag) return;
     if (drag && !e.buttons) drag = null; // let go where the page couldn't see it
     mouse = toDust(e.clientX, e.clientY);
     eye.moved = performance.now();
     if (!drag || e.pointerId !== drag.id) return;
+    if (drag.path) { trace(e); return; }
     yaw += (e.clientX - drag.x) * 0.0075;
     pitch = Math.max(-1.1, Math.min(1.1, pitch + (e.clientY - drag.y) * 0.0055));
     drag.x = e.clientX;
@@ -618,7 +653,14 @@
   const letGo = (e) => {
     if (drag && finger && onSwipe && e.type === 'pointerup' && performance.now() - finger.t < 800) {
       const dx = e.clientX - finger.x, dy = e.clientY - finger.y, far = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-      if (Math.abs(far) > 60) { yaw = 0; stood = null; onSwipe(-Math.sign(far)); }
+      // in words it could be a line as well. That one comes to rest at its end, or bends, or there are lines already
+      const swiped = !drag.path || (Math.hypot(...wind) > (drag.more ? 0.8 : 0.25) && drag.run < 1.15 * Math.hypot(dx, dy) * 2 / tall());
+      if (Math.abs(far) > 60 && swiped) { yaw = 0; stood = null; onSwipe(-Math.sign(far)); }
+    }
+    if (drag?.path) {
+      if (calm.matches) setTimeout(stir, 4600); // it is asleep by the time the dots may go back
+      else if (!drag.far && e.type === 'pointerup') { puff = [...toDust(e.clientX, e.clientY), tip() * 1.9]; wrote = drag.was; }
+      wind = [0, 0]; // the pointer blows again when it moves again
     }
     if (e.pointerType === 'touch') mouse = null;
     drag = null;
@@ -626,6 +668,49 @@
   addEventListener('pointerup', letGo);
   addEventListener('pointercancel', letGo);
   addEventListener('pointerout', (e) => { if (!e.relatedTarget) mouse = null; }); // out of the window. Safari says it this way too
+
+  /* ------------------------------------------------------------------
+     Words don't turn. They can be written in, like the dust on a window: the dots go out of the
+     finger's way and lie along its line, and a while after the last one they drift back. A click
+     only blows a few away. On a phone a finger has to set out sideways, up and down it scrolls
+     ------------------------------------------------------------------ */
+  const line = new Float32Array(32), pen = [0, 0, 0]; // line: what this frame adds to it, eight pieces at most, each from x, y to x, y. pen: half its width, how many pieces, how much longer it stays than the first one
+  let puff = [0, 0, 0], wrote = -9e9, began = 0; // puff: where, and how wide, in the frame in which it starts. wrote: when a finger was last in it
+  const tip = () => 0.046 * Math.max(0.6, Math.min(1, aspect() * 1.3)); // of the finger: finer on a phone, where the words are small
+  function trace(e) {
+    const dx = Math.abs(e.clientX - drag.x), dy = Math.abs(e.clientY - drag.y), all = e.getCoalescedEvents?.() || [];
+    for (const p of all.length ? all : [e]) {
+      const at = toDust(p.clientX, p.clientY), was = drag.path[drag.path.length - 1], step = Math.hypot(at[0] - was[0], at[1] - was[1]);
+      if (step > 0.003) { drag.path.push(at); drag.run += step; }
+    }
+    drag.far ||= dx + dy > 5;
+    drag.sure ||= dx > Math.max(8, dy);
+    stir();
+  }
+  const gap = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  function curve(path, t) { // a smooth line through the points
+    const i = Math.min(path.length - 2, Math.floor(t)), k = t - i, a = path[i - 1], b = path[i], c = path[i + 1], d = path[i + 2] || c, long = gap(b, c);
+    return [0, 1].map((j) => b[j] + (c[j] - b[j]) * k * k * (3 - 2 * k) + long * k * (1 - k) * ((c[j] - a[j]) / gap(a, c) * (1 - k) - (d[j] - b[j]) / gap(b, d) * k));
+  }
+  function write(dt, now) {
+    pen[1] = 0;
+    if (!drag?.path || !drag.sure) return;
+    const { path } = drag, n = path.length - 2;
+    let from = path[1], long = 0;
+    for (let i = 1; i <= n; i++) long += gap(path[i], path[i + 1]);
+    if (now - wrote > 6000) began = now;
+    wrote = now;
+    pen[0] += (tip() * (1.06 - 0.4 * Math.min(1, long / dt / 6)) - pen[0]) * eased(dt, 14); // thinner when it is quick
+    pen[1] = n ? Math.min(8, Math.ceil(long / 0.03)) : 1;
+    pen[2] = Math.min(2, (now - began) / 4000);
+    for (let i = 0; i < pen[1]; i++) {
+      const to = n ? curve(path, 1 + (i + 1) / pen[1] * n) : from;
+      line.set(from, i * 4);
+      line.set(to, i * 4 + 2);
+      from = to;
+    }
+    path.splice(0, n);
+  }
 
   /* ------------------------------------------------------------------
      On a phone the dust has weight. Turn the phone and the shape stays behind for a moment, move
@@ -1154,10 +1239,10 @@
     const moved = mouse && mouse !== mouseWas, stays = (moved ? 0.43 : 0.86) ** n;
     for (let i = 0; i < 2; i++) wind[i] = wind[i] * stays + (moved && mouseWas ? (mouse[i] - mouseWas[i]) / n * 18 * (1 - stays) : 0);
     mouseWas = mouse;
-    const blows = mouse && !drag ? Math.max(0, Math.min(1, Math.hypot(...wind) * 15 - 0.4)) * (PUSH[scene] ?? (aim ? 0.2 : 1)) : 0;
+    const blows = mouse && !drag ? Math.max(0, Math.min(1, Math.hypot(...wind) * 15 - 0.4)) * (now - wrote < 5000 ? 0.12 : PUSH[scene] ?? (aim ? 0.2 : 1)) : 0; // little of it over what was just written
     push += (blows - push) * soon(drag || blows > push ? 10 : 3); // under a pointer that rests the shape is whole again
-    const across = aspect(), paper = isLight() ? 1 : 0, tip = mouse && !still ? [mouse[0] / across, mouse[1]] : [0, 0];
-    const [mx, my] = lean = lean.map((v, i) => v + (tip[i] - v) * soon(6)); // no jolt when the pointer leaves the window
+    const across = aspect(), paper = isLight() ? 1 : 0, leans = drag?.path ? lean : mouse && !still ? [mouse[0] / across, mouse[1]] : [0, 0]; // it holds still to be written in
+    const [mx, my] = lean = lean.map((v, i) => v + (leans[i] - v) * soon(6)); // no jolt when the pointer leaves the window
     const low = root.classList.contains('desk') ? 0 : Math.atan(offset[1] / 3.2); // on phones it stands far above the eye, and would be seen from below
     const own = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch + low - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || SWAY)(T)));
     const back = (m, ahead) => { const [x, y, z] = behind.map((v, i) => (v - turning[i] * ahead) * (isWord ? 0.5 : 1)); return x || y || z ? mul(rx(x), mul(ry(y), mul(rz(z), m))) : m; }, turned = back(own, 0);
@@ -1172,8 +1257,9 @@
     const at = next.slice(9, 12).map((v, i) => v + (mid[i] - view[i] * mid[0] - view[i + 3] * mid[1]) * big); // a word turns round its own middle, and steps back so that no letter leaves the window
 
     // every dot a step further, from one buffer into the other
-    move({ dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, weight, loose, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push] });
-    jump = 0;
+    write(dt, now);
+    move({ dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, weight, loose, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push], line, pen, puff, mend: now - wrote < (still ? 4500 : 2500) ? 0 : still ? 1e3 : 0.7 });
+    jump = puff[2] = 0;
     gl.bindVertexArray(arrays[read]);
     gl.enable(gl.RASTERIZER_DISCARD);
     gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, state[1 - read]);

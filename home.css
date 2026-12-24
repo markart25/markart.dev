@@ -72,6 +72,7 @@ html:not(.desk).reading :where(main).home { display: none; }
 .hello-ledes { display: grid; gap: 12px; }
 .hello-lede { max-width: 42rem; font-size: 1.09375rem; line-height: 1.5; text-wrap: pretty; }
 .hello-lede strong { font-weight: 650; }
+.hello-lede a { color: inherit; }
 .hello-lede-ru { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
 :where(main).home .in > .go { margin: 20px 0 0; }
 .desk .go-hi { display: none; } /* on a phone "contact" is ten screens down, and out of sight in the bar */

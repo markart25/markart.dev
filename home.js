@@ -558,7 +558,7 @@
   const hello = () => (Desk.overlayOpen() ? soon = setTimeout(hello, 700) : bye = Desk.notify({ // not on top of an open search
     app: 'welcome to markart.dev',
     // one line on the first screen, or it lies over the words under it; the keys are named there already
-    body: matchMedia('(pointer: coarse)').matches ? 'swipe to go on, tap a name to open it.' : `scroll to go on${Dust.ok ? ', drag a shape to turn it' : ''}${steps[cur]?.section.id === ids[0] ? '' : ', press ? for every shortcut'}.`,
+    body: matchMedia('(pointer: coarse)').matches ? 'swipe to go on, tap a name to open it.' : steps[cur]?.section.id === ids[0] ? `scroll to go on${Dust.ok ? ', or draw in the dust' : ''}.` : `scroll to go on${Dust.ok ? ', drag a shape to turn it' : ''}, press ? for every shortcut.`,
     timeout: 9000,
   }));
   // once you have gone on it is old news, and it would lie over what you went to

@@ -8,7 +8,7 @@ This file is how the site works and how to change it. [DESIGN.md](DESIGN.md) is 
 
 ## How it works
 
-**The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback). The page's own thread only has to work out a new shape now and then. The shapes are code too, in `dust/shapes.js`: a rack for the home server, a galaxy for the n-body write-up, my year of commits for the activity section. Drag one to turn it. Phones get 70,000 dots, and an Android phone moves them when you turn, move or shake it.
+**The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback). The page's own thread only has to work out a new shape now and then. The shapes are code too, in `dust/shapes.js`: a rack for the home server, a galaxy for the n-body write-up, my year of commits for the activity section. Drag one to turn it. In the greeting a drag draws a line instead, like a finger in dust. Phones get 70,000 dots, and an Android phone moves them when you turn, move or shake it.
 
 **The home page** has seven sections: `~`, about, projects, research, activity, elsewhere and contact. On a big screen one of them fills the window at a time, and projects and research have one step with all of them going round and then one for every row in their list. Pointing at a row chooses it too, and a click on the row or on its shape, big or small, opens the page. On phones and small windows the sections stack into a normal scrolling page with the dust above each one.
 
@@ -95,6 +95,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/shapes.js        # what the dust turns into, one function per page or section
 ├── dust/things.js        # and for the lines of the first section, loaded when one is asked for
 ├── dust/marks.js         # the same for logos
+├── dust/logo.js          # and for the M in the bar
 ├── dust/land.png         # a small land/sea map for the globe (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications
