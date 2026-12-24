@@ -97,7 +97,8 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/marks.js         # the same for logos
 ├── dust/logo.js          # and for the M in the bar
 ├── dust/tools.js         # what was made with a tool, going round its logo
-├── dust/land.png         # a small land/sea map for the globe (Natural Earth, public domain)
+├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
+├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications
 ├── effects.js            # every page: copy on click, lightbox, back to top, contact form, Konami

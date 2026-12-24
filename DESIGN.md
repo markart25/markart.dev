@@ -23,6 +23,7 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **Projects and research begin with all of them**, the small ones going round (`wheel` in `dust/things.js`), as big as the room lets them be. Point at one and they wait, its row is marked and it says its name; a click opens its page, a tap on a phone chooses it. Asking for the section while you are in it (the bar, its number, the first row) brings them back. The numbers beside them are counted from the page.
 - **An open tool in the about section is a ring too** (`dust/tools.js`): exactly what is in its list, going round the tool's logo. Point at a row and its small one comes forward, point at that and the row is marked; a click opens the page. On a phone a strip of it comes to the tool you tapped. There the first tap on a small one says its name and the second opens it.
 - **It works the other way round too** (`linesAt` in `dust/dust.js`). Point at a part of the shape and the lines with its name in `data-dust` are marked (`.is-told`), those that name the fewest things; click it (or tap it, on a phone) and the page goes to the first of them. On the pages in elsewhere it goes there by itself once the pointer stays on the part (`goTo`), unless they are in plain view or you are typing. So a part gets a name when something on the page is about it, and the text says which. In projects and research it marks the numbers beside the shape of the one you chose, and a click opens its page. In activity and on `/stats/` a tower says which day it is.
+- **The globe in the about section can be turned** (`dust/globe.js`). The place you take hold of stays under the pointer, it runs on when you let go and comes back after a while; a click brings a place to the middle. Point at it and it holds still and says what time it is there: in the UK, at both ends of Russia (it has eleven time zones, and the page doesn't say where in it), and anywhere else by the sun, as that is all the globe itself knows.
 - **A finger taps instead.** Where the shape has scrolled away on a phone, a strip of it comes to the line you tapped, and goes when you scroll on.
 - **On a phone it has weight** (`feel` in `dust/dust.js`). Turn the phone and the shape stays behind for a moment, move or tip it and the dots lag, shake it and the shape comes apart until you hold still (and on `/dice-bot/` the die rolls). Android hands a page these numbers without a question, but only over https or on localhost. An iPhone asks first, and this site never makes it ask, so there the dust just doesn't feel anything. Nothing is kept or sent, the sensors are only on while the dust is in view, and reduced motion leaves them off.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
@@ -67,7 +68,7 @@ From a demo:
 From the project or the world:
 
 - activity and stats: a tower for each day in `/contributions.json`
-- globes: day and night where they are now
+- globes: day and night where they are now. Nothing goes round one as a line: no ring, no orbit
 - now: how much of today is left
 - labscreen, mste, markdots: their real screens
 - glare, pico-adblocker: the eye and the LED keep the timings from their source

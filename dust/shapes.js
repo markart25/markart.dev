@@ -252,26 +252,15 @@ window.DustShapes = (() => {
     return (p) => { const k = Math.max(0, Math.min(1, ((p[0] * s[0] + p[1] * s[1] + p[2] * s[2]) / Math.hypot(...p) + 0.12) / 0.3)); return k * k * (3 - 2 * k); };
   }
 
-  // the world, a dot of land at a time. Russia and the UK are marked in land.png,
-  // which was drawn from Natural Earth's public domain map
+  // the world, a dot of land at a time. land.png was drawn from Natural Earth's public domain map.
+  // The globe of the about section draws its coasts as well, and Russia and the UK (globe.js)
   function world(radius) {
-    const { d, w, h } = land, far = [], home = [];
+    const { d, w, h } = land, all = [];
     for (let y = 0; y < h; y++) {
       const wide = Math.cos((y / h - 0.5) * Math.PI);
-      for (let x = 0; x < w; x++) {
-        const v = d[(y * w + x) * 4];
-        if (v && rnd() < wide) (v > 150 ? home : far).push([x, y]);
-      }
+      for (let x = 0; x < w; x++) if (d[(y * w + x) * 4] && rnd() < wide) all.push([x, y]);
     }
-    const at = ([x, y], r) => {
-      const a = (x + rnd()) / w * TAU - Math.PI, b = (0.5 - (y + rnd()) / h) * Math.PI;
-      return globe(a, b, r);
-    };
-    return {
-      far: () => at(oneOf(far), radius),
-      home: () => at(oneOf(home), radius * (1.01 + rnd() * rnd() * 0.1)),
-      any: () => { const n = Math.floor(rnd() * (far.length + home.length)); return at(n < far.length ? far[n] : home[n - far.length], radius); },
-    };
+    return { any: () => { const [x, y] = oneOf(all); return globe((x + rnd()) / w * TAU - Math.PI, (0.5 - (y + rnd()) / h) * Math.PI, radius); } };
   }
 
   // a search tree the solver on the P vs NP page really went through: { up: each
@@ -332,16 +321,6 @@ window.DustShapes = (() => {
         [44, letters(hi, f, w, f.x, f.y)],
         [52, relief(0.85, -0.6, { ...f, h: hi.h })],
       ], 0.06, true);
-    },
-    // the globe, with the UK and Russia raised, and day and night where they are now
-    about() {
-      const earth = world(0.86), day = daylight();
-      return build([
-        [48, () => { const p = earth.far(), d = day(p); dot(...p, 0.16 + p[1] * 0.2 + d * 0.22, 0.34 + d * 0.76, 0.08 + d * 0.12, 0, d * 0.36 - 2); }], // on paper too the night is the dark side
-        [15, () => { const p = earth.home(); piece = named(Math.abs(Math.atan2(p[0], p[2]) + 0.07) < 0.16 ? 'uk' : 'russia'); dot(...p, 1, 1.05 + day(p) * 0.25, 0.25); }], // told apart by longitude
-        [16, () => { const p = ball(0.85), d = day(p); dot(...p, 0.05 + d * 0.1, 0.13 + d * 0.29, 0, 0, d * 0.16 - 1.68); }],
-        [9, () => { const [x, z] = circle(between(1.04, 1.2)); dot(...tilt([x, fuzz() * 0.012, z], 0.32), 0.6 + rnd() * 0.3, 0.55, 0.1, 3); }],
-      ]);
     },
     '/mste/'() {
       // the real screen: title, numbered lines, status, help bar (draw() in mste.py),
@@ -1447,6 +1426,7 @@ window.DustShapes = (() => {
   // Others are in files of their own in /dust/, loaded when one of theirs is asked for: the file, and the shapes in it
   const MORE = {
     logo: ['logo'],
+    globe: ['about'],
     marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim', 'python', 'cplusplus', 'gnubash', 'git', 'linux', 'espressif', 'raspberrypi', 'github', 'discord', 'apple', 'debian', 'vim', 'firefox', 'fedora', 'ubuntu', 'docker', 'nextcloud', 'vaultwarden', 'kde', 'obsidian', 'portainer', 'nginx', 'nginxproxymanager', 'cloudflare', 'githubactions', 'openbsd', 'pytorch', 'micropython', 'javascript', 'opencv', 'ollama', 'ratatui', 'webassembly', 'typescript', 'css', 'html5', 'arduino', 'astro', 'react', 'claude', 'claudecode', 'adventofcode', 'codeforces'],
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
@@ -1474,7 +1454,7 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, rnd: () => rnd() }, // for those files
+    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, rnd: () => rnd(), sun, land: () => land }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders } = what); },

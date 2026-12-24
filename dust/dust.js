@@ -323,7 +323,7 @@
      The shape: where it goes in the window, and how big
      ------------------------------------------------------------------ */
   const WORDS = new Set(['hello', 'contact', '/start/']); // drawn to fit the room, with the wallpaper across the whole window
-  const SOLID = { about: 1, surface: 1, '/handheld-gps/': 1, '/tennis/': 2, '/dice-bot/': 3, '/solutions/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
+  const SOLID = { surface: 1, '/handheld-gps/': 1, '/tennis/': 2, '/dice-bot/': 3, '/solutions/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
   const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
@@ -803,6 +803,9 @@
     }
     return hit ? [...known].find(([, n]) => n === hit)?.[0] : any ? '' : null;
   }
+  // the line of sight through a point of the window, for a shape that knows what it looks like: two points of it, in the shape's own measure
+  const sight = (x, y) => seenFrom && [[0, 0, 3.2], [...toDust(x, y), 0]].map((p) => { const [a, b, c] = p.map((v, i) => (v - offset[i]) / size), m = seenFrom; return [0, 3, 6].map((i) => m[i] * a + m[i + 1] * b + m[i + 2] * c); });
+  Object.assign(window.DustShapes.kit, { sight, stir, letGo: () => { drag = null; } }); // letGo: a shape that is turned by hand in a way of its own takes the drag over (globe.js)
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
   document.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) pointAt(e); });
   document.addEventListener('focusout', (e) => { if (!tapped || pointedAt?.contains(e.target)) pointAt(); });
@@ -1057,12 +1060,11 @@
   const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1], sway = (tip, mid, by, speed) => (t) => mul(rx(tip), ry(mid + Math.sin(t * speed) * by));
   const SWAY = sway(0, 0, 0.36, 0.3); // how a shape turns that isn't in TURN
   const terrain = sway(0.55, 0, 0.45, 0.13);
-  let facing = -0.85, globe = 0; // the two globes, see STEP
+  let globe = 0; // the one on /handheld-gps/, see STEP
   const PATCH = [Math.PI / 4, Math.PI / 2], tumbled = [...PATCH]; // the tennis ball, turned so that the pull request's patch is in front
   let cube = 0.7; // the puzzle cube on /solutions/
   let crowded = false; // the n-body shape is the demo's own bodies now
   const TURN = {
-    about: () => mul(rx(0.62), ry(facing)),
     activity: terrain,
     '/stats/': terrain,
     elsewhere: sway(0.2, 0, 0.42, 0.18),
@@ -1112,14 +1114,9 @@
   // what goes on from frame to frame. What you point at comes round to the front, the shortest way
   const eased = (dt, speed) => 1 - Math.exp(-dt * speed);
   const shortest = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
-  const FRONT = { uk: 0.03, russia: -1.6 };
   const STEP = {
     '/dice-bot/': tumble,
     '/glare/': watch,
-    about(dt, still) { // sways like the rest
-      const to = (!still && FRONT[lit[0]]) || -0.85 + Math.sin(T * 0.16) * 0.5;
-      facing += (to - facing) * eased(dt, 2.5);
-    },
     '/handheld-gps/'(dt, still) { // goes round and round. At -1 the summit is a little right of the middle, so the pin is seen from the side
       if (!still) globe += lit.includes('summit') ? shortest(globe, -1) * eased(dt, 2.5) : dt * 0.12;
     },
