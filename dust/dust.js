@@ -1112,7 +1112,6 @@
     '/research/scaling-laws/': sway(0.2, -0.3, 0.26, 0.22),
     '/research/p-vs-np/': (t) => mul(rx(0.3), ry(t * 0.18)),
     '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
-    '/devices/': sway(0.24, -0.3, 0.28, 0.2),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
     '/resources/': sway(0.38, 0, 0.35, 0.2),
     '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),

@@ -74,12 +74,12 @@ The dust
   Shapes that answer the page (activity · stats · devices · wallpapers)
     Point at a day on the graph and its tower lights up. On stats [18] a bar
     lights up every commit it counts, and wallpapers [19] shows the one you
-    point at. On devices [20] the machine you point at lights up, the
-    services on home server [3] light up on its screen, and a time you type
-    on vibe [9] is marked on the clock. Throw a coin or a die with any
-    number of sides on dice-bot [21] and the one in the dust lands on the
-    same. Type a domain on pico-adblocker [22] and it falls onto the board,
-    which stops it or lets it through.
+    point at. On devices [20] the machine you point at comes to the desk and
+    shows what the line names, the services on home server [3] light up on
+    its screen, and a time you type on vibe [9] is marked on the clock.
+    Throw a coin or a die with any number of sides on dice-bot [21] and the
+    one in the dust lands on the same. Type a domain on pico-adblocker [22]
+    and it falls onto the board, which stops it or lets it through.
 
   Every shape there is (here, round the M)
     The ring has a bead for every shape the dust knows. Point at one for its
@@ -200,8 +200,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  37       shared JS files
-  ~177 KB  home page JS, gzipped
+  38       shared JS files
+  ~175 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

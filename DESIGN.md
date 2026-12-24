@@ -38,6 +38,7 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **What you point at, the dust turns into**, on every page (`become` in `dust/dust.js`). `data-shape` on anything names the shape: a logo, the books, the time on a clock; several take turns. A link to another page needs nothing, it shows that page, and one to a tool's list shows its ring. It waits 110 ms, or 260 on something among words, and until the pointer slows down, so what it only crosses changes nothing. When the pointer leaves, what belongs there comes back, also a plot or a hand of cards. Tab does the same, and on a phone a tap, unless what you tap does something of its own. What moves there moves by itself, and holds still with reduced motion.
 - **On `/shelf/` you can take things down** (`dust/shelf.js`). What a line shows stays while the pointer is on the line or in the dust, and a click on a spine takes that one off the shelf. A click on a book turns its page, Chainsaw Man from right to left, and one beside it puts it back. On a phone it is a tap, or a swipe. The Rust in the book is real code.
 - **A part comes before a page.** Pointing at a link with `data-dust` lights that part if it is in the shape that is there, and otherwise in the shape of the page it goes to, like the MacBook on `/uses/`. `data-shape=""` keeps a link from turning into its page.
+- **A name can say more than which part.** On `/devices/` (`dust/devices.js`) `data-dust="main-laptop arch"` brings the main laptop to the front with Arch's logo on its screen. A shape finds out what is pointed at with `lit()`; a name it knows nothing about changes nothing.
 
 What a script can ask for:
 
@@ -67,6 +68,10 @@ From the page:
 - facial-sentiment: the network is drawn from its table of layers, and is there while you read that (`demos/layers.js`). The face pulls the faces a line names, like `data-dust="surprised"` (`dust/faces.js`)
 - agent-debate: a strand for each statement in the debate
 - prompt-expander: a dash for each word of the prompt
+
+From a screenshot:
+
+- devices: the main laptop's screen is its real desktop (`projects/markdots.webp`), and the clock on it tells the time
 
 From a demo:
 

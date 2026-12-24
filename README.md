@@ -118,6 +118,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/time.js          # a clock, and this month's page of the calendar
 ├── dust/elsewhere.js     # the nine small things under Elsewhere
 ├── dust/drift.js         # the 404, made of sand
+├── dust/devices.js       # the machines on /devices/, and what is on their screens
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications

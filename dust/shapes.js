@@ -959,46 +959,6 @@ window.DustShapes = (() => {
       group(shape, 'window', ['border', 'prompt']);
       return shape;
     },
-    // two laptops, the tower, and a third laptop on the shelf above
-    '/devices/'() {
-      // what is open on a screen, as [left, top, wide, high]: a bar over tiles, and a window over a panel
-      const TILES = [[-0.5, 0.66, 1, 0.025], [-0.5, 0.6, 0.49, 0.53], [0.02, 0.6, 0.48, 0.25], [0.02, 0.32, 0.48, 0.25]], PLASMA = [[-0.5, 0.1, 1, 0.05], [-0.34, 0.59, 0.68, 0.4]];
-      const laptop = (name, s, x, z, a, colour, open) => {
-        const co = Math.cos(a) * s, si = Math.sin(a) * s, put = ([px, py, pz]) => [px * co + pz * si + x, (py + 0.54) * s - 0.54, pz * co - px * si + z];
-        const up = Math.cos(0.24), back = Math.sin(0.24), screen = (px, py, pz) => put([px, py * up + pz * back - 0.5, pz * up - py * back - 0.34]); // it leans back
-        return () => {
-          const k = rnd();
-          piece = named(name);
-          if (k < 0.25) { const p = box(1.1, 0.7, 0.02, 0.85); dot(...screen(p[0], p[1] + 0.35, p[2]), colour, 1.05, 0.1); }
-          else if (k < 0.62) {
-            const [l, t, w, h] = oneOf(open), row = upTo(h / 0.05), edge = h < 0.06 || rnd() < 0.4, p = edge ? box(w, h, 0, 1) : [(rnd() * (0.3 + (row * 7 + open.length) % 5 * 0.13) - 0.46) * w, h / 2 - 0.05 - row * 0.05 + fuzz() * 0.009, 0];
-            dot(...screen(p[0] + l + w / 2, p[1] + t - h / 2, 0.02), edge ? colour + 0.15 : 0.95, edge ? 0.9 : 1.2, 0.05);
-          }
-          else if (k < 0.85) { const p = shown(1.1, 0.045, 0.72, 0.6); dot(...put([p[0], p[1] - 0.52, p[2]]), colour - 0.1, 0.8, 0.05); }
-          else dot(...put([(upTo(12) - 5.5) * 0.085 + fuzz() * 0.03, -0.49, -0.22 + upTo(4) * 0.095 + fuzz() * 0.03]), 0.9, 1, 0.1);
-        };
-      };
-      const TOWER = [0.82, -0.02, -0.32];
-      return build([
-        [38, laptop('main-laptop', 0.92, -0.05, 0.1, 0.2, 0.75, TILES)],
-        [18, laptop('macbook-air', 0.58, -0.79, 0.38, 0.42, 0.35, PLASMA)],
-        [21, () => { piece = named('gaming-pc'); const p = shown(0.44, 1.04, 0.64, 0.4); dot(...add(p, TOWER), 0.5, p[0] < 0.22 ? 0.95 : 0.6, 0.1); }],
-        // its fans: a ring, a hub and seven blades with room between them, or they look like a loudspeaker's
-        [8, () => {
-          piece = named('gaming-pc');
-          const k = rnd(), r = k < 0.34 ? 0.165 + fuzz() * 0.006 : k < 0.4 ? Math.sqrt(rnd()) * 0.035 : Math.sqrt(between(0.003, 0.021));
-          const a = k < 0.4 ? rnd() * TAU : (upTo(7) + rnd() * 0.45) / 7 * TAU + r * 6;
-          dot(...add([Math.cos(a) * r, side() * 0.22 + Math.sin(a) * r, 0.33], TOWER), 1, k < 0.4 ? 1.5 : 1.1, 0.1);
-        }],
-        // the home server: lid shut, on its shelf, and beside it the big disk in a box of its own
-        [9, () => { piece = named('home-server'); const lid = rnd() < 0.5; dot(...add(shown(0.86, lid ? 0.022 : 0.045, 0.56, 0.6), [-0.4, lid ? 0.662 : 0.612, -0.35]), 0.65, 1, 0.1); }],
-        [5, () => { piece = named('home-server'); dot(...add(shown(1.3, 0.03, 0.64, 0.6), [-0.5, 0.565, -0.35]), 0.3, 0.75, 0.05); }],
-        [2.6, () => { piece = named('home-server'); const lamp = rnd() < 0.05; dot(...(lamp ? add(ball(0.009, 0.2), [-1.08, 0.62, -0.12]) : add(shown(0.2, 0.08, 0.32, 0.7), [-1.02, 0.62, -0.29])), lamp ? 1 : 0.5, lamp ? 1.8 : 1, 0.1); }],
-        [3, () => { piece = named('home-server'); const x = rnd() < 0.5 ? -0.98 : 0.02; dot(...strand([x, 0.32, -0.66], [x, 0.55, rnd() < 0.4 ? -0.66 : -0.14], 0.005), 0.3, 1, 0.05); }], // what holds the shelf up
-        [1, () => { piece = named('home-server'); dot(...add(ball(0.014, 0.2), [-0.05, 0.612, -0.06]), 1, 2, 0.3); }],
-        [6, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); dot(Math.cos(a) * r * 1.15, -0.56, Math.sin(a) * r * 0.75 - 0.1, 0.1, 0.3); }],
-      ]);
-    },
     // an open book, and over it the three things on the page: each a small copy of the shape on its own page, in the colour it has in the list
     '/resources/'() {
       const small = (name, left, up, wide, colour) => (x, y, z, bright, shift = 0) => { piece = named(name); dot(left + x * wide, up + y * wide, z * wide, colour + shift, bright, 0.1); };
@@ -1099,6 +1059,7 @@ window.DustShapes = (() => {
   const MORE = {
     dice: ['coin', 'two-dice', 'd20', '5-to-10', 'many-sided'],
     cards: ['table'],
+    devices: ['/devices/'],
     logo: ['logo'],
     globe: ['about'],
     marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim', 'python', 'cplusplus', 'gnubash', 'git', 'linux', 'espressif', 'raspberrypi', 'github', 'discord', 'apple', 'debian', 'vim', 'firefox', 'fedora', 'ubuntu', 'docker', 'nextcloud', 'vaultwarden', 'kde', 'obsidian', 'portainer', 'nginx', 'nginxproxymanager', 'cloudflare', 'githubactions', 'openbsd', 'pytorch', 'micropython', 'javascript', 'opencv', 'ollama', 'ratatui', 'webassembly', 'typescript', 'css', 'html5', 'arduino', 'astro', 'react', 'claude', 'claudecode', 'adventofcode', 'codeforces'],
