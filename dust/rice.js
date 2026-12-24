@@ -2,7 +2,7 @@
 // that picture runs in the dust as well, while you point at it there: cmatrix, asciiquarium and pipes.sh. Written like
 // things.js: every letter, piece of a pipe and column of a fish is a body, and one that isn't there just now is far away
 
-window.Dust.more(({ N, build, dot, ink, tint, mono, rrect, between, fuzz, side, upTo, oneOf, part, group, rnd, mul, rx, ry, sway, at, send, lit, seen }) => {
+window.Dust.more(({ N, build, small, dot, ink, tint, mono, rrect, between, fuzz, side, upTo, oneOf, part, group, rnd, mul, rx, ry, sway, at, send, lit, seen }) => {
   const TAU = Math.PI * 2, GONE = 30, LATE = 0.3; // LATE: how far the dots stay behind what moves evenly
   const fits = (wide, high) => (r) => [wide, high, high, Math.min((r.w - 0.14) / 2 / wide, (r.h - 0.05) / 2 / high)]; // as big as the room lets it be
 
@@ -198,7 +198,7 @@ window.Dust.more(({ N, build, dot, ink, tint, mono, rrect, between, fuzz, side, 
   // The picture. In the dark most of its dots go to what is bright, or its letters would be lost. On paper there is one for
   // every few pixels, big enough to hide what is behind, so it stays the dark picture it is
   function developed(light, names, mine) {
-    const { d, w, h, l } = shot, many = Math.floor(Math.floor(N * 0.87) * 0.56), [side, top, foot] = PICTURE;
+    const { d, w, h, l } = shot, few = small(), many = Math.floor(Math.floor(N * 0.87) * 0.56), [side, top, foot] = PICTURE;
     const W = Math.floor(Math.sqrt(many * w / h)), H = Math.floor(many / W), cells = light && new Float32Array(W * H * 8), spots = light ? null : new Uint32Array(many);
     let all = light ? W * H : 0, next = 0;
     if (light) { // of each cell the middle between all of it and its brightest pixel
@@ -215,8 +215,8 @@ window.Dust.more(({ N, build, dot, ink, tint, mono, rrect, between, fuzz, side, 
       for (let v = 0; v < 256; v++) much[v] *= each;
       for (let y = 0, i = 0; y < h; y++) for (let x = 0, sum = Math.random(); x < w; x++, i++) { sum += much[l[i]]; while (sum >= 1 && all < many) { spots[all++] = i; sum--; } }
     }
-    return [56, () => {
-      const i = next++ % all, px = light ? (i % W + rnd()) / W * w : spots[i] % w + rnd(), py = light ? (Math.floor(i / W) + rnd()) / H * h : Math.floor(spots[i] / w) + rnd();
+    return [56, () => { // the small one in the ring of projects takes only a few: from anywhere, or they would all be of its first lines
+      const i = few ? upTo(all) : next++ % all, px = light ? (i % W + rnd()) / W * w : spots[i] % w + rnd(), py = light ? (Math.floor(i / W) + rnd()) / H * h : Math.floor(spots[i] / w) + rnd();
       const [r, g, b] = light ? [0, 1, 2].map((j) => (cells[i * 8 + j] / cells[i * 8 + 3] + cells[i * 8 + 4 + j]) / 2) : d.subarray(spots[i] * 4, spots[i] * 4 + 3);
       const name = names.find(([, [a, b, c, e]]) => px >= a && px < c && py >= b && py < e), x = (px / w * 2 - 1) * side, y = top - py / w * side * 2;
       part(name ? name[0] : 'mine');
