@@ -98,6 +98,7 @@ function buildLastPush(events) {
   };
   say();
   setInterval(say, 30_000); // a page can stay open for days
+  Object.assign(chip.dataset, { shape: 'activity', dust: ukDate(push.created_at) }); // the towers of the year, and that day's lit
   chip.hidden = false;
 }
 

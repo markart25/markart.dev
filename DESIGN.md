@@ -145,7 +145,9 @@ From the project or the world:
 
 - **Terminal:** output lines are `.term-o` (`.dim`, `.err`), names you can click are `.term-link`.
 - **Tools in the about section:** the results come from `#stack-map`. An entry is only there if the project's own page says it uses that tool.
-- **Wallpaper picker:** its backdrop is see-through, so picking one recolours the site visibly behind it. The page hears `wallpaper-change`. `window.__wall` at the end of `theme.js` is what other scripts use.
+- **The bar:** point at a section's name and the dust turns into what a click on it brings (`shapesIn` in `desk.js`), so with the click that only glides to its place. The wallpaper's name, the clock and the last push have a `data-shape` as well.
+- **Search:** what is chosen shows in the dust beside the box, if there is room for it, and the words step back meanwhile (`html.choosing`). Closing it puts everything back.
+- **Wallpaper picker:** its backdrop is see-through, so picking one recolours the site visibly behind it. Point at one and the dust is that picture; pick it and what was there comes back in its colours. The page hears `wallpaper-change`. `window.__wall` at the end of `theme.js` is what other scripts use.
 - **Notifications:** `Desk.notify({ app, title, body, timeout })`, top right, or over the dust where words on the home page reach that high.
 
 ## Rules of thumb

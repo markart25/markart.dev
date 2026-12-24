@@ -42,6 +42,7 @@
     const own = steps.filter((s) => s.section.id === id);
     return steps.indexOf(own.find((s) => s.shape === shape) || own.find((s) => s.shape === last[id]) || own[0]);
   }
+  const askedFor = (id) => (steps[cur]?.section.id === id ? steps.findIndex((s) => s.section.id === id) : stepIn(id)); // where you are already: its first step, with all of them
   const side = (section, which) => { const e = section.querySelector(`:scope > .side-${which} > .in`); return e?.offsetWidth ? e : null; };
 
   /* ------------------------------------------------------------------
@@ -131,8 +132,7 @@
   }).observe(main);
   function toSection(id, { from, item, y, push, focus, now } = {}) {
     if (push) Desk.stay();
-    const again = push && !from && !item && steps[cur]?.section.id === id; // asked for where you are already: its first step, with all of them
-    const i = again ? steps.findIndex((s) => s.section.id === id) : stepIn(id, from || item), step = steps[i], { section, row } = step;
+    const i = push && !from && !item ? askedFor(id) : stepIn(id, from || item), step = steps[i], { section, row } = step;
     if (Desk.roomy()) { show(i, { push, focus, quiet: true }); return; }
     pick(step);
     last[id] = step.shape;
@@ -525,7 +525,7 @@
      Starting, and changing between the two layouts
      ------------------------------------------------------------------ */
   sections.forEach((s) => { s.tabIndex = -1; });
-  Desk.home = { show: showSection, get section() { return steps[cur]?.section.id; } };
+  Desk.home = { show: showSection, get section() { return steps[cur]?.section.id; }, shapeIn: (id, from) => steps[from ? stepIn(id, from) : askedFor(id)].shape }; // shapeIn: what the dust would show there
   Desk.goWorkspace = (id) => showSection(id, { push: true, focus: true });
 
   // stacked, every list shows its details, also one you haven't been to

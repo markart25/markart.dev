@@ -100,7 +100,8 @@ The dust
 
   Search (/ or Ctrl+K, on every page)
     A launcher over every project, write-up and page, and the words inside
-    them, plus a few actions.
+    them, plus a few actions. If there is room beside it, the dust shows the
+    one you are on.
 
   The site as plain text (curl markart.dev/mste)
     Ask from a terminal and any page comes back as text instead of HTML.
@@ -191,7 +192,7 @@ Stack
   0        npm deps
   2        stylesheets
   13       shared JS files
-  ~171 KB  home page JS, gzipped
+  ~174 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

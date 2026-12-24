@@ -151,8 +151,8 @@
     const tall = row ? sheet - row - page.el.getBoundingClientRect().top : alone ? innerHeight * 0.34 - top * 0.5 : innerHeight * 0.38; // the gap itself: innerHeight grows when a phone's address bar slides away
     return sheet < top + 20 ? null : { left: 0, top: sheet - tall + (row ? top - row : top * 0.6), right: innerWidth, bottom: sheet - row * 0.6 };
   }
-  Dust.room(room);
-  Dust.dim(() => (roomy() ? [barEl, ...(page ? [page.el.querySelector('.doc-toc, .err-body') || (alone ? page.el : null)] : Desk.homeQuiet?.() || [])] : [])); // on phones the words have solid ground
+  Dust.room((name) => (lent ? lent.room(room(name)) : room(name)));
+  Dust.dim(() => (roomy() ? [barEl, ...(root.classList.contains('choosing') ? [] : page ? [page.el.querySelector('.doc-toc, .err-body') || (alone ? page.el : null)] : Desk.homeQuiet?.() || [])] : [])); // on phones the words have solid ground
 
   const texts = new Map(); // path → its HTML, fetched once
   const fetchPage = (path) => {
@@ -836,6 +836,7 @@
   let lastFocus = null, watcher = null;
   function openOverlay(ov, first) { // first: what gets the focus
     overlays.forEach(closeOverlay);
+    giveBack();
     lastFocus = document.activeElement;
     void ov.offsetWidth; // the first time it was made just now, and has to be somewhere to come from
     ov.classList.add('visible');
@@ -847,26 +848,94 @@
   function closeOverlay(ov) {
     if (!ov.classList.contains('visible')) return;
     ov.classList.remove('visible');
+    if (leaving) clearTimeout(turning); else giveBack();
     watcher?.destroy();
     lastFocus?.focus({ preventScroll: true });
     if (ov.contains(document.activeElement)) document.activeElement.blur(); // or the next key goes into a box you can't see
   }
   const openOverlayEl = () => overlays.find((o) => o.classList.contains('visible'));
 
+  /* ------------------------------------------------------------------
+     What you point at up here shows in the dust as well: a section's name in the bar (dust.js does
+     that, from data-shape), a result in the search, a wallpaper in the menu. Those two lend the dust a
+     place of its own for that, beside the box or above the menu, and closing them puts everything back
+     ------------------------------------------------------------------ */
+  const PICTURE = '/wallpapers/';
+  let lent = null, turning = 0, leaving = false; // lent: { where, room }. leaving: for what the dust shows already
+  // These words are drawn to fit the room they get, here the one they were drawn for last. For another they are drawn again
+  const drawn = { hello: 'home', contact: 'contact', '/start/': '/start/' };
+  function refit(name) {
+    const where = lent?.where || page?.path || Desk.home?.section;
+    if (!where || !(name in drawn) || drawn[name] === where) return false;
+    drawn[name] = where;
+    Dust.remake(name, {});
+    return true;
+  }
+  function become(name) { // without one, or one nobody has made: what belongs here
+    const { asked, base } = Dust.info(), to = Dust.has(name) ? name : base, again = refit(to), there = Dust.visit(name);
+    if (!again || to !== asked) Dust.settle(); // what is there goes to its new place while the next one is made
+    return there;
+  }
+  function giveBack() {
+    clearTimeout(turning);
+    if (!lent) return;
+    lent = looking = picked = null;
+    root.classList.remove('choosing');
+    Dust.visit();
+    const { base } = Dust.info();
+    refit(base);
+    if (base === PICTURE) Dust.peek();
+    Dust.settle();
+  }
+  // close it and go to what the dust shows already: it stays that on the way
+  function leaveFor(ov, go) {
+    const mine = lent, back = () => { if (lent === mine) giveBack(); }; // or one of them is open again by then
+    leaving = !!mine;
+    closeOverlay(ov);
+    leaving = false;
+    const there = go();
+    if (!mine) return;
+    setTimeout(back, 900);
+    if (!alone) Promise.resolve(there).then(back, back);
+  }
+  const peekAt = (url) => Dust.peek(url === window.__wall.current() ? null : url); // that one is there without it
+  const word = (section) => (section === 'home' ? 'hello' : section);
+  // what a click on a section's name brings. All the projects going round are made from the home page's list, and a tab
+  // that began on another page hasn't got that yet: there it is the row of this page, or one after the other
+  function shapesIn(section) {
+    if (Desk.home) return Desk.home.shapeIn(section, page?.path);
+    const all = { projects: PROJECTS, research: RESEARCH }[section]?.map(([href]) => href);
+    return !all ? word(section) : all.includes(page?.path) ? page.path : all.join(' ');
+  }
+  if (Dust.ok) {
+    for (const [of, shape] of [['.bar-clock', 'clock'], ['#wallpaper-credit', PICTURE]]) barEl.querySelector(of)?.setAttribute('data-shape', shape);
+    for (const ev of ['pointerover', 'focusin']) barEl.addEventListener(ev, (e) => { // before dust.js reads it
+      const a = e.target.closest('[data-ws]');
+      if (!a) return;
+      a.dataset.shape = shapesIn(a.dataset.ws);
+      if (roomy()) refit(a.dataset.shape);
+    });
+    addEventListener('home', () => refit(word(Desk.home?.section)));
+    addEventListener('ws:switch', (e) => {
+      refit(word(e.detail));
+      queueMicrotask(() => { const { scene, asked } = Dust.info(); if (scene === asked) Dust.settle(); }); // you pointed at its name and it is there already: it goes to its own place at once
+    });
+  }
+
   // --- Search ---
   const items = [
-    ...SECTIONS.map((s, i) => ({ kind: `section ${i + 1}`, name: s.name === '~' ? '~ home' : s.name, desc: s.desc, action: () => goSection(s.id) })),
+    ...SECTIONS.map((s, i) => ({ kind: `section ${i + 1}`, name: s.name === '~' ? '~ home' : s.name, desc: s.desc, section: s.id })),
     ...PROJECTS.map(([href, name, desc]) => ({ kind: 'project', name, desc, href })),
     ...RESEARCH.map(([href, name, desc]) => ({ kind: 'research', name, desc, href })),
     ...PAGES.map(([href, name, desc]) => ({ kind: 'page', name, desc, href })),
-    { kind: 'action', name: 'wallpapers', desc: 'pick a wallpaper (every colour comes from it)', action: () => openWallpapers() },
+    { kind: 'action', name: 'wallpapers', desc: 'pick a wallpaper (every colour comes from it)', shape: PICTURE, action: () => openWallpapers() },
     { kind: 'action', name: 'new wallpaper', desc: 'roll a random wallpaper + accent', action: () => window.__wall?.reroll() },
     { kind: 'action', name: 'light / dark', desc: 'switch the theme', action: () => window.__theme.toggle() },
     { kind: 'action', name: 'keybinds', desc: 'show keyboard shortcuts', action: () => openKeys() },
     { kind: 'action', name: 'terminal', desc: 'open the prompt on ~', action: () => toTerminal() },
-    { kind: 'link', name: 'github', desc: 'github.com/markart25', href: 'https://github.com/markart25', external: true },
+    { kind: 'link', name: 'github', desc: 'github.com/markart25', href: 'https://github.com/markart25', shape: 'github', external: true },
     // only when one is typed, and after everything else that has the word
-    ...(window.__wall?.list || []).map((u) => ({ kind: 'wallpaper', name: window.__wall.name(u), desc: 'use this one', action: () => window.__wall.set(u), late: 0.17 })),
+    ...(window.__wall?.list || []).map((u) => ({ kind: 'wallpaper', name: window.__wall.name(u), desc: 'use this one', wall: u, action: () => window.__wall.set(u), late: 0.17 })),
   ];
   // What people type that isn't in the name or the line beside it
   const ALSO = {
@@ -1096,7 +1165,7 @@
     return sum ? [{ kind: 'sum', name: `= ${sum.says}`, desc: 'copy', action }] : [];
   }
 
-  function renderLauncher() {
+  function renderLauncher(wait) {
     // of an address only its page, and no quotes round a phrase
     const typed = simple(input.value), path = typed.match(/^\s*(?:https?:\/\/)?(?:www\.)?(?:(?:markart\.dev|artyukhov\.co\.uk)\/|github\.com\/markart25\/(?=\w))(?:\?.*=|#)?([\w./-]*)/)?.[1];
     const q = (path ?? typed).replace(/["«»]|\^(?=\d)/g, '').replace(/^[\s']+|[\s'?!.,/]+$/g, '');
@@ -1121,31 +1190,45 @@
       row.children[0].textContent = it.kind;
       marked(row.children[1], it.name, q, words);
       marked(row.children[2], it.desc, q, words);
-      row.addEventListener('mousemove', () => { if (sel !== i) { sel = i; mark(); } });
+      row.addEventListener('mousemove', () => { if (sel !== i) { sel = i; mark(160); } });
       for (const ev of ['click', 'auxclick']) row.addEventListener(ev, (e) => { if (e.button < 2) { sel = i; run(it, e); } });
       list.appendChild(row);
     });
-    mark();
+    mark(wait);
   }
-  function mark() {
+  function mark(wait) {
     const rows = list.querySelectorAll('.launch-item');
     rows.forEach((r, i) => r.setAttribute('aria-selected', i === sel));
     input.setAttribute('aria-activedescendant', rows[sel]?.id || '');
     rows[sel]?.scrollIntoView({ block: 'nearest' });
+    clearTimeout(turning);
+    if (wait || lent) turning = setTimeout(preview, wait || 160);
+  }
+  // what is chosen shows in the dust, left of the box, if there is room. The words step back for it (style.css)
+  const leftOfBox = () => ({ left: Math.max(wide(), parseFloat(getComputedStyle(barEl).paddingLeft) * zoom() * 0.7), top: barEl.getBoundingClientRect().height, right: launcher.firstElementChild.getBoundingClientRect().left - 20, bottom: (window.visualViewport?.height || innerHeight) - 20 }); // that: what a tablet's keyboard leaves
+  function preview() {
+    const it = shown[sel] || {}, path = it.href && !it.external ? clean(it.href.split(/[?#]/)[0]) : '', { left, right } = leftOfBox();
+    const name = it.section ? shapesIn(it.section).split(' ')[0] : it.wall ? PICTURE : it.shape || path;
+    if (!Dust.ok || !roomy() || right - left < 220) { giveBack(); return; }
+    if (!lent && !Dust.has(name)) return;
+    lent ||= { where: 'beside the box', room: leftOfBox };
+    root.classList.add('choosing');
+    if (path && !alone) fetchPage(path).catch(() => {}); // so it is there by the time you open it
+    become(name)?.then(() => peekAt(shown[sel]?.wall));
   }
   let last = null; // what was typed when something was opened, and its row: the next search begins there
   function run(it, e) {
     if (it.href && (e.ctrlKey || e.metaKey || e.button === 1)) { window.open(it.href, '_blank', 'noopener'); return; } // like a link
     last = input.value && [input.value, sel];
+    const go = it.section ? () => goSection(it.section) : it.href && !it.external ? () => visit(it.href, { part: it.part }) : it.shape === PICTURE && it.action;
+    if (go) { leaveFor(launcher, go); return; }
     closeOverlay(launcher);
-    if (it.action) it.action();
-    else if (it.external) window.open(it.href, '_blank', 'noopener');
-    else visit(it.href, { part: it.part });
+    if (it.action) it.action(); else window.open(it.href, '_blank', 'noopener');
   }
   // to a section of the home page, from anywhere
   function goSection(id) {
-    if (!page && Desk.home) Desk.home.show(id, { push: true, focus: true });
-    else visit(`/?ws=${id}`);
+    if (!page && Desk.home) return Desk.home.show(id, { push: true, focus: true });
+    return visit(`/?ws=${id}`);
   }
   async function toTerminal() {
     if (page) await visit('/?ws=home');
@@ -1165,11 +1248,11 @@
       list = launcher.querySelector('ul');
       nothing = launcher.querySelector('[role="status"]'); // says it when nothing matches: the results speak for themselves
       launcher.addEventListener('mousedown', (e) => { if (e.target !== input && (e.target !== list || e.offsetX < list.clientWidth)) e.preventDefault(); }); // a click that opens nothing: you can type on. Not for the scrollbar
-      input.addEventListener('input', () => { sel = 0; renderLauncher(); });
+      input.addEventListener('input', () => { sel = 0; renderLauncher(380); });
       for (const ev of ['mousedown', 'mouseup']) launcher.addEventListener(ev, (e) => { if (e.target !== input) e.preventDefault(); }); // the box keeps the keys, and a middle click pastes nothing into it
       input.addEventListener('keydown', (e) => {
         const key = keyOf(e), down = key === 'ArrowDown' || (key === 'Tab' && !e.shiftKey) || (e.ctrlKey && /^[nj]$/.test(key)), up = /^(ArrowUp|Tab)$/.test(key) || (e.ctrlKey && (key === 'p' || (key === 'k' && sel)));
-        if (down || up) { e.preventDefault(); sel = (sel + (down ? 1 : -1) + shown.length) % (shown.length || 1); mark(); }
+        if (down || up) { e.preventDefault(); sel = (sel + (down ? 1 : -1) + shown.length) % (shown.length || 1); mark(160); }
         else if (e.key === 'Enter') { e.preventDefault(); if (shown[sel]) run(shown[sel], e); }
       });
     }
@@ -1220,7 +1303,7 @@
     if (!walls) {
       walls = makeOverlay('Pick a wallpaper', `
         <div class="win-head"><span class="wh-path">~/wallpapers</span>
-          <span class="wh-right"><a class="wp-count" href="/wallpapers/" title="Every wallpaper and its colours">${W.list.length} wallpapers →</a><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
+          <span class="wh-right"><a class="wp-count" href="/wallpapers/" data-shape="" title="Every wallpaper and its colours">${W.list.length} wallpapers →</a><button class="win-btn win-close" type="button" aria-label="Close">${CROSS}</button></span></div>
         <ul class="wp-grid" role="list"></ul>
         <div class="wp-foot">
           <button class="win-btn wp-random" type="button"><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>random <kbd>w</kbd></button>
@@ -1238,6 +1321,7 @@
         b.querySelector('.wp-name').textContent = W.name(url);
         b.setAttribute('aria-label', `Wallpaper: ${W.name(url)}`);
         b.addEventListener('click', () => {
+          showWall(null, 0, url);
           tiles.forEach((x) => x.classList.toggle('is-loading', x === b));
           W.set(url, { announce: false, done: () => b.classList.remove('is-loading') });
         });
@@ -1251,12 +1335,18 @@
         if (document.activeElement?.matches('.wp-item.is-current')) now?.focus(); // w: the keys go on from the new one
         tiles.forEach((b) => { b.classList.toggle('is-current', b === now); b.setAttribute('aria-pressed', b === now); });
         if (walls.classList.contains('visible')) now?.scrollIntoView({ block: 'nearest' });
+        if (looking) showWall(null, 0, looking); // w, or the button: what belongs here shows in its colours
       };
       mark();
       document.addEventListener('wallpaper-change', mark);
       walls.querySelector('.wp-random').addEventListener('click', () => W.reroll());
       walls.querySelector('.wp-share').addEventListener('click', copyWallLink);
-      walls.querySelector('.wp-count').addEventListener('click', () => closeOverlay(walls));
+      const every = walls.querySelector('.wp-count');
+      every.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { closeOverlay(walls); return; } // a tab of its own
+        e.preventDefault();
+        leaveFor(walls, () => visit(PICTURE));
+      });
       // arrow keys move through the grid by its real column count
       grid.addEventListener('keydown', (e) => {
         const i = tiles.indexOf(document.activeElement), row = (b) => b.offsetTop;
@@ -1267,8 +1357,31 @@
         const to = tiles[Math.min(tiles.length - 1, Math.max(0, i + step))];
         if (Math.abs(step) === 1 || row(to) !== row(tiles[i])) to.focus(); // up from the top row stays there
       });
+      // point at one and the dust is that picture, until you leave them. Picking it brings back what was there, in its colours
+      const on = ({ target: t }) => (t === every ? W.current() : W.list[tiles.indexOf(t.closest('.wp-item'))]);
+      for (const el of [grid, every]) {
+        el.addEventListener('pointerenter', () => { picked = null; });
+        el.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && on(e)) showWall(on(e), 140); });
+        el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') showWall(null, 300); });
+      }
+      walls.addEventListener('focusin', (e) => { if (walls.contains(e.relatedTarget) && e.target.matches(':focus-visible')) showWall(on(e), 140); });
     }
+    const there = Dust.ok && Dust.info().asked === PICTURE; // you came from its name in the bar, or from the search: it only moves up here
     openOverlay(walls, walls.querySelector('.wp-item.is-current') || walls.querySelector('.wp-item'));
+    if (!Dust.ok || !roomy()) return;
+    lent = { where: 'above the menu', room: (r) => ({ ...r, bottom: Math.min(r.bottom, innerHeight - walls.firstElementChild.offsetHeight * zoom() - 12) }) }; // not where it is now: it is still on its way up
+    if (there) looking = W.current();
+    become(looking && PICTURE);
+    Dust.warm(PICTURE);
+  }
+  let looking = null, picked = null; // the wallpaper that shows, and the one just picked: the pointer has to leave that first
+  function showWall(url = null, wait, pick = null) {
+    if (!lent || (url && url === picked)) return;
+    picked = pick;
+    if (url === looking) return;
+    looking = url;
+    clearTimeout(turning);
+    turning = setTimeout(() => { Dust.visit(url && PICTURE)?.then(() => peekAt(looking)); }, wait);
   }
 
   // Copy a link to this page with the current wallpaper baked in (?wall=…)
@@ -1465,5 +1578,5 @@
     // a phone's keyboard covers the page without making it smaller: this is what is left (the search box, style.css)
     if (visualViewport.scale < 1.01) root.style.setProperty('--seen', `${Math.round(visualViewport.height)}px`);
   });
-  document.addEventListener('layout-change', () => { if (!roomy()) root.classList.remove('bare'); setTimeout(() => Dust.settle(), 0); }); // f only works on big screens
+  document.addEventListener('layout-change', () => { if (!roomy()) { root.classList.remove('bare'); giveBack(); } setTimeout(() => Dust.settle(), 0); }); // f only works on big screens
 })();

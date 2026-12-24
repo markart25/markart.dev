@@ -759,11 +759,16 @@ html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal
 /* =====================================================================
    Over everything: search, shortcuts, wallpapers, notifications
    ===================================================================== */
-.overlay { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-start; --drop: clamp(4vh, var(--seen, 100vh) - 56vh, 13vh); padding: var(--drop) 1rem 1rem; background: color-mix(in oklab, var(--bg) 62%, transparent); opacity: 0; visibility: hidden; transition: opacity 0.18s, visibility 0s 0.18s; }
-.overlay.visible { opacity: 1; visibility: visible; transition: opacity 0.18s; }
+.overlay { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-start; --drop: clamp(4vh, var(--seen, 100vh) - 56vh, 13vh); padding: var(--drop) 1rem 1rem; background: color-mix(in oklab, var(--bg) 62%, transparent); opacity: 0; visibility: hidden; transition: opacity 0.18s, background-color 0.25s, visibility 0s 0.18s; }
+.overlay.visible { opacity: 1; visibility: visible; transition: opacity 0.18s, background-color 0.25s; }
 html:not(.desk):has(.overlay.visible, .lightbox.visible, dialog[open]) { overflow: hidden; } /* the page behind stays put */
 .overlay .win { position: relative; display: flex; flex-direction: column; width: min(40rem, 100%); max-height: calc(min(var(--tall, 72vh), var(--seen, 100vh) - var(--drop) - 10px) / var(--z, 1)); border-radius: var(--radius-lg); background: var(--bg-elev); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55); transform: translateY(12px); transition: transform 0.35s var(--ease-out); overflow: hidden; }
 .overlay.visible .win { transform: none; }
+/* what is chosen in the search shows in the dust beside it (desk.js): the words step back for that */
+html.desk.choosing .overlay { background: none !important; }
+html.desk :is(.err-win, .st-page) { transition: opacity 0.25s; }
+html.desk.choosing :is(.side, .year, .win-doc, .err-win, .st-page) { opacity: 0; }
+html.desk.choosing .bar { opacity: 0.38; }
 .overlay .win-head { height: 52px; flex: none; padding: 0 0.7rem 0 1.2rem; }
 .overlay .win-close { width: 32px; padding: 0; justify-content: center; }
 .launch-input { width: 100%; padding: 1.1rem 1.2rem 0.9rem; border: 0; background: none; color: var(--text); font-size: 1.3rem; font-weight: 500; letter-spacing: -0.03em; caret-color: var(--accent); }
