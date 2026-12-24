@@ -22,6 +22,8 @@
   const plain = (e) => !(e.ctrlKey || e.metaKey || e.shiftKey); // a click that doesn't ask for a new tab or window
 
   let steps = [], cur = -1;
+  let hover = 0, over = null, back = ''; // what is pointed at that the dust has turned into, and what it was before (see become)
+  const forget = () => { clearTimeout(hover); over = null; back = ''; };
   // The first section's words can be up before this file (home.css): they stay, instead of fading out and in again.
   // Not asked of the browser: it says that it has painted some frames after it did
   let early = !Desk.arriveAt;
@@ -80,6 +82,7 @@
 
   function show(i, { push, focus, quiet } = {}) {
     i = Math.max(0, Math.min(steps.length - 1, i));
+    forget();
     const step = steps[i], before = steps[cur], { section } = step, moved = before?.section !== section;
     const leaving = Desk.roomy() && moved && before?.section.contains(document.activeElement); // what has the keys is about to go
     if (i === cur && !quiet) { Dust.show(step.shape); return; }
@@ -302,24 +305,51 @@
   addEventListener('scroll', () => { waiting ||= requestAnimationFrame(() => { waiting = 0; spy(); }); }, { passive: true });
 
   /* ------------------------------------------------------------------
-     Elsewhere: point at a page and the dust becomes it
+     Point at something and the dust becomes it: a page under Elsewhere, or
+     what a line of the first section is about, until you point elsewhere
      ------------------------------------------------------------------ */
-  let hover = 0, over = null;
-  const ew = main.querySelector('.ew');
-  const become = (a, wait) => { // the page of this link, or the section's own shape again
-    over = a;
+  // data-shape names what a line turns the dust into (dust/things.js). If there are several it goes
+  // through them one after the other, and each word in the line can have its own
+  const ew = main.querySelector('.ew'), POINTED = '.ew a, .ws-home [data-shape]', shapesOf = (el) => (el.dataset.shape || new URL(el.href).pathname).split(' ');
+  function become(el, wait, tapped) { // null: what was there before
+    if (el) back ||= Dust.info?.().asked || steps[cur].shape; // that may be something the terminal drew
+    over = el;
     clearTimeout(hover);
-    hover = setTimeout(() => { if (!Desk.reading && steps[cur].section.id === 'elsewhere') Dust.show(a ? new URL(a.href).pathname : 'elsewhere'); }, wait);
-  };
-  ew.addEventListener('pointermove', (e) => { // not pointerover: that also comes when the list arrives under a pointer at rest
-    const a = e.target.closest('a');
-    if (a && a !== over && e.pointerType === 'mouse' && Desk.roomy()) become(a, 110);
+    const list = el ? shapesOf(el) : [back || steps[cur].shape], { section } = steps[cur];
+    let i = 0;
+    const next = () => {
+      if (Desk.reading || steps[cur].section !== section) return;
+      Dust.show(list[i++ % list.length]);
+      if (tapped) Dust.near(el); // on a phone the shape may be far up the page
+      if (!el) back = '';
+      else if (list.length > 1 && !calm.matches) { Dust.warm(list[i % list.length]); hover = setTimeout(next, 3600); }
+    };
+    if (wait) hover = setTimeout(next, wait); else next();
+  }
+  main.addEventListener('pointermove', (e) => { // not pointerover: that also comes when a list arrives under a pointer at rest
+    if (e.pointerType !== 'mouse' || !Desk.roomy()) return;
+    const el = e.target.closest(POINTED);
+    if (el === over) return;
+    if (el) become(el, 110);
+    else if (!ew.contains(e.target)) become(null, 240); // in that list the gaps between the rows change nothing
   });
-  ew.addEventListener('keyup', (e) => { // the same with Tab; keyup, so the row you come back to from its page doesn't bring that page's shape along
-    const a = e.key === 'Tab' && e.target.closest('a');
-    if (a && Desk.roomy()) become(a, 0);
+  for (const [on, wait] of [[main, 240], [ew, 500]]) on.addEventListener('pointerleave', (e) => { if (over && e.pointerType === 'mouse') become(null, wait); }); // a finger leaves after every tap
+  main.addEventListener('keyup', (e) => { // the same with Tab; keyup, so the row you come back to from its page doesn't bring that page's shape along
+    const el = e.key === 'Tab' && e.target.closest(POINTED);
+    if (el && Desk.roomy()) become(el, 0);
   });
-  for (const gone of ['pointerleave', 'focusout']) ew.addEventListener(gone, () => become(null, 500));
+  main.addEventListener('focusout', (e) => { if (over?.contains(e.target)) become(null, 500); });
+  // A finger taps the line. The same tap again, one anywhere else or a scroll lets go
+  let tappedAt = 0;
+  main.addEventListener('click', (e) => {
+    if (Desk.roomy() && (e.pointerType ? e.pointerType !== 'touch' : !matchMedia('(hover: none)').matches)) return;
+    const el = e.target.closest('.ws-home [data-shape]');
+    if (!el || el === over || e.target.closest('a')) { if (over) become(null, 0); return; }
+    tappedAt = scrollY;
+    become(el, 0, true);
+  });
+  addEventListener('scroll', () => { if (over && !Desk.roomy() && Math.abs(scrollY - tappedAt) > 30) become(null, 0); }, { passive: true });
+  main.querySelector('.ws-home .side-r')?.addEventListener('pointerover', () => Dust.warm('rust'), { once: true }); // that file is loaded by the time you are on a line
   /* ------------------------------------------------------------------
      Pointing at the dust itself, and clicking it
      ------------------------------------------------------------------ */

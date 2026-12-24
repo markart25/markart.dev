@@ -18,6 +18,7 @@
 //                           part without one, null where there is no shape
 //   Dust.remake(name, what) make it again from something new (see use in shapes.js)
 //   Dust.bodies(x, y, z, k) a simulation's bodies, for the n-body page
+//   Dust.more(fn)           takes in more shapes, with how they move (see things.js)
 //   Dust.roll, .drop, .peek for the die, the ad blocker's board and /wallpapers/
 //
 // Without WebGL 2 (or with a software renderer, which would crawl), or in a
@@ -26,7 +27,7 @@
 
 (() => {
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const { N, make, has, use, ready, names } = window.DustShapes;
+  const { N, make, has, use, ready, names, extra } = window.DustShapes;
   const trial = new URLSearchParams(location.search).has('dots'); // the preview tool draws without a graphics card
   const canvas = document.createElement('canvas');
   canvas.id = 'dust';
@@ -54,7 +55,7 @@
   if (!gl || !readable()) {
     plain();
     window.Dust = { ok: false, has, names };
-    for (const k of ['show', 'light', 'hold', 'peek', 'remake', 'bodies', 'roll', 'drop', 'room', 'dim', 'settle', 'warm', 'swipe', 'near', 'under']) window.Dust[k] = () => {};
+    for (const k of ['show', 'light', 'hold', 'peek', 'remake', 'bodies', 'more', 'roll', 'drop', 'room', 'dim', 'settle', 'warm', 'swipe', 'near', 'under']) window.Dust[k] = () => {};
     return;
   }
   document.body.prepend(canvas);
@@ -102,7 +103,7 @@
       float fall = T * (.22 + .16 * fract(sin(dot(floor(q.xz * 40.), vec2(12.9, 78.2))) * 437.6));
       q.y = group == 4 ? mod(q.y + 1.1 - fall, 2.2) - 1.1 : mod(q.y - .08 - fall, 1.02) + .08;
     }
-    else if (group == 8) q += texelFetch(bodies, ivec2((code / 10) % 256, code / 2560), 0).xyz;
+    else if (group == 8 || group == 5) q += texelFetch(bodies, ivec2((code / 10) % 256, code / 2560), 0).xyz; // 5: one that may be put somewhere else at once
     if (group == 9) q += curl(q * .7 + seed.xyz * 2.) * .16;
     else q = view * q * size + offset;
     q += normalize(seed.xyz - .5) * seed.w * loose; // shaken: a cloud round where it was
@@ -119,7 +120,7 @@
     pull += weight * (.7 + .6 * seed.x); // a phone that is moved leaves it behind
     vSpeed = aSpeed + pull * dt;
     vPlace = aPlace + vSpeed * dt;
-    if (calm > .5 || (jump > .5 && (group == 1 || group == 2 || group == 7)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
+    if (calm > .5 || (jump > .5 && (group == 1 || group == 2 || group == 7)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size) || (group == 5 && age > .7 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
     vColour = calm > .5 ? toColour.rgb : mix(aColour, toColour.rgb, 1. - exp(-dt * (2. + seed.w * 3.)));
   }`;
   const NOTHING = `#version 300 es
@@ -216,7 +217,7 @@
     };
   }
   let move, dots, blur, finish, state, arrays, read, toPlace, toColour, toLit, wide; // read: which of the two states is the latest
-  const where = new Float32Array(256 * 16 * 4); // the places of up to 4,096 bodies of a simulation
+  const where = new Float32Array(256 * 64 * 4); // the places of up to 16,384 bodies of a simulation, or of a figure that moves
   function equip() { // everything that lives on the graphics card
     frames = [];
     read = 0;
@@ -238,7 +239,7 @@
     });
     gl.activeTexture(gl.TEXTURE2);
     texture(gl.NEAREST); // it stays bound there
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 256, 16, 0, gl.RGBA, gl.FLOAT, where);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 256, 64, 0, gl.RGBA, gl.FLOAT, where);
     gl.activeTexture(gl.TEXTURE0);
   }
 
@@ -300,6 +301,7 @@
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
   const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const REACH = {}, MID = {}, NEEDS = {}; // for things.js: how far a shape goes where that can't be measured, how much higher its middle stands, what it is made from
   const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15, '/stats/': 0.15 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
@@ -329,7 +331,7 @@
       const { reach, up, down } = shape, phone = !root.classList.contains('desk'), end = r.h * 0.47;
       const more = phone ? Math.max(1, Math.min(1.25, 0.82 / Math.max(up, down))) : 1; // on phones a low one may be wider
       sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (SIZE[scene] || 1) * more, (r.w - (more > 1 ? 0.11 : 0.16)) / 2 / reach);
-      offsetTo = [r.x, r.y + (phone ? Math.max(0, Math.min(down * sizeTo - end, end - up * sizeTo)) : 0), 0]; // and one with a wide foot stands higher, clear of the buttons
+      offsetTo = [r.x, r.y + (MID[scene] || 0) * sizeTo + (phone ? Math.max(0, Math.min(down * sizeTo - end, end - up * sizeTo)) : 0), 0]; // and one with a wide foot stands higher, clear of the buttons
     }
     if (jump) { offset = [...offsetTo]; size = sizeTo; }
     const boxes = askQuiet(scene).map((e) => e?.getBoundingClientRect()).filter((b) => b?.width && b.height);
@@ -348,10 +350,11 @@
   // how far out a shape goes to the sides when it is turned a little, and up and down as a phone
   // shows it (`low` in frame), without its loose dots and what PART puts in place (at z = 1)
   function reachOf(name, place) {
+    if (REACH[name]) return REACH[name];
     const far = [], high = [], view = mul(rx(0.16), (TURN[name] || SWAY)(0));
     for (let i = 0; i < N; i += 19) {
       const x = place[i * 4], y = place[i * 4 + 1], z = place[i * 4 + 2], group = place[i * 4 + 3] % 10;
-      if (group === 8) return { reach: 1.05, up: 1.05, down: 1.05 }; // it is wherever the simulation puts it
+      if (group === 8 || group === 5) return { reach: 1.05, up: 1.05, down: 1.05 }; // it is wherever the simulation puts it
       if (group === 9 || z === 1) continue;
       far.push(group === 3 ? Math.hypot(x, z) : Math.abs(x) * 0.95 + Math.abs(z) * 0.32);
       if (group === 1 || group === 2 || group === 7) { const r = Math.hypot(x, y, z); high.push(r, -r); } else high.push(view[1] * x + view[4] * y + view[7] * z); // PART may turn it any way
@@ -449,11 +452,13 @@
     }) }),
     '/resources/prompt-expander/': (doc) => ({ prompt: { idea: text(doc, '.px-idea'), text: text(doc, '.px-prompt') } }),
   };
+  const things = () => load('things', () => new Promise((done, fail) => { document.head.append(Object.assign(document.createElement('script'), { src: '/dust/things.js?v=1', onload: done, onerror: () => fail(new Error('things.js')) })); }));
   const needs = (name) => {
     const list = [WORDS.has(name) ? document.fonts.load('800 100px Onest').catch(() => {}) : fonts()]; // the first thing you see waits for nothing it doesn't use
     if (FROM_WALL.includes(name)) list.push(getWall());
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
     if (name === 'activity' || name === '/stats/') list.push(load('days', () => (window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json').then((r) => r.json())).then((d) => use({ days: d.contributions }))));
+    if (extra(name)) list.push(things().then(() => NEEDS[name]?.()));
     if (name === '/unixporn-dots/') list.push(load('shot', () => pixels('/projects/thumbs/unixporn-dots.webp').then((shot) => use({ shot }))));
     // the page that is open is read as it stands; another one is fetched
     if (READS[name]) list.push(load(name, () => (document.querySelector('link[rel="canonical"]')?.href.endsWith(name) ? Promise.resolve(document) : fetch(name).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => new DOMParser().parseFromString(html, 'text/html'))).then((doc) => use(READS[name](doc)))));
@@ -686,7 +691,7 @@
     const out = which && new Set([...known].filter(([name]) => !which(name)).map(([, n]) => n));
     let near = 0.09 ** 2, hit = 0, any = false;
     for (let i = 0; i < N; i += 40) {
-      if (pieces[i] ? out?.has(pieces[i]) : any || place[i * 4 + 3] % 10 > 7) continue; // 9 is loose dust, 8 is wherever the simulation has it
+      if (pieces[i] ? out?.has(pieces[i]) : any || place[i * 4 + 3] % 10 > 7 || place[i * 4 + 3] % 10 === 5) continue; // 9 is loose dust, 5 and 8 are wherever the simulation has them
       const q = (k) => (view[k] * place[i * 4] + view[k + 3] * place[i * 4 + 1] + view[k + 6] * place[i * 4 + 2]) * size + offset[k], z = 3.2 / (3.2 - q(2));
       const far = (q(0) * z - mx) ** 2 + (q(1) * z - my) ** 2;
       if (far >= near) continue;
@@ -740,9 +745,10 @@
      pointer stays. In projects and research it marks the numbers beside it
      ------------------------------------------------------------------ */
   let told = [], aim = null, aiming = 0, going = 0, pressed = [0, 0];
+  const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
     const desk = root.classList.contains('desk'), on = (desk || inView()) && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk && document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown')));
-    const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length).map((el) => ({ el, names: namesOf(el) }));
+    const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length && !folded(el)).map((el) => ({ el, names: namesOf(el) }));
     const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
     const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
     if (/^\d{4}-/.test(name) && least > 1) return []; // a day is in a month, a weekday, a streak: only what is about that very day
@@ -825,13 +831,16 @@
   }
   // a simulation on the page, in dust: x, y and z of every body, `scale` dust units to one of its own
   function bodies(x, y, z, scale) {
-    const n = Math.min(4096, x.length);
+    ride(x, y, z, scale, x.length);
+    if (!stopped) stir();
+  }
+  function ride(x, y, z, scale, many) { // the same from within a frame, see things.js
+    const n = Math.min(16384, many);
     for (let i = 0; i < n; i++) { where[i * 4] = x[i] * scale; where[i * 4 + 1] = y[i] * scale; where[i * 4 + 2] = z[i] * scale; }
     if (stopped) return;
     gl.activeTexture(gl.TEXTURE2);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, Math.ceil(n / 256), gl.RGBA, gl.FLOAT, where);
     gl.activeTexture(gl.TEXTURE0);
-    stir();
   }
   let drop = null, jump = 0;
   // the board's LED does what main.py makes it do: on, or as the line you point at says. That
@@ -955,6 +964,17 @@
     '/pico-adblocker/': () => [falling(true), falling(false), ledOn() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };
 
+  // takes in the shapes of things.js: each says how to make it and, where it isn't the usual, how it turns and moves.
+  // `reach` is how far it goes to the sides, up and down: then it is drawn as big as fits, with its middle in the middle
+  function more(get) {
+    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, needs, ride, pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
+    for (const [name, { make: put, ...how }] of Object.entries(get(kit))) {
+      window.DustShapes.more({ [name]: put });
+      if (how.reach) { const [reach, up, down] = how.reach; Object.assign(how, { reach: { reach, up: (up + down) / 2, down: (up + down) / 2 }, mid: (down - up) / 2, size: 2 / (up + down) }); }
+      for (const [key, table] of Object.entries({ turn: TURN, step: STEP, part: PART, size: SIZE, solid: SOLID, reach: REACH, mid: MID, needs: NEEDS })) if (key in how) table[name] = how[key];
+    }
+  }
+
   /* ------------------------------------------------------------------
      A frame
      ------------------------------------------------------------------ */
@@ -1016,7 +1036,7 @@
     over += (1 - over) * soon(12);
     others += (othersTo - others) * soon(12);
     quietTo.forEach((v, i) => { quiet[i] += (v - quiet[i]) * soon(9); });
-    STEP[scene]?.(dt, still);
+    STEP[scene]?.(dt, still, T);
     if (now - feltAt > 300) turning = moving = NONE; // nothing more came: the phone lies still, as far as anyone knows
     behind = behind.map((v, i) => Math.max(-0.8, Math.min(0.8, (v - turning[i] * dt) * (1 - dt * 0.85))));
     const weight = moving.map((v, i) => Math.max(-34, Math.min(34, -2 * v - 0.8 * (felt ? felt[i] - usual[i] : 0))));
@@ -1100,7 +1120,7 @@
   window.Dust = {
     ok: true,
     has, names, show, warm, settle, light, peek, near, under,
-    bodies,
+    bodies, more,
     remake,
     hold: (names, rest) => { held = names && { on: asked, names, rest }; if (!names || !pointedAt?.isConnected) relight(); }, // stays lit while nothing is pointed at
     roll: (list) => { die.throws = [...list]; die.rest = Math.min(die.rest, 0); stir(); },
@@ -1108,6 +1128,6 @@
     room: (fn) => { askRoom = fn; },
     dim: (fn) => { askQuiet = fn; },
     swipe: (fn) => { onSwipe = fn; },
-    info: () => ({ scene, count: shown, idle: performance.now() - awake > 30000 }),
+    info: () => ({ scene, asked, count: shown, idle: performance.now() - awake > 30000 }),
   };
 })();

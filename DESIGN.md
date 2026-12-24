@@ -7,7 +7,7 @@ How the parts work and how to add a page is in [README.md](README.md). This file
 ## The dust
 
 - **A shape means something.** It shows what the page is about, drawn from what the project really is: the board and its screen for labscreen, the ray-cast eye for glare. A page without a shape gets loose dust, which is fine for a page about nothing in particular.
-- **Shapes are code** (`dust/shapes.js`), not pictures or models. They stay small, are sharp at any size, and take any wallpaper's colours.
+- **Shapes are code** (`dust/shapes.js`, `dust/things.js`), not pictures or models. They stay small, are sharp at any size, and take any wallpaper's colours.
 - **Words are never set on top of a bright shape.** `Dust.room()` gives the dust the free part of the window to stand in, and it fades behind anything in `Dust.dim()`.
 - **A shape sways a little, and turns when dragged.** Give it a way to move in `TURN` (`dust/dust.js`) only if the default sway doesn't suit it.
 - **The site has to be complete without the dust.** Then `<html>` has the class `no-dust`, and the wallpaper itself is shown, faded into the ground colour.
@@ -23,6 +23,7 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **On a phone it has weight** (`feel` in `dust/dust.js`). Turn the phone and the shape stays behind for a moment, move or tip it and the dots lag, shake it and the shape comes apart until you hold still (and on `/dice-bot/` the die rolls). Android hands a page these numbers without a question, but only over https or on localhost. An iPhone asks first, and this site never makes it ask, so there the dust just doesn't feel anything. Nothing is kept or sent, the sensors are only on while the dust is in view, and reduced motion leaves them off.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
 - **What only makes sense with the dust** has the class `for-dust`, a sentence about it or a thing to try with it: without WebGL or JavaScript it is left out.
+- **A line on the first screen turns into what it says** (`data-shape`, see `become` in `home.js`): the logo, the books, the time on a clock. It waits 110 ms, so crossing the list changes nothing, and what was there comes back when the pointer leaves. What moves there moves by itself, and holds still with reduced motion.
 - **A link shows where it goes.** Rest the pointer on one to another page and the dust becomes that page; leave it and the old shape comes back (big layout only). `data-dust` on the link lights a part of that shape, like the MacBook on `/uses/`.
 
 What a script can ask for:

@@ -56,6 +56,12 @@ The dust
     agent-debate [12] is one of the arguments in the debate, and
     prompt-expander [13] has a dash for every word of its prompt.
 
+  Lines that turn into shapes (section 1)
+    Point at what I’m studying, reading or playing, at a line of the
+    fastfetch or at a flag, and the dust turns into it. The GCSE year goes
+    through its subjects one by one, and the uptime is drawn as how far the
+    earth has gone round the sun in that time.
+
   Shapes the demos draw (research · learn-linux)
     The tree on P vs NP [14] is a search the solver has just made. The
     galaxy on n-body [15] turns into the bodies in the simulation, and the
@@ -115,13 +121,13 @@ The dust
 
 How the dust works
 ------------------
-  dust/shapes.js is about forty small functions, one for each shape. There
-  are no 3D models: a function says where a dot goes, what colour it is and
-  how bright, and it is called until the dots run out. dust/dust.js does the
-  moving, on the graphics card, with plain WebGL 2 and no library. Every dot
-  hangs on a spring to its place in the shape. When the shape changes the
-  springs go slack for a moment and a swirl of wind carries the dots over,
-  which is all the animation there is.
+  dust/shapes.js and dust/things.js are sixty-odd small functions, one for
+  each shape. There are no 3D models: a function says where a dot goes, what
+  colour it is and how bright, and it is called until the dots run out.
+  dust/dust.js does the moving, on the graphics card, with plain WebGL 2 and
+  no library. Every dot hangs on a spring to its place in the shape. When
+  the shape changes the springs go slack for a moment and a swirl of wind
+  carries the dots over, which is all the animation there is.
 
   So a formula is enough for a shape. Type one and the dust draws it: a
   curve if there is only an x in it, a surface if there is a y as well.
@@ -183,7 +189,7 @@ Stack
   0        npm deps
   2        stylesheets
   13       shared JS files
-  ~163 KB  home page JS, gzipped
+  ~165 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

@@ -10,7 +10,8 @@
 //     group        0 stands still; 1, 2 and 7 move with the scene's own animation
 //                  (PART in dust.js); 3 orbits, 4 falls, 6 falls and is
 //                  stopped, 9 drifts about as loose dust.
-//                  8 + 10 × n rides on body n of a simulation (Dust.bodies)
+//                  8 + 10 × n rides on body n of a simulation (Dust.bodies), and
+//                  5 + 10 × n too, but doesn't fly there when that is put somewhere else
 //
 // On paper (the light theme) bright dots are dark ink. What has to be dark, or light, in both
 // themes says how much ink it gets, below -1 where a colour of its own would be: -1 is none,
@@ -58,7 +59,9 @@ window.DustShapes = (() => {
 
   let place, look, next = 0, pieces, names, piece = 0, wide = 1;
   const named = (name) => { let n = names.get(name); if (!n) names.set(name, (n = names.size + 1)); return n; };
+  let caught = null, only = false; // see mini
   function dot(x, y, z, colour = 0.5, bright = 1, size = 0, group = 0, own = -1) {
+    if (caught) { caught = [x, y, z, colour, bright, size, group, own]; return; }
     const k = order[next++] * 4;
     place[k] = x; place[k + 1] = y; place[k + 2] = z; place[k + 3] = group;
     pieces[k / 4] = piece;
@@ -82,6 +85,7 @@ window.DustShapes = (() => {
   // more(until) puts dots in place until that time, so a big shape can be made between two
   // frames instead of holding one up. It is gone once the shape is finished
   function build(parts, air = 0.13, steady = false) {
+    if (only) return { parts, names: new Map() };
     const s = { place: new Float32Array(N * 4), look: new Float32Array(N * 4), pieces: new Uint16Array(N), names: new Map(), steady }, work = fill(parts, air), across = aspect(); // asked once, not for each of twenty thousand loose dots
     let at = 0;
     s.more = (until = Infinity) => {
@@ -96,6 +100,26 @@ window.DustShapes = (() => {
       if (done) delete s.more;
     };
     return s;
+  }
+
+  // Another shape, to be shown small inside this one: gives a function that picks a dot of it and
+  // hands back what dot() was called with
+  function mini(name) {
+    let parts, all = 0;
+    return () => {
+      if (!parts) { // not before it is needed, or many of them would hold up a frame
+        only = true;
+        try { ({ parts } = SHAPES[name]()); } finally { only = false; }
+        all = parts.reduce((sum, [weight]) => sum + weight, 0);
+      }
+      let k = rnd() * all, i = 0;
+      while ((k -= parts[i][0]) > 0 && i < parts.length - 1) i++;
+      caught = [];
+      while (!caught.length) parts[i][1]();
+      const one = caught;
+      caught = null;
+      return one;
+    };
   }
 
   /* ---------- building blocks: each gives back one random point ---------- */
@@ -829,7 +853,7 @@ window.DustShapes = (() => {
       ]);
     },
     '/markart-dev/'() {
-      const p = word('M', 1.35, '800 600px Onest', 0), all = Object.keys(SHAPES).length;
+      const p = word('M', 1.35, '800 600px Onest', 0), all = new Set([...Object.keys(SHAPES), ...THINGS]).size;
       return build([
         [88, () => {
           const [x, y] = p(),
@@ -837,10 +861,10 @@ window.DustShapes = (() => {
             z = k < 0.36 ? 0.24 : k < 0.6 ? -0.24 : between(-0.24, 0.24);
           dot(x, y, z, 0.5 + (x + y) * 0.45, k < 0.36 ? 1.4 : 0.6, 0.15);
         }],
-        [10, () => { // a bead for every shape in this file
+        [10, () => { // a bead for every shape
           const n = upTo(all), a = n / all * TAU;
           piece = named('shapes');
-          dot(...add([Math.cos(a) * 1.12, 0, Math.sin(a) * 1.12], ball(0.026)), n / all, 1.3, 0.15, 1);
+          dot(...add([Math.cos(a) * 1.12, 0, Math.sin(a) * 1.12], ball(0.023)), n / all, 1.3, 0.12, 1);
         }],
       ]);
     },
@@ -1420,6 +1444,9 @@ window.DustShapes = (() => {
     },
   };
   SHAPES['/stats/'] = SHAPES.activity;
+  // what the lines of the first section turn the dust into is in dust/things.js. That is only loaded
+  // when one of these is asked for
+  const THINGS = ['rust', 'sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'arch', 'gentoo', 'hyprland', 'tiles', 'seashell', 'fish', 'neovim', 'kitty', 'orbit', 'clock', 'built', 'write-ups', 'union-jack', 'tricolour'];
 
   // a box you can't see through: what would be on its back, underside or left goes to the front, top and right
   function shown(w, h, d, edges) {
@@ -1438,8 +1465,11 @@ window.DustShapes = (() => {
   return {
     N,
     make: (name, room, slowly) => { const s = SHAPES[name]?.(room) || build([], 1); if (!slowly) s.more(); return s; }, // slowly: more() is left to you
-    has: (name) => name in SHAPES,
-    names: Object.keys(SHAPES),
+    has: (name) => name in SHAPES || THINGS.includes(name),
+    names: [...Object.keys(SHAPES), ...THINGS],
+    extra: (name) => THINGS.includes(name),
+    more: (things) => Object.assign(SHAPES, things),
+    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, rnd: () => rnd() }, // for dust/things.js
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders } = what); },

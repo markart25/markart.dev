@@ -155,6 +155,13 @@
             </li>
             <li class="mad-egg for-dust">
               <div class="mad-egg-head">
+                <span class="mad-egg-name">Lines that turn into shapes</span>
+                <span class="mad-egg-where">section 1</span>
+              </div>
+              <p class="mad-egg-desc"><span data-tap="Tap">Point at</span> what I’m studying, reading or playing, at a line of the <code>fastfetch</code> or at a flag, and the dust turns into it. The GCSE year goes through its subjects one by one, and the uptime is drawn as how far the earth has gone round the sun in that time.</p>
+            </li>
+            <li class="mad-egg for-dust">
+              <div class="mad-egg-head">
                 <span class="mad-egg-name">Shapes the demos draw</span>
                 <span class="mad-egg-where">research · learn-linux</span>
               </div>
@@ -234,9 +241,9 @@
 
           <h2 id="how">How the dust works</h2>
           <p data-dust="shapes">
-            <code>dust/shapes.js</code> is about forty small functions, one for each
-            shape. There are no 3D models: a function says where a dot goes, what colour
-            it is and how bright, and it is called until the dots run out.
+            <code>dust/shapes.js</code> and <code>dust/things.js</code> are sixty-odd small
+            functions, one for each shape. There are no 3D models: a function says where a
+            dot goes, what colour it is and how bright, and it is called until the dots run out.
             <code>dust/dust.js</code> does the moving, on the graphics card, with plain
             WebGL 2 and no library. Every dot hangs on a spring to its place in the
             shape. When the shape changes the springs go slack for a moment and a
@@ -322,7 +329,7 @@
             <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">stylesheets</span></li>
             <li><span class="st-num">13</span><span class="st-lbl">shared JS files</span></li>
-            <li><span class="st-num" data-js-size>~163 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
+            <li><span class="st-num" data-js-size>~165 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">self-hosted font families</span></li>
           </ul>
           <p>
