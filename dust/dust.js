@@ -697,11 +697,12 @@
 
   /* ------------------------------------------------------------------
      A shape is a map of its page as well: point at a part of it and the lines
-     about that part are marked, click it and the page goes to the first of them
+     about that part are marked, click it and the page goes to the first of them.
+     In projects and research it marks the numbers beside it
      ------------------------------------------------------------------ */
   let told = [], aim = null, aiming = 0, pressed = [0, 0];
   function linesAt(e) {
-    const on = root.classList.contains('desk') && e.target.matches?.(BARE) && document.querySelector('.win-doc, .ws-about.is-active');
+    const on = root.classList.contains('desk') && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown'));
     const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length).map((el) => ({ el, names: namesOf(el) }));
     const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
     const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
@@ -729,7 +730,7 @@
   addEventListener('click', (e) => {
     if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || root.classList.contains('bare')) return; // the end of a drag
     const lines = linesAt(e);
-    if (!lines.length) return;
+    if (!lines.length || lines[0].closest('.pv')) return; // a click on a project's shape opens its page (home.js)
     tell(lines);
     aim.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
   });
