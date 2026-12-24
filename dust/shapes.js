@@ -1325,6 +1325,7 @@ window.DustShapes = (() => {
   };
   // Others are in files of their own in /dust/, loaded when one of theirs is asked for: the file, and the shapes in it
   const MORE = {
+    dice: ['coin', 'two-dice', 'd20', '5-to-10', 'many-sided'],
     logo: ['logo'],
     globe: ['about'],
     marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim', 'python', 'cplusplus', 'gnubash', 'git', 'linux', 'espressif', 'raspberrypi', 'github', 'discord', 'apple', 'debian', 'vim', 'firefox', 'fedora', 'ubuntu', 'docker', 'nextcloud', 'vaultwarden', 'kde', 'obsidian', 'portainer', 'nginx', 'nginxproxymanager', 'cloudflare', 'githubactions', 'openbsd', 'pytorch', 'micropython', 'javascript', 'opencv', 'ollama', 'ratatui', 'webassembly', 'typescript', 'css', 'html5', 'arduino', 'astro', 'react', 'claude', 'claudecode', 'adventofcode', 'codeforces'],
@@ -1365,7 +1366,7 @@ window.DustShapes = (() => {
   return {
     N,
     make: (name, room, slowly) => { const s = SHAPES[name]?.(room) || build([], 1); if (!slowly) s.more(); return s; }, // slowly: more() is left to you
-    has: (name) => name in SHAPES || fileOf.has(name),
+    has: (name) => name in SHAPES || fileOf.has(name) || name === 'none', // none: just the loose dust
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),

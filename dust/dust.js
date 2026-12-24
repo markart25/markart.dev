@@ -23,6 +23,7 @@
 //   Dust.bodies(x, y, z, k) a simulation's bodies, for the n-body page
 //   Dust.more(fn)           takes in more shapes, with how they move (see things.js)
 //   Dust.roll, .drop, .peek for the die, the ad blocker's board and /wallpapers/
+//   Dust.thrown             what a coin or a die in dice.js lands on (demos/dice.js says so)
 //
 // Without WebGL 2 (or with a software renderer, which would crawl), or in a
 // browser that keeps pages from reading a canvas, there is no dust: <html> gets
@@ -748,7 +749,7 @@
     if (hard > 1.5 || Math.hypot(...turning) > 0.4) wake();
   }
   function listen(on) { // only while there is dust to be seen, as the sensors take power, or a die to be rolled
-    if ((on = (on || asked === '/dice-bot/') && touched.matches && !calm.matches) === listening) return;
+    if ((on = (on || asked === '/dice-bot/' || !!window.Dust.thrown) && touched.matches && !calm.matches) === listening) return;
     listening = on;
     window[on ? 'addEventListener' : 'removeEventListener']('devicemotion', feel);
     felt = usual = null;
@@ -945,7 +946,7 @@
   let told = [], aim, aiming = 0, going = 0, pressed = [0, 0];
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
-    const desk = root.classList.contains('desk'), on = (desk || inView()) && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk ? document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)') : scene === window.Desk?.aboutShape && document.getElementById('tool-results')));
+    const desk = root.classList.contains('desk'), on = (desk || inView()) && !canvas.classList.contains('throws') && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk ? document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)') : scene === window.Desk?.aboutShape && document.getElementById('tool-results')));
     const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length && !folded(el)).map((el) => ({ el, names: namesOf(el) }));
     const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
     const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
@@ -1003,6 +1004,11 @@
   const TAU = Math.PI * 2, HALF = Math.PI / 2, FACE = { 1: [0, 0], 2: [HALF, 0], 3: [0, -HALF], 4: [0, HALF], 5: [-HALF, 0], 6: [0, Math.PI] };
   const die = { at: [0.5, -0.62, 0], throws: [], now: null, rest: 0, square: 0, shows: 0 }; // rest: how long it still lies there; square: how much it is turned to show one face
   function tumble(dt, still) {
+    const told = !die.now && !die.throws.length && glowTo && +lit.find((n) => n.startsWith('face-'))?.slice(5);
+    if (told && told !== die.shows) { // the page is about this side: it comes to the front
+      if (still) die.throws = [told]; else die.now = { from: die.at, to: [...FACE[told], 0].map((v, i) => v + TAU * Math.round((die.at[i] - v) / TAU)), t: 0, square: die.square, lit: true };
+      die.shows = told;
+    }
     if (still) {
       if (!die.throws.length) return;
       die.shows = die.throws.pop();
@@ -1177,7 +1183,7 @@
   // takes in the shapes of things.js and the like: each says how to make it and, where it isn't the usual, how it turns and moves.
   // `reach` is how far it goes to the sides, up and down, or a function that says so for the room it gets, and how big it is there
   function more(get) {
-    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, PART, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => !!held?.names.some((n) => shape?.names.has(n)), lit: () => (glowTo ? lit : null), seen: () => stood && seenFrom, pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
+    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, PART, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => !!held?.names.some((n) => shape?.names.has(n)), lit: () => (glowTo ? lit : null), seen: () => stood && seenFrom, spot: () => ({ offset, size }), pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
     kit.level = () => { yaw = pitch = spin = 0; stood = null; }; // straight again, however it has been turned
     for (const [name, { make: put, ...how }] of Object.entries(get(kit))) {
       window.DustShapes.more({ [name]: put });

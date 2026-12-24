@@ -76,9 +76,10 @@ The dust
     lights up every commit it counts, and wallpapers [19] shows the one you
     point at. On devices [20] the machine you point at lights up, the
     services on home server [3] light up on its screen, and a time you type
-    on vibe [9] is marked on the clock. Roll on dice-bot [21] and the die
-    lands on the same number. Type a domain on pico-adblocker [22] and it
-    falls onto the board, which stops it or lets it through.
+    on vibe [9] is marked on the clock. Throw a coin or a die with any
+    number of sides on dice-bot [21] and the one in the dust lands on the
+    same. Type a domain on pico-adblocker [22] and it falls onto the board,
+    which stops it or lets it through.
 
   Every shape there is (here, round the M)
     The ring has a bead for every shape the dust knows. Point at one for its
@@ -132,7 +133,7 @@ The dust
 
 How the dust works
 ------------------
-  Each of the 133 shapes is drawn by a small function, in one of the files
+  Each of the 138 shapes is drawn by a small function, in one of the files
   in dust/. There are no 3D models: the function says where a dot goes, what
   colour it is and how bright, and it is called until the dots run out.
   dust/dust.js does the moving, on the graphics card, with plain WebGL 2 and
@@ -199,8 +200,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  27       shared JS files
-  ~180 KB  home page JS, gzipped
+  28       shared JS files
+  ~181 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

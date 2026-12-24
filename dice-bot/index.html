@@ -34,8 +34,10 @@
     .db-cmd-grid .db-desc { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
     .db-at { padding: 0 0.15em; border-radius: 3px; background: rgba(88, 101, 242, 0.3); color: #c9cdfb; font-weight: 500; }
     .mc-live:empty { padding-bottom: 0; }
+    .mc-live.new .mc-msg { pointer-events: none; }
     .db-chat-divider { height: 1px; margin: 0.4rem 0; background: rgba(255, 255, 255, 0.06); }
     .db-roll-num { font-weight: 700; color: #fff; }
+    #dust.throws:not(:active) { cursor: pointer; }
     .db-hero-dice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.5rem 0 1.2rem; }
     .db-hero-dice .db-big-die { display: inline-flex; align-items: center; justify-content: center; min-width: 2.7rem; height: 2.7rem; padding: 0 0.75rem; border: 0; border-radius: 9px; background: var(--c); color: var(--bg); font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
     .db-hero-dice .db-big-die.more { background: none; color: var(--muted); font-weight: 400; }
@@ -82,18 +84,18 @@
           <p class="meta">Python · discord.py · Docker · Self-hosted</p>
 
           <div class="db-hero-dice" role="group" aria-label="Send a command to the bot below">
-            <button type="button" class="db-big-die" data-say="!dice">!dice</button>
-            <button type="button" class="db-big-die" data-say="!twodice">!twodice</button>
-            <button type="button" class="db-big-die" data-say="!coinflip">!coinflip</button>
-            <button type="button" class="db-big-die" data-say="!dicesides 20">!dicesides</button>
-            <button type="button" class="db-big-die" data-say="!dicemm 5 10">!dicemm</button>
+            <button type="button" class="db-big-die" data-say="!dice" data-shape="/dice-bot/">!dice</button>
+            <button type="button" class="db-big-die" data-say="!twodice" data-shape="two-dice">!twodice</button>
+            <button type="button" class="db-big-die" data-say="!coinflip" data-shape="coin">!coinflip</button>
+            <button type="button" class="db-big-die" data-say="!dicesides 20" data-shape="d20">!dicesides</button>
+            <button type="button" class="db-big-die" data-say="!dicemm 5 10" data-shape="5-to-10">!dicemm</button>
             <a class="db-big-die more" href="#commands">+ more</a>
           </div>
 
           <p>
-            A tiny self-hosted Discord bot that rolls dice and flips coins for a small group of
+            A tiny self-hosted <span data-shape="discord">Discord</span> bot that <span data-shape="two-dice">rolls dice</span> and <span data-shape="coin">flips coins</span> for a small group of
             friends. Written in an afternoon with
-            <code>discord.py</code>, packaged in Docker, and sitting on <a href="/homeserver/">my home server</a> where it has
+            <code>discord.py</code>, packaged in <span data-shape="docker">Docker</span>, and sitting on <a href="/homeserver/" data-dust="dice-bot">my home server</a> where it has
             been running for months with no babysitting.
           </p>
 
@@ -105,9 +107,9 @@
           <ul class="pill-row" aria-label="Tech stack">
             <li><a href="/?tool=python#about" title="Everything here made with Python">Python</a></li>
             <li>discord.py</li>
-            <li>Docker</li>
+            <li data-shape="docker">Docker</li>
             <li>dotenv</li>
-            <li>Self-hosted</li>
+            <li data-shape="/homeserver/" data-dust="dice-bot">Self-hosted</li>
           </ul>
 
           <h2 id="in-action">In action</h2>
@@ -120,7 +122,7 @@
             <div class="mc-header">dice</div>
             <div class="mc-body">
 
-              <div class="mc-msg">
+              <div class="mc-msg" data-shape="/dice-bot/">
                 <div class="mc-avatar"></div>
                 <div>
                   <span class="mc-name">mark</span><span class="mc-time">Today at 20:14</span>
@@ -128,7 +130,7 @@
                 </div>
               </div>
 
-              <div class="mc-msg" data-dust="face-4">
+              <div class="mc-msg" data-shape="/dice-bot/" data-dust="face-4">
                 <div class="mc-avatar bot"></div>
                 <div>
                   <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:14</span>
@@ -140,7 +142,7 @@
 
               <div class="db-chat-divider"></div>
 
-              <div class="mc-msg">
+              <div class="mc-msg" data-shape="coin">
                 <div class="mc-avatar"></div>
                 <div>
                   <span class="mc-name">mark</span><span class="mc-time">Today at 20:15</span>
@@ -148,7 +150,7 @@
                 </div>
               </div>
 
-              <div class="mc-msg">
+              <div class="mc-msg" data-shape="coin" data-dust="head">
                 <div class="mc-avatar bot"></div>
                 <div>
                   <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:15</span>
@@ -160,7 +162,7 @@
 
               <div class="db-chat-divider"></div>
 
-              <div class="mc-msg">
+              <div class="mc-msg" data-shape="d20">
                 <div class="mc-avatar" style="background: #faa61a"></div>
                 <div>
                   <span class="mc-name">elkin</span><span class="mc-time">Today at 20:17</span>
@@ -168,7 +170,7 @@
                 </div>
               </div>
 
-              <div class="mc-msg">
+              <div class="mc-msg" data-shape="d20" data-dust="side-17">
                 <div class="mc-avatar bot"></div>
                 <div>
                   <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:17</span>
@@ -180,7 +182,7 @@
 
               <div class="db-chat-divider"></div>
 
-              <div class="mc-msg">
+              <div class="mc-msg" data-shape="none">
                 <div class="mc-avatar"></div>
                 <div>
                   <span class="mc-name">mark</span><span class="mc-time">Today at 20:22</span>
@@ -188,7 +190,7 @@
                 </div>
               </div>
 
-              <div class="mc-msg">
+              <div class="mc-msg" data-shape="none">
                 <div class="mc-avatar bot"></div>
                 <div>
                   <span class="mc-name bot">dice-bot</span><span class="mc-badge">BOT</span><span class="mc-time">Today at 20:22</span>
@@ -211,12 +213,12 @@
             <div class="mc-header">dice</div>
             <div class="mc-body mc-live" role="log" aria-label="Your conversation with dice-bot"></div>
             <div class="mc-chips" role="group" aria-label="Commands to try">
-              <button type="button">!dice</button>
-              <button type="button">!twodice</button>
-              <button type="button">!coinflip</button>
-              <button type="button" data-fill="!dicesides 20">!dicesides 20</button>
-              <button type="button" data-fill="!dicemm 5 10">!dicemm 5 10</button>
-              <button type="button">!dicesides 0</button>
+              <button type="button" data-shape="/dice-bot/">!dice</button>
+              <button type="button" data-shape="two-dice">!twodice</button>
+              <button type="button" data-shape="coin">!coinflip</button>
+              <button type="button" data-fill="!dicesides 20" data-shape="d20">!dicesides 20</button>
+              <button type="button" data-fill="!dicemm 5 10" data-shape="5-to-10">!dicemm 5 10</button>
+              <button type="button" data-shape="none">!dicesides 0</button>
             </div>
             <form class="mc-compose">
               <input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Message #dice" aria-label="Message dice-bot" maxlength="200" enterkeyhint="send">
@@ -231,23 +233,23 @@
           </p>
 
           <ul class="db-cmd-grid" aria-label="Supported commands">
-            <li>
+            <li data-shape="/dice-bot/">
               <span class="db-syntax" data-say="!dice">!dice</span>
               <span class="db-desc">Rolls a single six-sided die.</span>
             </li>
-            <li>
+            <li data-shape="two-dice">
               <span class="db-syntax" data-say="!twodice">!twodice</span>
               <span class="db-desc">Rolls two d6s and shows both faces plus the total.</span>
             </li>
-            <li>
+            <li data-shape="d20">
               <span class="db-syntax" data-say="!dicesides 20">!dicesides N</span>
               <span class="db-desc">Rolls an N-sided die. Rejects 0, 1, negatives and anything above a million.</span>
             </li>
-            <li>
+            <li data-shape="5-to-10">
               <span class="db-syntax" data-say="!dicemm 5 10">!dicemm min max</span>
               <span class="db-desc">Rolls a number between <var>min</var> and <var>max</var>. Complains if <var>min</var> ≥ <var>max</var>.</span>
             </li>
-            <li>
+            <li data-shape="coin">
               <span class="db-syntax" data-say="!coinflip">!coinflip</span>
               <span class="db-desc">Heads or tails. That’s it.</span>
             </li>
@@ -264,22 +266,22 @@
           </p>
 
           <div class="stack-diagram" aria-label="Deployment stack diagram">
-            <div class="sd-layer">
+            <div class="sd-layer" data-shape="discord">
               <span class="sd-label">Discord gateway</span>
               <span class="sd-note">websocket · message &amp; members intents</span>
             </div>
             <div class="sd-arrow">↑↓</div>
-            <div class="sd-layer">
+            <div class="sd-layer" data-shape="/dice-bot/">
               <span class="sd-label">dice-bot container</span>
               <span class="sd-note">Python · discord.py · one file</span>
             </div>
             <div class="sd-arrow">↑</div>
-            <div class="sd-layer">
+            <div class="sd-layer" data-shape="docker">
               <span class="sd-label">Docker</span>
               <span class="sd-note">restart: unless-stopped</span>
             </div>
             <div class="sd-arrow">↑</div>
-            <div class="sd-layer">
+            <div class="sd-layer" data-shape="/homeserver/" data-dust="dice-bot">
               <span class="sd-label">Home server</span>
               <span class="sd-note">Linux · always on</span>
             </div>

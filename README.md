@@ -65,7 +65,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | blackjack-rust | plays the dealer's turn, and a recording |
 | shellfish | runs any command past its danger rules, and shows what a reply turns into before it is typed |
 | vibe | writes a `vibe …` command |
-| dice-bot | answers the bot's real commands; shake an Android phone and it rolls |
+| dice-bot | answers the bot's real commands, and the dust throws the same; click it, or shake an Android phone, and it is thrown again |
 | labscreen | draws the `--test` pattern on four kinds of panel, and judges a stack |
 | handheld GPS | has its screen and its button |
 | pico-adblocker | checks a domain against the real blocklist |
@@ -103,6 +103,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/terminal.js      # and for the terminal: snake, and the words of figlet
 ├── dust/tools.js         # what was made with a tool, going round its logo
 ├── dust/gear.js          # a drone and an ESP32 board, measured in mm
+├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
 ├── dust/now.js           # the hourglass on /now/, and its sand
 ├── dust/shelf.js         # the shelf on /shelf/, and the two books on it to leaf through
