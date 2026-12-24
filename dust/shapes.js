@@ -438,35 +438,6 @@ window.DustShapes = (() => {
         }],
       ]);
     },
-    '/homeserver/'() {
-      // what the page says runs on it
-      const LIST = ['nginx proxy manager', 'markart.dev', 'nextcloud', 'dice-bot', 'password manager', 'artyukhov.co.uk', 'cloudflare-ddns', 'mail'];
-      const scr = ink(1.42, 0.86, (g) => {
-          mono(g, '~ docker ps', 40, 50, 52, 1, 1.3, 700);
-          LIST.forEach((s, i) => {
-            const y = 124 + i * 62;
-            mono(g, s, 96, y, 52, 0.5, 0.95, 700);
-            disc(g, 57, y, 15, 0.85, 1.4);
-          });
-        }),
-        up = ([x, y, z]) => add(tilt([x, y + 0.46, z], -0.2), [0, -0.36, -0.42]),
-        key = () => {
-          const r = (rnd() * 5) | 0,
-            c = (rnd() * 14) | 0;
-          return [-0.62 + c * 0.0955 + between(-0.034, 0.034), -0.335, -0.27 + r * 0.1 + between(-0.034, 0.034)];
-        };
-      return build([
-        [34, () => {
-          const q = scr(), y = (0.43 - q[1]) / 0.86 * 605;
-          if (y > 93) piece = named(LIST[Math.min(7, Math.floor((y - 93) / 62))].replace(/ /g, '-'));
-          dot(...up([q[0], q[1], 0.012]), q[2], q[3] * 1.25, 0.12);
-        }],
-        [12, () => { piece = named('laptop'); dot(...up(box(1.56, 1, 0.03, 0.85)), 0.6, 0.9, 0.1); }],
-        [14, () => { piece = named('laptop'); dot(...add(box(1.56, 0.06, 0.96, 0.7), [0, -0.375, 0.05]), 0.35, 0.75); }],
-        [15, () => { piece = named('laptop'); dot(...key(), 0.7, 0.9, 0.08); }],
-        [9, drops(150, () => { const [x, z] = circle(between(0.8, 1)); return [x, z * 0.6 - 0.1]; }, -1.1, 1.1, rnd, 4)],
-      ]);
-    },
     '/labscreen/'() {
       // the program's own demo screen, as in projects/labscreen.png
       const OK = 100, WARN = 150, DOWN = 200, OFF = 250, OWN = { [OK]: 0x2bdc6c, [WARN]: 0xffb300, [DOWN]: 0xff4a4a };
@@ -1015,6 +986,7 @@ window.DustShapes = (() => {
     signals: ['/handheld-gps/', '/pico-adblocker/'],
     scaling: ['/research/scaling-laws/'],
     print: ['/research/anti-fingerprinting/', 'crowd'],
+    server: ['/homeserver/'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 

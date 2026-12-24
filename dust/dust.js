@@ -1104,7 +1104,6 @@
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
     '/tennis/': () => mul(rx(tumbled[0]), ry(tumbled[1])),
     '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),
-    '/homeserver/': sway(0.22, -0.42, 0.32, 0.22),
     '/markfolio/': sway(0.08, -0.3, 0.14, 0.25),
     '/glare/': () => STILL,
     '/research/nbody/': (t) => (crowded ? mul(rx(0.28), ry(t * 0.14)) : rx(0.72)),

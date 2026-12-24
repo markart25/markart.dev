@@ -36,7 +36,7 @@
     .hs-join::before { border-left-style: dashed; }
     .hs-join::after { border-style: dashed; }
     .hs-join + .sd-arrow { display: none; }
-    .stack-diagram > [data-dust] { border-top: 2px solid var(--c1); } /* on the box, as the legend says */
+    .stack-diagram > [data-dust^="nginx"] { border-top: 2px solid var(--c1); } /* on the box, as the legend says */
     .hs-shared { border-top-style: dashed; }
     .hs-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.8rem 0 1.4rem; color: var(--muted); font-size: 0.875rem; }
     .hs-legend span::before { content: ""; display: inline-block; width: 0.8rem; height: 0; margin-right: 0.45rem; border-top: 3px solid var(--accent); vertical-align: 0.28em; }
@@ -121,27 +121,27 @@
 
           <p>
             A small home lab sitting on a shelf in my flat: an <a href="/devices/#home-server">old HP Omen laptop</a>
-            from around 2020, running Linux + Docker, a reverse proxy, and a
+            from around 2020, running <span data-shape="linux">Linux</span> + <span data-shape="docker">Docker</span>, a reverse proxy, and a
             handful of services I don’t want to pay a cloud bill for. This very site
-            is served from it. Cloudflare only handles the DNS: my router
-            forwards ports 80 and 443 straight to Nginx Proxy Manager on the box.
+            is served from it. <span data-shape="cloudflare">Cloudflare</span> only handles the DNS: my router
+            forwards ports 80 and 443 straight to <span data-shape="nginxproxymanager">Nginx Proxy Manager</span> on the box.
           </p>
 
           <div class="cta-row">
-            <a class="btn-primary" href="https://github.com/markart25/markart.dev">
+            <a class="btn-primary" href="https://github.com/markart25/markart.dev" data-shape="github">
               markart.dev source
             </a>
             <a class="btn-ghost" href="#why-self-host">Why self-host ↓</a>
           </div>
 
           <ul class="pill-row" aria-label="Stack">
-            <li>Docker</li>
-            <li>Docker Compose</li>
-            <li>nginx</li>
-            <li>Cloudflare DNS</li>
+            <li data-shape="docker">Docker</li>
+            <li data-shape="docker">Docker Compose</li>
+            <li data-shape="nginx">nginx</li>
+            <li data-shape="cloudflare">Cloudflare DNS</li>
             <li><a href="/?tool=linux#about" title="Everything here made with Linux">Linux</a></li>
-            <li>GitHub Actions</li>
-            <li>GHCR</li>
+            <li data-shape="githubactions">GitHub Actions</li>
+            <li data-shape="github">GHCR</li>
           </ul>
 
           <figure class="demo" id="server-demo" hidden data-wait>
@@ -168,19 +168,19 @@
             role="img"
             aria-label="Request flow: browser to the home router, which forwards ports 80 and 443 to Nginx Proxy Manager, which fans out to the markart.dev, Nextcloud and other containers, all backed by a shared volume on local disk."
           >
-            <div class="sd-layer">
+            <div class="sd-layer" data-dust="browser cloudflare">
               <span class="sd-label">User’s browser</span>
               <span class="sd-note">gets the address from Cloudflare DNS, then connects directly</span>
             </div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
 
-            <div class="sd-layer">
+            <div class="sd-layer" data-dust="router">
               <span class="sd-label">Home router</span>
               <span class="sd-note">forwards ports 80 and 443 to the box on the LAN</span>
             </div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
 
-            <div class="sd-layer" data-dust="nginx-proxy-manager">
+            <div class="sd-layer" data-dust="nginx-proxy-manager" data-shape="nginxproxymanager">
               <span class="sd-label">Nginx Proxy Manager</span>
               <span class="sd-note">terminates TLS, routes by Host header</span>
             </div>
@@ -188,11 +188,11 @@
             <div class="hs-tree" aria-hidden="true"></div>
 
             <div class="hs-fanout" aria-hidden="true">
-              <div class="sd-layer" data-dust="markart.dev">
+              <div class="sd-layer" data-dust="markart.dev" data-shape="logo">
                 <span class="sd-label">markart.dev</span>
                 <span class="sd-note">nginx:alpine · static site</span>
               </div>
-              <div class="sd-layer" data-dust="nextcloud">
+              <div class="sd-layer" data-dust="nextcloud" data-shape="nextcloud">
                 <span class="sd-label">Nextcloud</span>
                 <span class="sd-note">files, calendar, contacts</span>
               </div>
@@ -204,7 +204,7 @@
 
             <div class="hs-tree hs-join" aria-hidden="true"></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer hs-shared">
+            <div class="sd-layer hs-shared" data-dust="disk">
               <span class="sd-label">Local disk</span>
               <span class="sd-note">bind-mounted volumes · nightly off-site backup</span>
             </div>
@@ -217,10 +217,10 @@
           </div>
 
           <p>
-            Cloudflare only answers the DNS lookup; the request itself never passes
-            through it. Web traffic comes in on ports 80 and 443, the router forwards
-            both to Nginx Proxy Manager, and that decides which container gets to
-            answer based on the hostname.
+            <span data-dust="cloudflare">Cloudflare only answers the DNS lookup; the request itself never passes
+            through it.</span> <span data-dust="router">Web traffic comes in on ports 80 and 443, the router forwards
+            both</span> to <span data-dust="nginx-proxy-manager">Nginx Proxy Manager, and that decides which container gets to
+            answer based on the hostname.</span>
           </p>
 
           <h2>What runs on it</h2>
@@ -231,37 +231,37 @@
           </p>
 
           <ul class="hs-services" aria-label="Running services">
-            <li class="hs-service" data-dust="markart.dev">
+            <li class="hs-service" data-dust="markart.dev" data-shape="logo">
               <span class="hs-service-badge" aria-hidden="true">M</span>
               <div class="hs-service-name"><a href="/markart-dev/">markart.dev</a> <span class="hs-tag public">public</span></div>
-              <p class="hs-service-desc">This site. A tiny nginx container serving static HTML, rebuilt on every push to <code>main</code> and once every night.</p>
+              <p class="hs-service-desc">This site. A tiny <span data-shape="nginx">nginx</span> container serving static HTML, rebuilt on every push to <code>main</code> and once every night.</p>
             </li>
             <li class="hs-service" data-dust="artyukhov.co.uk">
               <span class="hs-service-badge" aria-hidden="true">A</span>
               <div class="hs-service-name">artyukhov.co.uk <span class="hs-tag public">public</span></div>
               <p class="hs-service-desc">A second domain I own, also served from this box — handy as a scratch space for subdomains.</p>
             </li>
-            <li class="hs-service" data-dust="nextcloud">
+            <li class="hs-service" data-dust="nextcloud" data-shape="nextcloud">
               <span class="hs-service-badge" aria-hidden="true">N</span>
               <div class="hs-service-name">Nextcloud</div>
               <p class="hs-service-desc">Self-hosted file sync, calendar and contacts. Replaced my previous cloud storage subscription.</p>
             </li>
-            <li class="hs-service" data-dust="password-manager">
+            <li class="hs-service" data-dust="password-manager" data-shape="vaultwarden">
               <span class="hs-service-badge" aria-hidden="true">V</span>
               <div class="hs-service-name">Password manager</div>
               <p class="hs-service-desc">A self-hosted password vault, reached through the reverse proxy on a private subdomain.</p>
             </li>
-            <li class="hs-service" data-dust="dice-bot">
+            <li class="hs-service" data-dust="dice-bot" data-shape="/dice-bot/">
               <span class="hs-service-badge" aria-hidden="true">D</span>
               <div class="hs-service-name"><a href="/dice-bot/">dice-bot</a></div>
-              <p class="hs-service-desc">A Discord dice-rolling bot, idling in the background 24/7 and burning almost no CPU.</p>
+              <p class="hs-service-desc">A <span data-shape="discord">Discord</span> dice-rolling bot, idling in the background 24/7 and burning almost no CPU.</p>
             </li>
-            <li class="hs-service" data-dust="nginx-proxy-manager">
+            <li class="hs-service" data-dust="nginx-proxy-manager" data-shape="nginxproxymanager">
               <span class="hs-service-badge" aria-hidden="true">P</span>
               <div class="hs-service-name">Nginx Proxy Manager</div>
               <p class="hs-service-desc">The front door. Terminates TLS and routes by hostname to the right container, with a UI for managing the proxy hosts.</p>
             </li>
-            <li class="hs-service" data-dust="cloudflare-ddns">
+            <li class="hs-service" data-dust="cloudflare-ddns" data-shape="cloudflare">
               <span class="hs-service-badge" aria-hidden="true">C</span>
               <div class="hs-service-name">cloudflare-ddns</div>
               <p class="hs-service-desc">Tiny container that pokes Cloudflare whenever my home IP changes so the A records stay honest.</p>
@@ -284,22 +284,22 @@
             role="img"
             aria-label="Deployment flow: git push to main, GitHub Actions builds an image and tests it, pushes to GHCR, the home server pulls the new image every morning around 5am, then the container restarts on it."
           >
-            <div class="hs-stage">
+            <div class="hs-stage" data-shape="git">
               <span class="hs-stage-num">1</span>
               <span class="hs-stage-title">git push</span>
               <span class="hs-stage-note">commit lands on <code>main</code>, triggers a workflow</span>
             </div>
-            <div class="hs-stage">
+            <div class="hs-stage" data-shape="githubactions">
               <span class="hs-stage-num">2</span>
               <span class="hs-stage-title">GitHub Actions</span>
               <span class="hs-stage-note">refresh the contribution graph, build the nginx:alpine image, start it and test it</span>
             </div>
-            <div class="hs-stage">
+            <div class="hs-stage" data-shape="github">
               <span class="hs-stage-num">3</span>
               <span class="hs-stage-title">GHCR</span>
               <span class="hs-stage-note">pushed to the GitHub container registry as <code>:latest</code></span>
             </div>
-            <div class="hs-stage">
+            <div class="hs-stage" data-shape="docker">
               <span class="hs-stage-num">4</span>
               <span class="hs-stage-title">docker pull</span>
               <span class="hs-stage-note">the server checks for a new image every morning around 5am</span>
@@ -329,7 +329,7 @@
             <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail"><span class="st-num">8</span><span class="st-lbl">services running</span></li>
             <li data-dust="laptop"><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
             <li data-dust="laptop"><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
-            <li><span class="st-num">99.6%</span><span class="st-lbl">uptime, last 90 days</span></li>
+            <li data-dust="laptop"><span class="st-num">99.6%</span><span class="st-lbl">uptime, last 90 days</span></li>
             <li><span class="st-num">0</span><span class="st-lbl">cloud bills</span></li>
           </ul>
 
@@ -358,7 +358,7 @@
 
           <h2><span class="nw">Hard-earned</span> lessons</h2>
           <ol class="hs-lessons" aria-label="Lessons learned">
-            <li data-dust="nextcloud">
+            <li data-dust="nextcloud disk">
               <p class="hs-lesson-title">Back up before you think you need to.</p>
               <p class="hs-lesson-body">
                 I lost a few weeks of Nextcloud data early on because I treated
@@ -414,7 +414,7 @@
             all here:
           </p>
           <p>
-            <a class="btn-primary" href="https://github.com/markart25/markart.dev">
+            <a class="btn-primary" href="https://github.com/markart25/markart.dev" data-shape="github">
               View markart.dev on GitHub
             </a>
           </p>
@@ -430,8 +430,8 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=26"></script>
-  <script src="/dust/dust.js?v=29"></script>
+  <script src="/dust/shapes.js?v=27"></script>
+  <script src="/dust/dust.js?v=30"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>

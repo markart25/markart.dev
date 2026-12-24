@@ -8,7 +8,7 @@ This file is how the site works and how to change it. [DESIGN.md](DESIGN.md) is 
 
 ## How it works
 
-**The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback). The page's own thread only has to work out a new shape now and then. The shapes are code too, in `dust/shapes.js`: a rack for the home server, a galaxy for the n-body write-up, my year of commits for the activity section. Drag one to turn it. In the greeting a drag draws a line instead, like a finger in dust. Phones get 70,000 dots, and an Android phone moves them when you turn, move or shake it.
+**The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback). The page's own thread only has to work out a new shape now and then. The shapes are code too, in the files in `dust/`: the way a request takes to my home server, a galaxy for the n-body write-up, my year of commits for the activity section. Drag one to turn it. In the greeting a drag draws a line instead, like a finger in dust. Phones get 70,000 dots, and an Android phone moves them when you turn, move or shake it.
 
 **The home page** has seven sections: `~`, about, projects, research, activity, elsewhere and contact. On a big screen one of them fills the window at a time, and projects and research have one step with all of them going round and then one for every row in their list. Pointing at a row chooses it too, and a click on the row or on its shape, big or small, opens the page. On phones and small windows the sections stack into a normal scrolling page with the dust above each one.
 
@@ -70,7 +70,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | handheld GPS | has its screen and its button |
 | pico-adblocker | checks a domain against the real blocklist |
 | tennis | rounds numbers with a `--sigs` slider |
-| home server | shows the machine's uptime |
+| home server | shows the machine's uptime, and in the dust a request goes to the service you point at |
 | this site | the dust draws the graph of a formula you type |
 
 ## Running it
@@ -106,6 +106,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/gear.js          # a drone and an ESP32 board, measured in mm
 ├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides
 ├── dust/signals.js       # the handheld GPS under its satellites, and the ad blocker's board
+├── dust/server.js        # the home server, and a request on its way through it
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
 ├── dust/now.js           # the hourglass on /now/, and its sand
 ├── dust/shelf.js         # the shelf on /shelf/, and the two books on it to leaf through
