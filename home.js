@@ -355,7 +355,7 @@
       const open = main.querySelector('.is-picked')?.dataset.date; // the day whose popup is open
       Dust.hold(day || open ? [day || open] : one ? [a.getAttribute('href')] : a && !a.matches('.prow') ? [`row-${rows.indexOf(a)}`] : null);
       if (day) Dust.light([day]); // also while a square has the focus, as after Esc
-      else Desk.tip(one && a.querySelector('.pr-name, .r-title, .tr-title').textContent, e); // which project it is
+      else Desk.tip((one || a?.matches('.ew a')) && a.querySelector('.pr-name, .r-title, .tr-title').textContent, e); // which project or page it is
       if (one) what.textContent = a.querySelector('.pr-desc')?.textContent || '';
       what.classList.toggle('on', !!one);
       if (a?.href) Desk.fetchPage(new URL(a.href).pathname).catch(() => {}); // usually there by the click, as with a link

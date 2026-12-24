@@ -561,29 +561,6 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
     solid: 1,
   };
 
-  // Local: what the time is in the UK
-  const UK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' });
-  const clock = {
-    make() {
-      const face = ink(1.7, 1.7, (g, W) => { g.textAlign = 'center'; for (let h = 1; h < 13; h++) { const a = h / 12 * TAU; mono(g, `${h}`, W / 2 + Math.sin(a) * W * 0.355, W / 2 - Math.cos(a) * W * 0.355, W * (h % 3 ? 0.062 : 0.094), h % 3 ? 0.6 : 1, 1); } }, 1200);
-      const hand = (long, wide, colour, g) => () => { const y = between(-0.12, long); dot(between(-1, 1) * wide * (y < 0 ? 1.2 : 1 - y / long * 0.55), y, 0.07 + fuzz() * 0.015, colour, 1.6, 0.22, g); };
-      return build([
-        [30, () => { const a = rnd() * TAU, b = rnd() * TAU, r = 0.92 + Math.cos(b) * 0.045; dot(Math.cos(a) * r, Math.sin(a) * r, Math.sin(b) * 0.09, 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(a)), 0.95, 0.1); }],
-        [9, () => { const k = upTo(60), a = k / 60 * TAU, main = k % 5 === 0, r = between(main ? 0.78 : 0.81, 0.85); dot(Math.sin(a) * r + fuzz() * (main ? 0.008 : 0.003), Math.cos(a) * r + fuzz() * (main ? 0.008 : 0.003), 0.01, main ? 1 : 0.55, 1.2, 0.08); }],
-        [20, () => { const [x, y, c, b] = face(); dot(x, y, 0.02 + fuzz() * 0.012, c, b * 1.35, 0.1); }],
-        [9, () => { const [x, y] = circle(Math.sqrt(rnd()) * 0.9); dot(x, y, -0.07, 0.15, 0.3); }],
-        [9, hand(0.44, 0.032, 0.9, 7)], [10, hand(0.68, 0.022, 0.95, 1)], [4, hand(0.76, 0.006, 0.5, 2)],
-        [2, () => dot(...add(ball(0.035, 0.3), [0, 0, 0.08]), 1, 1.8, 0.2)],
-      ]);
-    },
-    part() {
-      const now = Date.now(), [h, m] = UK.formatToParts(now).filter((p) => p.type !== 'literal').map((p) => +p.value), s = now % 60000 / 1000;
-      return [rz(-(m + s / 60) / 60 * TAU), rz(-s / 60 * TAU), rz(-(h % 12 + (m + s / 60) / 60) / 12 * TAU)];
-    },
-    turn: sway(0.05, 0, 0.42, 0.3),
-    reach: [1.0, 0.99, 0.99],
-  };
-
   // Projects, research, and what was made with one tool: small ones of their own shapes, on a wheel that always
   // shows them from the front. It takes the form of the room it has, and waits while you point at one of them
   let front = document; // where the rows are: the first page. When another page was opened directly it isn't there, so it is fetched
@@ -702,6 +679,6 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
 
   return {
     sine, adder, dna, flask, atom, dovetail, runner: haste, gunslinger: ultrakill,
-    tiles, seashell, fish, kitty, orbit, clock, projects, research, 'union-jack': unionJack, tricolour,
+    tiles, seashell, fish, kitty, orbit, projects, research, 'union-jack': unionJack, tricolour,
   };
 });

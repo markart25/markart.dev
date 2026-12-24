@@ -191,6 +191,7 @@ window.DustShapes = (() => {
       g.fillText(s, 10 + left, 10 + b.actualBoundingBoxAscent);
     }, Math.round(Math.min(1400, Math.max(320, w * 1100)))); // small words don't need more
     pick.h = w * H / W;
+    pick.w = w;
     pick.xh = w * (m.measureText('x').actualBoundingBoxAscent + 10) / W;
     pick.foot = w * (b.actualBoundingBoxDescent + 10) / W; // from its lower edge to the line it stands on
     return pick;
@@ -209,7 +210,7 @@ window.DustShapes = (() => {
   const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
   /* ---------- the wallpaper behind the words, bright parts nearer than dark ones. As a picture it is in picture.js ---------- */
-  let wall = null, land = null, days = [], shelf = [], doing = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null, picture = null;
+  let wall = null, land = null, days = [], shelf = [], doing = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null, picture = null, said = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // It fills the window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim, z, clear) {
@@ -308,10 +309,34 @@ window.DustShapes = (() => {
     ], 0.06, true);
   }
 
+  // Other words in their place, for the start page: a sum and what it comes to, or a name, which gets two lines if it is
+  // bigger that way. Shared out as above, so the wallpaper's dots stay where they are and only the words change
+  const pen = document.createElement('canvas').getContext('2d'), AIRY = ['800 300px Onest', -7]; // figures close together are hard to read
+  const lies = (text) => { [pen.font] = AIRY; pen.letterSpacing = `${AIRY[1]}px`; return pen.measureText(text); };
+  const across = (text) => lies(text).width / 300, high = (text) => { const m = lies(text); return (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + 20) / 300; }; // where the letters are 1 high
+  function saying(f, [over, big]) {
+    const desk = document.documentElement.classList.contains('desk'), w = f.w * 0.93, y = f.y - (desk ? 0.05 : 0), all = big.split(/\s+/), fit = (lines, most) => Math.min(most * w, w / Math.max(...lines.map(across)));
+    let lines = [big], size = fit(lines, 0.48);
+    for (let i = 1; !over && i < all.length; i++) {
+      const two = [all.slice(0, i).join(' '), all.slice(i).join(' ')], k = fit(two, 0.32);
+      if (k > size * 1.15) { lines = two; size = k; }
+    }
+    let small = over && Math.min(fit([over], 0.17), size * 0.7);
+    if (over) { const k = Math.min(1, (desk ? 1.4 : w * 0.46) / (high(over) * small + high(big) * size + (w + size) * 0.02)); size *= k; small *= k; } // a phone has little room above the clock
+    const row = (text, k) => Object.assign(word(text, across(text) * k, ...AIRY), { ink: across(text) * k * k, x: (size - k) / 30 }); // x: they all begin at the same place, though a big one has a wider edge
+    const rows = lines.map((line, i) => { const p = row(line, size); p.y = lines[1] ? p.h / 2 - p.foot - i * 0.93 * size : 0; return p; });
+    if (over) { const p = row(over, small); p.y = (rows[0].h + p.h) / 2 + w * 0.02 + size * 0.02; rows.unshift(p); }
+    const top = rows[0].y + rows[0].h / 2, foot = rows[rows.length - 1].y - rows[rows.length - 1].h / 2, up = y - (top + foot) / 2, area = rows.reduce((sum, p) => sum + p.ink, 0);
+    return build([
+      [50, relief(0.85, -0.6, { ...f, y, h: top - foot })],
+      ...rows.map((p, i) => { const put = letters(p, f, w, f.x + p.x + (p.w - w) / 2, p.y + up); return [48 * p.ink / area, () => { piece = named(over && !i ? 'sum' : 'word'); put(); }]; }),
+    ], 0.06, true);
+  }
+
   const SHAPES = {
     // these three are words: `f` is the room they have, { x, y, w } in dust units
     hello: (f) => greeting(f, 'hi, i’m', 0.36),
-    '/start/': (f) => greeting(f, 'hi', 0.14),
+    '/start/': (f) => (said ? saying(f, said) : greeting(f, 'hi', 0.14)),
     contact(f) {
       const w = f.w * 0.93, hi = word('say hi.', w), say = letters(hi, f, w, f.x, f.y);
       return build([
@@ -967,30 +992,6 @@ window.DustShapes = (() => {
         }],
       ]);
     },
-    // ~ and the nine pages in it, in the order they are listed: each is a small copy of its own shape
-    elsewhere() {
-      const at = (p, x, y, z = 0) => [p[0] + x, p[1] + y, p[2] + z], hill = (x) => Math.max(0.35 - Math.abs(x + 0.3) * 0.9, 0.05 - Math.abs(x - 0.45) * 0.8) - 0.1;
-      const row = (tall, w, d, step, floor) => { const i = upTo(tall.length); return at(shown(w, tall[i], d, 0.6), (i - (tall.length - 1) / 2) * step, tall[i] / 2 - floor); };
-      const mark = word('mark', 2.1);
-      const SMALL = [ // now, uses, devices, shelf, start, stats, resources, solutions, wallpapers
-        () => { const y = between(-1, 1), a = rnd() * TAU, k = rnd(), r = k < 0.3 ? 0.7 : k < 0.6 ? 0.06 + 0.56 * Math.abs(y) ** 0.8 : Math.sqrt(rnd()) * 0.5; return [Math.cos(a) * r, k < 0.3 ? Math.sign(y) * between(0.86, 1) : k < 0.6 ? y * 0.86 : -0.86 + rnd() * 0.6 * (1 - r / 0.52), Math.sin(a) * r, k < 0.6 ? 0.7 : 1.5]; },
-        () => { if (rnd() > 0.62) return at(box(0.9, 0.2, 0.24, 0.3), 0.5, -0.6); const p = strand([-0.9, side() * 0.62, 0], [-0.15, 0, 0], 0.09); p[2] = between(-0.12, 0.12); return p; },
-        () => { const k = rnd(); return k < 0.6 ? at(tilt(box(1.7, 1.1, 0.04, k < 0.3 ? 1 : 0), -0.24), 0, 0.2, -0.45) : at(box(1.7, 0.08, 0.95, 0.6), 0, -0.42, 0.1); },
-        () => (rnd() < 0.25 ? at(shown(2, 0.1, 0.8, 0.7), 0, -0.85) : row([1.5, 1.1, 1.3], 0.46, 0.6, 0.54, 0.78)),
-        () => { const [x, y] = mark(); return [x, y, between(-0.1, 0.1), 1.3]; }, // as on its page
-        () => row([0.5, 1, 0.75, 1.7, 1.25], 0.3, 0.3, 0.42, 0.85),
-        () => { const k = rnd(), u = k < 0.45 ? between(0.15, 0.85) : rnd(), v = k < 0.45 ? upTo(5) * 0.24 - 0.48 : k < 0.6 ? side() * 0.7 : between(-0.7, 0.7); return tilt([side() * u, Math.sin(u * 2.6) * 0.3 - 0.1, v], 0.85); },
-        () => { const p = [between(-0.66, 0.66), between(-0.66, 0.66), between(-0.66, 0.66)], i = upTo(3); p[i] = 0.66; if (rnd() < 0.6) p[(i + 1 + upTo(2)) % 3] = upTo(4) * 0.44 - 0.66; return tilt(turn(p, -0.7), 0.4); },
-        () => { const k = rnd(), x = between(-0.92, 0.92), p = ball(0.13, 0); return k < 0.4 ? box(2, 1.34, 0.1, 1) : k < 0.5 ? [p[0] + 0.45, p[1] + 0.32, 0, 1.5] : [x, between(-0.6, hill(x)), 0]; },
-      ];
-      const n = SMALL.length, spot = (i, out, deep) => { const a = i / n * TAU; return [Math.sin(a) * out, Math.cos(a) * out, Math.sin(a * 2) * deep]; };
-      const colour = (i) => (i + 1) % 5 / 4; // as its line in the list
-      return build([
-        ...SMALL.map((small, i) => { const c = spot(i, 0.82, 0.2); return [9, () => { const p = small(); piece = named(`row-${i}`); dot(c[0] + p[0] * 0.2, c[1] + p[1] * 0.2, c[2] + p[2] * 0.2, colour(i), p[3] || 1, 0.1); }]; }),
-        [6, () => { const i = upTo(n); dot(...strand(spot(i, 0.3, 0), spot(i, 0.56, 0.14), 0.003), colour(i), 0.7); }],
-        [6, () => { const k = between(-1, 1), a = rnd() * TAU, r = 0.025; dot(k * 0.16 + Math.cos(a) * r, Math.sin(k * 3.6) * -0.055 + Math.sin(a) * r, between(-0.05, 0.05), 0.5 + k * 0.5, 1.2, 0.15); }],
-      ]);
-    },
     /* ---------- the pages under elsewhere/ ---------- */
     // the desktop that list adds up to: a bar, a terminal with the wallpaper showing through it, and in front a notification and a launcher
     '/uses/'() {
@@ -1163,13 +1164,6 @@ window.DustShapes = (() => {
         [26, () => { const k = Math.pow(rnd(), 0.7), a = rnd() * TAU, wide = 0.03 + k * k * 0.72; dot(-0.68 + k * 0.8, Math.sin(a) * wide, Math.cos(a) * wide * 0.5, 0.95 - k * 0.6, 0.8 - k * 0.45, 0.1); }],
       ]);
     },
-    404() {
-      const p = word('404', 1.9, '800 500px Onest', -20);
-      return build([
-        [72, () => { const [x, y] = p(), k = rnd(); dot(x, y, k < 0.4 ? 0.13 : between(-0.13, 0.13), 0.5 + x * 0.5, k < 0.4 ? 1.5 : 0.55, 0.15); }],
-        [18, () => { const y = Math.pow(rnd(), 2), [px, py] = p(); if (rnd() * 0.72 < 0.36 - py) return; dot(px + y * 0.55 + fuzz() * y * 0.2, py + y * 0.75, fuzz() * 0.3 * y, 0.5 + px * 0.5, 0.9 * (1 - y), 0.1); }], // blowing off the top of the numbers
-      ], 0.2);
-    },
   };
   // Others are in files of their own in /dust/, loaded when one of theirs is asked for: the file, and the shapes in it
   const MORE = {
@@ -1186,13 +1180,16 @@ window.DustShapes = (() => {
     picture: ['/wallpapers/'],
     shellfish: ['/shellfish/'],
     markdots: ['/markdots/'],
-    things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
+    things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],
     terminal: ['snake', 'figlet', 'heap'],
     now: ['/now/'],
     faces: ['/facial-sentiment/', 'cnn'],
     cube: ['/solutions/'],
+    time: ['clock', 'local-clock', 'month'],
+    drift: ['404'],
+    elsewhere: ['elsewhere'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 
@@ -1226,7 +1223,7 @@ window.DustShapes = (() => {
     kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];

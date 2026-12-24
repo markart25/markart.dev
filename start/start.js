@@ -57,6 +57,16 @@
     } catch { return null; }
   }
   const hostOf = (url) => (url.typed || url.host).replace(/^www\./, '');
+  // the shape of a link in the dust: a page of this site is itself, and what has a logo is that, by its name or a part of its
+  // address (wiki.archlinux.org). Anything else is this page's own shape, with its name in the greeting's place, see below
+  const PLAIN = '/start/', CALLED = { archlinux: 'arch', archwiki: 'arch', cpp: 'cplusplus', cppreference: 'cplusplus', bash: 'gnubash', 'rust-lang': 'rust', crates: 'rust', kernel: 'linux', 'git-scm': 'git', hypr: 'hyprland', typescriptlang: 'typescript', fedoraproject: 'fedora', aoc: 'adventofcode' };
+  function shapeOf(url, name = '') {
+    const { fileOf, has } = window.DustShapes || {}, at = (url.typed || url.hostname).split('.');
+    if (!has) return PLAIN;
+    if (url.origin === location.origin || /^(www\.)?(markart\.dev|artyukhov\.co\.uk)$/.test(url.hostname)) return url.pathname === '/' ? 'hello' : has(url.pathname) ? url.pathname : PLAIN;
+    const parts = [name.toLowerCase().replace(/\+/g, 'plus').replace(/[\s.-]/g, ''), ...(at.length < 2 ? at : /\.github\.io$/.test(url.hostname) ? [] : at.slice(0, -1).reverse())];
+    return parts.map((p) => (Object.hasOwn(CALLED, p) ? CALLED[p] : p)).find((p) => fileOf(p) === 'marks') || PLAIN;
+  }
 
   /* ---------- links.conf ---------- */
   function parse(text) {
@@ -183,15 +193,94 @@
     const search = (words) => ({ href: base + encodeURIComponent(words), says: `search ${name}` });
     if (s.startsWith('?')) return s.slice(1).trim() ? search(s.slice(1).trim()) : null;
     const mine = links.find((l) => same(l.name, s));
-    if (mine) return { href: mine.url.href, says: `open ${mine.name} (${hostOf(mine.url)})` };
+    if (mine) return { href: mine.url.href, link: mine, says: `open ${mine.name} (${hostOf(mine.url)})` };
     const nth = /^[1-9]$/.test(s) && links[s - 1]; // its number, typed in here instead of beside the box
-    if (nth) return { href: nth.url.href, nth, says: `open ${nth.name} · put ? in front to search instead` };
+    if (nth) return { href: nth.url.href, nth, link: nth, says: `open ${nth.name} · put ? in front to search instead` };
     const url = toUrl(s);
-    return url ? { href: url.href, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
+    return url ? { href: url.href, link: { url }, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
   }
   const finger = matchMedia('(pointer: coarse)').matches;
   const idle = finger ? 'a search, an address, a sum or one of your links' : 'a search, an address, a sum, or one of your links by name or number';
-  const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; suggest(); };
+  const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; suggest(); answer(t); };
+
+  /* ---------- in the dust ---------- */
+  // What is in the box shows there as well once you stop typing: a sum and what it comes to, or where Enter goes: a logo, or
+  // the name of the link in the greeting's place. Emptied, it is the greeting again. A click on it copies the answer, or goes
+  // there. A link shows the same while you point at it. Nothing here holds up the next key
+  const NONE = { shape: PLAIN, words: null };
+  let typed = NONE, words = null, later = 0, link = null, over = false, pressed = [0, 0]; // typed: what the box makes of it. words: what stands there now, null for the greeting. link: the one pointed at, if it has to be written
+  const neat = (s) => s.trim().replace(/\s*=$/, '').replace(/\*\*/g, '^').replace(/(\d|\))\s*x\s*(?=[\d(.])/gi, '$1 × ').replace(/\s*[*×·]\s*/g, ' × ').replace(/\s*[/÷]\s*/g, ' ÷ ')
+    .replace(/([\d.)%²³π])\s*([-−–+])\s*/g, (_, before, sign) => `${before} ${sign === '+' ? '+' : '−'} `).replace(/-(?=[\d.(])/g, '−')
+    .replace(/^(−?)(\d{5,})(?![\d,])/, (_, sign, n) => sign + n.replace(/\B(?=(\d{3})+$)/g, ',')); // 23*7 as you'd write it
+  function write() {
+    const to = link ? ['', link.firstChild.textContent] : typed.words;
+    if (String(to) !== String(words)) window.Dust.remake(PLAIN, { said: (words = to) });
+  }
+  function answer(t) {
+    const v = q.value.trim(), shape = t?.link ? shapeOf(t.link.url, t.link.name) : PLAIN;
+    const to = sum ? { shape: PLAIN, words: [`${neat(v)} =`, neat(sum.text)], copies: sum.text } : shape !== PLAIN ? { shape, words: null } : t?.link?.name ? { shape, words: ['', t.link.name] } : NONE;
+    clearTimeout(later);
+    if (String([to.shape, to.words]) === String([typed.shape, typed.words]) || (to === NONE && v && v === typed.copies)) return; // Tab has put the answer in the box: it stays
+    later = setTimeout(() => {
+      if (!window.Dust?.ok) return;
+      const back = to === NONE && typed.shape === PLAIN;
+      typed = to;
+      if (to !== NONE) link = null; // what you type comes before what the pointer lies on, but the greeting doesn't
+      write();
+      if (!back) Dust.show(to.shape);
+      if (over) point();
+    }, !v ? 160 : t?.nth ? 500 : to !== NONE ? 180 : 800); // a digit is a link's number, but more often the first of a sum
+  }
+
+  // a link says what its shape is the first time it is needed, and dust.js does the rest. Only the words are changed here
+  const linkAt = (e) => {
+    const a = e.target.closest?.('.st-link');
+    if (a) a.dataset.shape ??= shapeOf(links[[...view.querySelectorAll('.st-link')].indexOf(a)].url, a.firstChild.textContent);
+    return a;
+  };
+  let resting = 0, way = { x: 0, y: 0, t: 0, v: 0 }; // way: how fast the pointer goes. What it only crosses isn't meant, as in dust.js
+  function rest(a) {
+    const to = a?.dataset.shape === PLAIN ? a : null;
+    if (to === link) return;
+    link = to;
+    clearTimeout(resting);
+    const arrive = () => { if (link && way.v > 0.5 && performance.now() - way.t < 60) resting = setTimeout(arrive, 40); else if (window.Dust?.ok && window.Desk?.roomy()) write(); };
+    resting = setTimeout(arrive, to ? 100 : 240);
+  }
+  view.addEventListener('pointerover', linkAt);
+  view.addEventListener('pointermove', (e) => { // not pointerover: that also comes when the page opens under a pointer at rest
+    if (e.pointerType === 'touch') return;
+    const t = performance.now(), v = Math.hypot(e.clientX - way.x, e.clientY - way.y) / Math.max(4, t - way.t);
+    way = { x: e.clientX, y: e.clientY, t, v: (way.v + v) / 2 };
+    rest(linkAt(e));
+  }, { passive: true });
+  view.addEventListener('pointerleave', () => rest(null));
+  view.addEventListener('focusin', (e) => { const a = linkAt(e); if (a?.matches(':focus-visible')) { rest(a); window.Dust?.visit(a.dataset.shape); } }); // with the arrows as well as with Tab
+  view.addEventListener('focusout', () => { rest(null); window.Dust?.visit(); });
+
+  // pointing at the dust, and clicking it
+  const onIt = (e) => {
+    if (typed === NONE || !e.target.matches?.('#dust, html, body, main') || Dust.info().scene !== typed.shape) return false;
+    const part = Dust.under(e.clientX, e.clientY);
+    return typed.words ? part === 'word' : part != null;
+  };
+  function point(e) {
+    const on = !!e && !e.buttons && onIt(e);
+    if (on !== over) Dust.hold(on && typed.words ? ['word'] : null);
+    over = on;
+    document.getElementById('dust')?.classList.toggle('answers', over);
+    window.Desk?.tip(over ? (typed.copies ? 'copy' : target()?.says.replace(/ [(·].*/, '')) : '', e);
+  }
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && (typed !== NONE || over)) point(e); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { if (over) point(); });
+  addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
+  addEventListener('click', async (e) => {
+    if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || !onIt(e)) return;
+    const { copies } = typed;
+    if (!copies) { go(); return; }
+    if (!finger) q.focus({ preventScroll: true });
+    window.Desk.notify({ app: 'clipboard', title: await window.Desk.copy(copies) ? `${copies} copied` : copies });
+  });
 
   /* ---------- remembered searches ---------- */
   // [{ t: text, n: times used, at: last used }], most used first
@@ -224,7 +313,7 @@
   function worked() { // 23*7 goes on with = 161, worked out by what reads the formulas for the dust
     if (!/\d/.test(q.value) || toUrl(q.value)) return null;
     if (window.Plot) return window.Plot.sum(q.value);
-    plot ||= import('/demos/plot.js?v=3').then(suggest, () => {});
+    plot ||= import('/demos/plot.js?v=3').then(showHint, () => {});
     return null;
   }
   function suggest() {
@@ -260,10 +349,11 @@
   engine.addEventListener('pointerdown', () => { byMouse = true; });
   engine.addEventListener('keydown', () => { byMouse = false; });
   engine.addEventListener('change', () => { store.set('start-engine', engine.value); showHint(); if (byMouse) q.focus(); });
-  form.addEventListener('submit', (e) => { e.preventDefault(); const t = target(); if (t) { if (!t.nth) remember(q.value); location.href = t.href; } });
+  function go() { const t = target(); if (t) { if (!t.nth) remember(q.value); location.href = t.href; } }
+  form.addEventListener('submit', (e) => { e.preventDefault(); go(); });
   showHint();
   // coming Back to this page: the old search is done with
-  addEventListener('pageshow', (e) => { if (e.persisted) { q.value = ''; showHint(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { q.value = ''; rest(null); window.Dust?.visit(); showHint(); } });
 
   /* ---------- keys ---------- */
   // Ahead of desk.js: here / is this page's own search box (Ctrl+K still opens

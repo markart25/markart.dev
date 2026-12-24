@@ -26,7 +26,7 @@
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=50">
-  <link rel="stylesheet" href="/start/start.css?v=9">
+  <link rel="stylesheet" href="/start/start.css?v=10">
   <script src="/theme.js?v=27"></script>
 </head>
 <body data-ws="elsewhere" data-no-visit data-alone>
@@ -54,7 +54,7 @@
   <main class="st-page" id="main">
     <section class="st-now" aria-label="Time and search">
       <h1 class="visually-hidden">Start page</h1>
-      <p class="st-clock"><time class="st-time" id="st-time">--:--</time><span class="st-date" id="st-date"></span></p>
+      <p class="st-clock"><time class="st-time" id="st-time" data-shape="local-clock">--:--</time><span class="st-date" id="st-date" data-shape="month"></span></p>
       <form class="st-search" id="st-search" role="search">
         <div class="st-field">
           <div class="st-ghost" id="st-ghost" aria-hidden="true"><span></span><span></span></div>
@@ -130,10 +130,10 @@ router = 192.168.1.1"></textarea>
     <li><kbd>?</kbd><span>this sheet</span></li>
   </template>
   <!-- first: the time, the links and the search box don't wait for the dust -->
-  <script src="/start/start.js?v=10"></script>
-  <script src="/dust/shapes.js?v=22"></script>
-  <script src="/dust/dust.js?v=24"></script>
-  <script src="/desk.js?v=47"></script>
+  <script src="/start/start.js?v=11"></script>
+  <script src="/dust/shapes.js?v=23"></script>
+  <script src="/dust/dust.js?v=25"></script>
+  <script src="/desk.js?v=48"></script>
   <script src="/effects.js?v=21"></script>
 </body>
 </html>

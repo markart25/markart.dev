@@ -5,6 +5,7 @@ html:not(.desk) .st-page { padding: 34vh var(--col) 3rem; padding-top: 34svh; ba
 html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; background: none; }
 html:not(.js) :is(.st-clock, .st-search, .st-help, #st-edit-btn) { display: none; }
 .st-page p { margin: 0; }
+:is(.st-time, .st-date) { width: max-content; max-width: 100%; } /* the dust answers to the words, not to the room beside them */
 
 .st-now { display: grid; gap: 1.2rem; }
 .st-time { display: block; font-size: clamp(5rem, 11vw, 10rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.9; }

@@ -901,12 +901,10 @@
   }
   const peekAt = (url) => Dust.peek(url === window.__wall.current() ? null : url); // that one is there without it
   const word = (section) => (section === 'home' ? 'hello' : section);
-  // what a click on a section's name brings. All the projects going round are made from the home page's list, and a tab
-  // that began on another page hasn't got that yet: there it is the row of this page, or one after the other
+  // what a click on a section's name brings, also in a tab that began on another page: the row of this page, or all of them
   function shapesIn(section) {
     if (Desk.home) return Desk.home.shapeIn(section, page?.path);
-    const all = { projects: PROJECTS, research: RESEARCH }[section]?.map(([href]) => href);
-    return !all ? word(section) : all.includes(page?.path) ? page.path : all.join(' ');
+    return { projects: PROJECTS, research: RESEARCH }[section]?.some(([href]) => href === page?.path) ? page.path : word(section);
   }
   if (Dust.ok) {
     for (const [of, shape] of [['.bar-clock', 'clock'], ['#wallpaper-credit', PICTURE]]) barEl.querySelector(of)?.setAttribute('data-shape', shape);
@@ -1209,7 +1207,7 @@
   const leftOfBox = () => ({ left: Math.max(wide(), parseFloat(getComputedStyle(barEl).paddingLeft) * zoom() * 0.7), top: barEl.getBoundingClientRect().height, right: launcher.firstElementChild.getBoundingClientRect().left - 20, bottom: (window.visualViewport?.height || innerHeight) - 20 }); // that: what a tablet's keyboard leaves
   function preview() {
     const it = shown[sel] || {}, path = it.href && !it.external ? clean(it.href.split(/[?#]/)[0]) : '', { left, right } = leftOfBox();
-    const name = it.section ? shapesIn(it.section).split(' ')[0] : it.wall ? PICTURE : it.shape || path;
+    const name = it.section ? shapesIn(it.section) : it.wall ? PICTURE : it.shape || path;
     if (!Dust.ok || !roomy() || right - left < 220) { giveBack(); return; }
     if (!lent && !Dust.has(name)) return;
     lent ||= { where: 'beside the box', room: leftOfBox };

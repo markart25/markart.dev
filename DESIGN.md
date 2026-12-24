@@ -29,6 +29,8 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **The terminal's answers are in the dust** (`showNow` in `term.js`). The first of these that is there: what the line at the prompt will show, what the last answer is about, what `dust`, `plot`, `figlet` or a game made of it. A name in the answer shows its thing while you point at it, and a thing in the dust marks its name and opens it. Snake has the whole window: the words step back until it is over.
 - **A name for the whole of a shape** (`whole` in `dust/shapes.js`), like a book from the shelf, marks its line but lights nothing up, as there is nothing to tell it from.
 - **On `/dice-bot/` it is what the bot throws** (`dust/dice.js`): a coin, two dice, or a die with as many sides as you ask for. Up to 120 it really has that many, each with its number, and two opposite ones add up to the same; with more it is all but a ball. It lands on what the chat says, and a click on it sends the same command again. Point at an older reply and that throw comes back.
+- **On `/start/` the dust says what is in the box** once you stop typing (`answer` in `start/start.js`): a sum and what it comes to, or where Enter goes, as a logo or as the name of the link in the greeting's place. Only the letters change, the wallpaper round them stays where it is. A click on it copies the answer, or goes there. Typing never waits for any of this.
+- **The 404 is sand** (`dust/drift.js`). Sweep over it or click it and what you blow off drifts away; leave it alone and the wind brings it back. A mouse can turn it as well, a finger only sweeps.
 - **A finger taps instead.** Where the shape has scrolled away on a phone, a strip of it comes to the line you tapped, and goes when you scroll on.
 - **On a phone it has weight** (`feel` in `dust/dust.js`). Turn the phone and the shape stays behind for a moment, move or tip it and the dots lag, shake it and the shape comes apart until you hold still (and on `/dice-bot/` it is thrown again). Android hands a page these numbers without a question, but only over https or on localhost. An iPhone asks first, and this site never makes it ask, so there the dust just doesn't feel anything. Nothing is kept or sent, the sensors are only on while the dust is in view, and reduced motion leaves them off.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
@@ -59,6 +61,7 @@ Prefer this to made-up detail. The shapes that read their page's HTML are in `RE
 From the page:
 
 - shelf: the titles on it, and what you point at comes forward
+- elsewhere: as many spines on its shelf, the time, how much of today has run through the glass, the contributions of the last six months, and the wallpaper you have
 - now: a layer of sand for each thing on it
 - solutions: a piece of the cube for each, with its own code on it (`dust/cube.js`). Click a piece and its code opens
 - facial-sentiment: the network is drawn from its table of layers, and is there while you read that (`demos/layers.js`). The face pulls the faces a line names, like `data-dust="surprised"` (`dust/faces.js`)

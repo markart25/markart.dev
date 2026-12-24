@@ -114,6 +114,9 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/cube.js          # the cube on /solutions/, made of the solutions
 ├── dust/shellfish.js     # the nautilus of shellfish, which goes by the risk of a command
 ├── dust/markdots.js      # the desktop of markdots, in the colours of any wallpaper
+├── dust/time.js          # a clock, and this month's page of the calendar
+├── dust/elsewhere.js     # the nine small things under Elsewhere
+├── dust/drift.js         # the 404, made of sand
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications
@@ -184,10 +187,10 @@ The same idea, under `research/<slug>/`:
 1. Copy one `<a class="rrow">` row in the elsewhere section of `index.html`.
 2. Put `data-ws="elsewhere"` on the new page's `<body>`, so closing it comes back there.
 3. Add it to `PAGES` in `desk.js`, or search and the terminal don't know it.
-4. Its shape, and a small one in `SMALL` in `elsewhere()` in `dust/shapes.js`: that section shows a small copy of every page, in the order of the list.
+4. Its shape, and a small one in `DRAW` in `dust/elsewhere.js`: that section shows a small thing for every page, in the order of the list.
 5. Its line in `sitemap.xml` and its link preview.
 
-`/start/`, a start page for your browser, is the exception. It is linked from that list and nowhere else, so it is not in `PAGES` or `sitemap.xml`, and `noindex` keeps it out of `search.json`. `data-alone` on its `<body>` makes it open as a page of its own instead of beside the dust.
+`/start/`, a start page for your browser, is the exception. It is linked from that list and nowhere else, so it is not in `PAGES` or `sitemap.xml`, and `noindex` keeps it out of `search.json`. `data-alone` on its `<body>` makes it open as a page of its own instead of beside the dust. A link on it shows its logo while you point at it, if its name or a part of its address is the name of one (`CALLED` in `start/start.js` has those that are called something else); any other is written out.
 
 ### Something to point at
 
