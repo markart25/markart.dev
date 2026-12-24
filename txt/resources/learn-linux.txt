@@ -60,8 +60,8 @@ Practise here
   exercise ticks itself off when you’ve done it.
 
   On a big screen its directories are a tree in the dust, which grows when
-  you make one. In chapter 07 the tree is the processes, in 08 the packages
-  and in 09 the network.
+  you make one. Click a branch and the shell goes there. In chapter 07 the
+  tree is the processes, in 08 the packages and in 09 the network.
 
   [live, on the page: a shell to practise in]
 

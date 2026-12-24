@@ -417,7 +417,16 @@
         await answer('ssh pi', /\? $/); await answer('yes', /password: $/); await answer('raspberry', /pi:~\$ $/); await answer('hostname', /pi:~\$ $/); await answer('exit', /practice:/);
         const pi = $$('.pr-out > div', host).slice(-3).map((d) => d.textContent.trimEnd()).join(' | ');
         $$('.pr-chapters button', host)[5].click(); $$('.pr-numbers button', host)[1].click();
-        return { said, prompt, tab, pi, count: text('.pr-count', host), note: text('.pr-note', host), grew: !!window.Dust?.light?.(['/home/mark/sandbox/a/b/c']) };
+        // the tree in the dust is its disk, and a click on a branch types the way there
+        let went = null;
+        if (window.Dust?.ok) {
+          await until(() => Dust.light(['/home/mark/sandbox/a/b/c']));
+          const spots = Array.from({ length: 4000 }, (_, i) => [(i % 80) * 8, 60 + Math.floor(i / 80) * 14]), [clientX, clientY] = await until(() => spots.find((p) => Dust.under(...p) === 'etc'));
+          for (const t of ['pointermove', 'pointerdown', 'click']) $('#dust').dispatchEvent(new PointerEvent(t, { bubbles: true, clientX, clientY, pointerType: 'mouse' }));
+          await until(() => /etc\$ $/.test($('.pr-line label', host).textContent));
+          went = $$('.pr-out > div', host).pop().textContent.trimEnd();
+        }
+        return { said, prompt, tab, pi, count: text('.pr-count', host), note: text('.pr-note', host), went };
       },
     },
     {

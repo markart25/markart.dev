@@ -86,7 +86,7 @@ From a demo:
 - scaling laws: point at the demo and every model goes up by its weights, with a ring round the smallest. Click one and the slider goes to where it is the smallest (`dust/scaling.js`)
 - mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
 - labscreen: the colour test and the stack you put together are on its display while you are at them
-- learn-linux: the tree grows with the directories you make in its practice shell, and the way to the one you are in is lit
+- learn-linux: the tree is the disk of its practice shell, with the way to where you are lit and under it what is in there: a ring for a directory, a bead for a file. What you type or point at in the terminal lights up. A click on a part types the command for it, or its name into the line you have begun
 - handheld-gps: the display says what the one on the page says, in the same colour, and its button is that button too. Without a fix there is no pin
 - shellfish: the animal is out, half in or shut behind its hood, by the risk of the command in the box, or of the badge or example you point at (`data-mood` on the demo, `dust/shellfish.js`)
 - `table`: the hand being played in the terminal's blackjack, and it can be played there: the shoe, your cards and the chips do what the lines of the program do. On `/blackjack-rust/` it has the dealer's turn, the recorded game, or the rule you point at

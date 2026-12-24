@@ -331,7 +331,7 @@
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
   const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
-  const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15, '/stats/': 0.15 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
+  const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15, '/stats/': 0.15, '/resources/learn-linux/': 0.05 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];

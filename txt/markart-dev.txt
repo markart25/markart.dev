@@ -68,8 +68,8 @@ The dust
     The tree on P vs NP [14] is a search the solver has just made. The
     galaxy on n-body [15] turns into the bodies in the simulation, and the
     funnel on Shannon [16] narrows by as much as your text compresses. The
-    tree on learn-linux [17] is the disk of a practice shell, and mkdir
-    grows it a branch.
+    tree on learn-linux [17] is the disk of a practice shell: mkdir grows it
+    a branch, and a click on one types the cd.
 
   Shapes that answer the page (activity · stats · devices · wallpapers)
     Point at a day on the graph and its tower lights up. On stats [18] a bar
@@ -202,7 +202,7 @@ Stack
   0        npm deps
   2        stylesheets
   42       shared JS files
-  ~172 KB  home page JS, gzipped
+  ~173 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

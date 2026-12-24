@@ -306,6 +306,7 @@
     await sh.ready;
     state.sh = sh;
     state.since = Date.now();
+    if (claimed) grow();
   }
   Object.assign(state, {
     print, flush, width, room, one, show, paint,
@@ -419,27 +420,32 @@
     offer();
   }
 
-  /* ---------- the dust: the tree grows with yours, and the way to where you are is lit ---------- */
+  /* ---------- the dust: the disk as a tree, with what is in the directory you are in, and the way there lit ---------- */
   const SHORT = { '': '/', '/bin': 'bin', '/etc': 'etc', '/home': 'home', '/var': 'var', '/home/mark': 'mark', '/var/log': 'log' }, over = (path) => path.replace(/\/[^/]*$/, '');
+  const here = () => { const { net } = state.sh, on = net?.on(); return (on && net.machine(on).shell) || state.sh; }; // the machine you are on, which may be pi
   const real = (path, n = 0) => path.split('/').filter(Boolean).reduce((way, p) => { // where it really is, if a symlink is on the way
     if (p === '.' || p === '..') return p === '.' ? way : over(way);
-    const to = `${way}/${p}`, l = to in SHORT ? null : at(to);
+    const to = `${way}/${p}`, l = to in SHORT ? null : here().look(to);
     return l?.type === 'l' && n < 9 ? real(l.to[0] === '/' ? l.to : `${way}/${l.to}`, n + 1) : to;
   }, '');
   let grown = 'null';
-  const grow = () => { if (window.Dust?.ok && state.sh) ({ 7: processes, 8: packages, 9: network }[state.at.split('.')[0]] || directories)(); };
+  const gone = () => !!signal?.aborted, grow = () => { if (window.Dust?.ok && state.sh && !gone()) ({ 7: processes, 8: packages, 9: network }[state.at.split('.')[0]] || directories)(); };
   function directories() {
-    const here = real(state.sh.cwd), want = new Set(Object.keys(SHORT)), mine = [], files = new Map();
+    const sh = here(), cwd = real(sh.cwd), kids = (path) => sh.look(`${path}/`)?.kids, want = new Set(Object.keys(SHORT)), mine = [], files = new Map();
     const add = (path) => { const way = []; for (let p = path; !want.has(p); p = over(p)) way.push(p); if (want.size + way.length < 16) way.forEach((p) => want.add(p)); }; // more than that would be too small to read
-    if (at(here || '/')?.type === 'd') add(here);
-    walk((n, path) => { if (!n.mine) return; if (n.type === 'd') mine.push([n.at, path]); else files.set(over(path), (files.get(over(path)) || 0) + 1); });
+    if (kids(cwd)) add(cwd);
+    walk((n, path) => { if (!n.mine) return; if (n.type === 'd') mine.push([n.at, path]); else files.set(over(path), [...(files.get(over(path)) || []), path].slice(0, 9)); }, sh.disk);
     mine.sort((a, b) => b[0] - a[0]).forEach(([, path]) => add(path));
+    // elsewhere only your own files show. Where you are it's what ls would print, the first sixteen, with the directories before the files
+    const all = [...(kids(cwd) || [])].filter(([name, n]) => (name[0] !== '.' || n.mine) && !want.has(`${cwd}/${name}`)).map(([name]) => `${cwd}/${name}`).sort((a, b) => a.localeCompare(b, 'en')), open = all.filter(kids);
+    files.set(cwd, [...open.map((path) => `${path}/`), ...all.filter((path) => !open.includes(path))].slice(0, 16));
     // each keeps its place in the list for as long as it is there: its dots stay with it then
     const slots = placed(want, Object.keys(SHORT));
-    const folders = slots.map((p) => (p == null ? null : { name: SHORT[p] || p, text: SHORT[p] || short(p.replace(/^.*\//, '')), up: p ? slots.indexOf(over(p)) : null, files: files.get(p) || 0 }));
+    const folders = slots.map((p) => (p == null ? null : { name: SHORT[p] || p, text: SHORT[p] || short(p.replace(/^.*\//, '')), up: p ? slots.indexOf(over(p)) : null, files: files.get(p) || [] }));
     const way = [];
-    for (let p = here; ; p = over(p)) { way.push(SHORT[p] || p); if (!p) break; }
-    plant(folders.length > 7 || folders.some((f) => f?.files) ? folders : null, way);
+    for (let p = cwd; ; p = over(p)) { way.push(SHORT[p] || p); if (!p) break; }
+    way[0] += '/'; // with all that is in it
+    plant(folders, way);
   }
   const short = (s, most = 12) => ([...s].length > most ? `${[...s].slice(0, most - 1).join('')}…` : s);
   const placed = (want, first) => {
@@ -447,29 +453,32 @@
     want.forEach((p) => { if (slots.includes(p)) return; const free = slots.indexOf(null); if (free < 0) slots.push(p); else slots[free] = p; });
     return slots;
   };
+  const TOP = Object.entries(SHORT).map(([path, name], i, all) => ({ name, up: path ? all.findIndex(([p]) => p === over(path)) : null, files: [] })); // as it is before the shell has one
+  let tree = TOP, lit = null, told = '', word = '', shown = ''; // what is in the dust now, what of it is lit by itself, what you point at in it or in the terminal, and what is lit now
   function plant(folders, way) {
     const now = JSON.stringify(folders);
-    if (now !== grown) { grown = now; window.Dust.remake(PAGE, { folders: JSON.parse(now) }); }
-    window.Dust.hold(way, 0.45);
+    [tree, lit] = [folders, way];
+    if (now !== grown) { grown = now; window.Dust.remake(PAGE, { folders: JSON.parse(now) }).then(() => { if (gone()) return; shown = ''; hold(); look(); }); }
+    hold();
   }
   // In chapter 07 it's the tree of the processes: what your shell started, what that is in, and as much of the rest as can still be read
   function processes() {
-    const { procs, comm, doing } = state.sh, all = [...procs.values()], name = (p) => `pid-${p.pid}`, text = (p) => short(comm(p).replace(/^systemd-|^gnome-(?=t)|-$/g, '')), want = new Set([1]);
+    const { procs, comm, doing } = here(), all = [...procs.values()], name = (p) => `pid-${p.pid}`, text = (p) => short(comm(p).replace(/^systemd-|^gnome-(?=t)|-$/g, '')), want = new Set([1]);
     const shell = all.find((p) => p.typed), under = (p, top) => p && (p === top || under(procs.get(p.ppid), top)), mine = all.filter((p) => under(p, shell)).slice(-9);
     const add = (p) => { for (let q = p; q && !want.has(q.pid); q = procs.get(q.ppid)) want.add(q.pid); };
     const wide = (pid) => Math.max([...text(procs.get(pid))].length + 1.8, all.filter((p) => p.ppid === pid && want.has(p.pid)).reduce((n, p) => n + wide(p.pid), 0)); // in letters, as the shape makes room for them
     mine.forEach(add);
     for (const p of [...all.filter((q) => q.share || q.task), ...['sshd', 'crond', 'python3'].flatMap((n) => all.filter((q) => comm(q) === n)), ...all].filter((q) => !q.kernel)) if (!want.has(p.pid)) { const was = new Set(want); add(p); if (wide(1) > 33 || want.size > 15) { want.clear(); was.forEach((x) => want.add(x)); } }
-    const slots = placed(want, [1]), folders = slots.map((pid) => { const p = procs.get(pid); return p ? { name: name(p), text: text(p), up: pid === 1 ? null : slots.indexOf(p.ppid), files: 0 } : null; });
+    const slots = placed(want, [1]), folders = slots.map((pid) => { const p = procs.get(pid); return p ? { name: name(p), text: text(p), up: pid === 1 ? null : slots.indexOf(p.ppid), files: [] } : null; });
     plant(folders, mine.filter((p) => doing(p) !== 'T').map(name)); // what is stopped goes dark
   }
   // In chapter 08 it's what was installed by name, and below it what only came for that. What you put there yourself is lit
   function packages() {
-    const { have, neededBy, list } = state.sh.packages, kids = (n) => list.get(n).deps.filter((d) => have.get(d)?.auto && neededBy(d).length === 1), mine = [...have].filter(([, h]) => h.at > state.since).sort((a, b) => b[1].at - a[1].at).map(([n]) => n);
+    const { have, neededBy, list } = here().packages, kids = (n) => list.get(n).deps.filter((d) => have.get(d)?.auto && neededBy(d).length === 1), mine = [...have].filter(([, h]) => h.at > state.since).sort((a, b) => b[1].at - a[1].at).map(([n]) => n);
     const up = new Map([['', null]]), asked = [...have].filter(([, h]) => !h.auto).map(([n]) => n), wide = (n) => Math.max([...short(n)].length + 1.8, [...up].filter(([, p]) => p === n).reduce((sum, [k]) => sum + wide(k), 0));
     const add = (n, under) => { up.set(n, under); if (wide('') > 33 || up.size > 15) { up.delete(n); return; } kids(n).forEach((d) => { if (!up.has(d)) add(d, n); }); };
     [...mine.filter((n) => asked.includes(n)), 'mste', 'man-db', 'tree', 'sudo', 'nano', ...asked].forEach((n) => { if (asked.includes(n) && !up.has(n)) add(n, ''); });
-    const slots = placed(new Set(up.keys()), ['']), folders = slots.map((n) => (n == null ? null : { name: `pack-${n}`, text: n ? short(n) : 'packages', up: n ? slots.indexOf(up.get(n)) : null, files: 0 }));
+    const slots = placed(new Set(up.keys()), ['']), folders = slots.map((n) => (n == null ? null : { name: `pack-${n}`, text: n ? short(n) : 'packages', up: n ? slots.indexOf(up.get(n)) : null, files: [] }));
     plant(folders, ['pack-', ...mine.map((n) => `pack-${n}`)]);
   }
   // In chapter 09 it's the network: this machine and pi behind the router, and the sites you talked to. The way of the last packet is lit, and pi while you are on it
@@ -477,10 +486,150 @@
     const ways = state.sh.net.ways(), on = state.sh.net.on(), up = new Map([['internet', null], ['router', 'internet'], ['practice', 'router'], ['pi', 'router']]), last1 = ways[0] || ['practice'], letters = (n) => [...short(n, 14)].length + 1.8;
     let wide = letters('practice') + letters('pi');
     for (const w of ways) { const site = w[3]; if (site && wide + letters(site) <= 42 && up.size < 8) { up.set(site, 'internet'); wide += letters(site); } }
-    const slots = placed(new Set(up.keys()), ['internet']), folders = slots.map((n) => (n == null ? null : { name: `net-${n}`, text: short(n, 14), up: up.get(n) ? slots.indexOf(up.get(n)) : null, files: 0 }));
+    const slots = placed(new Set(up.keys()), ['internet']), folders = slots.map((n) => (n == null ? null : { name: `net-${n}`, text: short(n, 14), up: up.get(n) ? slots.indexOf(up.get(n)) : null, files: [] }));
     plant(folders, [...new Set(['practice', ...last1, ...(on ? ['router', on] : [])])].map((n) => `net-${n}`));
   }
-  function shrink() { if (grown !== 'null') window.Dust?.remake?.(PAGE, { folders: null }); grown = 'null'; window.Dust?.hold?.(null); }
+  function shrink() { if (grown !== 'null') window.Dust?.remake?.(PAGE, { folders: null }); [grown, tree, lit, shown] = ['null', TOP, null, '']; window.Dust?.hold?.(null); }
+
+  /* ---------- the other way round: point at a part of the tree and it is named, click it and the shell goes
+     there, by typing what you would have typed. While the terminal is on screen the tree is only the shell's.
+     Before that the lines of the page about a part are marked too, as on every page ---------- */
+  const root = document.documentElement, dust = document.getElementById('dust'), roomy = () => root.classList.contains('desk'), LONG = Object.fromEntries(Object.entries(SHORT).map(([path, name]) => [name, path || '/']));
+  const FOR = { '/': 'the root directory', '/bin': 'essential user commands (ls, cp, …)', '/boot': 'the kernel and bootloader files', '/dev': 'device files (disks, terminals, /dev/null)', '/etc': 'system-wide configuration files', '/home': 'users’ personal directories', '/home/mark': 'your stuff lives here', '/lib': 'shared libraries', '/media': 'auto-mounted removable drives', '/mnt': 'manually mounted filesystems', '/opt': 'optional/third-party software', '/proc': 'live kernel & process info (virtual)', '/root': 'the root user’s home directory', '/run': 'runtime data since last boot', '/sbin': 'system admin commands', '/srv': 'data served by the system (web, ftp)', '/sys': 'kernel & hardware info (virtual)', '/tmp': 'temporary files (often cleared on reboot)', '/usr': 'most installed programs and their files', '/var': 'variable data: logs, caches, mail, databases', '/var/log': 'logs' }; // the guide's own words, from its chapter 02
+  const quoted = (s) => s.replace(/[\s\\'"|;&<>()$`*?[\]{}#~!]/g, '\\$&');
+  // says: what stands beside the pointer. words: how it can be written in a line, first the way you would. line(): what a click types
+  function about(name) {
+    const sh = state.sh && here(), on = state.sh?.net?.on(), [, kind, id] = name.match(/^(pid|pack|net)-(.*)$/) || [];
+    if (kind && !sh) return null; // it starts over
+    if (kind === 'pid') { const p = sh.procs.get(Number(id)); return p && { says: `PID ${id}: ${short(p.args.join(' '), 60)}`, words: [id, sh.comm(p), p.args[0]], line: () => `ps -fp ${id}` }; }
+    if (kind === 'pack') {
+      const { have, list } = sh.packages, byName = [...have.values()].filter((h) => !h.auto).length;
+      return id ? { says: `${id}: ${list.get(id).about}`, words: [id], line: () => `${arch() ? 'pacman -Qi' : 'apt show'} ${id}` } : { says: `${byName} installed by name, ${have.size - byName} that came with them`, words: [], line: () => (arch() ? 'pacman -Qe' : 'apt-mark showmanual') };
+    }
+    if (kind === 'net') {
+      const known = (at('/etc/hosts')?.data || '').split('\n').map((l) => l.split(/\s+/)).find((l) => l.indexOf(id) > 0)?.[0], ip = id === 'router' ? '192.168.1.1' : state.sh.net.machine(id)?.card.addrs.find((a) => !a.v6)?.ip || known, to = { router: ip, internet: '8.8.8.8' }[id] || id;
+      return { says: id === 'internet' ? 'the wider internet' : ip ? `${id}, ${ip}` : id, words: [to, ip, id], line: () => (id === (on || 'practice') ? 'ip -br addr' : `ping -c 4 ${to}`) };
+    }
+    const path = LONG[name] || name.replace(/(.)\/$/, '$1'), cwd = sh?.cwd ?? HOME, home = sh?.vars.get('HOME') ?? HOME, node = sh?.look(path);
+    const words = [...(cwd !== '/' && path.startsWith(`${cwd}/`) ? [quoted(path.slice(cwd.length + 1)).replace(/^-/, './-')] : []), ...(path === home ? ['~'] : path.startsWith(`${home}/`) ? [`~/${quoted(path.slice(home.length + 1))}`] : []), quoted(path)];
+    return {
+      says: `${on ? `${on}:` : ''}${path}${node?.type === 'l' ? ` → ${node.to}` : ''}${FOR[path] ? `: ${FOR[path]}` : ''}`, words,
+      line() {
+        if (!sh || sh.look(`${path}/`)) return sh && real(cwd) === real(path) ? 'ls' : `cd ${words[0]}`;
+        const text = (sh.look(real(path))?.data || '').slice(0, 2e4), [across, high] = room(), rows = text.split('\n').reduce((sum, l) => sum + Math.max(1, Math.ceil(l.length / across)), 0);
+        return `${!text || /[\0-\x08\x0e-\x1a\x1c-\x1f\x7f\ufffd]/.test(text) ? 'file' : rows > high - 2 ? 'less' : 'cat'} ${words[0]}`;
+      },
+    };
+  }
+  function route(name) { // what is on the way there: from the top of the tree, or in the network from the machine you are on
+    const up = (n) => { const way = []; for (let d = tree.find((f) => f && (f.name === n || f.files.includes(n))); d; d = tree[d.up]) way.push(d.name); return way; }, way = up(name);
+    if (!name.startsWith('net-')) return [way[0] === name ? `${name}/` : name, ...way];
+    const from = up(`net-${state.sh?.net.on() || 'practice'}`), meet = way.find((n) => from.includes(n));
+    return [...way.slice(0, way.indexOf(meet) + 1), ...from.slice(0, from.indexOf(meet))];
+  }
+  // and from the words of the terminal: the part of the tree each is about, or the nearest that shows of what it is in
+  const WORD = /(?:\\.|[^\s\\@:='"|;&<>()])+/g;
+  function partOf(text) {
+    const spot = (p) => [SHORT[p], p, `${p}/`].find((n) => n && tree.some((d) => d && (d.name === n || d.files.includes(n)))), sh = state.sh && here();
+    if (!sh || !text) return '';
+    const host = text.replace(/^\/\//, '').replace(/\/.*$/, ''); // of an address
+    if (/^(pid|pack|net)-/.test(tree[0].name)) return tree.find((d) => d && about(d.name)?.words.some((w) => w === text || w === host))?.name || '';
+    const plain = text.replace(/\\(.)/g, '$1').replace(/^~(?=\/|$)/, sh.vars.get('HOME') ?? HOME), path = (plain[0] === '/' ? plain : `${sh.cwd}/${plain}`).replace(/\/+$/, '');
+    let p = real(over(path)) + path.slice(over(path).length), found = spot(p) || spot(p = real(path)); // a link itself, before what it leads to
+    while (!found && p && sh.look(path)) found = (p = over(p)) && spot(p);
+    return found || '';
+  }
+  function wordAt({ target, clientX: x, clientY: y }) { // in what the terminal says, or in the exercise
+    const at = [out, $('.pr-task')].some((el) => el.contains(target)) && (document.caretPositionFromPoint?.(x, y) || document.caretRangeFromPoint?.(x, y)), node = at && (at.offsetNode || at.startContainer), i = at && (at.offset ?? at.startOffset);
+    if (node?.nodeType !== 3) return '';
+    const from = node.data.lastIndexOf('\n', i - 1) + 1, m = [...node.data.slice(from).split('\n', 1)[0].matchAll(WORD)].find((w) => from + w.index <= i && i <= from + w.index + w[0].length), r = document.createRange();
+    if (!m) return '';
+    r.setStart(node, from + m.index);
+    r.setEnd(node, from + m.index + m[0].length);
+    return [...r.getClientRects()].some((b) => x > b.left - 4 && x < b.right + 4 && y > b.top - 4 && y < b.bottom + 4) ? m[0].replace(/(\w)[.,?]+$/, '$1') : '';
+  }
+  function hold() { // lit is what you point at, or else what the line you type is about, or else where you are
+    if (!window.Dust?.ok || gone()) return;
+    const typed = seek || (state.waiting && !there()) ? [] : (input.value.match(WORD) || []).slice(1), names = told || word ? [told || word] : [...new Set(typed.map(partOf))].filter(Boolean);
+    const now = names.length ? [names.flatMap(route), 0.3] : [lit, 0.45];
+    if (shown !== (shown = JSON.stringify(now))) window.Dust.hold(...now);
+  }
+  const paging = () => here().jobs.find((j) => j.front)?.procs.some((p) => /^(less|more|man)$/.test(here().comm(p))); // whether what has the screen only shows a text: q leaves that, and nothing is lost
+  const listens = () => !state.open && (!state.full || paging()) && (!state.waiting || !!there()); // whether the shell would hear a click. Not over an editor, over top or over a question: that waits for your answer
+  const mentions = [...document.querySelectorAll('article [data-dust]')]; // the lines about a part. With etc/ they still light etc, but the dust doesn't answer with them
+  let claimed = false, inSight = false; // the tree is only the shell's now, the terminal is on screen
+  function take(on) {
+    if (on !== claimed) mentions.forEach((el) => { el.dataset.dust = el.dataset.dust.split(' ').map((n) => (on ? `${n}/` : n.slice(0, -1))).join(' '); });
+    claimed = on;
+  }
+  const onDust = (e) => e.target.matches?.('#dust, html, body, main') && !root.classList.contains('bare');
+  function partAt(e) {
+    const { scene, asked } = window.Dust.info(), name = onDust(e) && scene === PAGE && asked === PAGE && window.Dust.under(e.clientX, e.clientY);
+    return name && (roomy() || !mentions.some((el) => el.dataset.dust.split(' ').includes(name))) ? name : ''; // on a phone a tap on what the page is about goes to its lines
+  }
+  let mouse = null, aim = ' ', aiming = 0; // where the pointer is, and at what: a part of the tree and one that a word is about
+  function look() { // also when it stays where it is and the tree has changed
+    const at = mouse && !mouse.buttons, name = at ? partAt(mouse) : '', other = at && !name ? partOf(wordAt(mouse)) : '';
+    dust.classList.toggle('goes', !!name && (!state.sh || listens()));
+    if (aim === (aim = `${name} ${other}`)) return;
+    clearTimeout(aiming);
+    aiming = setTimeout(tell, name || other ? 60 : 140, name, other); // not every part the pointer runs over
+  }
+  function tell(name, other = '') {
+    const it = name && about(name);
+    [told, word] = [it ? name : '', other];
+    window.Desk?.tip?.(it ? it.says : '', mouse);
+    hold();
+  }
+  async function visit(name) {
+    if (typing?.name === name) return; // a double click
+    if (typing) { stopTyping(); input.value = ''; } // that was typed by the page, not by you
+    if (seek) stopSearch(false);
+    const me = typing = { off: false, name }, off = () => me.off || gone(), stop = () => { if (typing === me) stopTyping(); };
+    const seen = () => { const { left, top, bottom } = term.getBoundingClientRect(); return [top + 16, bottom - 16].every((y) => term.contains(document.elementFromPoint(left + 16, y))); };
+    if (!touch.matches) input.focus({ preventScroll: true });
+    if (!seen()) { term.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); for (let i = 0; i < 40 && !seen() && !off(); i++) await nap(30); }
+    try { await load(); } catch { print('The shell didn’t load. Are you offline?\n', 'pr-bad'); stop(); return; }
+    for (let i = 0; i < 6 && state.full && listens() && !off(); i++) { feed(i % 3 === 1 ? 'esc' : 'q'); await nap(60); } // out of less: its help or a search may be open
+    const it = !off() && !state.full && listens() && about(name);
+    if (!it) { stop(); return; }
+    down();
+    if (input.value.trim() || ((!state.busy || there()) && prompt() === '> ')) { // you have begun a line: it goes into that, and Enter is yours
+      const { value, selectionEnd: i } = input, [, before = '', begun] = value.slice(0, i).match(/^(.*[\s=:<>|;&("'])?(.*)$/), whole = begun && (before.trim() || /[/~]/.test(begun)) && it.words.find((w) => w.startsWith(begun));
+      if (it.words[0]) input.setRangeText(`${whole ? whole.slice(begun.length) : `${begun && ' '}${it.words[0]}`}${/^\S/.test(value.slice(i)) ? ' ' : ''}`, i, i, 'end');
+      stop();
+      return;
+    }
+    const line = it.line();
+    input.value = '';
+    for (const c of line) { if (off()) return; input.value += c; await pause(Math.min(30, 420 / line.length)); }
+    await pause(200);
+    while (!off() && state.busy && !there()) { // something still runs: this is for after that, unless it asks you something meanwhile
+      if (state.waiting) { input.value = ''; stop(); }
+      await nap(40);
+    }
+    if (off()) return;
+    input.value = '';
+    enter(line);
+    stop();
+  }
+  if (window.Dust?.ok) {
+    let press = [0, 0, null];
+    const watch = new IntersectionObserver((l) => { take(inSight = l.at(-1).intersectionRatio >= 0.6); if (claimed) state.changed(); }, { threshold: 0.6 }), on = (what, fn) => addEventListener(what, fn, { signal, capture: true, passive: true });
+    watch.observe(term);
+    on('pointermove', (e) => { if (e.pointerType !== 'touch') { mouse = e; look(); } });
+    root.addEventListener('pointerleave', () => { mouse = null; look(); }, { signal });
+    on('pointerdown', (e) => { press = [e.clientX, e.clientY, document.activeElement]; });
+    on('click', (e) => { // before the dust itself hears of it, or it would go to the page's lines
+      if (!onDust(e)) return;
+      const turned = Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5, name = turned ? '' : partAt(e);
+      if (turned && roomy() && term.contains(press[2])) press[2].focus({ preventScroll: true }); // you turn the tree and type on
+      if (!name || (state.sh && !listens())) return;
+      take(true);
+      visit(name).finally(() => take(inSight));
+    });
+    signal?.addEventListener('abort', () => { watch.disconnect(); clearTimeout(aiming); take(false); dust.classList.remove('goes'); if (told) window.Desk?.tip?.(); if (typing?.name) input.value = ''; }); // half of a command isn't yours to find again
+  }
 
   /* ---------- keys ---------- */
   let hist = null, kept = '', cut = '', seek = null; // seek: Ctrl+R, { was, hit, below }
@@ -598,7 +747,7 @@
     if (!key || (e.shiftKey && (key[0] === '^' || key === 'Tab'))) return;
     if (key === '^c' && (getSelection()?.toString() || input.selectionStart !== input.selectionEnd)) return; // that copies
     if (key === 'Tab' && !input.value.trim() && !seek) return; // with nothing typed it goes on to the next thing on the page
-    if (press(key)) { e.preventDefault(); e.stopPropagation(); }
+    if (press(key)) { e.preventDefault(); e.stopPropagation(); hold(); }
   });
   // A browser keeps Ctrl+W for itself and closes the tab. While Ctrl is down and there is something at the
   // prompt it asks first, and if you stay the word is gone, as you wanted
@@ -611,6 +760,7 @@
     const v = input.value, right = v.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '--'); // phones make them curly
     if (right !== v) { const end = v.length - input.selectionEnd; input.value = right; input.setSelectionRange(right.length - end, right.length - end); }
     if (seek) { seek.below = seek.hit = null; search(); }
+    hold();
   });
   input.addEventListener('paste', (e) => { // several lines run one after the other. What comes after the last one waits for you
     const text = (e.clipboardData?.getData('text/plain') || '').replace(/\r/g, '');
@@ -654,6 +804,7 @@
 
   /* ---------- "Show me" types it for you, "Start over" gives you a new disk ---------- */
   let typing = null;
+  const nap = (ms) => new Promise((yes) => { setTimeout(yes, ms); }), pause = (ms) => nap(calm.matches ? 0 : ms);
   function stopTyping() {
     if (!typing) return;
     typing.off = true;
@@ -663,8 +814,8 @@
   }
   const NAMED = /^(enter|end|home|up|down|ctrl-\w)$/;
   showMe.addEventListener('click', async () => {
-    if (typing) { stopTyping(); return; }
-    const me = typing = { off: false }, pause = (ms) => new Promise((yes) => { setTimeout(yes, calm.matches ? 0 : ms); }), off = () => me.off || signal?.aborted;
+    if (typing) { const { name } = typing; stopTyping(); if (name == null) return; } // else it was a click in the dust that typed
+    const me = typing = { off: false }, off = () => me.off || gone();
     showMe.textContent = 'Stop';
     try { await load(); } catch { print('The shell didn’t load. Are you offline?\n', 'pr-bad'); stopTyping(); return; }
     if (seek) stopSearch(false);
@@ -677,7 +828,7 @@
       const line = step.mste ? `mste ${step.mste}` : step.line || step, find = line.startsWith('^r'), text = find ? line.slice(2) : line;
       input.value = '';
       if (find) search();
-      for (const c of text) { if (off()) break; input.value += c; if (find) search(); await pause(text.length > 30 ? 16 : 34); }
+      for (const c of text) { if (off()) break; input.value += c; if (find) search(); hold(); await pause(text.length > 30 ? 16 : 34); }
       await pause(280);
       if (off() || find) break;
       input.value = '';
@@ -729,6 +880,7 @@
     state.clear();
     if (had) await load().catch(() => {});
     shrink();
+    if (claimed) grow();
     draw();
     ask();
   });
@@ -742,7 +894,7 @@
   if (state.open) show();
   filled();
   requestAnimationFrame(down);
-  const early = () => { load().catch(() => {}); }, near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); early(); } }, { rootMargin: '300px' });
+  const early = () => { load().catch(() => {}); }, near = new IntersectionObserver((l) => { if (l.some((e) => e.isIntersecting)) { near.disconnect(); early(); } }, { rootMargin: '300px' });
   near.observe(term);
   input.addEventListener('focus', () => { early(); setTimeout(lift, 350); });
   signal?.addEventListener('abort', () => {
