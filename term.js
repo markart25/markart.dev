@@ -148,7 +148,7 @@
 
   const showDust = () => setTimeout(() => Dust.near(input)); // on a phone the shape is far up the page. Once this line has scrolled
   // every shape the dust knows, by the last part of its address: glare → /glare/
-  const shapes = () => new Map((Dust.names || []).filter((n) => !['404', '/start/', 'table', 'curve', 'surface'].includes(n)).map((n) => [lastPart(n), n]));
+  const shapes = () => new Map((Dust.names || []).filter((n) => !['404', '/start/', 'table', 'curve', 'surface'].includes(n) && !n.startsWith('made-with-')).map((n) => [lastPart(n), n]));
   // the letters of the options: -l -a and -la are both "la". Which ones a command knows is in OPTIONS
   const letters = (args) => args.filter((a) => /^-\w/.test(a)).join('');
 

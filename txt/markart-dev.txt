@@ -95,7 +95,8 @@ The dust
 
   Tools that point at projects (section 2)
     Click a tool icon (Rust, Python, ESP32…) and it lists every project and
-    write-up that uses it.
+    write-up that uses it. They go round its logo in the dust, and open from
+    there too.
 
   Search (/ or Ctrl+K, on every page)
     A launcher over every project, write-up and page, and the words inside
@@ -190,7 +191,7 @@ Stack
   0        npm deps
   2        stylesheets
   13       shared JS files
-  ~170 KB  home page JS, gzipped
+  ~171 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

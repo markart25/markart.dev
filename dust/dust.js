@@ -814,6 +814,8 @@
   addEventListener('pointerup', (e) => { // a finger that scrolls ends in pointercancel
     if (!finger || e.pointerType !== 'touch' || Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 10) return;
     const el = dusty(e);
+    if (linesAt(e)[0]?.matches('.tr-item')) return; // see the click below
+    if (strip && e.target === canvas) hush = performance.now();
     if (told.length) tell();
     tapped = !!el && el !== pointedAt && !e.target.closest('.contrib-cell, .day-pop'); // a day opens its popup, which lights it
     const away = tapped && (!!strip || !inView());
@@ -821,6 +823,8 @@
     pointAt(tapped ? e : null);
     bring(away && tapped && (glowTo || (guest && namesOf(el).some(inBase))) ? e.clientY : 0); // the click that comes now sends the guest away
   });
+  let hush = 0; // a tap on the strip sends it away, and its click would press what was under it
+  addEventListener('click', (e) => { if (e.detail && performance.now() - hush < 400) { hush = 0; e.preventDefault(); e.stopPropagation(); goBack(0); } }, true);
   // Further down a page on a phone the shape has scrolled away: then a strip of it comes to the line you tapped,
   // under the bar or, for a line near the top, along the bottom. The next tap or a scroll sends it back.
   // near() does the same for a button that gave the dust something to show
@@ -919,7 +923,7 @@
   let told = [], aim, aiming = 0, going = 0, pressed = [0, 0];
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
-    const desk = root.classList.contains('desk'), on = (desk || inView()) && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk && document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)')));
+    const desk = root.classList.contains('desk'), on = (desk || inView()) && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk ? document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)') : scene === window.Desk?.aboutShape && document.getElementById('tool-results')));
     const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length && !folded(el)).map((el) => ({ el, names: namesOf(el) }));
     const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
     const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
@@ -954,13 +958,17 @@
     clearTimeout(aiming);
     aiming = setTimeout(tell, 60, lines); // not every part the pointer runs over
   }, { passive: true });
-  for (const [on, by] of [[root, 'pointerleave'], [document, 'page']]) on.addEventListener(by, () => { if (aim || told.length) tell(); });
+  for (const [on, by] of [[root, 'pointerleave'], [document, 'page']]) on.addEventListener(by, (e) => { if (e.pointerType !== 'touch' && (aim || told.length)) tell(); }); // a finger leaves after every tap
   addEventListener('wheel', () => clearTimeout(going), { passive: true });
   addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
   addEventListener('click', (e) => {
     if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || root.classList.contains('bare')) return; // the end of a drag
     const lines = linesAt(e);
     if (!lines.length || lines[0].closest('.pv')) return; // a click on a project's shape opens its page (home.js)
+    if (lines[0].matches('.tr-item')) { // and so does one on something made with a tool, but a finger's first tap only says which it is
+      if (finger && lines[0] !== told[0]) tell(lines); else if (finger) lines[0].click();
+      return;
+    }
     tell(lines);
     clearTimeout(going);
     goTo(lines, true);
@@ -1157,7 +1165,7 @@
   // takes in the shapes of things.js and the like: each says how to make it and, where it isn't the usual, how it turns and moves.
   // `reach` is how far it goes to the sides, up and down, or a function that says so for the room it gets, and how big it is there
   function more(get) {
-    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => !!held?.names.some((n) => shape?.names.has(n)), pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
+    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, PART, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => !!held?.names.some((n) => shape?.names.has(n)), lit: () => (glowTo ? lit : null), pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
     for (const [name, { make: put, ...how }] of Object.entries(get(kit))) {
       window.DustShapes.more({ [name]: put });
       if (Array.isArray(how.reach)) { const { reach } = how; how.reach = () => reach; }

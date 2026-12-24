@@ -32,7 +32,7 @@
     steps = sections.flatMap((section) => {
       const rows = [...section.querySelectorAll('.prow')].filter((row) => row.href || Dust.ok); // the first row is all of them, in the dust
       if (rows.length) return rows.map((row) => ({ section, row, shape: row.href ? new URL(row.href).pathname : section.id }));
-      return { section, get shape() { return section.id === 'home' ? Desk.homeShape || 'hello' : section.id; } };
+      return { section, get shape() { return section.id === 'home' ? Desk.homeShape || 'hello' : (section.id === 'about' && Desk.aboutShape) || section.id; } }; // aboutShape: a tool's list is open
     });
     if (was) cur = steps.findIndex((s) => s.shape === was.shape);
   }
@@ -309,16 +309,16 @@
      Pointing at the dust itself, and clicking it
      ------------------------------------------------------------------ */
   // Each thing in it stands for something on the page: elsewhere's nine small shapes for the rows of their pages, the
-  // small ones on the wheel of projects and research for theirs, a big one there for the row that is chosen, a tower in
-  // activity for that day's square. That answers when you point at it, and gets the click
-  const rows = [...main.querySelector('.ew').children], all = () => steps[cur]?.row && !steps[cur].row.href; // all: the wheel is on
+  // small ones on the wheel of projects and research for theirs, and round an open tool's logo (stack.js), a big one for the
+  // row that is chosen, a tower in activity for that day's square. That answers when you point at it, and gets the click
+  const rows = [...main.querySelector('.ew').children], all = () => (steps[cur]?.row ? !steps[cur].row.href : steps[cur]?.section.id === 'about' && !!Desk.aboutShape); // all: the small ones are there
   const onDust = (e) => (Desk.roomy() || all()) && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
   function standsFor(e) {
     if (!onDust(e)) return null;
     const { section, row } = steps[cur];
     if (section.id === 'activity') return Desk.dayAt?.(e.clientX, e.clientY);
-    const name = row || section.id === 'elsewhere' ? Dust.under(e.clientX, e.clientY) : null;
-    if (all()) return name && section.querySelector(`a.prow[href="${name}"]`);
+    const name = row || section.id === 'elsewhere' || all() ? Dust.under(e.clientX, e.clientY) : null;
+    if (all()) return name && section.querySelector(`:is(a.prow, .tr-item)[href="${name}"]`);
     return row ? name != null && row : rows.find((a, i) => name === `row-${i}`);
   }
   let there = null, press = [0, 0];
@@ -332,7 +332,7 @@
       there = a;
       const open = main.querySelector('.is-picked')?.dataset.date; // the day whose popup is open
       Dust.hold(day || open ? [day || open] : one ? [a.getAttribute('href')] : a && !a.matches('.prow') ? [`row-${rows.indexOf(a)}`] : null);
-      Desk.tip(day ? a.title : one && a.querySelector('.pr-name, .r-title').textContent, e); // which day it is, or which project
+      Desk.tip(day ? a.title : one && a.querySelector('.pr-name, .r-title, .tr-title').textContent, e); // which day it is, or which project
       if (one) what.textContent = a.querySelector('.pr-desc')?.textContent || '';
       what.classList.toggle('on', !!one);
       if (a?.href) Desk.fetchPage(new URL(a.href).pathname).catch(() => {}); // usually there by the click, as with a link
@@ -346,6 +346,7 @@
     if (!onDust(e) || moved(e)) return; // the end of a drag
     if (root.classList.contains('bare')) { Desk.bare(false); return; }
     const a = standsFor(e);
+    if (press[2] === 'touch' && a?.matches('.tr-item')) return; // a finger's first tap says which it is (dust.js)
     point(null);
     a?.click?.();
     if (a?.dataset?.date && press[2] === 'mouse') point(e); // still over it, whether its popup came or went

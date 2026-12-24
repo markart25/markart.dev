@@ -96,6 +96,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/things.js        # and for the lines of the first section, loaded when one is asked for
 ├── dust/marks.js         # the same for logos
 ├── dust/logo.js          # and for the M in the bar
+├── dust/tools.js         # what was made with a tool, going round its logo
 ├── dust/land.png         # a small land/sea map for the globe (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications
@@ -147,7 +148,7 @@ After any of these, raise the [version numbers](#version-numbers) of the scripts
 3. Beside the list, add its `<div class="pv" data-slug="<slug>">`: the title, a few facts and the links. This is what shows when the row is chosen.
 4. Give it a shape in `dust/shapes.js`: `SHAPES['/<slug>/'] = () => build([...])`, next to the line for `/stats/`. The top of that file explains how. A page without one gets loose dust, but its link preview can't be drawn.
 5. Add it to `PROJECTS` in `desk.js`, for search, the terminal and previous / next.
-6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`, and make its tag on the page a link: `/?tool=python#about`.
+6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`, and make its tag on the page a link: `/?tool=python#about`. It joins the tool's ring in the dust by itself. (A new tool also needs its name in `MORE` in `dust/shapes.js`, under `tools`, and its logo in `dust/marks.js`.)
 7. If it has a public repo, put its name on the page too, `<article data-repo="<repo>">`, for the commit log and the size over time. Add a line to the timeline in the about section.
 8. Add it to `sitemap.xml` and make its [link preview](#link-previews).
 

@@ -195,7 +195,8 @@ button.term-link { padding: 0; }
 .tr-title { font-weight: 600; transition: color 0.2s; }
 .tr-kind { order: 1; color: var(--muted-soft); font-size: 0.84375rem; }
 .tr-note { grid-column: 1 / -1; order: 2; color: var(--muted); font-size: 0.875rem; }
-.tr-item:hover .tr-title { color: var(--accent); }
+.tr-item:is(:hover, .is-told) .tr-title { color: var(--accent); }
+.tr-item { scroll-margin-block: 60px; } /* clear of where a long list fades out */
 .tr-empty { padding: 4px 0 8px; color: var(--muted); font-size: 0.90625rem; }
 .tr-back { margin-top: 8px; }
 @media (pointer: coarse) { .tr-back kbd { display: none; } }
