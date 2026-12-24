@@ -2018,3 +2018,8 @@ m=([2]=x y [0]=z); declare -p m; echo "${!m[@]}" ${#m[@]}
 f() { local a=(1) b=("${a[@]}" 2); echo "${b[@]}"; }; f; type f
 b='pbq pbq 10paq'; echo $((b))
 b='x y 2 z'; echo $((b))
+
+for p in '[]' '[!]' '[!]]' '[]]' '[z-a]' '[a\-z]' '[\]]' '[[:nope:]x]' '[a-]' '[^a' '[![:alpha:]' '[a-c\]'; do for t in a b x - ] '[]' '[!]' ':' '[^a'; do case $t in $p) echo "$p has $t";; esac; done; done
+case b in ["a-c"]) echo yes;; *) echo no;; esac; case - in [a\-z]) echo yes;; *) echo no;; esac; case ']' in [\]]) echo yes;; *) echo no;; esac
+v='a[b]c-d'; echo "${v//[]]/<>}" "${v#*[[]}" "${v%%[!a-z]*}" "${v//[\]\[]/_}" "${v//[[:punct:]]}"
+touch '[]' '[a]' a; ls []; ls [a]; ls [[]*; ls *[]]

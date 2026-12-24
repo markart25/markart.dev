@@ -77,7 +77,7 @@
   const X = {
     1.1: { test: () => ran(['whoami', 'id', 'who', 'echo', 'printenv'], (e, o) => /(^|\()mark\b/m.test(o)) && ran(['hostname', 'uname', 'cat', 'echo'], (e, o) => /\bpractice\b/.test(o)) && ran(['echo', 'printenv', 'cat', 'grep'], (e, o) => /\bbash\b/.test(o)), note: 'You’re mark, on a machine called practice, and the shell is bash.', show: () => ['whoami', 'hostname', 'echo $SHELL'] },
     1.2: { test: () => ran('man', (e) => e.argv.includes('ls')) && ran('ls', (e, o) => has(e, 'lh') && lines(o).length > 1), note: 'With -h a size is 4.6K, and without it 4630.', show: () => ['man ls', 'ls -lh'] },
-    1.3: { test: () => ran(['apropos', 'man'], (e, o) => /^d[uf] /m.test(o)), note: 'du is for files and directories, df for whole disks.', show: () => ['apropos "disk usage"'] },
+    1.3: { test: () => ran(['apropos', 'man'], (e, o) => /^d[uf] /m.test(o)), note: 'du is for files and directories, df for whole disks.', show: () => ['apropos usage'] },
     1.4: { test: () => state.sought, note: 'Enter runs it again, and another Ctrl+R looks further back.', show: () => ['whoami', '^rwho'] },
     1.5: { test: () => ran('uname', (e, o) => VERSION.test(o)) && ran('uname', (e, o) => /x86_64/.test(o)), note: () => `Kernel ${ran('uname', (e, o) => VERSION.test(o)).out.match(VERSION)[0]}, on x86_64.`, show: () => ['uname -a'] },
     2.1: { test: () => state.sh.log.some((e, i, all) => e.argv[0] === 'cd' && !e.code && /^\/var\/log\/?$/.test(e.argv[1]) && e.cwd === HOME && all.slice(i + 1).find((x) => x.argv[0] === 'cd')?.argv[1] === '-'), note: 'cd - also says where it took you.', show: () => ['cd /var/log', 'cd -'] },

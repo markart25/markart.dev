@@ -32,7 +32,7 @@ util-linux|2.42.4-1|20439|6523|c|Miscellaneous system utilities for Linux|coreut
 procps-ng|4.0.8-1|2808|1022|c|Utilities for monitoring your system and its processes|glibc ncurses|gitlab.com/procps-ng/procps|GPL|free pgrep pidof pkill ps top uptime vmstat
 psmisc|23.7-2|781|258|c|Miscellaneous procfs tools|ncurses|gitlab.com/psmisc/psmisc|GPL|killall pstree
 systemd|262.3-1|41974|11039|c|system and service manager|acl bash dbus glibc pam libgcc libseccomp util-linux xz pcre2 openssl|www.github.com/systemd/systemd|LGPL-2.1-or-later|journalctl systemctl hostnamectl lib/systemd/systemd lib/systemd/systemd-journald lib/systemd/systemd-networkd lib/systemd/systemd-udevd lib/systemd/system/systemd-journald.service lib/systemd/system/systemd-networkd.service lib/systemd/system/systemd-udevd.service /etc/systemd/journald.conf /etc/systemd/logind.conf /etc/systemd/system.conf
-filesystem|2025.10.12-1|24|15|c|Base Practice Linux files||practice.example|0BSD|/etc/group /etc/host.conf /etc/hosts /etc/ld.so.conf /etc/nsswitch.conf /etc/os-release /etc/passwd /etc/resolv.conf /etc/shadow
+filesystem|2025.10.12-1|24|15|c|Base Practice Linux files||practice.example|0BSD|/etc/group /etc/host.conf /etc/hosts /etc/ld.so.conf /etc/nsswitch.conf /etc/os-release /etc/passwd /etc/resolv.conf /etc/shadow /usr/share/man/man1/passwd.1.gz /usr/share/man/man5/passwd.5.gz
 glibc|2.44+r95+ga19add984c22-1|51886|10629|c|GNU C Library|filesystem|www.gnu.org/software/libc|GPL-2.0-or-later|libc.so.6 libm.so.6
 ncurses|6.6-2|4189|1198|c|System V Release 4.0 curses emulation library|glibc libgcc libstdc++|invisible-island.net/ncurses/ncurses.html|MIT-open-group|clear libncursesw.so.6.6
 readline|8.3.6-1|1537|415|c|GNU readline library|glibc ncurses|tiswww.case.edu/php/chet/readline/rltop.html|GPL-3.0-or-later|libreadline.so.8.3 libhistory.so.8.3
@@ -166,11 +166,13 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
     const p = LIST.get(name), out = new Map();
     let rest = p.size;
     const add = (path, make, size) => { rest -= size || 0; out.set(path, make); };
-    const page = (cmd) => add(`/usr/share/man/man1/${cmd}.1.gz`, () => Object.defineProperty(node('-', { data: '\x1f\ufffd\b\0', size: 700 + cmd.length * 37 }, root), 'gz', { enumerable: true, configurable: true, writable: false, value: { ...file(PROGRAMS[cmd] ? manual(cmd, true) : `${cmd.toUpperCase()}(1)\n\nNAME\n       ${cmd} - ${p.about}\n`), was: `${cmd}.1` } }), 700);
+    const gz = (text, was, size) => Object.defineProperty(node('-', { data: '\x1f\ufffd\b\0', size }, root), 'gz', { enumerable: true, configurable: true, writable: false, value: { ...file(text), was } });
+    const page = (cmd) => add(`/usr/share/man/man1/${cmd}.1.gz`, () => gz(PROGRAMS[cmd] ? manual(cmd, true) : `${cmd.toUpperCase()}(1)\n\nNAME\n       ${cmd} - ${p.about}\n`, `${cmd}.1`, 700 + cmd.length * 37), 700);
     for (const f of p.files) {
       const lib = /^[^/]*\.so\.[\d.]+$/.test(f), path = f[0] === '/' ? f : lib ? `/usr/lib/${f}` : f.includes('/') ? `/usr/${f}` : `/usr/bin/${f}`, cmd = base(f);
       if (lib) { const main = f.match(/^.*?\.so\.\d+/)[0]; add(path, () => node('-', { data: ELF, size: Math.max(14208, Math.round(rest * 0.7)) }, { ...root, mode: 0o755 })); if (main !== f) add(`/usr/lib/${main}`, () => link(f, root)); }
       else if (/^\/usr\/s?bin\//.test(path)) { add(path, () => program(PROGRAMS[cmd] ? cmd : 'none', cmd === base(p.files[0]) ? Math.max(14336, rest) : 14336 + cmd.length * 811)); if (!f.includes('/')) page(cmd); }
+      else if (PAGES[path]) add(path, () => gz(PAGES[path], base(path).slice(0, -3), Math.round(PAGES[path].length * 0.6)));
       else if (f.endsWith('.desktop')) add(path, () => file(`[Desktop Entry]\nType=Application\nName=${name}\nComment=${p.about}\nExec=${base(p.files[0])}\n`, root), 180);
       else if (/\.(png|svg|mgc)$|vmlinuz/.test(f)) add(path, () => node('-', { data: '\ufffd\0\x01', size: Math.max(2400, Math.round(rest * 0.2)) }, root));
       else add(path, () => file(f.startsWith('/etc/') ? CONF[path] || `# ${path}\n` : `# ${name} ${p.version}\n`, root), 100);
@@ -183,12 +185,16 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
     '/etc/pacman.conf': '# /etc/pacman.conf\n[options]\nHoldPkg     = pacman glibc\nArchitecture = auto\nColor\nCheckSpace\nParallelDownloads = 5\n#ILoveCandy\n\n[core]\nServer = https://mirror.practice.example/$repo/os/$arch\n\n[extra]\nServer = https://mirror.practice.example/$repo/os/$arch\n',
     '/etc/apt/sources.list': 'deb http://deb.practice.example stable main\n', '/etc/nanorc': '# set linenumbers\n', '/etc/default/ufw': 'IPV6=yes\nDEFAULT_INPUT_POLICY="DROP"\nDEFAULT_OUTPUT_POLICY="ACCEPT"\nDEFAULT_FORWARD_POLICY="DROP"\n', '/etc/vimrc': '" All system-wide defaults are set in $VIMRUNTIME/defaults.vim\n',
   };
+  const PAGES = { // the guide opens both, to show that a name can have more than one
+    '/usr/share/man/man1/passwd.1.gz': 'PASSWD(1)           User Commands\n\nNAME\n       passwd - change user password\n\nSYNOPSIS\n       passwd [USER]\n\nDESCRIPTION\n       Asks for your password, and then twice for the new one. Root can give\n       every user a new one, without the old one.\n\n       This practice shell has the page, but not the command.\n\nSEE ALSO\n       passwd(5), the file: man 5 passwd\n',
+    '/usr/share/man/man5/passwd.5.gz': 'PASSWD(5)           File Formats\n\nNAME\n       passwd - the password file\n\nDESCRIPTION\n       /etc/passwd has a line for each user, with seven fields and a colon\n       between them:\n\n       mark:x:1000:1000:Mark:/home/mark:/bin/bash\n\n       mark         the name\n       x            the password is in /etc/shadow, which only root can read\n       1000         the number of the user, the UID. Root is 0\n       1000         the number of their group, the GID, as in /etc/group\n       Mark         the full name, or a comment\n       /home/mark   the home directory\n       /bin/bash    the shell that starts when they log in\n\nFILES\n       /etc/passwd, /etc/shadow, /etc/group\n\nSEE ALSO\n       passwd(1), the command: man 1 passwd\n',
+  };
   const folders = (list) => [...new Set(list.flatMap((f) => { const out = []; for (let d = over(f); d; d = over(d)) out.push(d); return out; }))];
   const all = (name) => { const list = [...filesOf(name).keys()]; return [...folders(list), ...list].sort(alphabet); }; // with the directories they are in
-  const kidsAt = (path, make) => { let d = disk; for (const p of path.split('/').filter(Boolean)) { if (!d.kids.has(p)) { if (!make) return null; d.kids.set(p, Object.assign(node('d', { kids: new Map() }, { ...root, days: 0 }), { at: clock(), packed: true })); } d = d.kids.get(p); if (d.type !== 'd') return null; } return d.kids; };
+  const kidsAt = (path, make) => { let d = disk; for (const p of path.split('/').filter(Boolean)) { if (!d.kids.has(p)) { if (!make) return null; d.kids.set(p, Object.assign(node('d', { kids: new Map() }, root), make === 'old' ? null : { at: clock() }, { packed: true })); } d = d.kids.get(p); if (d.type !== 'd') return null; } return d.kids; };
   function unpack(name, at = clock()) {
     for (const [path, make] of filesOf(name)) {
-      const kids = kidsAt(over(path), true);
+      const kids = kidsAt(over(path), at ? true : 'old');
       if (!kids || (kids.has(base(path)) && (path.startsWith('/etc/') || !at))) continue; // your settings stay as they are
       const n = make();
       if (at) n.at = at;
@@ -856,7 +862,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
   });
 
   for (const name of have.keys()) unpack(name, 0); // how it came
-  kidsAt(CACHE, true).set(`${archOf('mste')}.pkg.tar.zst`, node('-', { data: '(\ufffd/\ufffd\0', size: LIST.get('mste').get, pack: { name: 'mste', kind: 'arch', version: known('mste') } }, root)); // not in the list, so this is the way to get it back
-  kidsAt('/var/lib/pacman', true);
+  kidsAt(CACHE, 'old').set(`${archOf('mste')}.pkg.tar.zst`, node('-', { data: '(\ufffd/\ufffd\0', size: LIST.get('mste').get, pack: { name: 'mste', kind: 'arch', version: known('mste') } }, root)); // not in the list, so this is the way to get it back
+  kidsAt('/var/lib/pacman', 'old');
   return { packages: { list: LIST, have, neededBy, filesOf: all } };
 });

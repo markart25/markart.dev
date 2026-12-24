@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://markart.dev/og/research-p-vs-np.jpg">
-  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "P vs NP through SAT solvers", "image": "https://markart.dev/og/research-p-vs-np.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-23", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
+  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "P vs NP through SAT solvers", "image": "https://markart.dev/og/research-p-vs-np.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-24", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -93,11 +93,14 @@
             my own experiments), running in your browser now. It makes 30 random 3-SAT
             instances at each ratio of clauses to variables (a clause is something like “a or
             not b or c”, and a solution makes every clause true), solves all of them, and counts
-            how many times it had to guess. <span class="for-dust">The tree made of dust is one of those searches, where
+            how many times it had to guess.
+          </p>
+          <p class="for-dust">
+            The tree made of dust is one of those searches, where
             <span data-dust="forks">every fork is a guess</span>: the hardest at the ratio being solved, and at
             the end the hardest of the whole run. On a big screen, pointing at a bar grows
             that ratio’s hardest search; the thickest path is
-            <span data-dust="answer">the answer</span>, if there is one.</span>
+            <span data-dust="answer">the answer</span>, if there is one.
           </p>
           <figure class="demo" id="sat-demo">
             <figcaption class="demo-head"><span><b>live</b> · random 3-SAT, DPLL</span><span>solved in your browser, not recorded</span></figcaption>

@@ -135,12 +135,15 @@ function initBackToTop(doc, signal) {
     scroller.focus({ preventScroll: true });
   });
 
+  // on a phone or in a narrow window it lies over the words: there, only once you turn back up
+  const words = doc.querySelector('.doc').lastElementChild;
+  const over = () => btn.getBoundingClientRect().left < words.getBoundingClientRect().right;
+
   let ticking = false, was = 0, up = false;
   const update = () => {
     const y = view().scrollTop;
-    // on a phone it would lie over the words: only once you turn back up
     if (Math.abs(y - was) > 6) { up = y < was; was = y; }
-    btn.classList.toggle('visible', y > 600 && (up || innerWidth > 720));
+    btn.classList.toggle('visible', y > 600 && (up || !over()));
     ticking = false;
   };
   const onScroll = () => { if (!ticking) { requestAnimationFrame(update); ticking = true; } };

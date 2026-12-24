@@ -774,7 +774,7 @@ ls -lht "$dest_dir" | head -n 6
   async function expand(parts, s, io, one) {
     const fields = [];
     let f = null;
-    const add = (text, q) => { f ??= { t: '' }; f.t += q ? text.replace(/[*?[\]\\]/g, '\0$&') : text; };
+    const add = (text, q) => { f ??= { t: '' }; f.t += q ? text.replace(/[*?[\]\\!^-]/g, '\0$&') : text; };
     const loose = (text) => { const [bits, hard] = apart(text); bits.forEach((bit, i) => { if (i % 2) { if (f || (hard && hard.test(bit))) fields.push(f || { t: '' }); f = null; } else if (bit) add(bit, false); }); };
     parts = [...parts];
     for (let n = 0; n < parts.length; n++) {
@@ -793,28 +793,42 @@ ls -lht "$dest_dir" | head -n 6
     if (f) fields.push(f);
     const plain = (x) => x.replace(/\0/g, '');
     if (one) return fields.map((x) => (one === 'marked' ? x.t : plain(x.t)));
-    return fields.flatMap((x) => { const hits = !sh.on.f && /(^|[^\0])[*?[]/.test(x.t) ? glob(x.t) : []; return hits.length ? hits : [plain(x.t)]; });
+    return fields.flatMap((x) => { const hits = !sh.on.f && WILD.test(x.t) ? glob(x.t) : []; return hits.length ? hits : [plain(x.t)]; });
   }
+  // A \0 stands before what was quoted. A \ that is still there came out of a variable, and quotes too
+  const WILD = /^(?:[\0\\][^]|[^\0\\*?[])*[*?[]/;
+  const SET1 = /\[:\w+:\]|[\0\\][\s\S]|(?!\[:\w+:\])[^\]\0\\]/.source, GLOB = new RegExp(`[\\0\\\\]([\\s\\S])|\\[([!^]|(?![!^]))(\\](?:${SET1})*|(?:${SET1})+)\\]|([*?])|([\\s\\S])`, 'g');
   function globRe(pattern) {
-    const out = pattern.replace(/\0([\s\S])|\[([!^]?)(\]?(?:\[:\w+:\]|[^\]])*)\]|([*?])|([\s\S])/g, (_, lit, not, set, wild, c) => (wild ? (wild === '*' ? '[^]*' : '[^]') : set ? `[${not ? '^' : ''}${classes(set.replace(/\0/g, '')).replace(/[\\\]]/g, '\\$&')}]` : (lit ?? c).replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')));
-    return new RegExp(`^${out}$`);
+    const out = pattern.replace(GLOB, (_, lit, not, set, wild, c) => (wild ? (wild === '*' ? '[^]*' : '[^]') : set ? `[${not ? '^' : ''}${among(set)}]` : (lit ?? c).replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')));
+    return new RegExp(`^${out}$`, 'u');
+  }
+  function among(set) { // what stands between [ and ]: letters, a-z, [:digit:]
+    const all = set.match(/\[:\w+:\]|[\0\\]?[\s\S]/g), bare = (c) => c.replace(/^[\0\\](?=[^])/, ''), out = (c) => c.replace(/[\\\]^[-]/, '\\$&');
+    let re = '';
+    for (let i = 0; i < all.length; i++) {
+      const a = bare(all[i]), to = all[i + 1] === '-' && all[i + 2];
+      if (a.length > 1) re += LETTERS[a.slice(2, -2)] || '';
+      else if (to) { if (a <= bare(to)) re += `${out(a)}-${out(bare(to))}`; i += 2; } else re += out(a);
+    }
+    return re;
   }
   const CLASS = { alpha: 'a-zA-Z', digit: '0-9', alnum: 'a-zA-Z0-9', upper: 'A-Z', lower: 'a-z', space: ' \t\n\r\f\v', blank: ' \t', punct: '!-/:-@[-`{-~', xdigit: '0-9A-Fa-f' };
-  const classes = (set) => set.replace(/\[:(\w+):\]/g, (all, c) => CLASS[c] ?? all);
+  const LETTERS = { ...CLASS, lower: 'a-zß-öø-ÿα-ωа-яё', upper: 'A-ZÀ-ÖØ-ÞΑ-ΩА-ЯЁ' }; // in patterns é and я are letters too, only not for tr
+  LETTERS.alnum = `${LETTERS.alpha = `${LETTERS.lower}${LETTERS.upper}Ā-ʯ`}0-9`;
+  const classes = (set) => set.replace(/\[:(\w+):\]/g, (all, c) => LETTERS[c] ?? all);
   function glob(pattern) { // the paths it fits, in order. A name that starts with a dot has to be asked for
-    let found = [pattern[0] === '/' ? '/' : ''];
-    const parts = pattern.split('/').filter(Boolean), end = pattern.endsWith('/') ? '/' : '';
-    parts.forEach((p, i) => {
-      const wild = /(^|[^\0])[*?[]/.test(p), re = wild && globRe(p), text = p.replace(/\0/g, ''), last = i === parts.length - 1;
+    let found = [pattern.match(/^\/*/)[0]];
+    for (const part of pattern.match(/[^/]+\/*/g) || []) {
+      const p = part.replace(/\/+$/, ''), wild = WILD.test(p), end = wild && part !== p ? '/' : part.slice(p.length), re = wild && globRe(p), text = p.replace(/[\0\\]([^])/g, '$1');
       found = found.flatMap((base) => {
         try {
           const at = get(base || '.');
           if (at.type !== 'd') return [];
           const names = wild ? inside(at).map(([n]) => n).filter((n) => (n[0] !== '.' || text[0] === '.') && re.test(n)) : text === '..' || text === '.' || at.kids.has(text) ? [text] : [];
-          return names.filter((n) => (last && !end) || get(base + n).type === 'd').map((n) => base + n + (last ? end : '/'));
+          return names.filter((n) => !end || get(base + n).type === 'd').map((n) => base + n + end);
         } catch { return []; }
       });
-    });
+    }
     return found;
   }
   // $(( … )) and (( … )): whole numbers of 64 bits, as bash has them, with everything C can do to them
@@ -1640,9 +1654,10 @@ ls -lht "$dest_dir" | head -n 6
         for (let l; (l = await typed()) != null;) all += `${l}\n`;
         return all;
       },
-      async ask(q) { // one line
+      async ask(q, end = '') { // one line. end: what it gives when there is none
         fds.err.write(q);
-        if (fds.in.tty) return (await typed()) ?? '';
+        if (fds.in.tty) return (await typed()) ?? end;
+        if (!fds.in.text) return end;
         const [l, ...rest] = fds.in.text.split('\n');
         fds.in.text = rest.join('\n');
         return l;
@@ -2332,7 +2347,7 @@ ls -lht "$dest_dir" | head -n 6
       at = new Date(y, m[3] - 1, m[4], m[5], m[6], m[7] || 0).getTime();
     }
     const set = (n) => { if (!o.a || o.m) n.at = at; }; // -a is for when it was last read, which nothing here shows
-    for (const f of rest) attempt(io, f.endsWith('/') ? `setting times of ${q(f)}` : `cannot touch ${q(f)}`, () => {
+    for (const f of rest.filter((x) => x !== '-')) attempt(io, f.endsWith('/') ? `setting times of ${q(f)}` : `cannot touch ${q(f)}`, () => {
       const w = walk(f);
       if (w.node) { if (w.node.uid !== sh.uid && !can(w.node, 2)) fail('EACCES'); set(w.node); } else if (!o.c) { if (f.endsWith('/')) fail('ENOENT'); set(put(w.dir, w.name, fresh('-', { data: '' }, 0o666))); }
     });
@@ -2652,25 +2667,42 @@ ls -lht "$dest_dir" | head -n 6
     const name = /\.\w+$/.test(base(to)) ? to : `${to}.zip`, list = [];
     for (const f of from) { let n; try { n = get(f); } catch { io.fds.err.write(`\tzip warning: name not matched: ${f}\n`); continue; } if (n.type === 'd' && !o.r) list.push([joined(f, ''), { ...n, kids: undefined }]); else gather(io, f.replace(/(.)\/+$/, '$1'), n, list); }
     if (!list.length) { io.fds.err.write('\nzip error: Nothing to do!\n'); return 12; }
-    const n = attempt(io, name, () => open(name));
+    const had = seen(name)?.zip || [], n = attempt(io, name, () => open(name));
     if (!n) return 15;
-    Object.assign(n, { zip: list, size: packed(list) + list.length * 60, data: 'PK\x03\x04\0' });
-    if (!o.q) list.forEach(([p, x]) => io.line(`  adding: ${p} (${x.type === '-' && sizeOf(x) > 60 ? `deflated ${(x.data || '').length < sizeOf(x) ? 2 : 48}%` : 'stored 0%'})`));
+    const now = new Map([...had, ...list]); // what was in it stays
+    Object.assign(n, { zip: [...now], size: packed([...now]) + now.size * 60, data: 'PK\x03\x04\0' });
+    if (!o.q) list.forEach(([p, x]) => io.line(`${had.some(([q]) => q === p) ? 'updating' : '  adding'}: ${p} (${x.type === '-' && sizeOf(x) > 60 ? `deflated ${(x.data || '').length < sizeOf(x) ? 2 : 48}%` : 'stored 0%'})`));
     return 0;
   }
-  function unzip(io) {
-    const [o, [f]] = io.opts('lqd:o', {});
+  async function unzip(io) {
+    const [o, [f, ...some]] = io.opts('lqd:on', {});
     if (!f) throw new Usage('unzip: which archive?\n', 10);
     let n; try { n = get(/\.zip$/.test(f) || walk(f).node ? f : `${f}.zip`); } catch { io.fds.err.write(`unzip:  cannot find or open ${f}, ${f}.zip or ${f}.ZIP.\n`); return 9; }
     if (!n.zip) { io.fds.err.write(`Archive:  ${f}\n  End-of-central-directory signature not found.  Either this file is not\n  a zipfile, or it constitutes one disk of a multi-part archive.\n`); return 9; }
     if (!o.q) io.line(`Archive:  ${f}`);
+    const fits = (g) => ([p]) => globRe(g).test(p), list = some.length ? n.zip.filter((x) => some.some((g) => fits(g)(x))) : n.zip, unmet = some.filter((g) => !n.zip.some(fits(g)));
     if (o.l) {
       const at = (t) => { const d = new Date(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; }, size = (x) => (x.type === '-' ? sizeOf(x) : 0);
-      io.line(`  Length      Date    Time    Name\n---------  ---------- -----   ----\n${n.zip.map(([p, x]) => `${String(size(x)).padStart(9)}  ${at(x.at)}   ${p}`).join('\n')}\n---------                     -------\n${String(n.zip.reduce((s, [, x]) => s + size(x), 0)).padStart(9)}                     ${n.zip.length} file${n.zip.length === 1 ? '' : 's'}`);
-      return 0;
+      io.line(`  Length      Date    Time    Name\n---------  ---------- -----   ----\n${list.map(([p, x]) => `${String(size(x)).padStart(9)}  ${at(x.at)}   ${p}\n`).join('')}---------                     -------\n${String(list.reduce((s, [, x]) => s + size(x), 0)).padStart(9)}                     ${list.length} file${list.length === 1 ? '' : 's'}`);
+      return unmet.length ? 11 : 0;
     }
-    unpack(io, n.zip, o.d || '.', (p, x) => { if (!o.q) io.line(x.type === 'd' ? `   creating: ${p}` : `${sizeOf(x) > 60 ? '  inflating' : ' extracting'}: ${p.padEnd(23)}  `); });
-    return 0;
+    const dir = o.d || '.', shown = (p) => (o.d ? joined(dir, p) : p), made1 = [];
+    let all = o.o ? 'y' : o.n ? 'n' : '', code = 0;
+    for (const [p, x] of list) {
+      let to = p, say = all;
+      const there = () => seen(joined(dir, to), false);
+      if (x.type === 'd') { if (there()) continue; made1.push([p, x]); }
+      while (there() && !say) { // a file is there already: replace it?
+        const a = await io.ask(`replace ${shown(to)}? [y]es, [n]o, [A]ll, [N]one, [r]ename: `, null);
+        if (a == null) { io.fds.err.write(' NULL\n(EOF or read error, treating as "[N]one" ...)\n'); say = all = 'n'; code = 1; } else if (a[0] === 'A') say = all = 'y'; else if (a[0] === 'N') say = all = 'n'; else if (/^[ynY]/.test(a)) say = a[0].toLowerCase(); else if (/^[rR]/.test(a)) to = (await io.ask('new name: ')) || to; else io.fds.err.write(`error:  invalid response [${a || '{ENTER}'}]\n`);
+      }
+      if (there() && say === 'n') continue;
+      if (!o.q) io.line(x.type === 'd' ? `   creating: ${shown(p)}` : `${sizeOf(x) > 60 ? '  inflating' : ' extracting'}: ${shown(to).padEnd(22)}  `);
+      unpack(io, [[to, x]], dir, () => {});
+    }
+    unpack(io, made1, dir, () => {}); // their dates, now that everything is in them
+    unmet.forEach((g) => io.fds.err.write(`caution: filename not matched:  ${g}\n`));
+    return unmet.length ? 11 : code;
   }
 
   /* ------------------------------------------------------------------
@@ -2742,7 +2774,7 @@ ls -lht "$dest_dir" | head -n 6
         if (src[j] === ']') { set = '\\]'; j++; }
         for (; j < src.length && src[j] !== ']'; j++) {
           const named = src.slice(j).match(/^\[:(\w+):\]/);
-          if (named) { set += (CLASS[named[1]] || '').replace(/[\\[\]^]/g, '\\$&'); j += named[0].length - 1; } else if (src[j] === '\\' && /[tn\\\]/]/.test(src[j + 1] || '') && more === 'awk') set += `\\${src[++j]}`; else set += /[\\[\]^]/.test(src[j]) ? `\\${src[j]}` : src[j];
+          if (named) { set += (LETTERS[named[1]] || '').replace(/[\\[\]^]/g, '\\$&'); j += named[0].length - 1; } else if (src[j] === '\\' && /[tn\\\]/]/.test(src[j + 1] || '') && more === 'awk') set += `\\${src[++j]}`; else set += /[\\[\]^]/.test(src[j]) ? `\\${src[j]}` : src[j];
         }
         if (j >= src.length) throw new Usage('Unmatched [, [^, [:, [., or [=\n', 2);
         out += `[${not}${set}]`;
@@ -3957,7 +3989,7 @@ ls -lht "$dest_dir" | head -n 6
           if (u.state !== 'active') { io.fds.err.write(`${u.name} is not active, cannot reload.\n`); io.code = 1; continue; }
           systemd(u, `Reloading ${about(u)}...`);
           logged('sshd', u.pid, 'Received SIGHUP; restarting.', { unit: u.name });
-          DAEMONS.sshd[2].forEach((t) => logged('sshd', u.pid, t, { unit: u.name }));
+          first(DAEMONS.sshd).forEach((t) => logged('sshd', u.pid, t, { unit: u.name }));
           systemd(u, `Reloaded ${about(u)}.`);
         } else { await down(u); await up1(u); }
       }
@@ -4046,11 +4078,11 @@ ls -lht "$dest_dir" | head -n 6
     locate: [locate, 'find files by name, from an index', '[OPTION]... PATTERN...', 'i:ignore case distinctions|c:only print how many there are'],
     ls: [ls, 'list directory contents', '[OPTION]... [FILE]...', 'a:do not ignore entries starting with .|A:the same, without . and ..|l:use a long listing format|h:with -l, print sizes like 1K 234M 2G: human-readable|t:sort by time, newest first|S:sort by file size, largest first|r:reverse order while sorting|R:list subdirectories recursively|d:list directories themselves, not their contents|F:append indicator (one of */@) to entries|i:print the index number of each file|1:list one file per line'],
     man: [(io, args) => {
-      if (args[0] === '-k') return PROGRAMS.apropos[0](io, args.slice(1));
-      const name = args.filter((a) => !/^\d$/.test(a))[0];
+      if (args[0] === '-k') { args.shift(); return apropos(io); }
+      const part = args.find((a) => /^\d$/.test(a)), name = args.find((a) => a !== part);
       if (!name) { io.line('What manual page do you want?\nFor example, try \'man man\'.'); return 1; }
-      const page = BUILTINS[name] ? null : seen(`/usr/share/man/man1/${name}.1.gz`);
-      if (!page && !BUILTINS[name]) { io.fds.err.write(`No manual entry for ${name}\n`); return 16; }
+      const own = BUILTINS[name] && !(part > 1), page = own ? null : (part ? [part] : [1, 5]).map((n) => seen(`/usr/share/man/man${n}/${name}.${n}.gz`)).find(Boolean);
+      if (!page && !own) { io.fds.err.write(`No manual entry for ${name}${part ? ` in section ${part}` : ''}\n`); return 16; }
       io.out(page?.gz?.data || manual(name, true));
       return 0;
     }, 'an interface to the system reference manuals', '[-k] [section] page', 'k:search the short descriptions, as apropos does'],
@@ -4065,7 +4097,7 @@ ls -lht "$dest_dir" | head -n 6
     pidof: [(io) => { const [o, rest] = io.opts('sx'), hits = [...procs.values()].filter((p) => rest.some((n) => comm(p) === base(n).slice(0, 15))).map((p) => p.pid).sort((a, b) => b - a); if (hits.length) io.line((o.s ? hits.slice(0, 1) : hits).join(' ')); return hits.length ? 0 : 1; }, 'find the process ID of a running program', '[-s] program...', 's:only one PID'],
     pkill: [pgrep, 'signal processes based on name', '[-signal] [options] pattern', 'e:display what is killed|f:use full process name to match|u:match by effective user|x:match exactly with the command name|n:select most recently started|P:match only child processes of the given parent'],
     printenv: [(io, list) => { if (!list.length) io.out(env()); for (const name of list) if (exported.has(name) && sh.vars.has(name)) io.line(sh.vars.get(name)); else io.code = 1; }, 'print all or part of environment', '[VARIABLE]...'],
-    apropos: [(io, args) => { io.need(args, 1, 'apropos what?'); const words = args.join(' ').toLowerCase().split(/\s+/), hits = Object.entries(PROGRAMS).filter(([n, p]) => !p[4] && lookUp(n) && words.some((w) => n.includes(w) || p[1].toLowerCase().includes(w))); if (!hits.length) { io.fds.err.write(`${args.join(' ')}: nothing appropriate.\n`); return 16; } hits.sort((a, b) => words.filter((w) => b[1][1].includes(w)).length - words.filter((w) => a[1][1].includes(w)).length).forEach(([n, p]) => io.line(`${`${n} (1)`.padEnd(20)} - ${p[1]}`)); return 0; }, 'search the manual page names and descriptions', 'keyword...'],
+    apropos: [apropos, 'search the manual page names and descriptions', '[-ae] keyword...', 'a:every keyword has to fit, not only one of them|e:look for the keyword as a whole word|r:the keyword is a regular expression. It always is, without -e'],
     ps: [ps, 'report a snapshot of the current processes', '[options]', 'e:all processes. Without options, only yours in this terminal|f:full-format listing|l:long format|p:select by process ID|C:select by command name|u:select by effective user|o:choose the columns: pid,ppid,user,ni,stat,%cpu,%mem,rss,etime,time,comm,args|a:without the dash, a u x are options of their own: ps aux shows every process, with its owner, memory and state. ps auxf draws the tree, and --sort=-%mem sorts them'],
     pstree: [pstree, 'display a tree of processes', '[-np] [pid | user]', 'p:show PIDs|n:sort output by PID'],
     readlink: [(io) => { const [o, rest] = io.opts('f', {}); io.need(rest); for (const f of rest) { try { const n = o.f ? null : get(f, false); if (n && n.type !== 'l') { io.code = 1; continue; } io.line(o.f ? absolute(f) : n.to); } catch { io.code = 1; } } }, 'print resolved symbolic links or canonical file names', '[OPTION]... FILE...', 'f:follow every symlink in every component of the name'],
@@ -4093,12 +4125,12 @@ ls -lht "$dest_dir" | head -n 6
     true: [() => 0, 'do nothing, successfully', ''],
     uname: [uname, 'print system information', '[OPTION]...', 'a:print all information|r:print the kernel release|m:print the machine hardware name|n:print the network node hostname'],
     uniq: [uniq, 'report or omit repeated lines', '[OPTION]... [INPUT [OUTPUT]]', 'c:prefix lines by the number of occurrences|d:only print duplicate lines, one for each group|u:only print unique lines'],
-    unzip: [unzip, 'list or extract files in a ZIP archive', '[-l] [-d dir] file[.zip]', 'l:list the files, without extracting|d:where to extract them to'],
+    unzip: [unzip, 'list or extract files in a ZIP archive', '[-lnoq] [-d dir] file[.zip] [FILE...]', 'l:list the files, without extracting|d:where to extract them to|o:overwrite files without asking|n:never overwrite existing files|q:quiet mode'],
     updatedb: [(io) => { if (sh.uid) { io.err("can not open a temporary file for `/var/lib/plocate/plocate.db'"); return 1; } updatedb(); return 0; }, 'update the index locate looks in', ''],
     uptime: [uptime, 'tell how long the system has been running', '[-p] [-s]', 'p:show uptime in pretty format|s:system up since'],
     vmstat: [vmstat, 'report virtual memory statistics', '[delay [count]]'],
     wc: [wc, 'print newline, word, and byte counts for each file', '[OPTION]... [FILE]...', 'l:print the newline counts|w:print the word counts|c:print the byte counts|m:print the character counts'],
-    whatis: [(io, args) => { io.need(args, 1, 'whatis what?'); for (const a of args) if (PROGRAMS[a] && lookUp(a)) io.line(`${`${a} (1)`.padEnd(20)} - ${PROGRAMS[a][1]}`); else { io.fds.err.write(`${a}: nothing appropriate.\n`); io.code = 16; } }, 'display one-line manual page descriptions', 'name...'],
+    whatis: [whatis, 'display one-line manual page descriptions', 'name...'],
     whereis: [(io, args) => args.forEach((a) => { const hit = lookUp(a); io.line(`${a}:${hit ? ` /usr/bin/${a} /usr/share/man/man1/${a}.1.gz` : ''}`); }), 'locate the binary, source, and manual page files for a command', 'name...'],
     which: [(io, args) => { for (const a of args) { const hit = lookUp(a); if (hit) io.line(hit.path); else { io.fds.err.write(`which: no ${a} in (${sh.vars.get('PATH')})\n`); io.code = 1; } } }, 'shows the full path of commands', 'programname...'],
     who: [(io) => { const d = new Date(guest ? guest.at : BOOT + 41e3); if (guest || !FAR) io.line(`${owner(guest?.uid ?? ME).padEnd(8)} ${(guest ? 'pts/0' : 'tty1').padEnd(12)} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}${guest?.from ? ` (${guest.from})` : ''}`); }, 'show who is logged on', ''],
@@ -4117,12 +4149,36 @@ ls -lht "$dest_dir" | head -n 6
   }, 'a web browser', '[URL]', '', true];
   // what else a real computer may have. The parts put in front of this what they know better
   const LATE = new Set('service dnf rpm zypper yay paru flatpak snap sftp pip npm crontab mount umount passwd su adduser useradd usermod visudo locale tldr info watch reboot shutdown poweroff getopts mapfile readarray shopt times ulimit complete bind dirs pushd popd screen'.split(' '));
-  const HINTS = [(name) => (/^(dnf|rpm|zypper|yay|paru|flatpak|snap)$/.test(name) ? `${name}: not on this machine. It has apt and pacman\n` : LATE.has(name) && `${name}: not in this practice shell, which has what the guide uses\n`)], hint = (name, args) => HINTS.map((h) => h(name, args)).find(Boolean);
+  const HINTS = [(name) => (/^(dnf|rpm|zypper|yay|paru|flatpak|snap)$/.test(name) ? `${name}: not on this machine. It has apt and pacman\n` : LATE.has(name) && `${name}: not in this practice shell\n`)], hint = (name, args) => HINTS.map((h) => h(name, args)).find(Boolean);
   function manual(name, page) {
     const p = PROGRAMS[name], how = p ? p[2] : '', opts = (p?.[3] || '').split('|').filter(Boolean).map((l) => { const at = l.indexOf(':'); return [l[0] === ' ' ? l.slice(1, at) : `-${l.slice(0, at)}`, l.slice(at + 1)]; }), w = Math.max(6, ...opts.map(([k]) => k.length + 2));
     if (!p) return `${name} is a builtin of the shell${page ? '. In a real one, help says more about it' : ''}\n`;
     const list = opts.map(([k, v]) => `       ${k.padEnd(w)} ${v}\n`).join('');
     return page ? `${`${name.toUpperCase()}(1)`.padEnd(20)}User Commands\n\nNAME\n       ${name} - ${p[1]}\n\nSYNOPSIS\n       ${name} ${how}\n${list ? `\nOPTIONS (the ones this practice shell knows)\n${list}` : ''}` : `Usage: ${name} ${how}\n${p[1][0].toUpperCase()}${p[1].slice(1)}.\n${list ? `\n${list}` : ''}`;
+  }
+  // every page of the manual that is there: its name, its section and what it says the thing is
+  function pages() {
+    const all = Object.entries(PROGRAMS).filter(([n, p]) => !p[4] && lookUp(n)).map(([n, p]) => [n, 1, p[1]]);
+    for (const s of [1, 5]) for (const { gz } of seen(`/usr/share/man/man${s}`)?.kids?.values() || []) { const [, n, what] = gz?.data.match(/^NAME\n +(\S+) - (.*)/m) || []; if (n && (s > 1 || !PROGRAMS[n])) all.push([n, s, what]); }
+    return all.sort(([a, s], [b, t]) => (a < b ? -1 : a > b ? 1 : s - t));
+  }
+  const briefly = ([n, s, what]) => `${`${n} (${s})`.padEnd(20)} - ${what}`;
+  function apropos(io) {
+    const [o, words] = io.opts('aer', { and: 'a', exact: 'e', regex: 'r' });
+    if (!words.length) { io.fds.err.write('apropos what?\n'); return 1; }
+    const all = pages(), like = words.map((w) => { const re = says(io, () => pattern(o.e ? `(^|[^[:alnum:]_])${w}([^[:alnum:]_]|$)` : w, true, 'i')); return ([n, , what]) => re.test(n) || re.test(what); });
+    const hits = all.filter((p) => like[o.a ? 'every' : 'some']((fits) => fits(p))), lone = words.filter((w, i) => !all.some(like[i]));
+    hits.forEach((p) => io.line(briefly(p)));
+    lone.forEach((w) => io.fds.err.write(`${w}: nothing appropriate.\n`));
+    if (!hits.length && lone.some((w) => / /.test(w))) io.fds.err.write('(no description has these words side by side. Without the quotes it looks for each of them)\n');
+    return hits.length ? 0 : 16;
+  }
+  function whatis(io) {
+    const [, names] = io.opts('', {}), all = pages(), ask = [...new Set(names)], lone = ask.filter((a) => !all.some(([n]) => n === a));
+    if (!names.length) { io.fds.err.write('whatis what?\n'); return 1; }
+    for (const a of ask) all.filter(([n]) => n === a).forEach((p) => io.line(briefly(p)));
+    lone.forEach((a) => io.fds.err.write(`${a}: nothing appropriate.\n`));
+    return lone.length < ask.length ? 0 : 16;
   }
   // each is a file in /usr/bin, as in a real one: take away its x and it won't run
   const program = (name, size) => { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 99991; return node('-', { data: ELF, prog: name, size: size || (name === 'ls' ? 142312 : 30000 + h) }, { ...root, mode: name === 'sudo' ? 0o4755 : 0o755 }); };
@@ -4144,11 +4200,13 @@ ls -lht "$dest_dir" | head -n 6
      ------------------------------------------------------------------ */
   // !! is the last line again, !12 the twelfth, !ssh the last that starts so, !$ the last word
   function recall(text) {
-    let out = '', used = false, single1 = false;
+    let out = '', used = false, single1 = false, double1 = false;
     for (let i = 0; i < text.length; i++) {
+      // a comment stays as it is, so the first line of a script (#!/usr/bin/env bash) can be pasted
+      if (text[i] === '#' && !single1 && !double1 && (!i || /[\s;&()|<>]/.test(text[i - 1]))) { const rest = text.slice(i).match(/^.*/)[0]; out += rest; i += rest.length - 1; continue; }
       const m = !single1 && text[i] === '!' && !(text[i - 1] === '[' && text.includes(']', i)) && !/\$\{?$/.test(text.slice(0, i)) && text.slice(i).match(/^!(!|\$|-?\d+|[\w./-]+)/);
-      if (text[i] === "'") single1 = !single1;
-      if (text[i] === '\\') { out += text.slice(i, i + 2); i++; continue; }
+      if (text[i] === "'" && !double1) single1 = !single1; else if (text[i] === '"' && !single1) double1 = !double1;
+      if (text[i] === '\\' && !single1) { out += text.slice(i, i + 2); i++; continue; }
       if (!m) { out += text[i]; continue; }
       const last = history[history.length - 1], k = m[1], hit = k === '!' ? last : k === '$' ? last?.split(/\s+/).pop() : /^-?\d+$/.test(k) ? history[k > 0 ? k - 1 : history.length + +k] : [...history].reverse().find((h) => h.startsWith(k));
       if (hit == null) throw new Wrong(`${m[0]}: event not found`);

@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://markart.dev/og/research-nbody.jpg">
-  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "Optimised n-body simulation", "image": "https://markart.dev/og/research-nbody.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-23", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
+  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "Optimised n-body simulation", "image": "https://markart.dev/og/research-nbody.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-24", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -93,9 +93,11 @@
             runs here: the same brute-force loop, where every body is pulled by every
             other body on every step, with the same constants (300 bodies to start,
             G&nbsp;=&nbsp;1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step).
-            Drag the slider and watch what n² does to the time per step. The total energy should
-            never change; here it does, because bodies that pass close are gone again before a
-            step is over. The gravity lines
+            Drag the slider and watch what n² does to the time per step.
+          </p>
+          <p>
+            The total energy should never change; here it does, because bodies that pass close
+            are gone again before a step is over. The gravity lines
             come from the prototype’s viewer: they join the 500 pairs that pull on each
             other the hardest.
             <span class="for-dust">On a big screen the dust beside the page turns into the same bodies, in all

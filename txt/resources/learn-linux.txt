@@ -54,14 +54,14 @@ How to use it
 
 Practise here
 -------------
-  The exercises of all ten chapters, in a shell that runs on this page. It
-  has a small filesystem, processes and a network of its own, so nothing you
-  type touches a real computer, and each exercise ticks itself off when
-  you’ve done it. The one thing that’s real is what curl gets from this site
-  and from GitHub’s API. On a big screen the tree in the dust shows where
-  you are, and grows when you make a directory. In chapter 07 it’s the tree
-  of processes, in chapter 08 the packages, each with what it brought along,
-  and in chapter 09 the network.
+  The exercises of all ten chapters, in a shell that runs on this page. Its
+  files, processes and network are made up, so nothing you type touches a
+  real computer. Only curl is real, for this site and for GitHub’s API. Each
+  exercise ticks itself off when you’ve done it.
+
+  On a big screen its directories are a tree in the dust, which grows when
+  you make one. In chapter 07 the tree is the processes, in 08 the packages
+  and in 09 the network.
 
   [live, on the page: a shell to practise in]
 

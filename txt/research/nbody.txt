@@ -30,12 +30,13 @@ Run it
   runs here: the same brute-force loop, where every body is pulled by every
   other body on every step, with the same constants (300 bodies to start, G
   = 1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step). Drag
-  the slider and watch what n² does to the time per step. The total energy
-  should never change; here it does, because bodies that pass close are gone
-  again before a step is over. The gravity lines come from the prototype’s
-  viewer: they join the 500 pairs that pull on each other the hardest. On a
-  big screen the dust beside the page turns into the same bodies, in all
-  three dimensions.
+  the slider and watch what n² does to the time per step.
+
+  The total energy should never change; here it does, because bodies that
+  pass close are gone again before a step is over. The gravity lines come
+  from the prototype’s viewer: they join the 500 pairs that pull on each
+  other the hardest. On a big screen the dust beside the page turns into the
+  same bodies, in all three dimensions.
 
   [live, on the page: brute force, O(n²)]
 
