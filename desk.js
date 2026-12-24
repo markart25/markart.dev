@@ -911,7 +911,7 @@
   if (Dust.ok) {
     for (const [of, shape] of [['.bar-clock', 'clock'], ['#wallpaper-credit', PICTURE]]) barEl.querySelector(of)?.setAttribute('data-shape', shape);
     for (const ev of ['pointerover', 'focusin']) barEl.addEventListener(ev, (e) => { // before dust.js reads it
-      const a = e.target.closest('[data-ws]');
+      const a = e.target.closest('#bar [data-ws]'); // <body> has one as well: between two names it would get the shape, and with it everything that has none
       if (!a) return;
       a.dataset.shape = shapesIn(a.dataset.ws);
       if (roomy()) refit(a.dataset.shape);
@@ -1161,7 +1161,7 @@
   let plot = null;
   function worked(text) {
     if (!/\d/.test(text) || !/[^\p{L}\d\s.,'"?!]|\d\s*x\s*\d|[a-z]\s*\d/u.test(text)) return [];
-    if (!window.Plot) { plot ||= import('/demos/plot.js?v=2').then(() => { if (launcher.classList.contains('visible')) renderLauncher(); }, () => {}); return []; }
+    if (!window.Plot) { plot ||= import('/demos/plot.js?v=3').then(() => { if (launcher.classList.contains('visible')) renderLauncher(); }, () => {}); return []; }
     const sum = window.Plot.sum(text), action = async () => { notify({ app: 'clipboard', title: await copy(sum.text) ? `${sum.text} copied` : sum.text }); };
     return sum ? [{ kind: 'sum', name: `= ${sum.says}`, desc: 'copy', action }] : [];
   }

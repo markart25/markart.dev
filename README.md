@@ -246,7 +246,7 @@ It needs Playwright and its Chromium; the commands to install them are at the to
 
 ### Version numbers
 
-CSS and JS are linked with `?v=N`, and browsers keep them for a week. When you change a file, raise its number on every page that has it, or people get the old one. For `desk.js`, from 44 to 45:
+CSS and JS are linked with `?v=N`, and browsers keep them for a week. When you change a file, raise its number on every page that has it, or people get the old one. The files that `dust/dust.js` loads itself go by its number, so for those raise that one. For `desk.js`, from 44 to 45:
 
 ```sh
 grep -rl 'desk\.js?v=44' --include='*.html' . | xargs sed -i 's/desk\.js?v=44/desk.js?v=45/'

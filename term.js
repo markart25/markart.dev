@@ -185,7 +185,7 @@
 
   const showDust = () => setTimeout(() => Dust.near(input)); // on a phone the shape is far up the page. Once this line has scrolled
   function keep(what) { said = null; made = what.shape === 'hello' ? null : what; showNow(true); }
-  const plotter = async () => { try { if (!window.Plot) await import('/demos/plot.js?v=2'); } catch {} return window.Plot; };
+  const plotter = async () => { try { if (!window.Plot) await import('/demos/plot.js?v=3'); } catch {} return window.Plot; };
   const graphed = (graph) => { const shape = graph.surface ? 'surface' : 'curve'; return { shape, draw: () => Dust.remake(shape, { graph }) }; };
   const written = (text) => ({ shape: 'figlet', draw: () => { Desk.figlet = text; Dust.remake('figlet', {}); } }); // see dust/terminal.js
   const noLonger = (shape, part) => out.querySelectorAll(`[data-shape="${shape}"]${part ? `[data-dust="${part}"]` : ''}`).forEach((el) => { delete el.dataset.shape; delete el.dataset.dust; }); // what was in it until now

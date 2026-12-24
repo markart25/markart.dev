@@ -224,7 +224,7 @@
   function worked() { // 23*7 goes on with = 161, worked out by what reads the formulas for the dust
     if (!/\d/.test(q.value) || toUrl(q.value)) return null;
     if (window.Plot) return window.Plot.sum(q.value);
-    plot ||= import('/demos/plot.js?v=2').then(suggest, () => {});
+    plot ||= import('/demos/plot.js?v=3').then(suggest, () => {});
     return null;
   }
   function suggest() {

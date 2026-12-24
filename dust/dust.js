@@ -482,7 +482,8 @@
     }) }),
     '/resources/prompt-expander/': (doc) => ({ prompt: { idea: text(doc, '.px-idea'), text: text(doc, '.px-prompt') } }),
   };
-  const moreOf = (file) => load(file, () => new Promise((done, fail) => { document.head.append(Object.assign(document.createElement('script'), { src: `/dust/${file}.js?v=1`, onload: done, onerror: () => fail(new Error(file)) })); })); // one ?v= for all of them
+  const number = document.currentScript?.src.match(/\?v=\d+/)?.[0] || ''; // of this file: those it loads have the same
+  const moreOf = (file) => load(file, () => new Promise((done, fail) => { document.head.append(Object.assign(document.createElement('script'), { src: `/dust/${file}.js${number}`, onload: done, onerror: () => fail(new Error(file)) })); }));
   const needs = (name) => {
     const list = [WORDS.has(name) ? document.fonts.load('800 100px Onest').catch(() => {}) : fonts()]; // the first thing you see waits for nothing it doesn't use
     if (FROM_WALL.includes(name)) list.push(getWall());
@@ -870,7 +871,7 @@
      data-shape="" keeps a link out of this, and so does data-dust with a part of the shape that is there
      ------------------------------------------------------------------ */
   let subject = null, waiting = 0, pointed = false, tappedAt = 0; // subject: what is pointed at. pointed: the guest is here because of that, not because a script asked for it
-  const SHAPED = '[data-shape]:not(main), a[href]:not(.prow)'; // <main> names its page's own, and pointing at a row of projects chooses it (home.js)
+  const SHAPED = '[data-shape]:not(html, body, main), a[href]:not(.prow)'; // <main> names its page's own, and pointing at a row of projects chooses it (home.js)
   const ROWS = '[data-shape]:not(p :is(span, strong, a)), :is(.ew, .tl-list) a';
   const roomy = () => root.classList.contains('desk'), inBase = (part) => shapes.get(base)?.names.has(part), tidy = (path) => path.replace(/index\.html$/, '');
   function goal(link) { // a page; or on the home page what was made with a tool (stack.js), or a section that looks the same from anywhere
