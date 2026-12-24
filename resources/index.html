@@ -58,8 +58,9 @@
   </header>
 
   <!-- One <section class="rs-item"> per resource, each linking to its own page in
-       resources/<slug>/. To add one, copy a block; its shape goes in dust/shapes.js,
-       and its small one over the book in SHAPES['/resources/'] there: that is what data-dust names. -->
+       resources/<slug>/. To add one, copy a block; its shape goes in a file of dust/ (see MORE
+       in dust/shapes.js), and its small one over the book in SHAPES['/resources/'] there: that is
+       what data-dust names. A click on that one opens its page (demos/skills.js). -->
   <main class="win win-doc" id="main">
     <div class="win-head">
       <span class="wh-path">~/resources</span>
@@ -80,7 +81,7 @@
             free to use, and all things I use myself. Each one has its own page.
           </p>
           <p class="rs-more">
-            <span>More stuff lives on </span><a href="https://github.com/markart25" rel="noopener">my GitHub profile</a><span>, including repos I haven’t written up yet.</span>
+            <span>More stuff lives on </span><a href="https://github.com/markart25" rel="noopener" data-shape="github">my GitHub profile</a><span>, including repos I haven’t written up yet.</span>
           </p>
           <div class="rs-list">
             <section class="rs-item" data-dust="prompt-expander">
@@ -138,10 +139,11 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=32"></script>
-  <script src="/dust/dust.js?v=35"></script>
+  <script src="/dust/shapes.js?v=33"></script>
+  <script src="/dust/dust.js?v=36"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
+  <script src="/demos/skills.js?v=1"></script>
 </body>
 </html>

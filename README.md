@@ -126,6 +126,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/print.js         # a fingerprint with the breaks your browser gives it, and a crowd of them
 ├── dust/search.js        # the tree on P vs NP, and the light that goes through it
 ├── dust/gravity.js       # the galaxy on n-body, the bodies it turns into, and the stages of the prototype
+├── dust/skills.js        # the debate and the prompt of the two skills in resources/, word by word
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications

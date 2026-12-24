@@ -53,9 +53,9 @@ The dust
     the last year, the clock on vibe [9] tells the right time, and it is day
     and night on the globe where it is day and night right now. The
     shelf [10] has a spine for everything on that page, and the
-    fingerprint [11] is drawn from your own browser. Each line on
-    agent-debate [12] is one of the arguments in the debate, and
-    prompt-expander [13] has a dash for every word of its prompt.
+    fingerprint [11] is drawn from your own browser. agent-debate [12] has a
+    bead for every word the two agents said, and prompt-expander [13] a dash
+    for every word of its prompt.
 
   Lines that turn into shapes (sections 1 to 3 · here)
     Point at what I’m studying, reading or playing, at a tool, a flag or a
@@ -202,8 +202,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  45       shared JS files
-  ~171 KB  home page JS, gzipped
+  46       shared JS files
+  ~170 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

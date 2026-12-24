@@ -61,10 +61,10 @@
 
         <article>
           <h1>prompt-expander</h1>
-          <p class="meta">Claude skill · Prompt writing · Free to use</p>
+          <p class="meta"><span data-shape="claude">Claude skill</span> · <span data-dust="prompt">Prompt writing</span> · Free to use</p>
 
           <p>
-            A Claude skill that turns a short idea into a detailed 500–1,000 word prompt. You
+            A Claude skill that <span data-dust="idea part-1 part-2 part-3 part-4 part-5 part-6 part-7 part-8">turns a short idea into a detailed 500–1,000 word prompt</span>. You
             review the prompt, then a fresh agent carries it out. The skill learns how you like
             your prompts and gets better each time you use it.
           </p>
@@ -76,9 +76,9 @@
           <h2>How it works</h2>
           <ol>
             <li data-dust="idea"><strong>You give a short idea</strong>, for example “make a CLI tool that renames photos by date taken”.</li>
-            <li data-dust="part-1 part-2 part-3 part-4 part-5 part-6 part-7 part-8"><strong>Claude expands it</strong> into a full prompt. It doesn’t stop to ask questions: it makes reasonable assumptions and writes them into the prompt where they’re easy to spot.</li>
-            <li><strong>You review it.</strong> Ask for changes or say “send it”.</li>
-            <li data-dust="part-1 part-2 part-3 part-4 part-5 part-6 part-7 part-8"><strong>A fresh agent runs it.</strong> That agent sees only the prompt, never your original idea.</li>
+            <li data-dust="part-1 part-2 part-3 part-4 part-5 part-6 part-7 part-8"><strong>Claude expands it</strong> into a full prompt. It doesn’t stop to ask questions: it <span data-dust="part-8">makes reasonable assumptions and writes them into the prompt where they’re easy to spot</span>.</li>
+            <li data-dust="prompt"><strong>You review it.</strong> Ask for changes or say “send it”.</li>
+            <li data-dust="prompt"><strong>A fresh agent runs it.</strong> That agent sees only the prompt, never your original idea.</li>
             <li><strong>Your preferences are saved.</strong> After every run, the skill updates a preferences file with your style feedback and a short log of recent runs.</li>
           </ol>
 
@@ -110,7 +110,7 @@
             <table>
               <thead><tr><th scope="col">Task type</th><th scope="col">Also specifies</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Code</th><td>language and version, platform, dependencies allowed, project layout, testing, error handling, how to run it</td></tr>
+                <tr data-dust="code"><th scope="row">Code</th><td>language and version, platform, dependencies allowed, project layout, testing, error handling, how to run it</td></tr>
                 <tr><th scope="row">Writing</th><td>audience, purpose, tone and voice, length, structure, reading level, what the reader should do or feel afterwards</td></tr>
                 <tr><th scope="row">Research</th><td>the question to answer, scope, how recent sources must be, source quality, how to cite, how to handle conflicting evidence</td></tr>
                 <tr><th scope="row">Data or analysis</th><td>inputs and their shape, the questions to answer, methods, how to check results, charts or tables wanted</td></tr>
@@ -124,15 +124,15 @@
 
           <h2 id="example">A real run</h2>
           <p>
-            I ran the skill in Claude Code on the example idea from above. This is the whole
+            I ran the skill in <span data-shape="claudecode">Claude Code</span> on the example idea from above. This is the whole
             input:
           </p>
 <pre class="px-idea" data-dust="idea"><code>make a CLI tool that renames photos by date taken</code></pre>
           <p>
-            And this is the prompt it became, 789 words, exactly as it was handed to a fresh
-            agent. The idea never mentions a dry run, an undo, what to do when two photos share
-            a timestamp, or tests; the prompt had to decide all of them, and lists what it
-            assumed at the end.
+            And this is <span data-dust="prompt">the prompt it became, 789 words</span>, exactly as it was handed to a fresh
+            agent. The idea never mentions a <span data-dust="dry-run">dry run</span>, an <span data-dust="undo">undo</span>, what to do when <span data-dust="same-time">two photos share
+            a timestamp</span>, or <span data-dust="tests">tests</span>; the prompt had to decide all of them, and <span data-dust="part-8">lists what it
+            assumed at the end</span>.
           </p>
           <details class="db-full" open>
             <summary>The expanded prompt</summary>
@@ -201,8 +201,8 @@ When you finish, reply with a short summary: the files you created, how many tes
           </details>
           <p>
             <strong>What came back.</strong> The fresh agent saw only that prompt. It wrote
-            <code>photodate.py</code> (418 lines), <code>test_photodate.py</code> (282 lines)
-            and a 185-word README, and reported 18 tests passing. I ran them again myself
+            <span data-dust="part-6-2"><code>photodate.py</code> (418 lines)</span>, <span data-dust="part-6-3"><code>test_photodate.py</code> (282 lines)</span>
+            and a <span data-dust="part-6-4">185-word README</span>, and reported <span data-dust="tests">18 tests passing</span>. I ran them again myself
             afterwards:
           </p>
           <div class="terminal-mock" role="img" aria-label="Terminal output: python3 -m unittest runs 18 tests and passes.">
@@ -213,18 +213,18 @@ Ran 18 tests in 0.162s
 <span class="tm-good">OK</span></pre>
           </div>
           <p>
-            It built none of the three optional ideas, and said why: each would complicate the
-            undo log. It also listed the choices it made where the prompt was open, such as the
-            first photo of a shared timestamp keeping the plain name.
+            It built <span data-dust="part-4-2 part-4-3 part-4-4">none of the three optional ideas</span>, and said why: each would complicate the
+            <span data-dust="undo">undo log</span>. It also listed the choices it made where the prompt was open, such as the
+            first photo of <span data-dust="same-time">a shared timestamp</span> keeping the plain name.
           </p>
           <p>
-            Two things differ from a normal run. The prompt names a temporary folder for the
-            output, so the agent couldn’t write anywhere else. And nobody was there for the
+            Two things differ from a normal run. The prompt <span data-dust="part-6-1">names a temporary folder for the
+            output</span>, so the agent couldn’t write anywhere else. And nobody was there for the
             review step, so it was sent as written and no preferences were saved.
           </p>
 
           <h2 id="install">Install</h2>
-          <p><strong>Claude Code:</strong></p>
+          <p><strong data-shape="claudecode">Claude Code:</strong></p>
 <pre><code>git clone https://github.com/markart25/prompt-expander <span class="nw">~/.claude/skills/prompt-expander</span></code></pre>
           <p>
             <strong>Claude app:</strong> download <code>SKILL.md</code> from the repo and add it
@@ -274,10 +274,11 @@ Ran 18 tests in 0.162s
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=32"></script>
-  <script src="/dust/dust.js?v=35"></script>
+  <script src="/dust/shapes.js?v=33"></script>
+  <script src="/dust/dust.js?v=36"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
+  <script src="/demos/skills.js?v=1"></script>
 </body>
 </html>

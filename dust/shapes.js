@@ -672,7 +672,7 @@ window.DustShapes = (() => {
         [8, () => { const k = rnd() ** 0.7, a = rnd() * TAU, r = 0.014 + k * k * 0.34; expander(-0.28 + k * 0.36, Math.sin(a) * r, Math.cos(a) * r * 0.5, 0.85 - k * 0.4); }],
         [12, () => { const row = upTo(9); expander(0.1 + rnd() * LONG[row % 4], 0.34 - row * 0.085 + fuzz() * 0.012, fuzz() * 0.005, 1.35); }],
         [12, () => { const p = ball(0.14, rnd() < 0.7 ? 1 : 0.2), s = side(); argue(p[0] + s * 0.36, p[1], p[2], 0.95, s * 0.2); }],
-        [8, () => { const i = upTo(3), k = (upTo(3 + i) + 0.07 + rnd() * 0.86) / (3 + i); argue((k - 0.5) * 0.41, side() * (Math.sin(k * Math.PI) * BOW[i] + 0.012) + fuzz() * 0.006, fuzz() * 0.006, 1.4, k * 0.4 - 0.2); }],
+        [8, () => { const i = upTo(3), k = (upTo(3 + i) + 0.07 + rnd() * 0.86) / (3 + i), s = side(); argue((k - 0.5) * 0.41, s * (Math.sin(k * Math.PI) * BOW[i] + 0.012) + fuzz() * 0.006, fuzz() * 0.006, 1.4, -s * 0.2); }], // what one says goes over the top, in its colour, and the other's underneath
         [13, () => { const [x, y] = dirs(); linux(x, y, fuzz() * 0.006, 1.3); }],
         [6, () => { const [x0, y0, x1, y1] = oneOf(LINKS), k = rnd(); linux(x0 + (x1 - x0) * k + fuzz() * 0.005, y0 + (y1 - y0) * k + fuzz() * 0.005, 0, 0.95); }],
         [14, () => { const p = page(rnd(), down()); dot(p[0], p[1], p[2], 0, 0.4, 0.05); }],
@@ -719,53 +719,6 @@ window.DustShapes = (() => {
       for (const d of dirs) if (d) group(shape, `${d.name}/`, [d.name, ...d.files]);
       return shape;
     },
-    // two sides, and what passes between them
-    '/resources/agent-debate/'() {
-      // the debate on the page: each statement is a strand from the agent who made it, with a
-      // dash for every paragraph, as long as the paragraph is. A's go over the top and B's
-      // underneath, far apart in round 1 and nearly straight in the last, where they agreed
-      const last = Math.max(...debate.map((d) => d.round)), words = debate.reduce((sum, d) => sum + d.words, 0);
-      const strands = debate.map((d) => {
-        let at = 0;
-        const dashes = d.paras.map((n) => [at, (at += n / d.words) - 0.022]);
-        const way = d.who === 'a' ? 1 : -1, bow = 0.07 + 0.62 * Math.pow((last - d.round) / (last - 1), 0.85), turn = 0.5 * (d.round % 2 ? 1 : -1) * (1 - d.round / last);
-        return [58 * d.words / words, () => {
-          const [a, b] = oneOf(dashes), k = between(a, b), up = Math.sin(k * Math.PI) * bow * way, c = rnd() * TAU, r = 0.013 * Math.sqrt(rnd());
-          piece = named(`${d.who}-${d.round}`);
-          dot((k - 0.5) * 0.92 * way, up * Math.cos(turn) + Math.cos(c) * r + 0.028 * way, up * Math.sin(turn) + Math.sin(c) * r, way > 0 ? 0.15 + k * 0.15 : 0.95 - k * 0.15, 1.45, 0.1);
-        }];
-      });
-      return build([
-        ...[-1, 1].map((s) => [27, () => { const p = ball(0.32, rnd() < 0.7 ? 1 : 0.2); piece = named(s < 0 ? 'a' : 'b'); dot(p[0] + s * 0.84, p[1], p[2], s < 0 ? 0.15 + p[1] * 0.3 : 0.9 + p[1] * 0.3, 0.95, 0.15); }]),
-        ...strands,
-        [8, () => { const a = rnd() * TAU, r = between(0.37, 0.4), s = side(); piece = named(s < 0 ? 'a' : 'b'); dot(s * 0.84 + Math.cos(a) * r, Math.sin(a) * r, fuzz() * 0.01, s < 0 ? 0.2 : 1, 1, 0.1); }],
-      ]);
-    },
-    // the run on the page: the idea on the left, the prompt it became on the right, a dash for every word
-    '/resources/prompt-expander/'() {
-      const rows = []; // [which part it belongs to, a heading?, up to 84 characters of it]
-      let part = 0;
-      for (const line of prompt.text.split('\n')) {
-        const head = line.startsWith('## ');
-        if (head) part++;
-        for (const row of line.replace('## ', '').match(/\S.{0,83}(?!\S)/g) || ['']) rows.push([part, head, row]);
-      }
-      const wordsOf = (s) => [...s.matchAll(/\S+/g)]; // each with its .index
-      const w = 0.92, h = 1.56, page = ink(w, h, (g, W, H) => {
-        const tall = H / rows.length;
-        rows.forEach(([part, head, row], i) => {
-          const char = W / 84 * (head ? 1.5 : 1);
-          g.fillStyle = tint(head ? 1 : 0.12 + (part % 4) * 0.2, head ? 1.3 : 0.9);
-          for (const m of wordsOf(row)) g.fillRect(m.index * char, tall * (i + 0.2), m[0].length * char, tall * (head ? 0.72 : 0.5));
-        });
-      });
-      const idea = wordsOf(prompt.idea);
-      return build([
-        [52, () => { const [x, y, c, b] = page(), [part] = rows[Math.floor((0.5 - y / h) * rows.length)]; piece = named(`part-${part + 1}`); dot(x + 0.6, y, fuzz() * 0.012, c, b * 1.35, 0.08); }],
-        [4, () => { const m = oneOf(idea); piece = named('idea'); dot(-1.13 + (m.index + rnd() * m[0].length) / prompt.idea.length * 0.45, fuzz() * 0.011, fuzz() * 0.011, 1, 1.15, 0.15); }],
-        [26, () => { const k = Math.pow(rnd(), 0.7), a = rnd() * TAU, wide = 0.03 + k * k * 0.72; dot(-0.68 + k * 0.8, Math.sin(a) * wide, Math.cos(a) * wide * 0.5, 0.95 - k * 0.6, 0.8 - k * 0.45, 0.1); }],
-      ]);
-    },
   };
   // Others are in files of their own in /dust/, loaded when one of theirs is asked for: the file, and the shapes in it
   const MORE = {
@@ -801,6 +754,7 @@ window.DustShapes = (() => {
     server: ['/homeserver/'],
     uses: ['/uses/', 'bspwm', 'waybar', 'polybar', 'launcher', 'notification', 'picom', 'pywal16', 'package', 'cloud'],
     precise: ['/glare/', '/tennis/', 'sigs'],
+    skills: ['/resources/agent-debate/', '/resources/prompt-expander/'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 
@@ -831,7 +785,7 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), tree: () => tree, masses: () => masses, sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
+    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), tree: () => tree, masses: () => masses, sun, land: () => land, doing: () => doing, debate: () => debate, prompt: () => prompt, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },

@@ -327,7 +327,7 @@
   const SOLID = { surface: 1, '/tennis/': 2, '/dice-bot/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/', 'month']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/vibe/': 0.93, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const SIZE = { '/vibe/': 0.93, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, activity: 0.94, '/stats/': 0.94, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
   const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
@@ -472,14 +472,11 @@
   }
   const fonts = () => load('fonts', () => Promise.all(['800 100px Onest', '700 30px Onest', '600 30px "JetBrains Mono"', '800 30px "JetBrains Mono"'].map((f) => document.fonts.load(f))).catch(() => {}));
   // the shapes drawn from what is written on their own page
-  const text = (el, k) => (k ? el.querySelector(k) : el)?.textContent.trim() || '', words = (s) => s.split(/\s+/).filter(Boolean).length;
+  const text = (el, k) => (k ? el.querySelector(k) : el)?.textContent.trim() || '';
   const READS = {
     '/shelf/': (doc) => ({ shelf: [...doc.querySelectorAll('.shelf > li')].map((li) => ({ kind: text(li, '.sh-kind').toLowerCase(), title: text(li, '.sh-title') })).filter((t) => t.title) }),
     '/now/': (doc) => ({ doing: [...doc.querySelectorAll('.now-item')].map((el) => text(el, 'h2')) }),
-    '/resources/agent-debate/': (doc) => ({ debate: [...doc.querySelectorAll('.db-transcript [data-dust]')].map((el) => {
-      const [who, round] = el.dataset.dust.split('-'), paras = [...el.querySelectorAll('p:not(.db-who)')].map((p) => words(text(p)));
-      return { who, round: Number(round), paras, words: paras.reduce((a, b) => a + b, 0) };
-    }) }),
+    '/resources/agent-debate/': (doc) => ({ debate: [...doc.querySelectorAll('.db-transcript > div')].map((el) => ({ name: el.dataset.dust, said: [...el.querySelectorAll('p:not(.db-who)')].map((p) => text(p)) })) }),
     '/resources/prompt-expander/': (doc) => ({ prompt: { idea: text(doc, '.px-idea'), text: text(doc, '.px-prompt') } }),
   };
   const number = document.currentScript?.src.match(/\?v=\d+/)?.[0] || ''; // of this file: those it loads have the same
@@ -1109,7 +1106,6 @@
     '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
     '/resources/': sway(0.38, 0, 0.35, 0.2),
-    '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),
   };
   // the eye behaves as the real one does (Brain in glare's main.rs): it follows the pointer, looks
   // around once that has been still for three seconds, and blinks, now and then twice

@@ -61,11 +61,11 @@
 
         <article>
           <h1>agent-debate</h1>
-          <p class="meta">Claude skill · Two agents · Free to use</p>
+          <p class="meta"><span data-shape="claude">Claude skill</span> · <span data-dust="a b">Two agents</span> · Free to use</p>
 
           <p>
-            A Claude skill that makes two agents argue opposite sides of a topic, round by
-            round, until they reach a conclusion both of them accept, or until it is clear
+            A Claude skill that makes <span data-dust="a b">two agents argue opposite sides</span> of a topic, <span data-dust="a-1 b-1 a-2 b-2 a-3 b-3 a-4 b-4">round by
+            round</span>, until they reach <span data-dust="conclusion agreed">a conclusion both of them accept</span>, or until it is clear
             they can’t. Claude moderates: it sets the debate up, passes the arguments between
             the two, keeps score and writes you a short report. It doesn’t take a side.
           </p>
@@ -76,22 +76,22 @@
 
           <h2>How it works</h2>
           <ol>
-            <li><strong>You give a topic</strong>, or say “debate what you just said” to put Claude’s last claim on trial. Claude turns it into one clear proposition, for example “Rust is a better first systems language than <span class="nw">C++</span> for a self-taught student”. If the topic is too vague to argue, it asks one short question first.</li>
-            <li data-dust="a b"><strong>Two agents take sides.</strong> The Proposer argues for the proposition. The Challenger argues against it, or for the strongest alternative. You can give them your own positions or personas instead.</li>
-            <li><strong>They debate in rounds.</strong> Round 1 is opening statements, and after that they take turns to rebut. Each argument is under 200 words. When the debate turns on a fact, the agents search the web and cite what they find.</li>
-            <li><strong>Claude keeps a ledger</strong> after every round, and asks both agents to propose a joint conclusion if they think they are close.</li>
-            <li><strong>It stops</strong> when both agents state the same conclusion in their own words, or after 6 rounds.</li>
+            <li><strong>You give a topic</strong>, or say “debate what you just said” to put Claude’s last claim on trial. Claude turns it into one clear proposition, for example “<span data-shape="rust">Rust</span> is a better first systems language than <span class="nw" data-shape="cplusplus">C++</span> for a self-taught student”. If the topic is too vague to argue, it asks one short question first.</li>
+            <li data-dust="a b"><strong>Two agents take sides.</strong> <span data-dust="a">The Proposer argues for the proposition.</span> <span data-dust="b">The Challenger argues against it, or for the strongest alternative.</span> You can give them your own positions or personas instead.</li>
+            <li data-dust="a-1 b-1 a-2 b-2 a-3 b-3 a-4 b-4"><strong>They debate in rounds.</strong> <span data-dust="a-1 b-1">Round 1 is opening statements</span>, and after that <span data-dust="disputed">they take turns to rebut</span>. Each argument is under 200 words. When the debate turns on a fact, the agents search the web and cite what they find.</li>
+            <li><strong>Claude keeps a ledger</strong> after every round, and asks both agents to <span data-dust="joint">propose a joint conclusion</span> if they think they are close.</li>
+            <li data-dust="conclusion agreed"><strong>It stops</strong> when both agents state the same conclusion in their own words, or after 6 rounds.</li>
             <li><strong>You get a report</strong>, not the whole transcript.</li>
           </ol>
 
           <h2>The rules both agents follow</h2>
           <ol>
-            <li><strong>Steelman first.</strong> Before rebutting, restate the opponent’s strongest point in one sentence they would accept.</li>
-            <li><strong>Concede what’s true.</strong> If a point is correct, say so plainly. Point-scoring is not the goal.</li>
-            <li><strong>Every concession needs a reason.</strong> Name the argument or evidence that changed your mind. No agreeing just to be agreeable.</li>
-            <li><strong>Find the crux.</strong> Say which disagreement, if resolved, would change your position.</li>
-            <li><strong>No new goalposts.</strong> Don’t quietly shift what you’re defending. If your position changes, state the new version.</li>
-            <li><strong>Facts vs values.</strong> Flag a disagreement that is about priorities, not facts. Those may not resolve, and that’s fine.</li>
+            <li data-dust="steelman"><strong>Steelman first.</strong> Before rebutting, restate the opponent’s strongest point in one sentence they would accept.</li>
+            <li data-dust="conceded"><strong>Concede what’s true.</strong> If a point is correct, say so plainly. Point-scoring is not the goal.</li>
+            <li data-dust="reason"><strong>Every concession needs a reason.</strong> Name the argument or evidence that changed your mind. No agreeing just to be agreeable.</li>
+            <li data-dust="crux"><strong>Find the crux.</strong> Say which disagreement, if resolved, would change your position.</li>
+            <li data-dust="position"><strong>No new goalposts.</strong> Don’t quietly shift what you’re defending. If your position changes, state the new version.</li>
+            <li data-dust="values"><strong>Facts vs values.</strong> Flag a disagreement that is about priorities, not facts. Those may not resolve, and that’s fine.</li>
           </ol>
 
           <h2>The ledger</h2>
@@ -99,16 +99,16 @@
           <div class="compare-table">
             <table>
               <tbody>
-                <tr><th scope="row" class="nw">✅ Agreed</th><td>points both sides have accepted</td></tr>
-                <tr><th scope="row" class="nw">⚔️ Disputed</th><td>live disagreements</td></tr>
-                <tr><th scope="row" class="nw">🎯 Crux</th><td>the one or two disagreements everything hinges on</td></tr>
+                <tr data-dust="conceded"><th scope="row" class="nw">✅ Agreed</th><td>points both sides have accepted</td></tr>
+                <tr data-dust="disputed"><th scope="row" class="nw">⚔️ Disputed</th><td>live disagreements</td></tr>
+                <tr data-dust="crux"><th scope="row" class="nw">🎯 Crux</th><td>the one or two disagreements everything hinges on</td></tr>
               </tbody>
             </table>
           </div>
 
           <h2>No fake agreement</h2>
           <ul>
-            <li><strong>Agreeing too early.</strong> If the agents agree in round 1 or 2, they run one more round in which each has to give the best remaining objection to their joint conclusion. The agreement only counts if it survives.</li>
+            <li data-dust="a-3 b-3"><strong>Agreeing too early.</strong> If the agents agree in round 1 or 2, they run one more round in which each has to give the best remaining objection to their joint conclusion. The agreement only counts if it survives.</li>
             <li><strong>A hard cap of 6 rounds.</strong> If they still disagree, the report says so: what they agree on, where they split and why. “They agree on X but split on Y because of differing priorities” is a valid outcome.</li>
           </ul>
 
@@ -139,15 +139,15 @@ Sources: (if any searches were made)</code></pre>
 
           <h2 id="example">A real debate</h2>
           <p>
-            I ran the skill in Claude Code on its own example topic. Two separate agents
+            I ran the skill in <span data-shape="claudecode">Claude Code</span> on its own example topic. Two separate agents
             argued it; this is the report that came back, followed by everything they said.
             It took 4 rounds. Nobody searched the web, so there are no sources.
           </p>
           <div class="db-report">
             <p class="db-k">Debate</p>
-            <p class="db-prop">Rust is a better first systems language than <span class="nw">C++</span> for a self-taught student.</p>
+            <p class="db-prop"><span data-shape="rust">Rust</span> is a better first systems language than <span class="nw" data-shape="cplusplus">C++</span> for a self-taught student.</p>
             <p class="db-k">Final conclusion (agreed by both)</p>
-            <p>
+            <p data-dust="agreed">
               Rust is a better first systems language than <span class="nw">C++</span> for a self-taught student.
               Against C it is close and the evidence doesn’t settle it. For someone learning
               alone with nobody to set up their tools, start with Rust, and add a short spell
@@ -164,26 +164,26 @@ Sources: (if any searches were made)</code></pre>
             </ul>
             <p class="db-k">Concessions</p>
             <ul>
-              <li data-dust="a a-1 a-2 a-3 a-4"><strong>Proposer conceded:</strong> C is far smaller and CS:APP, OSTEP and xv6 are in C, so a systems learner has to read C anyway (because it knew of no Rust material of equal standing); the borrow checker makes more sense after you have caused a use-after-free; and its own C-first ordering only works if the beginner knows to turn sanitizers on.</li>
-              <li data-dust="b b-1 b-2 b-3 b-4"><strong>Challenger conceded:</strong> the proposition as worded, Rust over <span class="nw">C++</span> (because of <span class="nw">C++</span>’s size and silent undefined behaviour); that a use-after-free which appears to work teaches a false model in C too; and that “probably best” for C first wasn’t earned without data.</li>
+              <li data-dust="a a-conceded"><strong>Proposer conceded:</strong> C is far smaller and CS:APP, OSTEP and xv6 are in C, so a systems learner has to read C anyway (because it knew of no Rust material of equal standing); the borrow checker makes more sense after you have caused a use-after-free; and its own C-first ordering only works if the beginner knows to turn sanitizers on.</li>
+              <li data-dust="b b-conceded"><strong>Challenger conceded:</strong> the proposition as worded, Rust over <span class="nw">C++</span> (because of <span class="nw">C++</span>’s size and silent undefined behaviour); that a use-after-free which appears to work teaches a false model in C too; and that “probably best” for C first wasn’t earned without data.</li>
             </ul>
             <p class="db-k">The crux</p>
-            <p>
+            <p data-dust="crux">
               Whether someone learning alone actually notices their memory errors in C, and
               whether Rust’s steep start or C’s confusion makes more beginners give up.
             </p>
             <p class="db-k">Caveats / what would change the conclusion</p>
             <p>
               Neither agent had data on dropout rates or on which order builds a correct
-              picture of memory sooner; evidence on either would settle the part about C. One
+              picture of memory sooner; evidence on either would settle the part about C. <span data-dust="values">One
               difference is about values, not facts: the Challenger still weights seeing the
-              machine slightly higher than the Proposer does.
+              machine slightly higher than the Proposer does.</span>
             </p>
           </div>
           <details class="db-full">
             <summary>The full transcript (4 rounds, 8 arguments)</summary>
             <div class="db-transcript">
-              <h3 class="anchor" id="round-1">Round 1</h3>
+              <h3 class="anchor" id="round-1" data-dust="a-1 b-1">Round 1</h3>
               <div data-dust="a-1">
               <p class="db-who">A (Proposer)</p>
               <p>A self-taught student has no teacher, no code reviewer, and no one to say “that compiles, but it’s wrong.” That is the deciding fact, and it favours Rust.</p>
@@ -203,7 +203,7 @@ Sources: (if any searches were made)</code></pre>
               <p>Facts vs values: whether “first” should optimise for understanding or for safe output is partly a values question.</p>
               <p>Crux: if evidence shows that unmentored beginners in Rust reach a working mental model of memory as fast as those in C, I would change sides.</p>
               </div>
-              <h3 class="anchor" id="round-2">Round 2</h3>
+              <h3 class="anchor" id="round-2" data-dust="a-2 b-2">Round 2</h3>
               <div data-dust="a-2">
               <p class="db-who">A (Proposer)</p>
               <p>Scope: B has conceded Rust over <span class="nw">C++</span>, so the proposition as worded stands. I accept the live question is now Rust vs C, which is a new question and not my original position.</p>
@@ -223,7 +223,7 @@ Sources: (if any searches were made)</code></pre>
               <p>What remains disputed: sanitizers show the failure happening on real memory, so the student sees why the rule exists. Rust shows the rule first. Which builds the model sooner is an empirical question I have no data on, and a self-taught beginner may not know sanitizers exist, which weakens my case.</p>
               <p>Proposed joint conclusion: Rust is a better first systems language than <span class="nw">C++</span>; against C it is close, and Rust is the safer default for a learner alone, with a short spell of C alongside to see the machine underneath.</p>
               </div>
-              <h3 class="anchor" id="round-3">Round 3 (stress test)</h3>
+              <h3 class="anchor" id="round-3" data-dust="a-3 b-3">Round 3 (stress test)</h3>
               <div data-dust="a-3">
               <p class="db-who">A (Proposer)</p>
               <p>Steelman of B: sanitizers show the failure on real memory, so the student sees why the rule exists, whereas Rust shows the rule first.</p>
@@ -241,7 +241,7 @@ Sources: (if any searches were made)</code></pre>
               <p>Do I still accept it: yes, with amendments. Neither of us has data on ordering, so I cannot claim C first is proven.</p>
               <p>Conclusion I accept: Rust is a better first systems language than <span class="nw">C++</span>. Against C the order is unresolved. If the learner is given the sanitizer flags, a short C stage first and then Rust is probably best; if not, start with Rust.</p>
               </div>
-              <h3 class="anchor" id="round-4">Round 4</h3>
+              <h3 class="anchor" id="round-4" data-dust="a-4 b-4">Round 4</h3>
               <div data-dust="a-4">
               <p class="db-who">A (Proposer)</p>
               <p>Steelman of B: we both conceded the borrow checker is better motivated after you have caused a memory bug, and once someone hands the learner the sanitizer flags, C’s feedback is truthful, so my own concessions point to C first in that case.</p>
@@ -262,7 +262,7 @@ Sources: (if any searches were made)</code></pre>
           </details>
 
           <h2 id="install">Install</h2>
-          <p><strong>Claude Code:</strong></p>
+          <p><strong data-shape="claudecode">Claude Code:</strong></p>
 <pre><code>git clone https://github.com/markart25/agent-debate <span class="nw">~/.claude/skills/agent-debate</span></code></pre>
           <p>
             <strong>Claude app:</strong> download <code>SKILL.md</code> from the repo and add it
@@ -278,8 +278,8 @@ Sources: (if any searches were made)</code></pre>
 <pre><code>debate: is Rust a better first systems language than <span class="nw">C++</span>?</code></pre>
 <pre><code>argue out what you just said</code></pre>
           <p>
-            Where Claude can start subagents (such as in Claude Code), the two debaters are
-            separate agents, so neither sees the other’s private reasoning. Where it can’t,
+            Where Claude can start subagents (such as in Claude Code), <span data-dust="a b">the two debaters are
+            separate agents</span>, so neither sees the other’s private reasoning. Where it can’t,
             Claude plays both sides itself and keeps the two voices apart.
           </p>
 
@@ -301,10 +301,11 @@ Sources: (if any searches were made)</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=32"></script>
-  <script src="/dust/dust.js?v=35"></script>
+  <script src="/dust/shapes.js?v=33"></script>
+  <script src="/dust/dust.js?v=36"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
+  <script src="/demos/skills.js?v=1"></script>
 </body>
 </html>

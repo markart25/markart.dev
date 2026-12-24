@@ -67,8 +67,8 @@ From the page:
 - elsewhere: as many spines on its shelf, the time, how much of today has run through the glass, the contributions of the last six months, and the wallpaper you have
 - solutions: a piece of the cube for each, with its own code on it (`dust/cube.js`). Click a piece and its code opens
 - facial-sentiment: the network is drawn from its table of layers, and is there while you read that (`demos/layers.js`). The face pulls the faces a line names, like `data-dust="surprised"` (`dust/faces.js`)
-- agent-debate: a strand for each statement in the debate
-- prompt-expander: a dash for each word of the prompt
+- agent-debate: two heads full of what they said, a bead for every word of it. A line about a round, a paragraph or a rule tells that part again, and with every concession the heads come nearer (`dust/skills.js`, `demos/skills.js`)
+- prompt-expander: a dash for every word of the prompt, in the order it is written. A line about a part of it has that part written again, and a single line stands clear of the others (the same two files)
 - uses: a workspace for each section (`SCREENS` in `dust/uses.js`, in the same order). The editor on the second, and the note and its graph on the fourth, are the page itself. Every line shows its logo. What has none (the bars, picom, the AUR) is the desktop with that very thing large in front of it (`CLOSE` in the same file): never something that looks like an official logo
 
 From a screenshot:
