@@ -109,12 +109,13 @@
 
           <h2 id="practise">Practise here</h2>
           <p>
-            The exercises of chapters 01 to 08 and 10, in a shell that runs on this page. It has a
-            small filesystem and processes of its own, so nothing you type touches a real computer,
-            and each exercise ticks itself off when you’ve done it.
-            <span class="for-dust">On a big screen the tree in the dust shows where you are, and grows when you make a directory. In chapter 07 it’s the tree of processes, and in chapter 08 the packages, each with what it brought along.</span>
+            The exercises of all ten chapters, in a shell that runs on this page. It has a small
+            filesystem, processes and a network of its own, so nothing you type touches a real
+            computer, and each exercise ticks itself off when you’ve done it. The one thing that’s
+            real is what <code>curl</code> gets from this site and from GitHub’s API.
+            <span class="for-dust">On a big screen the tree in the dust shows where you are, and grows when you make a directory. In chapter 07 it’s the tree of processes, in chapter 08 the packages, each with what it brought along, and in chapter 09 the network.</span>
           </p>
-          <figure class="demo practice" id="practice" data-shell="/demos/practice-shell.js?v=1 /demos/practice-packages.js?v=1" data-editor="/demos/mste.js?v=1">
+          <figure class="demo practice" id="practice" data-shell="/demos/practice-shell.js?v=1 /demos/practice-network.js?v=1 /demos/practice-packages.js?v=1" data-editor="/demos/mste.js?v=1">
             <figcaption class="demo-head"><span><b>live</b> · a shell to practise in</span><span class="pr-count"></span></figcaption>
             <div class="demo-body">
               <div class="pr-pick">
@@ -177,6 +178,13 @@
                   <li>Find out which files a package installed on your system (<code>dpkg -L</code>, <code>pacman -Ql</code>, or <code>dnf repoquery -l</code>).</li>
                   <li>Search your repositories for a text editor and read the description of one result with the <code>show</code>/<code>info</code>/<code>-Si</code> command for your package manager.</li>
                   <li>List the packages you’ve <em>explicitly</em> installed (as opposed to dependencies), for example <code>pacman -Qe</code>, <code>apt-mark showmanual</code>, or <code>dnf history userinstalled</code>.</li>
+                </ol>
+                <ol class="pr-list" data-chapter="09" data-name="Networking">
+                  <li>Find your machine’s IPv4 address and its default gateway using <code>ip</code>.</li>
+                  <li>Run <code>ping -c 4 8.8.8.8</code> and then <code>ping -c 4 example.com</code>. If both work, what does that tell you? If only the first works, what’s broken?</li>
+                  <li>Use <code>ss -tuln</code> to list the ports your machine is listening on. Pick one and figure out (with <code>ss -tulpn</code> and <code>sudo</code>) which program owns it.</li>
+                  <li>Use <code>dig +short</code> to find the IP address of a website you use, then <code>curl -I</code> that site and read the response headers. <span class="pr-hint">For markart.dev you get the real headers.</span></li>
+                  <li>(If you have a second machine, VM, or Raspberry Pi) generate an SSH key with <code>ssh-keygen</code>, copy it over with <code>ssh-copy-id</code>, and confirm you can log in without a password. <span class="pr-hint">There’s a second one here to try it with: pi, at 192.168.1.50. Your password there is raspberry.</span></li>
                 </ol>
                 <ol class="pr-list" data-chapter="10" data-name="Shell Scripting">
                   <li>Write a script that takes a filename as <code>$1</code> and prints whether it exists, and if so whether it’s a file or a directory. <span class="pr-hint"><code>mste check.sh</code> opens <a href="/mste/">my own editor</a>, and <code>nano</code> opens it too. Try your script on a file, a directory and something that isn’t there.</span></li>

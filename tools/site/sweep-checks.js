@@ -412,8 +412,12 @@
         const said = $$('.pr-out > div', host).map((d) => d.textContent.trimEnd()).join(' | '), prompt = $('.pr-line label', host).textContent;
         type(input, 'cat ~/peo'); key(input, 'Tab');
         const tab = input.value;
+        type(input, '');
+        const answer = async (s, wanted) => { await send(s); await until(() => wanted.test($('.pr-line label', host).textContent)); }; // on the other machine and back
+        await answer('ssh pi', /\? $/); await answer('yes', /password: $/); await answer('raspberry', /pi:~\$ $/); await answer('hostname', /pi:~\$ $/); await answer('exit', /practice:/);
+        const pi = $$('.pr-out > div', host).slice(-3).map((d) => d.textContent.trimEnd()).join(' | ');
         $$('.pr-chapters button', host)[5].click(); $$('.pr-numbers button', host)[1].click();
-        return { said, prompt, tab, count: text('.pr-count', host), note: text('.pr-note', host), grew: !!window.Dust?.light?.(['/home/mark/sandbox/a/b/c']) };
+        return { said, prompt, tab, pi, count: text('.pr-count', host), note: text('.pr-note', host), grew: !!window.Dust?.light?.(['/home/mark/sandbox/a/b/c']) };
       },
     },
     {

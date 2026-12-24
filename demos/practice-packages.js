@@ -17,7 +17,7 @@
      ------------------------------------------------------------------ */
   // name, version, size in K when it's installed and to download, core or extra, what it is, what it needs, its site,
   // its licence, and its files: a name alone is a program. The first part is installed, and + is what was asked for by name
-  const ROWS = `+base|3-4|0|2|c|The packages every Practice Linux has|filesystem libgcc glibc bash coreutils diffutils file findutils gawk grep procps-ng sed tar psmisc util-linux bzip2 gzip xz pacman systemd|practice.example|GPL|
+  const ROWS = `+base|3-4|0|2|c|The packages every Practice Linux has|filesystem libgcc glibc bash coreutils diffutils file findutils gawk grep procps-ng sed tar psmisc util-linux bzip2 gzip xz pacman systemd iproute2 iputils|practice.example|GPL|
 bash|5.3.20-1|9820|1955|c|The GNU Bourne Again shell|readline glibc ncurses|www.gnu.org/software/bash/bash.html|GPL-3.0-or-later|bash sh
 coreutils|9.12-3|18084|3000|c|The basic file, shell and text manipulation utilities of the GNU operating system|acl glibc gmp libcap openssl|www.gnu.org/software/coreutils|GPL-3.0-or-later|basename cat chgrp chmod chown cp cut date df dirname du echo env false groups head id ln ls mkdir mv nice nl nohup printenv readlink realpath rm rmdir seq sleep sort stat tac tail tee touch tr true uname uniq wc who whoami yes
 findutils|4.11.0-1|1919|526|c|GNU utilities to locate files|glibc|www.gnu.org/software/findutils|GPL-3.0-or-later|find xargs
@@ -31,7 +31,7 @@ file|5.48-1|10783|453|c|File type identification utility|glibc bzip2 libseccomp 
 util-linux|2.42.4-1|20439|6523|c|Miscellaneous system utilities for Linux|coreutils file glibc libgcc ncurses pam readline zlib|github.com/util-linux/util-linux|BSD-2-Clause|kill more renice setsid whereis
 procps-ng|4.0.8-1|2808|1022|c|Utilities for monitoring your system and its processes|glibc ncurses|gitlab.com/procps-ng/procps|GPL|free pgrep pidof pkill ps top uptime vmstat
 psmisc|23.7-2|781|258|c|Miscellaneous procfs tools|ncurses|gitlab.com/psmisc/psmisc|GPL|killall pstree
-systemd|262.3-1|41974|11039|c|system and service manager|acl bash dbus glibc pam libgcc libseccomp util-linux xz pcre2 openssl|www.github.com/systemd/systemd|LGPL-2.1-or-later|journalctl systemctl lib/systemd/systemd lib/systemd/systemd-journald lib/systemd/systemd-udevd lib/systemd/system/systemd-journald.service lib/systemd/system/systemd-udevd.service /etc/systemd/journald.conf /etc/systemd/logind.conf /etc/systemd/system.conf
+systemd|262.3-1|41974|11039|c|system and service manager|acl bash dbus glibc pam libgcc libseccomp util-linux xz pcre2 openssl|www.github.com/systemd/systemd|LGPL-2.1-or-later|journalctl systemctl hostnamectl lib/systemd/systemd lib/systemd/systemd-journald lib/systemd/systemd-networkd lib/systemd/systemd-udevd lib/systemd/system/systemd-journald.service lib/systemd/system/systemd-networkd.service lib/systemd/system/systemd-udevd.service /etc/systemd/journald.conf /etc/systemd/logind.conf /etc/systemd/system.conf
 filesystem|2025.10.12-1|24|15|c|Base Practice Linux files||practice.example|0BSD|/etc/group /etc/host.conf /etc/hosts /etc/ld.so.conf /etc/nsswitch.conf /etc/os-release /etc/passwd /etc/resolv.conf /etc/shadow
 glibc|2.44+r95+ga19add984c22-1|51886|10629|c|GNU C Library|filesystem|www.gnu.org/software/libc|GPL-2.0-or-later|libc.so.6 libm.so.6
 ncurses|6.6-2|4189|1198|c|System V Release 4.0 curses emulation library|glibc libgcc libstdc++|invisible-island.net/ncurses/ncurses.html|MIT-open-group|clear libncursesw.so.6.6
@@ -67,13 +67,20 @@ less|1:710-1|338|169|c|A terminal based program for viewing text files|glibc ncu
 +unzip|6.0-23|308|141|e|For extracting and viewing files in .zip archives|bzip2 bash|http://infozip.sourceforge.net/UnZip.html|custom|unzip
 +sudo|1.9.17.p2-7|8039|1900|c|Give certain users the ability to run some commands as root|glibc openssl pam zlib|www.sudo.ws/sudo|custom|sudo /etc/sudoers
 +cronie|1.8.0-1|237|95|e|Daemon that runs specified programs at scheduled times and related tools|pam bash|github.com/cronie-crond/cronie|BSD|sbin/crond lib/systemd/system/crond.service
-+openssh|10.6p2-1|6926|1468|c|SSH protocol implementation for remote login, command execution and file transfer|glibc openssl pam zlib|www.openssh.com/portable.html|0BSD|sbin/sshd lib/systemd/system/sshd.service /etc/ssh/ssh_config
+iproute2|7.3.0-1|3186|1218|c|IP Routing Utilities|glibc libcap|git.kernel.org/pub/scm/network/iproute2/iproute2.git|GPL-2.0-or-later|ip ss
+iputils|20250605-1|665|140|c|Network monitoring tools, including ping|libcap|github.com/iputils/iputils|BSD-3-Clause AND GPL-2.0-or-later|ping
+curl|8.24.0-1|2356|1361|c|command line tool and library for transferring data with URLs|openssl zlib zstd|curl.se|curl|curl
++openssh|10.6p2-1|6926|1468|c|SSH protocol implementation for remote login, command execution and file transfer|glibc openssl pam zlib|www.openssh.com/portable.html|0BSD|ssh ssh-keygen ssh-copy-id scp sbin/sshd lib/systemd/system/sshd.service /etc/ssh/ssh_config
++bind|9.20.32-1|7322|2202|e|A complete, highly portable implementation of the DNS protocol|bash glibc libcap openssl readline xz zlib|www.isc.org/software/bind|MPL2|dig host nslookup
++wget|1.25.0-6|5834|705|e|Network utility to retrieve files from the web|glibc zlib pcre2|www.gnu.org/software/wget/wget.html|GPL-3.0-or-later|wget
++rsync|3.5.2-3|879|433|e|A fast and versatile file copying tool for remote and local files|acl openssl zlib zstd|rsync.samba.org|GPL-3.0-or-later|rsync
++ufw|0.36.2-7|528|143|e|Uncomplicated and easy to use CLI tool for managing a netfilter firewall|python|launchpad.net/ufw|GPL3|ufw /etc/default/ufw
 +cups|2:2.4.21-1|13158|5315|e|OpenPrinting CUPS - daemon package|acl pam dbus systemd glibc libstdc++ libgcc|openprinting.github.io/cups|Apache-2.0|sbin/cupsd lib/systemd/system/cups.service
 +firefox|162.0.2-1|315535|90614|e|Fast, Private & Safe Web Browser|bash dbus glibc libgcc libstdc++|www.firefox.com|MPL-2.0|firefox lib/firefox/firefox share/applications/firefox.desktop share/icons/hicolor/128x128/apps/firefox.png
 +gnome-shell|1:51.2-1|15761|2019|e|Next generation desktop shell|bash glibc libgcc unzip|gitlab.gnome.org/GNOME/gnome-shell|GPL-3.0-or-later|gnome-shell share/applications/org.gnome.Shell.desktop
 +gnome-terminal|3.60.0-1|8649|1265|e|The GNOME Terminal Emulator|glibc libgcc libstdc++|wiki.gnome.org/Apps/Terminal|GPL-3.0-or-later|gnome-terminal lib/gnome-terminal-server share/applications/org.gnome.Terminal.desktop
 python|3.14.10-1|75796|13926|c|The Python programming language|bzip2 expat libffi zlib zstd|www.python.org|PSF-2.0|python3 python
-pacman|7.1.0.r9.g54d9411-4|5161|970|c|A library-based package manager with dependency support|bash coreutils gawk glibc grep openssl systemd|www.archlinux.org/pacman|GPL-2.0-or-later|pacman /etc/pacman.conf
+pacman|7.1.0.r9.g54d9411-4|5161|970|c|A library-based package manager with dependency support|bash coreutils curl gawk glibc grep openssl systemd|www.archlinux.org/pacman|GPL-2.0-or-later|pacman /etc/pacman.conf
 +apt|3.0.3-1|4400|1400|c|Commandline package manager|bash openssl xz zstd|salsa.debian.org/apt-team/apt|GPL-2.0-or-later|apt apt-cache apt-get apt-mark dpkg /etc/apt/sources.list
 +mste|0.4.0-1|110.54|38.72|l|a small nano-like terminal text editor in Python|python|github.com/markart25/mste|MIT|mste lib/python3.14/site-packages/mste.py share/doc/mste/README.md
 
@@ -117,10 +124,13 @@ zsh|5.9.3-1|7168|2376|e|A very advanced and programmable command interpreter (sh
 fish|4.10.0-1|18954|3738|e|Smart and user friendly shell intended mostly for interactive use|glibc libgcc pcre2|fishshell.com|GPL-2.0-only|fish
 gcc|16.2.1+r23+gd564253eb6c8-1|226191|59320|c|The GNU Compiler Collection - C and C++ frontends|libgcc libstdc++ glibc gmp mpfr zlib zstd|gcc.gnu.org|GPL-3.0-or-later|gcc g++
 make|4.4.1-3|1701|517|c|GNU make utility to maintain groups of programs|glibc|www.gnu.org/software/make|GPL3|make
+traceroute|2.1.6-1|79|39|e|Tracks the route taken by packets over an IP network|glibc|http://traceroute.sourceforge.net|GPL-2.0-only|traceroute
+mtr|0.96-1|135|54|e|Combines the functionality of traceroute and ping into one tool (CLI version)|glibc libcap ncurses|www.bitwizard.nl/mtr|GPL-2.0-only|mtr
 nodejs|26.15.1-1|65741|17940|e|Evented I/O for V8 javascript ("Current" release)|libffi openssl zlib zstd|nodejs.org|MIT|node
 rust|1:1.100.1-2|445901|99430|e|Systems programming language focused on safety, speed and concurrency|bash gcc glibc libgcc libstdc++ openssl zlib|www.rust-lang.org|Apache-2.0|rustc cargo
 go|2:1.27.5-1|232520|43428|e|Core compiler tools for the Go programming language||go.dev|BSD-3-Clause|go gofmt
 shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|GPL|shellcheck`;
+  const CPU = inside.MACHINE === 'aarch64' ? 'arm64' : 'amd64'; // as Debian calls it
   const words = (s) => (s || '').split(' ').filter(Boolean), base = (path) => path.replace(/^.*\//, ''), over = (path) => path.replace(/\/[^/]*$/, ''), alphabet = (a, b) => (a < b ? -1 : +(a > b));
   const LIST = new Map(), have = new Map(), left = new Map(); // all there are, what is installed: { version, auto, at }, and the settings that stayed behind
   // what came out since the machine last fetched the list. Until it does so again it only knows the old one, and that has gone from the server
@@ -132,6 +142,10 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
     LIST.set(name, { name, version, size: Math.round(size * 1024), get: Math.round(get * 1024), repo: { c: 'core', e: 'extra', l: 'local' }[repo], about, deps: words(deps), site: /^http/.test(site) ? site : `https://${site}`, licence, files: words(files) });
     if (!i) have.set(name, { version: WAS[name] || version, auto: title[0] !== '+', at: born - 40 * DAY });
   }));
+  if (inside.host.net) { // the Raspberry Pi has no screen, so nothing for one
+    ['firefox', 'gnome-shell', 'gnome-terminal', 'cups'].forEach((n) => have.delete(n));
+    for (let more = true; more;) { more = false; for (const [n, h] of have) if (h.auto && ![...have.keys()].some((x) => LIST.get(x).deps.includes(n))) { have.delete(n); more = true; } }
+  }
   let fetched = false; // whether the list is a new one
   const known = (name) => (fetched ? LIST.get(name).version : WAS[name] || LIST.get(name).version), offered = () => [...LIST.values()].filter((p) => p.repo !== 'local'), short = (v) => v.replace(/^\d+:/, '');
   const newer = () => [...have].filter(([n, h]) => LIST.get(n).repo !== 'local' && h.version !== known(n)).map(([n]) => n).sort(alphabet);
@@ -167,7 +181,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
   }
   const CONF = {
     '/etc/pacman.conf': '# /etc/pacman.conf\n[options]\nHoldPkg     = pacman glibc\nArchitecture = auto\nColor\nCheckSpace\nParallelDownloads = 5\n#ILoveCandy\n\n[core]\nServer = https://mirror.practice.example/$repo/os/$arch\n\n[extra]\nServer = https://mirror.practice.example/$repo/os/$arch\n',
-    '/etc/apt/sources.list': 'deb http://deb.practice.example stable main\n', '/etc/nanorc': '# set linenumbers\n', '/etc/vimrc': '" All system-wide defaults are set in $VIMRUNTIME/defaults.vim\n',
+    '/etc/apt/sources.list': 'deb http://deb.practice.example stable main\n', '/etc/nanorc': '# set linenumbers\n', '/etc/default/ufw': 'IPV6=yes\nDEFAULT_INPUT_POLICY="DROP"\nDEFAULT_OUTPUT_POLICY="ACCEPT"\nDEFAULT_FORWARD_POLICY="DROP"\n', '/etc/vimrc': '" All system-wide defaults are set in $VIMRUNTIME/defaults.vim\n',
   };
   const folders = (list) => [...new Set(list.flatMap((f) => { const out = []; for (let d = over(f); d; d = over(d)) out.push(d); return out; }))];
   const all = (name) => { const list = [...filesOf(name).keys()]; return [...folders(list), ...list].sort(alphabet); }; // with the directories they are in
@@ -209,7 +223,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
     left.delete(name);
     have.set(name, { version: v, auto: had ? had.auto : auto, at: clock() });
     did(io, `+${name}`);
-    if (io.name === 'pacman') journal(!had ? `installed ${name} (${v})` : had.version === v ? `reinstalled ${name} (${v})` : `upgraded ${name} (${had.version} -> ${v})`); else note('/var/log/dpkg.log', `${when()} ${clockOf()} ${had ? `upgrade ${name}:amd64 ${had.version} ${v}` : `install ${name}:amd64 <none> ${v}`}\n`);
+    if (io.name === 'pacman') journal(!had ? `installed ${name} (${v})` : had.version === v ? `reinstalled ${name} (${v})` : `upgraded ${name} (${had.version} -> ${v})`); else note('/var/log/dpkg.log', `${when()} ${clockOf()} ${had ? `upgrade ${name}:${CPU} ${had.version} ${v}` : `install ${name}:${CPU} <none> ${v}`}\n`);
   }
   function take(io, name, settings) {
     const { version } = have.get(name);
@@ -217,7 +231,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
     have.delete(name);
     if (!settings && [...filesOf(name).keys()].some((f) => f.startsWith('/etc/'))) left.set(name, version);
     did(io, `-${name}`);
-    if (io.name === 'pacman') journal(`removed ${name} (${version})`); else note('/var/log/dpkg.log', `${when()} ${clockOf()} remove ${name}:amd64 ${version} <none>\n`);
+    if (io.name === 'pacman') journal(`removed ${name} (${version})`); else note('/var/log/dpkg.log', `${when()} ${clockOf()} remove ${name}:${CPU} ${version} <none>\n`);
   }
   async function agreed(io, q) { // Enter alone is a yes
     io.out(`${q} [Y/n] `);
@@ -234,7 +248,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
   const DEB = 'http://deb.practice.example', ESSENTIAL = new Set('base bash coreutils diffutils filesystem findutils glibc grep gzip ncurses perl sed systemd tar util-linux apt'.split(' ')), FREE = 169867264 * 1024;
   const kB = (n) => { for (let i = 0, v = Math.abs(n); ; i++, v /= 1000) if (v < 1e4) return `${v < 100 && i ? v.toFixed(1) : grouped(Math.round(v))} ${['', 'k', 'M', 'G'][i]}B`; }; // in thousands, where pacman counts by 1024
   const inRows = (io, names, code) => { const wide = Math.max(20, (io.tty ? inside.host.width?.() : 80) || 80); let row = '', out = ''; for (const n of names) { if (row && row.length + n.length + 2 > wide) { out += `${row}\n`; row = ''; } row += `  ${n}`; } return `${out}${row}`.replace(/\S+/g, (n) => (code && io.tty ? `\x1b[${code}m${n}\x1b[m` : n)); };
-  const debOf = (name, v = known(name)) => `${name}_${short(v)}_amd64.deb`;
+  const debOf = (name, v = known(name)) => `${name}_${short(v)}_${CPU}.deb`;
 
   async function holding(io, act) { // while someone else is at it this waits, and pacman gives up
     const me = { pid: inside.pid(), name: io.name };
@@ -271,14 +285,14 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
       if (!fetch.length && !remove.length) return 0;
       if (old && get) io.line(`Need to get ${kB(get)} of archives.`);
       if (old) io.line(more < 0 ? `After this operation, ${kB(more)} disk space will be freed.` : `After this operation, ${kB(more)} of additional disk space will be used.`); else io.out(`${get ? `  Download size: ${kB(get)}\n` : ''}  ${more < 0 ? `Freed space: ${kB(more)}` : `Space needed: ${kB(more)} / ${kB(FREE)} available`}\n\n`);
-      if (o.s) { remove.forEach((n) => io.line(`Remv ${n} [${have.get(n).version}]`)); fetch.forEach((n) => io.line(`Inst ${n}${have.has(n) ? ` [${have.get(n).version}]` : ''} (${known(n)} stable [amd64])`)); fetch.forEach((n) => io.line(`Conf ${n} (${known(n)} stable [amd64])`)); return 0; }
+      if (o.s) { remove.forEach((n) => io.line(`Remv ${n} [${have.get(n).version}]`)); fetch.forEach((n) => io.line(`Inst ${n}${have.has(n) ? ` [${have.get(n).version}]` : ''} (${known(n)} stable [${CPU}])`)); fetch.forEach((n) => io.line(`Conf ${n} (${known(n)} stable [${CPU}])`)); return 0; }
       if (!o.y && (extra.length || remove.length || every) && !(await agreed(io, old ? 'Do you want to continue?' : 'Continue?'))) { io.line('Abort.'); return 1; }
 
       const began = clock(), lost = [];
       for (const [i, n] of fetch.entries()) {
         await nap(90 + Math.min(900, LIST.get(n).get / 7e4));
-        if (from.has(n)) io.line(`Get:${i + 1} ${from.get(n)} ${n} amd64 ${known(n)} [${kB(LIST.get(n).get)}]`);
-        else if (WAS[n] && !fetched) { io.line(`Err:${i + 1} ${DEB} stable/main amd64 ${n} amd64 ${known(n)}\n  404  Not Found [IP: 192.0.2.80 80]`); lost.push(n); } else io.line(`Get:${i + 1} ${DEB} stable/main amd64 ${n} amd64 ${known(n)} [${kB(LIST.get(n).get)}]`);
+        if (from.has(n)) io.line(`Get:${i + 1} ${from.get(n)} ${n} ${CPU} ${known(n)} [${kB(LIST.get(n).get)}]`);
+        else if (WAS[n] && !fetched) { io.line(`Err:${i + 1} ${DEB} stable/main ${CPU} ${n} ${CPU} ${known(n)}\n  404  Not Found [IP: 192.0.2.80 80]`); lost.push(n); } else io.line(`Get:${i + 1} ${DEB} stable/main ${CPU} ${n} ${CPU} ${known(n)} [${kB(LIST.get(n).get)}]`);
       }
       if (lost.length) return oops(...lost.map((n) => `Failed to fetch ${DEB}/pool/main/${n[0]}/${n}/${debOf(n)}  404  Not Found [IP: 192.0.2.80 80]`), `Unable to fetch some archives, maybe run ${io.name} update or try with --fix-missing?`);
       const took = Math.max(1, clock() - began);
@@ -309,7 +323,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
           if (fetched) io.line(`Hit:1 ${DEB} stable InRelease`); else {
             io.line(`Get:1 ${DEB} stable InRelease [142 kB]`);
             await nap(700);
-            io.line(`Get:2 ${DEB} stable/main amd64 Packages [9,386 kB]`);
+            io.line(`Get:2 ${DEB} stable/main ${CPU} Packages [9,386 kB]`);
             await nap(500);
             const took = clock() - began;
             io.line(`Fetched 9,528 kB in ${Math.round(took / 1000)}s (${kB((9528e3 / took) * 1000)}/s)`);
@@ -377,25 +391,25 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
           const p = LIST.get(ALSO[a] || a), h = p && have.get(p.name);
           if (!p || (p.repo === 'local' && !h)) { io.fds.err.write(`${old ? 'N' : 'Notice'}: Unable to locate package ${a}\n`); oops('No packages found'); io.code = 100; continue; }
           const good = Object.keys(MORE[p.name] || {});
-          io.line(`Package: ${p.name}\nVersion: ${p.repo === 'local' ? h.version : known(p.name)}\nPriority: ${ESSENTIAL.has(p.name) ? 'required' : 'optional'}\n${ESSENTIAL.has(p.name) ? 'Essential: yes\n' : ''}Section: ${p.repo}\nMaintainer: ${p.name === 'mste' ? 'markart25' : 'Practice Linux <packages@practice.example>'}\nInstalled-Size: ${kB(p.size)}\n${p.deps.length ? `Depends: ${p.deps.join(', ')}\n` : ''}${good.length ? `Suggests: ${good.join(', ')}\n` : ''}Homepage: ${p.site}\nDownload-Size: ${kB(p.get)}\n${h ? `APT-Manual-Installed: ${h.auto ? 'no' : 'yes'}\n` : ''}APT-Sources: ${p.repo === 'local' || (h && h.version !== known(p.name)) ? '/var/lib/dpkg/status' : `${DEB} stable/main amd64 Packages`}\nDescription: ${p.about}\n`);
+          io.line(`Package: ${p.name}\nVersion: ${p.repo === 'local' ? h.version : known(p.name)}\nPriority: ${ESSENTIAL.has(p.name) ? 'required' : 'optional'}\n${ESSENTIAL.has(p.name) ? 'Essential: yes\n' : ''}Section: ${p.repo}\nMaintainer: ${p.name === 'mste' ? 'markart25' : 'Practice Linux <packages@practice.example>'}\nInstalled-Size: ${kB(p.size)}\n${p.deps.length ? `Depends: ${p.deps.join(', ')}\n` : ''}${good.length ? `Suggests: ${good.join(', ')}\n` : ''}Homepage: ${p.site}\nDownload-Size: ${kB(p.get)}\n${h ? `APT-Manual-Installed: ${h.auto ? 'no' : 'yes'}\n` : ''}APT-Sources: ${p.repo === 'local' || (h && h.version !== known(p.name)) ? '/var/lib/dpkg/status' : `${DEB} stable/main ${CPU} Packages`}\nDescription: ${p.about}\n`);
         }
         return io.code;
       }
       case 'depends': case 'rdepends': for (const a of asked) { const p = LIST.get(ALSO[a] || a); if (!p) return oops('No packages found'); io.line(p.name); if (what === 'depends') { p.deps.forEach((d) => io.line(`  Depends: ${d}`)); Object.keys(MORE[p.name] || {}).forEach((d) => io.line(`  Suggests: ${d}`)); } else { io.line('Reverse Depends:'); offered().filter((x) => x.deps.includes(p.name)).forEach((x) => io.line(`  Depends: ${x.name}`)); } } return 0;
-      case 'policy': for (const a of asked) { const p = LIST.get(ALSO[a] || a); if (p) io.line(`${p.name}:\n  Installed: ${have.get(p.name)?.version || '(none)'}\n  Candidate: ${known(p.name)}\n  Version table:\n ${have.get(p.name)?.version === known(p.name) ? '***' : '   '} ${known(p.name)} 500\n        500 ${DEB} stable/main amd64 Packages`); } return 0;
+      case 'policy': for (const a of asked) { const p = LIST.get(ALSO[a] || a); if (p) io.line(`${p.name}:\n  Installed: ${have.get(p.name)?.version || '(none)'}\n  Candidate: ${known(p.name)}\n  Version table:\n ${have.get(p.name)?.version === known(p.name) ? '***' : '   '} ${known(p.name)} 500\n        500 ${DEB} stable/main ${CPU} Packages`); } return 0;
       case 'download': {
         const want = meant();
         if (!want) return 100;
-        for (const [i, n] of want.entries()) { if (WAS[n] && !fetched) return oops(`Failed to fetch ${DEB}/pool/main/${n[0]}/${n}/${debOf(n)}  404  Not Found [IP: 192.0.2.80 80]`); await nap(300); io.line(`Get:${i + 1} ${DEB} stable/main amd64 ${n} amd64 ${known(n)} [${kB(LIST.get(n).get)}]`); inside.save(debOf(n), { data: '!<arch>\ndebian-binary\0', size: LIST.get(n).get, pack: { name: n, kind: 'deb', version: known(n) } }); }
+        for (const [i, n] of want.entries()) { if (WAS[n] && !fetched) return oops(`Failed to fetch ${DEB}/pool/main/${n[0]}/${n}/${debOf(n)}  404  Not Found [IP: 192.0.2.80 80]`); await nap(300); io.line(`Get:${i + 1} ${DEB} stable/main ${CPU} ${n} ${CPU} ${known(n)} [${kB(LIST.get(n).get)}]`); inside.save(debOf(n), { data: '!<arch>\ndebian-binary\0', size: LIST.get(n).get, pack: { name: n, kind: 'deb', version: known(n) } }); }
         return 0;
       }
       case 'clean': case 'autoclean': return inside.sh.uid ? locked() : 0;
       case 'moo': io.line('                 (__) \n                 (oo) \n           /------\\/ \n          / |    ||   \n         *  /\\---/\\ \n            ~~   ~~   \n..."Have you mooed today?"...'); return 0;
-      case undefined: io.line(`apt ${short(LIST.get('apt').version).split('-')[0]} (amd64)\nUsage: ${io.name} [options] command\n\n${manual('apt').split('\n\n').slice(1).join('\n\n').trimEnd()}\n${io.name === 'apt-cache' ? '' : `${' '.repeat(40)}This APT has Super Cow Powers.`}`); return 0;
+      case undefined: io.line(`apt ${short(LIST.get('apt').version).split('-')[0]} (${CPU})\nUsage: ${io.name} [options] command\n\n${manual('apt').split('\n\n').slice(1).join('\n\n').trimEnd()}\n${io.name === 'apt-cache' ? '' : `${' '.repeat(40)}This APT has Super Cow Powers.`}`); return 0;
       default: return oops(`Invalid operation ${what}`);
     }
   }
-  const titled = (io, name, h, ups) => `${io.tty ? `\x1b[32m${name}\x1b[m` : name}/${LIST.get(name).repo === 'local' ? 'now' : `stable${h && !ups.includes(name) ? ',now' : ''}`} ${LIST.get(name).repo === 'local' ? h.version : known(name)} amd64`;
+  const titled = (io, name, h, ups) => `${io.tty ? `\x1b[32m${name}\x1b[m` : name}/${LIST.get(name).repo === 'local' ? 'now' : `stable${h && !ups.includes(name) ? ',now' : ''}`} ${LIST.get(name).repo === 'local' ? h.version : known(name)} ${CPU}`;
   const tagged = (name, h, ups) => (!h ? '' : ups.includes(name) ? ` [upgradable from: ${h.version}]` : ` [installed${LIST.get(name).repo === 'local' ? ',local' : h.auto ? ',automatic' : ''}]`);
 
   // what dpkg says while it puts packages in and takes them out. bar: how far it is, on the last line
@@ -425,15 +439,15 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
 
   async function dpkg(io) {
     const [o, rest] = io.opts('lLsSirPVG', { list: 'l', listfiles: 'L', status: 's', search: 'S', install: 'i', remove: 'r', purge: 'P', version: 'V', 'get-selections': 'G', 'print-architecture': 'A' }), say = (t) => { io.fds.err.write(`${t}\n`); io.code = 1; };
-    if (o.A) { io.line('amd64'); return 0; }
-    if (o.V) { io.line("Debian 'dpkg' package management program version 1.22.21 (amd64)."); return 0; }
+    if (o.A) { io.line(CPU); return 0; }
+    if (o.V) { io.line(`Debian 'dpkg' package management program version 1.22.21 (${CPU}).`); return 0; }
     if (o.l || o.G) {
       const fits = rest.map((a) => new RegExp(`^${a.replace(/[.+]/g, '\\$&').replace(/\*/g, '.*')}$`)), list = [...LIST.values()].filter((p) => (have.has(p.name) || left.has(p.name)) && (!fits.length || fits.some((f) => f.test(p.name)))).sort((a, b) => alphabet(a.name, b.name));
       if (!list.length && rest.length) { rest.forEach((a) => say(`dpkg-query: no packages found matching ${a}`)); return 1; }
       if (o.G) { list.forEach((p) => io.line(`${p.name.padEnd(48)}${have.has(p.name) ? 'install' : 'deinstall'}`)); return 0; }
       const v = (p) => have.get(p.name)?.version || left.get(p.name), a = Math.max(14, ...list.map((p) => p.name.length)), b = Math.max(12, ...list.map((p) => v(p).length)), wide = io.tty ? Math.max(24, (inside.host.width?.() || 80) - a - b - 19) : 999;
       io.line(`Desired=Unknown/Install/Remove/Purge/Hold\n| Status=Not/Inst/Conf-files/Unpacked/halF-conf/Half-inst/trig-aWait/Trig-pend\n|/ Err?=(none)/Reinst-required (Status,Err: uppercase=bad)\n||/ ${'Name'.padEnd(a)} ${'Version'.padEnd(b)} Architecture Description\n+++-${'='.repeat(a)}-${'='.repeat(b)}-${'='.repeat(12)}-${'='.repeat(Math.min(wide, 41))}`);
-      list.forEach((p) => io.line(`${have.has(p.name) ? 'ii' : 'rc'}  ${p.name.padEnd(a)} ${v(p).padEnd(b)} amd64        ${p.about.slice(0, wide)}`));
+      list.forEach((p) => io.line(`${have.has(p.name) ? 'ii' : 'rc'}  ${p.name.padEnd(a)} ${v(p).padEnd(b)} ${CPU}        ${p.about.slice(0, wide)}`));
       return 0;
     }
     if (o.L || o.s) {
@@ -442,7 +456,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
         if (i) io.line();
         const p = LIST.get(n), h = have.get(n);
         if (o.L) { if (h) io.line(['/.', ...all(n)].join('\n')); else say(`dpkg-query: package '${n}' is not installed\nUse dpkg --contents (= dpkg-deb --contents) to list archive files contents.`); return; }
-        if (!h) say(`dpkg-query: package '${n}' is not installed and no information is available\nUse dpkg --info (= dpkg-deb --info) to examine archive files.`); else io.line(`Package: ${n}\nStatus: install ok installed\nPriority: ${ESSENTIAL.has(n) ? 'required' : 'optional'}\nSection: ${p.repo}\nInstalled-Size: ${Math.round(p.size / 1024)}\nMaintainer: ${n === 'mste' ? 'markart25' : 'Practice Linux <packages@practice.example>'}\nArchitecture: amd64\nVersion: ${h.version}\n${p.deps.length ? `Depends: ${p.deps.join(', ')}\n` : ''}Description: ${p.about}\nHomepage: ${p.site}`);
+        if (!h) say(`dpkg-query: package '${n}' is not installed and no information is available\nUse dpkg --info (= dpkg-deb --info) to examine archive files.`); else io.line(`Package: ${n}\nStatus: install ok installed\nPriority: ${ESSENTIAL.has(n) ? 'required' : 'optional'}\nSection: ${p.repo}\nInstalled-Size: ${Math.round(p.size / 1024)}\nMaintainer: ${n === 'mste' ? 'markart25' : 'Practice Linux <packages@practice.example>'}\nArchitecture: ${CPU}\nVersion: ${h.version}\n${p.deps.length ? `Depends: ${p.deps.join(', ')}\n` : ''}Description: ${p.about}\nHomepage: ${p.site}`);
       });
       return io.code;
     }
@@ -486,7 +500,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
   /* ------------------------------------------------------------------
      pacman
      ------------------------------------------------------------------ */
-  const CACHE = '/var/cache/pacman/pkg', LOCK = '/var/lib/pacman/db.lck', archOf = (name, v = known(name)) => `${name}-${v}-${name === 'mste' ? 'any' : 'x86_64'}`;
+  const CACHE = '/var/cache/pacman/pkg', LOCK = '/var/lib/pacman/db.lck', archOf = (name, v = known(name)) => `${name}-${v}-${name === 'mste' ? 'any' : inside.MACHINE}`;
   const inK = (bytes, unit) => { let v = bytes, i = 0; const U = ['B', 'KiB', 'MiB', 'GiB']; while (unit ? U[i] !== unit : v > 2048) { v /= 1024; i++; } return [v.toFixed(2), U[i]]; }, MiB = (n) => `${(n / 1048576).toFixed(2)} MiB`;
   const stamped = (at) => { const d = new Date(at); return `${WEEK[d.getDay()]} ${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2)} ${clockOf(at)} ${d.getFullYear()}`; };
   async function pacman(io) {
@@ -574,7 +588,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
     const shown = (p, h) => `${c('1;35', `${p.repo}/`)}${c(1, p.name)} ${c('1;32', known(p.name))}${h ? c('1;36', ` [installed${h.version === known(p.name) ? '' : `: ${h.version}`}]`) : ''}`;
     const about = (p, h, v) => { // -Si and -Qi
       const by = [...have.keys()].filter((n) => LIST.get(n).deps.includes(p.name)).sort(alphabet), list = (l) => l.join('  ') || 'None', good = Object.entries(MORE[p.name] || {}), get = inK(p.get), size = inK(p.size, h ? '' : get[1]), built = born - (20 + ((p.size / 1024 + p.name.length * 7) % 90)) * DAY;
-      const rows = [...(h ? [] : [['Repository', p.repo]]), ['Name', p.name], ['Version', v], ['Description', p.about], ['Architecture', p.name === 'mste' || p.name === 'base' ? 'any' : 'x86_64'], ['URL', p.site], ['Licenses', p.licence], ['Groups', 'None'], ['Provides', 'None'], ['Depends On', list(p.deps)], ['Optional Deps', good.length ? good.map(([k, t]) => `${k}: ${t}${have.has(k) ? ' [installed]' : ''}`).join(`\n${' '.repeat(18)}`) : 'None'], ...(h ? [['Required By', list(by)], ['Optional For', list([...have.keys()].filter((n) => p.name in (MORE[n] || {})))]] : []), ['Conflicts With', 'None'], ['Replaces', 'None'], ...(h ? [] : [['Download Size', get.join(' ')]]), ['Installed Size', size.join(' ')], ['Packager', p.name === 'mste' ? 'Unknown Packager' : 'Practice Linux <packages@practice.example>'], ['Build Date', stamped(built)], ...(h ? [['Install Date', stamped(h.at)], ['Install Reason', h.auto ? 'Installed as a dependency for another package' : 'Explicitly installed'], ['Install Script', 'No']] : []), ['Validated By', p.name === 'mste' ? 'None' : h ? 'Signature' : 'SHA-256 Sum  Signature']];
+      const rows = [...(h ? [] : [['Repository', p.repo]]), ['Name', p.name], ['Version', v], ['Description', p.about], ['Architecture', p.name === 'mste' || p.name === 'base' ? 'any' : inside.MACHINE], ['URL', p.site], ['Licenses', p.licence], ['Groups', 'None'], ['Provides', 'None'], ['Depends On', list(p.deps)], ['Optional Deps', good.length ? good.map(([k, t]) => `${k}: ${t}${have.has(k) ? ' [installed]' : ''}`).join(`\n${' '.repeat(18)}`) : 'None'], ...(h ? [['Required By', list(by)], ['Optional For', list([...have.keys()].filter((n) => p.name in (MORE[n] || {})))]] : []), ['Conflicts With', 'None'], ['Replaces', 'None'], ...(h ? [] : [['Download Size', get.join(' ')]]), ['Installed Size', size.join(' ')], ['Packager', p.name === 'mste' ? 'Unknown Packager' : 'Practice Linux <packages@practice.example>'], ['Build Date', stamped(built)], ...(h ? [['Install Date', stamped(h.at)], ['Install Reason', h.auto ? 'Installed as a dependency for another package' : 'Explicitly installed'], ['Install Script', 'No']] : []), ['Validated By', p.name === 'mste' ? 'None' : h ? 'Signature' : 'SHA-256 Sum  Signature']];
       const wrap = (t) => { // words go to the next line as pacman puts them there, and a list has two blanks between its names
         const names = t.includes('  '), gap = names ? '  ' : ' ';
         let to = 18;
@@ -619,7 +633,7 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
     if (o.S && o.i) { let code = 0; for (const n of rest.length ? rest : offered().map((p) => p.name)) { const p = LIST.get(n.replace(/^(core|extra)\//, '')); if (!p || p.repo === 'local') code = bad(`package '${n}' was not found`); else about(p, null, known(p.name)); } return code; }
     if (o.S && o.l) { offered().filter((p) => !rest.length || rest.includes(p.repo)).sort((a, b) => alphabet(a.repo, b.repo) || alphabet(a.name, b.name)).forEach((p) => { const h = have.get(p.name); io.line(o.q ? p.name : `${c('1;35', p.repo)} ${c(1, p.name)} ${c('1;32', known(p.name))}${h ? c('1;36', ` [installed${h.version === known(p.name) ? '' : `: ${h.version}`}]`) : ''}`); }); return 0; }
     if (o.S && o.g) return +!!rest.length;
-    if (o.S && o.p) { const no = rest.filter((n) => !LIST.has(n) || LIST.get(n).repo === 'local'); if (no.length) return bad(...no.map((n) => `target not found: ${n}`)); [...missing(rest), ...rest].forEach((n) => io.line(`https://mirror.practice.example/${LIST.get(n).repo}/os/x86_64/${archOf(n)}.pkg.tar.zst`)); return 0; }
+    if (o.S && o.p) { const no = rest.filter((n) => !LIST.has(n) || LIST.get(n).repo === 'local'); if (no.length) return bad(...no.map((n) => `target not found: ${n}`)); [...missing(rest), ...rest].forEach((n) => io.line(`https://mirror.practice.example/${LIST.get(n).repo}/os/${inside.MACHINE}/${archOf(n)}.pkg.tar.zst`)); return 0; }
     if (!rest.length && !(o.S && (o.y || o.u || o.c)) && !o.F) return bad('no targets specified (use -h for help)');
     if (inside.sh.uid) return bad('you cannot perform this operation unless you are root.');
     journal(`Running '${['pacman', ...io.args].join(' ')}'`, 'PACMAN');
@@ -802,9 +816,9 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
   const TUX = ['a|        #####', 'a|       #######', 'a|       ##,b|O,a|#,b|O,a|##', 'a|       #,c|#####,a|#', 'a|     ##,b|##,c|###,b|##,a|##', 'a|    #,b|##########,a|##', 'a|   #,b|############,a|##', 'a|   #,b|############,a|###', 'c|  ##,a|#,b|###########,a|##,c|#', 'c|######,a|#,b|#######,a|#,c|######', 'c|#######,a|#,b|#####,a|#,c|#######', 'c|  #####,a|#######,c|#####'];
   async function fetch(io) {
     const [o] = io.opts('l:c:s:v', { logo: 'l', config: 'c', structure: 's', version: 'v', off: 'O' }), fast = io.name === 'fastfetch', p = LIST.get(io.name), m = memory(), c = (code, t) => (io.tty ? T(code, t) : t), title = 33, mins = Math.floor((clock() - inside.BOOT) / 6e4), gib = (k) => `${(k / 1048576).toFixed(2)} GiB`, s = globalThis.screen, cpu = seen('/proc/cpuinfo')?.data.match(/model name\t: (.*)/)?.[1];
-    if (o.v) { io.line(`${io.name} ${short(p.version).split('-')[0]}${fast ? ' (x86_64)' : ''}`); return 0; }
+    if (o.v) { io.line(`${io.name} ${short(p.version).split('-')[0]}${fast ? ' (${inside.MACHINE})' : ''}`); return 0; }
     const me = `${owner(inside.sh.uid)}@${HOST}`, os = (seen('/etc/os-release')?.data.match(/^PRETTY_NAME="?([^"\n]*)/m)?.[1] || 'Linux'), up = [[Math.floor(mins / 1440), 'day'], [Math.floor(mins / 60) % 24, 'hour'], [mins % 60, 'min']].filter(([n]) => n).map(([n, t]) => `${n} ${t}${n > 1 ? 's' : ''}`).join(', ') || 'less than a minute';
-    const rows = [['OS', `${os} x86_64`], ['Kernel', `${fast ? 'Linux ' : ''}${KERNEL}`], ['Uptime', up], ['Packages', `${have.size} (${fast ? 'dpkg), ' + have.size + ' (pacman' : 'pacman'})`], ['Shell', `bash ${LIST.get('bash').version.split('-')[0]}`], ...(s?.width ? [[fast ? 'Display' : 'Resolution', `${Math.round(s.width * (globalThis.devicePixelRatio || 1))}x${Math.round(s.height * (globalThis.devicePixelRatio || 1))}`]] : []), ['DE', 'GNOME'], ['Terminal', 'gnome-terminal'], ['CPU', cpu || 'unknown'], ['Memory', fast ? `${gib(m.used)} / ${gib(RAM)} (${T(32, `${Math.round((100 * m.used) / RAM)}%`)})` : `${Math.round(m.used / 1024)}MiB / ${Math.round(RAM / 1024)}MiB`], ...(fast ? [['Swap', `0 B / ${gib(SWAP)} (${T(32, '0%')})`], ['Disk (/)', '61.00 GiB / 233.75 GiB (26%) - ext4']] : [])];
+    const rows = [['OS', `${os} ${inside.MACHINE}`], ['Kernel', `${fast ? 'Linux ' : ''}${KERNEL}`], ['Uptime', up], ['Packages', `${have.size} (${fast ? 'dpkg), ' + have.size + ' (pacman' : 'pacman'})`], ['Shell', `bash ${LIST.get('bash').version.split('-')[0]}`], ...(s?.width ? [[fast ? 'Display' : 'Resolution', `${Math.round(s.width * (globalThis.devicePixelRatio || 1))}x${Math.round(s.height * (globalThis.devicePixelRatio || 1))}`]] : []), ['DE', 'GNOME'], ['Terminal', 'gnome-terminal'], ['CPU', cpu || 'unknown'], ['Memory', fast ? `${gib(m.used)} / ${gib(RAM)} (${T(32, `${Math.round((100 * m.used) / RAM)}%`)})` : `${Math.round(m.used / 1024)}MiB / ${Math.round(RAM / 1024)}MiB`], ...(fast ? [['Swap', `0 B / ${gib(SWAP)} (${T(32, '0%')})`], ['Disk (/)', '61.00 GiB / 233.75 GiB (26%) - ext4']] : [])];
     const text = [`${c(`1;${title}`, me.split('@')[0])}@${c(`1;${title}`, HOST)}`, '-'.repeat(me.length), ...rows.map(([k, v]) => `${c(`1;${title}`, k)}: ${io.tty ? v : v.replace(/\x1b\[[\d;]*m/g, '')}`), '', ...(io.tty ? [[30, 31, 32, 33, 34, 35, 36, 37], [90, 91, 92, 93, 94, 95, 96, 97]].map((l) => l.map((k) => T(k, '███')).join('')) : [])];
     const logo = o.O || o.l === 'none' ? [] : TUX.map((l) => { let n = 0; const t = l.split(',').map((x) => { const [k, v] = x.split('|'); n += v.length; return c({ a: 90, b: 37, c: 33 }[k], v); }).join(''); return t + ' '.repeat(Math.max(0, 24 - n)); });
     await nap(fast ? 60 : 420); // the older one is a long shell script, and slower

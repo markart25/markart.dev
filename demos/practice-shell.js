@@ -1,6 +1,6 @@
 // demos/practice-shell.js — a small Linux to practise on, for the exercises on
 // /resources/learn-linux/: a shell that runs scripts too, a filesystem of its own, and the
-// commands the guide uses in chapters 01 to 08 and 10. The files are objects in this tab and
+// commands the guide uses in its ten chapters. The files are objects in this tab and
 // nothing more, so nothing you type in it reaches a real computer. The same goes for its processes: jobs
 // really run side by side, and the rest is a machine that was made up, with its services and their journal.
 //
@@ -13,7 +13,7 @@
 //     edit(name, files)  opens mste on that file, and is done when it's closed. files: { read(path), write(path, text) }.
 //                        Without anything it gives mste's version
 //     screen(more)       for top: { size() → [across, down], draw(text), key(ms) → the next one, or null, close() }.
-//                        more: for htop, which reads F keys too, and clicks as @column,row
+//                        more: for htop, which reads F keys too, and clicks as @column,row. And then its other keys, for a phone
 //     width()            how many letters fit on a line
 //     changed()          a process came or went
 //     exit()             the shell was closed, and there will be a new one
@@ -23,11 +23,13 @@
 //                        script: the script it was in, node: the script it was, and did: what happened to packages
 //   sh.stop(), pause()   Ctrl+C and Ctrl+Z. sh.rest(true) while the page is away, sh.end() for good
 //   sh.procs, jobs, made the processes by their number, the jobs there are, and the last ones there were
-//   practiceShell.parts  what is in a file of its own: practice-packages.js, for chapter 08
+//   practiceShell.parts  what is in files of their own: practice-network.js, for chapter 09, and practice-packages.js, for
+//                        chapter 08. The first makes a second machine, which is this function too, with a { name, net } of its own:
+//                        login(…) opens a shell in that one, and serve(…) runs one command
 
 window.practiceShell = (host = {}) => {
   const clock = host.now || Date.now, born = clock(), DAY = 864e5;
-  const ME = 1000, HOME = '/home/mark', HOST = 'practice', KERNEL = '6.12.0';
+  const ME = 1000, HOME = '/home/mark', HOST = host.name || 'practice', FAR = !!host.net, KERNEL = '6.12.0', MACHINE = FAR ? 'aarch64' : 'x86_64'; // FAR: this is the other machine, which nobody sits at
 
   /* ------------------------------------------------------------------
      The filesystem
@@ -133,21 +135,25 @@ ls -lht "$dest_dir" | head -n 6
       group: file('root:x:0:\nwww-data:x:33:\nwheel:x:998:mark\nmark:x:1000:\ndevelopers:x:1001:mark\n', root),
       'host.conf': file('multi on\n', root),
       hostname: file(`${HOST}\n`, root),
-      hosts: file(`127.0.0.1  localhost\n127.0.1.1  ${HOST}\n`, root),
+      hosts: file(`127.0.0.1  localhost\n127.0.1.1  ${HOST}\n\n${FAR ? '192.168.1.42  practice' : '192.168.1.50  pi'}\n`, root),
       'ld.so.conf': file('include /etc/ld.so.conf.d/*.conf\n', root),
       'nsswitch.conf': file('passwd: files\ngroup: files\nhosts: files dns\n', root),
       'os-release': file('NAME="Practice Linux"\nPRETTY_NAME="Practice Linux"\nID=practice\nID_LIKE="debian arch"\n', root),
       passwd: file('root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/bin/nologin\nnobody:x:65534:65534:nobody:/:/usr/bin/nologin\nmark:x:1000:1000:Mark:/home/mark:/bin/bash\n', root),
-      'resolv.conf': file('nameserver 192.0.2.53\n', root),
+      'resolv.conf': file('# the router looks names up for this machine\nnameserver 192.168.1.1\n', root),
       shadow: file('root:!::0:99999:7:::\nmark:!::0:99999:7:::\n', { ...root, mode: 0o600 }),
-      ssh: dir({ ssh_config: conf('for every user of ssh'), 'sshd_config.d': dir({ '10-practice.conf': conf('nothing changed here yet') }, root) }, root),
+      ssh: dir({
+        ssh_config: conf('for every user of ssh. Your own is ~/.ssh/config'),
+        sshd_config: file('# what sshd goes by. It reads this again after: sudo systemctl reload sshd\nInclude /etc/ssh/sshd_config.d/*.conf\n\n#Port 22\n#PermitRootLogin prohibit-password\n#PasswordAuthentication yes\n', root),
+        'sshd_config.d': dir({ [`10-${HOST}.conf`]: file(FAR ? '# two doors, the usual one and another\nPort 22\nPort 2222\n' : '# only with a key\nPasswordAuthentication no\n', root) }, root),
+      }, root),
       sudoers: file('root ALL=(ALL:ALL) ALL\n%wheel ALL=(ALL:ALL) NOPASSWD: ALL\n', { ...root, mode: 0o440 }),
       systemd: dir({
         'journald.conf': conf('the journal'), 'logind.conf': conf('logins'), 'system.conf': conf('systemd itself'),
         system: dir({
           // the script is one directory up from where this looks for it
           'backup.service': file("[Unit]\nDescription=Back up mark's documents\n\n[Service]\nType=oneshot\nUser=mark\nExecStart=/home/mark/bin/backup.sh /home/mark/Documents\n\n[Install]\nWantedBy=multi-user.target\n", root),
-          'multi-user.target.wants': dir({ 'backup.service': link('/etc/systemd/system/backup.service', root), 'crond.service': link('/usr/lib/systemd/system/crond.service', root), 'sshd.service': link('/usr/lib/systemd/system/sshd.service', root) }, root),
+          'multi-user.target.wants': dir({ 'backup.service': link('/etc/systemd/system/backup.service', root), 'crond.service': link('/usr/lib/systemd/system/crond.service', root), 'sshd.service': link('/usr/lib/systemd/system/sshd.service', root), 'systemd-networkd.service': link('/usr/lib/systemd/system/systemd-networkd.service', root) }, root),
           'ssh.service': link('/usr/lib/systemd/system/sshd.service', root),
         }, root),
       }, root),
@@ -176,12 +182,13 @@ ls -lht "$dest_dir" | head -n 6
       bin: dir({}, root),
       lib: dir({
         systemd: dir({
-          systemd: daemon('systemd', 100648), 'systemd-journald': daemon('systemd-journald', 178456), 'systemd-udevd': daemon('systemd-udevd', 1202360),
+          systemd: daemon('systemd', 100648), 'systemd-journald': daemon('systemd-journald', 178456), 'systemd-udevd': daemon('systemd-udevd', 1202360), 'systemd-networkd': daemon('systemd-networkd', 3104880),
           system: dir({
             'crond.service': file('[Unit]\nDescription=Command Scheduler\n\n[Service]\nExecStart=/usr/sbin/crond -n\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n', root),
             'cups.service': file('[Unit]\nDescription=CUPS Scheduler\n\n[Service]\nExecStart=/usr/sbin/cupsd -l\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n', root),
             'sshd.service': file('[Unit]\nDescription=OpenSSH Daemon\nAfter=network.target\n\n[Service]\nType=notify\nExecStart=/usr/sbin/sshd -D\nExecReload=/bin/kill -HUP $MAINPID\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n', root),
             'systemd-journald.service': file('[Unit]\nDescription=Journal Service\n\n[Service]\nExecStart=/usr/lib/systemd/systemd-journald\nRestart=always\n', root),
+            'systemd-networkd.service': file('[Unit]\nDescription=Network Management\n\n[Service]\nExecStart=/usr/lib/systemd/systemd-networkd\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n', root),
             'systemd-udevd.service': file('[Unit]\nDescription=Rule-based Manager for Device Events and Files\n\n[Service]\nExecStart=/usr/lib/systemd/systemd-udevd\nRestart=always\n', root),
           }, root),
         }, root),
@@ -199,6 +206,15 @@ ls -lht "$dest_dir" | head -n 6
       }, { uid: 0, days: 0.1 }),
     }, root),
   }, root);
+  const under = (path) => path.split('/').reduce((n, k) => n.kids.get(k), disk).kids;
+  if (FAR) { // there is little on it, and nothing to back up
+    const home = under('home/mark'), system = under('etc/systemd/system');
+    [...home.keys()].filter((k) => !/^\.(bashrc|profile)$/.test(k)).forEach((k) => home.delete(k));
+    home.set('hello.txt', file(`You made it: this is ${HOST}, the other machine. exit takes you back.\n`, { days: 3 }));
+    system.delete('backup.service');
+    system.get('multi-user.target.wants').kids.delete('backup.service');
+    Object.assign(disk.kids.get('srv'), { uid: ME, gid: ME });
+  }
 
   // Where a path leads. follow: a symlink at its end too. What isn't there comes back without a node,
   // as long as the directory it would be in exists: { dir, name }
@@ -939,24 +955,28 @@ ls -lht "$dest_dir" | head -n 6
   let sh = main, exported = new Set(), alias = new Map(), ran = new Map(); // of the shell whose turn it is, see Jobs
   // What every shell and every script starts with. on: what set -euo pipefail turned on, by letter (P for pipefail)
   const fresh1 = () => ({ code: 0, on: {}, name: '', line: 0, funcs: new Map(), lists: new Map(), fixed: new Set(), calls: [], locals: [], loops: 0, deep: 0, traps: new Map(), pipes: 0, last: 0, jobs: [], plus: null, minus: null, kids: new Map(), read: 0, from: 0, lined: false });
+  function blank(env = FIRST, uid = ME) {
+    Object.assign(sh, fresh1(), { cwd: env.HOME, old: null, uid, umask: 0o022, args: ['bash'], typing: true, stack: [], vars: new Map(Object.entries({ ...env, PS1: '\\u@\\h:\\w\\$ ' })) });
+    exported.clear();
+    Object.keys(env).forEach((k) => exported.add(k));
+  }
   // a new shell knows what ~/.bashrc says and nothing of the one before it
   async function begin() {
     task = top;
     dress(OURS);
     top.frames.splice(0).forEach(gone);
-    Object.assign(sh, fresh1(), { cwd: HOME, old: null, uid: ME, umask: 0o022, args: ['bash'], typing: true, stack: [], vars: new Map(Object.entries({ ...FIRST, PS1: '\\u@\\h:\\w\\$ ' })) });
-    const window1 = terminal();
-    ourShell(['bash']);
-    Object.assign(sh.me, { ppid: window1.pid, lead: true, at: clock() - 3000 });
-    exported.clear();
-    Object.keys(FIRST).forEach((k) => exported.add(k));
-    await settle();
+    blank(guest?.env, guest?.uid);
+    if (FAR && !guest) return;
+    const by = guest?.p || terminal();
+    ourShell([guest ? '-bash' : 'bash']);
+    Object.assign(sh.me, { ppid: by.pid, lead: true, at: clock() - (guest ? 0 : 3000) });
+    await settle(guest);
   }
-  async function settle() { // read ~/.bashrc
+  async function settle(first) { // read ~/.bashrc. first: this shell is the one you log in with, and those read ~/.profile
     alias.clear();
     ran.clear();
-    const was = log.length;
-    try { await lines(read(`${sh.vars.get('HOME')}/.bashrc`), { in: { text: '' }, out: screen, err: wrong }); } catch { /* it was deleted */ }
+    const was = log.length, home = sh.vars.get('HOME'), name = first ? ['.bash_profile', '.profile'].find((n) => seen(`${home}/${n}`)) : '.bashrc';
+    try { await lines(read(`${home}/${name}`), { in: { text: '' }, out: screen, err: wrong }); } catch { /* it was deleted */ }
     log.length = Math.min(log.length, was);
     Object.assign(sh, { code: 0, name: '', line: 0 });
   }
@@ -1135,6 +1155,9 @@ ls -lht "$dest_dir" | head -n 6
     if (sig === 'CONT') { if (p.halt) { p.lost = (p.lost || 0) + clock() - p.halt; p.halt = 0; } if (job) continueJob(job); }
     if (sig !== 'KILL' && sig !== 'STOP') {
       if (p.deaf.has(sig) || does === '') return;
+      const { frames = [] } = p.task || {}, i = frames.indexOf(p);
+      if (i >= 0 && frames.slice(i + 1).some((q) => q.on?.[sig])) return; // what it waits for looks after that itself, and it goes on
+      if (p.on?.[sig]) { p.on[sig](); return; }
       if (p.reload && sig === 'HUP') { p.reload(); return; }
       if (does) { p.hits.push(sig); if (p.wake) later(p.wake); return; }
       if (p.typed && /^(INT|QUIT|TERM|TSTP|TTIN|TTOU)$/.test(sig)) return; // a shell that someone types in takes no notice
@@ -2262,7 +2285,7 @@ ls -lht "$dest_dir" | head -n 6
     if (n.type === 'c') return `character special (${n.dev.replace(', ', '/')})`;
     const d = n.data || '';
     if (!can(n, 4)) return 'regular file, no read permission';
-    if (n.prog) return 'ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 4.4.0, stripped';
+    if (n.prog) return `ELF 64-bit LSB pie executable, ${FAR ? 'ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 3.7.0' : 'x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 4.4.0'}, stripped`;
     if (n.pack) return n.pack.kind === 'deb' ? 'Debian binary package (format 2.0), with control.tar.xz, data compression xz' : 'Zstandard compressed data (v0.8+), Dictionary ID: None';
     if (n.zip) return 'Zip archive data, made by v3.0 UNIX, extract using at least v1.0, compression method=store';
     if (n.gz) return `gzip compressed data, was "${n.gz.was}", last modified: ${new Date(n.gz.at).toUTCString().replace(/^(\w+), 0?(\d+) (\w+) (\d+) (\S+).*/, (all, w, d, m, y, t) => `${w} ${m} ${d.padStart(2)} ${t} ${y}`)}, from Unix, original size modulo 2^32 ${sizeOf(n.gz)}`;
@@ -2567,7 +2590,7 @@ ls -lht "$dest_dir" | head -n 6
       }
     }
     if (!o.c && !o.x && !o.t) throw new Usage("tar: You must specify one of the '-Acdtrux', '--delete' or '--test-label' options\nTry 'tar --help' or 'tar --usage' for more information.\n", 2);
-    if (!o.f) throw new Usage('tar: this practice shell needs the f, with a file name after it\n', 2);
+    if (!o.f || o.f === '-') throw new Usage('tar: this practice shell needs the f, with a file name after it\n', 2);
     const row = (path, n) => (o.t && o.v ? `${rwx(n)} ${owner(n.uid)}/${group(n.gid)} ${String(n.type === '-' ? sizeOf(n) : 0).padStart(Math.max(1, 19 - owner(n.uid).length - group(n.gid).length - 1))} ${((d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`)(new Date(n.at))} ${path}${n.type === 'l' ? ` -> ${n.to}` : ''}` : path);
     if (o.c) {
       if (!rest.length) throw new Usage("tar: Cowardly refusing to create an empty archive\nTry 'tar --help' or 'tar --usage' for more information.\n", 2);
@@ -3186,7 +3209,7 @@ ls -lht "$dest_dir" | head -n 6
     io.line(say(f ? f.slice(1) : '%a %b %e %T %Z %Y'));
   }
   function uname(io) {
-    const [o] = io.opts('asnrvmpio', { all: 'a', 'kernel-name': 's', nodename: 'n', 'kernel-release': 'r', 'kernel-version': 'v', machine: 'm', 'operating-system': 'o' }), all = [['s', 'Linux'], ['n', HOST], ['r', KERNEL], ['v', '#1 SMP PREEMPT_DYNAMIC'], ['m', 'x86_64'], ['o', 'GNU/Linux']];
+    const [o] = io.opts('asnrvmpio', { all: 'a', 'kernel-name': 's', nodename: 'n', 'kernel-release': 'r', 'kernel-version': 'v', machine: 'm', 'operating-system': 'o' }), all = [['s', 'Linux'], ['n', HOST], ['r', KERNEL], ['v', '#1 SMP PREEMPT_DYNAMIC'], ['m', MACHINE], ['o', 'GNU/Linux']];
     io.line(all.filter(([k]) => o.a || o[k] || (!Object.keys(o).length && k === 's')).map(([, v]) => v).join(' '));
   }
   function id(io) {
@@ -3235,7 +3258,7 @@ ls -lht "$dest_dir" | head -n 6
     let opts = '', text = null;
     for (; /^[-+]./.test(args[0] || ''); args.shift()) {
       if (args[0] === '--') { args.shift(); break; }
-      if (args[0] === '--version') { io.line(`GNU bash, version ${BASH} (x86_64-pc-linux-gnu)`); return 0; }
+      if (args[0] === '--version') { io.line(`GNU bash, version ${BASH} (${MACHINE}-${FAR ? 'unknown' : 'pc'}-linux-gnu)`); return 0; }
       if (args[0] === '--help') throw new Usage(manual(io.name), 0);
       if (/^--(norc|noprofile|login|posix)$/.test(args[0])) continue;
       for (const c of args[0].slice(1)) if (c === 'n') how.check = true; else if (c === 'c') how.one = true; else if (c === 'o') { if (args[1] === 'pipefail') how.pipefail = true; else opts += SETS[args[1]] || ''; args.splice(1, 1); } else if (/[exufvC]/.test(c)) opts += c; else if (!/[il]/.test(c)) { io.err(`-${c}: invalid option, or not one this practice shell knows`); return 2; }
@@ -3295,9 +3318,9 @@ ls -lht "$dest_dir" | head -n 6
 
   /* ------------------------------------------------------------------
      The machine: what runs on it besides your shell, how much memory that takes, its services and their
-     journal. It was turned on two and a half hours ago
+     journal. It was turned on two and a half hours ago, and the other one more than three weeks
      ------------------------------------------------------------------ */
-  const BOOT = born - 0.1 * DAY, RAM = 8178892, SWAP = 2097148; // in K
+  const BOOT = born - (FAR ? 23.4 : 0.1) * DAY, RAM = FAR ? 3884936 : 8178892, SWAP = FAR ? 0 : 2097148; // in K
   const SIZES = { bash: [5312, 8404], sh: [3512, 6930], sleep: [1916, 5612], yes: [1884, 5612], ps: [4220, 9916], top: [5508, 10964], mste: [14208, 22140], firefox: [861444, 3128772] }; // memory: what is in use, and what was asked for
   const comm = (p) => p.comm || base(/^\/\S*sh$/.test(p.args[0]) && p.args[1]?.includes('/') ? p.args[1] : p.args[0].replace(/^-/, '')).slice(0, 15); // the short name, as pgrep has it
   const weigh = (p) => { const n = comm(p), h = [...n].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7); return p.size || SIZES[n] || [1800 + h, 5200 + h * 3]; };
@@ -3314,7 +3337,7 @@ ls -lht "$dest_dir" | head -n 6
   function logged(who, pid, text, { pri = 6, unit = '', at = clock(), job = '' } = {}) { // pri: 3 is an error, 6 is only for information. job: what -x has more to say about
     const e = { at, who, pid, text, pri, unit, job };
     journal.push(e);
-    [syslog, /^(sshd|sudo)$/.test(who) && authlog].forEach((n) => { if (n) { n.data += `${entry(e)}${text}\n`; n.at = at; } });
+    [syslog, /^(sshd(-session)?|sudo)$/.test(who) && authlog].forEach((n) => { if (n) { n.data += `${entry(e)}${text}\n`; n.at = at; } });
   }
   let stir = 0; // while someone follows the journal something happens now and then: strangers try passwords on every machine that ssh can reach
   function stirred() {
@@ -3322,7 +3345,7 @@ ls -lht "$dest_dir" | head -n 6
     if (stir) {
       const pid = ++pids, user = ['root', 'admin', 'test', 'ubuntu', 'oracle', 'pi'][pid % 6], from = `203.0.113.${pid % 2 ? 9 : 77} port ${40000 + ((pid * 7919) % 20000)}`, known = user === 'root';
       if (units.get('sshd.service')?.state !== 'active') logged('crond', ++pids, '(root) CMD (run-parts /etc/cron.hourly)', { unit: 'crond.service' });
-      else { logged('sshd', pid, `Failed password for ${known ? '' : 'invalid user '}${user} from ${from} ssh2`, { unit: 'sshd.service' }); logged('sshd', pid, `Connection closed by ${known ? 'authenticating' : 'invalid'} user ${user} ${from} [preauth]`, { unit: 'sshd.service' }); }
+      else { logged('sshd-session', pid, `Failed password for ${known ? '' : 'invalid user '}${user} from ${from} ssh2`, { unit: 'sshd.service' }); logged('sshd-session', pid, `Connection closed by ${known ? 'authenticating' : 'invalid'} user ${user} ${from} [preauth]`, { unit: 'sshd.service' }); }
     }
     stir = clock() + 4000 + Math.random() * 11000;
   }
@@ -3336,9 +3359,11 @@ ls -lht "$dest_dir" | head -n 6
     'systemd-journald': [null, [31240, 50516], ['Journal started'], ['Received SIGTERM from PID 1 (systemd).']],
     'systemd-udevd': [null, [9820, 35308], [], []],
     crond: [null, [3316, 8032], ['(CRON) STARTUP (1.7.2)'], ['(CRON) INFO (Shutting down)']],
+    'systemd-networkd': [null, [10120, 19220], [], []],
     sshd: ['sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups', [7408, 9336], ['Server listening on 0.0.0.0 port 22.', 'Server listening on :: port 22.'], ['Received signal 15; terminating.'], 'Received SIGHUP; restarting.'],
     cupsd: [null, [9212, 18400], [], []],
   };
+  const first = (d) => (typeof d[2] === 'function' ? d[2]() : d[2]); // what it says when it starts
   const parsed = (text) => { const o = {}; let part = ''; for (const l of text.split('\n')) { const s = l.match(/^\[(\w+)\]/), kv = l.match(/^(\w+)\s*=\s*(.*?)\s*$/); if (s) [, part] = s; else if (kv) o[`${part}.${kv[1]}`] = kv[2]; } return o; };
   function unitOf(name) { // by its name, with or without .service, or by another name it has
     const full = /\.(service|target|socket|timer|mount)$/.test(name) ? name : `${name}.service`, path = [MINE, UNITS].map((d) => `${d}/${full}`).find((p) => seen(p, false)), n = path && seen(path, false);
@@ -3350,6 +3375,17 @@ ls -lht "$dest_dir" | head -n 6
   const of = (u, key) => parsed(u.text)[key] || '', about = (u) => of(u, 'Unit.Description') || u.name, wants = (u) => of(u, 'Install.WantedBy'), wanted1 = (u) => `${MINE}/${wants(u)}.wants/${u.name}`;
   const enabled = (u) => (!wants(u) ? 'static' : seen(wanted1(u), false) ? 'enabled' : 'disabled');
   const systemd = (u, text, more) => logged('systemd', 1, text, { unit: u.name, ...more });
+  // a program that nobody types to: a service, or what someone runs over ssh
+  function apart1(argv, io, { pid = ++pids, ppid = 1, uid, cwd, env = {} }) {
+    const job = newJob([], [[argv, true]], false), [p] = job.procs, [own] = job.dress, vars = { ...FIRST, HOME: homeOf(owner(uid)) || '/', USER: owner(uid), LOGNAME: owner(uid), PWD: cwd, TERM: 'dumb', ...env };
+    dropJob(job);
+    procs.delete(p.pid);
+    procs.set(pid, Object.assign(p, { pid, ppid, uid, tty: '?', lead: true }));
+    Object.assign(own, { uid, cwd, old: null, typing: false, umask: 0o022, funcs: new Map(), lists: new Map(), traps: new Map(), vars: new Map(Object.entries(vars)) });
+    job.dress[1] = new Set(Object.keys(vars));
+    later(() => { launch(job, null, ([q]) => as(q, () => start(argv, io, true))); });
+    return job;
+  }
   function up(u, how = {}) { // starts it. A promise of whether that worked
     const at = how.at ?? clock(), [path = '', ...args] = of(u, 'Service.ExecStart').split(/\s+/), once = of(u, 'Service.Type') === 'oneshot', name = base(path), n = path && [path, ...(path.includes('/') ? [] : ['/usr/local/bin', '/usr/bin'].map((b) => `${b}/${path}`))].map((q) => seen(q)).find(Boolean), d = n?.daemon && DAEMONS[n.daemon], uid = idOf('passwd', of(u, 'Service.User') || 'root');
     const pid = how.pid || ++pids, say = (e, text, pri) => logged(e, pid, text, { unit: u.name, at, pri });
@@ -3364,24 +3400,19 @@ ls -lht "$dest_dir" | head -n 6
       return Promise.resolve(!once);
     }
     if (d) {
-      u.p = native(pid, 1, uid, d[0] || [path, ...args], at, { comm: name.slice(0, 15), size: d[1], used: 12 + (pid % 40), lead: true, reload: () => { if (d[4]) { logged(name, pid, d[4], { unit: u.name }); d[2].forEach((t) => logged(name, pid, t, { unit: u.name })); } }, fallen: (sig) => { d[3].forEach((t) => { if (sig === 'TERM') logged(name, pid, t, { unit: u.name }); }); if (sig === 'TERM') over(u, 'exited', 0); else over(u, 'killed', SIG[sig]); } });
-      d[2].forEach((t) => say(name, t));
+      u.p = native(pid, 1, uid, d[0] || [path, ...args], at, { comm: name.slice(0, 15), size: d[1], used: 12 + (pid % 40), lead: true, reload: () => { if (d[4]) { logged(name, pid, d[4], { unit: u.name }); first(d).forEach((t) => logged(name, pid, t, { unit: u.name })); } }, fallen: (sig) => { d[3].forEach((t) => { if (sig === 'TERM') logged(name, pid, t, { unit: u.name }); }); if (sig === 'TERM') over(u, 'exited', 0); else over(u, 'killed', SIG[sig]); } });
+      first(d).forEach((t) => say(name, t));
       systemd(u, `Started ${about(u)}.`, { at, job: 'started' });
       host.changed?.();
       return Promise.resolve(true);
     }
     // anything else is a program or a script, and runs beside the shell. What it prints is for the journal
-    const job = newJob([], [[[path, ...args], true]], false), [p] = job.procs, [own] = job.dress;
-    dropJob(job);
-    procs.delete(p.pid);
-    procs.set(pid, Object.assign(p, { pid, ppid: 1, uid, tty: '?', lead: true }));
     const cwd = of(u, 'Service.WorkingDirectory').replace(/^~$/, homeOf(owner(uid))) || '/', env1 = [...of(u, 'Service.Environment').matchAll(/"(\w+)=([^"]*)"|(\w+)=(\S*)/g)].map((m) => [m[1] || m[3], m[2] ?? m[4]]);
-    Object.assign(own, { uid, cwd, old: null, typing: false, umask: 0o022, funcs: new Map(), lists: new Map(), traps: new Map(), vars: new Map(Object.entries({ ...FIRST, HOME: homeOf(owner(uid)) || '/', USER: owner(uid), LOGNAME: owner(uid), PWD: cwd, TERM: 'dumb', ...Object.fromEntries(env1) })) });
     let half = '';
     const to = { write(s) { const l = (half + s).replace(/\x1b\[[\d;]*m/g, '').split('\n'); half = l.pop(); l.forEach((t) => logged(name.slice(0, 15), pid, t, { unit: u.name })); } };
-    u.p = p;
+    const job = apart1([path, ...args], { in: { text: '' }, out: to, err: to }, { pid, uid, cwd, env: Object.fromEntries(env1) });
+    [u.p] = job.procs;
     if (!once) systemd(u, `Started ${about(u)}.`, { job: 'started' });
-    later(() => { launch(job, null, ([q]) => as(q, () => start([path, ...args], { in: { text: '' }, out: to, err: to }, true))); });
     return new Promise((yes) => { job.over.then(() => anew(() => { if (half) to.write('\n'); yes(over(u, job.sig ? 'killed' : 'exited', job.sig ? SIG[job.sig] : job.code)); })); if (!once) yes(true); });
   }
   function over(u, how, code, at = clock()) { // its process has ended. Gives back whether that was in order
@@ -3421,26 +3452,27 @@ ls -lht "$dest_dir" | head -n 6
     boot(0.7, 'usb 1-2: device descriptor read/64, error -71', { ...kernel, pri: 3 });
     boot(0.9, 'practice: mounted filesystem with ordered data mode', kernel);
     boot(1.2, 'systemd 257 running in system mode');
-    for (const [name, secs, pid] of [['systemd-journald', 1.4, 231], ['systemd-udevd', 1.7, 262], ['crond', 2.2, 418], ['sshd', 2.4, 427], ['backup', 2.6, 439]]) {
+    for (const [name, secs, pid] of [['systemd-journald', 1.4, 231], ['systemd-udevd', 1.7, 262], ['systemd-networkd', 1.8, 287], ['crond', 2.2, 418], ['sshd', 2.4, 427], ['backup', 2.6, 439]].slice(0, FAR ? -1 : 6)) {
       if (name === 'crond') { boot(1.9, 'Mounted /home.'); boot(2, 'Reached target Basic System.'); }
       up(unitOf(name), { at: BOOT + secs * 1000, pid });
     }
     boot(2.8, 'Reached target Multi-User System.');
-    boot(3.1, 'Reached target Graphical Interface.');
+    if (!FAR) boot(3.1, 'Reached target Graphical Interface.');
     boot(3.1, 'Startup finished in 1.203s (kernel) + 1.941s (userspace) = 3.144s.');
+    if (FAR) return;
     signedIn(BOOT + 41e3);
     native(1194, 566, ME, '/usr/lib/firefox/firefox', BOOT + 96e3, { share: 0.021, many: true });
     native(2903, 503, ME, ['python3', '-m', 'http.server', '8000'], BOOT + 49e5, { size: [19844, 28512], used: 210 });
     // and since then
     for (const [mins, who, pid, text, unit, pri] of [
       [27, 'crond', 1630, '(root) CMD (run-parts /etc/cron.hourly)', 'crond'],
-      [49, 'sshd', 2071, 'error: kex_exchange_identification: Connection closed by remote host', 'sshd', 3],
-      [71, 'sshd', 2688, 'Failed password for invalid user admin from 203.0.113.9 port 51122 ssh2', 'sshd'],
-      [71.05, 'sshd', 2688, 'Failed password for invalid user admin from 203.0.113.9 port 51122 ssh2', 'sshd'],
-      [71.1, 'sshd', 2688, 'Connection closed by invalid user admin 203.0.113.9 port 51122 [preauth]', 'sshd'],
+      [49, 'sshd-session', 2071, 'error: kex_exchange_identification: Connection closed by remote host', 'sshd', 3],
+      [71, 'sshd-session', 2688, 'Failed password for invalid user admin from 203.0.113.9 port 51122 ssh2', 'sshd'],
+      [71.05, 'sshd-session', 2688, 'Failed password for invalid user admin from 203.0.113.9 port 51122 ssh2', 'sshd'],
+      [71.1, 'sshd-session', 2688, 'Connection closed by invalid user admin 203.0.113.9 port 51122 [preauth]', 'sshd'],
       [87, 'crond', 3015, '(root) CMD (run-parts /etc/cron.hourly)', 'crond'],
-      [104, 'sshd', 3402, 'Failed password for root from 203.0.113.77 port 40218 ssh2', 'sshd'],
-      [104.1, 'sshd', 3402, 'Connection closed by authenticating user root 203.0.113.77 port 40218 [preauth]', 'sshd'],
+      [104, 'sshd-session', 3402, 'Failed password for root from 203.0.113.77 port 40218 ssh2', 'sshd'],
+      [104.1, 'sshd-session', 3402, 'Connection closed by authenticating user root 203.0.113.77 port 40218 [preauth]', 'sshd'],
       [139, 'sudo', 4120, '    mark : TTY=pts/0 ; PWD=/home/mark ; USER=root ; COMMAND=/usr/bin/id'],
       [139, 'sudo', 4120, 'pam_unix(sudo:session): session opened for user root(uid=0) by mark(uid=1000)'],
       [139, 'sudo', 4120, 'pam_unix(sudo:session): session closed for user root'],
@@ -3465,6 +3497,42 @@ ls -lht "$dest_dir" | head -n 6
     return t;
   }
   let second = false; // whether there has been a shell before this one
+  // Someone on another machine comes in over ssh, when that machine has seen that they may
+  let guest = null; // who is at this one's shell: { p, own, uid, env, over: what to call when that ends }
+  const listener = () => units.get('sshd.service')?.p?.pid || 1, met = (uid, how, pid) => { logged('sshd-session', pid, how, { unit: 'sshd.service' }); logged('sshd-session', pid, `pam_unix(sshd:session): session opened for user ${owner(uid)}(uid=${uid}) by ${owner(uid)}(uid=0)`, { unit: 'sshd.service' }); };
+  const parted = (uid, pid) => logged('sshd-session', pid, `pam_unix(sshd:session): session closed for user ${owner(uid)}`, { unit: 'sshd.service' });
+  async function login({ uid, how, env = {}, sockets = [] }) { // how: the line for the journal. Gives back a promise of its exit code, once the shell is there
+    const size = [9880, 19260], own = native(++pids, listener(), 0, `sshd-session: ${owner(uid)} [priv]`, clock(), { comm: 'sshd-session', size, lead: true, fallen: () => anew(hangUp) });
+    const p = native(++pids, own.pid, uid, `sshd-session: ${owner(uid)}@pts/0`, clock(), { comm: 'sshd-session', size, sockets, fallen: () => anew(hangUp) }), home = homeOf(owner(uid)) || '/';
+    let over;
+    const out = new Promise((yes) => { over = yes; });
+    guest = { p, own, uid, over, at: clock(), from: env.SSH_CONNECTION?.split(' ')[0], env: { ...FIRST, HOME: home, USER: owner(uid), LOGNAME: owner(uid), PWD: home, ...env } };
+    met(uid, how, own.pid);
+    await begin();
+    return { over: out };
+  }
+  async function leaves(code) { // whoever came in is gone again. What they left running in the background goes on
+    const { p, own, uid, over } = guest;
+    guest = null;
+    parted(uid, own.pid);
+    [p, own].forEach((x) => { x.fallen = null; gone(x); });
+    await begin();
+    over(code);
+  }
+  function hangUp() { // the line was cut
+    if (!guest) return;
+    main.jobs.forEach((j) => hitAll(j, 'HUP'));
+    main.stack.length = 0;
+    if (working) die(main.me, 'HUP'); else leaves(255);
+  }
+  // one command from another machine, without a terminal
+  function serve(line, { uid, how, env, io, sockets = [] }) {
+    const size = [9880, 19260], own = native(++pids, listener(), 0, `sshd-session: ${owner(uid)} [priv]`, clock(), { comm: 'sshd-session', size, lead: true }), p = native(++pids, own.pid, uid, `sshd-session: ${owner(uid)}@notty`, clock(), { comm: 'sshd-session', size, sockets });
+    met(uid, how, own.pid);
+    const job = apart1(['bash', '-c', line], io, { ppid: p.pid, uid, cwd: homeOf(owner(uid)) || '/', env }), end = () => { if (!procs.has(own.pid)) return; parted(uid, own.pid); [p, own].forEach(gone); };
+    [p, own].forEach((x) => { x.fallen = () => anew(() => hitAll(job, 'HUP')); });
+    return { over: job.over.then(() => { end(); return job.sig ? 255 : job.code; }), stop: () => { end(); anew(() => hitAll(job, 'HUP')); } };
+  }
   function closed() { // the window is gone, and the shell with it. Its jobs get the same signal
     sh.jobs.forEach((j) => hitAll(j, 'HUP'));
     sh.stack.length = 0;
@@ -4033,7 +4101,7 @@ ls -lht "$dest_dir" | head -n 6
     whatis: [(io, args) => { io.need(args, 1, 'whatis what?'); for (const a of args) if (PROGRAMS[a] && lookUp(a)) io.line(`${`${a} (1)`.padEnd(20)} - ${PROGRAMS[a][1]}`); else { io.fds.err.write(`${a}: nothing appropriate.\n`); io.code = 16; } }, 'display one-line manual page descriptions', 'name...'],
     whereis: [(io, args) => args.forEach((a) => { const hit = lookUp(a); io.line(`${a}:${hit ? ` /usr/bin/${a} /usr/share/man/man1/${a}.1.gz` : ''}`); }), 'locate the binary, source, and manual page files for a command', 'name...'],
     which: [(io, args) => { for (const a of args) { const hit = lookUp(a); if (hit) io.line(hit.path); else { io.fds.err.write(`which: no ${a} in (${sh.vars.get('PATH')})\n`); io.code = 1; } } }, 'shows the full path of commands', 'programname...'],
-    who: [(io) => { const d = new Date(BOOT + 41e3); io.line(`mark     tty1         ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`); }, 'show who is logged on', ''],
+    who: [(io) => { const d = new Date(guest ? guest.at : BOOT + 41e3); if (guest || !FAR) io.line(`${owner(guest?.uid ?? ME).padEnd(8)} ${(guest ? 'pts/0' : 'tty1').padEnd(12)} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}${guest?.from ? ` (${guest.from})` : ''}`); }, 'show who is logged on', ''],
     whoami: [(io) => io.line(owner(sh.uid)), 'print effective user name', ''],
     xargs: [xargs, 'build and execute command lines from standard input', '[OPTION]... COMMAND [INITIAL-ARGS]...', '0:items end with a null, not with a blank|n:use at most this many arguments per command line|I:replace this in the command with what is read'],
     yes: [async (io) => { const l = `${io.args.join(' ') || 'y'}\n`.repeat(100); for (;;) { io.out(l); await breathe(); } }, 'output a string repeatedly until killed', '[STRING]...'],
@@ -4048,8 +4116,8 @@ ls -lht "$dest_dir" | head -n 6
     if (!had) for (Object.assign(p, { share: 0.02, many: true }); ;) await nap(36e5);
   }, 'a web browser', '[URL]', '', true];
   // what else a real computer may have. The parts put in front of this what they know better
-  const LATE = new Set('service dnf rpm zypper yay paru flatpak snap ip ping ss dig host nslookup curl wget ssh scp sftp rsync ssh-keygen ssh-copy-id ufw firewall-cmd traceroute mtr python python3 pip npm crontab mount umount passwd su adduser useradd usermod visudo locale tldr info watch reboot shutdown poweroff getopts mapfile readarray shopt times ulimit complete bind dirs pushd popd screen'.split(' '));
-  const HINTS = [(name) => (/^(dnf|rpm|zypper|yay|paru|flatpak|snap)$/.test(name) ? `${name}: not on this machine. It has apt and pacman\n` : LATE.has(name) && `${name}: not in this practice shell, which has chapters 01 to 08 and 10\n`)], hint = (name, args) => HINTS.map((h) => h(name, args)).find(Boolean);
+  const LATE = new Set('service dnf rpm zypper yay paru flatpak snap sftp pip npm crontab mount umount passwd su adduser useradd usermod visudo locale tldr info watch reboot shutdown poweroff getopts mapfile readarray shopt times ulimit complete bind dirs pushd popd screen'.split(' '));
+  const HINTS = [(name) => (/^(dnf|rpm|zypper|yay|paru|flatpak|snap)$/.test(name) ? `${name}: not on this machine. It has apt and pacman\n` : LATE.has(name) && `${name}: not in this practice shell, which has what the guide uses\n`)], hint = (name, args) => HINTS.map((h) => h(name, args)).find(Boolean);
   function manual(name, page) {
     const p = PROGRAMS[name], how = p ? p[2] : '', opts = (p?.[3] || '').split('|').filter(Boolean).map((l) => { const at = l.indexOf(':'); return [l[0] === ' ' ? l.slice(1, at) : `-${l.slice(0, at)}`, l.slice(at + 1)]; }), w = Math.max(6, ...opts.map(([k]) => k.length + 2));
     if (!p) return `${name} is a builtin of the shell${page ? '. In a real one, help says more about it' : ''}\n`;
@@ -4060,13 +4128,15 @@ ls -lht "$dest_dir" | head -n 6
   const program = (name, size) => { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 99991; return node('-', { data: ELF, prog: name, size: size || (name === 'ls' ? 142312 : 30000 + h) }, { ...root, mode: name === 'sudo' ? 0o4755 : 0o755 }); };
   Object.keys(PROGRAMS).sort().forEach((name) => disk.kids.get('usr').kids.get('bin').kids.set(name, program(name)));
 
-  // chapters 08 and 09 are in files of their own. They get what they need of all this, and may add to it
+  // chapters 09 and 08 are in files of their own. They get what they need of all this, and may add to it
   const parts = (window.practiceShell.parts || []).map((part) => part({
     get host() { return host; }, get sh() { return sh; }, get task() { return task; }, pid: () => inner(task).pid,
     at: (path) => { try { return get(path); } catch (e) { if (!(e instanceof Fail)) throw e; return null; } }, absolute, real: (path) => { try { return walk(path).node && absolute(path); } catch { return null; } }, save: (name, more) => { const w = walk(name); return put(w.dir, w.name, fresh('-', more, 0o666)); },
-    clock, born, DAY, BOOT, HOST, KERNEL, RAM, SWAP, node, file, link, root, ELF, disk, seen, PROGRAMS, HINTS, program, manual, owner, idOf, procs, comm, doing, weigh, spent, ram, memory, loads, since1, ours, send, signal, SIGNALS, kin, tick, away, nap, typed, isFront, stopJob, lookUp, logged, Usage, Fail, Killed, p2, MONTHS, WEEK,
+    clock, born, DAY, BOOT, HOST, KERNEL, MACHINE, RAM, SWAP, node, file, link, root, ELF, disk, seen, PROGRAMS, HINTS, program, manual, owner, idOf, procs, comm, doing, weigh, spent, ram, memory, loads, since1, ours, send, signal, SIGNALS, kin, tick, away, nap, typed, isFront, stopJob, lookUp, logged, Usage, Fail, Killed, More, p2, MONTHS, WEEK,
+    main, get, walk, put, fresh, can, sizeOf, sink, open, homeOf, inner, native, units, DAEMONS, asTop, later, quoted: q, curly, serve, newPid: () => ++pids,
   }));
   updatedb();
+  if (FAR) blank();
   wake();
 
   /* ------------------------------------------------------------------
@@ -4117,7 +4187,7 @@ ls -lht "$dest_dir" | head -n 6
       if (e instanceof Leave || (e instanceof Killed && e.sig !== 'INT')) {
         const was = sh.stack.pop(), code = e.exit;
         sh.jobs.filter(isStopped).forEach((j) => hitAll(j, 'HUP'));
-        if (was) { const { exported: out, bye, ...rest } = was; Object.assign(sh, rest); while (inner(top) !== sh.me) gone(top.frames.pop()); exported.clear(); out.forEach((n) => exported.add(n)); screen.write(e.says ? bye : ''); sh.code = code; } else { screen.write(e.says ? 'exit\n' : ''); host.exit?.(); await begin(); }
+        if (was) { const { exported: out, bye, ...rest } = was; Object.assign(sh, rest); while (inner(top) !== sh.me) gone(top.frames.pop()); exported.clear(); out.forEach((n) => exported.add(n)); screen.write(e.says ? bye : ''); sh.code = code; } else if (guest) { screen.write(e.says ? 'logout\n' : ''); await leaves(code); } else { screen.write(e.says ? 'exit\n' : ''); host.exit?.(); await begin(); }
       } else if (e instanceof Killed) sh.code = 130; else if (e instanceof Drop) sh.code = 1; else if (!(e instanceof Jump || e instanceof Return)) throw e;
     } finally { tick(); working = false; Object.assign(top, { hit: null, idle: true }); }
     tell({ err: wrong });
@@ -4149,11 +4219,11 @@ ls -lht "$dest_dir" | head -n 6
     get vars() { return main.vars; }, alias: OURS[2], HOME,
     streams: { out: screen, err: wrong }, become(uid) { main.uid = uid; main.vars.set('USER', owner(uid)); main.vars.set('LOGNAME', owner(uid)); main.vars.set('HOME', homeOf(owner(uid))); }, // for the check
     look: asTop((path) => { const was = sh.uid; sh.uid = 0; try { return walk(path, false).node || null; } catch { return null; } finally { sh.uid = was; } }), // as root, for the exercises
-    procs, comm, doing, get jobs() { return main.jobs; }, made,
-    stop() { const job = ahead(); if (job) { job.did.push('INT'); hitAll(job, 'INT'); } else if (working) { top.hit = new Killed(main.me, 'INT'); later(() => { if (top.hit) top.no?.(top.hit); }); } }, // Ctrl+C
-    pause() { const job = ahead(); if (job) { job.did.push('TSTP'); hitAll(job, 'TSTP'); } return isStopped(job); }, // Ctrl+Z, and whether that stopped something
-    rest(on) { if (!on) { resting?.go(); resting = null; } else if (!resting) { let go; resting = Object.assign(new Promise((yes) => { go = yes; }), { go }); } }, // while the page is away nothing keeps the processor busy
-    end() { host = {}; tasks.forEach((t) => [...t.frames].forEach((p) => die(p, 'KILL'))); }, // for good
+    procs, comm, doing, get jobs() { return main.jobs; }, made, login, serve, hangUp: asTop(hangUp), get here() { return !!guest; },
+    stop() { const job = ahead(), { far } = (job && inner(job.task)) || {}; if (far) far.stop(); else if (job) { job.did.push('INT'); hitAll(job, 'INT'); } else if (working) { top.hit = new Killed(main.me, 'INT'); later(() => { if (top.hit) top.no?.(top.hit); }); } }, // Ctrl+C
+    pause() { const job = ahead(), { far } = (job && inner(job.task)) || {}; if (far) return far.pause(); if (job) { job.did.push('TSTP'); hitAll(job, 'TSTP'); } return isStopped(job); }, // Ctrl+Z, and whether that stopped something
+    rest(on) { parts.forEach((p) => p?.rest?.(on)); if (!on) { resting?.go(); resting = null; } else if (!resting) { let go; resting = Object.assign(new Promise((yes) => { go = yes; }), { go }); } }, // while the page is away nothing keeps the processor busy
+    end() { parts.forEach((p) => p?.end?.()); host = {}; tasks.forEach((t) => [...t.frames].forEach((p) => die(p, 'KILL'))); }, // for good
     ready: begin(),
   };
 };
