@@ -5,13 +5,13 @@ home server
 
   Docker · Linux · Self-hosted
 
-  A small home lab sitting on a shelf in my flat: an old HP Omen laptop from
-  around 2020, running Linux + Docker, a reverse proxy, and a handful of
-  services I don’t want to pay a cloud bill for. This very site is served
+  A small home lab sitting on a shelf in my flat: an old HP Omen laptop [1]
+  from around 2020, running Linux + Docker, a reverse proxy, and a handful
+  of services I don’t want to pay a cloud bill for. This very site is served
   from it. Cloudflare only handles the DNS: my router forwards ports 80 and
   443 straight to Nginx Proxy Manager on the box.
 
-  markart.dev source [1]
+  markart.dev source [2]
 
   Docker · Docker Compose · nginx · Cloudflare DNS · Linux · GitHub
   Actions · GHCR
@@ -41,10 +41,10 @@ The request path
 What runs on it
 ---------------
   Each service lives in its own Compose file so it can be updated, rolled
-  back, or thrown away without touching the others. labscreen [2] shows how
+  back, or thrown away without touching the others. labscreen [3] shows how
   they’re all doing on a small screen.
 
-  markart.dev [3] (public)  This site. A tiny nginx container serving static
+  markart.dev [4] (public)  This site. A tiny nginx container serving static
                             HTML, rebuilt on every push to main and once
                             every night.
   artyukhov.co.uk (public)  A second domain I own, also served from this
@@ -53,7 +53,7 @@ What runs on it
                             Replaced my previous cloud storage subscription.
   Password manager          A self-hosted password vault, reached through
                             the reverse proxy on a private subdomain.
-  dice-bot [4]              A Discord dice-rolling bot, idling in the
+  dice-bot [5]              A Discord dice-rolling bot, idling in the
                             background 24/7 and burning almost no CPU.
   Nginx Proxy Manager       The front door. Terminates TLS and routes by
                             hostname to the right container, with a UI for
@@ -151,13 +151,14 @@ Where to look
   There isn’t a public homeserver repo — the Compose files reference
   internal paths — but the code for the site you’re reading is all here:
 
-  View markart.dev on GitHub [1]
+  View markart.dev on GitHub [2]
 
 links
 -----
-  [1]  https://github.com/markart25/markart.dev
-  [2]  https://markart.dev/labscreen/
-  [3]  https://markart.dev/markart-dev/
-  [4]  https://markart.dev/dice-bot/
+  [1]  https://markart.dev/devices/#home-server
+  [2]  https://github.com/markart25/markart.dev
+  [3]  https://markart.dev/labscreen/
+  [4]  https://markart.dev/markart-dev/
+  [5]  https://markart.dev/dice-bot/
 
   the front page:  curl markart.dev

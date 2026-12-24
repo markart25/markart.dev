@@ -11,6 +11,7 @@ devices
 HP Envy — main laptop
 ---------------------
   CPU                             Intel Core Ultra 7 155U
+  RAM                             16 GB
   OS                              Arch Linux
   WM                              Hyprland (Lua config), plus vxwm and a
                                   bspwm setup in progress
@@ -29,12 +30,19 @@ MacBook Air A1465
 
 Gaming PC
 ---------
-  OS  Windows — kept around for games and anti-cheat that won’t run on Linux
+  CPU  Intel Core i7
+  RAM  16 GB
+  OS   Windows — kept around for games and anti-cheat that won’t run on
+       Linux
 
 HP Omen — home server
 ---------------------
   Hardware  an older HP Omen laptop from around 2020, sitting on a shelf
             with the lid shut
+  CPU       Intel Core i7-9750H
+  GPU       GTX 1650 Mobile
+  RAM       12 GB
+  Storage   256 GB disk, plus a 4 TB hard drive in an external enclosure
   OS        Debian
   Services  Docker managed with Portainer — Nextcloud, Vaultwarden, Nginx
             Proxy Manager, Cloudflare DDNS, a mail server, the dice bot [3]

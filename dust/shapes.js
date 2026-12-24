@@ -1250,10 +1250,11 @@ window.DustShapes = (() => {
           const a = k < 0.4 ? rnd() * TAU : (upTo(7) + rnd() * 0.45) / 7 * TAU + r * 6;
           dot(...add([Math.cos(a) * r, side() * 0.22 + Math.sin(a) * r, 0.33], TOWER), 1, k < 0.4 ? 1.5 : 1.1, 0.1);
         }],
-        // the home server: lid shut, on its shelf
+        // the home server: lid shut, on its shelf, and beside it the big disk in a box of its own
         [9, () => { piece = named('home-server'); const lid = rnd() < 0.5; dot(...add(shown(0.86, lid ? 0.022 : 0.045, 0.56, 0.6), [-0.4, lid ? 0.662 : 0.612, -0.35]), 0.65, 1, 0.1); }],
-        [5, () => { piece = named('home-server'); dot(...add(shown(1.1, 0.03, 0.64, 0.6), [-0.4, 0.565, -0.35]), 0.3, 0.75, 0.05); }],
-        [3, () => { piece = named('home-server'); const x = rnd() < 0.5 ? -0.82 : 0.02; dot(...strand([x, 0.32, -0.66], [x, 0.55, rnd() < 0.4 ? -0.66 : -0.14], 0.005), 0.3, 1, 0.05); }], // what holds the shelf up
+        [5, () => { piece = named('home-server'); dot(...add(shown(1.3, 0.03, 0.64, 0.6), [-0.5, 0.565, -0.35]), 0.3, 0.75, 0.05); }],
+        [2.6, () => { piece = named('home-server'); const lamp = rnd() < 0.05; dot(...(lamp ? add(ball(0.009, 0.2), [-1.08, 0.62, -0.12]) : add(shown(0.2, 0.08, 0.32, 0.7), [-1.02, 0.62, -0.29])), lamp ? 1 : 0.5, lamp ? 1.8 : 1, 0.1); }],
+        [3, () => { piece = named('home-server'); const x = rnd() < 0.5 ? -0.98 : 0.02; dot(...strand([x, 0.32, -0.66], [x, 0.55, rnd() < 0.4 ? -0.66 : -0.14], 0.005), 0.3, 1, 0.05); }], // what holds the shelf up
         [1, () => { piece = named('home-server'); dot(...add(ball(0.014, 0.2), [-0.05, 0.612, -0.06]), 1, 2, 0.3); }],
         [6, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); dot(Math.cos(a) * r * 1.15, -0.56, Math.sin(a) * r * 0.75 - 0.1, 0.1, 0.3); }],
       ]);

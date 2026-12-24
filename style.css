@@ -102,7 +102,7 @@ html.desk, html.desk body { height: 100%; overflow: hidden; }
 #dust:active { cursor: grabbing; }
 #dust.answers:not(:active) { cursor: pointer; }
 /* what is about the part of the dust you point at: a little wider than its words */
-.is-told { --t: color-mix(in oklab, var(--accent) 15%, transparent); background: var(--t); box-shadow: -0.5rem 0 var(--t), 0.5rem 0 var(--t); }
+.is-told { --t: color-mix(in oklab, var(--accent) 15%, transparent); box-shadow: inset 0 0 0 100vmax var(--t), -0.5rem 0 var(--t), 0.5rem 0 var(--t); } /* over a background of its own as well */
 html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
 /* a strip of it over the page, for a line you tapped further down (bring in dust.js) */
 .brought #dust { --strip: linear-gradient(transparent var(--from), #000 calc(var(--from) + 2rem) calc(var(--to) - 2rem), transparent var(--to)); z-index: 50; clip-path: inset(var(--from) 0 max(0px, 100% - var(--to))); -webkit-mask: var(--strip); mask: var(--strip); animation: brought 0.22s ease-out; }
@@ -494,6 +494,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .mste-ed-row { display: grid; grid-template-columns: var(--gutter, 2ch) 1fr; min-height: 1.5em; padding: 0 var(--pad); white-space: pre; }
 .mste-ed-row > span:empty::before { content: " "; }
 .mste-ed-ln { background: var(--gutter_bg); box-shadow: calc(-1 * var(--pad)) 0 var(--gutter_bg, transparent); color: var(--gutter_fg, var(--muted-soft)); -webkit-user-select: none; user-select: none; }
+.mste-ed-ln.is-told { box-shadow: inset 0 0 0 100vmax var(--t), -0.5rem 0 var(--t); }
 .mste-ed-active .mste-ed-ln { color: var(--gutter_current, var(--s1)); font-weight: 700; }
 .mste-on { background: var(--selection_bg, var(--s6)); color: var(--selection_fg, var(--s0)); }
 .mste-cursor { background: var(--text); color: var(--bg); animation: mste-blink 1.05s steps(1) infinite; }

@@ -483,6 +483,16 @@
     // so Space and Page Down scroll it right away
     if (scroller) { scroller.setAttribute('role', 'region'); scroller.setAttribute('aria-label', el.querySelector('h1')?.textContent.trim() || document.title); }
     if (scroller && (!first || (roomy() && !location.hash))) keysTo(scroller);
+    // the wheel works on the dust beside the page as well. A notch of a mouse glides there, a trackpad does so by itself
+    let goal = 0, turned = 0;
+    if (scroller) addEventListener('wheel', (e) => {
+      if (!roomy() || e.defaultPrevented || e.ctrlKey || e.shiftKey || root.classList.contains('bare') || !e.target.matches?.('#dust, html, body, main, .ws, .doc-toc, .doc-toc *')) return;
+      const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * scroller.clientHeight : e.deltaY, now = performance.now();
+      if (now - turned > 400) goal = scroller.scrollTop;
+      turned = now;
+      goal = Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, goal + dy));
+      scroller.scrollTo({ top: goal, behavior: Math.abs(dy) < 60 || reduceMotion.matches ? 'instant' : 'smooth' });
+    }, { passive: true, signal });
     // the demos put in their first results now: a screen reader would read those out over the page, on shellfish “DANGER, rm -rf”
     const says = el.querySelectorAll('[aria-live="polite"], [role="status"], output'), live = (how) => says.forEach((s) => s.setAttribute('aria-live', how));
     live('off');

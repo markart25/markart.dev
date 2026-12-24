@@ -705,6 +705,7 @@
   addEventListener('pointerup', (e) => { // a finger that scrolls ends in pointercancel
     if (!finger || e.pointerType !== 'touch' || Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 10) return;
     const el = dusty(e);
+    if (told.length) tell();
     tapped = !!el && el !== pointedAt && !e.target.closest('.contrib-cell, .day-pop'); // a day opens its popup, which lights it
     const away = tapped && (!!strip || !inView());
     if (away && e.target.closest('a, button, input, select, textarea, label, summary, canvas, img, [tabindex="0"], .js-copy')) tapped = false; // that does something of its own
@@ -735,20 +736,33 @@
   /* ------------------------------------------------------------------
      A shape is a map of its page as well: point at a part of it and the lines
      about that part are marked, click it and the page goes to the first of them.
-     In projects and research it marks the numbers beside it
+     On the pages in elsewhere, stats included, it goes there by itself once the
+     pointer stays. In projects and research it marks the numbers beside it
      ------------------------------------------------------------------ */
-  let told = [], aim = null, aiming = 0, pressed = [0, 0];
+  let told = [], aim = null, aiming = 0, going = 0, pressed = [0, 0];
   function linesAt(e) {
-    const on = root.classList.contains('desk') && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown'));
+    const desk = root.classList.contains('desk'), on = (desk || inView()) && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk && document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown')));
     const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length).map((el) => ({ el, names: namesOf(el) }));
     const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
     const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
     if (/^\d{4}-/.test(name) && least > 1) return []; // a day is in a month, a weekday, a streak: only what is about that very day
     return about.filter((l) => l.names.length === least).map((l) => l.el);
   }
+  function goTo(lines, always) { // to the middle of the page, unless they are in plain view already
+    const behavior = calm.matches ? 'instant' : 'smooth', page = lines[0].closest('.win-scroll');
+    if (!page) { lines[0].scrollIntoView({ block: 'center', behavior }); return; }
+    const own = root.classList.contains('desk'), top = own ? page.getBoundingClientRect().top : document.getElementById('bar')?.offsetHeight || 0, height = own ? page.clientHeight : innerHeight - top, edge = height * 0.08;
+    const spots = lines.map((el) => el.getBoundingClientRect()), from = spots[0].top - top, all = Math.max(...spots.map((r) => r.bottom)) - spots[0].top, tall = all > height * 0.8 ? spots[0].height : all;
+    if (!always && from >= edge && from + tall <= height - edge) return;
+    (own ? page : document.scrollingElement).scrollBy({ top: from - Math.max(edge, (height - tall) / 2), behavior });
+  }
+  const typing = () => document.activeElement?.matches('input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select');
   function tell(lines = []) {
     clearTimeout(aiming);
+    clearTimeout(going);
     aim = lines[0];
+    const { ws } = document.body.dataset; // stats is in elsewhere as well, but there is a tower for every day there, so it waits longer
+    if (aim?.closest('.win-scroll') && /^(elsewhere|activity)$/.test(ws)) going = setTimeout(() => { if (!typing()) goTo(lines); }, ws === 'activity' ? 500 : 140);
     for (const [els, on] of [[told, false], [lines, true]]) els.forEach((el) => el.classList.toggle('is-told', on));
     told = lines;
     canvas.classList.toggle('answers', !!aim);
@@ -763,13 +777,15 @@
     aiming = setTimeout(tell, 60, lines); // not every part the pointer runs over
   }, { passive: true });
   for (const [on, by] of [[root, 'pointerleave'], [document, 'page']]) on.addEventListener(by, () => { if (aim || told.length) tell(); });
+  addEventListener('wheel', () => clearTimeout(going), { passive: true });
   addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
   addEventListener('click', (e) => {
     if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || root.classList.contains('bare')) return; // the end of a drag
     const lines = linesAt(e);
     if (!lines.length || lines[0].closest('.pv')) return; // a click on a project's shape opens its page (home.js)
     tell(lines);
-    aim.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
+    clearTimeout(going);
+    goTo(lines, true);
   });
 
   /* ------------------------------------------------------------------
