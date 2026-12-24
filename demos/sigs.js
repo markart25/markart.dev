@@ -4,6 +4,7 @@
 // over line for line: round in scientific notation first, read the exponent
 // after rounding, cap the decimals at 12. The starting values are the ones
 // this page already quotes, so the results can be checked against the text.
+// The number you point at, here or in the text, is rounded in the dust too.
 
 (() => {
   const host = document.getElementById('sigs-demo');
@@ -41,6 +42,43 @@
   const kind = (text) => (text.endsWith('%') ? 'percent' : /^\d{13,}$/.test(text) ? 'text' : /[.eE]/.test(text) || !fits(BigInt(text.replace('+', ''))) ? 'float' : 'int');
 
   const whole = (text) => BigInt(text.replace('+', '')).toLocaleString('en-GB'); // any length, digit for digit
+  const valid = (text) => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/.test(text) && Number.isFinite(parseFloat(text));
+
+  /* ---------- the same number in the dust (dust/precise.js), printed the way it says where you point ---------- */
+  const { signal } = window.Desk?.page || {};
+  let at = values[0], column = 2;
+  function ways(text) { // in the CSV, with --digits 3, with --sigs 1 to 6
+    const v = Number(text), is = kind(text);
+    return is === 'float' ? [text, format(v, 3), ...[1, 2, 3, 4, 5, 6].map((n) => format(v, sigDigits(v, n)))] : [text, is === 'int' ? whole(text) : text];
+  }
+  const fitsDust = (text) => ways(text).every((s) => s.length < 23);
+  function show() {
+    const all = ways(at);
+    if (fitsDust(at)) window.Dust?.round?.({ text: at, all, to: all[column < 2 ? column : 1 + Number(slider.value)] ?? all[1] });
+  }
+  // on a phone the dust may be far up the page. As if this line had been tapped: dust.js brings it here and takes it away again
+  const phone = () => !document.documentElement.classList.contains('desk');
+  const tap = (el) => setTimeout(() => {
+    if (!window.Dust?.ok || !phone() || window.Dust.info().asked === 'sigs') return;
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); // else it takes this for one more tap on what the finger was on last
+    el.click();
+  }, 60);
+  let on = null;
+  for (const ev of ['pointermove', 'pointerdown']) document.addEventListener(ev, (e) => { // not pointerover: a new row also slides in under a mouse at rest
+    if (e.target === on) return;
+    on = e.target;
+    const told = on.closest?.('.doc [data-round]'), cell = on.closest?.('#sigs-demo tbody :is(th, td)');
+    if (cell) { at = values[cell.parentElement.sectionRowIndex]; column = Math.min(2, cell.cellIndex); }
+    if (told) { const [text, to] = told.dataset.round.split(' '); window.Dust?.round?.({ text, all: [to], to }); } else if (on.closest?.('#sigs-demo [data-shape]')) show();
+  }, { passive: true, signal });
+  host.addEventListener('focusin', show);
+  { // the two tables further up are the same numbers without the flag and with it
+    const [before, after] = [...document.querySelectorAll('.tn-twin pre')].map((pre) => {
+      pre.innerHTML = pre.innerHTML.replace(/\d+\.\d+/g, '<span data-shape="sigs">$&</span>');
+      return [...pre.querySelectorAll('[data-shape]')];
+    });
+    if (after) before.forEach((el, i) => { for (const one of [el, after[i]]) one.dataset.round = `${after[i].textContent} ${one.textContent}`; });
+  }
 
   function render() {
     const sigs = Number(slider.value);
@@ -50,6 +88,7 @@
     values.forEach((text) => {
       const v = Number(text), is = kind(text), same = is === 'int' ? whole(text) : text;
       const tr = document.createElement('tr');
+      if (!fitsDust(text)) tr.dataset.shape = ''; else if (phone()) tr.dataset.shape = 'sigs'; // a finger taps one row, but for a mouse the demo is one place: a row that comes in under it isn't somewhere else
       const cells = is === 'float'
         ? [text, format(v, 3), format(v, sigDigits(v, sigs)), `${sigDigits(v, sigs)}`]
         : [text, same, same, `${is} column: unchanged`];
@@ -64,20 +103,29 @@
     });
   }
 
-  slider.addEventListener('input', render);
+  slider.addEventListener('input', () => { render(); column = 2; show(); });
+  slider.addEventListener('change', () => tap(slider.closest('.demo-row')));
   add.addEventListener('submit', (e) => {
     e.preventDefault();
     const field = add.querySelector('input');
     const text = field.value.trim();
-    const ok = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?%?$/.test(text) && Number.isFinite(parseFloat(text));
+    const ok = valid(text);
     field.setAttribute('aria-invalid', String(!ok));
     if (!ok) return;
     if (values.includes(text)) values.splice(values.indexOf(text), 1); // seen before: back to the top
     values.unshift(text);
     if (values.length > 9) values.pop();
     field.value = '';
+    if (matchMedia('(pointer: coarse)').matches) field.blur(); // the keyboard would be in the way
     render();
+    [at, column] = [text, 2];
+    show();
+    tap(add);
   });
-  add.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
+  add.addEventListener('input', (e) => {
+    e.target.removeAttribute('aria-invalid');
+    const text = e.target.value.trim();
+    if (valid(text)) { [at, column] = [text, 2]; show(); }
+  });
   render();
 })();

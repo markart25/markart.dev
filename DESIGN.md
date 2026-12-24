@@ -37,6 +37,7 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
 - **What only makes sense with the dust** has the class `for-dust`, a sentence about it or a thing to try with it: without WebGL or JavaScript it is left out.
 - **What you point at, the dust turns into**, on every page (`become` in `dust/dust.js`). `data-shape` on anything names the shape: a logo, the books, the time on a clock; several take turns. A link to another page needs nothing, it shows that page, and one to a tool's list shows its ring. It waits 110 ms, or 260 on something among words, and until the pointer slows down, so what it only crosses changes nothing. When the pointer leaves, what belongs there comes back, also a plot or a hand of cards. Tab does the same, and on a phone a tap, unless what you tap does something of its own. What moves there moves by itself, and holds still with reduced motion.
+- **On `/tennis/` numbers are rounded in the dust** (`dust/precise.js`). Point at one, in the demo, the tables or the text (`data-round="9.996 10.0"`), and first all of it is there, then what is rounded away drops off. The decimal point is a ball too. Click the big one and it bounces as high as a real one would.
 - **On `/shelf/` you can take things down** (`dust/shelf.js`). What a line shows stays while the pointer is on the line or in the dust, and a click on a spine takes that one off the shelf. A click on a book turns its page, Chainsaw Man from right to left, and one beside it puts it back. On a phone it is a tap, or a swipe. The Rust in the book is real code.
 - **A part comes before a page.** Pointing at a link with `data-dust` lights that part if it is in the shape that is there, and otherwise in the shape of the page it goes to, like the MacBook on `/uses/`. `data-shape=""` keeps a link from turning into its page.
 - **A name can say more than which part.** On `/devices/` (`dust/devices.js`) `data-dust="main-laptop arch"` brings the main laptop to the front with Arch's logo on its screen. A shape finds out what is pointed at with `lit()`; a name it knows nothing about changes nothing.
@@ -89,6 +90,8 @@ From a demo:
 - `table`: the hand being played in the terminal's blackjack, and it can be played there: the shoe, your cards and the chips do what the lines of the program do. On `/blackjack-rust/` it has the dealer's turn, the recorded game, or the rule you point at
 - `snake`: the game being played in the terminal, as it is this moment. Without one (`dust snake`) it plays by itself
 - `figlet`: the words you gave it in the terminal
+- glare: while the demo runs, its eye and the one in the dust look round, blink and get angry together
+- tennis: the number you point at, printed the way it says there
 - `letter`: what you are writing in contact. Send it and it goes into its envelope and is off
 
 From the project or the world:

@@ -86,7 +86,7 @@
           <p class="tn-tagline">
             A small flag in someone else’s good tool. I added <span class="tn-flag" data-dust="flag">--sigs</span> to
             <a href="https://github.com/gurgeous/tennis">tennis</a>, Adam Doppelt’s Rust CLI for
-            printing stylish CSV tables — so tiny values stop collapsing to <code>0.000</code>.
+            printing stylish CSV tables — so tiny values stop collapsing to <span data-shape="sigs" data-round="0.0000000234 0.000"><code>0.000</code></span>.
           </p>
 
           <div class="cta-row">
@@ -111,7 +111,7 @@
             aligned, colourised table in your terminal — the ten-times-a-day moment where you want to
             <em>see</em> a CSV without piping it into a spreadsheet. By default, floats print to
             <code>--digits 3</code> (three decimal places), which is fine for money and timings but
-            turns tiny scientific values into a column of <code>0.000</code>s. My PR added
+            turns tiny scientific values into a column of <span data-shape="sigs" data-round="0.0000988 0.000"><code>0.000</code></span>s. My PR added
             <span class="tn-flag">--sigs N</span>, which uses N significant figures to decide how
             many decimals to show for small values while leaving the whole-number part of larger
             values alone.
@@ -168,16 +168,16 @@
 
           <p>
             For values below 1, <span class="tn-flag">--sigs 3</span> keeps three significant figures
-            — <code>0.000123456</code> becomes <code>0.000123</code>, <code>0.0456789</code> becomes
-            <code>0.0457</code>. For bigger values it only trims the decimals, and the whole-number
-            part is never rounded away: <code>12345.678</code> becomes <code>12,346</code>, not
-            <code>12,300</code>. The maintainer wanted it that way, because a table that quietly
-            turns <code>123,456.7</code> into <code>123,500</code> is hiding real data.
+            — <span data-shape="sigs" data-round="0.000123456 0.000123"><code>0.000123456</code> becomes <code>0.000123</code></span>, <span data-shape="sigs" data-round="0.0456789 0.0457"><code>0.0456789</code> becomes
+            <code>0.0457</code></span>. For bigger values it only trims the decimals, and the whole-number
+            part is never rounded away: <span data-shape="sigs" data-round="12345.678 12,346"><code>12345.678</code> becomes <code>12,346</code></span>, not
+            <span data-shape="sigs" data-round="12345.678 12,300"><code>12,300</code></span>. The maintainer wanted it that way, because a table that quietly
+            turns <span data-shape="sigs" data-round="123,456.7 123,500"><code>123,456.7</code> into <code>123,500</code></span> is hiding real data.
           </p>
 
           <p>
-            The one edge case worth knowing: <code>9.996 --sigs 3</code> rounds to <code>10.0</code>
-            (three sig figs after the round-up) rather than <code>10.00</code>. That’s the fix the
+            The one edge case worth knowing: <span data-shape="sigs" data-round="9.996 10.0"><code>9.996 --sigs 3</code> rounds to <code>10.0</code></span>
+            (three sig figs after the round-up) rather than <span data-shape="sigs" data-round="9.996 10.00"><code>10.00</code></span>. That’s the fix the
             maintainer suggested in review — compute the exponent <em>after</em> rounding, not before.
           </p>
 
@@ -189,8 +189,8 @@
           </p>
           <figure class="demo" id="sigs-demo">
             <figcaption class="demo-head"><span><b>live</b> · <span data-cmd>--sigs 3</span></span><span>the same rounding as <code>sig_digits()</code></span></figcaption>
-            <div class="demo-body">
-              <div class="demo-row">
+            <div class="demo-body" data-shape="sigs">
+              <div class="demo-row" data-shape="sigs">
                 <label class="demo-field">--sigs <input type="range" min="1" max="6" step="1" value="3" aria-label="Significant figures"> <output>3</output></label>
               </div>
               <div class="sigs-box" tabindex="0" role="group" aria-label="The same numbers, with and without --sigs"><table class="sigs-table">
@@ -248,14 +248,14 @@
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Tiny values (e.g. <code>0.0000234</code>)</th>
-                <td class="yes">Readable: <code>0.0000234</code></td>
-                <td class="no">Collapse to <code>0.000</code></td>
+                <th scope="row" data-shape="sigs" data-round="0.0000234 0.0000234">Tiny values (e.g. <code>0.0000234</code>)</th>
+                <td class="yes" data-shape="sigs" data-round="0.0000234 0.0000234">Readable: <code>0.0000234</code></td>
+                <td class="no" data-shape="sigs" data-round="0.0000234 0.000">Collapse to <code>0.000</code></td>
               </tr>
               <tr>
-                <th scope="row">Large values (e.g. <code>12345.678</code>)</th>
-                <td>Whole part kept: <code>12,346</code></td>
-                <td><code>12,345.678</code></td>
+                <th scope="row" data-shape="sigs" data-round="12345.678 12345.678">Large values (e.g. <code>12345.678</code>)</th>
+                <td data-shape="sigs" data-round="12345.678 12,346">Whole part kept: <code>12,346</code></td>
+                <td data-shape="sigs" data-round="12345.678 12,345.678"><code>12,345.678</code></td>
               </tr>
               <tr>
                 <th scope="row">Decimal places</th>
@@ -287,7 +287,7 @@
               I opened <a href="https://github.com/gurgeous/tennis/issues/94">issue #94</a> first and
               proposed the idea. The maintainer liked it, suggested the name <code>--sigs</code>, and
               we talked through how big numbers should round. I argued for textbook sig figs
-              (<code>123,500</code>); he preferred leaving the whole part alone (<code>123,457</code>),
+              (<span data-shape="sigs" data-round="123,456.7 123,500"><code>123,500</code></span>); he preferred leaving the whole part alone (<span data-shape="sigs" data-round="123,456.7 123,457"><code>123,457</code></span>),
               and we went with his version. The PR got one review — “looks great, just a couple of
               minor suggestions” — and was squash-merged after I accepted both.
             </p>
@@ -296,12 +296,12 @@
           <ul class="tn-review" aria-label="Review suggestions">
             <li>
               <strong>Round, then measure.</strong> First version computed the exponent before
-              rounding, so <code>9.996 --sigs 3</code> produced <code>10.00</code> (four digits).
+              rounding, so <span data-shape="sigs" data-round="9.996 10.00"><code>9.996 --sigs 3</code> produced <code>10.00</code></span> (four digits).
               The fix: format in scientific notation first, round there, then convert back —
-              giving the correct <code>10.0</code>.
+              giving the correct <span data-shape="sigs" data-round="9.996 10.0"><code>10.0</code></span>.
             </li>
             <li>
-              <strong>Cap decimals at 12.</strong> Without a cap, an input like <code>1e-300</code>
+              <strong>Cap decimals at 12.</strong> Without a cap, an input like <span data-shape="sigs" data-round="1e-300 0.000000000000"><code>1e-300</code></span>
               would produce a cell three hundred characters wide. Twelve is a sensible upper bound
               for anything you’d read on a terminal.
             </li>
@@ -361,12 +361,12 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=31"></script>
-  <script src="/dust/dust.js?v=34"></script>
+  <script src="/dust/shapes.js?v=32"></script>
+  <script src="/dust/dust.js?v=35"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
-  <script src="/demos/sigs.js?v=6"></script>
+  <script src="/demos/sigs.js?v=7"></script>
 </body>
 </html>

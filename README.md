@@ -60,7 +60,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | scaling laws | works out which model is smallest once its weights are sent too, and the plot in the dust goes along; click a ball there to go to where that one wins |
 | P vs NP | solves random 3-SAT, and the search can be walked through branch by branch |
 | anti-fingerprinting | reads your own browser, and shows what is left of that with Firefox's resistFingerprinting on |
-| glare | glare's Rust as WebAssembly; copy the frame as text or save it as a PNG |
+| glare | glare's Rust as WebAssembly, and the eye in the dust does the same; copy the frame as text or save it as a PNG |
 | mste | is mste itself, to type in; recolours one from its config, and plays a recording |
 | blackjack-rust | plays the dealer's turn, and a recording, both on a table in the dust |
 | shellfish | runs any command past its danger rules, and shows what a reply turns into before it is typed |
@@ -69,7 +69,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | labscreen | draws the `--test` pattern on four kinds of panel, and judges a stack; the display in the dust shows both |
 | handheld GPS | has its screen and its button |
 | pico-adblocker | checks a domain against the real blocklist |
-| tennis | rounds numbers with a `--sigs` slider |
+| tennis | rounds numbers with a `--sigs` slider, in the dust as well |
 | home server | shows the machine's uptime, and in the dust a request goes to the service you point at |
 | this site | the dust draws the graph of a formula you type |
 
@@ -108,6 +108,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides
 ├── dust/signals.js       # the handheld GPS under its satellites, and the ad blocker's board
 ├── dust/server.js        # the home server, and a request on its way through it
+├── dust/precise.js       # what has to be exactly on time: glare's eye, the tennis ball, and a number being rounded
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
 ├── dust/now.js           # the hourglass on /now/, and its sand
 ├── dust/shelf.js         # the shelf on /shelf/, and the two books on it to leaf through

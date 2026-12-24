@@ -516,56 +516,6 @@ window.DustShapes = (() => {
         [axes && 6, () => { const v = rnd() < 0.5, line = zero * 2 - 1, k = between(-1.12, 1.12); dot(v ? line : k, -H - 0.16, v ? k : -line, 0.7, 1.2, 0.1); }],
       ]);
     },
-    '/glare/'() {
-      // by the rules of eye.rs in glare: two curves for the lids, 22 spikes out of the pupil, each
-      // with its own length, veins creeping in from the edges, and one glint
-      const lid = (x, s) => { const k = Math.max(0, 1 - (x * x) / 1.21); return s > 0 ? 0.62 * Math.pow(k, 0.72) : -0.5 * Math.pow(k, 0.9); };
-      const iris = (a, r, colour, bright, size, own) => dot(Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(0.5184 - r * r) - 0.2, colour, bright, size, 1, own);
-      const white = (x, y, ...rest) => dot(x, y, Math.sqrt(1.3 - x * x - y * y) * 0.55 - 0.33, ...rest, 2);
-      const spikes = Array.from({ length: 22 }, (_, i) => [i + between(-0.15, 0.15), between(0.45, 1)]);
-      const veins = [];
-      for (let i = 0; i < 20; i++) {
-        let x = (i % 2 ? 1 : -1) * between(0.7, 1.04), y = lid(x, i % 4 < 2 ? 1 : -1) * between(0.05, 0.9);
-        for (let n = 0, long = between(7, 15); n < long && Math.hypot(x, y) > 0.5; n++) {
-          const from = [x, y], a = Math.atan2(-y, -x) + fuzz() * 1.3;
-          x += Math.cos(a) * 0.035; y += Math.sin(a) * 0.035;
-          veins.push([...from, x, y, 1 - n / long]);
-        }
-      }
-      return build([
-        [18, () => {
-          const [n, long] = oneOf(spikes), t = 1 - Math.sqrt(rnd()); // wide at the pupil, thin at the tip
-          piece = named('iris');
-          iris((n + between(-0.36, 0.36) * (1 - t) + Math.sin(n + t * 4) * 0.12) / 22 * TAU, 0.15 + t * long * 0.25, 1, 1.2, 0.2);
-        }],
-        [30, () => {
-          const a = rnd() * TAU, r = Math.sqrt(between(0.0225, 0.176)), f = 0.5 + 0.5 * Math.sin(a * 66 + Math.sin(r * 30) * 2);
-          piece = named('iris');
-          iris(a, r, 0.3 + r * 1.1, 0.4 + f * 0.9, f * 0.2);
-        }],
-        [4, () => { piece = named('pupil'); iris(rnd() * TAU, Math.sqrt(rnd()) * 0.135, 0.8, 0.018, 0.9, -2.8); }],
-        [1, () => { const [x, y] = circle(Math.sqrt(rnd()) * 0.02); piece = named('glint'); dot(x - 0.06, y + 0.1, 0.54, 1, 2.4, 0.4, 2, -1.04); }],
-        [20, () => {
-          let x, y;
-          do {
-            x = between(-1.08, 1.08);
-            y = between(-0.5, 0.62);
-          } while (Math.abs(y) > Math.abs(lid(x, y)) * 0.97);
-          piece = named('white');
-          white(x, y, 0.1, 0.3, 0);
-        }],
-        [5, () => {
-          const [x0, y0, x1, y1, k] = oneOf(veins), t = rnd();
-          piece = named('veins');
-          white(x0 + (x1 - x0) * t + fuzz() * 0.005, y0 + (y1 - y0) * t + fuzz() * 0.005, 0.9, 0.3 + k * 0.45, 0.05);
-        }],
-        [24, () => {
-          const x = between(-1.1, 1.1), s = side(), k = rnd() * rnd() * 0.24;
-          piece = named('lids');
-          dot(x, lid(x, s) + s * k * (1 - x * x * 0.6), 0.2 + k * 0.3, 0.6 + k, 1.35 - k * 4, 0.15, 2);
-        }],
-      ]);
-    },
     '/markfolio/'() {
       // the site as projects/markfolio-2025.png shows it, only its column, and older builds behind it: it was built
       // again every day, in the colours of the wallpaper it had. What would be too small to read is a line
@@ -606,25 +556,6 @@ window.DustShapes = (() => {
           piece = named('page');
           dot(x * s, H * u / 2 + (k - 1.2) * UP - (seen * u / 2 - y) * s, 0.15 - 0.06 * k, c, b * (1.1 - k * 0.16));
         }]),
-      ]);
-    },
-    '/tennis/'() {
-      return build([
-        [66, () => {
-          const p = ball(0.8);
-          const flag = (p[1] - p[0]) * Math.SQRT1_2 > 0.8 - 1.6 * 99 / 10224; // a round patch, as much of the ball as the pull request is of tennis: 99 lines of 10,224, without test data and Cargo.lock
-          piece = named(flag ? 'flag' : 'tool');
-          dot(...p.map((x) => x * (1 + rnd() * rnd() * 0.05)), flag ? 1 : 0.3 + p[1] * 0.3, flag ? 0.9 : 0.35, 0.4);
-        }],
-        [30, () => {
-          const t = rnd() * TAU,
-            a = 0.6,
-            b = 0.2,
-            c = 2 * Math.sqrt(a * b),
-            p = [a * Math.cos(t) + b * Math.cos(3 * t), a * Math.sin(t) - b * Math.sin(3 * t), c * Math.sin(2 * t)],
-            l = Math.hypot(...p) / 0.825;
-          dot(...p.map((x) => x / l + fuzz() * 0.021), 1, 1.7, 0.3);
-        }],
       ]);
     },
     '/unixporn-dots/'() {
@@ -869,6 +800,7 @@ window.DustShapes = (() => {
     print: ['/research/anti-fingerprinting/', 'crowd'],
     server: ['/homeserver/'],
     uses: ['/uses/', 'bspwm', 'waybar', 'polybar', 'launcher', 'notification', 'picom', 'pywal16', 'package', 'cloud'],
+    precise: ['/glare/', '/tennis/', 'sigs'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 

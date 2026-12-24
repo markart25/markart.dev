@@ -179,13 +179,13 @@
           <h2>How it behaves</h2>
           <ul>
             <li data-dust="iris pupil"><strong>Tracking.</strong> The eye snaps towards the pointer quickly, the way a real eye jumps instead of gliding, with a tiny tremor on top.</li>
-            <li><strong>Wandering.</strong> Leave the mouse still for three seconds and it starts looking around by itself. About a third of the time it picks straight ahead, and stares at you.</li>
-            <li data-dust="lids"><strong>Blinking.</strong> A blink takes about a quarter of a second, closing faster than it opens. Now and then it blinks twice.</li>
-            <li data-dust="pupil"><strong>Pupil.</strong> It breathes slowly in and out, and pins down small when the eye is angry.</li>
-            <li data-dust="lids veins"><strong>Rage.</strong> The lids squint, the veins flare, the tremor grows and glitches come more often.</li>
-            <li><strong>Glitches.</strong> Whole rows get torn sideways and stray characters flicker in, changing about 24 times a second.</li>
+            <li data-dust="iris pupil" data-eye="wander"><strong>Wandering.</strong> Leave the mouse still for three seconds and it starts looking around by itself. About a third of the time it picks straight ahead, and stares at you.</li>
+            <li data-dust="lids" data-eye="blink"><strong>Blinking.</strong> A blink takes about a quarter of a second, closing faster than it opens. Now and then it blinks twice.</li>
+            <li data-dust="pupil" data-eye="pupil"><strong>Pupil.</strong> It breathes slowly in and out, and pins down small when the eye is angry.</li>
+            <li data-dust="lids veins" data-eye="rage"><strong>Rage.</strong> The lids squint, the veins flare, the tremor grows and glitches come more often.</li>
+            <li data-dust="lids white veins iris pupil" data-eye="glitch"><strong>Glitches.</strong> Whole rows get torn sideways and stray characters flicker in, changing about 24 times a second.</li>
           </ul>
-          <p class="for-dust">The eye made of dust on this page tracks, wanders and blinks by the same rules.</p>
+          <p class="for-dust">The eye made of dust on this page tracks, wanders, blinks and gets angry by the same rules. While the demo runs, the two blink together.</p>
 
           <h2>Controls</h2>
           <div class="compare-table">
@@ -193,11 +193,11 @@
               <thead><tr><th scope="col">Input</th><th scope="col">What it does</th></tr></thead>
               <tbody>
                 <tr data-dust="iris pupil"><th scope="row">mouse move</th><td>the eye follows the pointer (and wanders when it is idle)</td></tr>
-                <tr data-dust="lids veins pupil"><th scope="row">left hold / <code>r</code></th><td>rage: pupil pins, veins flare, tremor, more glitches</td></tr>
-                <tr data-dust="lids"><th scope="row">right click / <code>b</code> / space</th><td>blink</td></tr>
-                <tr data-dust="pupil"><th scope="row">scroll / <code>+</code> <code>-</code></th><td>dilate / constrict the pupil</td></tr>
+                <tr data-dust="lids veins pupil" data-eye="rage"><th scope="row">left hold / <code>r</code></th><td>rage: pupil pins, veins flare, tremor, more glitches</td></tr>
+                <tr data-dust="lids" data-eye="blink"><th scope="row">right click / <code>b</code> / space</th><td>blink</td></tr>
+                <tr data-dust="pupil" data-eye="pupil"><th scope="row">scroll / <code>+</code> <code>-</code></th><td>dilate / constrict the pupil</td></tr>
                 <tr><th scope="row"><code>c</code></th><td>cycle the palette: crimson, ember, venom, abyss, void</td></tr>
-                <tr><th scope="row"><code>g</code></th><td>glitch burst</td></tr>
+                <tr data-dust="lids white veins iris pupil" data-eye="glitch"><th scope="row"><code>g</code></th><td>glitch burst</td></tr>
                 <tr><th scope="row"><code>h</code></th><td>toggle the status line</td></tr>
                 <tr><th scope="row"><code>q</code> / Esc</th><td>quit</td></tr>
               </tbody>
@@ -266,14 +266,14 @@ cargo run --release -- --palette venom   <span class="cm"># crimson | ember | ve
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=31"></script>
-  <script src="/dust/dust.js?v=34"></script>
+  <script src="/dust/shapes.js?v=32"></script>
+  <script src="/dust/dust.js?v=35"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
-  <script src="/glare/glare.js?v=13"></script>
+  <script src="/glare/glare.js?v=14"></script>
   <script src="/demos/os.js?v=6"></script>
 </body>
 </html>

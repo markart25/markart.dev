@@ -115,6 +115,23 @@
     }
   }
 
+  /* ---------- the eye in the dust (dust/precise.js) is the same one: while this one runs they blink, look round and get angry together ---------- */
+  // How far the lids are, the rage and the glitch aren't exported. They are in EyeState (eye.rs), next to what is, so that is looked up in the memory
+  let spot = -1, tries = 0, pressed = false;
+  function tellDust() {
+    const dust = window.Dust?.eye;
+    if (!dust || (spot < 0 && (t < 0.05 || ++tries > 60))) return;
+    if (!!dust.pressed !== pressed) { pressed = !pressed; held(pressed ? 1 : 0); } // that one is held down
+    const f = new Float32Array(x.memory.buffer), eye = [Math.fround(t), x.glare_yaw(), x.glare_pitch(), x.glare_pupil_size()], is = (i) => eye.every((v, k) => f[i + k] === v);
+    if (spot < 0) {
+      const found = [];
+      for (let i = f.indexOf(eye[0]); i >= 0; i = f.indexOf(eye[0], i + 1)) if (is(i)) found.push(i);
+      if (found.length !== 1) return;
+      [spot] = found;
+    }
+    if (is(spot)) Object.assign(dust, { at: last, yaw: eye[1], pitch: eye[2], pupil: eye[3], lid: f[spot + 4], rage: f[spot + 5], glitch: f[spot + 6] });
+  }
+
   let lastCells = null;
   let raf = 0, onScreen = true, running = !reduce.matches, until = 0; // until: a paused eye moves up to here
   let answers = !running; // still because its visitor asked for less motion, not because it was paused: it moves when they do
@@ -128,6 +145,7 @@
     if (now - drawn < (window.Dust?.info?.().idle ? 24 : 9.5)) return; // about 60 a second on any screen, as in a terminal, and 30 once nobody has touched anything for a while, like the dust
     drawn = now;
     draw();
+    tellDust();
   }
   const kick = () => { if (moving() && !raf) { last = fpsClock = performance.now(); frames = 0; raf = requestAnimationFrame(loop); } };
   function setRunning(on) {
@@ -144,6 +162,7 @@
     answer(0.35);
   };
   canvas.addEventListener('pointermove', look);
+  document.addEventListener('pointermove', (e) => { if (running && onScreen && e.isTrusted && e.target !== canvas && e.pointerType !== 'touch') look(e); }, { signal, passive: true }); // the rest of the page counts too, so both eyes look at the same thing
   canvas.addEventListener('pointerdown', (e) => {
     look(e);
     if (e.button === 2) { x.glare_blink(t); answer(TAKES.blink); }

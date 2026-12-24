@@ -202,8 +202,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  44       shared JS files
-  ~172 KB  home page JS, gzipped
+  45       shared JS files
+  ~171 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

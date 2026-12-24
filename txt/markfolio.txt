@@ -114,7 +114,7 @@ markfolio vs markart.dev
   Theming             Wallpaper palette, baked    Wallpaper palette, applied
                       in at build                 at load
   Who owns the stack  Framework does a lot        I own every line
-  Page weight         ~63 KB JS, gzipped (home    ~172 KB JS, gzipped (home
+  Page weight         ~63 KB JS, gzipped (home    ~171 KB JS, gzipped (home
                       page, nearly all of it      page, hand-rolled)
                       React)
   Dark mode           Followed wallpaper          Dark or light, colours

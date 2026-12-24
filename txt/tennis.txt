@@ -17,7 +17,7 @@ tennis · gurgeous/tennis
   your terminal — the ten-times-a-day moment where you want to see a CSV
   without piping it into a spreadsheet. By default, floats print to --digits
   3 (three decimal places), which is fine for money and timings but turns
-  tiny scientific values into a column of 0.000s. My PR added --sigs N,
+  tiny scientific values into a column of 0.000 s. My PR added --sigs N,
   which uses N significant figures to decide how many decimals to show for
   small values while leaving the whole-number part of larger values alone.
 

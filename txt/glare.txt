@@ -71,8 +71,8 @@ How it behaves
   - Glitches. Whole rows get torn sideways and stray characters flicker in,
     changing about 24 times a second.
 
-  The eye made of dust on this page tracks, wanders and blinks by the same
-  rules.
+  The eye made of dust on this page tracks, wanders, blinks and gets angry
+  by the same rules. While the demo runs, the two blink together.
 
 Controls
 --------
