@@ -79,9 +79,9 @@
 
           <p>
             A real-time emotion classifier for a webcam. OpenCV’s Haar cascades
-            spot a face in each frame; a small PyTorch CNN I trained from scratch then
-            labels the cropped face <strong>happy</strong> or <strong>sad</strong>,
-            and the prediction gets drawn back onto the video as a bounding box with
+            <span data-dust="box intro">spot a face</span> in each frame; a small <span data-shape="cnn">PyTorch CNN</span> I trained from scratch then
+            labels the cropped face <strong data-dust="happy">happy</strong> or <strong data-dust="sad">sad</strong>,
+            and the prediction gets drawn back onto the video as a <span data-dust="box label">bounding box</span> with
             a confidence score.
           </p>
 
@@ -94,10 +94,10 @@
 
           <ul class="pill-row" aria-label="Tech stack">
             <li><a href="/?tool=python#about" title="Everything here made with Python">Python</a></li>
-            <li>PyTorch</li>
-            <li>OpenCV</li>
-            <li>CNN from scratch</li>
-            <li>Haar cascades</li>
+            <li data-shape="pytorch">PyTorch</li>
+            <li data-shape="opencv">OpenCV</li>
+            <li data-shape="cnn">CNN from scratch</li>
+            <li data-dust="box intro">Haar cascades</li>
             <li>CUDA or CPU</li>
           </ul>
 
@@ -107,42 +107,42 @@
             OpenCV or PyTorch — no pre-trained emotion backbones, no bells.
           </p>
           <ol class="fs-pipeline" aria-label="Processing pipeline">
-            <li data-dust="face eyes mouth">capture<span class="fs-pl-note"><code>cv2.<wbr>VideoCapture(0)</code> reads a BGR frame from the webcam</span></li>
+            <li data-dust="skin edge eyes brows mouth">capture<span class="fs-pl-note"><code>cv2.<wbr>VideoCapture(0)</code> reads a BGR frame from the webcam</span></li>
             <li data-dust="box">detect<span class="fs-pl-note">Haar cascade on a greyscale copy returns face bounding boxes</span></li>
-            <li data-dust="face eyes mouth">preprocess<span class="fs-pl-note">crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std 0.5)</span></li>
-            <li data-dust="eyes mouth label">classify<span class="fs-pl-note">CNN forward pass → softmax over 2 classes (happy&nbsp;/&nbsp;sad)</span></li>
+            <li data-shape="cnn" data-dust="input intro">preprocess<span class="fs-pl-note">crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std 0.5)</span></li>
+            <li data-shape="cnn">classify<span class="fs-pl-note">CNN forward pass → softmax over 2 classes (happy&nbsp;/&nbsp;sad)</span></li>
             <li data-dust="box label">overlay<span class="fs-pl-note">draw a green rectangle + label + confidence back onto the frame</span></li>
           </ol>
 
-          <h2>Model architecture</h2>
+          <h2 data-shape="cnn">Model architecture</h2>
           <p>
             The exact network from <code>main.py</code>’s <code>EmotionCNN</code>:
-            four Conv → ReLU → MaxPool blocks, then flatten, one dense layer with
+            <span data-shape="cnn" data-dust="conv1 conv2 conv3 conv4">four Conv → ReLU → MaxPool blocks</span>, then flatten, one dense layer with
             dropout 0.5, and a final linear layer into two classes. That is about 8.8
-            million weights, 96% of them in the dense layer after the flatten.
+            million weights, 96% of them in <span data-shape="cnn" data-dust="flat dense">the dense layer after the flatten</span>.
           </p>
-          <div class="stack-diagram fs-net" aria-label="CNN architecture, input to output">
-            <div class="sd-layer" data-dust="face eyes mouth"><span class="sd-label">input</span><span class="sd-note">3 × 128 × 128 RGB</span></div>
+          <div class="stack-diagram fs-net" aria-label="CNN architecture, input to output" data-shape="cnn">
+            <div class="sd-layer" data-dust="input"><span class="sd-label">input</span><span class="sd-note">3 × 128 × 128 RGB</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">conv2d 3→32 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">32 × 64 × 64</span><span class="sd-note fs-w">0.9k weights</span></div>
+            <div class="sd-layer" data-dust="conv1"><span class="sd-label">conv2d 3→32 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">32 × 64 × 64</span><span class="sd-note fs-w">0.9k weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">conv2d 32→64 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">64 × 32 × 32</span><span class="sd-note fs-w">18k weights</span></div>
+            <div class="sd-layer" data-dust="conv2"><span class="sd-label">conv2d 32→64 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">64 × 32 × 32</span><span class="sd-note fs-w">18k weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" style="--w: 0.8%"><span class="sd-label">conv2d 64→128 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">128 × 16 × 16</span><span class="sd-note fs-w">74k weights</span></div>
+            <div class="sd-layer" style="--w: 0.8%" data-dust="conv3"><span class="sd-label">conv2d 64→128 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">128 × 16 × 16</span><span class="sd-note fs-w">74k weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" style="--w: 3.4%"><span class="sd-label">conv2d 128→256 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">256 × 8 × 8</span><span class="sd-note fs-w">295k weights</span></div>
+            <div class="sd-layer" style="--w: 3.4%" data-dust="conv4"><span class="sd-label">conv2d 128→256 · 3×3 · relu · maxpool 2×2</span><span class="sd-note">256 × 8 × 8</span><span class="sd-note fs-w">295k weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer"><span class="sd-label">flatten</span><span class="sd-note">16,384</span></div>
+            <div class="sd-layer" data-dust="flat"><span class="sd-label">flatten</span><span class="sd-note">16,384</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" style="--w: 95.6%"><span class="sd-label">dense · 512 · relu · dropout 0.5</span><span class="sd-note">512</span><span class="sd-note fs-w">8.4M weights</span></div>
+            <div class="sd-layer" style="--w: 95.6%" data-dust="dense"><span class="sd-label">dense · 512 · relu · dropout 0.5</span><span class="sd-note">512</span><span class="sd-note fs-w">8.4M weights</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" data-dust="label"><span class="sd-label">dense · 2 → softmax</span><span class="sd-note">happy · sad</span><span class="sd-note fs-w">1k weights</span></div>
+            <div class="sd-layer" data-dust="out"><span class="sd-label">dense · 2 → softmax</span><span class="sd-note">happy · sad</span><span class="sd-note fs-w">1k weights</span></div>
           </div>
 
           <h2 id="training">Training</h2>
           <p>
             Images are loaded from a <code>data/</code> folder with one subdirectory
-            per class (<code>data/happy/</code>, <code>data/sad/</code>). The
+            per class (<code data-dust="happy">data/happy/</code>, <code data-dust="sad">data/sad/</code>). The
             training loop runs for <strong>15 epochs</strong> with
             <strong>Adam</strong> at <code>lr=1e-3</code>, cross-entropy loss, a
             batch size of 32, and no augmentation — just resize-to-128 and normalise.
@@ -159,11 +159,11 @@
           <h2>Numbers</h2>
           <ul class="stat-tiles" aria-label="Facts about the project">
             <li data-dust="mouth label"><span class="st-num">2</span><span class="st-lbl">classes (happy, sad)</span></li>
-            <li><span class="st-num">4</span><span class="st-lbl">conv blocks</span></li>
-            <li><span class="st-num">128²</span><span class="st-lbl">input size (RGB)</span></li>
+            <li data-shape="cnn" data-dust="conv1 conv2 conv3 conv4"><span class="st-num">4</span><span class="st-lbl">conv blocks</span></li>
+            <li data-shape="cnn" data-dust="input intro"><span class="st-num">128²</span><span class="st-lbl">input size (RGB)</span></li>
             <li><span class="st-num">15</span><span class="st-lbl">epochs</span></li>
             <li><span class="st-num">32</span><span class="st-lbl">batch size</span></li>
-            <li><span class="st-num">3</span><span class="st-lbl">Python files</span></li>
+            <li data-shape="python"><span class="st-num">3</span><span class="st-lbl">Python files</span></li>
           </ul>
 
           <h2>Honest limits</h2>
@@ -174,20 +174,20 @@
               lightweight. Real faces are messier than that:
             </p>
             <ul>
-              <li data-dust="mouth label"><strong>Two classes only.</strong> Neutral, angry, surprised, tired: every face gets labelled “happy” or “sad”. The webcam loop always shows whichever scores higher, with no confidence cut-off, so it has no way to say “I don’t know”.</li>
-              <li data-dust="box"><strong>The face detector.</strong> Haar cascades are fast but not the most accurate face detector. In difficult lighting a face can be missed before the CNN runs at all.</li>
+              <li data-dust="mouth label"><strong>Two classes only.</strong> <span data-dust="neutral">Neutral</span>, <span data-dust="angry">angry</span>, <span data-dust="surprised">surprised</span>, <span data-dust="tired">tired</span>: every face gets labelled “<span data-dust="happy">happy</span>” or “<span data-dust="sad">sad</span>”. The webcam loop always shows whichever scores higher, with no confidence cut-off, so it has no way to say “I don’t know”.</li>
+              <li data-dust="dark box"><strong>The face detector.</strong> Haar cascades are fast but not the most accurate face detector. In difficult lighting a face can be missed before the CNN runs at all.</li>
               <li><strong>No validation split.</strong> Training uses everything in <code>data/</code>, so only a separate <code>test_accuracy.py</code> run on <code>test_data/</code> shows how it does on faces it hasn’t seen.</li>
-              <li><strong>Bias.</strong> It only knows the faces in its training folder. If those lean towards some skin tones or ages, so will its accuracy, and nothing in the code checks for that.</li>
+              <li data-dust="face"><strong>Bias.</strong> It only knows the faces in its training folder. If those lean towards some skin tones or ages, so will its accuracy, and nothing in the code checks for that.</li>
               <li data-dust="mouth"><strong>Emotion ≠ expression.</strong> Even a perfect classifier only reads the face. Inferring how someone <em>feels</em> from a smile is a much bigger claim than this model is making.</li>
             </ul>
           </div>
 
           <h2>Install &amp; run</h2>
           <p>
-            Full setup — cloning the repo, pip installing <code>torch</code>,
-            <code>torchvision</code>, <code>opencv-python</code>, <code>pillow</code>
-            and <code>numpy</code>, training on your own <code>data/happy</code> and
-            <code>data/sad</code> folders, and running the live webcam — lives in
+            Full setup — cloning the repo, pip installing <code data-shape="pytorch">torch</code>,
+            <code>torchvision</code>, <code data-shape="opencv">opencv-python</code>, <code>pillow</code>
+            and <code>numpy</code>, training on your own <code data-dust="happy">data/happy</code> and
+            <code data-dust="sad">data/sad</code> folders, and running the live webcam — lives in
             the README on GitHub.
           </p>
           <div class="cta-row">
@@ -205,12 +205,13 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=19"></script>
-  <script src="/dust/dust.js?v=21"></script>
+  <script src="/dust/shapes.js?v=20"></script>
+  <script src="/dust/dust.js?v=22"></script>
   <script src="/desk.js?v=47"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
+  <script src="/demos/layers.js?v=1"></script>
 </body>
 </html>

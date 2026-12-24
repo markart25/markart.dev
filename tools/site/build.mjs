@@ -168,7 +168,7 @@ for (const set of readdirSync(base).sort()) {
       group = 'British Informatics Olympiad'; title = `${m[1]}, question ${m[2]}(${m[3].toLowerCase()})`;
     }
     const lang = { py: 'Python', rs: 'Rust', cpp: 'C++', c: 'C' }[file.split('.').pop()] || file.split('.').pop();
-    solutions.push({ group, title, link, lang, file: `${set}/${file}`, lines: src.split('\n').filter((l) => l.trim()).length, bytes: Buffer.byteLength(src) });
+    solutions.push({ group, title, link, lang, file: `${set}/${file}`, lines: src.split('\n').filter((l) => l.trim()).length, bytes: Buffer.byteLength(src), code: src.trimEnd().split('\n').flatMap((l) => (l.trim() ? [l.length - l.trimStart().length, l.trimEnd().length] : [0, 0])) }); // code: where each line of it begins and ends, for its piece of the cube in the dust
   }
 }
 write('solutions/index.json', JSON.stringify(solutions));

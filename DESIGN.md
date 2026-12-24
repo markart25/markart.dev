@@ -60,7 +60,8 @@ From the page:
 
 - shelf: the titles on it, and what you point at comes forward
 - now: a layer of sand for each thing on it
-- solutions: a piece of the cube for each
+- solutions: a piece of the cube for each, with its own code on it (`dust/cube.js`). Click a piece and its code opens
+- facial-sentiment: the network is drawn from its table of layers, and is there while you read that (`demos/layers.js`). The face pulls the faces a line names, like `data-dust="surprised"` (`dust/faces.js`)
 - agent-debate: a strand for each statement in the debate
 - prompt-expander: a dash for each word of the prompt
 

@@ -324,10 +324,10 @@
      The shape: where it goes in the window, and how big
      ------------------------------------------------------------------ */
   const WORDS = new Set(['hello', 'contact', '/start/']); // drawn to fit the room, with the wallpaper across the whole window
-  const SOLID = { surface: 1, '/handheld-gps/': 1, '/tennis/': 2, '/dice-bot/': 3, '/solutions/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
+  const SOLID = { surface: 1, '/handheld-gps/': 1, '/tennis/': 2, '/dice-bot/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const SIZE = { '/pico-adblocker/': 1.2, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
   const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
@@ -1096,7 +1096,6 @@
   const terrain = sway(0.55, 0, 0.45, 0.13);
   let globe = 0; // the one on /handheld-gps/, see STEP
   const PATCH = [Math.PI / 4, Math.PI / 2], tumbled = [...PATCH]; // the tennis ball, turned so that the pull request's patch is in front
-  let cube = 0.7; // the puzzle cube on /solutions/
   let crowded = false; // the n-body shape is the demo's own bodies now
   const TURN = {
     activity: terrain,
@@ -1120,7 +1119,6 @@
     '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
     '/devices/': sway(0.24, -0.3, 0.28, 0.2),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
-    '/solutions/': () => mul(rx(0.52), ry(cube)),
     '/resources/': sway(0.38, 0, 0.35, 0.2),
     '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),
   };
@@ -1151,24 +1149,14 @@
     '/handheld-gps/'(dt, still) { // goes round and round. At -1 the summit is a little right of the middle, so the pin is seen from the side
       if (!still) globe += lit.includes('summit') ? shortest(globe, -1) * eased(dt, 2.5) : dt * 0.12;
     },
-    '/solutions/'(dt, still) { // the piece of the solution you point at comes to the front
-      const n = lit.length === 1 && lit[0].match(/^piece-(\d+)$/);
-      if (n) cube += shortest(cube, n[1] / -8 * TAU - (n[1] > 15 ? quarter(T) : 0)) * (still ? 1 : eased(dt, 2.5)); // the top layer has turned meanwhile
-      else if (!still) cube += dt * 0.14;
-    },
     '/tennis/'(dt, still) {
       if (!still) for (let i = 0; i < 2; i++) tumbled[i] += lit.includes('flag') ? shortest(tumbled[i], PATCH[i]) * eased(dt, 2.5) : dt * [0.35, 0.5][i];
     },
   };
-  const quarter = (t) => { const k = (t / 2.2) % 1, e = k < 0.45 ? 0 : Math.min(1, (k - 0.45) / 0.4); return (Math.floor(t / 2.2) + e * e * (3 - 2 * e)) * Math.PI / 2; };
-  let smiles = true;
-  const AWAY = [1, 0, 0, 0, 1, 0, 0, 26, 1]; // far above the window
   const PART = {
     '/vibe/': () => { const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000; return [rz(-(d.getMinutes() + s / 60) / 60 * TAU), rz(-s / 60 * TAU), rz(-(d.getHours() % 12 + d.getMinutes() / 60) / 12 * TAU)]; }, // the clock's hands
     '/glare/': () => { const lid = [1, 0, 0, 0, eye.open, 0, 0, 0, 1]; return [mul(lid, mul(ry(eye.at[0] * 0.62), rx(-eye.at[1] * 0.5))), lid]; }, // it watches the pointer, and blinks
-    '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7 + 0.5) * 3)), up = s > 0; if (up !== smiles) { smiles = up; jump = 1; } return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.4, 1], up ? STILL : AWAY, up ? AWAY : STILL]; }, // happy, sad, and the word for it
     '/handheld-gps/': (t) => [mul(rx(0.9), ry(t * 0.45)), mul(rx(-0.7), mul(rz(0.5), ry(-t * 0.36)))],
-    '/solutions/': (t) => [ry(quarter(t))],
     '/unixporn-dots/': () => (pointedAt?.dataset.merged === undefined ? [] : [[0.483, 0, 0, 0, 0.483, 0, 0, 0, -0.5]]), // the picture goes to its place in the gallery
     '/pico-adblocker/': () => [falling(true), falling(false), ledOn() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };

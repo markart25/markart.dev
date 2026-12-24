@@ -748,33 +748,6 @@ window.DustShapes = (() => {
         }],
       ]);
     },
-    '/facial-sentiment/'() {
-      const label = (s, w, group) => { const p = word(s, w, '800 200px "JetBrains Mono"', 0); return () => { const [x, y] = p(); piece = named('label'); dot(x, 0.94 + y, 0.35, 1, 1.3, 0.1, group); }; };
-      return build([
-        [4.5, label('happy', 0.5, 2)], // one of them is out of sight (PART in dust.js)
-        [2.7, label('sad', 0.3, 7)],
-        [54, () => {
-          const p = ball(0.8), y = p[1] * 1.06, n = Math.round((y + 1) * 13) % 2;
-          piece = named('face');
-          dot(p[0] * 0.86, y, p[2] * (p[2] < 0 && rnd() < 0.6 ? -0.8 : 0.8), 0.35 + y * 0.4, n ? 0.95 : 0.4, n ? 0.12 : 0); // more of it in front
-        }],
-        [7, () => {
-          const [x, y] = circle(Math.sqrt(rnd()));
-          piece = named('eyes');
-          dot(side() * 0.25 + x * 0.058, 0.2 + y * 0.092, 0.6, 0.95, 0.9, 0.2);
-        }],
-        [6, () => {
-          const x = between(-1, 1);
-          piece = named('mouth');
-          dot(x * 0.34, x * x * 0.2 - 0.32 + fuzz() * 0.026, 0.58 - x * x * 0.1, 1, 1.3, 0.3, 1);
-        }],
-        [16, () => {
-          const k = rnd() * 0.34, h = rnd() < 0.5;
-          piece = named('box');
-          dot(side() * (0.86 - (h ? k : 0)) + fuzz() * 0.006, side() * (0.98 - (h ? 0 : k)) + fuzz() * 0.006, 0.35, 0.7, 1.5, 0.2);
-        }],
-      ]);
-    },
     '/handheld-gps/'() {
       const sat = (g, t, ph) => () => { // a box between two wings of three solar panels
         const k = rnd(), c = Math.cos(ph), s = Math.sin(ph), put = (out, up, along, bright) => dot(c * (1.08 + out) - s * along, up, s * (1.08 + out) + c * along, t, bright, 0.05, g);
@@ -1201,25 +1174,6 @@ window.DustShapes = (() => {
         [6, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); dot(Math.cos(a) * r * 1.15, -0.56, Math.sin(a) * r * 0.75 - 0.1, 0.1, 0.3); }],
       ]);
     },
-    // a puzzle cube, its top layer turning. A piece of it for each solution on the page: eight round
-    // the middle layer, then the bottom one, then the top
-    '/solutions/'() {
-      const s = 0.42, colours = [0.05, 0.3, 0.52, 0.76, 1, 0.42];
-      return build([
-        [92, () => {
-          const f = upTo(6), axis = f % 3, u = upTo(3) - 1, v = upTo(3) - 1;
-          const edge = rnd() < 0.2, half = s * 0.44;
-          let a = between(-half, half), b = between(-half, half);
-          if (edge) { if (rnd() < 0.5) a = side() * half; else b = side() * half; }
-          const p = [0, 0, 0];
-          p[axis] = (f < 3 ? 1 : -1) * s * 1.5; p[(axis + 1) % 3] = u * s + a; p[(axis + 2) % 3] = v * s + b;
-          const c = (u * 2 + v * 5 + f * 3 + 20) % 7 < 2 ? colours[(f + 2) % 6] : colours[f];
-          const [x, y, z] = p.map((q) => Math.sign(Math.round(q / s)));
-          if (x || z) piece = named(`piece-${(3 - y) % 3 * 8 + Math.round(Math.atan2(x, z) / TAU * 8 + 8) % 8}`);
-          dot(...p, c, edge ? 1.4 : 0.7, edge ? 0.2 : 0.45, p[1] > s * 0.5 ? 1 : 0);
-        }],
-      ]);
-    },
     // an open book, and over it the three things on the page: each a small copy of the shape on its own page, in the colour it has in the list
     '/resources/'() {
       const small = (name, left, up, wide, colour) => (x, y, z, bright, shift = 0) => { piece = named(name); dot(left + x * wide, up + y * wide, z * wide, colour + shift, bright, 0.1); };
@@ -1340,6 +1294,8 @@ window.DustShapes = (() => {
     gear: ['drone', 'esp32'],
     terminal: ['snake', 'figlet', 'heap'],
     now: ['/now/'],
+    faces: ['/facial-sentiment/', 'cnn'],
+    cube: ['/solutions/'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 

@@ -109,6 +109,8 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/shelf.js         # the shelf on /shelf/, and the two books on it to leaf through
 ├── dust/contact.js       # the letter you write in contact, and the front of an envelope
 ├── dust/picture.js       # a wallpaper as a picture, a dot for every pixel, and its colours in heaps
+├── dust/faces.js         # the face on /facial-sentiment/, and the network that reads it
+├── dust/cube.js          # the cube on /solutions/, made of the solutions
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications
@@ -220,7 +222,7 @@ The logos are the projects' and companies' own, as [Simple Icons](https://simple
 
 ### Small things
 
-- **A solution:** drop the file in `solutions/files/<set>/`. Its name says what it is: `day3p2.py`, `4A.py` (Codeforces), `CSES1635.py`, `BIO2026-1A.py`. `/solutions/` lists it after the next site build. Puzzle inputs don't go in.
+- **A solution:** drop the file in `solutions/files/<set>/`. Its name says what it is: `day3p2.py`, `4A.py` (Codeforces), `CSES1635.py`, `BIO2026-1A.py`. `/solutions/` lists it after the next site build, and the cube there gets a piece for it. Puzzle inputs don't go in.
 - **A fortune:** add `[line, page]` to `FORTUNES` in `term.js`. Keep them real lines from the site.
 - **A script on one page:** pages open and close without a reload, so anything that keeps running (a timer, a listener on `document`, an animation) has to stop when its page closes. Pass `window.Desk?.page?.signal` to `addEventListener`, or check it in the loop.
 - **A script that fetches from a new address:** add the address to the `Content-Security-Policy` line in `nginx.conf`. It works locally without that, but the build stops.
@@ -264,7 +266,7 @@ Two numbers are not only in the HTML: `demos/plot.js` in `term.js`, `desk.js` an
 | `updated.json` | the day each page's `<article>` last changed in git, shown in its footer |
 | `sitemap.xml` | only the dates in it. The script says so if a page is missing |
 | `txt/` | every page as plain text, for `curl`, `wget` and `httpie` |
-| `solutions/index.json` | one row per file in `solutions/files/` |
+| `solutions/index.json` | one row per file in `solutions/files/`, with where each line begins and ends, for the cube in the dust |
 | `docker/walls.conf` | which wallpaper a link preview gets, and which scripts written in a page may run, for nginx |
 | `deploy.json` | the commit being built, shown on `/homeserver/`. Not committed |
 

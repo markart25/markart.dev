@@ -602,7 +602,7 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
       const pick = mini(path), m = TURN[path]?.(0);
       const get = () => {
         const [x, y, z, colour, bright, size, group, own] = pick();
-        if (group === 9 || (path === '/pico-adblocker/' && group) || group === 7 && path === '/facial-sentiment/') return null; // loose dust, and what is only sometimes there
+        if (group === 9 || (path === '/pico-adblocker/' && group) || Math.abs(y) > 3) return null; // loose dust, and what is only sometimes there or out of sight
         return [m ? [0, 1, 2].map((r) => m[r] * x + m[3 + r] * y + m[6 + r] * z) : [x, y, z], colour, bright, size, own];
       };
       let mid = null, by = 0;
