@@ -53,6 +53,7 @@ What a script can ask for:
 | `Dust.peek(url, sorted)` | another wallpaper than this tab's in its picture, until `Dust.peek()` or another page. `sorted`: with its colours fallen out of it, into heaps |
 | `Dust.roll()` `Dust.drop()` `Dust.peek()` | the die, the ad blocker's board and the wallpapers page |
 | `Dust.thrown` | what the coin and the other dice land on: `{ shape: 'coin', came: 'head' }` |
+| `Dust.print` `Dust.paid` | what two demos hand to their shapes: a number for each answer of the browser, and over how long a text the weights are spread |
 | `Desk.tip(text, event)` | a small label beside the pointer that goes along with it, until `Desk.tip()`: which day, which part. Screen readers don't hear it, so it only says what the page says as well |
 
 ### Shapes built from something real
@@ -78,7 +79,8 @@ From a demo:
 - P vs NP: the tree is a search it made
 - n-body: the galaxy turns into its bodies
 - Shannon: the funnel ends as narrow as the text you typed got
-- anti-fingerprinting: the print takes its breaks from your browser's own values
+- anti-fingerprinting: two ridges for each of your browser's answers, with breaks that come from it. An answer that everyone gives closes its two (`dust/print.js`)
+- scaling laws: point at the demo and every model goes up by its weights, with a ring round the smallest. Click one and the slider goes to where it is the smallest (`dust/scaling.js`)
 - mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
 - learn-linux: the tree grows with the directories you make in its practice shell, and the way to the one you are in is lit
 - handheld-gps: the display says what the one on the page says, in the same colour, and its button is that button too. Without a fix there is no pin

@@ -210,7 +210,7 @@ window.DustShapes = (() => {
   const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
   /* ---------- the wallpaper behind the words, bright parts nearer than dark ones. As a picture it is in picture.js ---------- */
-  let wall = null, land = null, days = [], shelf = [], doing = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null, picture = null, said = null;
+  let wall = null, land = null, days = [], shelf = [], doing = [], tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null, picture = null, said = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // It fills the window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim, z, clear) {
@@ -798,43 +798,6 @@ window.DustShapes = (() => {
         }],
       ]);
     },
-    '/research/anti-fingerprinting/'() {
-      const p = ink(
-        1.26,
-        1.7,
-        (g, W, H) => {
-          g.lineWidth = 17;
-          g.lineCap = 'round';
-          g.beginPath();
-          g.ellipse(W / 2, H / 2, W * 0.49, H * 0.49, 0, 0, 7);
-          g.clip();
-          for (let i = 0; i < 17; i++) {
-            g.strokeStyle = tint(i / 17, 1.1);
-            const r = 20 + i * 36;
-            // on the page itself its breaks come from what this browser reports, two ridges to a row
-            const h = print?.[i >> 1], bits = (n) => ((h >>> (n + (i % 2) * 9)) & 7) / 7;
-            g.setLineDash(h !== undefined ? [60 + bits(0) * 220 + i * 9, 24, 34 + bits(3) * 150, 24 + bits(6) * 20] : i % 3 ? [210 + i * 22, 26] : [120 + i * 16, 30, 60, 24]);
-            g.lineDashOffset = h !== undefined ? (h >>> 18) % 300 : 0;
-            g.beginPath();
-            g.ellipse(W / 2, H * 0.47, r * 0.78, r, 0, Math.PI, TAU);
-            g.lineTo(W / 2 + r * 0.78 + i * 3, H * 1.1);
-            g.stroke();
-            g.beginPath();
-            g.moveTo(W / 2 - r * 0.78, H * 0.47);
-            g.bezierCurveTo(W / 2 - r * 0.79, H * 0.68, W / 2 - r * 0.76 - 8, H * 0.86, W / 2 - r * 0.7 - 22, H * 1.05);
-            g.stroke();
-          }
-        },
-        900,
-      );
-      return build([
-        [96, () => {
-          const [x, y, t, b] = p();
-          piece = named(`ridge-${Math.round(t * 17) >> 1}`);
-          dot(x, y, 0.34 - x * x * 0.6 - y * y * 0.28 + fuzz() * 0.015, t, b, 0.15);
-        }],
-      ]);
-    },
     '/research/tiny-lm/'() {
       // the table on the page: a column for each layer and a ball for each question, bigger the
       // further its probe got from always guessing (0) to always right (1)
@@ -858,38 +821,6 @@ window.DustShapes = (() => {
       LAYERS.forEach((l) => group(shape, l, READ.map((_, q) => `${l}-${q + 1}`)));
       READ.forEach((_, q) => group(shape, `question-${q + 1}`, LAYERS.map((l) => `${l}-${q + 1}`)));
       return shape;
-    },
-    '/research/scaling-laws/'() {
-      const WIDTHS = ['16', '32', '64', '128'], D = [
-        [15024, 3.81],
-        [48480, 3.63],
-        [170688, 3.56],
-        [636288, 3.15],
-      ].map(([n, b]) => [Math.log10(n) - 4.99, (b - 3.48) / 0.55, 0]);
-      return build([
-        [30, () => {
-          const i = upTo(4);
-          piece = named(WIDTHS[i]);
-          dot(...add(ball(0.075, 0.4), D[i]), 1, 1.5, 0.2);
-        }],
-        [20, () => {
-          const i = upTo(3);
-          piece = named(`step-${i + 1}`);
-          dot(...strand(D[i], D[i + 1], 0.01), 0.75, 1.4, 0.15);
-        }],
-        [14, () => {
-          const i = upTo(4), c = D[i];
-          piece = named(WIDTHS[i]);
-          dot(c[0] + fuzz() * 0.004, between(-0.78, c[1]), fuzz() * 0.004, 0.5, 0.8);
-        }],
-        [14, () => dot(...strand([-1, -0.78, 0], rnd() < 0.5 ? [1.05, -0.78, 0] : [-1, 0.82, 0], 0.005), 0.6, 1.2, 0.1)],
-        [18, () => {
-          const v = rnd() < 0.5,
-            a = upTo(13) / 6 - 1,
-            b = between(-1, 1);
-          dot(v ? a : b, -0.79, (v ? b : a) * 0.6, 0.2, 0.5);
-        }],
-      ]);
     },
     '/research/p-vs-np/'() {
       if (tree) return searched(tree);
@@ -1082,6 +1013,8 @@ window.DustShapes = (() => {
     drift: ['404'],
     elsewhere: ['elsewhere'],
     signals: ['/handheld-gps/', '/pico-adblocker/'],
+    scaling: ['/research/scaling-laws/'],
+    print: ['/research/anti-fingerprinting/', 'crowd'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 
@@ -1115,7 +1048,7 @@ window.DustShapes = (() => {
     kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];

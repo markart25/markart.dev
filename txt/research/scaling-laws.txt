@@ -31,7 +31,7 @@ The numbers
   laptop CPU). Each was then measured on the last 100,000 characters of the
   corpus, which none of them trained on. The plot made of dust is these
   four: parameters across, on a log scale, and bits per character up. Its
-  floor is at about 3 bits, not 0, so the drop looks far steeper than it is.
+  floor is at 3 bits, not 0, so the drop looks far steeper than it is.
 
   Width  Parameters  Bits per character  Compressed to  Share of plain text
   -----  ----------  ------------------  -------------  -------------------

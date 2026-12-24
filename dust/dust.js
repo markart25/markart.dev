@@ -1109,7 +1109,6 @@
     '/glare/': () => STILL,
     '/research/nbody/': (t) => (crowded ? mul(rx(0.28), ry(t * 0.14)) : rx(0.72)),
     '/research/shannon-entropy/': () => rx(0.3),
-    '/research/scaling-laws/': sway(0.2, -0.3, 0.26, 0.22),
     '/research/p-vs-np/': (t) => mul(rx(0.3), ry(t * 0.18)),
     '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
