@@ -248,6 +248,7 @@ button.term-link { padding: 0; }
 .st code { padding: 0; background: none; }
 .pv-desc code { white-space: nowrap; }
 .pv-tags { margin-top: 16px; color: var(--muted); font-size: 0.875rem; text-wrap: balance; }
+.pv-when:empty::before { content: "\a0 · updated\a0 22\a0 Dec"; visibility: hidden; } /* room for the date, or a new line pushes everything under it down */
 .pv .go { margin: 20px 0 0; }
 .desk .ws-research .in > .rlist { margin-top: 8px; }
 .desk .ws-research .prow { font-size: 1.03125rem; line-height: 1.3125rem; padding: clamp(3px, 0.8vh, 8px) 0; }

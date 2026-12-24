@@ -738,8 +738,11 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
 @keyframes konami-fall { to { transform: translateY(105vh) rotate(720deg); } }
 
 .notify-stack { position: fixed; top: calc(var(--bar-h) + 8px); right: var(--m); z-index: 310; display: grid; gap: 8px; width: min(22rem, calc(100vw - 2 * var(--m))); pointer-events: none; }
+html.desk .notify-stack { transition: top 0.3s var(--ease-out); }
+html.desk body:has(> .win-doc) .notify-stack { top: calc(var(--bar-h) + 50px); } /* below the buttons of an open page */
 .notify { position: relative; overflow: hidden; padding: 0.8rem 1rem 0.9rem; border-radius: var(--radius); background: var(--bg-elev); box-shadow: 0 12px 34px -14px rgba(0, 0, 0, 0.5); cursor: pointer; pointer-events: auto; animation: notify-in 0.45s var(--ease-out) both; }
 .notify.is-leaving { animation: notify-out 0.24s var(--ease-in) both; }
+.nt-link { user-select: all; -webkit-user-select: all; cursor: text; overflow-wrap: anywhere; }
 .notify p { margin: 0; }
 .nt-app { color: var(--accent); font-weight: 600; font-size: 0.84375rem; }
 .nt-title { font-weight: 650; }

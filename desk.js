@@ -126,7 +126,8 @@
   const noPointer = (e) => e.isTrusted && (e.pointerType ? e.buttons > 0 : e.pointerType === '' || !e.detail);
   let home = body.classList.contains('home') ? document.querySelector('main') : null;
   forFinger(home);
-  let page = home ? null : { path: clean(location.pathname), el: document.querySelector('main') };
+  const named = document.querySelector('link[rel="canonical"]'); // what this page is: the address may have moved on already (see the end)
+  let page = home ? null : { path: named ? new URL(named.href).pathname : clean(location.pathname), el: document.querySelector('main') };
   if (page) page.el.prepend(...document.head.querySelectorAll('style')); // its own styles, so they leave with it
   const alone = 'alone' in body.dataset; // /start/: a page for a browser's home button, nothing swaps in or out
   const shapeOf = (p) => p.el.dataset.shape || p.path;
@@ -156,7 +157,8 @@
   const texts = new Map(); // path → its HTML, fetched once
   const fetchPage = (path) => {
     if (!texts.has(path)) {
-      texts.set(path, fetch(location.origin + path).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${path}: ${r.status}`)))));
+      const at = location.origin + path; // without a connection: the copy this browser has kept
+      texts.set(path, fetch(at).catch(() => fetch(at, { cache: 'force-cache' })).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${path}: ${r.status}`)))));
       texts.get(path).catch(() => texts.delete(path));
     }
     return texts.get(path);
@@ -223,7 +225,13 @@
     if (y !== undefined && !moving) try { history.replaceState({ ...history.state, y: Math.round(y) }, ''); } catch { /* Safari allows 100 of these in ten seconds */ }
   };
   document.addEventListener('scroll', () => { clearTimeout(saving); saving = setTimeout(saveScroll, 250); }, { passive: true, capture: true });
-  addEventListener('pagehide', saveScroll);
+  // only Safari's reload keeps what the history is told on pagehide: for the others it goes this way, and is put in again
+  addEventListener('pagehide', (e) => { saveScroll(); if (!e.persisted) try { sessionStorage.setItem('left-at', history.state?.y ?? ''); } catch {} });
+  try {
+    const y = sessionStorage.getItem('left-at');
+    sessionStorage.removeItem('left-at');
+    if (y && performance.getEntriesByType('navigation')[0]?.type === 'reload') history.replaceState({ ...history.state, y: +y }, '');
+  } catch { /* no storage */ }
   const push = (state, to) => { saveScroll(); history.pushState(state, '', to); window.__wall?.keep(); };
   // held there for a moment, since a page is still growing while its pictures and demos start
   let held = 0;
@@ -261,8 +269,9 @@
       if (toHome) goHome(sectionIn(url) || 'home', doc); else openPage(path, doc, { pop, words, part });
     } catch (e) {
       // no connection, a wifi without internet, the server starting again: the ordinary way would only swap this page for an error
-      const up = pop || (navigator.onLine && await fetch('/robots.txt', { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false));
+      const up = navigator.onLine && await fetch('/robots.txt', { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false);
       if (id !== going) return;
+      if (moving && !up) { push({ from: 'page' }, page?.path || `/?ws=${Desk.home?.section}`); moving = false; } // Back had changed the address already
       if (!up) { notify({ title: navigator.onLine ? 'can’t reach the site' : 'you’re offline', body: 'that page needs the internet; this one still works' }); return; }
       console.warn('opening it the ordinary way:', e);
       if (url.href === location.href) location.reload(); else location.href = url.href; // the same address with a # in it would do nothing
@@ -393,6 +402,8 @@
       visit(url.href);
     }
   });
+  // a demo's form, sent before its script is here: the browser would load the page again, and what was typed is gone
+  document.addEventListener('submit', (e) => { if (!e.target.hasAttribute('action') && e.target.method !== 'dialog') e.preventDefault(); });
   // fetched when the pointer reaches the link, so it is usually there by the click
   document.addEventListener('pointerover', (e) => {
     const path = pageOf(e.target.closest?.('a[href]'));
@@ -708,6 +719,7 @@
   notifyStack.setAttribute('role', 'status');
   notifyStack.setAttribute('aria-live', 'polite');
   notifyStack.setAttribute('aria-atomic', 'false');
+  notifyStack.addEventListener('mousedown', (e) => { if (!e.target.matches('.nt-link')) e.preventDefault(); }); // clicked away, a message leaves the keys where they are: in the terminal, the search
   body.appendChild(notifyStack);
   // one comes or goes: the others move over to their new places instead of jumping there
   function shuffle(change) {
@@ -742,6 +754,8 @@
       const p = n.querySelector(`.nt-${part}`);
       if (text) p.textContent = text; else p.remove();
     }
+    const link = /^https?:/.test(body); // it couldn't be copied: a click selects it
+    if (link) n.querySelector('.nt-body').classList.add('nt-link');
     shuffle(() => {
       [...notifyStack.children].find((x) => x.textContent === n.textContent)?.remove(); // said again, not twice
       while (notifyStack.children.length >= 3) notifyStack.firstElementChild.remove(); // never more than three on screen
@@ -758,10 +772,10 @@
       n.classList.add('is-leaving');
       setTimeout(() => shuffle(() => n.remove()), reduceMotion.matches ? 0 : 260);
     };
-    n.addEventListener('click', dismiss);
+    n.addEventListener('click', (e) => { if (!e.target.matches('.nt-link')) dismiss(); });
     let t = setTimeout(dismiss, timeout);
     n.addEventListener('pointerenter', () => { clearTimeout(t); n.classList.add('is-held'); });
-    n.addEventListener('pointerleave', () => { n.classList.remove('is-held'); t = setTimeout(dismiss, 1600); });
+    n.addEventListener('pointerleave', () => { n.classList.remove('is-held'); t = setTimeout(dismiss, link ? 9000 : 1600); });
     return dismiss;
   }
 
@@ -1112,6 +1126,7 @@
       input = launcher.querySelector('input');
       list = launcher.querySelector('ul');
       nothing = launcher.querySelector('[role="status"]'); // says it when nothing matches: the results speak for themselves
+      launcher.addEventListener('mousedown', (e) => { if (e.target !== input && (e.target !== list || e.offsetX < list.clientWidth)) e.preventDefault(); }); // a click that opens nothing: you can type on. Not for the scrollbar
       input.addEventListener('input', () => { sel = 0; renderLauncher(); });
       for (const ev of ['mousedown', 'mouseup']) launcher.addEventListener(ev, (e) => { if (e.target !== input) e.preventDefault(); }); // the box keeps the keys, and a middle click pastes nothing into it
       input.addEventListener('keydown', (e) => {
@@ -1376,7 +1391,7 @@
   const files = {};
   const file = (path) => (files[path] ||= fetch(path, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${path}: ${r.status}`))))
     .catch((e) => { delete files[path]; throw e; }));
-  const stats = () => file('/stats.json').then((s) => { try { localStorage.setItem('seen-build', s.generated); } catch {} return s; }, () => null);
+  const stats = () => file('/stats.json').then((s) => { try { localStorage.setItem('seen-build', s.generated); } catch {} return s?.commits?.byDay ? s : null; }, () => null);
 
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     since, seenUpdated, sawUpdated, stats, file,
@@ -1393,10 +1408,13 @@
   if (page) {
     if (!roomy() && location.hash) try { history.scrollRestoration = 'auto'; } catch {}
     start(page, { first: true });
-    if (typeof history.state?.y === 'number' && performance.getEntriesByType('navigation')[0]?.type !== 'navigate' && (roomy() || history.scrollRestoration === 'manual')) scrollBack(history.state.y);
+    // reloaded: to where you were. The browser goes there too, but before the scripts have made the page as long as it was
+    if (typeof history.state?.y === 'number' && performance.getEntriesByType('navigation')[0]?.type !== 'navigate') scrollBack(history.state.y);
     // so that closing this page is as quick as closing any other
     if (!alone) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => fetchPage('/').catch(() => {})), 2500);
   }
+  // Back before a reloaded page was there: the browser changed the address and showed this page under it
+  if (!alone && (page?.path || '/') !== clean(location.pathname)) { moving = true; visit(location.href, { pop: true }); }
   window.visualViewport?.addEventListener('resize', () => {
     root.classList.toggle('zoomed', visualViewport.scale > 1.05);
     // a phone's keyboard covers the page without making it smaller: this is what is left (the search box, style.css)

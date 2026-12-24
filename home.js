@@ -136,7 +136,7 @@
     held = (back ? cur >= 0 : id === ids[0]) ? null : { y, el: section, until: performance.now() + 6000 };
     scrollTo({ top: back ? y : id === ids[0] ? 0 : section.offsetTop, behavior: now || from || back || calm.matches ? 'instant' : 'smooth' });
     if (push) address(id, step, true);
-    if (from || back) cur = -1; // a page had the dust and the bar: take them back
+    if (from || back || steps[cur]?.section === section) cur = -1; // a page had the dust and the bar, or another row of this list had: take them back
     spy();
     if (focus) section.focus({ preventScroll: true }); // or the next Tab scrolls back to where you were
     if (from && row) { row.classList.add('is-returned'); setTimeout(() => row.classList.remove('is-returned'), 1600); }
@@ -253,7 +253,7 @@
   });
 
   // small screens: a list you can see before its section counts as reached
-  const choose = (i) => { const { section, shape } = steps[i]; if (section === steps[cur].section) show(i); else { pick(steps[i]); last[section.id] = shape; rise(section.querySelector('.pv.is-shown')); } };
+  const choose = (i) => { const { section, shape } = steps[i]; if (section === steps[cur].section) { show(i); address(section.id, steps[i]); } else { pick(steps[i]); last[section.id] = shape; rise(section.querySelector('.pv.is-shown')); } };
   main.addEventListener('click', (e) => {
     const row = plain(e) && e.target.closest('.prow');
     if (!row || row.hasAttribute('aria-current')) return; // the chosen one opens its page (desk.js)
@@ -357,13 +357,14 @@
   const moved = (e) => Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (!e.buttons || moved(e))) point(e.buttons ? null : e); });
   for (const [what, by] of [[window, 'ws:switch'], [document, 'page'], [root, 'pointerleave']]) what.addEventListener(by, () => point(null));
-  addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY]; });
+  addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY, e.pointerType]; });
   addEventListener('click', (e) => {
     if (!onDust(e) || moved(e)) return; // the end of a drag
     if (root.classList.contains('bare')) { Desk.bare(false); return; }
     const a = standsFor(e);
-    if (!a?.matches('.contrib-cell')) point(null);
+    point(null);
     a?.click?.();
+    if (a?.dataset?.date && press[2] === 'mouse') point(e); // still over it, whether its popup came or went
   });
 
   /* ------------------------------------------------------------------
@@ -534,9 +535,11 @@
   const start = at || Desk.sectionIn(new URL(location.href)) || ids[0];
   if (Desk.roomy()) showSection(start, { from, push, item: history.state?.item });
   else {
+    const chosen = steps.find((s) => s.row && s.shape === history.state?.item);
+    if (chosen) { last[chosen.section.id] = chosen.shape; pick(chosen); }
     fillLists();
-    // reloaded: to where you were, unless the browser does that itself
-    const y = at ? left : again && history.scrollRestoration === 'manual' ? history.state?.y : null;
+    // reloaded: to where you were. The browser goes there too, but before the graph and the feed have made the page as long as it was
+    const y = at ? left : again ? history.state?.y : null;
     if (at || typeof y === 'number' || (!again && start !== ids[0])) showSection(start, { from, y, push, now: !at });
     else spy();
   }

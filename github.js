@@ -628,15 +628,22 @@ function dayPopup(wrapper, days) {
   // scrolling the graph away takes the square off screen: the popup goes with it
   const inView = new IntersectionObserver((seen) => { if (seen.some((s) => !s.isIntersecting)) close(); });
 
-  async function open(c) {
+  let details; // /stats.json, once it is here
+  STATS.then((s) => { details = s; });
+  function open(c) {
     cell?.classList.remove('is-picked');
     cell = c;
     c.classList.add('is-picked');
     inView.disconnect(); inView.observe(c);
-    const date = c.dataset.date, stats = await STATS || await window.Desk?.stats(); // if it failed, once more
-    if (cell !== c) return; // another square was picked while this loaded
-    fill(date, stats);
+    show(c.dataset.date);
+    // still on its way: what the graph knows is there meanwhile. If it failed, once more
+    if (!details) STATS.then((s) => s || window.Desk?.stats()).then((s) => { details = s || null; if (cell === c && !pop.hidden) show(c.dataset.date); });
+  }
+  function show(date) {
+    const inside = pop.contains(document.activeElement);
+    fill(date, details);
     pop.scrollTop = 0;
+    if (inside) pop.querySelector('button').focus({ preventScroll: true });
     pop.hidden = false;
     pop.dataset.dust = date;
     window.Dust?.hold?.([date]); // its tower stays lit while this is open
@@ -732,7 +739,7 @@ function dayPopup(wrapper, days) {
 
     const listed = commits.length + others.length;
     if (!listed && (day.count || !early)) {
-      pop.append(el('p', 'dp-empty', !stats ? 'The details for this day didn’t load.' : day.count
+      pop.append(el('p', 'dp-empty', !stats ? `The details for this day ${stats === undefined ? 'are on their way…' : 'didn’t load.'}` : day.count
         ? 'Nothing to list here: the details for this day aren’t in the public data this site reads.'
         : 'A quiet day.'));
     }

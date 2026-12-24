@@ -1272,6 +1272,7 @@
   });
 
   function focusTerminal() {
+    if (document.documentElement.classList.contains('bare')) Desk.bare(false); // f had hidden it
     if (Desk.home?.section !== 'home') Desk.goWorkspace?.('home');
     const take = () => { input.focus({ preventScroll: true }); if (Desk.roomy()) scrollDown(); };
     take(); // at once, or the first letters you type are lost
