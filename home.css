@@ -428,7 +428,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .ew .r-title { grid-area: 1 / 1; color: var(--c); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.025em; transition: transform 0.3s var(--ease-out); }
 .ew .rrow:is(:hover, .is-on) { border-top-color: var(--c, var(--accent)); } /* is-on: its small shape in the dust is pointed at */
 .ew .rrow:is(:hover, .is-on) .r-title { transform: translateX(5px); }
-html:has(.rrow.is-on) #dust:not(:active) { cursor: pointer; }
+html:has(.rrow.is-on, .on-shape) #dust:not(:active) { cursor: pointer; }
 .ew .r-new { grid-area: 2 / 1; margin: 0; } /* under the name: a line of its own pushed the last pages off the screen */
 .ew .r-q { grid-column: 2; }
 .ew .r-more { grid-column: 2; display: grid; color: var(--muted); font-size: 0.84375rem; line-height: 1.4; }

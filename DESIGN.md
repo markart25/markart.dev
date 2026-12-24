@@ -27,7 +27,7 @@ What a script can ask for:
 
 | Call | What it does |
 |---|---|
-| `Dust.under(x, y)` | which named part is at that point of the window: pointing at one of the small shapes in elsewhere marks its row |
+| `Dust.under(x, y)` | what is at that point of the window: the name of a part, `''` for the rest of the shape, `null` for none of it. Pointing at one of the small shapes in elsewhere marks its row, and a click on a project's shape opens its page |
 | `Dust.hold(names)` | keeps parts lit while something is open (a day's popup) or switched on (the GPS fix), until the shape changes |
 | `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
 | `Dust.roll()` `Dust.drop()` `Dust.peek()` | the die, the ad blocker's board and the wallpapers page |

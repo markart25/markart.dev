@@ -332,13 +332,19 @@
     small = a;
     Dust.hold(a && [`row-${rows.indexOf(a)}`]);
   };
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) point(rowAt(e)); });
+  // and in projects and research the shape on screen opens its page, like the picture of it would
+  const shownAt = (e) => (steps[cur]?.row && onDust(e) && Dust.under(e.clientX, e.clientY) != null ? steps[cur].row : null);
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    point(rowAt(e));
+    main.classList.toggle('on-shape', !!shownAt(e));
+  });
   addEventListener('ws:switch', () => point(null));
   addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY]; });
   addEventListener('click', (e) => {
     if (!onDust(e) || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return; // the end of a drag
     if (root.classList.contains('bare')) { Desk.bare(false); return; }
-    const a = rowAt(e);
+    const a = rowAt(e) || shownAt(e);
     point(null);
     a?.click();
   });

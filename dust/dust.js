@@ -14,7 +14,8 @@
 //   Dust.warm(name)         work a shape out ahead of time
 //   Dust.light(names)       light up the parts with these names, dim the rest
 //   Dust.hold(names)        the same, for as long as nothing else is pointed at
-//   Dust.under(x, y)        the name of the part at this point of the window
+//   Dust.under(x, y)        the name of the part at this point of the window, '' for a
+//                           part without one, null where there is no shape
 //   Dust.remake(name, what) make it again from something new (see use in shapes.js)
 //   Dust.bodies(x, y, z, k) a simulation's bodies, for the n-body page
 //   Dust.roll, .drop, .peek for the die, the ad blocker's board and /wallpapers/
@@ -637,19 +638,21 @@
     for (let el = pointedAt?.isConnected && pointedAt; el; el = dusty({ target: el.parentElement })) if (light(namesOf(el))) return;
     light(held?.names, held?.rest);
   }
-  // the other way round: the name of the part at a point of the window (of those that stand still). One dot in forty is enough to tell
+  // the other way round: what is at a point of the window. The name of the part (of those that stand still), '' for
+  // the rest of the shape, null for none of it. One dot in forty is enough to tell
   let seenFrom = null; // how the shape is turned
   function under(x, y) {
     if (!seenFrom || !shape?.pieces) return null;
     const [mx, my] = toDust(x, y), view = seenFrom, { place, pieces, names: known } = shape;
-    let near = 0.09 ** 2, hit = 0;
+    let near = 0.09 ** 2, hit = 0, any = false;
     for (let i = 0; i < N; i += 40) {
-      if (!pieces[i]) continue;
+      if (!pieces[i] && (any || place[i * 4 + 3] % 10 > 7)) continue; // 9 is loose dust, 8 is wherever the simulation has it
       const q = (k) => (view[k] * place[i * 4] + view[k + 3] * place[i * 4 + 1] + view[k + 6] * place[i * 4 + 2]) * size + offset[k], z = 3.2 / (3.2 - q(2));
       const far = (q(0) * z - mx) ** 2 + (q(1) * z - my) ** 2;
-      if (far < near) { near = far; hit = pieces[i]; }
+      if (far >= near) continue;
+      if (pieces[i]) { near = far; hit = pieces[i]; } else any = true;
     }
-    return [...known].find(([, n]) => n === hit)?.[0] || null;
+    return hit ? [...known].find(([, n]) => n === hit)?.[0] : any ? '' : null;
   }
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
   document.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) pointAt(e); });

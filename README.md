@@ -10,7 +10,7 @@ This file is how the site works and how to change it. [DESIGN.md](DESIGN.md) is 
 
 **The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback). The page's own thread only has to work out a new shape now and then. The shapes are code too, in `dust/shapes.js`: a rack for the home server, a galaxy for the n-body write-up, my year of commits for the activity section. Drag one to turn it. Phones get 70,000 dots.
 
-**The home page** has seven sections: `~`, about, projects, research, activity, elsewhere and contact. On a big screen one of them fills the window at a time, and projects and research have a step for every row in their list. Pointing at a row chooses it too, and a click opens its page. On phones and small windows the sections stack into a normal scrolling page with the dust above each one.
+**The home page** has seven sections: `~`, about, projects, research, activity, elsewhere and contact. On a big screen one of them fills the window at a time, and projects and research have a step for every row in their list. Pointing at a row chooses it too, and a click on the row or on its shape opens the page. On phones and small windows the sections stack into a normal scrolling page with the dust above each one.
 
 **Every other page** opens beside the dust without a reload. `desk.js` fetches it, puts its `<main>` next to the canvas and updates the address, so the dust can turn from one shape into the next. Each page is still a real file that works by itself. If anything goes wrong (or there is no JavaScript), the link is an ordinary link.
 
