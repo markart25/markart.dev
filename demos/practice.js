@@ -2,7 +2,8 @@
 //
 // The shell itself is practice-shell.js. It is fetched when the terminal comes near, and it
 // notes down every command that ran. After each line the exercises look at that list and at
-// the files, and tick themselves off. What you did stays until you leave the site.
+// the files, and tick themselves off. Its editor is mste.js, fetched when it is wanted. What
+// you did stays until you leave the site.
 //
 // The words of the exercises are in the page, one <ol> for each chapter.
 
@@ -14,15 +15,22 @@
   const term = $('.pr-term'), input = $('.pr-line input'), label = $('.pr-line label'), found = $('.pr-found'), note = $('.pr-note'), said = $('.pr-said'), showMe = $('.pr-show'), next = $('.pr-next'), again = $('.pr-again'), keys = $('.pr-keys');
   const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
 
-  // the pages open in one window, so what you did is still there when you come back to this one
-  const state = window.__practice ||= { done: new Set(), at: '1.1', sh: null, out: null, have: '', draft: '', slots: null };
+  // the pages open in one window, so what you did is still there when you come back to this one, and what
+  // was running then may still be
+  //   have     the lines of a command that isn't finished
+  //   ahead    lines that came before the shell was ready for them
+  //   busy     something runs
+  //   waiting  a command that reads what you type next: { yes, no, text, hidden }
+  //   open     the file that is open in mste: { name, files, yes, no, ed }
+  const state = window.__practice ||= { done: new Set(), at: '1.1', sh: null, out: null, have: '', draft: '', slots: null, ahead: [], busy: null, waiting: null, open: null };
+  state.flush?.();
   if (state.out) $('.pr-out').replaceWith(state.out); else state.out = $('.pr-out');
   const { out } = state;
 
   /* ---------- what each exercise wants to see ----------
      test: whether it's done, going by the commands that ran and by the files
      note: what there is to say about it then
-     show: the lines that do it, for "Show me" */
+     show: the lines that do it, for "Show me", or { mste: a file, keys: what to press in it } */
   const plain = (s) => s.replace(/\x1b\[[\d;]*m/g, ''), lines = (s) => plain(s).split('\n').map((l) => l.trim()).filter(Boolean);
   const at = (path) => state.sh?.look(path), inside = (path, type) => [...(at(path)?.kids || [])].filter(([, n]) => n.type === type).map(([name]) => name);
   const ran = (names, test = () => true) => state.sh.log.find((e) => [names].flat().includes(e.argv[0]) && !e.code && test(e, plain(e.out)));
@@ -34,6 +42,13 @@
   const counts = (l, want) => l.length === want.length && want.every((w) => l.some((x) => x === w || x === w.replace(/^(\d+) (.*)$/, '$2 $1'))); // "2 London", or "London 2"
   const guide = () => inside(`${HOME}/learn-linux`, '-').filter((n) => n.endsWith('.md')).sort(), sandbox = (path = 'a/b/c') => (at(`${SANDBOX}/${path}`) ? [] : [`mkdir -p ~/sandbox/${path}`]);
   const VERSION = /\d+\.\d+\.\d+\S*/;
+  const full = (path, cwd) => (path[0] === '/' ? path : `${cwd}/${path}`), free = (name) => { let n = name; for (let i = 2; at(`${HOME}/${n}`); i++) n = name.replace('.', `${i}.`); return n; };
+  const script = (e) => { // the script a command ran, if it did, and what the script was given
+    const [name, ...rest] = e.argv, i = /^(ba)?sh$/.test(name) ? rest.findIndex((a) => !/^[-+]/.test(a)) : -1, n = e.node || (i < 0 ? null : at(full(rest[i], e.cwd)));
+    return n?.type === '-' && !n.prog ? { node: n, text: n.data || '', args: rest.slice(i + 1) } : null;
+  };
+  const dated = (name) => { const d = new Date(), y = String(d.getFullYear()), [m, day] = [d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')), n = name.replace(/\D/g, ''); return [y, y.slice(2)].some((x) => [x + m + day, day + m + x, m + day + x].some((s) => n.includes(s))); };
+  const old = (e) => e.argv[0] === 'find' && e.argv[e.argv.indexOf('-mtime') + 1] === '+7', text = (...rows) => rows.flatMap((r, i) => (i ? ['enter', r] : [r])); // as keys for mste
   const X = {
     1.1: { test: () => ran(['whoami', 'id', 'who', 'echo', 'printenv'], (e, o) => /(^|\()mark\b/m.test(o)) && ran(['hostname', 'uname', 'cat', 'echo'], (e, o) => /\bpractice\b/.test(o)) && ran(['echo', 'printenv', 'cat', 'grep'], (e, o) => /\bbash\b/.test(o)), note: 'You’re mark, on a machine called practice, and the shell is bash.', show: () => ['whoami', 'hostname', 'echo $SHELL'] },
     1.2: { test: () => ran('man', (e) => e.argv.includes('ls')) && ran('ls', (e, o) => has(e, 'lh') && lines(o).length > 1), note: 'With -h a size is 4.6K, and without it 4630.', show: () => ['man ls', 'ls -lh'] },
@@ -65,24 +80,66 @@
     6.3: { test: () => ran('awk', (e, o) => /(^|\s)32(\.0+)?\s*$/.test(o)), note: '32.', show: () => ["awk -F',' '{ sum += $2 } END { print sum/NR }' people.txt"] },
     6.4: { test: () => ran('sed') && some((n, path) => /\/people2\.txt$/.test(path) && /Developer/.test(n.data) && !/Engineer/.test(n.data)) && /Engineer/.test(at(`${HOME}/people.txt`)?.data), note: 'people.txt still says Engineer.', show: () => ["sed 's/Engineer/Developer/g' people.txt > people2.txt", 'cat people2.txt'] },
     6.5: { test: () => gave((l, e) => e.piped && l[0] === '2 Engineer' && counts(l, ['2 Engineer', '1 Designer', '1 Director', '1 Manager'])), note: 'Engineer comes first, with two.', show: () => ["cut -d',' -f4 people.txt | sort | uniq -c | sort -rn"] },
+    10.1: {
+      test() { // one script that says something else to each of the three
+        const said = new Map();
+        for (const e of state.sh.log) { const s = script(e); if (s?.args.length) said.set(s.node, { ...said.get(s.node), [e.asked]: plain(e.out + e.err).split(s.args[0]).join('').trim() }); }
+        return [...said.values()].some((got) => got['-'] && got.d && got.none && new Set([got['-'], got.d, got.none]).size === 3);
+      },
+      note: '-f is for a file, -d for a directory, and -e for either.',
+      show: () => { const f = free('check.sh'); return [{ mste: f, keys: text('#!/usr/bin/env bash', '', 'if [[ -d "$1" ]]; then', '    echo "$1 is a directory"', 'elif [[ -e "$1" ]]; then', '    echo "$1 is a file"', 'else', '    echo "$1 does not exist"', 'fi') }, `chmod +x ${f}`, `./${f} notes.txt`, `./${f} projects`, `./${f} nothing`]; },
+    },
+    10.2: {
+      test() { // a loop renamed two or more, and left none out
+        const moved = state.sh.log.filter((e) => e.argv[0] === 'mv' && !e.code && dated(e.argv[e.argv.length - 1].replace(/^.*\//, '')));
+        return moved.some((e) => {
+          const txt = inside(full(e.argv[e.argv.length - 1].replace(/[^/]*$/, ''), e.cwd), '-').filter((n) => n.endsWith('.txt'));
+          return txt.length > 1 && txt.every(dated) && moved.filter((o) => o.line === e.line).length > 1 && [e.line, ...state.sh.log.filter((o) => o.line === e.line).map((o) => script(o)?.text)].some((t) => /\bfor\b/.test(t));
+        });
+      },
+      note: 'Run it a second time and they get the date twice.',
+      show: () => ['mkdir -p ~/sandbox/week', 'cd ~/sandbox/week', 'touch mon.txt tue.txt wed.txt', 'for f in *.txt; do mv "$f" "${f%.txt}-$(date +%F).txt"; done', 'ls'],
+    },
+    10.3: {
+      test: () => some((n) => n.mine && /\bcount_lines\s*\(\s*\)|\bfunction\s+count_lines\b/.test(n.data)) && new Set(state.sh.log.filter((e) => {
+        const f = e.argv[0] === 'count_lines' && e.argv[1] && at(full(e.argv[1], e.cwd)), n = (f?.data || '').split('\n').length - 1;
+        return f && lines(e.out).some((l) => new RegExp(`(^|\\D)${n}(\\D|$)`).test(l));
+      }).map((e) => e.argv[1])).size > 1,
+      note: 'A function gives text back by printing it, and $(…) catches that.',
+      show: () => { const f = free('lines.sh'); return [{ mste: f, keys: text('#!/usr/bin/env bash', '', 'count_lines() {', '    wc -l < "$1"', '}', '', 'for f in "$@"; do', '    echo "$f: $(count_lines "$f")"', 'done') }, `chmod +x ${f}`, `./${f} people.txt notes.txt access.log`]; },
+    },
+    10.4: {
+      test: () => state.sh.log.some((e) => e.code && /unbound variable/.test(e.err) && /^\s*set\s+-(euo\s+pipefail|\w*u)/m.test(script(e)?.text)),
+      note: 'It stopped right there. Without -u the name would have been empty, and the script would have gone on.',
+      show() {
+        if (at(`${HOME}/lines.sh`)) return [{ mste: 'lines.sh', keys: ['end', 'enter', 'set -euo pipefail', 'enter', 'echo "Hello, $nobody"'] }, 'bash lines.sh people.txt'];
+        const f = free('strict.sh');
+        return [{ mste: f, keys: text('#!/usr/bin/env bash', 'set -euo pipefail', '', 'echo "Hello, $nobody"', 'echo "This line is never reached"') }, `bash ${f}`];
+      },
+    },
+    10.5: {
+      test: () => state.sh.log.some((e) => old(e) && !e.argv.includes('-delete') && lines(e.out).length && lines(e.out).every((f) => !at(full(f, e.cwd)))) && state.sh.log.some((e) => e.script && old(e)) && state.sh.log.some((e) => e.script && e.argv[0] === 'tar' && !e.code),
+      note: 'The newer ones are still there, and so is the one it just made.',
+      show: () => ["find ~/backups -name '*.tar.gz' -mtime +7", { mste: 'backup.sh', keys: ['ctrl-w', 'show recent', 'enter', 'home', '# --- delete the old ones ---', 'enter', `find "$dest_dir" -name '*.tar.gz' -mtime +7 -delete`, 'enter', 'enter'] }, './backup.sh ~/Documents', 'ls ~/backups'],
+    },
   };
 
   /* ---------- the exercises ---------- */
-  const lists = [...box.querySelectorAll('.pr-list')], ids = Object.keys(X).sort(), of = (c) => ids.filter((id) => id[0] === String(c));
+  const lists = [...box.querySelectorAll('.pr-list')], CH = lists.map((l) => Number(l.dataset.chapter)), ids = CH.flatMap((c) => [1, 2, 3, 4, 5].map((n) => `${c}.${n}`)), of = (c) => ids.filter((id) => id.startsWith(`${c}.`));
   const button = (text, name, click) => { const b = make('button', '', text); b.type = 'button'; b.setAttribute('aria-label', name); b.addEventListener('click', click); return b; };
-  const chapters = lists.map((l, i) => button(`0${i + 1}`, '', () => go(of(i + 1).find((id) => !state.done.has(id)) || `${i + 1}.1`))), numbers = of(1).map((id, i) => button(String(i + 1), '', () => go(`${state.at[0]}.${i + 1}`)));
+  const chapters = lists.map((l, i) => button(l.dataset.chapter, '', () => go(of(CH[i]).find((id) => !state.done.has(id)) || `${CH[i]}.1`))), numbers = of(1).map((id, i) => button(String(i + 1), '', () => go(`${state.at.split('.')[0]}.${i + 1}`)));
   $('.pr-chapters').append(...chapters);
   $('.pr-numbers').append(...numbers);
   function go(id) { stopTyping(); state.at = id; draw(); }
   function draw() {
     const [c, n] = state.at.split('.').map(Number), done = state.done.has(state.at), x = X[state.at];
-    lists.forEach((l, i) => { l.hidden = i !== c - 1; [...l.children].forEach((li, k) => { li.hidden = k !== n - 1; }); });
+    lists.forEach((l, i) => { l.hidden = CH[i] !== c; [...l.children].forEach((li, k) => { li.hidden = k !== n - 1; }); });
     chapters.forEach((b, i) => {
-      const got = of(i + 1).filter((id) => state.done.has(id)).length;
-      b.setAttribute('aria-pressed', i === c - 1);
-      b.setAttribute('aria-label', `Chapter ${i + 1}, ${lists[i].dataset.name}: ${got} of ${of(i + 1).length} done`);
+      const all = of(CH[i]), got = all.filter((id) => state.done.has(id)).length;
+      b.setAttribute('aria-pressed', CH[i] === c);
+      b.setAttribute('aria-label', `Chapter ${CH[i]}, ${lists[i].dataset.name}: ${got} of ${all.length} done`);
       b.title = lists[i].dataset.name;
-      b.style.setProperty('--got', got / of(i + 1).length);
+      b.style.setProperty('--got', got / all.length);
     });
     numbers.forEach((b, i) => {
       const got = state.done.has(`${c}.${i + 1}`);
@@ -94,16 +151,20 @@
     note.hidden = !done;
     next.hidden = !done || state.done.size === ids.length;
     if (done && document.activeElement === showMe) (next.hidden ? input : next).focus({ preventScroll: true });
-    showMe.hidden = done && !typing;
+    offer();
     $('.pr-count').textContent = state.done.size ? `${state.done.size} of ${ids.length} done` : `${ids.length} exercises`;
   }
+  const offer = () => { showMe.hidden = !typing && (state.done.has(state.at) || !!state.open); }; // not while you are in mste yourself
   function check() {
+    const { log } = state.sh || { log: [] };
+    for (const e of log.slice(log.seen)) { const [f] = script(e)?.args || []; if (f) e.asked = at(full(f, e.cwd))?.type || 'none'; } // what a script was asked about, as it is right after
+    log.seen = log.length;
     const got = ids.filter((id) => { if (state.done.has(id)) return false; try { return X[id].test(); } catch { return false; } });
     if (!got.length) return;
     got.forEach((id) => state.done.add(id));
     draw();
-    said.textContent = got.map((id) => `Exercise ${id[2]} of chapter ${id[0]} is done.${id === state.at ? note.textContent.slice(1) : ''}`).join(' ');
-    if (state.done.size === ids.length) print('That was the last of them. Chapters 07 to 10 need a real terminal.\n', 'tm-dim');
+    said.textContent = got.map((id) => `Exercise ${id.split('.')[1]} of chapter ${id.split('.')[0]} is done.${id === state.at ? note.textContent.slice(1) : ''}`).join(' ');
+    if (state.done.size === ids.length) print('That was the last of them. Chapters 07 to 09 need a real terminal.\n', 'tm-dim');
   }
   next.addEventListener('click', () => {
     const from = ids.indexOf(state.at);
@@ -119,26 +180,57 @@
     text.split(/\x1b\[([\d;]*)m/).forEach((s, i) => { if (i % 2) cls = INK[s] || ''; else if (s) bits.append(cls ? make('span', `pr-${cls}`, s) : s); });
     return bits;
   }
-  let last = null; // what is being added to
-  function print(text, cls = '') {
-    if (!text) return;
-    if (!last || cls) out.append(last = make('div', cls));
-    last.append(inked(text));
-    if (cls) last = null;
-    while (out.childNodes.length > 400) out.firstChild.remove();
+  // What is printed goes on the screen once a frame, since a loop can print a lot. The line that isn't
+  // finished yet is a piece of its own: a \r starts it again, and a question stays in front of its answer
+  const KEEP = 3000; // lines
+  let last = null, tail = '', end = make('span'), fresh = '', soon = 0; // last: the piece that is being added to, tail: the text of that line and end: its place, fresh: what isn't on the screen yet
+  function settle(text) { // as a terminal shows it: \r goes back to the start of the line and \b one letter
+    if (!/[\r\b\x07]|\x1b\[[\d;?]*[A-Zac-ln-z]/.test(text)) return text;
+    return text.replace(/\x07|\x1b\[[\d;?]*[A-Zac-ln-z]/g, '').split('\n').map((l) => {
+      const cells = [];
+      let i = 0, pen = '';
+      for (const c of l.match(/\x1b\[[\d;]*m|[^]/gu) || []) if (c === '\r') i = 0; else if (c === '\b') i = Math.max(0, i - 1); else if (c.length > 2) pen += c; else { cells[i++] = pen + c; pen = ''; }
+      return cells.join('') + pen;
+    }).join('\n');
+  }
+  function flush() {
+    cancelAnimationFrame(soon);
+    soon = 0;
+    if (!fresh) return;
+    const all = tail + fresh, cut = all.lastIndexOf('\n') + 1, rows = settle(all.slice(0, cut)).split('\n').slice(-KEEP);
+    [tail, fresh] = [all.slice(cut), ''];
+    end.remove();
+    for (let i = 0; i < rows.length; i += 300) { // in pieces, for the oldest to go one at a time
+      const more = i + 300 < rows.length, some = rows.slice(i, i + 300);
+      if (!last || last.lines > 300) { out.append(last = make('div')); last.lines = 0; }
+      last.append(inked(some.join('\n') + (more ? '\n' : '')));
+      last.lines += some.length - !more;
+    }
+    end.replaceChildren(inked(settle(tail)));
+    if (tail) last.append(end);
+    let n = 0;
+    for (const el of [...out.children].reverse()) if ((n += el.lines || 1) > KEEP) el.remove();
     down();
   }
+  function finish() { flush(); [last, tail, end] = [null, '', make('span')]; } // the next thing begins on a line of its own
+  function print(text, cls) {
+    if (!text) return;
+    if (cls) { finish(); out.append(make('div', cls, text)); down(); return; }
+    fresh += text;
+    if (fresh.length > 1e6) fresh = fresh.slice(-5e5); // nobody is looking: the page is in the background
+    soon ||= requestAnimationFrame(flush);
+  }
   const down = () => { term.scrollTop = term.scrollHeight; };
-  const parts = (prompt) => { const m = prompt.match(/^([\w-]+@[\w-]+:)(.*?)([$#] ?)$/); return m ? [make('span', 'pr-who', m[1]), make('span', 'tm-prompt', m[2]), m[3]] : [prompt]; };
+  const parts = (prompt) => { const m = prompt.match(/^([\w-]+@[\w-]+:)(.*?)([$#] ?)$/); return m ? [make('span', 'pr-who', m[1]), make('span', 'tm-prompt', m[2]), m[3]] : [inked(settle(prompt))]; };
   function echo(before, line) {
+    finish();
     const p = make('div');
     p.setAttribute('aria-live', 'off'); // you know what you typed: a screen reader starts at the answer
     p.append(...parts(before), line);
     out.append(p);
-    last = null;
   }
   const prompt = () => (state.have ? '> ' : state.sh?.prompt() ?? 'mark@practice:~$ ');
-  const ask = (text = prompt()) => label.replaceChildren(...parts(text));
+  const ask = (text = state.waiting ? state.waiting.text : state.busy ? '' : prompt()) => { label.replaceChildren(...parts(text)); input.classList.toggle('pr-secret', !!state.waiting?.hidden); };
   function width() { // in letters
     const ruler = term.appendChild(make('span', 'pr-ruler', '0'.repeat(20))), w = ruler.getBoundingClientRect().width / 20;
     ruler.remove();
@@ -146,32 +238,55 @@
   }
 
   /* ---------- the shell ---------- */
-  let loading = null, busy = false, waiting = null; // waiting: a command that reads what you type next
-  const ahead = []; // lines that came before the shell was ready for them
+  let loading = null;
+  const fetched = (src) => new Promise((yes, no) => { const s = make('script'); s.src = src; s.onload = yes; s.onerror = () => { s.remove(); no(new Error('offline')); }; document.head.append(s); });
   function load() {
     return loading ||= (async () => {
-      if (!window.practiceShell) await new Promise((yes, no) => { const s = make('script'); s.src = box.dataset.shell; s.onload = yes; s.onerror = () => { s.remove(); no(new Error('offline')); }; document.head.append(s); });
+      if (!window.practiceShell) await fetched(box.dataset.shell);
       if (!state.sh) await start();
     })().catch((e) => { loading = null; throw e; });
   }
-  async function start() {
-    const sh = window.practiceShell({ tty: (s) => state.print(s), clear: () => state.clear(), read: () => state.read(), width: () => state.width(), exit: () => state.print('That closed the shell. This is a new one.\n', 'tm-dim') });
+  async function start() { // the shell may be older than this page: what it calls is looked up in state each time
+    const sh = window.practiceShell({ tty: (s) => state.print(s), clear: () => state.clear(), read: (how) => state.read(how), edit: (...a) => state.edit(...a), width: () => state.width(), exit: () => state.print('That closed the shell. This is a new one.\n', 'tm-dim') });
     await sh.ready;
     state.sh = sh;
   }
-  Object.assign(state, { // the shell may be older than this page
-    print, width,
-    clear() { out.replaceChildren(); last = null; },
-    read: () => new Promise((yes, no) => { waiting = { yes, no }; ask(''); down(); answer(); }),
+  Object.assign(state, {
+    print, flush, width, one, show,
+    clear() { cancelAnimationFrame(soon); soon = 0; fresh = ''; finish(); out.replaceChildren(); },
+    read: ({ hidden } = {}) => new Promise((yes, no) => {
+      flush();
+      state.waiting = { yes, no, text: tail, hidden };
+      end.remove();
+      tail = '';
+      ask();
+      down();
+      answer();
+    }),
+    async edit(name, files) {
+      if (!window.mste) await fetched(box.dataset.editor);
+      if (!files) return window.mste.VERSION;
+      return new Promise((yes, no) => { state.open = { name, files, yes, no, ed: null }; state.show(); });
+    },
+    settled() { finish(); hist = null; ask(prompt()); check(); grow(); down(); },
   });
-  function answer() { if (waiting && ahead.length) { const w = waiting, line = ahead.shift(); waiting = null; echo('', line); w.yes(line); } }
+  function answer() {
+    const { waiting: w, ahead } = state;
+    if (!w || !ahead.length) return;
+    const line = ahead.shift();
+    state.waiting = null;
+    if (w.hidden) print(w.text); else echo(w.text, line); // a password isn't shown, and nor is that Enter
+    ask('');
+    w.yes(line);
+  }
   async function enter(line) {
+    const { ahead } = state;
     ahead.push(line);
-    if (waiting) { answer(); return; }
-    if (busy) return;
-    busy = true;
-    while (ahead.length) await one(ahead.shift());
-    busy = false;
+    if (state.waiting) { answer(); return; }
+    if (state.busy) return;
+    const me = state.busy = {};
+    while (ahead.length && state.busy === me) await state.one(ahead.shift());
+    if (state.busy === me) state.busy = null;
   }
   async function one(line) {
     const more = !!state.have;
@@ -180,16 +295,43 @@
     ask(state.sh ? '' : '… ');
     down();
     try {
-      try { await load(); } catch { ahead.length = 0; state.have = ''; print('The shell didn’t load. Are you offline? Enter tries again.\n', 'pr-bad'); return; }
+      try { await load(); } catch { state.ahead.length = 0; state.have = ''; print('The shell didn’t load. Are you offline? Enter tries again.\n', 'pr-bad'); return; }
       try { await state.sh.run(state.have, more); state.have = ''; } catch (e) {
         if (e instanceof state.sh.More) return;
         state.have = '';
-        print(`That was too much for this practice shell: ${e.message}\n`, 'pr-bad');
+        state.print(`That was too much for this practice shell: ${e.message}\n`, 'pr-bad');
         console.error(e);
       }
-      check();
-      grow();
-    } finally { last = null; hist = null; ask(); down(); }
+    } finally { state.settled(); } // on the page as it is now: you may have left and come back
+  }
+
+  /* ---------- mste, in the place of the terminal's lines until it's closed ---------- */
+  let editor = null, frame = null;
+  function show() {
+    const { open } = state, typed = document.activeElement === input;
+    frame = window.mste.frame();
+    frame.addEventListener('keydown', stopTyping);
+    term.append(frame);
+    term.classList.add('is-editing');
+    editor = window.mste.live(frame, {
+      signal, fill: true,
+      open: () => (open.ed ||= new window.mste.Editor(open.files, open.name, () => [18, 80])),
+      left() {
+        const inside = frame.contains(document.activeElement);
+        hide();
+        if (inside) input.focus({ preventScroll: true });
+        open.yes();
+      },
+    });
+    if (typed) editor.field.focus({ preventScroll: true });
+    editor.field.addEventListener('focus', () => { setTimeout(lift, 350); });
+    offer();
+  }
+  function hide() {
+    frame.remove();
+    term.classList.remove('is-editing');
+    state.open = editor = frame = null;
+    offer();
   }
 
   /* ---------- the dust: the tree grows with yours, and the way to where you are is lit ---------- */
@@ -231,7 +373,7 @@
     input.setSelectionRange(input.value.length, input.value.length);
   }
   function complete() {
-    if (!state.sh || waiting) return;
+    if (!state.sh || state.waiting) return;
     const pos = input.selectionStart, { from, list } = state.sh.complete(input.value.slice(0, pos)), typed = input.value.slice(from, pos), put = (s) => input.setRangeText(s, from, pos, 'end');
     if (!list.length) return;
     if (list.length === 1) { put(input.value[pos] === ' ' ? list[0].trimEnd() : list[0]); return; }
@@ -241,12 +383,12 @@
     echo(prompt(), input.value); // nothing more in common: they are listed, in columns
     const names = list.map((l) => l.trim().replace(/\\(.)/g, '$1').replace(/^.*\/(?=.)/, '')), wide = Math.max(...names.map((s) => s.length)) + 2, rows = Math.ceil(names.length / Math.max(1, Math.floor(width() / wide)));
     print(Array.from({ length: rows }, (_, r) => `${names.filter((_, i) => i % rows === r).map((s) => s.padEnd(wide)).join('').trimEnd()}\n`).join(''));
-    last = null;
+    finish();
   }
   // Ctrl+R: what you type is looked for in the lines before, from the last one back
   function search(back) {
     const l = history();
-    if (!seek) { if (busy) return; seek = { was: input.value, hit: null, below: null }; input.value = ''; ask(touch.matches ? 'search: ' : '(reverse-i-search): '); } else if (back && seek.hit != null) seek.below = seek.hit;
+    if (!seek) { if (state.busy) return; seek = { was: input.value, hit: null, below: null }; input.value = ''; ask(touch.matches ? 'search: ' : '(reverse-i-search): '); } else if (back && seek.hit != null) seek.below = seek.hit;
     const q = input.value;
     let i = Math.min(seek.below ?? l.length, l.length);
     while (q && --i >= 0 && !l[i].includes(q));
@@ -265,10 +407,11 @@
     ask();
   }
   function interrupt() { // Ctrl+C
-    ahead.length = 0;
+    const { waiting: w } = state;
+    state.ahead.length = 0;
     if (seek) stopSearch(false);
-    if (waiting) { const w = waiting; waiting = null; echo('', `${input.value}^C`); input.value = ''; w.no(new state.sh.Stop()); return; }
-    if (busy) { state.sh?.stop(); return; }
+    if (w) { state.waiting = null; echo(w.text, `${w.hidden ? '' : input.value}^C`); input.value = ''; w.no(new state.sh.Stop()); return; }
+    if (state.busy) { print('^C\n'); state.sh?.stop(); return; }
     echo(prompt(), `${input.value}^C`);
     input.value = '';
     state.have = '';
@@ -277,7 +420,8 @@
     down();
   }
   function endOfInput() { // Ctrl+D
-    if (waiting) { const w = waiting; waiting = null; w.yes(null); } else if (state.have) interrupt(); else if (!busy) enter('exit');
+    const { waiting: w } = state;
+    if (w) { state.waiting = null; print(w.text); ask(''); w.yes(null); } else if (state.have) interrupt(); else if (!state.busy) enter('exit');
   }
   function press(key) { // whether it was one of the keys a shell has
     const v = input.value, pos = input.selectionStart, back = v.slice(0, pos).replace(/\S+\s*$/, '').length;
@@ -333,21 +477,22 @@
     l.forEach((line) => { enter(line); });
     input.value = rest;
   });
-  term.addEventListener('mouseup', () => { if (!getSelection()?.toString()) input.focus({ preventScroll: true }); });
+  term.addEventListener('mouseup', () => { if (!state.open && !getSelection()?.toString()) input.focus({ preventScroll: true }); });
   addEventListener('resize', down, { signal });
 
   /* ---------- on a phone: the keys its keyboard hides, or hasn't got ---------- */
-  for (const [text, key, name] of [['tab', 'Tab', 'Tab'], ['up', 'ArrowUp', 'The line before'], ['~'], ['/'], ['-'], ['|'], ['>'], ['$'], ['*'], ["'"], ['"'], ['^R', '^r', 'Ctrl+R: search'], ['^C', '^c', 'Ctrl+C: stop'], ['^D', '^d', 'Ctrl+D: end']]) {
+  for (const [text, key, name] of [['tab', 'Tab', 'Tab'], ['up', 'ArrowUp', 'The line before'], ['~'], ['/'], ['-'], ['|'], ['>'], ['$'], ['*'], ["'"], ['"'], ['^R', '^r', 'Ctrl+R: search'], ['^C', '^c', 'Ctrl+C: stop'], ['^D', '^d', 'Ctrl+D: end'], ...[...'[]{}();=#!&'].map((c) => [c])]) {
     const b = button(text, name || text, () => {
       stopTyping();
-      if (key) press(key); else { input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end'); if (seek) search(); }
+      if (editor) editor.press([{ Tab: 'tab', ArrowUp: 'up' }[key] || text]); else if (key) press(key); else { input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end'); if (seek) search(); }
     });
     b.addEventListener('mousedown', (e) => e.preventDefault()); // the keyboard stays where it is
+    if (text[0] === '^') b.className = 'pr-ctrl'; // mste has its own
     keys.append(b);
   }
   function lift() { // so that they are just above the keyboard
     const v = window.visualViewport;
-    if (!v || !touch.matches || document.activeElement !== input) return;
+    if (!v || !touch.matches || (document.activeElement !== input && (!editor || document.activeElement !== editor.field))) return;
     const by = keys.getBoundingClientRect().bottom + 8 - v.offsetTop - v.height;
     let s = box.parentElement;
     while (s && !(s.scrollHeight > s.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
@@ -362,27 +507,39 @@
     typing.off = true;
     typing = null;
     showMe.textContent = 'Show me';
-    showMe.hidden = state.done.has(state.at);
+    offer();
   }
+  const NAMED = /^(enter|end|home|up|down|ctrl-\w)$/;
   showMe.addEventListener('click', async () => {
     if (typing) { stopTyping(); return; }
     const me = typing = { off: false }, pause = (ms) => new Promise((yes) => { setTimeout(yes, calm.matches ? 0 : ms); }), off = () => me.off || signal?.aborted;
     showMe.textContent = 'Stop';
     try { await load(); } catch { print('The shell didn’t load. Are you offline?\n', 'pr-bad'); stopTyping(); return; }
     if (seek) stopSearch(false);
-    if (busy || state.have) { interrupt(); await pause(60); }
+    if (state.busy || state.have) { interrupt(); await pause(60); }
     const show = X[state.at].show();
     if (state.sh.cwd !== HOME && !/^(cd|mkdir (-p )?~)/.test(show[0])) show.unshift('cd');
-    for (const line of show) {
+    for (const step of show) {
       if (off()) break;
-      const find = line.startsWith('^r'), text = find ? line.slice(2) : line;
+      const line = step.mste ? `mste ${step.mste}` : step, find = line.startsWith('^r'), text = find ? line.slice(2) : line;
       input.value = '';
       if (find) search();
       for (const c of text) { if (off()) break; input.value += c; if (find) search(); await pause(text.length > 30 ? 16 : 34); }
       await pause(280);
       if (off() || find) break;
       input.value = '';
-      await enter(line);
+      const ran = enter(line);
+      if (step.mste) {
+        while (!editor && state.busy && !off()) await new Promise((yes) => { setTimeout(yes, 20); });
+        for (const c of [...step.keys, 'ctrl-s', 'ctrl-x'].flatMap((k) => (NAMED.test(k) ? [k] : [...k]))) {
+          if (off() || !editor) break;
+          if (/^ctrl/.test(c)) await pause(500);
+          if (!off()) editor?.press([c]);
+          await pause(14);
+        }
+        if (off()) break; // the file stays open, and is yours from here
+      }
+      await ran;
       await pause(450);
     }
     if (typing === me) stopTyping();
@@ -394,10 +551,10 @@
     calmly();
     stopTyping();
     if (seek) stopSearch(false);
-    ahead.length = 0;
-    if (waiting) { waiting.no(new state.sh.Stop()); waiting = null; }
+    const { waiting: w, open: o } = state, stop = () => new state.sh.Stop();
     state.done.clear();
-    Object.assign(state, { have: '', sought: false, at: '1.1', slots: null });
+    Object.assign(state, { have: '', sought: false, at: '1.1', slots: null, ahead: [], busy: null, waiting: null });
+    if (o) { hide(); o.no(stop()); } else if (w) w.no(stop()); else state.sh?.stop();
     state.clear();
     if (state.sh) await start();
     shrink();
@@ -410,6 +567,7 @@
   draw();
   ask();
   if (state.sh?.log.length) grow();
+  if (state.open) show();
   requestAnimationFrame(down);
   const early = () => { load().catch(() => {}); }, near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); early(); } }, { rootMargin: '300px' });
   near.observe(term);
@@ -420,8 +578,8 @@
     arm(false);
     clearTimeout(sure);
     if (seek) stopSearch(false);
-    ahead.length = 0;
-    if (waiting) { waiting.no(new state.sh.Stop()); waiting = null; }
+    frame?.remove(); // state.open keeps the file, with what you typed
+    editor = null;
     state.draft = input.value;
     shrink();
   });

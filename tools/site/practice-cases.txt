@@ -1,0 +1,2011 @@
+pwd
+cd /etc
+pwd
+cd ..
+pwd
+cd /var/log && pwd
+cd -
+cd ~
+cd ../..
+pwd
+cd -
+cd
+pwd
+cd nowhere
+cd notes.txt
+cd /root
+cd a b
+echo $?
+cd Documents/../Pictures/
+pwd
+cd /etc//ssh/./
+pwd
+
+ls
+ls -a
+ls -A
+ls -1
+ls Documents
+ls nowhere notes.txt Pictures
+echo $?
+ls /etc /var
+ls -d */
+ls -d Documents
+ls notes.txt people.txt
+
+ls -l
+ls -la
+ls -lh
+ls -lah ~
+ls -lt
+ls -ltr
+ls -lS
+ls -r
+ls -lhS Downloads Pictures
+
+ls -R projects
+ls -R
+ls -lR projects
+
+ls -l /bin /etc/passwd
+ls /bin/ls
+ls -ld /tmp /root /etc/shadow
+ls -l /root
+ls -F
+ls -F /home/mark/projects/hello
+ls -p
+
+ls -l /etc
+ls -l /var/log
+ls /root
+ls -lh /etc/audit
+
+tree projects
+tree -L 1
+tree -d
+tree -L 2 -d
+tree -a projects
+tree nowhere
+tree learn-linux projects
+
+#any order
+find . -name "*.txt"
+find ~ -iname "read*"
+find . -type d -name "hello"
+find . -size +10M
+find . -size -1k
+find projects
+find projects -type f
+find . -maxdepth 1
+find nowhere
+echo $?
+
+#any order
+find /etc -name "*.conf"
+find /etc -type f -name "*.conf" 2>/dev/null
+find /etc -name '*.conf' 2> /dev/null | wc -l
+
+#any order
+find . -mtime -1 -type f
+find . -mtime +10 -type f
+find . -empty
+find . -name "*.txt" -o -name "*.pdf"
+find . ! -name "*.md" -type f -name "[a-c]*"
+find projects -mindepth 2
+
+#any order
+touch a.tmp projects/b.tmp
+find . -name "*.tmp" -exec rm {} \;
+ls projects
+find . -name "*.md" -exec grep -l "hello" {} \;
+find . -name "*.tmp" -print0 | xargs -0 rm
+find . -name "*.log" -exec wc -l {} +
+
+find . -name hello.py -exec grep -l "main" {} \;
+find . -name "nothing" -delete
+find projects/hello -name "*.log" -delete
+ls projects/hello
+find . -name
+find . -nonsense x
+find . -type q
+
+which ls
+which cat grep
+which cd
+which nonsense
+
+file notes.txt people.txt Documents
+file nowhere
+file .bashrc
+file /tmp /etc/shadow
+file projects/hello/hello.py projects/hello/old.tmp
+file Documents/essay.pdf
+
+du -sh Downloads
+du -sh Documents Pictures
+du -h projects
+du -s projects/hello
+du -sh notes.txt
+du nowhere
+du -sh ~/Downloads ~/nowhere
+
+#any order
+du -h --max-depth=1 ~
+du -ah projects
+du -d 1 -h .
+du -ch Documents Pictures
+du -sh /etc
+
+touch notes.txt
+touch report.txt
+touch a.txt b.txt c.txt
+touch nowhere/x.txt
+touch /etc/x
+touch
+ls -l a.txt report.txt
+touch -c nothere
+ls
+
+mkdir projects2
+mkdir docs images src
+mkdir a/b/c
+mkdir -p a/b/c/d
+mkdir -p a/b
+mkdir docs
+mkdir -v new
+mkdir -pv x/y/z
+mkdir /etc/new
+mkdir notes.txt/x
+mkdir notes.txt
+mkdir -m 700 secret
+mkdir
+ls -l
+find a x
+
+cat notes.txt
+cat -n notes.txt
+cat notes.txt people.txt
+cat nowhere
+cat Documents
+cat /etc/shadow
+cat people.txt nowhere people.txt
+echo $?
+cat -E people.txt
+cat -b projects/hello/hello.py
+cat < people.txt
+cat -
+
+head -n 2 people.txt
+head -2 people.txt
+head -n 20 notes.txt
+head access.log | wc -l
+head -c 10 people.txt
+head -n -3 people.txt
+head -n 1 people.txt notes.txt
+tail -n 2 people.txt
+tail -1 people.txt
+tail -n +4 people.txt
+tail -n 1 people.txt notes.txt
+tail -c 9 people.txt
+head -n x people.txt
+head nowhere
+tail nowhere
+head Documents
+
+cp notes.txt backup.txt
+mkdir backups
+cp notes.txt backups/
+cp people.txt notes.txt backups/
+cp -r projects/ project-copy/
+cp -r projects backups
+ls -R backups project-copy
+cp -v notes.txt other.txt
+cp projects x
+cp nowhere x
+cp notes.txt
+cp
+cp a b c
+cp notes.txt people.txt nowhere
+cp notes.txt people.txt backup.txt
+cp notes.txt notes.txt
+cp notes.txt nowhere/x
+cp notes.txt nowhere/
+cp notes.txt /etc/
+cp /etc/shadow .
+cp -a projects archive
+cp -p notes.txt kept.txt
+ls -l kept.txt
+cp /etc/hosts .
+ls -l hosts
+cat hosts
+
+#any order
+cp -rv projects copy
+cp -r copy projects
+ls -R projects
+cp -n notes.txt people.txt
+cat people.txt
+
+mv notes.txt new.txt
+mv new.txt Documents/
+ls Documents
+mv Documents/new.txt .
+mv projects/ code
+mv -v new.txt newer.txt
+mv nowhere x
+mv code/hello .
+mv hello hello/x
+mv newer.txt people.txt backups
+mv newer.txt people.txt Pictures
+ls Pictures
+mv Pictures/people.txt /etc/
+mv
+mv newer.txt
+mkdir d1 d2
+touch d2/f
+mv d1 d2
+ls d2
+mv newer.txt d2/d1
+mv Pictures/newer.txt d2/d1
+mv d2/f d2/d1/newer.txt
+cat d2/d1/newer.txt
+mv code d2/f
+mv Pictures Downloads
+ls Downloads
+ls
+
+rm notes.txt
+rm nowhere
+rm -f nowhere
+rm projects
+rm -r projects
+rm
+rm -f
+touch a.txt b.txt
+rm a.txt b.txt
+rm -v people.txt
+rm -r Pictures
+rm -r .
+rm -r ..
+rm /etc/passwd
+rm -f /etc/passwd
+rmdir Documents
+mkdir empty
+rmdir empty/
+rmdir nowhere
+rmdir access.log
+rm -d Downloads
+ls -a
+
+rm -rf /
+echo $?
+ls /
+
+#any order
+rm -rv Pictures
+rm -rf /etc/ssh
+rm -r Documents /etc/systemd
+
+touch one
+ln -s ~/projects link
+ls -l link
+ls link
+ls link/
+cd link/hello
+pwd
+pwd -P
+cd ..
+pwd
+cd ~
+ln -s /nowhere broken
+cat broken
+ls -l broken
+ls broken
+ln -s one two
+echo hi > two
+cat one
+ln notes.txt alias.txt
+ls -l notes.txt alias.txt
+ln projects p2
+ln nowhere x
+ln -s one two
+ln -sf notes.txt two
+cat two
+ln -s ~/notes.txt projects/
+ls -l projects
+rm link
+ls projects
+file link two broken
+ln -s x
+ls -l x
+rm broken
+
+ln notes.txt second
+rm notes.txt
+cat second
+ls -l second
+cp second third
+ln -s loop1 loop2
+ln -s loop2 loop1
+cat loop1
+stat -c %h second
+
+mkdir sandbox
+cd sandbox
+mkdir -p a/b/c
+touch a/{1,2,3}.txt
+mkdir b
+cp a/* b
+cp a/*.txt b
+mv b/1.txt b/one.txt
+ls -R
+
+#any order
+mkdir -p sandbox/a/b/c sandbox/b
+touch sandbox/a/{1,2,3}.txt sandbox/b/one.txt
+ln -s ~/sandbox box
+ls -l box
+tar czf sandbox.tar.gz sandbox
+tar tzf sandbox.tar.gz
+tar czvf again.tar.gz sandbox/
+ls sandbox/a/b/c
+rm -r sandbox/a/b/c
+ls sandbox/a/b
+ls sandbox/a/b/c
+
+mkdir -p project/src
+echo hello > project/src/main.txt
+tar cf p.tar project
+tar tf p.tar
+mkdir restore
+tar xf p.tar -C restore/
+cat restore/project/src/main.txt
+rm -r project
+tar xvf p.tar
+ls -R project
+tar czf ab.tar.gz /home/mark/project
+tar tzf ab.tar.gz
+tar xzf nowhere.tar.gz
+tar tzf notes.txt
+tar czf
+tar czf x.tar.gz
+tar czf x.tar.gz nowhere
+tar -czf y.tar.gz -C project src
+tar -tf y.tar.gz
+tar -x -z -f y.tar.gz
+ls
+tar tzf ab.tar.gz home/mark/project/src
+tar
+
+gzip notes.txt
+ls
+gunzip notes.txt.gz
+cat notes.txt
+gzip -k notes.txt
+zcat notes.txt.gz
+gzip notes.txt.gz
+gunzip people.txt
+gzip nowhere
+gzip projects
+file notes.txt.gz | cut -c1-37
+
+diff people.txt people.txt
+sed 's/Paris/Rome/;4d' people.txt > other.txt
+diff people.txt other.txt
+diff -u people.txt other.txt | tail -n +3
+echo $?
+echo new >> other.txt
+diff people.txt other.txt
+diff people.txt nowhere
+diff people.txt
+diff -q people.txt other.txt
+printf 'a\nb\nc\n' > x
+printf 'b\nc\nd\ne\n' > y
+diff x y
+
+wc people.txt
+wc -l people.txt
+wc -w notes.txt
+wc -c notes.txt people.txt
+wc -l *.txt
+cat people.txt | wc
+cat people.txt | wc -l
+wc -l < people.txt
+wc < people.txt
+wc nowhere
+wc -lw people.txt
+
+whoami
+id
+id mark
+id -u
+id -un
+id -g
+id -gn
+id -Gn
+groups
+id root
+id nobody2
+cat /etc/passwd
+grep mark /etc/passwd
+grep ^mark /etc/passwd | cut -d: -f7
+
+touch secret.txt
+chmod 600 secret.txt
+ls -l secret.txt
+chmod 644 secret.txt
+ls -l secret.txt
+chmod u+x secret.txt
+ls -l secret.txt
+chmod go-r secret.txt
+ls -l secret.txt
+chmod a+r secret.txt
+ls -l secret.txt
+chmod u=rw,go=r secret.txt
+ls -l secret.txt
+chmod o-rwx secret.txt
+ls -l secret.txt
+chmod +x secret.txt
+ls -l secret.txt
+chmod -x secret.txt
+ls -l secret.txt
+chmod 1777 secret.txt
+ls -l secret.txt
+chmod 4755 secret.txt
+ls -l secret.txt
+chmod 999 secret.txt
+chmod u+q secret.txt
+chmod 600
+chmod
+chmod 600 nowhere
+chmod 600 /etc/passwd
+chmod -R u-w projects
+ls -lR projects
+chmod 2775 projects
+ls -ld projects
+chmod -v 600 notes.txt
+
+echo 'echo hi' > hi.sh
+./hi.sh
+echo $?
+chmod +x hi.sh
+./hi.sh
+hi.sh
+echo $?
+mkdir bin
+mv hi.sh bin
+export PATH="$HOME/bin:$PATH"
+hi.sh
+echo $PATH
+./bin
+./nowhere
+printf '#!/bin/bash\necho "$0 got $# words: $1"\necho "$@"\nexit 3\n' > s.sh
+chmod 755 s.sh
+./s.sh one "two three"
+echo $?
+bin/hi.sh
+
+chmod 000 notes.txt
+cat notes.txt
+echo x > notes.txt
+mkdir d
+touch d/f
+chmod 600 d
+ls d/f
+cat d/f
+cd d
+chmod 500 d
+touch d/g
+rm d/f
+chmod 300 d
+ls d
+cat d/f
+rm -rf d
+
+ls -ld /tmp
+touch /tmp/mine
+rm /tmp/mine
+rm -r /tmp/service-x1
+ls /tmp/service-x1
+
+chown root notes.txt
+chown mark notes.txt
+chown mark:developers notes.txt
+ls -l notes.txt
+chgrp wheel notes.txt
+ls -l notes.txt
+chgrp root notes.txt
+chown nobody2 notes.txt
+chown
+umask
+umask 077
+touch private
+mkdir pdir
+ls -ld private pdir
+umask 022
+umask
+umask -S
+
+#root
+whoami
+id
+cat /etc/shadow
+chown mark:mark /etc/hosts
+ls -l /etc/hosts
+chown -R root projects
+ls -lR projects
+rm /etc/hostname
+touch /etc/new
+ls -l /etc/new
+chmod 000 notes.txt
+cat notes.txt
+cd /root
+pwd
+
+name="Mark"
+echo "Hello, $name"
+echo "Hello, \${name}!"
+greeting="Hi $name"
+echo $greeting
+count=5
+echo "$count items"
+echo "$HOME"
+echo "$USER"
+echo '$HOME stays as text'
+echo "Home is $HOME"
+echo $nothing here
+echo "[$nothing]"
+echo \$HOME
+echo "a \"quoted\" word" 'it'\''s'
+echo a\ b   c
+a=1 b=2
+echo $a$b
+name = Mark
+echo \${#name} \${name:-x} \${nothing:-default} \${name%rk} \${name#M} \${name/a/o}
+
+today=$(date +%Y-%m-%d)
+echo "Today is $today"
+files=$(ls | wc -l)
+echo "There are $files items here"
+echo "I am $(whoami) in $(pwd)"
+echo `whoami`
+me="$(whoami)"
+echo "my name is $me"
+echo $((2 + 3 * 4)) $(( (2+3)*4 )) $((7/2)) $((7%2)) $((2**10))
+x=5
+echo $((x + 1)) $(($x * 2))
+echo $((1/0))
+echo after
+
+touch "my notes.txt"
+ls
+file="my notes.txt"
+rm $file
+rm "$file"
+ls *.txt
+ls "Documents/meeting notes.txt"
+ls Documents/meeting notes.txt
+cat Documents/meeting\ notes.txt
+
+ls *.txt
+ls *.nothing
+echo *.nothing
+ls [a-n]*
+ls [!a-n]*
+ls people.t?t
+echo {1..10}
+echo file{01..03}.txt
+echo {a..e} {5..1} {1..10..3}
+echo image.{jpg,png}
+mkdir test{1,2,3}
+ls -d test*
+echo a{b,c{d,e}}f
+echo {single} {} {a,b
+echo "{a,b}" '*' \*
+echo ~ ~/x ~root "~"
+echo learn-linux/0[1-3]*.md
+ls */*.pdf
+echo .*rc
+echo /etc/*.conf
+
+echo "hello" > file.txt
+echo "more" >> file.txt
+cat file.txt
+printf 'c\na\nb\n' > names.txt
+sort < names.txt
+ls nowhere 2> errors.log
+cat errors.log
+ls nowhere notes.txt > out.log 2>&1
+cat out.log
+ls nowhere notes.txt &> all.log
+cat all.log
+ls nowhere 2>/dev/null
+echo quiet >/dev/null 2>&1
+echo x > nowhere/file
+echo x > Documents
+echo x > /etc/passwd
+cat < nowhere
+> empty.txt
+ls -l empty.txt
+echo to stderr >&2
+echo one > a > b
+cat a b
+sort < names.txt > sorted.txt
+cat sorted.txt
+
+cat > poem.txt <<'EOF'
+roses are $red
+  violets  are blue
+EOF
+cat poem.txt
+cat <<END
+home is $HOME and $((1+1))
+END
+cat <<< "one line"
+grep blue <<EOF
+red
+blue
+EOF
+wc -l <<X
+a
+b
+X
+echo "two
+lines"
+echo one \
+two
+
+ls -l | grep "^d"
+cat access.log | grep "404" | wc -l
+ls | wc -l
+cat people.txt | sort | uniq
+cut -d',' -f3 people.txt | sort | uniq
+ls | grep txt | sort -r | head -1
+echo "a b c" | wc -w
+false | true
+echo $?
+nonsense | wc -l
+ls nowhere | wc -l
+
+mkdir build && cd build
+pwd
+cd nowhere && echo no
+cd nowhere || echo failed
+true && echo yes || echo no
+false && echo yes || echo no
+false || true && echo both
+echo a; echo b
+false; echo $?
+true; echo $?
+ls /nonexistent
+echo $?
+nonsense
+echo $?
+(cd /etc; pwd)
+pwd
+(exit 3)
+echo $?
+| ls
+echo $?
+ls &&
+echo joined
+; ls
+echo ok # a comment
+#nothing
+
+alias ll='ls -lah'
+ll projects
+alias gs='git status'
+alias
+alias ll
+unalias gs
+alias gs
+unalias nothing
+alias ..='cd ..'
+..
+pwd
+type ll
+type cd
+type nothing
+echo "alias hey='echo hello'" >> ~/.bashrc
+source ~/.bashrc
+hey
+. ~/.bashrc
+hey you
+source nowhere
+source
+
+export EDITOR=nano
+echo $EDITOR
+printenv EDITOR
+VAR=x
+printenv VAR
+export VAR
+printenv VAR
+printenv HOME USER2
+unset VAR
+echo "[$VAR]"
+A=1 B=2 printenv A B
+echo "[$A]"
+export "A B"
+FOO=bar bash_no
+printf '%s-%s\n' a b c d
+printf '%5d|%-5s|%05.2f\n' 42 ab 3.14159
+printf 'no newline'
+echo
+printf '%d%%\n' 50
+echo -n no newline
+echo
+echo -e 'a\tb\nc'
+echo -e "x\\ty"
+echo 'a\tb'
+echo -E 'a\nb'
+echo -x
+
+echo one
+!!
+echo two three
+!echo
+echo !$
+!1
+!nothing
+echo 'wow!'
+echo "hi there"
+
+grep "London" people.txt
+grep -i "alice" people.txt
+grep -v "London" people.txt
+grep -c "Engineer" people.txt
+grep -n "Paris" people.txt
+grep -w "Eve" people.txt
+grep -w "Ev" people.txt
+grep -o "London" people.txt
+grep -o "[A-Z][a-z]*" people.txt
+grep nothing people.txt
+echo $?
+grep London people.txt notes.txt
+grep London *.txt
+grep -h London people.txt notes.txt
+grep London nowhere
+echo $?
+grep London Documents
+grep
+grep -E "^(Alice|Bob)" people.txt
+grep -E "[0-9]{2}" people.txt
+grep -E "Engineer$" people.txt
+grep "^A" people.txt
+grep "a.*r$" people.txt
+grep '\bB' people.txt
+grep "Lon\|Par" people.txt
+grep -E "Lon|Par" people.txt
+grep -E "o+n" people.txt
+grep "o+n" people.txt
+grep "o\+n" people.txt
+grep -F "a.b" people.txt
+grep '[[:digit:]]\{2\}' people.txt
+grep -E '[[:upper:]]{1}[^,]*er$' people.txt
+grep '\.' notes.txt
+grep -A1 Bob people.txt
+grep -B1 Dave people.txt
+grep -C1 Carol people.txt
+grep -n -A1 London people.txt
+egrep 'Eve|Bob' people.txt
+grep -x 'Bob,25,Paris,Designer' people.txt
+grep -e Bob -i people.txt
+grep -l London *.txt
+grep -L London *.txt
+grep -q London people.txt && echo found
+
+#any order
+grep -r "TODO" .
+grep -rn "TODO" projects
+grep -rl "TODO" ~/projects
+grep -r TODO
+grep -rn "nameserver" /etc 2>/dev/null
+grep -r wheel /etc
+grep -rc hello projects
+
+cut -d',' -f1 people.txt
+cut -d',' -f1,3 people.txt
+cut -d',' -f2- people.txt
+cut -d, -f-2 people.txt
+cut -c1-5 people.txt
+cut -c 3 people.txt
+cut people.txt
+cut -d',' people.txt
+cut -d'ab' -f1 people.txt
+cut -f1 people.txt
+cut -d: -f1 -s people.txt
+cut -d: -f1,6 /etc/passwd
+echo "a b c" | cut -d ' ' -f 2
+
+sort people.txt
+sort -r people.txt
+sort -t',' -k2 -n people.txt
+sort -t',' -k3 people.txt
+sort -t, -k3,3 -k2,2nr people.txt
+sort -t, -k2,2 people.txt
+sort -t, -k4 -u people.txt
+sort -k1 notes.txt
+printf '10\n9\n100\n1\n' | sort
+printf '10\n9\n100\n1\n' | sort -n
+printf '10\n9\n100\n1\n' | sort -rn
+printf '10K\n9M\n1G\n512\n' | sort -h
+printf 'b\na\nB\nA\nb\n' | sort
+printf 'b\na\nB\nA\nb\n' | sort -u
+printf 'b\na\nB\nA\nb\n' | sort -f
+printf 'x-1\nx1\n_y\n.z\n~a\nx 2\n' | sort
+printf '3 c\n1 a\n2 b\n3 a\n' | sort -n
+printf '3 c\n1 a\n2 b\n3 a\n' | sort -k2
+sort nowhere
+sort -o people.txt people.txt
+cat people.txt
+du -s Documents Pictures Downloads | sort -n | tail -1
+
+cut -d',' -f3 people.txt | sort | uniq -c
+cut -d',' -f4 people.txt | sort | uniq -c | sort -rn
+cut -d',' -f3 people.txt | uniq
+cut -d',' -f3 people.txt | sort | uniq -d
+cut -d',' -f3 people.txt | sort | uniq -u
+grep London people.txt | cut -d, -f1
+printf 'a\nA\nb\n' | uniq -i
+awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5
+
+echo "hello" | tr 'a-z' 'A-Z'
+echo "Hello World" | tr ' ' '_'
+echo "a1b2c3" | tr -d '0-9'
+cat people.txt | tr ',' '\t'
+echo "too    many   spaces" | tr -s ' '
+echo hello | tr 'el' 'ip'
+echo hello | tr -d 'l'
+echo hello | tr '[:lower:]' '[:upper:]'
+echo "hello 123" | tr -cd '0-9\n'
+echo "hello" | tr 'a-y' 'b-z'
+echo aabbcc | tr -s 'a-c' 'x'
+tr a
+tr
+
+sed 's/London/LONDON/' people.txt
+sed 's/o/0/g' people.txt
+sed 's/Engineer/Developer/g' people.txt
+echo "  trim me  " | sed 's/^ *//;s/ *$//'
+sed -i.bak 's/London/LONDON/g' people.txt
+cat people.txt
+cat people.txt.bak
+sed -n '2,4p' people.txt
+sed '3d' people.txt
+sed '/Paris/d' people.txt
+sed -n '$=' people.txt
+sed -n '/Bob/,/Dave/p' people.txt
+sed -n '1p;3p' people.txt
+sed 's/\([A-Z][a-z]*\),\([0-9]*\)/\2 \1/' people.txt
+sed -E 's/([A-Z][a-z]*),([0-9]*)/\2 \1/' people.txt
+sed 's/a/[&]/g' people.txt
+sed 's|/|-|g' .bashrc
+sed 's/n/N/2' people.txt
+sed '1!d' people.txt
+sed '2q' people.txt
+sed '$d' people.txt
+sed '1i first' people.txt
+sed '$a last' people.txt
+sed 's/x/' people.txt
+sed 'k' people.txt
+sed 's/a/b' people.txt
+sed p nowhere
+sed '1~2d' people.txt
+sed 'y/abc/xyz/' people.txt
+sed '/Paris/s/,/;/g' people.txt
+sed -e 's/A/1/' -e 's/B/2/' people.txt
+sed '/Bob/,+1d' people.txt
+sed = people.txt | head -4
+sed '2{s/Bob/Rob/;s/Paris/Rome/}' people.txt
+
+awk -F',' '{print $1}' people.txt
+awk -F',' '{print $1, $3}' people.txt
+awk -F',' '{print $4 ": " $1}' people.txt
+awk -F',' '{print NR": "$0}' people.txt
+awk -F',' 'NF==4' people.txt
+awk -F',' '$2 > 30' people.txt
+awk -F',' '$3 == "London"' people.txt
+awk -F',' '{ sum += $2 } END { print sum }' people.txt
+awk -F',' '{ sum += $2 } END { print sum/NR }' people.txt
+awk -F',' '$2 > 30 { print $1 }' people.txt
+awk -F, 'BEGIN { print "names" } { print $1 } END { print NR " people" }' people.txt
+awk '/Paris/' people.txt
+awk -F, '/Paris/ { print $1 }' people.txt
+awk '!/Paris/' people.txt
+awk -F, '$3 ~ /^L/ { print $1 }' people.txt
+awk -F, '$3 !~ /^L/ && $2 < 30 { print $1; n++ } END { print n }' people.txt
+awk -F, '{ c[$3]++ } END { for (x in c) print x, c[x] }' people.txt | sort
+awk -F, '{ printf "%-6s|%3d\n", $1, $2 }' people.txt
+awk -F, 'NR == 2, NR == 4' people.txt
+awk -F, '$2 > max { max = $2; who = $1 } END { print who, max }' people.txt
+awk -F, 'BEGIN { OFS = "-" } { $2 = ""; print }' people.txt
+awk -F, 'BEGIN { OFS = "-" } { $1 = $1 } 1' people.txt
+awk -F, '{ print $NF, $(NF-1) }' people.txt
+awk 'BEGIN { print 1/3, 10/2, 2^10, 7%3, 1e6, 1e20, 0.1+0.2, -3 }'
+awk 'BEGIN { print length("hello"), substr("hello", 2, 3), index("hello", "l"), toupper("abc"), tolower("ABC") }'
+awk 'BEGIN { n = split("a b c", p); print n, p[1], p[3]; s = "banana"; print gsub(/a/, "o", s), s; sub(/n/, "[&]", s); print s }'
+awk 'BEGIN { x = 5; x++; x += 2; print x, x++, x, --x; print (x > 3 ? "big" : "small") }'
+awk 'BEGIN { for (i = 1; i <= 3; i++) printf "%d ", i; print ""; while (i > 0) i--; print i; if (i == 0) print "zero"; else print "not" }'
+awk '{ print NF }' notes.txt
+awk '{ $1 = "x"; print }' notes.txt
+awk 'length($0) > 25' people.txt
+awk -v min=30 -F, '$2 >= min { print $1 }' people.txt
+awk 'BEGIN { print "a" "b", 1 " " 2, 1 2 }'
+awk 'BEGIN { print "10" + 5, "3x" * 2, "abc" + 1 }'
+awk -F, '{ s = s sep $1; sep = "; " } END { print s }' people.txt
+awk -F, '{ print > ($3 ".txt") }' people.txt
+cat London.txt Paris.txt Berlin.txt
+awk '{print $1}' nowhere
+awk 'BEGIN { print 5 > 3 ? "y" : "n" }' 2>/dev/null
+awk -F: '$3 >= 1000 { print $1 }' /etc/passwd
+awk 'NR % 2' people.txt
+awk 'END { print $0 }' people.txt
+awk -F, '{ a[NR] = $1 } END { for (i = NR; i > 0; i--) print a[i] }' people.txt
+awk 'BEGIN { print substr("hello", 0, 3) "|" substr("hello", 4) "|" substr("hello", 9) }'
+awk 'BEGIN { if (!("x" in a)) print "no x"; a["x"]; if ("x" in a) print "x"; delete a["x"]; print ("x" in a) }'
+awk 'BEGIN { print index("abc", "z"), match("foobar", /o+/), RSTART, RLENGTH }'
+awk 'BEGIN { printf "%s %5.1f %x %o %e %c\n", "s", 3.14159, 255, 8, 12345.678, "A" }'
+
+awk '{print $1' people.txt 2>/dev/null
+echo $?
+
+nl people.txt
+tac people.txt
+seq 3
+seq 2 5
+seq 10 -5 0
+seq
+basename /home/mark/notes.txt
+basename notes.txt .txt
+dirname /home/mark/notes.txt
+dirname notes.txt
+realpath notes.txt
+readlink /bin
+echo a b c | xargs echo x
+echo a b c | xargs -n1 echo x
+printf 'a\nb\n' | xargs -I{} echo "<{}>"
+ls *.txt | xargs wc -l
+echo "'a b' c" | xargs -n1
+echo hi | tee t1 t2
+cat t1 t2
+echo more | tee -a t1
+cat t1
+printf 'a\n\nb\n' | nl
+printf 'a\n\nb' | cat -n
+
+test -f notes.txt && echo file
+[ -d projects ] && echo dir
+[ -e nowhere ] || echo none
+[ 3 -gt 2 ] && echo more
+[ "a" = "b" ] || echo differ
+[ -z "" ] && echo empty
+[ -x notes.txt ] || echo "can't run"
+
+set -o noclobber
+echo a > new.txt
+echo b > new.txt
+echo c >| new.txt
+cat new.txt
+set +o noclobber
+echo d > new.txt
+cat new.txt
+
+ls -z
+ls --nonsense
+cat --nonsense x
+mkdir -z a
+echo $?
+ls --all projects
+ls --help > /dev/null
+echo $?
+uname
+uname -s -m
+hostname > /dev/null
+sleep 0
+true
+history > /dev/null
+
+grep London people.txt | cut -d, -f1
+cut -d, -f3 people.txt | sort | uniq -c
+awk -F, '{ s += $2 } END { print s / NR }' people.txt
+sed 's/Engineer/Developer/g' people.txt > people2.txt
+cat people2.txt
+diff people.txt people2.txt
+cut -d, -f4 people.txt | sort | uniq -c | sort -nr
+cd learn-linux
+ls *.md | wc -l
+ls *.md | sort
+ls | grep '\.md$' | sort
+
+read -r x < people.txt
+echo $x
+echo "a b c" | (read a b; echo "$b")
+echo "unclosed
+still open"
+echo $(echo $(echo deep))
+echo "$(echo "nested quotes")"
+echo $(ls nowhere 2>&1)
+x=$(false)
+echo $?
+
+echo one > f
+echo two > g
+cp --backup=numbered f g
+ls
+cat g.~1~
+echo three > f
+cp -v --backup=numbered f g
+cp -b f g
+ls
+rm g*
+echo x > g
+cp -b f g
+cp -vb f g
+ls
+mv -v --backup f g
+ls
+mv -b g learn-linux/
+cp --backup=what g f
+mkdir d
+echo y > d/g
+echo z > g
+cp -vb g d
+ls d
+
+tar cJf notes.tar.xz notes.txt people.txt
+file notes.tar.xz
+mkdir out
+tar xf notes.tar.xz -C out
+ls out
+tar xJf notes.tar.xz -C out
+tar xzf notes.tar.xz -C out
+tar tf notes.tar.xz
+tar czf notes.tar.gz notes.txt
+tar xJf notes.tar.gz
+
+#any order
+du -h * | sort -h | tail -5
+du -h --max-depth=1 ~
+du -sh ~
+du -sh Documents Downloads
+
+#any order
+grep -rn "password" /etc 2>/dev/null
+
+#any order
+grep -rl "TODO" . | xargs wc -l
+
+find . -name "*.log" -exec gzip {} \;
+ls
+zcat access.log.gz | head -2
+
+#any order
+find /var/log -name "*.log" -size +1M
+
+#any order
+find . -mtime -7
+
+mkdir -p website/css
+touch website/index.html website/css/site.css
+chmod -R 755 website/
+ls -lR website
+chmod -R u=rwX,go=rX website
+ls -lR website
+
+ls -a ~/.config
+ls -l -a /etc | grep -v ' \.\.$'
+
+cat > pals.txt <<'EOF'
+Alice,30,$HOME
+EOF
+cat pals.txt
+cat > pals.txt <<EOF
+Alice,30,$HOME
+EOF
+cat pals.txt
+
+cat > hello.sh <<'EOF'
+#!/usr/bin/env bash
+.
+echo "Hello from a script!"
+echo "Today is $(date +%A)"
+echo "You are $(whoami) on $(uname -s)"
+EOF
+./hello.sh
+chmod +x hello.sh
+./hello.sh
+ls -l hello.sh
+
+cat > v.sh <<'EOF'
+#!/usr/bin/env bash
+.
+name="Mark"
+count=3
+greeting="Hello, $name"
+.
+echo "$greeting"
+echo "Count is $count"
+.
+# capture command output
+file_count=$(ls | wc -l)
+echo "There are $file_count items here"
+EOF
+bash v.sh
+echo "[$name$count]"
+
+cat > r.sh <<'EOF'
+read -p "What's your name? " name
+echo "Hi, $name!"
+read -s -p "Password: " pw
+echo
+echo "Got a password of length ${#pw}"
+EOF
+printf 'Ada\nsecret1\n' | bash r.sh
+
+cat > greet.sh <<'EOF'
+#!/usr/bin/env bash
+# greet.sh — usage: ./greet.sh NAME [GREETING]
+.
+echo "Script: $0"
+echo "Got $# argument(s)"
+echo "First argument: $1"
+echo "All arguments: $@"
+EOF
+chmod +x greet.sh
+./greet.sh Alice Hello
+./greet.sh
+./greet.sh "Alice B" 'x  y'
+bash greet.sh a
+
+cat > n.sh <<'EOF'
+read -p "Enter a number: " n
+.
+if [[ "$n" -gt 10 ]]; then
+    echo "Greater than 10"
+elif [[ "$n" -eq 10 ]]; then
+    echo "Exactly 10"
+else
+    echo "Less than 10"
+fi
+EOF
+echo 12 | bash n.sh
+echo 10 | bash n.sh
+echo 9 | bash n.sh
+echo | bash n.sh
+echo x | bash n.sh
+echo 1x | bash n.sh
+
+cat > is.sh <<'EOF'
+if [[ -f "$1" ]]; then
+    echo "$1 is a file"
+elif [[ -d "$1" ]]; then
+    echo "$1 is a directory"
+else
+    echo "$1 doesn't exist"
+fi
+if [[ -f notes.txt && -r notes.txt ]]; then
+    echo "notes.txt exists and is readable"
+fi
+EOF
+for x in notes.txt Documents nowhere ""; do bash is.sh "$x"; done
+
+for fruit in apple banana cherry; do
+    echo "I like $fruit"
+done
+for file in *.txt; do
+    echo "Processing $file"
+done
+for i in {1..5}; do
+    echo "Iteration $i"
+done
+for ((i = 0; i < 5; i++)); do
+    echo "i = $i"
+done
+for user in $(cut -d: -f1 /etc/passwd); do
+    echo "User: $user"
+done
+echo $user $i
+
+count=1
+while [[ $count -le 5 ]]; do
+    echo "Count: $count"
+    ((count++))
+done
+while IFS= read -r line; do
+    echo "Line: $line"
+done < people.txt
+
+cat > c.sh <<'EOF'
+read -p "Continue? (yes/no) " answer
+.
+case "$answer" in
+    yes|y|Y)
+        echo "Continuing..."
+        ;;
+    no|n|N)
+        echo "Stopping."
+        exit 0
+        ;;
+    *)
+        echo "Please answer yes or no."
+        ;;
+esac
+echo end
+EOF
+for a in yes y no N maybe; do echo $a | bash c.sh; echo $?; done
+
+cat > f.sh <<'EOF'
+#!/usr/bin/env bash
+.
+greet() {
+    echo "Hello, $1!"
+}
+.
+log() {
+    echo "[$(date '+%H:%M')] $*"
+}
+.
+# call them
+greet "Mark"
+log "Backup started"
+add() {
+    echo $(( $1 + $2 ))
+}
+.
+result=$(add 3 4)
+echo "3 + 4 = $result"
+x=5
+y=3
+echo $(( x + y ))      # 8
+echo $(( x * y ))      # 15
+echo $(( x % y ))      # 2  (remainder)
+EOF
+bash f.sh
+
+cat > e.sh <<'EOF'
+if [[ ! -f "$1" ]]; then
+    echo "Error: file not found" >&2   # error messages go to stderr
+    exit 1                              # non-zero = failure
+fi
+.
+# ... do the work ...
+.
+exit 0   # success
+EOF
+bash e.sh nowhere; echo $?
+bash e.sh notes.txt; echo $?
+bash e.sh nowhere 2>/dev/null || echo failed
+bash e.sh notes.txt && echo fine
+
+cat > backup.sh <<'EOF'
+#!/usr/bin/env bash
+#
+# backup.sh — archive a directory into a timestamped .tar.gz
+# Usage: ./backup.sh <source-directory> [destination-directory]
+.
+set -euo pipefail
+.
+log() {
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"
+}
+.
+# --- validate arguments ---
+if [[ $# -lt 1 ]]; then
+    echo "Usage: $0 <source-directory> [destination-directory]" >&2
+    exit 1
+fi
+.
+source_dir="$1"
+dest_dir="${2:-$HOME/backups}"     # default if $2 is unset/empty
+.
+if [[ ! -d "$source_dir" ]]; then
+    echo "Error: '$source_dir' is not a directory" >&2
+    exit 1
+fi
+.
+# --- prepare ---
+mkdir -p "$dest_dir"
+timestamp="$(date '+%Y%m%d')"
+base="$(basename "$source_dir")"
+archive="$dest_dir/${base}-${timestamp}.tar.gz"
+.
+# --- do the work ---
+log "Backing up '$source_dir' -> '$archive'"
+tar czf "$archive" -C "$(dirname "$source_dir")" "$base"
+.
+log "Recent backups in $dest_dir:"
+ls "$dest_dir" | head -n 6
+EOF
+chmod +x backup.sh
+./backup.sh; echo $?
+./backup.sh nowhere; echo $?
+./backup.sh ~/projects; echo $?
+./backup.sh projects/hello /tmp/b; echo $?
+tar tzf backups/projects-*.tar.gz | sort
+bash -n backup.sh; echo $?
+
+if [ $nope -gt 3 ]; then echo a; else echo b; fi
+if [ -f ]; then echo c; fi
+if [ a b ]; then echo d; fi
+if [ a = b c ]; then echo e; fi
+if [[$x -gt 3]]; then echo a; fi
+if [ 5 -gt 3]; then echo a; fi
+x = 5
+x= 5
+echo "[$x]"
+
+for f in *.nothing; do echo "$f"; done
+for f in; do echo "$f"; done
+for i in 1 2 3; do if [ $i = 2 ]; then continue; fi; echo $i; done
+for i in 1 2 3; do [ $i = 2 ] && break; echo $i; done
+for i in 1 2; do for j in a b; do [ $j = b ] && continue 2; echo $i$j; done; done
+for i in 1 2; do for j in a b; do break 2; done; done; echo $i$j
+break 0
+for i in 1; do break x; done
+for i in 1; do break 0; done; echo $?
+until [ "$n" = xxx ]; do n+=x; done; echo $n
+while read l; do echo "<$l>"; done < nothere
+echo $?
+{ echo a; false; } && echo yes || echo no
+(exit 3); echo $?
+( cd /; pwd ); pwd
+(a=5); echo "[$a]"
+echo a | { read x; echo "in $x"; }; echo "out $x"
+
+case abc in a*) echo 1 ;;& *c) echo 2 ;; *) echo 3 ;; esac
+case abc in a*) echo 1 ;& zzz) echo 2 ;; *) echo 3 ;; esac
+case "a b" in "a b") echo quoted;; esac
+case x in [abc]) echo no;; [!abc]) echo yes;; esac
+case x in (x) echo paren; esac
+case x in esac; echo $?
+case -v in -h|--help) echo h ;; -*) echo dash ;; esac
+case '*' in '*') echo star;; esac
+case 5 in [0-9]) echo digit;; esac
+case x in x) false;; esac; echo $?
+case x in x);; esac; echo $?
+case "$HOME" in /home/*) echo home;; esac
+
+[[ a b ]]
+echo after
+
+[[ -q x ]]
+echo after
+
+[[ ! ]]
+echo after
+
+[[ ]]
+echo after
+
+[[ (a == b ]]
+echo after
+
+[[ a == b
+echo after
+
+[[ -f a && ]]
+echo after
+
+[[ -f a -f b ]]
+echo after
+
+[[ a == b c ]]
+echo after
+
+[[ && a ]]
+echo after
+
+  if true; then
+    echo a
+  done
+echo after
+
+while true; do
+  if false; then
+    echo hi
+done
+echo after
+
+echo $((1 + 08 + 2))
+echo after
+
+echo $((08 + 1)); echo same
+echo after
+
+((1/0)); echo same $?
+((x = 1/0)); echo $?
+let 1/0; echo $?
+let "a = 5" b=6 c+=1; echo $a $b $c $?
+let 0; echo $?
+let; echo $?
+
+if [ $nope -gt 3 ]; then echo a; else echo b; fi
+if [ -f ]; then echo c; fi
+if [ a b ]; then echo d; fi
+if [ a = b c ]; then echo e; fi
+
+if [[$x -gt 3]]; then echo a; fi
+echo after
+
+if [ 5 -gt 3]; then echo a; fi
+echo after
+
+x = 5
+x= 5
+echo "[$x]"
+
+for f in *.nothing; do echo "$f"; done
+for f in; do echo "$f"; done
+for i in 1 2 3; do if [ $i = 2 ]; then continue; fi; echo $i; done
+for i in 1 2 3; do [ $i = 2 ] && break; echo $i; done
+for i in 1 2; do for j in a b; do [ $j = b ] && continue 2; echo $i$j; done; done
+for i in 1 2; do for j in a b; do break 2; done; done; echo $i$j
+break 0
+for i in 1; do break x; done
+for i in 1; do break 0; done; echo $?
+
+until [ "$n" = xxx ]; do n+=x; done; echo $n
+while read l; do echo "<$l>"; done < nothere
+echo $?
+{ echo a; false; } && echo yes || echo no
+(exit 3); echo $?
+( cd /; pwd )
+(a=5); echo "[$a]"
+echo a | { read x; echo "in $x"; }; echo "out $x"
+
+case abc in a*) echo 1 ;;& *c) echo 2 ;; *) echo 3 ;; esac
+case abc in a*) echo 1 ;& zzz) echo 2 ;; *) echo 3 ;; esac
+case "a b" in "a b") echo quoted;; esac
+case x in [abc]) echo no;; [!abc]) echo yes;; esac
+case x in (x) echo paren; esac
+case x in esac; echo $?
+case -v in -h|--help) echo h ;; -*) echo dash ;; esac
+case '*' in '*') echo star;; esac
+case 5 in [0-9]) echo digit;; esac
+case x in x) false;; esac; echo $?
+case x in x);; esac; echo $?
+
+set -u
+(echo $nope; echo in sub); echo "after sub $?"
+x=$(echo $nope); echo "after subst $?"
+echo $((nope + 1)); echo same
+echo ${nope:-default} ${nope-d2} "${nope+set}"
+echo "$@" $*
+echo $3
+echo end
+
+set -u
+[[ -z $nope ]] && echo empty
+echo end
+
+set -u
+if [ "$nope" = x ]; then echo a; fi; echo same
+echo end
+
+set -u
+for i in 1 2; do echo $nope; echo b; done; echo same
+echo end
+
+echo $((1/0)) | cat; echo same
+x=$((1/0)); echo same2
+echo next
+
+f() { echo $((1/0)); echo in f; }
+f; echo same
+echo next
+
+echo hi > $nope
+echo same
+echo hi > ""; echo same2
+
+f() { local a=1 b; b=2; g; echo "$a $b"; }
+g() { a=5; echo "g sees $b"; }
+f; echo "[$a$b]"
+f() { return; }; false; f; echo $?
+f() { return 300; }; f; echo $?
+f() { return x; }; f; echo $?
+f() { false; }; f; echo $?
+f() { exit 4; }; (f); echo $?
+unset -f f; f
+f() (cd /; echo sub); f
+f() if true; then echo if; fi; f
+f() { echo "$FUNCNAME"; }; f
+f() { echo one; } > out.txt; f; cat out.txt
+f () { echo "$@"; }
+f a b | tr a-z A-Z
+declare -f f
+
+function hello { echo "hi $1"; }
+hello you
+function hello() { echo "hello $1"; }; hello you
+hello-world() { echo dash; }; hello-world
+echo() { builtin echo "mine: $*"; }; echo a; unset -f echo; echo b
+f() { }
+echo after
+
+f() { shift; echo "$1 $#"; shift 5; echo $? $#; }; f a b c
+shift; echo $? $#
+set -- a b "c d"; echo $# "$3"; for a in "$@"; do echo "<$a>"; done
+shift 2; echo "$1"
+set --; echo $#
+
+bash -c 'set -e; echo a
+false; echo b
+echo c'; echo $?
+
+set -e; f() { false; echo in; }; if f; then echo t; fi; f && echo ok; ! f; echo d; (false; echo e); echo g
+
+set -x
+echo "a b" $((1+1)) x\ y ''
+x=5
+y="a b"
+z=$(echo hi)
+for i in 1 2; do echo $i; done
+if [[ -f "$x" && 1 -eq 1 ]]; then echo no; fi
+[ "$x" = 5 ]
+((x++))
+case $x in 6) echo six;; esac
+f() { local q=1; echo $q; }; f
+echo hi > /dev/null
+export w=3
+x=1 echo y
+while false; do :; done
+echo "it's"
+echo 'a*' '$x' '~' 'a#b' '#a' a=b 'a;b' é
+set +x
+
+set -o pipefail; false | true; echo $?; true | false | true; echo $?; (exit 3) | (exit 4) | true; echo $?
+
+echo ${-//m}
+set -eu; echo ${-//m}
+bash -c 'echo $-; set -eu; echo $-'
+
+for ((i=0, i<5, i++)); do echo $i; done
+echo after
+
+for ((;;)); do echo once; break; done
+for ((i=0;i<3;i++)) do echo $i; done
+for (( i = 3; i > 0; i-- ))
+do
+  echo $i
+done
+for ((i=0; i<1/0; i++)); do echo x; done; echo $?
+echo $i
+
+echo 'nosuch
+echo fine
+x=$((1/0))
+echo later
+echo ${zz?gone}
+echo last' > bad.sh
+source ./bad.sh; echo same
+echo next
+
+echo 'if true; then
+echo a
+done' > bad.sh
+. ./bad.sh; echo $?
+bash bad.sh; echo $?
+bash -c 'nosuch; echo "$0 $1 $#"' a b c
+bash -c 'if'; echo $?
+bash -c 'echo hi; exit 3'; echo $?
+bash nofile.sh; echo $?
+bash -n bad.sh; echo $?
+bash -x -c 'echo a'
+bash -c; echo $?
+
+printf '#!/bin/bsh\necho hi\n' > x.sh; chmod +x x.sh; ./x.sh; echo $?
+printf '#!/usr/bin/env bsh\necho hi\n' > x.sh; ./x.sh; echo $?
+printf '#! /bin/bash\necho hi $0\n' > x.sh; ./x.sh; echo $?
+printf '#!/bin/bash -e\nfalse; echo hi\n' > x.sh; ./x.sh; echo $?
+printf 'echo plain $0 $#\n' > x.sh; ./x.sh a b; echo $?
+printf '#!/usr/bin/env bash\r\necho hi\r\n' > x.sh; ./x.sh; echo $?
+printf '#!/bin/cat\nhello\n' > x.sh; ./x.sh; echo $?
+
+x="a  b   c"; set -- $x; echo $#
+IFS=:; y="a:b::c:"; set -- $y; echo $#; echo "$*"; unset IFS
+IFS=' :'; y=" a : b c:d "; for i in $y; do echo "<$i>"; done
+IFS=; z="a b"; for i in $z; do echo "<$i>"; done; IFS=$' \t\n'
+
+while IFS=, read -r a b c; do echo "$a|$b|$c"; done <<< $'x,y,z\n1,2\n p , q ,r,s,t'
+read a b <<< "  one two three  "; echo "[$a][$b]"
+read a <<< "  one two  "; echo "[$a]"
+read -r a <<< 'a\tb'; echo "$a"; read a <<< 'a\tb'; echo "$a"
+read <<< "  sp  "; echo "[$REPLY]"
+printf 'no newline' | { read x; echo "$? [$x]"; }
+read -n 2 a <<< hello; echo $a
+read -d : a <<< x:y; echo $a
+read -a arr <<< "p q r"; echo "${arr[1]} ${#arr[@]}"
+read 1x <<< a; echo $?
+read a < /dev/null; echo "$? [$a]"
+
+a=(one "two 2" three); echo ${a[0]} "${a[1]}" ${#a[@]} "${a[@]}" ${a[-1]} $a
+for x in "${a[@]}"; do echo "<$x>"; done
+for x in ${a[@]}; do echo "<$x>"; done
+a+=(four); echo ${#a[@]}; a[7]=x; echo "${!a[@]}"; echo "${a[*]}"; echo "${a[@]:1:2}"
+unset 'a[1]'; echo "${a[@]}"; echo ${#a[0]}
+b=(*.txt); echo "${b[@]}"; c=(); echo ${#c[@]}; declare -p a; i=2; echo ${a[i]} ${a[$i+1]}
+d=($(echo x y)); echo ${d[1]}
+
+x=hello; echo ${x:1:3} ${x:2} ${x: -2} ${x:0:-1} ${x^} ${x^^} ${x,,} ${#x}; y=x; echo ${!y}; echo "${x:10}" ${x/l/L} ${x//l/L} ${x/#h/J} ${x/%o/a}
+set -- a b c d; echo "${@:2}" "${@:2:2}" ${*:3} ${@: -1} $#
+echo ${10} ${1}0 $10
+
+echo $((2**62)) $((2**63)) $((-7/2)) $((-7%3)) $((1<<3)) $((5&3|8^1)) $((~5))
+echo $((x=5, x+=3, x*2)) $x
+echo $((x++ + ++x)) $x
+echo $((5=3))
+echo $((x ? 1 : 2)) $((0 ? 1/0 : 7))
+echo $((1 ? 2))
+echo $((0x1F)) $((2#101)) $((16#ff))
+echo $((3#9))
+echo $((--5)) $((1 - -2)) $((2--1))
+echo $((5 % 0))
+echo $((2 ** -1))
+echo $((@))
+echo $((3 @ 4))
+echo $((a b))
+y=x; echo $((y+1))
+z='1 +'; echo $((z))
+echo $((!0)) $((!5)) $((3 > 2)) $((3 && 0)) $((0 || 0))
+echo $((7,8))
+echo $((1 +* 2))
+echo $((1 +))
+echo $((   ))
+echo $((1.5))
+echo $((1.5+2))
+echo $((3 = 4))
+echo $((x+++1)) $x
+echo $((9223372036854775807+1))
+echo $((99999999999999999999))
+echo $(( (1+2) * 3 ))
+echo $(( (1+2 ))
+echo $((1+2)))
+
+echo $(("3"+4))
+echo $((x/2)) $((x%2))
+echo $((x)) $((-x)) $((+x)) $((- -x))
+echo $((1==1)) $((1=1))
+echo $((6/4*2))
+echo $((2**3**2))
+echo $((1<2<3))
+echo $((x>5?100:200))
+echo $((x-=2)) $((x*=3)) $((x/=2)) $((x%=4)) $((x<<=2)) $((x>>=1)) $((x&=6)) $((x|=1)) $((x^=5))
+echo $((hello))
+hello=world; echo $((hello)); world=7; echo $((hello))
+hello=hello; echo $((hello))
+q='$x'; echo $((q))
+w='08'; echo $((w))
+w='abc def'; echo $((w))
+echo ${}
+echo ${1x}
+echo ${x y}
+
+set -u
+echo $nope; echo same
+echo $?
+(echo $nope; echo in sub); echo "after sub $?"
+x=$(echo $nope); echo "after subst $?"
+unset -v x
+echo ${nope:-default} ${nope-d2} "${nope+set}"
+set +u
+[[ -z $nope ]] && echo empty
+[[ -n $nope ]] || echo not
+[[ notes.txt -nt nothere ]] && echo newer
+[[ a < b && b > a ]] && echo order
+[[ ( 1 -eq 1 || x == y ) && ! -d nowhere ]] && echo group
+[[ "a b" == *" "* ]] && echo space
+[[ 0x10 -eq 16 ]] && echo hex
+[[ 1+1 -eq 2 ]] && echo sums
+[[ $(echo hi) == hi ]] && echo sub
+[[ x ]] && echo word
+[[ "" ]] || echo empty word
+[[ ! x ]] || echo not word
+[[
+x == x
+]] && echo lines
+[[ a == b || c == c ]] && echo or
+[[ hello =~ l+ ]] && echo ${BASH_REMATCH[0]}
+[ a == a ] && echo single
+
+fi
+if true; echo hi; fi
+if true; then fi
+for x in a b c; echo $x; done
+for 1x in a; do echo; done
+[[ a = ]]
+[[ 5 -gt 3]]
+[[ a b ]]
+[[ -f ]]
+[[ 5 -gt x ]] && echo yes || echo no
+[[ 5 -gt 3x ]]
+(( 1 + ))
+(( 5 / 0 ))
+echo $((1/0)); echo after
+echo ${nope?gone}; echo after2
+set -u; echo $nope; echo after3
+echo "$1"
+echo ${#nope}
+echo $@
+set +u
+break
+continue
+return
+local x=1
+f() { return 7; }
+f; echo $?
+f() { local a=1; echo $a; }; f; echo "[$a]"
+case x in y) echo y;; esac; echo $?
+case x in x) echo x; esac
+while false; do :; done; echo $?
+! true; echo $?
+! false; echo $?
+a=(1 2 3); echo ${a[1]}
+{ echo a; echo b; } | wc -l
+{ echo a }
+}
+echo a;; echo b
+function g { echo g; }; g
+g() echo hi
+type f
+f x y
+let y=3+4; echo $y
+(( z = 5, z++ )); echo $z
+echo $(( z++ + ++z )) $z
+(( 0 )); echo $?
+[[ abc == a* ]] && echo match
+[[ abc == "a*" ]] || echo nomatch
+[[ abc =~ ^a(b|x)c$ ]] && echo re ${BASH_REMATCH[1]}
+
+set -x; export a=1 b=2; readonly c=3; declare d=4; export a; export -n a; typeset e=5; let f=2; g[1]=x; h=(1 "2 3"); i+=x; unset a; j=1 k=2; echo hi >&2 2>/dev/null; cd /; : $j; true && false || echo z; (echo sub); { echo grp; }; echo a | cat; ! true
+
+set -x; [[ a == a* && b != c ]]; [[ ! -d x ]]; [[ x ]]; [[ 3 -lt 4 || 1 ]]; [[ "a b" == "a b" ]]; [[ abc =~ b(c) ]]; [[ -z "" ]]; [[ (a < b) ]]
+
+f() { if a; b; then c; elif d; then e; else g; fi; for x in 1 {2..3} "$y"; do echo $x; done; while true; do break; done; until false; do :; done; case $x in a|b) echo 1; echo 2;; *) ;; esac; }
+type f
+
+f() { for ((i=0;i<3;i++)); do echo $i; done; (a; b) > x 2>&1; { c; d; } | e; [[ -f "$x" && ! a == b* ]]; ((x++)); a && b || c; ! d; e & }
+declare -f f
+
+f() { cat <<EOF
+hi $x
+EOF
+echo a > "x y"; x=1 y="2 3" z; a=(1 "2 3"); g() { echo in; }; }
+type f
+
+f() ( cd /; ls )
+type f
+
+f() { echo a; } > out 2>&1
+type f; type -t f; type -a f; type -t ls cd if nope
+
+f() {
+  # a comment
+  local x="$1"    # another
+  if [ "$x" ]; then echo yes; fi
+.
+  return 0
+}
+type f
+declare -F
+declare -F f
+
+readonly k=1; k=2; echo $? $k; readonly k=3; unset k; readonly -p | grep k=; f() { local k=5; echo $k; }; f; declare -r m=5; m=6; echo after
+
+export w="a b"; bash -c 'echo "$w"'; declare -p w; z=1; bash -c 'echo "[$z]"'; export z; bash -c 'echo "[$z]"'; export -n z; bash -c 'echo "[$z]"'; declare -x q=5; declare -p q; declare -i n=5+5; echo $n; declare -p nope
+
+eval 'echo a; echo b'; x='echo hi'; $x; eval "$x there"; eval 'if'; echo $?; eval; echo $?; cmd=ls; $cmd Documents
+
+command -v ls cd nope f; echo $?; command ls Documents; command -v if; command echo hi; builtin echo b; builtin ls; command -V cd
+
+trap 'echo bye' EXIT; trap; bash -c 'trap "echo out" EXIT; echo in; exit 3'; echo $?; trap - EXIT; trap
+
+echo ${#RANDOM} | wc -l; echo $UID $EUID; echo "$_"
+
+x=$'a\nb'; echo "$x"; echo $x; for l in "$x"; do echo "<$l>"; done; printf '%s\n' "$x" | while read -r l; do echo "[$l]"; done; printf -v y '%03d' 7; echo $y
+
+seq 3 | while read n; do sum=$((sum+n)); echo $sum; done; echo "[$sum]"; while true; do echo y; done | head -3; yes | head -2
+
+if ! grep -q zzz notes.txt; then echo none; fi; if grep -q pwd notes.txt; then echo some; fi; while ! [ -f stop ]; do touch stop; echo made; done; rm stop
+
+if true; then echo a; fi > out.txt; cat out.txt; for i in 1 2; do echo $i; done >> out.txt; cat out.txt; for i in 3 1 2; do echo $i; done | sort; { echo a; echo b >&2; } 2> err.txt; cat err.txt
+
+if true
+then echo a
+fi
+for x in 1 2
+do
+  echo $x
+done
+f()
+{
+  echo in f
+}
+f
+while false
+do echo
+done
+case a in
+  a)
+    echo yes
+    ;;
+  b) echo no
+esac
+[[ a == a &&
+   b == b ]] && echo both
+echo a |
+  cat
+true &&
+  echo and
+history
+
+for i in 1 2; do echo x | { break; echo y; }; echo z; done
+for i in 1 2; do (break; echo y); echo z; done
+for i in 1 2; do (continue 2; echo y); echo "z $?"; done
+for i in 1 2; do x=$(break; echo y); echo "z$x"; done
+f() { (return 3); echo $?; x=$(return 4); echo $?; return 5 | cat; echo $?; }; f
+for i in 1 2; do eval break; done; echo $i
+for i in 1 2; do f() { break; }; f; echo z; done
+while break; do echo a; done; echo b
+
+echo $(if true)
+echo after
+
+echo $(echo a; fi)
+echo after
+
+echo "$(case a in a) echo yes;; esac)"
+x=$(case b in (a) echo a;; b) echo "b)";; esac); echo $x
+echo $(echo case)
+echo $(for x in a; do case $x in a) echo in;; esac; done)
+
+echo $((a + b = 3)); echo $((1 ? a : b = 2)); echo $(((a) = 3)); echo $((a = b = 4)) $a $b; echo $((a += b)) $((-a = 3))
+
+a=(1 2 3); for i in "${!a[@]}"; do echo $i; done; echo ${a[@]/2/x} ${a[@]#1}; b=("${a[@]}" 4); echo ${#b[@]}; a[5]=9; (echo ${#a[@]} ${!a[@]}); echo ${a[9]}x "${a[@]:5}"
+
+set -- a; echo "${1:+yes}" "${2:+no}" "${2-}" ${3:-"a  b"} "${3:-a  b}" ${3:-a  b}; echo ${1:-$2} ${2:-${1}x} ${2:=5}
+echo after
+
+x=a.tar.gz; echo ${x%.*} ${x%%.*} ${x#*.} ${x##*.}; y=/usr/lib/x.sh; echo ${y##*/} ${y%/*}; f="a b.txt"; echo "${f%.txt}-$(date +%Y).txt" | sed 's/20../YEAR/'
+
+let x=5 y=x*2 z=y>3; echo $x $y $z; cat 3 2>/dev/null; echo $((x>3)); if ((x > 3 && y < 20)); then echo in; fi; (( x > 9 )) || echo no; ((x+=10)); echo $x
+
+echo {a..e} {1..10..3} {10..1..4} {01..03} x{,y}z {a,b}{1,2} "{a,b}" {a} {} {1..a} \{1..2} {a..c}{1..2}
+
+printf '%s\n' a b; printf '%d-%s\n' 1 x 2 y; printf '%5.2f|%-5s|%05d\n' 3.14159 ab 42; printf 'a\tb\n'; printf '%s\n'; printf 'no newline'; printf '\n%x %o %c\n' 255 8 hello; printf '%d\n' 0x1f abc; echo $?
+
+if false; then :; elif true; then echo elif; fi; if false; then echo; fi; echo $?; while false; do :; done; echo $?; for i in; do :; done; echo $?; until true; do :; done; echo $?; { false; }; echo $?; case a in b) ;; esac; echo $?
+
+test 1 -eq 1 && echo t1; test a = b || echo t2; test -d /tmp -a -d /usr && echo t3; [ -z "" ] && echo t4; [ ! -e nope ] && echo t5; [ 1 -lt 2 ] && [ 2 -lt 3 ] && echo t6; [ "a" \< "b" ] && echo t7; [ -n ] && echo t8; [ a ] && echo t9; [ ] || echo t10; [ 1 = 1 -a 2 = 3 ] || echo t11; [ \( 1 = 1 \) ] && echo t12; test; echo $?
+
+echo ${#} ${?} $$ | wc -w; echo "a$'b'" $'a\'b' $"hi"; echo a\
+b; echo 'a'"b"c; echo "a\"b" 'a\b' "a\b" "\$x" \$x "\\"; echo -e 'a\tb' "c\nd"; echo -n x; echo; echo -E 'a\tb'; echo - -- -x
+
+IFS=$'\n'; for l in $(printf 'a b\nc d'); do echo "<$l>"; done; IFS=' '; x=$(printf 'a b\nc d'); echo $x; echo "$x"; unset IFS; set -f; echo *; set +f
+
+i=0; while :; do ((i++)); if ((i == 2)); then continue; fi; if ((i > 4)); then break; fi; echo $i; done; i=5; until ((i <= 2)); do echo $((i--)); done; for ((i=1, j=5; i<j; i++, j--)); do echo $i $j; done
+
+fact() { if (( $1 <= 1 )); then echo 1; else local p=$(fact $(( $1 - 1 ))); echo $(( $1 * p )); fi; }; fact 10; fib() { (( $1 < 2 )) && { echo $1; return; }; echo $(( $(fib $(($1-1))) + $(fib $(($1-2))) )); }; fib 8; isnum() { [[ $1 =~ ^-?[0-9]+$ ]]; }; isnum 12 && echo num; isnum 1x || echo notnum
+
+x=5; f() { x=6; local x=7; echo $x; g; echo $x; }; g() { x=8; }; f; echo $x; h() { local a b=2 c; echo "[$a$b$c]"; }; a=1; h; unset a; k() { unset x; echo "[$x]"; }; x=1; k; echo "[$x]"
+
+date -d 2026-01-02 +%A
+date -d '2026-01-02 15:30' '+%F %T'
+date -d 2026-01-02T15:30:09 '+%F %T'
+date -d '24 Dec 2026' +%F
+date -d 'Dec 24 2026' +%F
+date -d 'Dec 24, 2026 3pm' '+%F %R'
+date -d @0 -u '+%F %T %Z'
+date -d @86400 +%s
+date -d '2026-01-31 +1 month' +%F
+date -d '2026-03-01 -1 day' +%F
+date -d '2026-03-01 1 day ago' +%F
+date -d '2024-02-29 1 year ago' +%F
+date -d '2026-01-02 next week' +%F
+date -d '2026-01-02 2 weeks ago' +%F
+date -d '2026-01-02 10:00 +90 minutes' +%T
+date -d '2026-01-02 10:00 90 min ago' '+%F %T'
+.
+date -d 2026-02-30
+echo $?
+date -d 'some day'
+echo $?
+date foo
+date a b
+date +%F extra
+date -d 'monday' +%u
+date -d 'next friday' +%u
+date -d 'last sunday' +%u
+
+date -d 'today' +%F
+date -d 'yesterday' +%F
+date -d 'tomorrow' +%F
+date -d '7 days ago' +%Y-%m-%d
+date --date='2 days ago' +%F
+date -d '-3 days' +%F
+date -d '+3 days' +%F
+date -d 'last week' +%F
+date -d 'last month' +%F
+date -d 'next year' +%Y
+date -d 'monday' +%F
+date -d 'next monday' +%F
+date -d 'last monday' +%F
+date -d 'next thursday' +%F
+date -d 'last thursday' +%F
+date -d 'thursday' +%F
+date -d 'now' +%F
+date -I
+date -d 2026-07-01 -Iminutes
+date -d '2026-07-01 12:00' -Iseconds
+date -d '2026-07-01 12:00' -R
+date -d '2026-07-01 12:00' -u +%R
+
+d='-d 2026-01-05'
+date $d '+%a %A %b %B %d %e %j %u %w %y %C'
+date -d '2026-01-05 07:08:09' '+%-d %-m %-H %_d|%_H|%k|%l|%I|%p|%P|%^a|%r|%D|%R|%T|%c'
+date -d '2026-01-05' '+%G-W%V %g %U %W %q %%'
+date -d '2024-12-30' '+%G-W%V %U %W'
+date -d '2027-01-01' '+%G-W%V %U %W'
+date -d '2028-12-31' '+%G-W%V %U %W'
+date -d '2026-01-05 +100 days' '+%V %U %W %j'
+date -d @1767225600.5 +%s
+
+touch -d '2026-01-02 03:04' a
+touch -t 202601021530 b
+touch -t 02031530.45 c
+touch -r a d
+stat a b d | grep Modify
+touch -d 'some day' e
+echo $?
+touch -t 13 e
+touch -t 202613011530 e
+touch -r nosuch e
+echo $?
+ls
+touch -c nosuch2
+ls nosuch2
+touch -d '10 days ago' old
+find . -maxdepth 1 -name old -mtime +7
+find . -maxdepth 1 -name old -mtime +10
+find . -maxdepth 1 -name old -mtime 10
+date -r a +%F
+date -r nosuch
+echo $?
+
+mkdir b
+touch -d '10 days ago' b/one.tar.gz
+touch -d '3 days ago' b/two.tar.gz
+touch b/three.txt
+find b -name '*.tar.gz' -mtime +7
+find b -name '*.tar.gz' -mtime +7 -delete
+ls b
+
+mkdir dst
+sed -i 's/^log "Recent/find "$dest_dir" -name "*.tar.gz" -mtime +7 -delete\n&/' backup.sh
+find ~/backups -name '*.tar.gz' -mtime +7 | wc -l
+./backup.sh ~/Documents > /dev/null
+echo $?
+ls ~/backups | wc -l
+find ~/backups -name '*.tar.gz' -mtime +7 | wc -l
+rm ~/backups/*-$(date +%Y%m%d)-*
+
+date -d '2026-07-01 12:00 +1 hour' '+%F %T'
+date -d '2026-07-01 12:00 +0200' '+%F %T'
+date -d '2026-07-01T12:00:00Z' '+%F %T'
+date -d '2026-07-01 12:00 UTC' '+%F %T'
+date -d '2026-07-01 12:00:00-05:00' '+%F %T'
+date -u -d '2026-07-01 12:00:00' '+%s %Z %z'
+date -u -d '2026-07-01' -R
+date -d '2026-07-01 1 hour' '+%F %T'
+date -d '12:30' '+%R'
+date -d '12:30 tomorrow' '+%F %R'
+date -d 'tomorrow 9am' '+%F %R'
+date -d '1 Jan' +%m-%d
+
+tar czf d.tar.gz Documents
+tar tzf d.tar.gz Documents/essay.pdf nosuch
+echo $?
+tar xzf d.tar.gz -C /tmp nosuch
+echo $?

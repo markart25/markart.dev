@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import '../../demos/mste.js';
 
-const { Editor, KEYS } = globalThis.mste, [file = `${homedir()}/coding/mste/mste.py`, runs = 400] = process.argv.slice(2);
+const { Editor, KEYS, shelf } = globalThis.mste, [file = `${homedir()}/coding/mste/mste.py`, runs = 400] = process.argv.slice(2);
 const START = '# hello.py — a tiny greeting\nfrom sys import argv\n\ndef greet(name: str) -> None:\n    print(f"hello, {name}!")\n\nif __name__ == "__main__":\n    name = argv[1] if len(argv) > 1 else "world"\n    greet(name)';
 
 /* ---------- the keys ---------- */
@@ -90,7 +90,7 @@ const paint = ({ title, rows, status, cursor, help }, [h, w]) => {
 };
 const { createHash } = await import('node:crypto'), md5 = (s) => createHash('md5').update(s).digest('hex');
 function port({ size, start, keys }) {
-  const files = start === null ? {} : { 'hello.py': start }, ed = new Editor(files, start === null ? null : 'hello.py', () => size), run = ed.run(), seen = [];
+  const files = start === null ? {} : { 'hello.py': start }, ed = new Editor(shelf(files), start === null ? null : 'hello.py', () => size), run = ed.run(), seen = [];
   let { done } = run.next();
   for (const key of [...keys, null]) {
     if (done) break;

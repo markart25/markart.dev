@@ -24,42 +24,10 @@
   <link rel="stylesheet" href="/style.css?v=49">
   <script src="/theme.js?v=26"></script>
   <style>
-    /* only this page: the editor, drawn as it looks */
+    /* only this page. How the editor looks is in style.css */
     .mste-editor { margin: 1.8rem 0 2.2rem; font-size: 0.78125rem; } /* the help bar is 83 characters long */
-    .mste-editor .tm-body { padding: 0; white-space: normal; }
-    /* the terminal's 16 slots, in the wallpaper's colours; 1 is the site's accent, as in the recording */
-    .mste-editor, .mste-palette { --s0: #0b0d13; --s1: var(--ac-dark); --s2: var(--d0); --s3: var(--d1); --s4: var(--d2); --s5: var(--d3); --s6: var(--ac2-dark); --s7: #cfcfcf; --s8: #4a4a4a; --s9: var(--s1); --s10: var(--s2); --s11: var(--s3); --s12: var(--s4); --s13: var(--s5); --s14: var(--s6); --s15: #fff; }
-    @supports (color: color-mix(in oklab, red, red)) { .mste-editor, .mste-palette { --s9: color-mix(in oklab, var(--s1) 60%, #fff); --s10: color-mix(in oklab, var(--s2) 60%, #fff); --s11: color-mix(in oklab, var(--s3) 60%, #fff); --s12: color-mix(in oklab, var(--s4) 60%, #fff); --s13: color-mix(in oklab, var(--s5) 60%, #fff); --s14: color-mix(in oklab, var(--s6) 60%, #fff); } }
-    /* --title_bg and the rest are the settings of the config: demos/mste-config.js */
-    .mste-ed-title, .mste-ed-status { padding: 0 1.1rem; background: var(--title_bg, var(--s1)); color: var(--title_fg, var(--s0)); font-weight: 700; }
-    .mste-ed-title { display: grid; grid-template-columns: auto 1fr; }
-    .mste-ed-title > :last-child { text-align: center; }
-    .mste-ed-status { background: var(--status_bg, var(--s1)); color: var(--status_fg, var(--s0)); }
-    .mste-ed-row { display: grid; grid-template-columns: var(--gutter, 2ch) 1fr; min-height: 1.5em; padding: 0 1.1rem; white-space: pre; }
-    .mste-ed-row > span:empty::before { content: " "; }
-    .mste-ed-ln { background: var(--gutter_bg); box-shadow: -1.1rem 0 var(--gutter_bg, transparent); color: var(--gutter_fg, var(--muted-soft)); -webkit-user-select: none; user-select: none; }
-    .mste-ed-active .mste-ed-ln { color: var(--gutter_current, var(--s1)); font-weight: 700; }
-    .mste-on { background: var(--selection_bg, var(--s6)); color: var(--selection_fg, var(--s0)); }
-    .mste-cursor { background: var(--text); color: var(--bg); animation: mste-blink 1.05s steps(1) infinite; }
-    @keyframes mste-blink { 56%, 100% { background: none; color: inherit; } }
-    .mste-ed-help { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: 0 1.1rem 0.5rem; white-space: nowrap; }
-    /* the one at the top is live: demos/mste.js. Until it has loaded there is room for its 13 lines */
     .mste-live .tm-bar { justify-content: space-between; }
     .mste-hint b { color: var(--accent); }
-    .mste-live .tm-body { position: relative; }
-    .mste-live .mste-ed-pane { min-height: 19.5em; }
-    .mste-live .mste-ed-title { overflow: hidden; white-space: nowrap; }
-    .mste-live .mste-ed-status { white-space: pre; overflow: hidden; }
-    .mste-over { position: absolute; top: 1.5em; right: 1.1rem; left: calc(1.1rem + var(--gutter, 2ch)); height: 19.5em; overflow: hidden; }
-    .mste-field { display: block; width: calc(100% / var(--k, 1)); height: calc(100% / var(--k, 1)); padding: 0; border: 0; outline: 0; overflow: hidden; opacity: 0; resize: none; white-space: pre; transform: scale(var(--k, 1)); transform-origin: 0 0; }
-    .mste-screen { position: absolute; inset: 0; visibility: hidden; padding: 0 1.1rem; white-space: pre-wrap; }
-    .is-covered :is(.mste-ed-title, .mste-ed-pane, .mste-ed-status, .mste-ed-help) { visibility: hidden; }
-    .is-covered .mste-screen { visibility: visible; }
-    .mste-live button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-    .mste-live button:hover { color: var(--accent); }
-    .mste-live.is-in { outline: 1px solid var(--border-strong); }
-    .is-left .mste-cursor { background: none; box-shadow: inset 0 0 0 1px var(--text); color: inherit; animation: none; }
-    @media (pointer: coarse) { .mste-live .mste-ed-help > * { padding-block: 0.4rem; } }
     .mste-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 1.8rem; margin: 1.2rem 0 1.5rem; padding: 0; list-style: none; }
     .mste-keys li { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; margin: 0; padding: 0.45rem 0; border-top: 1px solid var(--border); }
     .mste-keys .mste-combo { order: 1; flex: none; }
@@ -83,7 +51,7 @@
     [data-slot]:is(:hover, :focus-within) { background: var(--surface-strong); }
     [data-slot]:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
     [data-slot] select { position: absolute; inset: -0.2em -0.8em; width: calc(100% + 1.6em); opacity: 0; font-size: 1rem; cursor: pointer; }
-    @media (max-width: 35em) { .mste-try { grid-template-columns: minmax(0, 1fr); } .mste-editor { font-size: 0.65625rem; } .mste-ed-row { padding: 0 0.7rem; } .mste-ed-title, .mste-ed-status, .mste-ed-help, .mste-screen { padding-inline: 0.7rem; } .mste-over { right: 0.7rem; left: calc(0.7rem + var(--gutter, 2ch)); } .mste-sw { height: 1.6rem; } }
+    @media (max-width: 35em) { .mste-try { grid-template-columns: minmax(0, 1fr); } .mste-editor { font-size: 0.65625rem; } .mste-sw { height: 1.6rem; } }
   </style>
 </head>
 <body data-ws="projects">

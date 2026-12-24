@@ -480,6 +480,41 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .demo-bar > span:last-child { color: var(--muted); text-align: right; white-space: nowrap; }
 @media (max-width: 35em) { .demo-bar { grid-template-columns: 5.6rem 1fr 7.6rem; column-gap: 0.5rem; font-size: 0.78125rem; } }
 
+/* mste as it draws itself. demos/mste.js brings it to life, on /mste/ and in the practice terminal */
+.mste-editor { --pad: 1.1rem; }
+.mste-editor .tm-body { padding: 0; white-space: normal; }
+/* the terminal's 16 slots, in the wallpaper's colours; 1 is the site's accent, as in the recording on /mste/ */
+.mste-editor, .mste-palette { --s0: #0b0d13; --s1: var(--ac-dark); --s2: var(--d0); --s3: var(--d1); --s4: var(--d2); --s5: var(--d3); --s6: var(--ac2-dark); --s7: #cfcfcf; --s8: #4a4a4a; --s9: var(--s1); --s10: var(--s2); --s11: var(--s3); --s12: var(--s4); --s13: var(--s5); --s14: var(--s6); --s15: #fff; }
+@supports (color: color-mix(in oklab, red, red)) { .mste-editor, .mste-palette { --s9: color-mix(in oklab, var(--s1) 60%, #fff); --s10: color-mix(in oklab, var(--s2) 60%, #fff); --s11: color-mix(in oklab, var(--s3) 60%, #fff); --s12: color-mix(in oklab, var(--s4) 60%, #fff); --s13: color-mix(in oklab, var(--s5) 60%, #fff); --s14: color-mix(in oklab, var(--s6) 60%, #fff); } }
+/* --title_bg and the rest are the settings of its config: demos/mste-config.js */
+.mste-ed-title, .mste-ed-status { padding: 0 var(--pad); background: var(--title_bg, var(--s1)); color: var(--title_fg, var(--s0)); font-weight: 700; }
+.mste-ed-title { display: grid; grid-template-columns: auto 1fr; }
+.mste-ed-title > :last-child { text-align: center; }
+.mste-ed-status { background: var(--status_bg, var(--s1)); color: var(--status_fg, var(--s0)); }
+.mste-ed-row { display: grid; grid-template-columns: var(--gutter, 2ch) 1fr; min-height: 1.5em; padding: 0 var(--pad); white-space: pre; }
+.mste-ed-row > span:empty::before { content: " "; }
+.mste-ed-ln { background: var(--gutter_bg); box-shadow: calc(-1 * var(--pad)) 0 var(--gutter_bg, transparent); color: var(--gutter_fg, var(--muted-soft)); -webkit-user-select: none; user-select: none; }
+.mste-ed-active .mste-ed-ln { color: var(--gutter_current, var(--s1)); font-weight: 700; }
+.mste-on { background: var(--selection_bg, var(--s6)); color: var(--selection_fg, var(--s0)); }
+.mste-cursor { background: var(--text); color: var(--bg); animation: mste-blink 1.05s steps(1) infinite; }
+@keyframes mste-blink { 56%, 100% { background: none; color: inherit; } }
+.mste-ed-help { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: 0 var(--pad) 0.5rem; white-space: nowrap; }
+.mste-live .tm-body { position: relative; }
+.mste-live .mste-ed-pane { min-height: calc(var(--lines, 13) * 1.5em); }
+.mste-live .mste-ed-title { overflow: hidden; white-space: nowrap; }
+.mste-live .mste-ed-status { white-space: pre; overflow: hidden; }
+.mste-over { position: absolute; top: 1.5em; right: var(--pad); left: calc(var(--pad) + var(--gutter, 2ch)); height: calc(var(--lines, 13) * 1.5em); overflow: hidden; }
+.mste-field { display: block; width: calc(100% / var(--k, 1)); height: calc(100% / var(--k, 1)); padding: 0; border: 0; outline: 0; overflow: hidden; opacity: 0; resize: none; white-space: pre; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+.mste-screen { position: absolute; inset: 0; visibility: hidden; padding: 0 var(--pad); white-space: pre-wrap; }
+.is-covered :is(.mste-ed-title, .mste-ed-pane, .mste-ed-status, .mste-ed-help) { visibility: hidden; }
+.is-covered .mste-screen { visibility: visible; }
+.mste-live button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.mste-live button:hover { color: var(--accent); }
+.mste-live.is-in { outline: 1px solid var(--border-strong); }
+.is-left .mste-cursor { background: none; box-shadow: inset 0 0 0 1px var(--text); color: inherit; animation: none; }
+@media (pointer: coarse) { .mste-live .mste-ed-help > * { padding-block: 0.4rem; } }
+@media (max-width: 35em) { .mste-editor { --pad: 0.7rem; } }
+
 /* learn-linux: the guide's exercises, one at a time, and a terminal to do them in */
 .pr-pick, .pr-set { display: flex; flex-wrap: wrap; align-items: center; }
 .pr-pick { gap: 0.5rem 1.6rem; }
@@ -498,10 +533,16 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
 .pr-again { margin-left: auto; }
 .practice .pr-term { height: clamp(14rem, 100vh - 34rem, 26rem); margin-bottom: 0; padding: 0.8rem 1.1rem; background: var(--bg); overflow-y: auto; cursor: text; } /* as high as leaves the exercise in sight */
 .pr-term:focus-within { outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent); outline-offset: -2px; }
+.practice .pr-term.is-editing { padding: 0; overflow: hidden; }
+.is-editing > :not(.mste-live), .is-editing + .pr-keys .pr-ctrl { display: none; }
+.pr-term :is(.mste-live, .tm-body) { height: 100%; overflow: hidden; }
+.pr-term .mste-live.is-in { outline: 0; }
+.pr-term .mste-ed-help { flex-wrap: nowrap; padding-bottom: 0; overflow-x: auto; scrollbar-width: none; }
 .pr-term :is(.pr-out, .pr-found) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .pr-line { display: flex; flex-wrap: wrap; }
 .pr-line label { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
 .pr-line input { flex: 1 1 10rem; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; caret-color: var(--accent); }
+.pr-line .pr-secret { color: transparent; caret-color: transparent; }
 .pr-found { color: var(--muted-soft); }
 .pr-found mark { background: none; color: var(--accent); text-decoration: underline; }
 .pr-ruler { position: absolute; visibility: hidden; }
@@ -518,6 +559,7 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
   .demo .demo-body > .pr-keys { display: flex; gap: 4px; margin-top: 6px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
   .pr-keys button { flex: none; min-width: 2.5rem; height: 2.5rem; padding: 0 0.6rem; background: var(--surface-strong); color: var(--text); }
   .pr-set button::before { content: ""; position: absolute; inset: -5px 0; }
+  .practice .pr-term.is-editing { height: 19rem; }
 }
 @media (max-width: 35em) { .pr-who { display: none; } .practice .pr-term { padding-inline: 0.8rem; } .pr-set span { min-width: 3.7rem; } } /* the room is for what you type */
 
@@ -900,7 +942,9 @@ html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) 
   .btn-primary, .btn-ghost, .demo-btn, .win-btn { background: none !important; color: #111 !important; box-shadow: inset 0 0 0 1px #999; }
   .practice :is(.demo-head, .pr-pick, .pr-term, .pr-keys, .pr-note, .pr-hint, .demo-row) { display: none !important; } /* on paper: all the exercises */
   article .pr-list { display: block !important; margin: 0 0 1em; padding-left: 1.4rem; list-style: decimal; } .pr-list li { display: list-item !important; }
-  .pr-list::before { content: attr(data-name); margin-left: -1.4rem; font-weight: 600; }
+  .pr-list::before { content: attr(data-name); display: block; margin-left: -1.4rem; font-weight: 600; break-after: avoid; }
+  article figure.practice { break-inside: auto; } .pr-list li { break-inside: avoid; }
+  span.for-dust { display: none; } /* the dust isn't on paper */
   .mock-chat, .mock-chat *, .tp-screen span, .db-big-die, .mste-ed-title, .mste-ed-status, .vb-msgs li::before { background: none !important; color: #111 !important; } /* light words on a dark fill, and the fill isn't printed */
   img { opacity: 1 !important; }
   .px-prompt { max-height: none; break-inside: auto; } /* paper doesn't scroll, and it is longer than a sheet */

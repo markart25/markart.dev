@@ -1,9 +1,12 @@
 // node tools/site/practice-check.mjs [words]           only the cases with these words in them
 // node tools/site/practice-check.mjs --from file       the cases in that file instead
 //
-// demos/practice-shell.js pretends to be bash and GNU's tools. This runs the
-// cases below in it and in the real ones, each in a fresh copy of the same
-// filesystem, and compares what they print and which files are left.
+// demos/practice-shell.js pretends to be bash and GNU's tools. This types the
+// cases in practice-cases.txt into it and into the real ones, each in a fresh
+// copy of the same filesystem, and compares what they print and which files
+// are left. An empty line ends a case, and a line with only a dot in it stands
+// for an empty line. "#any order" compares the lines sorted: a real disk lists
+// a directory in an order of its own.
 //
 // The real side runs in a sandbox: namespaces of its own, a root folder that
 // holds nothing but that copy, and /usr read-only. It needs Linux with bash,
@@ -12,13 +15,12 @@
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { CASES } from './practice-cases.mjs';
 
 process.env.TZ = 'Europe/London';
 globalThis.window = globalThis;
 await import('../../demos/practice-shell.js');
 
-const only = process.argv.slice(2), from = only[0] === '--from' ? readFileSync(only.splice(0, 2)[1], 'utf8') : CASES, cases = from.trim().split(/\n\s*\n/).map((c) => c.trim()).filter((c) => only.every((w) => c.includes(w)));
+const only = process.argv.slice(2), from = readFileSync(only[0] === '--from' ? only.splice(0, 2)[1] : new URL('practice-cases.txt', import.meta.url), 'utf8'), cases = from.trim().split(/\n\s*\n/).map((c) => c.trim().replace(/^\.$/gm, '')).filter((c) => only.every((w) => c.includes(w)));
 const now = Date.now();
 
 /* ---------- its filesystem as a tar archive ---------- */
