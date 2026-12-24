@@ -8,7 +8,6 @@ How the parts work and how to add a page is in [README.md](README.md). This file
 
 - **A shape means something.** It shows what the page is about, drawn from what the project really is: the board and its screen for labscreen, the ray-cast eye for glare. A page without a shape gets loose dust, which is fine for a page about nothing in particular.
 - **Shapes are code** (the files in `dust/`), not pictures or models. They stay small, are sharp at any size, and take any wallpaper's colours.
-- **Shapes are code** (`dust/shapes.js`, `dust/things.js`, `dust/tools.js`, `dust/marks.js`, `dust/gear.js`, `dust/dice.js`), not pictures or models. They stay small, are sharp at any size, and take any wallpaper's colours.
 - **A logo takes the wallpaper's colours too**, not its own (`dust/marks.js`). Parts with different colours in the real one get different ones here, and a white sign on a coloured plate becomes a bright one on a dim plate.
 - **The one picture is the wallpaper itself** (`dust/picture.js`, on `/wallpapers/` and in the picker): a dot for every pixel of its small copy, in the picture's own colours, on paper as well. How big and how bright its dots have to be for that is worked out backwards from what should be seen in the end.
 - **Words are never set on top of a bright shape.** `Dust.room()` gives the dust the free part of the window to stand in, and it fades behind anything in `Dust.dim()`.
@@ -53,7 +52,6 @@ What a script can ask for:
 | `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
 | `Dust.roll()` `Dust.drop()` | the die and the ad blocker's board |
 | `Dust.peek(url, sorted)` | another wallpaper than this tab's in its picture, until `Dust.peek()` or another page. `sorted`: with its colours fallen out of it, into heaps |
-| `Dust.roll()` `Dust.drop()` `Dust.peek()` | the die, the ad blocker's board and the wallpapers page |
 | `Dust.thrown` | what the coin and the other dice land on: `{ shape: 'coin', came: 'head' }` |
 | `Dust.print` `Dust.paid` | what two demos hand to their shapes: a number for each answer of the browser, and over how long a text the weights are spread |
 | `Desk.tip(text, event)` | a small label beside the pointer that goes along with it, until `Desk.tip()`: which day, which part. Screen readers don't hear it, so it only says what the page says as well |
@@ -66,7 +64,6 @@ From the page:
 
 - shelf: the titles on it, and what you point at comes forward
 - elsewhere: as many spines on its shelf, the time, how much of today has run through the glass, the contributions of the last six months, and the wallpaper you have
-- now: a layer of sand for each thing on it
 - solutions: a piece of the cube for each, with its own code on it (`dust/cube.js`). Click a piece and its code opens
 - facial-sentiment: the network is drawn from its table of layers, and is there while you read that (`demos/layers.js`). The face pulls the faces a line names, like `data-dust="surprised"` (`dust/faces.js`)
 - agent-debate: a strand for each statement in the debate
