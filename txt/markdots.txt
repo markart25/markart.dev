@@ -63,7 +63,7 @@ Gallery
 
   Same layout, teal swirl palette
 
-  [picture: The setup re-themed in crimson and pink over a grayscale
+  [picture: The setup re-themed in crimson and pink over a greyscale
   Japanese pagoda wallpaper with red maple trees and a rising red sun.]
 
   Crimson Japan theme

@@ -10,11 +10,12 @@ markart.dev
   section, project and write-up. Its colours come out of a wallpaper, and
   the rest of the page is painted with the same ones.
 
-  Same site, two domains: markart.dev [1] and artyukhov.co.uk [2]. Both
-  point at the same container on my home server, with Cloudflare handling
-  only the DNS: the nicer-looking one and the one with my actual name on it.
+  Same site, two domains: markart.dev [1] and artyukhov.co.uk [2], the
+  nicer-looking one and the one with my actual name on it. Both point at the
+  same container on my home server [3], with Cloudflare handling only the
+  DNS.
 
-  View source on GitHub [3] · Back home [4]
+  View source on GitHub [4] · Back home [5]
 
   HTML · CSS · JavaScript · WebGL 2 · Docker · nginx · GitHub Actions ·
   GHCR · Cloudflare DNS · 0 build steps
@@ -22,7 +23,7 @@ markart.dev
 The dust
 --------
   The idea is that the site should take its colours the way my computer
-  does. My daily driver is Arch with Hyprland (dotfiles here [5]), and there
+  does. My daily driver is Arch with Hyprland (dotfiles here [6]), and there
   the whole desktop is themed from the wallpaper. Here the wallpaper becomes
   the dust: the first and the last section are laid out like the picture
   itself, and every other shape borrows its five strongest colours. On a
@@ -43,29 +44,29 @@ The dust
 
   Shapes you can push around (move the pointer · drag)
     The pointer pushes the dots aside and dragging turns the shape. The eye
-    on glare [6] watches the pointer instead, and blinks.
+    on glare [7] watches the pointer instead, and blinks.
 
   Shapes that mean something (about · activity · vibe)
-    The towers on the activity section are my GitHub contributions over the
-    last year, the clock on vibe [7] tells the right time, and it is day and
-    night on the globe where it is day and night right now. The shelf [8]
-    has a spine for everything on that page, and the fingerprint [9] is
-    drawn from your own browser. Each line on agent-debate [10] is one of
-    the arguments in the debate, and prompt-expander [11] has a dash for
-    every word of its prompt.
+    The towers on the activity section [8] are my GitHub contributions over
+    the last year, the clock on vibe [9] tells the right time, and it is day
+    and night on the globe where it is day and night right now. The
+    shelf [10] has a spine for everything on that page, and the
+    fingerprint [11] is drawn from your own browser. Each line on
+    agent-debate [12] is one of the arguments in the debate, and
+    prompt-expander [13] has a dash for every word of its prompt.
 
   Shapes the demos draw (research)
-    The tree on P vs NP [12] is a search the solver has just made. The
-    galaxy on n-body [13] turns into the bodies in the simulation, and the
-    funnel on Shannon [14] narrows by as much as your text compresses.
+    The tree on P vs NP [14] is a search the solver has just made. The
+    galaxy on n-body [15] turns into the bodies in the simulation, and the
+    funnel on Shannon [16] narrows by as much as your text compresses.
 
   Shapes that answer the page (activity · stats · devices · wallpapers)
-    Point at a day on the graph and its tower lights up. On stats [15] a bar
-    lights up every day it counts, and wallpapers [16] shows the one you
-    point at. On devices [17] the machine you point at lights up, the
-    services on home server [18] light up on its screen, and a time you type
-    on vibe [7] is marked on the clock. Roll on dice-bot [19] and the die
-    lands on the same number. Type a domain on pico-adblocker [20] and it
+    Point at a day on the graph and its tower lights up. On stats [17] a bar
+    lights up every day it counts, and wallpapers [18] shows the one you
+    point at. On devices [19] the machine you point at lights up, the
+    services on home server [3] light up on its screen, and a time you type
+    on vibe [9] is marked on the clock. Roll on dice-bot [20] and the die
+    lands on the same number. Type a domain on pico-adblocker [21] and it
     falls onto the board, which stops it or lets it through.
 
   Only the dust (press f)
@@ -178,8 +179,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  14       shared JS files
-  ~141 KB  home page JS, gzipped
+  13       shared JS files
+  ~158 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file
@@ -221,7 +222,7 @@ Design decisions
 
   The “no analytics” line is a choice, not an accident. I’d rather have a
   slow page than a page that quietly phones home. If someone wants to tell
-  me they liked a project, the contact section has my email.
+  me they liked a project, the contact section [22] has my email.
 
 Why vanilla
 -----------
@@ -258,29 +259,31 @@ Try it
   - Press w a few times and watch the whole palette follow the wallpaper.
   - Press ? for every shortcut.
 
-  View on GitHub [3]
+  View on GitHub [4]
 
 links
 -----
   [1]  https://markart.dev
   [2]  https://artyukhov.co.uk
-  [3]  https://github.com/markart25/markart.dev
-  [4]  https://markart.dev/
-  [5]  https://markart.dev/markdots/
-  [6]  https://markart.dev/glare/
-  [7]  https://markart.dev/vibe/
-  [8]  https://markart.dev/shelf/
-  [9]  https://markart.dev/research/anti-fingerprinting/
-  [10] https://markart.dev/resources/agent-debate/
-  [11] https://markart.dev/resources/prompt-expander/
-  [12] https://markart.dev/research/p-vs-np/
-  [13] https://markart.dev/research/nbody/
-  [14] https://markart.dev/research/shannon-entropy/
-  [15] https://markart.dev/stats/
-  [16] https://markart.dev/wallpapers/
-  [17] https://markart.dev/devices/
-  [18] https://markart.dev/homeserver/
-  [19] https://markart.dev/dice-bot/
-  [20] https://markart.dev/pico-adblocker/
+  [3]  https://markart.dev/homeserver/
+  [4]  https://github.com/markart25/markart.dev
+  [5]  https://markart.dev/
+  [6]  https://markart.dev/markdots/
+  [7]  https://markart.dev/glare/
+  [8]  https://markart.dev/#activity
+  [9]  https://markart.dev/vibe/
+  [10] https://markart.dev/shelf/
+  [11] https://markart.dev/research/anti-fingerprinting/
+  [12] https://markart.dev/resources/agent-debate/
+  [13] https://markart.dev/resources/prompt-expander/
+  [14] https://markart.dev/research/p-vs-np/
+  [15] https://markart.dev/research/nbody/
+  [16] https://markart.dev/research/shannon-entropy/
+  [17] https://markart.dev/stats/
+  [18] https://markart.dev/wallpapers/
+  [19] https://markart.dev/devices/
+  [20] https://markart.dev/dice-bot/
+  [21] https://markart.dev/pico-adblocker/
+  [22] https://markart.dev/#contact
 
   the front page:  curl markart.dev

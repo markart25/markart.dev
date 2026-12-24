@@ -45,7 +45,7 @@ Dev
 ---
   - Rust, C++, Python: what I write most
   - Git + GitHub: everything ends up on markart25 [7]
-  - AUR: publishing my own Arch packages [5]
+  - AUR: publishing my own Arch packages [8]
 
 Home lab
 --------
@@ -66,5 +66,6 @@ links
   [5]  https://markart.dev/mste/
   [6]  https://markart.dev/markdots/
   [7]  https://github.com/markart25
+  [8]  https://markart.dev/mste/#install
 
   the front page:  curl markart.dev

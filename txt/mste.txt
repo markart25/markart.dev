@@ -25,7 +25,7 @@ Why I built it
   retints my terminal to match my wallpaper, nano stays beige.
 
   mste is what came out of a weekend of wanting an editor that felt like
-  nano and looked like the rest of my rice. It reads only ANSI colour
+  nano and looked like the rest of my rice [4]. It reads only ANSI colour
   indices, so the moment the terminal palette changes the editor is already
   wearing the new colours — no config reload, no restart.
 
@@ -149,5 +149,6 @@ links
   [1]  https://github.com/markart25/mste
   [2]  https://aur.archlinux.org/packages/mste
   [3]  https://github.com/dylanaraps/pywal
+  [4]  https://markart.dev/markdots/
 
   the front page:  curl markart.dev

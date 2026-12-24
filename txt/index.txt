@@ -13,11 +13,13 @@ about
 
   My daily driver is Arch Linux with Hyprland; the dotfiles are here [1].
   When I’m not writing code I’m usually playing something. Ultrakill and
-  Haste are at the top right now.
+  Haste [2] are at the top right now.
 
-  Currently reading The Rust Programming Language & Chainsaw Man
+  Currently reading The Rust Programming Language & Chainsaw Man [3]
 
   [1] https://markart.dev/markdots/
+  [2] https://markart.dev/shelf/#playing
+  [3] https://markart.dev/shelf/#reading
 
   from              Russia
   based             UK

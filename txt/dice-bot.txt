@@ -8,9 +8,9 @@ dice-bot
   A tiny self-hosted Discord bot that rolls dice, flips coins and runs a
   handful of inside-joke commands for a small group of friends. Written in
   an afternoon with discord.py, packaged in Docker, and sitting on my home
-  server where it has been running for months with no babysitting.
+  server [1] where it has been running for months with no babysitting.
 
-  View on GitHub [1] · Install guide [2]
+  View on GitHub [2] · Install guide [3]
 
   Python · discord.py · Docker · dotenv · Self-hosted
 
@@ -81,7 +81,7 @@ Install on your own server
   Full setup — cloning the repo, filling in DISCORD_TOKEN, the Dockerfile
   and the required Discord developer-portal intents — lives in the README.
 
-  Install guide on GitHub [1]
+  Install guide on GitHub [3]
 
 Notes
 -----
@@ -95,11 +95,12 @@ Notes
   to miss the first time.
 
   Small, silly, boring enough to just keep running. If you want to pick it
-  apart or run your own — view it on GitHub [1]
+  apart or run your own — view it on GitHub [2].
 
 links
 -----
-  [1]  https://github.com/markart25/dice-bot
-  [2]  https://github.com/markart25/dice-bot#install
+  [1]  https://markart.dev/homeserver/
+  [2]  https://github.com/markart25/dice-bot
+  [3]  https://github.com/markart25/dice-bot#install
 
   the front page:  curl markart.dev

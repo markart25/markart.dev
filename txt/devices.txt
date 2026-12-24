@@ -36,9 +36,9 @@ HP Omen — home server
   Hardware  an older HP Omen laptop from around 2020, sitting on a shelf
             with the lid shut
   OS        Debian
-  Services  Docker managed with Portainer — Nextcloud, Vaultwarden,
-            nginx-proxy-manager, Cloudflare DDNS, a mail server, the dice
-            bot [3] and markart.dev [4]
+  Services  Docker managed with Portainer — Nextcloud, Vaultwarden, Nginx
+            Proxy Manager, Cloudflare DDNS, a mail server, the dice bot [3]
+            and markart.dev [4]
 
   more on the home server page → [5]
 

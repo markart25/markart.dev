@@ -13,7 +13,7 @@ vibe
 
   View on GitHub [1]
 
-  Python · curses · Linux + macOS · standard library only · ~3.5k LOC · 77
+  Python · curses · Linux + macOS · standard library only · ~3.6k LOC · 77
   tests
 
   [picture: vibe's TUI in kitty: the VIBE logo, a green AWAKE badge, a large
@@ -193,6 +193,7 @@ Tests
   awake for its own test suite:
 
     $ vibe -- python3 -m unittest discover tests
+    vibe: Staying awake until `python3 -m unittest discover tests` finishes
     .............................................................................
     ----------------------------------------------------------------------
     Ran 77 tests in 10.416s

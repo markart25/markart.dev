@@ -24,7 +24,7 @@ GCSE year — maths, CS, triple science, DT
   School
 
   In the middle of GCSEs. Plan is double maths, physics and CS at A-level,
-  then something in that direction after. More on the about section [3].
+  then something in that direction after. More in the about section [3].
 
 The Rust Programming Language & Chainsaw Man
 --------------------------------------------

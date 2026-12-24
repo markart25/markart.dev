@@ -8,11 +8,11 @@ markfolio
   My first portfolio. Built in a single June 2026 afternoon with Astro +
   React, deployed on GitHub Pages, re-themed pywal-style from whichever
   wallpaper I had up that week. It sat untouched through the summer while
-  the home server grew around it — and in October I started over with my own
-  domain, my own server, and a stack I could hold in my head without a build
-  step. markart.dev is where that landed.
+  the home server [1] grew around it — and in October I started over with my
+  own domain, my own server, and a stack I could hold in my head without a
+  build step. markart.dev [2] is where that landed.
 
-  View on GitHub [1] · See markart.dev (the next one) → [2]
+  View on GitHub [3] · See markart.dev (the next one) → [4]
 
   Astro · React · TypeScript · GitHub Pages · pywal-style theming · Archive
 
@@ -62,7 +62,7 @@ Timeline
 
   Jul–Sep 2026
     Home server grows up alongside it
-    Omen laptop running Debian + Docker, dice-bot moves onto it, then
+    Omen laptop running Debian + Docker, dice-bot [5] moves onto it, then
     Nextcloud, Vaultwarden, mail, Nginx Proxy Manager and cloudflare-ddns
     end up on it, under artyukhov.co.uk. markfolio keeps sitting on GitHub
     Pages, untouched.
@@ -92,8 +92,9 @@ Timeline
 
   22 Dec 2026 · 19:19
     New look: dust
-    The Hyprland-desktop look from the 14th makes way for one canvas of dust
-    that takes a new shape for every page: the “after” picture at the top.
+    The Hyprland-desktop look from 14 December makes way for one canvas of
+    dust that takes a new shape for every page: the “after” picture at the
+    top.
 
 markfolio vs markart.dev
 ------------------------
@@ -113,7 +114,7 @@ markfolio vs markart.dev
   Theming             Wallpaper palette, baked    Wallpaper palette, applied
                       in at build                 at load
   Who owns the stack  Framework does a lot        I own every line
-  Page weight         ~63 KB JS, gzipped (home    ~141 KB JS, gzipped (home
+  Page weight         ~63 KB JS, gzipped (home    ~158 KB JS, gzipped (home
                       page, nearly all of it      page, hand-rolled)
                       React)
   Dark mode           Followed wallpaper          Dark or light, colours
@@ -147,14 +148,17 @@ Still live?
   As of writing, yes. markart25.github.io had its last commit in June 2026
   and is intentionally kept online as a snapshot. No new commits are
   planned, so the GitHub section may drift out of date — treat it as a time
-  capsule, not a mirror. If GitHub Pages ever takes it down, the repo [1] is
+  capsule, not a mirror. If GitHub Pages ever takes it down, the repo [3] is
   the archive.
 
-  View on GitHub [1]
+  View on GitHub [3]
 
 links
 -----
-  [1]  https://github.com/markart25/markart25.github.io
-  [2]  https://markart.dev/
+  [1]  https://markart.dev/homeserver/
+  [2]  https://markart.dev/markart-dev/
+  [3]  https://github.com/markart25/markart25.github.io
+  [4]  https://markart.dev/
+  [5]  https://markart.dev/dice-bot/
 
   the front page:  curl markart.dev

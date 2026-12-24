@@ -29,14 +29,16 @@ The numbers
   corpus. Four models, identical except for their width, each trained for
   1,500 steps (half the project’s usual 3,000, to keep it to minutes on a
   laptop CPU). Each was then measured on the last 100,000 characters of the
-  corpus, which none of them trained on.
+  corpus, which none of them trained on. The plot made of dust is these
+  four: parameters across, on a log scale, and bits per character up. Its
+  floor is at about 3 bits, not 0, so the drop looks far steeper than it is.
 
-  Width  Parameters  Bits per character  Compressed to
-  -----  ----------  ------------------  -------------
-     16      15,024                3.81       47,621 B
-     32      48,480                3.63       45,417 B
-     64     170,688                3.56       44,540 B
-    128     636,288                3.15       39,305 B
+  Width  Parameters  Bits per character  Compressed to  Share of plain text
+  -----  ----------  ------------------  -------------  -------------------
+     16      15,024                3.81       47,621 B                47.6%
+     32      48,480                3.63       45,417 B                45.4%
+     64     170,688                3.56       44,540 B                44.6%
+    128     636,288                3.15       39,305 B                39.3%
 
   Every step up in size compresses better: 42 times the parameters takes the
   text from 47,621 bytes to 39,305, a 17% saving, or about 3.5% for each

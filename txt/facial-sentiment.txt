@@ -20,7 +20,7 @@ Pipeline
   OpenCV or PyTorch — no pre-trained emotion backbones, no bells.
 
   1. capture: cv2.VideoCapture(0) reads a BGR frame from the webcam
-  2. detect: Haar cascade on a grayscale copy returns face bounding boxes
+  2. detect: Haar cascade on a greyscale copy returns face bounding boxes
   3. preprocess: crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std
      0.5)
   4. classify: CNN forward pass → softmax over 2 classes (happy / sad)

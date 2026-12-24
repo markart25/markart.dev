@@ -84,7 +84,8 @@ Firmware
   A long press (~600 ms) cycles the backlight — blue → amber → green →
   magenta → white — the moment the hold threshold crosses, so releasing
   doesn’t also count as a short press. Before the GPS has a fix every mode
-  shows a clear status instead of garbage.
+  shows a clear status instead of garbage, except UTC time, which reads
+  00:00:00 until the module knows the time.
 
 Problems I debugged
 -------------------

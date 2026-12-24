@@ -106,7 +106,7 @@ How fast it is
 --------------
   It draws at 60 frames a second, and has a lot of room to spare. A --bench
   flag renders 600 frames without a terminal and prints how many it could
-  manage. On my laptop (an Intel Core Ultra 7 155U):
+  manage. On my laptop [2] (an Intel Core Ultra 7 155U):
 
     $ cargo run --release -- --bench
     600 frames at 220x64: 863.0 fps possible, 118 KB/frame
@@ -126,10 +126,11 @@ Numbers
 
   The source is three files: eye.rs (geometry, shading and the glyph ramp),
   main.rs (the terminal loop, input and behaviour) and noise.rs (the noise
-  and a small random number generator). Read it on GitHub [1]
+  and a small random number generator). Read it on GitHub [1].
 
 links
 -----
   [1]  https://github.com/markart25/glare
+  [2]  https://markart.dev/devices/#main-laptop
 
   the front page:  curl markart.dev

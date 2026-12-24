@@ -226,14 +226,22 @@ Limits
 ------
   - The inner terminal has no kitty graphics, kitty keyboard protocol or
     sixel.
+
   - Selecting text uses kitty’s own selection (hold Shift). There is no
     in-app copy mode for scrollback yet.
+
   - The bash hooks use a DEBUG trap, which conflicts with bash-preexec. zsh
     and fish don’t have this problem.
+
   - Inside double quotes the danger checker reads $(…) as plain text, so
-    echo "$(rm -rf ~)" is still marked SAFE.
+    echo "$(rm -rf ~)" is still marked SAFE. It also mistakes words like do
+    and then for the command itself, so for f in *; do rm -rf ~; done is
+    marked SAFE too.
+
   - “Explain last error” can’t see the output of full-screen programs.
+
   - Chat history and the model you picked last only for the session.
+
   - Ollama has no authentication, so only expose a remote one on a network
     you trust.
 

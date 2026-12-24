@@ -18,7 +18,7 @@
 
   let x;
   try {
-    const res = await fetch('/glare/glare.wasm?v=1');
+    const res = await fetch('/glare/glare.wasm?v=2');
     x = (await WebAssembly.instantiate(await res.arrayBuffer())).instance.exports;
   } catch {
     status.textContent = 'This needs WebAssembly, and it did not load here. The repo has the real thing.';

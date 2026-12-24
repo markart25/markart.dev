@@ -168,25 +168,26 @@ A few bits of the logic
   The game’s small enough that there’s no module layout to describe — it’s
   all in one main.rs with a handful of helpers. The parts worth calling out:
 
-  Soft-ace handling is a counter, not a type. Cards are plain i32s and an
-  ace is just 11. Each hand keeps a player_amount_aces count; if the total
-  busts and there’s an ace still worth 11, the total loses 10 and the
-  counter drops by one. It works — it’s also the first thing I’d refactor
-  behind a Hand type if I came back to this.
+  - Soft-ace handling is a counter, not a type. Cards are plain i32s and an
+    ace is just 11. Each hand keeps a player_amount_aces count; if the total
+    busts and there’s an ace still worth 11, the total loses 10 and the
+    counter drops by one. It works — it’s also the first thing I’d refactor
+    behind a Hand type if I came back to this.
 
-  Dealer peek happens before you act. After both dealer cards are dealt, the
-  game checks dealer_total == 21. If so, dealer_blackjack is set and the
-  player hit loop is skipped entirely — no wasted hits against a natural.
+  - Dealer peek happens before you act. After both dealer cards are dealt,
+    the game checks dealer_total == 21. If so, dealer_blackjack is set and
+    the player hit loop is skipped entirely — no wasted hits against a
+    natural.
 
-  Save file is plain CSV. Login reads saves.csv line-by-line, matches the
-  account name, checks the password, and returns the chips. On exit the
-  matched line is rewritten with the new chip total, keeping the name and
-  password as they were. No hashing yet — toy-level.
+  - Save file is plain CSV. Login reads saves.csv line-by-line, matches the
+    account name, checks the password, and returns the chips. On exit the
+    matched line is rewritten with the new chip total, keeping the name and
+    password as they were. No hashing yet — toy-level.
 
-  Shoe is six decks, reshuffled aggressively. 24 copies of the thirteen face
-  values (2…10, 10, 10, 10, 11) give a 312-card shoe. shuffle(&mut rng())
-  runs before every hand, and when fewer than 15 cards remain the shoe is
-  refilled first.
+  - Shoe is six decks, reshuffled aggressively. 24 copies of the thirteen
+    face values (2…10, 10, 10, 10, 11) give a 312-card shoe. shuffle(&mut
+    rng()) runs before every hand, and when fewer than 15 cards remain the
+    shoe is refilled first.
 
   [live, on the page: the dealer’s turn]
 
@@ -215,19 +216,19 @@ Try it
 
 What I’d change if I came back to it
 ------------------------------------
-  Model cards as a type, not an i32. Right now the shoe is Vec<i32> and an
-  ace is literally the number 11, which is why ace handling is sprinkled
-  across the hit loop, the dealer loop, the split helper, and so on. A Card
-  enum plus a Hand::score() -> Score method would collapse it all into one
-  place and let the compiler catch missed cases.
+  - Model cards as a type, not an i32. Right now the shoe is Vec<i32> and an
+    ace is literally the number 11, which is why ace handling is sprinkled
+    across the hit loop, the dealer loop, the split helper, and so on. A
+    Card enum plus a Hand::score() -> Score method would collapse it all
+    into one place and let the compiler catch missed cases.
 
-  Also: the split function is almost a full copy of the single-hand hit
-  loop. Pulling that out into a reusable “play one hand” helper would fix
-  the long function signature with seven mutable references in it.
+  - Also: the split function is almost a full copy of the single-hand hit
+    loop. Pulling that out into a reusable “play one hand” helper would fix
+    the long function signature with seven mutable references in it.
 
-  Passwords are stored in plaintext in saves.csv. Fine for a CLI game played
-  by one person offline; absolutely not what you’d ship. Would hash them
-  (even just SHA-256 + salt) next time.
+  - Passwords are stored in plaintext in saves.csv. Fine for a CLI game
+    played by one person offline; absolutely not what you’d ship. Would hash
+    them (even just SHA-256 + salt) next time.
 
   View on GitHub [1]
 
