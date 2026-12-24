@@ -123,7 +123,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── og/                   # link previews: every page in every wallpaper, 1200×630
 ├── projects/             # screenshots; thumbs/ has small copies
 ├── fonts/                # Onest + JetBrains Mono (both SIL Open Font License)
-├── icons/ badges/        # Simple Icons for the tools, 88×31 web badges
+├── icons/ badges/        # Simple Icons for the tools and the dust, 88×31 web badges
 │
 ├── tools/                # the scripts that make things; not in the image
 ├── docker/               # start-up script (writes /server.json), nginx's list of wallpapers
@@ -174,9 +174,13 @@ The same idea, under `research/<slug>/`:
 
 `data-shape="rust"` on anything in the first section turns the dust into that shape while it is pointed at. Several names (`data-shape="arch gentoo"`) take turns, and each word in the line can have its own. The shapes are in `dust/things.js`, logos in `dust/marks.js`. Each name has to be in `MORE` in `dust/shapes.js` too, under its file, so that the file is only loaded when it's needed. Any page's shape works too (`data-shape="/mste/"`).
 
-A project's logo is one line in `dust/marks.js`, `logo('rust')`, and is cut out of `icons/rust.svg` (one path, 24×24). For anything that isn't free to use, like a character from a game or a book's cover, draw something of your own instead.
+A logo is one line in `dust/marks.js`, `logo('rust')`, and is cut out of `icons/rust.svg` (one path, 24×24). Where its parts should be told apart, `parts` says which of the path's closed loops belong together, and for each group its colour, how bright it is and how far it stands out. `badge([1])` is short for a sign (loop 1) on a plate. For anything that isn't free to use, like a character from a game or a book's cover, draw something of your own instead.
 
-The logos are the projects' own, as [Simple Icons](https://simpleicons.org) has them: [Rust](https://www.rust-lang.org/policies/media-guide) (CC BY-SA 4.0), [Arch Linux](https://wiki.archlinux.org/title/DeveloperWiki:TrademarkPolicy) (a trademark), [Gentoo](https://www.gentoo.org/inside-gentoo/foundation/name-logo-guidelines.html) (CC BY-SA 2.5), [Neovim](https://neovim.io) (CC BY-SA 3.0) and [Hyprland](https://hyprland.org).
+The logos are the projects' and companies' own, as [Simple Icons](https://simpleicons.org) 16.38.0 has them, and only stand for what they name. The drawings are CC0; the logos keep their owners' terms:
+
+- **Under a free licence, the logo's own or its repository's:** [Rust](https://www.rust-lang.org/policies/media-guide) (CC BY-SA 4.0), [Debian](https://www.debian.org/logos/) and [Neovim](https://neovim.io) (CC BY-SA 3.0), [Gentoo](https://www.gentoo.org/inside-gentoo/foundation/name-logo-guidelines.html) (CC BY-SA 2.5), [Git](https://git-scm.com/community/logos) (by Jason Long, CC BY 3.0), [Bash](https://github.com/odb/official-bash-logo) (Free Software Foundation, Free Art License), [CSS](https://github.com/CSS-Next/logo.css) and [WebAssembly](https://github.com/carlosbaraza/web-assembly-logo) (CC0), [JavaScript](https://github.com/voodootikigod/logo.js), [Nginx Proxy Manager](https://github.com/NginxProxyManager/nginx-proxy-manager), [Ratatui](https://github.com/ratatui/ratatui) and [React](https://github.com/facebook/create-react-app) (MIT), [Vaultwarden](https://github.com/dani-garcia/vaultwarden) (AGPL 3.0). Tux is by Larry Ewing, made with The GIMP.
+- **Trademarks, with their owners' rules:** [Arch Linux](https://wiki.archlinux.org/title/DeveloperWiki:TrademarkPolicy), [Arduino](https://www.arduino.cc/en/trademark), [Astro](https://astro.build/press), [C++](https://isocpp.org/home/terms-of-use), [Cloudflare](https://www.cloudflare.com/trademark/), [Discord](https://discord.com/branding), [Docker](https://www.docker.com/company/newsroom/media-resources/), [Fedora](https://docs.fedoraproject.org/en-US/project/brand/), [Firefox](https://mozilla.design/firefox/logos-usage/), [GitHub](https://github.com/logos) and GitHub Actions, [HTML5](https://www.w3.org/html/logo/), [KDE](https://kde.org/stuff/clipart), [Nextcloud](https://nextcloud.com/trademarks/), [nginx](https://www.nginx.com/press/), [Obsidian](https://obsidian.md/brand), [OpenCV](https://opencv.org/resources/media-kit/), [Python](https://www.python.org/community/logos/), [PyTorch](https://github.com/pytorch/pytorch.github.io/blob/381117ec296f002b2de475402ef29cca6c55e209/assets/brand-guidelines/PyTorch-Brand-Guidelines.pdf), [Raspberry Pi](https://www.raspberrypi.org/trademark-rules), [TypeScript](https://www.typescriptlang.org/branding) and [Ubuntu](https://design.ubuntu.com/brand).
+- **Their owners':** Advent of Code, Apple, Claude and Claude Code, Codeforces, Espressif, Hyprland, MicroPython, Ollama, OpenBSD, Portainer and Vim.
 
 ### A resource
 
