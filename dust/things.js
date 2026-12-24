@@ -638,8 +638,8 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
   // shows them from the front. It takes the form of the room it has, and waits while you point at one of them
   const rows = (where) => [...document.querySelectorAll(`${where} a.prow`)].map((a) => new URL(a.href).pathname).filter((p) => window.DustShapes.has(p));
   const girth = (a, b) => Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))); // the way round an ellipse
-  const wheel = (list, { small, deep, pace, middle = () => [] }) => {
-    let n = 1, hub = 0, angle = 0, speed = pace, wide = 1, tall = 0.5, low = 0;
+  const wheel = (list, { small, deep, pace, says }) => { // says: the word in the middle
+    let n = 1, angle = 0, speed = pace, wide = 1, tall = 0.5, low = 0, long = 1;
     const spot = (i, a) => { // the same way from one to the next all round: by the angle alone they would crowd at the ends
       const k = ((wide * wide - tall * tall) / (wide * wide + tall * tall) || 0) / 4;
       a += i / n * TAU;
@@ -672,37 +672,40 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
       };
     };
     return {
-      needs: () => Promise.all([...list(), ...middle()].map((p) => needs(p))),
+      needs: () => Promise.all(list().map((p) => needs(p))),
       make() {
-        const all = list(), mid = middle();
-        n = all.length || 1; hub = mid.length;
-        return build([...all.map((p, i) => [80 / n, one(p, small, i)]), ...mid.map((p, i) => [9, one(p, small * 1.25, n + i)])], 0.1);
+        const all = list(), sign = word(says, 1, '700 300px "JetBrains Mono"', -8);
+        n = all.length || 1;
+        return build([
+          ...all.map((p, i) => [84 / n, one(p, small, i)]),
+          [9, () => { const [x, y] = sign(); dot(x, y, 1, 0.55 + x * 0.7, 1.5, 0.14, 1); }],
+        ], 0.1);
       },
       step(dt, still, t) {
         speed += ((still || held() ? 0 : pace) - speed) * (1 - Math.exp(-dt * 5));
         angle += speed * dt;
         const p = ahead((s) => Array.from({ length: n }, (_, i) => spot(i, angle + (s - t) * speed)).flat(), t, still);
         for (let i = 0; i < n; i++) at(i, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
-        for (let i = 0; i < hub; i++) { const off = (i - (hub - 1) / 2) * small * 2.8, up = tall > wide * 1.15; at(n + i, up ? 0 : off, low - (up ? off : 0), 0); }
-        send(n + hub);
+        send(n);
       },
+      part: () => [[long, 0, 0, 0, long, 0, 0, low, 0]], // the word: as long as there is room for
       // as big as they can be without touching each other or the sides: how much it is enlarged is found by halving
       reach(room) {
-        const W = room.w / 2 - 0.05, H = Math.min(0.86, room.h / 2.1), out = small * 1.15, most = Math.min(W, H) / (out + (n < 2 ? 0 : small * (hub ? 2.5 : 1.12)));
+        const W = room.w / 2 - 0.05, H = Math.min(0.86, room.h / 2.1), out = small * 1.15, most = Math.min(W, H) / (out + (n < 2 ? 0 : small * 2.9));
         let s = 0;
         for (let i = 1; i < 14; i++) { const more = s + most / 2 ** i; if (n < 2 || girth(W / more - out, H / more - out) > n * small * 2.14) s = more; }
         wide = n < 2 ? 0 : W / s - out; tall = n < 2 ? 0 : H / s - out;
         const near = deep * s / 3.2; // the lower ones are nearer, so they look bigger and further down
         low = -tall * near;
+        long = Math.min(1.5, (wide - out) * 1.6);
         return [W / s, H / s / (1 + near), H / s / (1 - near), s];
       },
       push: 0.05, // what you point at has to stay where it is
       turn: sway(0.02, 0, 0.12, 0.25),
     };
   };
-  const PULLS = '.plist-group ~ li'; // into other people's repos
-  const projects = wheel(() => rows('.ws-projects').filter((p) => !rows(PULLS).includes(p)), { small: 0.22, deep: 0.5, pace: 0.16, middle: () => rows(PULLS) });
-  const research = wheel(() => rows('.ws-research'), { small: 0.3, deep: 0.45, pace: 0.2 });
+  const projects = wheel(() => rows('.ws-projects'), { small: 0.22, deep: 0.5, pace: 0.16, says: '~/projects' });
+  const research = wheel(() => rows('.ws-research'), { small: 0.3, deep: 0.45, pace: 0.2, says: '~/research' });
 
   /* ------------------------------------------------------------------
      The two flags, in the wind and in their own colours

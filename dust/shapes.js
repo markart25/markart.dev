@@ -800,20 +800,20 @@ window.DustShapes = (() => {
       ]);
     },
     '/handheld-gps/'() {
-      const sat = (g, t, ph) => () => { // a box between two wings of three solar panels, and its orbit
+      const sat = (g, t, ph) => () => { // a box between two wings of three solar panels
         const k = rnd(), c = Math.cos(ph), s = Math.sin(ph), put = (out, up, along, bright) => dot(c * (1.08 + out) - s * along, up, s * (1.08 + out) + c * along, t, bright, 0.05, g);
         piece = named('satellites');
-        if (k < 0.24) { const p = box(0.085, 0.1, 0.085, 0.8); put(p[0], p[1], p[2], 1); }
-        else if (k < 0.7) {
+        if (k < 0.34) { const p = box(0.085, 0.1, 0.085, 0.8); put(p[0], p[1], p[2], 1); }
+        else {
           const p = box(0.066, 0.12, 0, 0.3), edge = Math.abs(p[0]) > 0.032 || Math.abs(p[1]) > 0.059;
           put(0, side() * (0.105 + ((rnd() * 3) | 0) * 0.076 + p[0]), p[1], edge ? 1.2 : 0.5);
-        } else { const [x, z] = circle(1.08); dot(x, fuzz() * 0.004, z, t, 0.8, 0.05, g); }
+        }
       };
       const earth = world(0.58), day = daylight();
       return build([
         [38, () => { const p = earth.any(), d = day(p); dot(...p, 0.32 + d * 0.18, 0.55 + d * 0.6, 0.05, 0, d * 0.3 - 2); }],
         [14, () => dot(...ball(0.575), 0.1, 0.35, 0.05)],
-        ...[0, 1.6, 3.1, 4.5].map((p, i) => [9, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
+        ...[0, 1.6, 3.1, 4.5].map((p, i) => [5, sat(1 + (i % 2), 0.6 + i * 0.13, p)]),
         [0.8, () => { // a pin where the demo's example fix is, the summit of Mount Everest (EXAMPLE in demos/gps.js)
           const head = rnd() < 0.5, p = globe(86.925 / 360 * TAU, 27.9881 / 360 * TAU, head ? 0.7 : between(0.58, 0.7));
           piece = named('summit');
