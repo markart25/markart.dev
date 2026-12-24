@@ -10,7 +10,7 @@
 // practiceShell.parts: every part gets what is inside of a new shell, and gives back what the page may ask it
 
 (window.practiceShell.parts ||= []).push((inside) => {
-  const { clock, born, DAY, HOST, KERNEL, RAM, SWAP, node, file, link, root, ELF, disk, seen, PROGRAMS, HINTS, program, manual, owner, idOf, procs, comm, doing, weigh, spent, ram, memory, loads, since1, ours, send, signal, SIGNALS, kin, tick, away, nap, typed, isFront, stopJob, lookUp, logged, Usage, Fail, Killed, p2, MONTHS, WEEK } = inside;
+  const { clock, born, DAY, HOST, KERNEL, RAM, SWAP, node, file, link, root, ELF, disk, seen, PROGRAMS, HINTS, program, versions, manual, owner, idOf, procs, comm, doing, weigh, spent, ram, memory, loads, since1, ours, send, signal, SIGNALS, kin, tick, away, nap, typed, isFront, stopJob, lookUp, logged, Usage, Fail, Killed, p2, MONTHS, WEEK } = inside;
 
   /* ------------------------------------------------------------------
      The list
@@ -19,21 +19,21 @@
   // its licence, and its files: a name alone is a program. The first part is installed, and + is what was asked for by name
   const ROWS = `+base|3-4|0|2|c|The packages every Practice Linux has|filesystem libgcc glibc bash coreutils diffutils file findutils gawk grep procps-ng sed tar psmisc util-linux bzip2 gzip xz pacman systemd iproute2 iputils|practice.example|GPL|
 bash|5.3.20-1|9820|1955|c|The GNU Bourne Again shell|readline glibc ncurses|www.gnu.org/software/bash/bash.html|GPL-3.0-or-later|bash sh
-coreutils|9.12-3|18084|3000|c|The basic file, shell and text manipulation utilities of the GNU operating system|acl glibc gmp libcap openssl|www.gnu.org/software/coreutils|GPL-3.0-or-later|basename cat chgrp chmod chown cp cut date df dirname du echo env false groups head id ln ls mkdir mv nice nl nohup printenv readlink realpath rm rmdir seq sleep sort stat tac tail tee touch tr true uname uniq wc who whoami yes
+coreutils|9.12-3|18084|3000|c|The basic file, shell and text manipulation utilities of the GNU operating system|acl glibc gmp libcap openssl|www.gnu.org/software/coreutils|GPL-3.0-or-later|[ base32 base64 basename cat chgrp chmod chown comm cp cut date df dirname du echo env expand expr factor false fold groups head id join ln logname ls md5sum mkdir mktemp mv nice nl nohup nproc od paste printenv printf pwd readlink realpath rm rmdir seq sha1sum sha256sum sha512sum shuf sleep sort split stat sync tac tail tee test timeout touch tr true truncate tty uname unexpand uniq users wc who whoami yes
 findutils|4.11.0-1|1919|526|c|GNU utilities to locate files|glibc|www.gnu.org/software/findutils|GPL-3.0-or-later|find xargs
 grep|3.12-2|899|236|c|A string search utility|glibc pcre2|www.gnu.org/software/grep|GPL3|grep egrep fgrep
 gawk|5.4.2-1|4364|1543|c|GNU version of awk|glibc mpfr|www.gnu.org/software/gawk|GPL-3.0-or-later|awk
 sed|4.10-2|728|216|c|GNU stream editor|glibc acl|www.gnu.org/software/sed|GPL-3.0-or-later|sed
 tar|1.35-5|2868|765|c|Utility used to store, backup, and transport files|glibc acl|www.gnu.org/software/tar|GPL-3.0-or-later|tar
 gzip|1.15-1|171|94|c|GNU compression utility|glibc coreutils sed|www.gnu.org/software/gzip|GPL-3.0-or-later|gzip gunzip zcat
-diffutils|3.12-2|1539|342|c|Utility programs used for creating patch files|glibc bash|www.gnu.org/software/diffutils|GPL-3.0-or-later|diff
+diffutils|3.12-2|1539|342|c|Utility programs used for creating patch files|glibc bash|www.gnu.org/software/diffutils|GPL-3.0-or-later|cmp diff
 file|5.48-1|10783|453|c|File type identification utility|glibc bzip2 libseccomp xz zlib zstd|www.darwinsys.com/file|BSD-2-Clause-Darwin|file share/misc/magic.mgc
-util-linux|2.42.4-1|20439|6523|c|Miscellaneous system utilities for Linux|coreutils file glibc libgcc ncurses pam readline zlib|github.com/util-linux/util-linux|BSD-2-Clause|kill more renice setsid whereis
-procps-ng|4.0.8-1|2808|1022|c|Utilities for monitoring your system and its processes|glibc ncurses|gitlab.com/procps-ng/procps|GPL|free pgrep pidof pkill ps top uptime vmstat
+util-linux|2.42.4-1|20439|6523|c|Miscellaneous system utilities for Linux|coreutils file glibc libgcc ncurses pam readline zlib|github.com/util-linux/util-linux|BSD-2-Clause|cal column hexdump kill more renice rev setsid whereis
+procps-ng|4.0.8-1|2808|1022|c|Utilities for monitoring your system and its processes|glibc ncurses|gitlab.com/procps-ng/procps|GPL|free pgrep pidof pkill ps top uptime vmstat w watch
 psmisc|23.7-2|781|258|c|Miscellaneous procfs tools|ncurses|gitlab.com/psmisc/psmisc|GPL|killall pstree
 systemd|262.3-1|41974|11039|c|system and service manager|acl bash dbus glibc pam libgcc libseccomp util-linux xz pcre2 openssl|www.github.com/systemd/systemd|LGPL-2.1-or-later|journalctl systemctl hostnamectl lib/systemd/systemd lib/systemd/systemd-journald lib/systemd/systemd-networkd lib/systemd/systemd-udevd lib/systemd/system/systemd-journald.service lib/systemd/system/systemd-networkd.service lib/systemd/system/systemd-udevd.service /etc/systemd/journald.conf /etc/systemd/logind.conf /etc/systemd/system.conf
 filesystem|2025.10.12-1|24|15|c|Base Practice Linux files||practice.example|0BSD|/etc/group /etc/host.conf /etc/hosts /etc/ld.so.conf /etc/nsswitch.conf /etc/os-release /etc/passwd /etc/resolv.conf /etc/shadow /usr/share/man/man1/passwd.1.gz /usr/share/man/man5/passwd.5.gz
-glibc|2.44+r95+ga19add984c22-1|51886|10629|c|GNU C Library|filesystem|www.gnu.org/software/libc|GPL-2.0-or-later|libc.so.6 libm.so.6
+glibc|2.44+r95+ga19add984c22-1|51886|10629|c|GNU C Library|filesystem|www.gnu.org/software/libc|GPL-2.0-or-later|libc.so.6 libm.so.6 getent
 ncurses|6.6-2|4189|1198|c|System V Release 4.0 curses emulation library|glibc libgcc libstdc++|invisible-island.net/ncurses/ncurses.html|MIT-open-group|clear libncursesw.so.6.6
 readline|8.3.6-1|1537|415|c|GNU readline library|glibc ncurses|tiswww.case.edu/php/chet/readline/rltop.html|GPL-3.0-or-later|libreadline.so.8.3 libhistory.so.8.3
 zlib|1:1.4-1|229|85|c|Compression library implementing the deflate compression method found in gzip and PKZIP|glibc|www.zlib.net|Zlib|libz.so.1.4
@@ -94,7 +94,7 @@ yyjson|0.13.0-1|695|165|e|A high performance JSON library written in ANSI C|glib
 neofetch|7.1.0-2|336|76|e|A CLI system information tool written in BASH that supports displaying images|bash|github.com/dylanaraps/neofetch|MIT|neofetch
 cowsay|3.8.4-1|38|19|e|Configurable talking cow (and a bit more)|perl|cowsay.diamonds|GPL-3.0-only|cowsay cowthink
 btop|1.4.8-1|1747|611|e|A monitor of system resources, bpytop ported to C++|glibc libgcc libstdc++|github.com/aristocratos/btop|Apache-2.0|btop share/applications/btop.desktop
-vim|9.2.1571-1|5550|2611|e|Vi Improved, a highly configurable, improved version of the vi text editor|vim-runtime acl glibc zlib|www.vim.org|vim|vim vi share/applications/vim.desktop
+vim|9.2.1571-1|5550|2611|e|Vi Improved, a highly configurable, improved version of the vi text editor|vim-runtime acl glibc zlib|www.vim.org|vim|vim vi xxd share/applications/vim.desktop
 vim-runtime|9.2.1571-1|40079|7916|e|Vi Improved, a highly configurable, improved version of the vi text editor (shared runtime)||www.vim.org|vim|share/vim/vim92/defaults.vim /etc/vimrc
 neovim|0.13.0-1|32799|7803|e|Fork of Vim aiming to improve user experience, plugins, and GUIs|glibc libgcc|neovim.io|Apache-2.0|nvim share/applications/nvim.desktop
 emacs|31.1-2|268206|76155|e|The extensible, customizable, self-documenting real-time display editor|gmp zlib|www.gnu.org/software/emacs/emacs.html|GPL-3.0-or-later|emacs share/applications/emacs.desktop
@@ -208,10 +208,33 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
       for (let d = over(path); d; d = over(d)) { const n = seen(d, false); if (!n?.packed || n.kids?.size) break; kidsAt(over(d)).delete(base(d)); }
     }
   }
+  // What a program says to --version, and many to -V as well: the number is the one of the package that's installed.
+  // $ stands for the program and # for the number. A package that isn't here says both
+  const GNU = (name, year) => `$ (GNU ${name}) #\nCopyright (C) ${year} Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n`;
+  const SAYS = {
+    bash: '', curl: '', openssh: '', bind: '', pacman: '', python: '', rsync: '', ufw: '', wget: '', firefox: '', ncurses: '', cronie: '', cowsay: '', traceroute: '', // they answer for themselves, or don't know it
+    coreutils: GNU('coreutils', 2026), grep: GNU('grep', 2025), sed: GNU('sed', 2026), diffutils: GNU('diffutils', 2025), findutils: GNU('findutils', 2026), tar: GNU('tar', 2023), inetutils: GNU('inetutils', 2026),
+    gawk: 'GNU Awk #, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.2, GNU MP 6.3.0)\nCopyright (C) 1989, 1991-2026 Free Software Foundation.\n\nThis program is free software; you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation; either version 3 of the License, or\n(at your option) any later version.\n',
+    gzip: '$ (gzip) #\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software.  You may redistribute copies of it under the terms of\nthe GNU General Public License <https://www.gnu.org/licenses/gpl.html>.\nThere is NO WARRANTY, to the extent permitted by law.\n',
+    'util-linux': '$ from util-linux #\n', 'procps-ng': '$ from procps-ng #\n', psmisc: '$ (PSmisc) #\nCopyright (C) 1993-2024 Werner Almesberger and Craig Small\n\nPSmisc comes with ABSOLUTELY NO WARRANTY.\nThis is free software, and you are welcome to redistribute it under\nthe terms of the GNU General Public License.\n',
+    less: 'less # (PCRE2 regular expressions)\nCopyright (C) 1984-2026  Mark Nudelman\n\nless comes with NO WARRANTY, to the extent permitted by law.\nHome page: https://greenwoodsoftware.com/less\n', which: 'GNU which v#, Copyright (C) 1999 - 2026 Carlo Wood.\nGNU which comes with ABSOLUTELY NO WARRANTY;\nThis program is free software; your freedom to use, change\nand distribute this program is protected by the GPL.\n',
+    file: 'file-#\nmagic file from /usr/share/misc/magic\n', nano: ' GNU nano, version #\n (C) 2026 the Free Software Foundation and various contributors\n Compiled options: --enable-utf8\n', sudo: 'Sudo version #\n', tree: 'tree v# © 1996 - 2026 by Steve Baker, Thomas Moore, Francesc Rocher, Florian Sesser, Kyosuke Tokoro\n',
+    glibc: '$ (GNU libc) #\nCopyright (C) 2024 Free Software Foundation, Inc.\n', iproute2: '$ utility, iproute2-#\n', iputils: '$ from iputils #\n', systemd: 'systemd #\n', openssl: 'OpenSSL #\n', groff: 'GNU groff version #\n', perl: '\nThis is perl 5, version 44, subversion 0 (v#) built for x86_64-linux-thread-multi\n',
+    vim: 'VIM - Vi IMproved #\n', neovim: 'NVIM v#\n', emacs: 'GNU Emacs #\n', micro: 'Version: #\n', ed: 'GNU ed #\n', gimp: 'GNU Image Manipulation Program version #\n', inkscape: 'Inkscape #\n', git: 'git version #\n', jq: 'jq-#\n', ripgrep: 'ripgrep #\n', fzf: '#\n', fish: 'fish, version #\n', zsh: 'zsh # (x86_64-pc-linux-gnu)\n', gcc: '$ (GCC) #\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n',
+    make: 'GNU Make #\nBuilt for x86_64-pc-linux-gnu\n', nodejs: 'v#\n', go: 'go version go# linux/amd64\n', shellcheck: 'ShellCheck - shell script analysis tool\nversion: #\nlicense: GNU General Public License, version 3\nwebsite: https://www.shellcheck.net\n', btop: 'btop version: #\n', strace: 'strace -- version #\n', fastfetch: 'fastfetch # (x86_64)\n', neofetch: 'Neofetch #\n',
+  };
+  const SHORT = /^(util-linux|procps-ng|psmisc|grep|gawk|gzip|man-db|sudo|nano|less|which|iputils|iproute2|htop|tmux|ripgrep|fd|bat|fzf|jq|strace|rust|git|gcc|make|zsh|fish|cronie|file)$/;
+  versions.push((name, how, many) => {
+    if (!/^(--version|-V|version)$/.test(how)) return null;
+    const by = [...have.keys()].find((n) => filesOf(n).has(`/usr/bin/${name}`)), says = SAYS[by] ?? '$ #\n';
+    if (!by || !says || (how !== '--version' && !(how === '-V' && SHORT.test(by)) && !(by === 'go' && how === 'version' && many < 2)) || (/^iputils$|^tmux$|^lsof$/.test(by) && how[1] === '-') || (by === 'go' && how !== 'version') || (name === 'ip' && how !== '-V')) return null;
+    const v = have.get(by).version.replace(/^\d+:/, '').replace(/-[^-]*$/, '').replace(/\+.*/, '').replace(/^(1\.9\.\d+)\.p/, '$1p').replace('_', '').replace(/^(9\.2)\.(\d+)$/, '$1 (2026 Feb 14)\nIncluded patches: 1-$2').replace(/^(\d{3})(\.\d+)$/, `$1 (${have.get(by).version})`);
+    return says.replace(/\$/g, () => name).replace(/#/g, () => v).replace('gzip (gzip)', 'gzip');
+  });
   PROGRAMS.none = [(io) => { const by = [...have.keys()].find((n) => filesOf(n).has(`/usr/bin/${io.name}`)) || io.name; io.fds.err.write(`${io.name}: ${by} is installed, but this practice shell can’t run it${EDITORS.includes(by) ? `. mste opens a file here: mste ${fileOf(io.args)}` : ''}\n`); return 1; }, 'a program that is only here by name', '', '', true];
   const fileOf = (args) => args.find((a) => !/^[-+]/.test(a)) || 'notes.txt', EDITORS = ['vim', 'neovim', 'emacs', 'micro', 'helix', 'joe', 'kate', 'gedit', 'mousepad'];
   // a command that isn't there, but a package has it. Debian and Ubuntu say so in the same words
-  HINTS.push((name, args = []) => { const p = offered().find((x) => !have.has(x.name) && x.files.includes(name)); return p && (EDITORS.includes(p.name) ? `${name}: not in this practice shell. mste opens a file here, and so does nano: mste ${fileOf(args)}\n` : `Command '${name}' not found, but can be installed with:\nsudo apt install ${p.name}\n`); });
+  HINTS.push((name, args = []) => { const p = offered().find((x) => !have.has(x.name) && x.files.includes(name)); return p && (EDITORS.includes(p.name) && name !== 'xxd' ? `${name}: not in this practice shell. mste opens a file here, and so does nano: mste ${fileOf(args)}\n` : `Command '${name}' not found, but can be installed with:\nsudo apt install ${p.name}\n`); });
 
   /* ------------------------------------------------------------------
      What apt and pacman have in common

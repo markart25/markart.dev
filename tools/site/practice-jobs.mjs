@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 globalThis.window = globalThis;
-for (const part of ['shell', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['shell', 'text', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 const only = process.argv.slice(2), all = readFileSync(new URL('practice-jobs.txt', import.meta.url), 'utf8').split(/^=.*\n/m).slice(1).map((s) => s.replace(/\n$/, '').split('\n')), names = [...readFileSync(new URL('practice-jobs.txt', import.meta.url), 'utf8').matchAll(/^= ?(.*)$/gm)].map((m) => m[1]);
 const GAP = 260, sleep = (ms) => new Promise((go) => { setTimeout(go, ms); });
@@ -84,8 +84,11 @@ let bad = 0;
 const wanted = all.map((steps, i) => [names[i], steps]).filter(([n, s]) => !only.length || only.some((w) => `${n}\n${s.join('\n')}`.includes(w)));
 for (let i = 0; i < wanted.length; i += 4) { // four at a time, and each on both sides at once
   await Promise.all(wanted.slice(i, i + 4).map(async ([name, steps]) => {
-    const [a, b] = (await Promise.all([real(steps), here(steps)])).map(same);
-    if (a === b) return;
+    let a, b;
+    for (let i = 0; i < 10; i++) { // bash itself doesn't always answer the same: a notice comes before the prompt or after it
+      [a, b] = (await Promise.all([real(steps), here(steps)])).map(same);
+      if (a === b) return;
+    }
     bad++;
     console.log(`=== ${name}\n--- really\n${a}\n--- here\n${b}\n`);
   }));

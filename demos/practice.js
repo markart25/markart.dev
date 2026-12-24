@@ -325,8 +325,8 @@
       if (!files) return window.mste.VERSION;
       return new Promise((yes, no) => { state.open = { name, files, yes, no, ed: null }; state.show(); });
     },
-    screen(more, has = 'qMPh') { // for a program that draws all of it
-      const me = { el: null, keys: [], yes: null, more, has };
+    screen(more, has = 'qMPh', back = more) { // for a program that draws all of it. back: what was there comes back after it
+      const me = { el: null, keys: [], yes: null, more, has, back };
       return {
         type: () => { if (touch.matches) state.type(); }, // it wants to be typed to: on a phone the keyboard comes up
         size: () => state.room(), draw: (text) => state.paint(me, text),
@@ -344,10 +344,10 @@
     },
     settled() { finish(); hist = null; ask(prompt()); check(); grow(); down(); },
   });
-  function paint(me, text) { // what top shows. The last of it stays, and the shell goes on below. htop leaves the screen as it was. me: null when it's over
+  function paint(me, text) { // what top shows. The last of it stays, and the shell goes on below. htop and watch leave the screen as it was. me: null when it's over
     const now = me && state.full !== me;
     if (now) { finish(); out.append(me.el = make('div', 'pr-full is-on')); me.el.setAttribute('aria-live', 'off'); }
-    if (!me && state.full) { if (state.full.more) state.full.el.remove(); else state.full.el.classList.remove('is-on'); }
+    if (!me && state.full) { if (state.full.back) state.full.el.remove(); else state.full.el.classList.remove('is-on'); }
     if (now || !me) { state.full = me; filled(); }
     if (me) { ask(''); me.el.replaceChildren(inked(text)); down(); }
   }

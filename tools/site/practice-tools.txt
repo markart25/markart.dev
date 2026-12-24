@@ -1,0 +1,1036 @@
+# Lines for practice-tools.mjs, one a line. Each runs in a shell of its own, in a folder with
+# people.txt nums.txt mixed.txt utf.txt dup.txt left.txt right.txt plain.txt thirty.txt empty.txt
+
+# nl
+printf 'a\nb' | sed G | cat -A
+printf 'a\nb' | sed '$G' | cat -A
+printf 'a\nb' | sed -n '$p' | cat -A
+printf 'a\nb' | sed x | cat -A
+printf 'a\nb' | sed 'h;G' | cat -A
+printf 'a\nb' | sed 'h' | cat -A
+printf 'a\nb' | sed '1!G;h;$!d' | cat -A
+printf 'a\nb' | sed 'H;x' | cat -A
+printf 'a\nb' | sed 'H;$!d;x' | cat -A
+printf 'a\nb' | sed 'H;$!d;g' | cat -A
+printf 'a\nb' | sed 'N' | cat -A
+printf 'a\nb' | sed '$!N;P;D' | cat -A
+printf 'a\nb' | sed '$!N;s/\n/ /' | cat -A
+printf 'a\nb' | sed 's/b/c/' | cat -A
+printf 'a\nb' | sed 'x;G' | cat -A
+printf 'a\nb' | sed 'p' | cat -A
+printf 'a\nb' | sed '$a end' | cat -A
+printf 'a\nb' | sed '$i end' | cat -A
+printf 'a\nb' | sed '$c end' | cat -A
+printf 'a\nb' | sed '=' | cat -A
+printf 'a\nb' | sed -n 'l' | cat -A
+printf 'a\nb' | sed -n '$P' | cat -A
+printf 'a\nb' | sed 'y/b/c/' | cat -A
+printf 'a\nb' | sed 'P' | cat -A
+printf 'a\nb' | sed '$!d;x;x' | cat -A
+printf 'a\nb' | sed '1h;2g' | cat -A
+printf 'a\nb' | sed '1h;2x' | cat -A
+printf 'a\nb' | sed '1h;2{x;G}' | cat -A
+printf 'a\nb' | sed '1h;2G' | cat -A
+printf 'a\nb' | sed 'D' | cat -A
+printf 'a' > f1; printf 'b' > f2; sed p f1 f2 | cat -A
+sed -s p f1 f2 | cat -A
+sed '$!d' f1 f2 | cat -A
+sed -s '$!d' f1 f2 | cat -A
+sed 'N;s/\n/+/' f1 f2 | cat -A
+printf 'a\nb' | sed -n 'W w2' ; cat -A w2
+printf 'a\nb' | sed -n 'N;W w3' ; cat -A w3
+printf 'a\nb' | sed '$z' | cat -A
+printf 'a\nb' | sed '$s/b//' | cat -A
+printf 'a\nb' | sed -n '$!{h;d};H;g;s/\n/-/;p;p' | cat -A
+
+# split, shuf, expand, tac, cmp and the like
+printf 'a\tb\tc\n\tx\n' > tabs; expand tabs | cat -A
+expand -t 4 tabs | cat -A
+expand -t 4,10 tabs | cat -A
+expand -i tabs | cat -A
+expand -t /4 tabs | cat -A
+expand -t 3,/4 tabs | cat -A
+expand -t 0 tabs; echo $?
+expand -t x tabs; echo $?
+expand -t 4,2 tabs; echo $?
+expand -4 tabs | cat -A
+expand nosuch; echo $?
+printf 'a\tb\bc\td\n' | expand | cat -A
+printf 'é\tb\n' | expand | cat -A
+printf '        a       b  c\n    d\n' | unexpand | cat -A
+printf '        a       b  c        d\n    d\n' | unexpand -a | cat -A
+printf '        a       b  c\n    d\n' | unexpand -t 4 | cat -A
+printf '        a       b  c\n    d\n' | unexpand -t 4 --first-only | cat -A
+printf '   a\n         b\n' | unexpand | cat -A
+printf 'a        b\n' | unexpand -a | cat -A
+printf 'aaaaaaa b\n' | unexpand -a | cat -A
+seq 10 | split -l 3; ls -1 x??; cat xaa; rm x??
+seq 10 | split -l 3 -d - part; ls -1 part*; rm part*
+seq 10 | split -n 3 - p.; echo $?; ls -1 p.*; rm -f p.*
+seq 100 > hund; split -n 3 hund p.; wc -c p.*; rm p.*
+split -n l/3 hund p.; wc -l p.*; rm p.*
+split -b 100 hund p.; wc -c p.*; rm p.*
+split -C 100 hund p.; wc -c p.*; rm p.*
+split -a 3 -l 50 hund p.; ls -1 p.*; rm p.*
+split --additional-suffix=.txt -l 50 hund p.; ls -1 p.*; rm p.*
+split --numeric-suffixes=5 -l 50 hund p.; ls -1 p.*; rm p.*
+split -x -l 50 hund p.; ls -1 p.*; rm p.*
+split -n 2/3 hund | head -3
+split -n l/2/3 hund | head -3
+split -n r/2/3 hund | head -3
+split -n r/3 hund p.; wc -l p.*; rm p.*
+split --verbose -l 50 hund p.; rm p.*
+split -l 0 hund; echo $?
+split -l x hund; echo $?
+split nosuch; echo $?
+split -a 1 -l 2 hund p.; echo $?; ls -1 p.* | wc -l; rm p.*
+split -b 1K hund p.; ls -1 p.*; rm p.*
+split -t 1 -l 5 hund p.; ls -1 p.* | wc -l; rm p.*
+split -e -n 3 /dev/null p.; ls -1 p.* 2>&1
+split --filter='wc -l' -l 40 hund
+split -l 40 --filter='cat > $FILE.z' hund p.; ls -1 p.*; rm p.*
+seq 5 | shuf | sort
+seq 5 | shuf -n 2 | wc -l
+shuf -i 1-5 | sort
+shuf -i 3-3
+shuf -i 1-10 -n 3 | wc -l
+shuf -e a b c | sort
+shuf -r -e a -n 3
+shuf -i 5-1; echo $?
+shuf -i 1; echo $?
+shuf -n x hund; echo $?
+shuf nosuch; echo $?
+shuf a b; echo $?
+shuf -r -n 4 -i 7-7
+shuf -z -e a | cat -A; echo
+shuf -e; echo $?
+shuf -r -i 1-0; echo $?
+seq 3 | shuf -o out3; sort out3; rm out3
+cmp hund hund; echo $?
+cmp hund tabs; echo $?
+seq 99 | cmp hund -; echo $?
+seq 99 | cmp - hund; echo $?
+cmp -s hund tabs; echo $?
+cmp -l hund tabs | head -3
+printf 'abc' > c1; printf 'abd' > c2; cmp c1 c2; cmp -b c1 c2; cmp -bl c1 c2; cmp -l c1 c2; echo $?
+cmp -n 2 c1 c2; echo $?
+cmp -i 2 c1 c2; echo $?
+cmp -i 1:2 c1 c2; echo $?
+cmp c1 c2 1 1; echo $?
+cmp c1 c2 3; echo $?
+cmp c1; echo $?
+cmp; echo $?
+cmp c1 nosuch; echo $?
+cmp c1 .; echo $?
+cmp nosuch nosuch2; echo $?
+: > e1; cmp e1 c1; echo $?
+cmp e1 e1; echo $?
+printf 'abc\nd' > c3; printf 'abc\n' > c4; cmp c3 c4; echo $?
+cmp -x c1 c2; echo $?
+cmp -s c1 nosuch; echo $?
+split --filter='exit 3' -l 40 hund q.; echo $?
+seq 9 > c5; seq 8 > c6; cmp -l c5 c6; seq 9 | cmp -l c6 - | head -2
+printf 'a\bb\tc\n' | unexpand -a | cat -A
+printf 'ab  \tc   \t d\n' | unexpand -a | cat -A
+printf '  \tc\n   \t\td\n' | unexpand | cat -A
+printf 'aaaa    b\nccccccc  d\n' | unexpand -a | cat -A
+rm c5 c6
+rm -f tabs hund c1 c2 c3 c4 e1
+
+# the small ones
+echo -n hello | base64
+echo -n hello | base64 | base64 -d; echo
+seq 40 | base64
+seq 40 | base64 -w0; echo
+echo 'aGVsbG8' | base64 -d; echo $?
+echo 'aGV!bG8=' | base64 -d; echo $?
+echo 'aGV!sbG8=' | base64 -di; echo
+base64 nosuch; echo $?
+base64 a b; echo $?
+echo hello | base32
+echo NBSWY3DPBI====== | base32 -d
+md5sum plain.txt
+sha1sum plain.txt
+sha256sum plain.txt
+sha512sum plain.txt
+md5sum plain.txt utf.txt > sums; cat sums; md5sum -c sums
+md5sum --tag plain.txt
+sha256sum --tag plain.txt > tags; sha256sum -c tags; sha256sum --check --quiet tags; echo $?
+sed 's/^./x/' sums | md5sum -c; echo $?
+sed 's/^[0-9a-f]/0/' sums | md5sum -c; echo $?
+sed 's/^[0-9a-f]/0/' sums | md5sum -c --status; echo $?
+sed 's/plain/nosuch/' sums | md5sum -c; echo $?
+sed 's/plain/nosuch/' sums | md5sum -c --ignore-missing; echo $?
+echo hi | md5sum
+echo hi | md5sum -
+md5sum nosuch plain.txt; echo $?
+md5sum -b plain.txt
+md5sum -z plain.txt | cat -A; echo
+md5sum -c nosuch; echo $?
+md5sum -c plain.txt; echo $?
+md5sum .; echo $?
+od plain.txt
+od -c utf.txt
+od -An -tx1 plain.txt
+od -t x1z utf.txt
+od -A d -t d2 plain.txt
+od -x plain.txt
+od -b plain.txt
+od -N 4 -j 1 -c plain.txt
+od -tx4 -w8 utf.txt
+od -a plain.txt
+od -s plain.txt
+od -tf4 plain.txt
+od -v -An -tu1 -w4 utf.txt
+printf '%0100d' 0 | od -c
+printf '%0100d' 0 | od -v -c | tail -2
+od nosuch; echo $?
+od -j 100 plain.txt; echo $?
+od -t q plain.txt; echo $?
+echo abc | od -A n -t o1
+hexdump plain.txt
+hexdump -C utf.txt
+hexdump -c utf.txt
+hexdump -b plain.txt
+hexdump -d plain.txt
+hexdump -o plain.txt
+hexdump -x plain.txt
+hexdump -n 5 -C utf.txt
+hexdump -s 3 -C plain.txt
+hexdump -v -e '1/1 "%02x "' plain.txt; echo
+hexdump -e '4/1 "%02x " "\n"' utf.txt
+hexdump -e '"%08.8_ax  " 8/1 "%02x " "  |"' -e '8/1 "%_p" "|\n"' utf.txt
+printf '%0100d' 0 | hexdump -C
+hexdump nosuch; echo $?
+
+# a few of each
+factor 1 2 12 97 360 1000000007 999999999989 18446744073709551615
+factor 0; echo $?
+factor -h 360
+factor x; echo $?
+echo 12 15 | factor
+factor 123456789012345678901234567890
+factor 1000000016000000063
+expr 1 + 2
+expr 7 / 2; expr 7 % 2; expr 2 \* 3
+expr 7 / 0; echo $?
+expr 1 +; echo $?
+expr; echo $?
+expr a; echo $?
+expr 0; echo $?
+expr ''; echo $?
+expr abc : 'a\(.\)c'; echo $?
+expr abc : 'ab'; echo $?
+expr abc : 'x'; echo $?
+expr match abcdef 'b*c'; expr match abcdef 'ab*c'
+expr substr abcdef 2 3
+expr index abcdef dc
+expr length abcdef
+expr length + length
+expr 3 \> 2; expr 3 \< 2; echo $?
+expr a \< b; expr 10 \< 9; expr a10 \< a9
+expr 1 = 1 \& 2; expr 0 \| 5; expr 0 \| 0; echo $?
+expr \( 1 + 2 \) \* 3
+expr 1 2; echo $?
+expr 1 + a; echo $?
+expr -5 % 3; expr -5 / 3
+expr 99999999999999999999 + 1
+expr 5 = 5.0; echo $?
+expr '(' 1 + 2; echo $?
+expr abc : 'b\(c\)'; echo $?
+expr 'a.b' : '.*\.\(.*\)'
+expr -- 1 + 1
+truncate -s 3 t1; wc -c t1
+truncate -s +3 t1; wc -c t1
+truncate -s -2 t1; wc -c t1
+truncate -s 1K t1; wc -c t1
+truncate -s '<100' t1; wc -c t1
+truncate -s '>200' t1; wc -c t1
+truncate -s /64 t1; wc -c t1
+truncate -s %50 t1; wc -c t1
+truncate -s x t1; echo $?
+truncate t1; echo $?
+truncate -s 1; echo $?
+truncate -c -s 1 nosuch; echo $?; ls nosuch
+truncate -r plain.txt t1; wc -c t1
+truncate -r nosuch t1; echo $?
+rm -f t1 [A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9] foo??????.txt
+
+# od, hexdump and xxd
+echo 'aGVsbG8' | base64 -d; echo " $?"
+echo 'aGVsb' | base64 -d; echo " $?"
+echo 'aGVsbG' | base64 -d; echo " $?"
+echo 'aGVs' | base64 -d; echo " $?"
+echo 'a' | base64 -d; echo " $?"
+echo 'aG' | base64 -d; echo " $?"
+echo 'aGV=' | base64 -d; echo " $?"
+echo 'aG==' | base64 -d; echo " $?"
+echo 'aG=' | base64 -d; echo " $?"
+echo 'aG==aGVs' | base64 -d; echo " $?"
+echo 'aGVs=' | base64 -d; echo " $?"
+echo '=' | base64 -d; echo " $?"
+printf 'aGVs\nbG8=\n' | base64 -d; echo " $?"
+printf 'aGVs bG8=\n' | base64 -d; echo " $?"
+printf 'aGVs bG8=\n' | base64 -di; echo " $?"
+echo 'NBSWY3DP' | base32 -d; echo " $?"
+echo 'NBSWY3DPBI' | base32 -d; echo " $?"
+echo 'NBSWY3DPB' | base32 -d; echo " $?"
+echo 'nbswy3dp' | base32 -d; echo " $?"
+echo 'NBSWY3DPBI======' | base32 -d; echo " $?"
+echo 'NBSWY3DPBI====' | base32 -d; echo " $?"
+printf 'abcdefgh' | hexdump -s 5 -C; echo $?
+hexdump -s 5 -C < plain.txt; echo $?
+hexdump -s 50 -C plain.txt; echo $?
+hexdump -C /dev/null; echo $?
+hexdump -C .; echo $?
+od .; echo $?
+printf 'ab\0cdef\0gh\0ijk' | od -S 2
+printf 'ab\0cdef\0gh\0ijk' | od -S 3
+printf 'ab\0cdef\0gh\0ijk' | od -An -S 2
+printf 'abcd' | od -f
+printf 'abcdefgh' | od -e
+printf 'abcdefgh' | od -F
+printf 'abcdefgh' | od -t f3
+printf 'abcdefgh12345678xyz' | od -t f8
+printf 'abcdefgh12345678xyz' | od -t f4
+printf 'abcdefgh12345678xyz' | od -t fD -A n
+printf 'abcdefgh12345678xyz' | od -t x1 -t c -t d2
+printf 'abcdefgh12345678xyz' | od -t x8
+printf 'abcdefgh12345678xyz' | od -t u4z
+od nosuch plain.txt; echo $?
+printf 'abc' | hexdump -e '"%d\n"'
+printf 'abcdefgh' | hexdump -e '2/4 "%08x " "\n"'
+printf 'abcdefgh' | hexdump -e '1/8 "%016x" "\n"'
+printf 'abcdefgh' | hexdump -e '8/1 "%c" "\n"'
+printf 'ab\n\0\1gh' | hexdump -e '8/1 "%_c " "\n"'
+printf 'ab\n\0\1gh' | hexdump -e '8/1 "%_u " "\n"'
+printf 'ab\n\0\1gh' | hexdump -e '8/1 "%_p" "\n"'
+printf 'abcdefghij' | hexdump -e '"%_ad: " 4/1 "%02x " "\n"'
+printf 'abcdefghij' | hexdump -e '"%_ax: " 4/1 "%02x " "\n" "%_Ax end\n"'
+printf 'abcdefghij' | hexdump -e '"%07.7_ao " 2/2 "%04x " "\n"'
+printf 'abcdefghij' | hexdump -e '1/1 "%3d"' ; echo
+printf 'abcdefghij' | hexdump -e '4/1 "%3u" "\n"'
+printf 'abcdefghij' | hexdump -e '1/2 "%5o" "\n"'
+printf 'abcdefghij' | hexdump -e '"%.4s|"'; echo
+printf 'abcdefghij' | hexdump -e '"%s\n"'
+printf 'abcdefghijkl' | hexdump -e '1/4 "%d," 1/4 "%u" "\n"'
+printf 'abcdefgh' | hexdump -e '1/8 "%f\n"'
+printf 'abcdefgh' | hexdump -e '1/4 "%g\n"'
+printf 'aaaaaaaaaaaaaaaaaaaaaaaa' | hexdump -e '4/1 "%c" "\n"'
+printf 'aaaaaaaaaaaaaaaaaaaaaaaa' | hexdump -v -e '4/1 "%c" "\n"'
+printf 'abc' | hexdump -e '1/1 "%02X" 1/1 " %02X"'; echo
+printf 'abc' | hexdump -e 'x'; echo $?
+printf 'abc' | hexdump -e '"%z"'; echo $?
+printf 'abc' | hexdump -e '1/3 "%d"'; echo $?
+printf 'abc' | hexdump -e '1/1 "%02x""\n"'
+printf 'abcdefgh' | hexdump -n 5 -e '1/1 "%c-"'; echo
+printf 'abcdefgh' | hexdump -s 5 -e '1/1 "%_ad%c "'; echo
+printf 'abcdefgh' | hexdump -e '/1 "%02x:"'; echo
+printf 'abcdefgh' | hexdump -e '4 "%c"'; echo
+printf 'abcdefgh' | hexdump -e '8/1 "%02X ""\t"" "' -e '8/1 "%c""\n"'
+cat plain.txt | hexdump -s 5 -C; echo $?
+printf 'ab\0cdef\0gh\0ijk' | od -S2
+printf 'ab\0cdef\0gh\0ijk' | od --strings
+printf 'ab\0cdef\0gh\0ijk' | od --strings=2
+printf '====' | base64 -d; echo $?
+printf '=' | base64 -d; echo $?
+printf '' | base64 -d; echo $?
+printf 'aA==' | base64 -d; echo $?
+printf 'aA==\n====' | base64 -d; echo $?
+
+# timeout
+timeout 0.3 bash -c 'echo x | sed ":a;ta;ba"'; echo $?
+timeout 5 bash -c 'exit 4'; echo $?
+timeout 5 nosuch; echo $?
+timeout 1 ; echo $?
+timeout; echo $?
+timeout 1 /etc; echo $?
+echo hi | timeout 1 cat; echo $?
+
+# env
+setsid nosuch; echo $?
+setsid /etc; echo $?
+env -i; echo $?
+env - A=2 env
+env -i A=1 B=2 env
+env -i A=1 bash -c 'echo $A; echo $PATH'
+env -i bash -c 'echo hi; ls plain.txt'
+env -i nosuch; echo $?
+env -i ls plain.txt
+env -u HOME bash -c 'echo [$HOME]'
+env --unset=HOME bash -c 'echo [$HOME]'
+env --unset HOME bash -c 'echo [$HOME]'
+env -uHOME bash -c 'echo [$HOME]'
+env -u; echo $?
+env -u A=B true; echo $?
+env -u ''; echo $?
+env -C /etc; echo $?
+env -0 -i A=1 B=2 | cat -A; echo
+env -0 echo x; echo $?
+env -i -0 A=1 | wc -c
+env =x true; echo $?
+env FOO=1 true; echo [$FOO]; FOO=2; bash -c 'echo [$FOO]'
+A=1 env B=2 bash -c 'echo $A$B'
+env -S 'echo a  b'
+env -S "echo 'a  b' c\\_d"
+env -S 'A=1 bash -c "echo $A \$A"'
+env -S 'A=1 bash -c' 'echo $A'
+env -S 'echo $HOME'; echo $?
+env -S 'echo "a\tb"'
+env -S 'echo a#b #c'
+env -S 'echo "x'; echo $?
+env --split-string='echo hi there'
+env -v echo hi
+env -v -u X -i A=1 echo hi
+env -vS 'echo hi'
+env --nosuch; echo $?
+env -- A=1 echo x
+env -- echo -i
+env -iu X A=1 env
+
+# printf as a program
+/usr/bin/printf '%d\n' 5x; echo $?
+/usr/bin/printf '%d\n' ''; echo $?
+/usr/bin/printf '%f\n' x; echo $?
+/usr/bin/printf '%y\n' x; echo $?
+/usr/bin/printf 'hi\n' a b; echo $?
+/usr/bin/printf '%d\n' 99999999999999999999; echo $?
+/usr/bin/printf '%s\n'; echo $?
+/usr/bin/printf -- '%s\n' a; echo $?
+/usr/bin/printf -x a; echo $?
+/usr/bin/printf '%b' 'a\tb\n'; echo $?
+/usr/bin/printf '%5.2f|%-5s|%05d\n' 3.14159 ab 42; echo $?
+/usr/bin/printf '%c%c\n' abc def; echo $?
+/usr/bin/printf '%*d\n' 5 3; echo $?
+/usr/bin/printf '%s' a b c; echo $?
+/usr/bin/printf '%%\n' ; echo $?
+/usr/bin/printf '%%\n' a ; echo $?
+/usr/bin/printf '\101\n'; echo $?
+/usr/bin/printf "%d\n" "'a"; echo $?
+/usr/bin/test; echo $?
+/usr/bin/test a = ; echo $?
+/usr/bin/test a b; echo $?
+/usr/bin/test a b c; echo $?
+/usr/bin/test a = b c; echo $?
+/usr/bin/test -f; echo $?
+/usr/bin/test -q x; echo $?
+/usr/bin/test 1 -eq a; echo $?
+/usr/bin/test '(' a ; echo $?
+/usr/bin/test a -a; echo $?
+/usr/bin/[ a = a ] ; echo $?
+/usr/bin/[ ; echo $?
+
+# test as a program
+env printf '%s-%s\n' a b c
+env test 1 -lt 2; echo $?
+env test 1 -lt x; echo $?
+env [ 1 -lt 2 ]; echo $?
+env [ 1 -lt 2; echo $?
+env echo -e 'a\tb'
+env echo -n x
+env true x; echo $?
+env false; echo $?
+env printf; echo $?
+env printf '%d\n' x; echo $?
+printf 'a\0b c\0' | xargs -0 printf '[%s]\n'
+find . -name 'plain.txt' -exec printf 'x %s\n' {} +
+find . -name 'plain.txt' -exec test -f {} \; -print
+seq 3 | xargs -I{} test {} -gt 1; echo $?
+\printf 'x\n'
+/usr/bin/printf 'y %s\n' 1
+/usr/bin/test a = a && echo same
+/usr/bin/echo hi
+nice printf 'n\n'
+timeout 2 printf 't\n'
+unset PATH; ls; echo $?
+PATH=; ls; echo $?
+PATH=/nosuch; ls; echo $?
+PATH=/nosuch ls; echo $?
+PATH=/nosuch; /usr/bin/ls plain.txt
+
+# sed: ranges, also ones whose end is passed inside another line
+seq 9 | sed '2,+1N;s/\n/+/'
+seq 9 | sed '2,3N;s/\n/+/'
+seq 9 | sed '2,4N;s/\n/+/'
+seq 9 | sed '2,+2N;s/\n/+/'
+seq 9 | sed '2,~4N;s/\n/+/'
+seq 9 | sed '3,+1{N;s/\n/+/}'
+seq 9 | sed '/3/,+1{N;s/\n/+/}'
+seq 9 | sed '/3/,5{N;s/\n/+/}'
+seq 9 | sed '/3/,2{N;s/\n/+/}'
+seq 9 | sed '/3/,/5/{N;s/\n/+/}'
+seq 9 | sed '2,/5/{N;s/\n/+/}'
+seq 9 | sed '2,1{N;s/\n/+/}'
+seq 9 | sed '2,2{N;s/\n/+/}'
+seq 9 | sed -n '2,4{N;p}'
+seq 9 | sed -n '2,4{n;p}'
+seq 9 | sed '2,3n;s/$/!/'
+seq 9 | sed '2,+1n;s/$/!/'
+seq 9 | sed '0,/1/s/$/!/'
+seq 9 | sed '1,/1/s/$/!/'
+seq 9 | sed '2,3!N;s/\n/+/'
+seq 9 | sed '2,+3{N;N;s/\n/+/g}'
+seq 9 | sed '2,5{N;N;s/\n/+/g}'
+seq 9 | sed -s '2,~3{N;s/\n/+/}'
+seq 20 | sed '/1/,/3/{N;N;s/\n/-/g}'
+seq 20 | sed '/5/,+3{N;N;s/\n/-/g}'
+seq 9 | sed -n '1{N;N;N;N};2,3p'
+seq 9 | sed -n '1{N;N;N;N};2,5p'
+seq 9 | sed -n '1{N;N;N;N};2,6p'
+seq 9 | sed -n '1{N;N;N;N};2,/7/p'
+seq 9 | sed -n '1{N;N;N;N};2,/5/p'
+seq 9 | sed -n '1{N;N;N;N};2,+2p'
+seq 9 | sed -n '1{N;N;N;N};2,~4p'
+seq 9 | sed -n '1{N;N;N;N};5,~4p'
+seq 9 | sed -n '1{N;N;N;N};2p'
+seq 9 | sed -n '1{N;N;N;N};5p'
+seq 9 | sed '/3/,4{N;s/\n/+/}'
+printf '3a\nx\n3b\ny\n3c\nz\n' | sed -n '/3/,2{N;p}'
+printf '3a\nx\n3b\ny\n3c\nz\n' | sed -n '/3/,+1{N;p}'
+printf '3a\nx\n3b\ny\n3c\nz\n' | sed -n '/3/,+1{N;s/\n/+/p}'
+printf '3a\nx\n3b\ny\n3c\nz\n' | sed '/3/,+2{N;s/\n/+/}'
+printf '3a\nx\n3b\ny\n3c\nz\n' | sed '/3/,~2{N;s/\n/+/}'
+seq 12 | sed '2,5{N;s/\n/+/};4,9s/$/!/'
+seq 12 | sed '2,5{N;s/\n/+/};3,3s/$/!/'
+seq 12 | sed '2,5{N;s/\n/+/};4,4s/$/!/'
+seq 12 | sed '2,5{N;s/\n/+/};3,9s/$/!/'
+seq 12 | sed '2,5{N;s/\n/+/};4,/9/s/$/!/'
+seq 12 | sed '2,5{N;s/\n/+/};4,+3s/$/!/'
+seq 12 | sed '0,/3/{N;s/\n/+/}'
+seq 12 | sed '0,/4/{N;s/\n/+/}'
+seq 12 | sed '5,/6/{N;s/\n/+/}'
+seq 12 | sed '5,/5/{N;s/\n/+/}'
+seq 12 | sed '5,3{N;s/\n/+/}'
+seq 12 | sed '5,5!{N;s/\n/+/}'
+seq 12 | sed '5,6!{N;s/\n/+/}'
+seq 12 | sed '2,+1!{N;s/\n/+/}'
+seq 12 | sed '3~2,+1{N;s/\n/+/}'
+seq 12 | sed '$!N;2,3s/$/!/'
+seq 12 | sed '$!N;3,3s/$/!/'
+seq 12 | sed '$!N;3,8s/$/!/'
+seq 12 | sed '$!N;3,1s/$/!/'
+seq 12 | sed '$!N;2,1s/$/!/'
+seq 12 | sed '$!N;3,/8/s/$/!/'
+seq 12 | sed '$!N;3,$s/$/!/'
+seq 12 | sed '$!N;3,+2s/$/!/'
+seq 12 | sed '$!N;4,+2s/$/!/'
+seq 12 | sed '$!N;4,+1s/$/!/'
+seq 12 | sed '$!N;4,+0s/$/!/'
+seq 12 | sed '$!N;/4/,+1s/$/!/'
+seq 12 | sed '$!N;/4/,5s/$/!/'
+seq 12 | sed '$!N;/4/,~5s/$/!/'
+seq 6 > r1; seq 6 > r2; sed -s '2,3s/$/!/' r1 r2
+sed -s '5,+3s/$/!/' r1 r2
+sed -s '5,9s/$/!/' r1 r2
+sed -s '5,/3/s/$/!/' r1 r2
+sed '5,+3s/$/!/' r1 r2
+sed -s '1,2d' r1 r2; rm r1 r2
+
+# sed: a last line without a newline
+printf 'a\nb' | sed 2q | cat -A
+printf 'a\nb' | sed q | cat -A
+printf 'a' | sed q | cat -A
+printf 'a' | sed 'p;q' | cat -A
+printf 'a' | sed -n 'p;q' | cat -A
+printf 'a' | sed -n 'q' | cat -A
+printf 'a' | sed 'Q' | cat -A
+printf 'a' | sed 'p;Q' | cat -A
+printf 'a\nb' | sed '2{p;Q}' | cat -A
+printf 'a\nb' | sed n | cat -A
+printf 'a\nb\nc' | sed n | cat -A
+printf 'a\nb\nc' | sed N | cat -A
+printf 'a\nb\nc' | sed '$!N;P;D' | cat -A
+printf 'a\nb' | sed '$a x' | cat -A
+printf 'a\nb' | sed '$i x' | cat -A
+printf 'a\nb' | sed '$c x' | cat -A
+printf 'a\nb' | sed '$r nosuch' | cat -A
+printf 'a\nb' | sed '$R nosuch' | cat -A
+printf 'a\nb' | sed '2q5' | cat -A
+printf 'a\nb' | sed '${p;d}' | cat -A
+printf 'a\nb' | sed '${p;b}' | cat -A
+printf 'a\nb' | sed '$='  | cat -A
+printf 'a\nb' | sed -n '$l' | cat -A
+printf 'a\nb' | sed '$l' | cat -A
+printf 'a\nb' | sed '$F' | cat -A
+printf 'a\nb' > m1; sed -i '$q' m1; cat -A m1; rm m1
+printf 'a\nb' > m1; sed -i 'p' m1; cat -A m1; rm m1
+printf 'a\nb' | sed '$!{h;d};x;G' | cat -A
+printf 'a\0b' | sed -z '$q' | cat -A
+printf 'a\nb  ' > m1; sed 's/a/b/' m1 nosuch | cat -A; rm m1
+printf 'a\nb  ' > m1; sed 's/a/b/' m1 nosuch m1 | cat -A; rm m1
+printf 'a\nb  ' > m1; sed 's/a/b/' nosuch m1 | cat -A; rm m1
+printf 'a\nb  ' > m1; sed '$q' m1 | cat -A; rm m1
+printf 'a\nb  ' > m1; sed '$q' m1 nosuch | cat -A; rm m1
+printf 'a\nb  ' > m1; sed '$s/$/!/' m1 nosuch | cat -A; rm m1
+printf 'a\nb  ' > m1; sed -n '$p' m1 nosuch | cat -A; rm m1
+printf 'a\nb  ' > m1; sed -n '$=' m1 nosuch | cat -A; rm m1
+printf 'a\nb\n\n' > m1; sed '$d' m1 nosuch | cat -A; rm m1
+printf 'a\nb  ' > m1; : > m2; sed '$s/$/!/' m1 m2 | cat -A; rm m1 m2
+
+# sed: labels, braces and odd scripts
+seq 3 | sed '${p;b}'
+seq 3 | sed '{:a};p'
+seq 3 | sed '{:a;p}'
+seq 3 | sed -e '{:a' -e 'p}'
+seq 3 | sed ':a;s/1/2/;ta;p'
+seq 3 | sed '{s/1/2/;t};p'
+seq 3 | sed '{s/1/2/;T};p'
+seq 3 | sed '{s/1/2/;ta};p;:a'
+seq 3 | sed '{s/1/2/;t a};p;:a'
+seq 3 | sed '{s/1/2/;ta b};p;:a'
+seq 3 | sed ':a b;p'
+seq 3 | sed ': a;p;ba}'
+seq 3 | sed ':a}'
+seq 3 | sed '2{b x};p;:x;s/$/!/'
+seq 3 | sed '2bx;p;:x;s/$/!/'
+seq 3 | sed 'bx }'
+seq 3 | sed '/2/{b};d'
+seq 3 | sed '/2/b}'
+seq 3 | sed 'bnone'
+seq 3 | sed ':;p'
+seq 3 | sed ':a;:a'
+seq 3 | sed ':a' | wc -l
+seq 3 | sed 'v;p'
+seq 3 | sed 'v 4.2;p'
+seq 3 | sed 'v 9.2;p'
+seq 3 | sed '{p};{p}'
+seq 3 | sed '{p}{p}'
+seq 3 | sed '{p};;p'
+seq 3 | sed '{;p;};'
+seq 3 | sed 'p # comment'
+seq 3 | sed 'p;# comment }'
+seq 3 | sed '1!{p;d}'
+seq 3 | sed '1 ! {p;d}'
+seq 3 | sed '1!!p'
+seq 3 | sed '1,2 !d'
+seq 3 | sed '1, 2d'
+seq 3 | sed '1 ,2d'
+seq 3 | sed '1;2'
+seq 3 | sed 'p p'
+seq 3 | sed 'p;p}'
+seq 3 | sed '{p'
+seq 3 | sed 'k'
+seq 3 | sed '3,1d'
+seq 3 | sed 'y/123/ab/'
+seq 3 | sed 'y/12/\n\t/'
+seq 3 | sed 's/1/a/x'
+seq 3 | sed 's/1/a/gg'
+seq 3 | sed 's/1/a/pp'
+seq 3 | sed 's/1/a/0'
+seq 3 | sed 's/1/a/2 3'
+seq 3 | sed 's/1/a'
+seq 3 | sed 's/1'
+seq 3 | sed 's'
+seq 3 | sed 'sx1xax'
+seq 3 | sed 's 1 a '
+seq 3 | sed 's1\11b1'
+
+# sed: what a, i and c put in
+echo x | sed 'i\'
+echo x | sed 'a\'
+echo x | sed 'c\'
+echo x | sed 'i'
+echo x | sed '$!i'
+echo x | sed 'a'
+echo x | sed -e 'i\' -e 'y'
+echo x | sed -e 'a\' -e 'y' -e 'z'
+echo x | sed 'a\ y'
+echo x | sed 'a\  y'
+echo x | sed 'a  y'
+echo x | sed 'a y\nz'
+echo x | sed 'a y\tz'
+echo x | sed 'a\ty'
+echo x | sed 'a \ty'
+echo x | sed 'a\\ty'
+echo x | sed 'i y\'
+echo x | sed '1i\   y'
+echo x | sed 'c y;d'
+printf '{a y\n}' > s1; echo x | sed -f s1; rm s1
+echo x | sed '{a y}'
+printf 'a\\' > s1; echo x | sed -f s1; rm s1
+printf 'a\\\nfoo\\\nbar' > s1; echo x | sed -f s1; rm s1
+printf 'a\\\n  foo\n' > s1; echo x | sed -f s1; rm s1
+printf 'a\\\n' > s1; echo x | sed -f s1; rm s1
+printf 'a\n' > s1; echo x | sed -f s1; rm s1
+printf 'a foo\\\n' > s1; echo x | sed -f s1; rm s1
+printf 'a foo\\' > s1; echo x | sed -f s1; rm s1
+printf 'a\\\n\\ty\n' > s1; echo x | sed -f s1; rm s1
+printf 'a\\\n\\\\ty\n' > s1; echo x | sed -f s1; rm s1
+printf 'a \\\n\\ty\n' > s1; echo x | sed -f s1; rm s1
+printf 'a \\ty\n' > s1; echo x | sed -f s1; rm s1
+printf 'a \\\\ty\n' > s1; echo x | sed -f s1; rm s1
+printf 'a \\  \\ty\n' > s1; echo x | sed -f s1; rm s1
+echo x | sed -e 'a' -e 'y'
+echo x | sed -e 'a' -e 'y' -e 'p'
+echo x | sed -e 'a ' -e 'p'
+echo x | sed -e 'i' -e 'p'
+echo x | sed 'a '
+echo x | sed 'a  \'
+echo x | sed 'a\  '
+echo x | sed 'a\ '
+printf 'a  \np\n' > s1; echo x | sed -f s1; rm s1
+printf 'a\\\n\np\n' > s1; echo x | sed -f s1; rm s1
+printf 'a\\\n\\\nq\np\n' > s1; echo x | sed -f s1; rm s1
+printf 'a foo\\\n\\\nbar\np\n' > s1; echo x | sed -f s1; rm s1
+printf 'a foo\\\\\np\n' > s1; echo x | sed -f s1; rm s1
+printf 'a foo\\nbar\n' > s1; echo x | sed -f s1; rm s1
+printf 'a \\nbar\n' > s1; echo x | sed -f s1; rm s1
+printf 'a\\nbar\n' > s1; echo x | sed -f s1; rm s1
+printf 'a\\\\nbar\n' > s1; echo x | sed -f s1; rm s1
+printf 'a b\\x41c\\o101d\\d065e\\cAf\n' > s1; echo x | sed -f s1 | cat -v; rm s1
+printf 'a \\x41c\n' > s1; echo x | sed -f s1 | cat -v; rm s1
+printf 'a\\\n\\x41c\n' > s1; echo x | sed -f s1 | cat -v; rm s1
+printf 'a b\\qc\n' > s1; echo x | sed -f s1 | cat -v; rm s1
+
+# sed: scripts in a file
+printf 'p\nk\n' > s1; echo x | sed -f s1; rm s1
+printf 'p\n\n\nk\n' > s1; echo x | sed -f s1; rm s1
+printf '{p\n' > s1; echo x | sed -f s1; rm s1
+printf 'p\np }\n' > s1; echo x | sed -f s1; rm s1
+printf 's/a/b\n' > s1; echo x | sed -f s1; rm s1
+printf 'p\n' > s1; echo x | sed -f s1 -e 'k'; rm s1
+printf 'p\n' > s1; echo x | sed -e p -f s1 -e 'p;k'; rm s1
+printf '#n\np\n' > s1; echo x | sed -f s1; rm s1
+printf '#n p\np\n' > s1; echo x | sed -f s1; rm s1
+printf '\n' > s1; echo x | sed -f s1; rm s1
+: > s1; echo x | sed -f s1; rm s1
+printf 's/x/a\\\nb/\n' > s1; echo x | sed -f s1; rm s1
+printf 'y/x/\\\n/\n' > s1; echo x | sed -f s1; rm s1
+printf '#!/bin/sed -f\ns/x/y/\n' > s1; echo x | sed -f s1; rm s1
+
+# awk: fields, patterns, numbers, functions, arrays, getline, close and output to files and commands
+awk 'BEGIN { print length("héllo"), index("héllo", "l"), substr("héllo", 2, 2), toupper("éa") }'
+awk 'BEGIN { print 1==1.0, "1"==1, "a"<"b", 2<10, "2"<"10", "abc" ~ "b" }'
+awk 'BEGIN { x["a"]=1; x["b"]=2; delete x["a"]; for (k in x) print k, x[k]; print length(x) }'
+awk 'BEGIN { print substr("hello", -1, 3) "|" substr("hello", 2) "|" substr("hello", 10) "|" substr("hello", 1.5, 1.5) }'
+awk 'BEGIN { print 10 % 3, -10 % 3, 10 % -3, 2 ** 3, 2 ^ 0.5, 1e300 * 1e300, -1e300 * 1e300, log(-1) }' 2>&1
+awk 'BEGIN { printf "%s %d %5.1f|%-5s|%05d|%x|%c|%c\n", "a", 3.9, 2.25, "ab", 42, 255, 65, "hello" }'
+awk 'BEGIN { print length() }' < /dev/null
+awk '{ print length() }' people.txt
+awk '{ $5 = "x"; print; print NF }' people.txt
+awk -F, '{ $5 = "x"; print; print NF }' OFS=- people.txt
+awk -F, -v OFS=: '{ $1 = $1 } 1' people.txt
+awk 'BEGIN { FS = "," } { print $2, $1 }' people.txt
+awk -F, 'NR > 1 { print $1 " is " $2 }' people.txt
+awk -F, '{ a[$3] = a[$3] " " $1 } END { for (c in a) print c ":" a[c] }' people.txt
+awk -F, '{ n[$3]++; s[$3] += $2 } END { for (c in n) printf "%s %d %.1f\n", c, n[c], s[c] / n[c] }' people.txt
+awk -F, '$2 > m { m = $2; w = $1 } END { print w, m }' people.txt
+awk -F, '{ print NR ": " $0 > "o1" } END { close("o1"); while ((getline l < "o1") > 0) print "got", l }' people.txt
+awk 'BEGIN { "echo hi there" | getline x; print x; "date +%Y" | getline y; print (y > 2000) }'
+awk 'BEGIN { while (("seq 3" | getline n) > 0) s += n; print s }'
+awk 'BEGIN { print "b\na" | "sort"; close("sort"); print "done" }'
+awk 'BEGIN { print "x" > "/dev/stderr" }' 2>&1
+awk 'BEGIN { r = system("exit 3"); print r }'
+awk 'BEGIN { system("echo out"); print "after" }'
+awk 'BEGIN { exit 3 } END { print "end" }'; echo $?
+awk 'BEGIN { exit } END { print "end" }'; echo $?
+awk '{ exit 4 } END { print "end", NR }' people.txt; echo $?
+awk 'function f(n) { return n <= 1 ? 1 : n * f(n - 1) } BEGIN { print f(5), f(10), f(20) }'
+awk 'function g(a, i) { a["x"] = 5; i = 9 } BEGIN { i = 1; g(b); print b["x"], i }'
+awk 'function s(a, n,  i, t) { for (i = 1; i <= n; i++) t += a[i]; return t } BEGIN { n = split("1 2 3 4", a); print s(a, n), i }'
+awk 'BEGIN { n = split("a:b:c", a, ":"); for (i = n; i > 0; i--) printf "%s ", a[i]; print "" }'
+awk 'BEGIN { n = split("a1b22c", a, /[0-9]+/, s); print n, a[1], a[2], a[3], s[1], s[2] }'
+awk 'BEGIN { n = split("", a); print n, length(a) }'
+awk 'BEGIN { n = split("abc", a, ""); print n, a[1], a[3] }'
+awk 'BEGIN { s = "aaa"; print gsub(/a/, "b", s), s; print sub(/b/, "[&]", s), s; print gsub(/x/, "y", s), s }'
+awk 'BEGIN { s = "hello"; gsub(/l/, "\\&", s); print s; t = "hello"; gsub(/l/, "\\\\&", t); print t }'
+awk 'BEGIN { s = "abc"; gsub(//, "-", s); print s; s = "abc"; gsub(/x*/, "-", s); print s }'
+awk 'BEGIN { print gensub(/(a)(b)/, "\\2\\1", "g", "abab"), gensub(/a/, "x", 2, "aaa"), gensub(/a/, "x", "G", "aaa") }'
+awk 'BEGIN { if (match("foobar", /o+/)) print RSTART, RLENGTH; print match("x", /y/), RSTART, RLENGTH }'
+awk 'BEGIN { match("foobar", /(o+)(b)/, m); print m[0], m[1], m[2], m[1, "start"], m[2, "length"] }'
+awk 'BEGIN { print index("foobar", "bar"), index("foo", ""), index("", "a") }'
+awk 'BEGIN { print toupper(substr("word", 1, 1)) substr("word", 2) }'
+awk 'BEGIN { print int(3.9), int(-3.9), int("12abc"), int("x") }'
+awk 'BEGIN { print 1 " " 2, 1 + 1 " " 2, -1 " " -1, 1 - 1, "a" 1 + 1 "b" }'
+awk 'BEGIN { print 0.1 + 0.2, 1e6, 1e5 * 10, 123456789, 1234567.891, 0.000001, 1e-7, 100000000000000000000 }'
+awk 'BEGIN { OFMT = "%.2f"; print 3.14159, 3.14159 ""; CONVFMT = "%.3f"; x = 3.14159 ""; print x }'
+awk 'BEGIN { print 017, 0x11, 1e3, "0x11" + 0, "017" + 0, "1e3" + 0, ".5" + 0, "+3" + 0 }'
+awk 'BEGIN { print !0, !1, !"", !"a", !"0", !x, 1 && 0, 1 || 0, !1 + 1 }'
+awk 'BEGIN { x = 5; x += 2; x -= 1; x *= 3; x /= 2; x %= 5; x ^= 2; print x; print x++, x, ++x, x--, --x }'
+awk 'BEGIN { print (1 > 2) ? "a" : "b" }'
+awk 'BEGIN { a = "x"; b = a++; print a, b }'
+awk 'BEGIN { $0 = "a b c"; print NF, $2; $2 = ""; print; print NF; NF = 2; print; $0 = "x y"; print $1 }'
+awk 'BEGIN { $3 = "c"; print; print NF }'
+awk '{ NF = 1 } 1' left.txt
+awk '{ NF = 5; print; $7 = 1; print NF }' left.txt
+awk '{ $0 = tolower($0); print $1 }' people.txt
+awk 'END { print $0, NR, NF }' left.txt
+awk 'NR==FNR { a[$1] = $2; next } $1 in a { print $0, a[$1] }' right.txt left.txt
+awk 'FNR == 1 { print FILENAME, NR }' left.txt right.txt people.txt
+awk 'FNR == 2 { nextfile } { print FILENAME ":" $0 }' left.txt right.txt
+awk '{ print v, $1 }' v=1 left.txt v=2 right.txt
+awk -v 'v=a\tb' 'BEGIN { print v }'
+awk -v n=3 'BEGIN { for (i = 0; i < n; i++) { if (i == 1) continue; print i } }'
+awk 'BEGIN { while (1) { if (++i > 3) break }; print i }'
+awk 'BEGIN { do { print i++ } while (i < 3) }'
+awk 'BEGIN { for (;;) if (i++ > 4) break; print i }'
+awk 'BEGIN { switch (3) { case 1: print "one"; break; case 3: print "three"; case 4: print "four"; break; default: print "none" } }'
+awk 'BEGIN { switch ("abc") { case /b/: print "has b"; break; default: print "no" } }'
+awk 'BEGIN { a[1,2] = 3; for (k in a) { split(k, p, SUBSEP); print p[1], p[2] }; print ((1,2) in a), ((2,1) in a) }'
+awk 'BEGIN { if (!("x" in a)) print "no"; a["x"]; if ("x" in a) print "yes", length(a) }'
+awk 'BEGIN { a["b"]; a["a"]; a["c"]; n = asorti(a, d); for (i = 1; i <= n; i++) print d[i] }'
+awk 'BEGIN { a[1] = 3; a[2] = 1; a[3] = 2; n = asort(a); for (i = 1; i <= n; i++) print a[i] }'
+awk 'BEGIN { PROCINFO["sorted_in"] = "@ind_str_asc"; a["b"] = 1; a["a"] = 2; a["c"] = 0; for (k in a) print k, a[k] }'
+awk 'BEGIN { PROCINFO["sorted_in"] = "@val_num_desc"; a["b"] = 1; a["a"] = 2; a["c"] = 0; for (k in a) print k, a[k] }'
+awk 'BEGIN { for (i = 0; i < 20; i++) a[i] = i; for (k in a) printf "%s ", k; print "" }'
+awk 'BEGIN { split("the quick brown fox jumps over the lazy dog", w); for (i in w) c[w[i]]++; for (k in c) print k, c[k] }'
+awk '{ for (i = 1; i <= NF; i++) c[$i]++ } END { for (k in c) print k, c[k] }' mixed.txt
+awk 'BEGIN { RS = "" } { print NR ": " $1, NF }' mixed.txt
+awk 'BEGIN { RS = ""; FS = "\n" } { print NR ": " $1 "|" $2 }' mixed.txt
+awk 'BEGIN { RS = "," } { print }' left.txt people.txt | head -5
+awk 'BEGIN { RS = "[0-9]+" } { print $0 "|" RT }' left.txt
+awk 'BEGIN { ORS = ";" } 1' left.txt; echo
+awk 'BEGIN { FS = "" } { print $1, $3, NF }' left.txt
+awk -F '[,:]' '{ print $2 }' people.txt
+awk -F '\t' '{ print $2 }' mixed.txt
+awk -F 't' '{ print $2 }' mixed.txt
+awk -Ft '{ print $2 }' mixed.txt
+awk -F '|' '{ print $1 }' left.txt
+awk -F. '{ print $1 }' nums.txt
+awk 'BEGIN { FPAT = "[a-z]+" } { print NF, $1 }' mixed.txt
+awk 'BEGIN { FIELDWIDTHS = "2 3 1" } { print $1 "|" $2 "|" $3 }' people.txt
+awk --csv '{ print $2, NF }' people.txt
+printf 'a,"b, c",d\n"x ""y""",2\n' | awk -k '{ print $2; print NF }'
+awk '/London/,/Berlin/' people.txt
+awk '/Bob/,/Dave/ { print NR }' people.txt
+awk 'NR==2,NR==4 { print $0 } NR==3 { print "three" }' people.txt
+awk '!seen[$0]++' dup.txt
+awk 'length > 5' people.txt
+awk 'length($0) > 20 { print $1 }' people.txt
+awk 'NF' mixed.txt
+awk 'BEGIN { getline; print "first", $0, NR; getline x; print x, NR } { print "rest", $0 }' left.txt
+awk '/b/ { getline; print "after b:", $0 }' left.txt
+awk 'BEGIN { while ((getline line < "nosuch") > 0) print line; print (getline line < "nosuch") }'
+awk '{ print $1 >> "app" }' left.txt; awk '{ print $1 >> "app" }' left.txt; cat app; rm app
+awk 'BEGIN { printf "%s\n" }' 2>&1
+awk 'BEGIN { printf "%d%%\n", 50 }'
+awk 'BEGIN { printf "%*d|%-*d|\n", 5, 42, 5, 42 }'
+awk 'BEGIN { printf "%.3s|%10.3s|\n", "abcdef", "abcdef" }'
+awk 'BEGIN { printf "%i %u %o %X %e %E %G\n", -5, 5, 8, 255, 1234.5, 0.00012, 1e10 }'
+awk 'BEGIN { printf("%s-%s\n", "a", "b") > "/dev/stdout" }'
+awk 'BEGIN { print length(12345), length(1/3) }'
+awk 'BEGIN { print substr("x", 0), substr("hello", 0), substr(12345, 2, 3) }'
+awk 'BEGIN { print and(12, 10), or(12, 10), xor(12, 10), lshift(1, 4), rshift(256, 4), compl(0) }'
+awk 'BEGIN { print strtonum("0x1F"), strtonum("017"), strtonum("12"), strtonum(" 0x10 ") }'
+awk 'BEGIN { print strftime("%Y-%m-%d", 0, 1), mktime("2026 12 24 12 0 0") }'
+awk 'BEGIN { print typeof(x), typeof(1), typeof("a"), typeof(a[1]), typeof(a) }'
+awk '{ print typeof($1), typeof($2) }' left.txt
+awk 'BEGIN { print sin(0), cos(0), atan2(0, -1), exp(1), log(10), sqrt(2) }'
+awk 'BEGIN { print 1/0 }'; echo $?
+awk 'BEGIN { print }' ; echo $?
+awk 'BEGIN { print "a" "b" }' ; echo $?
+awk '{ print $-1 }' left.txt; echo $?
+awk 'BEGIN { print "unclosed }'; echo $?
+awk 'BEGIN { print 1'; echo $?
+awk '{ print $1'; echo $?
+awk 'BEGIN { x = ; }'; echo $?
+awk 'BEGIN { foo(1) }'; echo $?
+awk 'BEGIN { print substr("a") }'; echo $?
+awk 'BEGIN { return 1 }'; echo $?
+awk 'BEGIN { next }'; echo $?
+awk 'BEGIN { print /(/ }'; echo $?
+awk 'BEGIN { x = "("; print "a" ~ x }'; echo $?
+awk 'BEGIN { a[1] = 1; print a }'; echo $?
+awk 'BEGIN { a = 1; a[1] = 2 }'; echo $?
+awk '{ print $1 }' nosuch; echo $?
+awk '{ print $1 }' nosuch left.txt; echo $?
+awk '{ print $1 }' left.txt nosuch; echo $?
+awk '{ print FILENAME }' .; echo $?
+awk -f nosuch; echo $?
+printf 'BEGIN { print "from a file" }\n' > p.awk; awk -f p.awk; rm p.awk
+printf '#!/usr/bin/awk -f\n{ print $2 }\n' > p.awk; awk -f p.awk left.txt; rm p.awk
+awk 'BEGIN { print ARGC, ARGV[0], ARGV[1], ARGV[2] }' left.txt v=1
+awk 'BEGIN { print ENVIRON["HOME"] != "" }'
+X=5 awk 'BEGIN { print ENVIRON["X"] + 1 }'
+awk '{ a[NR] = $0 } END { for (i = NR; i; i--) print a[i] }' left.txt
+awk '{ t = ""; for (i = NF; i; i--) t = t $i (i > 1 ? " " : ""); print t }' left.txt
+awk '{ $1 = ""; print substr($0, 2) }' left.txt
+awk 'ORS = NR % 5 ? " " : "\n"' thirty.txt
+awk 'NR % 2 { printf "%s ", $0; next } 1' thirty.txt | head -3
+awk '{ s = s (NR > 1 ? "+" : "") $1 } END { print s }' thirty.txt
+awk '$1 ~ /^[0-9]+$/ && $1 > 8' nums.txt
+awk '$1 > 8' nums.txt
+awk '$1 == 10' nums.txt
+awk '$1 == "10"' nums.txt
+awk '{ print $1 + 0 }' nums.txt
+awk '{ print ($1 < 2) }' nums.txt
+awk '{ s += $1 } END { print s }' nums.txt
+awk 'BEGIN { IGNORECASE = 1 } /ALICE/' people.txt
+awk 'BEGIN { IGNORECASE = 1 } $0 ~ "b" { print NR }' dup.txt
+awk '/\<one\>/' mixed.txt
+awk '/^\s*lead/' mixed.txt
+awk '/[[:upper:]]/' mixed.txt
+awk '/o{2}/ { print } /e{1}/ { n++ } END { print n }' people.txt
+awk '/a|e/ { n++ } END { print n }' people.txt
+awk "BEGIN { print \"it's\" }"
+awk 'BEGIN { print "tab\there", "nl\\n", "q\"q", "\101", "\x41" }'
+awk 'BEGIN { print "a\qb" }' 2>&1
+awk 'BEGIN { if (1) { print "a" } else print "b"; if (0) print "c"; else print "d" }'
+awk 'BEGIN { if (1) print "a"; else print "b" }'
+awk 'BEGIN {
+  x = 1 +
+    2
+  print x
+}' 2>&1 | head -3
+awk 'BEGIN { x = 1; { y = 2 } print x, y } # comment'
+awk 'BEGIN { print length "x" }'
+awk 'BEGIN{printf"%s\n","tight"}'
+awk 'BEGIN { print 1,
+  2 }'
+awk 'BEGIN { print -2^2, (-2)^2, 2^3^2, 2**3**2, !x++, x }'
+awk 'BEGIN { print 1 - -1, 1 - - 1, 5 - 3 - 1, 100 / 10 / 5, 2 + 3 * 4, (2 + 3) * 4 }'
+awk 'BEGIN { print "a" > "f1"; close("f1"); print "b" > "f1"; close("f1"); while ((getline x < "f1") > 0) print x }'; rm f1
+awk '{ $2 = $2 + 0.5 } 1' left.txt
+awk '{ print NR, $NF, $(NF - 1), $NF - 1 }' left.txt
+awk 'BEGIN { x = "A"; y = x "" 1; print y; print x y x }'
+awk 'BEGIN { a["x"] = 1; delete a; print length(a) }'
+awk 'BEGIN { print length(a); a[1]; print length(a) }'
+awk 'BEGIN { srand(1); a = rand(); srand(1); b = rand(); print a == b, a, srand(5), srand() }'
+awk 'BEGIN { print rand(), int(rand() * 100), int(rand() * 6) + 1 }'
+awk 'BEGIN { printf "%c%c%c\n", 228, 256, 1055 }'
+awk 'BEGIN { print toupper("привет"), length("привет"), substr("привет", 2, 3) }'
+awk '{ print length($0), toupper($0) }' utf.txt
+awk '/é/' utf.txt
+awk 'BEGIN { printf "%5s|%-6s|\n", "é", "мир" }'
+awk 'BEGIN { print 9007199254740993, 2^53, 2^53 + 1, 2^64, 1e15, 1e16, 1e17, 123456789012345678 }'
+awk 'BEGIN { print 3.0, 3.10, "3.10", 3.10 "", 1e0, 0.1, 1/4, 100/3 }'
+awk 'BEGIN { x["a"] = 1; f(x); print x["a"] } function f(y) { y["a"]++ }'
+awk 'BEGIN { print substr("abc", 2, 1) substr("abc", 3) ; print 5 " apples" + 3 }'
+awk '{ print; getline < "right.txt"; print "  " $0 }' left.txt
+yes | awk 'NR == 3 { print NR; exit }'
+seq 100000 | awk '{ s += $1 } END { print s }'
+seq 10 | awk '{ a[NR % 3] = a[NR % 3] " " $1 } END { for (i = 0; i < 3; i++) print i ":" a[i] }'
+seq 5 | awk 'NR > 1 { print p } { p = $0 } END { print "last " p }'
+printf 'x=1;y=2\n' | awk -F'[=;]' '{ print $2 + $4 }'
+printf 'a  b\n' | awk '{ $1 = $1; print; print NF }'
+printf 'a,,b\n' | awk -F, '{ print NF, $3; $2 = "m"; print }'
+printf '  a b  \n' | awk -F' ' '{ print NF, $1 }'
+printf 'one\n\ntwo\n' | awk 'BEGIN { RS = "\n\n" } { print NR, $0 }'
+printf 'k: v\nk2: v2\n' | awk -F': ' '{ print $2 "=" $1 }'
+printf '5\n30\n4\n' | awk '$1 > x { x = $1 } END { print x }'
+printf 'b 2\na 1\n' | awk '{ print | "sort" } END { close("sort"); print "end" }'
+awk 'BEGIN { print "x"; print "b\na" | "sort"; print "mid"; close("sort"); print "done" }' | cat; echo "=$?"
+awk 'BEGIN { print "x"; system("echo sys"); print "y"; "echo cmd" | getline z; print z; print "q" | "cat"; print "after"; system(""); print "last" }' | cat; echo "=$?"
+awk 'BEGIN { printf "no newline"; system("echo S"); print "z" | "cat"; print "end"; exit 3 }' | cat; echo "=$?"
+awk 'BEGIN { print "p" | "cat"; print "m"; fflush(); print "n" }' | cat; echo "=$?"
+awk 'BEGIN { print "e" > "/dev/stderr"; print "o"; print "p" | "cat"; print "r" }' 2>&1 | cat; echo "=$?"
+awk 'BEGIN { print length(a); print typeof(a); a = a "x"; print a }'; echo "=$?"
+awk 'function f(x) { print length(x); x[1] = 2; print length(x) } BEGIN { f(b); print length(b) }'; echo "=$?"
+awk 'BEGIN { b[1]; print length(b), length(b[2]) }'; echo "=$?"
+awk 'BEGIN { print 2^53 * 3, 1e300, 2^64 - 1, -2^63, -2^70, 1e21, 1e22, 123456789 * 987654321 * 1000 }'; echo "=$?"
+awk 'BEGIN { x = 2^64; y = x ""; print y; print 2^31 * 2^31; printf "%d %d\n", 2^64, -2^65; print int(1e18 + 1) }'; echo "=$?"
+printf 'a;b\n' | awk 'BEGIN { RS = ";" } { print NR ":" $0 "|" RT "|" }'; echo "=$?"
+printf 'a\r\nb\r\n' | awk 'BEGIN { RS = "\r?\n" } { print NR ":" $0 "|" }'; echo "=$?"
+printf 'a1b22c\n' | awk -v 'RS=[0-9]+' '{ print NR ":" $0 "|" RT "|" }'; echo "=$?"
+printf 'one<br>two<br>\n' | awk -v 'RS=<br>' '{ print NR ":" $0 "|" RT "|" }'; echo "=$?"
+printf 'x\n\n\ny\n\n' | awk -v 'RS=\n\n+' '{ print NR ":" $0 "|" }'; echo "=$?"
+printf 'x\n' | awk -v 'RS=\n+' '{ print NR ":" $0 "|" }'; echo "=$?"
+printf 'atb\n' | awk -Ft '{ print $2 }'; echo "=$?"
+awk 'BEGIN { print strtonum("-0x1F"), strtonum("0x1Fg"), strtonum("089"), strtonum("+0x10"), strtonum("0"), strtonum(""), strtonum("010x"), strtonum("0x"), strtonum("-017"), strtonum("017.5"), strtonum("0b11"), strtonum(0x11), strtonum(017), strtonum("1e3"), strtonum("0778") }'; echo "=$?"
+awk 'BEGIN { print -0, 0 * -1, -x, -"0", 1 - 1, -0 "", int(-0.5), -0.0 + 0 }'; echo "=$?"
+awk 'function f(x) { x[1] = 1 } BEGIN { f(5) }'; echo "=$?"
+awk 'function f(x) { return x + 1 } BEGIN { a[1]; print f(a) }'; echo "=$?"
+awk 'function f(x) { print x } BEGIN { a[1]; f(a) }'; echo "=$?"
+awk 'BEGIN { print length(a); a[1] }'; echo "=$?"
+awk 'BEGIN { x = 1; print length(x), length(""), length(5.50) }'; echo "=$?"
+awk 'function f(a) { a = 5; a[1] = 2 } BEGIN { f() }'; echo "=$?"
+awk 'BEGIN { print substr("hello", 2, 1e10), substr("hello", -1), substr("hello", 0, 1), substr("hello", 1.5), substr("hello", 2.5, 2.5), substr("hello", "x") }' 2>&1; echo "=$?"
+awk 'BEGIN { printf "%d %d %d\n", 2^31, 2^53 + 1, 1e19; printf "%x %o %u\n", 2^40, 2^40, -1; printf "%c", ""; printf "%c|\n", 0 }' | cat -A; echo "=$?"
+awk 'BEGIN { printf "%s %s\n", 1e6, 1e-5; printf "%d\n", "0x1A"; printf "%5%|%-5d|%+d|% d|%#o|%#x\n", 3, 4, 5, 8, 255 }'; echo "=$?"
+awk 'BEGIN { printf "%s\n", 2^53; printf "%s\n", 0.1 + 0.2; printf "%.20g\n", 0.1; printf "%.0f %.0f %.0f\n", 0.5, 1.5, 2.5 }'; echo "=$?"
+awk 'BEGIN { printf "%z\n", 1; printf "%"; print "" }'; echo "=$?"
+awk 'BEGIN { "nosuchcmd" | getline x; print "[" x "]" }'; echo "=$?"
+awk 'BEGIN { r = ("exit 3" | getline x); print r, close("exit 3") }'; echo "=$?"
+awk 'BEGIN { print "x" | "exit 3"; print close("exit 3"), close("nosuch") }'; echo "=$?"
+awk 'BEGIN { print system("kill -9 $$"), system("true"), system("nosuchcmd") }'; echo "=$?"
+awk '{ a[$1] = $2 } END { for (k in a) if (a[k] > 1) delete a[k]; for (k in a) print k }' left.txt; echo "=$?"
+awk 'BEGINFILE { print "start", FILENAME } ENDFILE { print "end", FNR }' left.txt left.txt; echo "=$?"
+awk 'BEGIN { print length("a" "b") length("c"); print length + 1 }' < /dev/null; echo "=$?"
+awk 'BEGIN { print toupper(x) "|" tolower(5) "|" index(12345, 34) }'; echo "=$?"
+awk 'BEGIN { getline line < "left.txt"; print line; getline line < "left.txt"; print line; print NR }'; echo "=$?"
+awk '{ print NR; if (NR == 1) { getline; print "g" $0 } }' left.txt; echo "=$?"
+awk 'BEGIN { if (!(3 in a)) print "not in"; if ((1, 2) in a) print "in"; print length(a) }'; echo "=$?"
+awk 'BEGIN { print 1; print 2 > "/dev/null"; print 3 }'; echo "=$?"
+awk 'BEGIN { x[1] = 1; for (i in x) { delete x[i]; x[2] = 1 } print length(x) }'; echo "=$?"
+echo 'a b c' | awk '{ $2 = ""; print; print NF; $0 = $0; print NF }'; echo "=$?"
+echo 'a:b:c' | awk '{ FS = ":"; print $1; $0 = $0; print $1 }'; echo "=$?"
+echo ' a b ' | awk '{ print NF; $1 = $1; print "[" $0 "]" }'; echo "=$?"
+echo ' a b ' | awk -F'[ ]' '{ print NF; $1 = $1; print "[" $0 "]" }'; echo "=$?"
+echo '3 apples' | awk '{ print $1 * 2, $2 * 2, $1 == 3, $1 == "3", $1 < 10, $1 < "10" }'; echo "=$?"
+echo '1e2 0x10 010 +5 .5 5.' | awk '{ print $1 + 0, $2 + 0, $3 + 0, $4 + 0, $5 + 0, $6 + 0, $1 == 100, $2 == 16, $3 == 10 }'; echo "=$?"
+awk 'BEGIN { printf "%x %X %o %u %d\n", -5, -5, -5, -5, -5; printf "%x %u %o\n", -5.7, -0.5, -1.5; printf "%5x|%-25u|%#x|%08x\n", -1, -1, -1, -1; printf "%x\n", -2^63; printf "%x\n", -2^64 }'; echo "=$?"
+awk 'BEGIN { printf "[%c][%5c][%-3c]", "", "", "ab" }' | od -c; echo "=$?"
+printf 'root:x:0\nmark:x:1000\n' > pw; awk '{ FS = ":"; print $1 }' pw; echo "=$?"
+printf 'root:x:0\nmark:x:1000\n' > pw; awk '{ FS = ":" } { print $1 }' pw; echo "=$?"
+printf 'root:x:0\nmark:x:1000\n' > pw; awk '{ print $1; FS = ":" }' pw; echo "=$?"
+awk '{ $0 = "a:b c"; FS = ":"; print $1; $0 = "a:b c"; print $1 }' left.txt; echo "=$?"
+printf 'root:x:0\nmark:x:1000\n' > pw; awk '{ FPAT = "[a-z]"; print $1; $0 = $0; print $2 }' pw; echo "=$?"
+printf 'root:x:0\nmark:x:1000\n' > pw; awk 'BEGINFILE { print "b", FILENAME, NR, FNR, $0 } ENDFILE { print "e", FILENAME, NR, FNR, $0 } { print } END { print "END" }' left.txt pw; echo "=$?"
+printf 'root:x:0\nmark:x:1000\n' > pw; awk 'FNR == 2 { nextfile } ENDFILE { print "e", FNR } { print }' left.txt pw; echo "=$?"
+printf 'root:x:0\nmark:x:1000\n' > pw; awk 'BEGINFILE { if (FILENAME == "pw") nextfile } { print }' pw left.txt; echo "=$?"
+awk 'BEGINFILE { if (ERRNO) { print "can not:", ERRNO; nextfile } } { print }' nosuch left.txt; echo "=$?"
+awk 'BEGINFILE { exit 3 } { print } END { print "end" }' left.txt; echo "=$?"
+echo hi | awk 'BEGINFILE { print "[" FILENAME "]" } { print }'; echo "=$?"
+awk 'BEGIN { print system("exit 300"), system("kill $$") }'; echo "=$?"
+awk 'BEGIN { cmd = "kill -TERM $$"; cmd | getline; print close(cmd); print "x" | "kill -9 $$"; print close("kill -9 $$") }'; echo "=$?"
+awk '{ print typeof($9), typeof($1), typeof($0), typeof(NF) }' left.txt | head -1; echo "=$?"
+
+# column, od, nl, truncate, wc, grep -T, diff, cal, seq -w and xxd with their odd options
+printf '4a 4b zz 4c\n4d\n' | xxd -r -p | od -c; echo "=$?"
+printf '4a4bz4c\n4d' | xxd -r -p | od -c; echo "=$?"
+printf '4a4b4\nc4d' | xxd -r -p | od -c; echo "=$?"
+printf '0x4a 4b' | xxd -r -p | od -c; echo "=$?"
+printf 'abcdefg\tx\nb\nc\nd\n' | column -c 40 | cat -A; echo "=$?"
+printf 'abcdefgh\nb\nc\nd\n' | column -c 40 | cat -A; echo "=$?"
+printf 'abcdef\t\nb\nc\nd\n' | column -c 40 | cat -A; echo "=$?"
+printf 'a\t\t\t\tb\nb\nc\nd\n' | column -c 40 | cat -A; echo "=$?"
+column -t -J -N a,b left.txt; echo "=$?"
+column -t -J -N a,b,c empty.txt; echo "=$?"
+column -t -N a,b,c empty.txt; echo "=$?"
+column -t -J left.txt; echo "=$?"
+column -t -L mixed.txt | cat -A; echo "=$?"
+column -t -L -R 1,2 mixed.txt | cat -A; echo "=$?"
+column -x -t left.txt; echo "=$?"
+column -x -J -N a,b,c left.txt; echo "=$?"
+printf 'a\n\n\nb\n' | column -L | cat -A; echo "=$?"
+od -S 3 -t x1 left.txt; echo "=$?"
+od -t x4 -w6 left.txt; echo "=$?"
+od -t x1 -w0 left.txt; echo "=$?"
+od -t x2 -t d4 -w2 left.txt; echo "=$?"
+nl -n xx left.txt; nl -nxx -nln left.txt; echo "=$?"
+truncate -s x; truncate -s /0; truncate; truncate -s 1; echo "=$?"
+wc --total=only left.txt mixed.txt; wc --total=only -l left.txt; wc --total=always left.txt; echo "=$?"
+grep -T b left.txt | cat -A; grep -nT b left.txt | cat -A; grep -HT b left.txt | cat -A; grep -bT b left.txt | cat -A; grep -T b left.txt mixed.txt | cat -A; grep -cT b left.txt mixed.txt | cat -A; grep -lT b left.txt | cat -A; grep -nT -A1 b left.txt | cat -A; echo "=$?"
+diff -t left.txt mixed.txt; diff -u -t --label a --label b left.txt mixed.txt; diff -T left.txt mixed.txt | cat -A; diff -u -T --label a --label b left.txt mixed.txt | cat -A; echo "=$?"
+cal -m -y 7 2039 | head -5; cal -m -Y -n 3 2 2030; cal -m -y -n 3 2 2030 | head -4; cal -m -3 -n 2 2 2030; cal -m -y -Y 2030 | head -3; cal -m -1 -3 2 2030; cal -m -3 -1 2 2030; cal -m -1 2030 | head; cal -m -1 -y 2030; cal -m -y -1 2030; cal -m -n 0 2 2030; cal -m -S 2 2030; echo "=$?"
+seq -w 1e1 | head -2; seq -w 1.5e1 16; seq -w 1 1e2 | head -1; seq -w 1e-1 0.1 .3; seq -w 5 1.e1; seq -w 1 1.25e1 | head -2; seq 1 5e-1 2; echo "=$?"
+seq 12345 | grep -nT '^12*$' | cat -A; seq 12345 | grep -bT '^12*$' | cat -A; seq 12345 | grep -nbT '^12*$' | cat -A; seq 200 > s; grep -HnT '^1[29]$' s | cat -A; grep -cnT 1 s; grep -onT 9 s | head -2 | cat -A; grep -hT 77 s | cat -A; echo "=$?"
+printf 'abcdefg\t\nb\nc\nd\n' | column -c 40 | cat -A; echo "=$?"
+printf 'abcde\t\t\nb\nc\nd\n' | column -c 40 | cat -A; echo "=$?"
+printf 'abc\t\t\t\t\t\nb\nc\nd\n' | column -c 40 | cat -A; echo "=$?"
+for n in 2 3 4 5; do cal -m -S -n $n 6 2030 | head -1; done; cal -m -Y -S 6 2030 | head -1; cal -m -Y 6 2030 | head -1; cal -m -n 2 -3 6 2030 | head -1; cal -m -n 13 -3 6 2030 | wc -l; cal -m -3 -Y 6 2030 | head -1; cal -m -Y -3 6 2030 | head -1; cal -m -y -3 6 2030 | head -3; cal -m -3 -y 2030 | head -3;  cal -m -3 2030 | head -3; cal -m -n 2 2030 | head -3; cal -m -Y 2030 | head -3; echo "=$?"
+cal -m 2 30; cal -m 30; cal -m -y 0030 | head -1; echo "=$?"
+printf 'aa bb ccc\nd\ne f\n' > u.txt; column -t -R 3 u.txt | cat -A; column -t -R 2,3 u.txt | cat -A; column -t -R 1,2,3 u.txt | cat -A; column -t -R 1 u.txt | cat -A; column -t u.txt | cat -A; column -t -o '|' u.txt | cat -A; column -t -R 3 -o '|' u.txt | cat -A; echo "=$?"
+printf 'aa bb ccc\nd\ne f\n' > u.txt; column -t -N A,B u.txt | cat -A; column -t -N A,B,C,D,E u.txt | cat -A; column -t -N A,B,C,D -R D u.txt | cat -A; column -t -d -N A,B,C -H B u.txt | cat -A; column -t -H 3 u.txt | cat -A; column -t -O 3,1 u.txt | cat -A; column -t -H 3 -R 2 u.txt | cat -A; echo "=$?"
+printf 'aa bb ccc\nd\ne f\n' > u.txt; printf 'x \n\n y\n' | xargs -L1 echo; printf 'x\n\n y\n' | xargs -L1 echo; printf '\n\nx y\nz\n\n\n' | xargs -L1 echo; printf 'a \nb \nc\nd\n' | xargs -L2 echo; printf 'a\tb\t\nc\n' | xargs -L1 echo; echo "=$?"
+for z in 1 2 3 4 5 7 11 20 29 40; do seq $z > s; for n in 2 3 4 7; do rm -f q.*; split -n $n s q.; echo $z $n $(for f in q.*; do wc -c < $f; done); done; done
+for z in 11 20 40; do seq $z > s; for n in 1/2 2/2 l/2/3 r/2/3; do split -n $n s | md5sum; done; done
+column -d left.txt; column -l 2 left.txt; column -n x left.txt
+printf 'x \n\n y\n' | xargs -L1 echo; printf 'x\n\n y\n' | xargs -L1 echo; printf '"a b" \nc\n' | xargs -L1 echo; printf 'a\nb\nc\nd\ne\n' | xargs -L2 echo
+awk 'BEGIN { print "b\na" | "sort"; print "done" }' | cat
+printf 'b 2\na 1\n' | awk '{ print | "sort" } END { print "end" }' | cat
+awk 'BEGIN { "date +%Y" | getline y; close("date +%Y"); print (y > 2000) }' | cat
+awk '{ print $1 | "sort -r"; print $2 > "/dev/stderr" } END { close("sort -r"); print "x" }' left.txt 2> /dev/null | cat
+awk -f <(printf 'BEGINFILE { n = 0 }\n{ n++ }\nENDFILE { print FILENAME ": " n }\n') left.txt people.txt nums.txt
+comm --nocheck-order --check-order --total thirty.txt nums.txt
+grep -P '\(.\)\1' people.txt; echo $?; grep -P '(.)\1' people.txt; grep -P '(?<x>.)\1' utf.txt; grep -P '[\1]' utf.txt; echo "=$?"; grep -oP '(?:a)(l)\1?' people.txt; grep -P '\2(a)' people.txt; echo $?
+echo 'a\1' | grep -oP '\\1'
+awk 'BEGIN { print "b\na" | "sort"; print "done" }' | cat
+printf 'b 2\na 1\n' | awk '{ print | "sort" } END { print "end" }' | cat
+printf ' two\n\ttwo\n' | sort
+grep -r Bob people.txt; grep -r Bob people.txt left.txt; grep -rc Bob - < people.txt
+xxd -i empty.txt; xxd -i -b left.txt
+cal -m -j 9 1752; cal -m -w 2 1700; cal -s -w 1752 | cat
+seq 5 | xargs -s 12 echo; seq 5 | xargs -s 7 echo; seq 20 | xargs -s 20 -n 3 echo
+seq 5 | xargs -s 6 echo; seq 5 | xargs -s 4 echo; echo a b | xargs -s 3
+echo a abcdefghijkl b | xargs -s 12 echo 2> /dev/null; echo abcdefghijkl | xargs -s 12 echo
