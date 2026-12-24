@@ -5,12 +5,14 @@
 //   Plot.read('sin(x) * cos(y)')   what curve and surface in dust/shapes.js are drawn from,
 //                                  or an Error that says what is wrong with the formula
 //   Plot.draw(graph)               the dust turns into it
+//   Plot.sum('23*7')               what a sum comes to, for the start page and the search
 window.Plot = (() => {
   const { PI } = Math;
   const NAMES = { pi: PI, π: PI, tau: 2 * PI, τ: 2 * PI, e: Math.E };
   const VARIABLES = { x: (x) => x, y: (x, y) => y, r: Math.hypot }; // r: how far it is from the middle
   const FUNCTIONS = { ln: Math.log, log: Math.log10, '√': Math.sqrt };
   for (const f of ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'sqrt', 'cbrt', 'abs', 'exp', 'log2', 'floor', 'ceil', 'round', 'sign', 'min', 'max']) FUNCTIONS[f] = Math[f];
+  const TURN = PI / 180, DEGREES = { sin: (a) => Math.sin(a * TURN), cos: (a) => Math.cos(a * TURN), tan: (a) => Math.tan(a * TURN), asin: (a) => Math.asin(a) / TURN, acos: (a) => Math.acos(a) / TURN, atan: (a) => Math.atan(a) / TURN };
   const has = (list, name) => Object.hasOwn(list, name);
 
   // "2 sin(x)^2" as ['2', 'sin', '(', 'x', ')', '^', '2']. A word it doesn't know as a
@@ -32,7 +34,7 @@ window.Plot = (() => {
 
   // a function of x and y made from the formula. Each of these reads one kind of thing
   // and leaves `at` behind it
-  function read(text) {
+  function read(text, degrees) {
     const t = split(text), uses = new Set();
     let at = 0, bars = 0; // bars: inside |…| the next bar ends it
     const next = (...what) => what.includes(t[at]) && t[at++];
@@ -76,6 +78,7 @@ window.Plot = (() => {
       if (part === '|') { bars++; const a = inside('|'); bars--; return (x, y) => Math.abs(a(x, y)); }
       if (has(VARIABLES, part)) { uses.add(part); return VARIABLES[part]; }
       if (has(NAMES, part)) return () => NAMES[part];
+      if (degrees && has(DEGREES, part)) { uses.add('°'); return applied(DEGREES[part], part); }
       if (has(FUNCTIONS, part)) return applied(FUNCTIONS[part], part);
       throw new Error(`I can’t read “${part}” there`);
     }
@@ -100,7 +103,7 @@ window.Plot = (() => {
 
     const f = sum();
     if (at < t.length) throw new Error(t[at] === ')' ? 'a ( is missing' : `I can’t read “${t[at]}” there`);
-    return { f, surface: uses.has('y') || uses.has('r') };
+    return { f, uses, surface: uses.has('y') || uses.has('r') };
   }
 
   // the commas between formulas, not the ones in max(x, y)
@@ -146,6 +149,19 @@ window.Plot = (() => {
       const name = graph.surface ? 'surface' : 'curve', made = Dust.remake(name, { graph });
       await Dust.show(name);
       await made; // a new one of the same kind
+    },
+    // { text: '161', says: '161' }, or null when it isn't a sum. The angles are in degrees, as on a school calculator
+    sum(input) {
+      let text = input.trim().toLowerCase().replace(/\s*=$/, '').replace(/[£$€]/g, '').replace(/(\d|\))\s*x\s*(?=[\d(.])/g, '$1*').replace(/(\d)\s*%\s*of\b/g, '$1/100*');
+      if (!/[a-z]/.test(text)) text = text.replace(/(\d),(?=\d{3}(?!\d))/g, '$1'); // 1,000,000
+      if (text.length > LONG || !/[-+*/^×·÷√(%²³]|\b(a?(sin|cos|tan)h?|sqrt|cbrt|ln|log|exp|abs)\s*\d/.test(text) || /^[-+\s(]*[\d.]+[)\s]*$/.test(text)) return null; // words, or only a number
+      if (/(^|[^\d.])0\d|\d\.\d+\.|^(\d{4}([-/.])\d\d?\3\d\d?|\d\d?([-/.])\d\d?\4\d{4})$/.test(text)) return null; // a phone number, a version, a date
+      let value, turned;
+      try { const { f, uses } = read(text, true); turned = uses.delete('°'); if (uses.size) return null; value = f(0, 0); } catch { return null; }
+      if (turned && Math.abs(value) < 1e-14) value = 0; // sin(180)
+      if (!Number.isFinite(value) || (turned && Math.abs(value) > 1e15)) return null; // 1/0, tan(90)
+      const out = Number.isSafeInteger(value) ? String(value) : (Math.abs(value) < 2 ** 53 ? String(+value.toPrecision(12)) : value.toExponential(11).replace(/\.?0+e/, 'e')).replace('e+', 'e');
+      return { text: out, says: `${out}${turned ? ' in degrees' : ''}` };
     },
     // "x and y from −5 to 5, z from −1 to 1"
     says({ surface, x, lo, hi }) {

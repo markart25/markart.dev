@@ -68,13 +68,13 @@ The deployment flow
   A push to main is the only thing I actually do. Everything downstream —
   build, publish, pull, restart — happens on its own.
 
-  01  git push        commit lands on main, triggers a workflow
-  02  GitHub Actions  refresh the contribution graph, build the nginx:alpine
-                      image, start it and test it
-  03  GHCR            pushed to the GitHub container registry as :latest
-  04  docker pull     the server checks for a new image every morning around
-                      5am
-  05  restart         the container comes back up on the new image
+  1  git push        commit lands on main, triggers a workflow
+  2  GitHub Actions  refresh the contribution graph, build the nginx:alpine
+                     image, start it and test it
+  3  GHCR            pushed to the GitHub container registry as :latest
+  4  docker pull     the server checks for a new image every morning around
+                     5am
+  5  restart         the container comes back up on the new image
 
   push tonight → live tomorrow morning
 

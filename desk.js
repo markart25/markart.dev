@@ -546,7 +546,7 @@
       const t = find(plain(hash));
       unfold(t?.firstChild); // from inside it: a solution is folded itself
       if (typeof y === 'number') scrollBack(y); else t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-      if (t) keysTo(t);
+      if (t) keysInto(t);
       p.went = t?.id;
       p.mark?.();
       light(t?.id);
@@ -566,9 +566,9 @@
       if (late) {
         unfold(late);
         late.scrollIntoView();
-        keysTo(late);
+        keysInto(late);
         // again once fonts and pictures have settled, unless the reader has moved on
-        const then = held, again = () => document.fonts.ready.then(() => { if (then === held && !signal.aborted) late.scrollIntoView(); });
+        const then = held, again = () => document.fonts.ready.then(() => { if (then !== held || signal.aborted) return; late.scrollIntoView(); if (document.activeElement === document.body) keysInto(late); });
         if (document.readyState === 'complete') setTimeout(again, 250); else addEventListener('load', again, { once: true, signal });
       }
       light(here);
@@ -651,6 +651,7 @@
 
   // the next Tab goes on from here, or will once the search you are typing in closes
   const keysTo = (t) => { if (t.tabIndex < 0) t.tabIndex = -1; if (openOverlayEl()) lastFocus = t; else t.focus({ preventScroll: true }); };
+  const keysInto = (t) => keysTo((matchMedia('(pointer: fine)').matches && t.querySelector('[data-keys]')) || t); // the practice shell has its cursor ready. On a phone that would bring up the keyboard
   const unfold = (t) => { for (let d = t?.parentElement.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }; // the transcript of agent-debate, say
 
   // Search found these words in a page that was swapped in, where the browser's
@@ -1064,12 +1065,21 @@
     el.append(text.slice(from));
   }
 
+  // a sum gets its answer, as in the launcher of a desktop
+  let plot = null;
+  function worked(text) {
+    if (!/\d/.test(text) || !/[^\p{L}\d\s.,'"?!]|\d\s*x\s*\d|[a-z]\s*\d/u.test(text)) return [];
+    if (!window.Plot) { plot ||= import('/demos/plot.js?v=2').then(() => { if (launcher.classList.contains('visible')) renderLauncher(); }, () => {}); return []; }
+    const sum = window.Plot.sum(text), action = async () => { notify({ app: 'clipboard', title: await copy(sum.text) ? `${sum.text} copied` : sum.text }); };
+    return sum ? [{ kind: 'sum', name: `= ${sum.says}`, desc: 'copy', action }] : [];
+  }
+
   function renderLauncher() {
     // of an address only its page, and no quotes round a phrase
     const typed = simple(input.value), path = typed.match(/^\s*(?:https?:\/\/)?(?:www\.)?(?:(?:markart\.dev|artyukhov\.co\.uk)\/|github\.com\/markart25\/(?=\w))(?:\?.*=|#)?([\w./-]*)/)?.[1];
     const q = (path ?? typed).replace(/["«»]|\^(?=\d)/g, '').replace(/^[\s']+|[\s'?!.,/]+$/g, '');
     let words = wordsOf(q);
-    shown = found(q, words);
+    shown = [...worked(input.value), ...found(q, words)];
     list.textContent = nothing.textContent = '';
     if (!shown.length) {
       const waiting = !pageText && !textFailed; // search.json is still on its way

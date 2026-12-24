@@ -26,8 +26,9 @@
 window.DustShapes = (() => {
   const TAU = Math.PI * 2;
   let rnd = Math.random, seed = 0;
-  // For a shape that is made again whenever you press a key (build's `steady`): every dot has the same
-  // row of random numbers each time, so only the dots that have to move do. mulberry32
+  // For a shape that is made again whenever you press a key, or a word that gets less room (build's
+  // `steady`): every dot has the same row of random numbers each time, so only the dots that have to
+  // move do. mulberry32
   const again = () => {
     let t = (seed = (seed + 0x6d2b79f5) | 0);
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -140,7 +141,7 @@ window.DustShapes = (() => {
     if (!inked.length) inked.push(0);
     return () => {
       let i;
-      if (rnd === again) do i = upTo(W * H); while (d[i * 4 + 3] <= 130 && inked.length > 1); // each dot tries the same places in the same order
+      if (rnd === again) do i = upTo(H) * W + upTo(W); while (d[i * 4 + 3] <= 130 && inked.length > 1); // each dot tries the same places in the same order
       else i = oneOf(inked);
       const k = i * 4;
       return [((i % W) + rnd() - W / 2) / W * w, -(Math.floor(i / W) + rnd() - H / 2) / H * h, d[k] / 255, d[k + 1] / 255, d[k + 2]];
@@ -293,7 +294,7 @@ window.DustShapes = (() => {
       [50, relief(0.85, -0.6, { ...f, h: mark.h * 1.15 })],
       [41, letters(mark, f, w, f.x, f.y - 0.05)],
       [7, letters(hi, f, w, f.x + w * (wide - 1) / 2 + 0.017, top + w * 0.012 + hi.h / 2)],
-    ], 0.06);
+    ], 0.06, true);
   }
 
   const SHAPES = {
@@ -305,7 +306,7 @@ window.DustShapes = (() => {
       return build([
         [44, letters(hi, f, w, f.x, f.y)],
         [52, relief(0.85, -0.6, { ...f, h: hi.h })],
-      ], 0.06);
+      ], 0.06, true);
     },
     // the globe, with the UK and Russia raised, and day and night where they are now
     about() {

@@ -190,7 +190,7 @@
     return url ? { href: url.href, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
   }
   const finger = matchMedia('(pointer: coarse)').matches;
-  const idle = finger ? 'a search, an address or one of your links' : 'a search, an address, or one of your links by name or number';
+  const idle = finger ? 'a search, an address, a sum or one of your links' : 'a search, an address, a sum, or one of your links by name or number';
   const showHint = () => { const t = target(); hint.textContent = t ? `⏎ ${t.says}` : idle; suggest(); };
 
   /* ---------- remembered searches ---------- */
@@ -220,15 +220,23 @@
     $('st-past-n').textContent = `${n} search${n === 1 ? '' : 'es'}`;
   }
   let offer = ''; // what Tab would fill in
+  let sum = null, plot = null;
+  function worked() { // 23*7 goes on with = 161, worked out by what reads the formulas for the dust
+    if (!/\d/.test(q.value) || toUrl(q.value)) return null;
+    if (window.Plot) return window.Plot.sum(q.value);
+    plot ||= import('/demos/plot.js?v=2').then(suggest, () => {});
+    return null;
+  }
   function suggest() {
+    sum = worked();
     const v = q.value, known = [...readPast().map((x) => x.t), ...links.map((l) => l.name)];
-    offer = (v.trim() && known.find((t) => t.length > v.length && t.toLowerCase().startsWith(v.toLowerCase()))) || '';
+    offer = sum?.text || (v.trim() && known.find((t) => t.length > v.length && t.toLowerCase().startsWith(v.toLowerCase()))) || '';
     field.classList.toggle('has-tab', !!offer);
     tab.hidden = !offer;
     // text too long for the box scrolls, and the grey part would no longer line up
     const show = offer && q.scrollWidth <= q.clientWidth;
     ghost.children[0].textContent = show ? v : '';
-    ghost.children[1].textContent = show ? offer.slice(v.length) : '';
+    ghost.children[1].textContent = !show ? '' : sum ? `${/=\s*$/.test(v) ? '' : ' ='} ${sum.says}` : offer.slice(v.length);
   }
   function fill() {
     q.value = offer;
@@ -237,7 +245,7 @@
   q.addEventListener('keydown', (e) => {
     if (!offer || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); fill(); }
-    else if (e.key === 'Delete' && e.shiftKey) {
+    else if (e.key === 'Delete' && e.shiftKey && !sum) {
       const list = readPast(), left = list.filter((x) => x.t !== offer);
       if (left.length === list.length) return; // one of the links, not a search
       e.preventDefault(); writePast(left); showHint();

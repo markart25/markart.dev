@@ -152,6 +152,9 @@
   // the letters of the options: -l -a and -la are both "la". Which ones a command knows is in OPTIONS
   const letters = (args) => args.filter((a) => /^-\w/.test(a)).join('');
 
+  // the shell on the learn-linux page, and the commands it has that you might try here
+  const PRACTICE = { href: '/resources/learn-linux/#practice' }, IN_PRACTICE = /^(sh|rmdir|ln|chmod|chown|find|sort|uniq|cut|tr|sed|awk|tar|zip|unzip|gzip|less|more|nano|id|groups|env|export|alias|which|type|file|stat|du|df|uname|hostname|diff|tee|xargs|sleep|seq|apropos|printf|read|source)$/;
+  const overThere = () => line('it works in the shell on ', 'dim tip').append(link(PRACTICE.href, 'learn-linux'));
   let before = null; // where cd went last: you are back at ~ by the time you can type cd -
   const COMMANDS = {
     help(args) {
@@ -170,6 +173,7 @@
         ['plot <formula>', 'or into a graph (plot sin(x), plot sin(x)*cos(y))'],
         ['theme [light | dark]', 'switch between light and dark'],
         ['snake · blackjack', 'arrows, wasd, hjkl · my Rust blackjack, same rules'],
+        ['bash', 'a shell to practise in, on the learn-linux page'],
         ['fortune · cowsay', 'lines from around the site · a cow'],
         ['whoami · date · uptime', 'the usual'],
         ['history · clear', 'and Ctrl+L clears too'],
@@ -241,7 +245,7 @@
         columns(['sin(x)', 'sin(x)*cos(y)', 'sin(r)/r', 'x^3 - 3x*y^2', 'sin(x), cos(x)', 'tan(x)'].map((f) => runButton(f, `plot ${f}`)));
         return line('pick one, or plot <formula>: a curve, or a surface if there is a y in it', 'dim');
       }
-      try { if (!window.Plot) await import('/demos/plot.js?v=1'); } catch { return line('plot: could not load what reads the formula', 'err'); }
+      try { if (!window.Plot) await import('/demos/plot.js?v=2'); } catch { return line('plot: could not load what reads the formula', 'err'); }
       const { Plot } = window;
       let graph;
       try { graph = Plot.read(args.join(' ')); } catch (e) { return line(`plot: ${e.message}`, 'err'); }
@@ -332,6 +336,7 @@
     pacman() { line('error: you cannot perform this operation unless you are root.', 'err'); },
     vim() { line('you’d never get back out. try `open mste`, the editor I wrote instead.', 'dim'); },
     exit() { line('there is no exit. try another section: 2–7', 'dim'); },
+    bash() { openPage(PRACTICE); },
   };
   COMMANDS.nvim = COMMANDS.vi = COMMANDS.nano = COMMANDS.vim;
   COMMANDS.yay = COMMANDS.pacman;
@@ -357,7 +362,7 @@
     const text = piped && `${piped}\n`, n = { l: text.split('\n').length - 1, w: text.split(/\s+/).filter(Boolean).length, c: new Blob([text]).size };
     line((letters(args).match(/[lwc]/g) || ['l', 'w', 'c']).map((k) => n[k]).join('  '));
   };
-  for (const c of ['touch', 'mkdir', 'mv', 'cp']) COMMANDS[c] = () => line(`${c}: Read-only file system`, 'err');
+  for (const c of ['touch', 'mkdir', 'mv', 'cp']) COMMANDS[c] = () => { line(`${c}: Read-only file system`, 'err'); overThere(); };
   // the options each command knows (after a space: the ones that change nothing here); the commands not in it read their own
   const OPTIONS = new Map(Object.entries({ ls: 'l aAh1', grep: 'cilv nrREF', wc: 'lwc', head: 'n 0123456789', tail: 'n 0123456789', history: ' 0123456789', uptime: ' p', cat: '', open: '', glow: '', tree: '', date: '', whoami: '', pwd: '', fortune: '', snake: '', blackjack: '', fastfetch: '', clear: '' }).map(([c, o]) => [COMMANDS[c], o]));
   const options = (fn) => [...(OPTIONS.get(fn) || '').split(' ')[0]].map((c) => `-${c}`);
@@ -1123,6 +1128,7 @@
     else {
       line(`zsh: command not found: ${cmd}`, 'err');
       failed = 127;
+      if (IN_PRACTICE.test(name)) return overThere();
       const near = name.length > 2 && [...visibleCommands, ...projects.map((p) => p.slug)].filter((w) => Math.abs(w.length - name.length) < 3).map((w) => [Desk.slips(name, w), w]).filter(([n, w]) => n <= (w.length > 7 ? 2 : 1)).sort((a, b) => a[0] - b[0])[0]?.[1];
       if (near) { // one slip away from something that exists: offer that, with the rest of the line as typed
         line('close to it: ', 'dim tip').append(runButton([near, ...args.map((a) => (/[\s;|&]/.test(a) ? `"${a}"` : a))].join(' ')));
@@ -1131,7 +1137,7 @@
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'dust', 'plot', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'grep', 'head', 'tail', 'wc', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'dust', 'plot', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'bash', 'grep', 'head', 'tail', 'wc', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   let listed = null; // what Tab or Ctrl+R showed last: the next one, or Enter, takes it away
   function list(what) {
     listed?.remove();

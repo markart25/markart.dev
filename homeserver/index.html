@@ -285,27 +285,27 @@
             aria-label="Deployment flow: git push to main, GitHub Actions builds an image and tests it, pushes to GHCR, the home server pulls the new image every morning around 5am, then the container restarts on it."
           >
             <div class="hs-stage">
-              <span class="hs-stage-num">01</span>
+              <span class="hs-stage-num">1</span>
               <span class="hs-stage-title">git push</span>
               <span class="hs-stage-note">commit lands on <code>main</code>, triggers a workflow</span>
             </div>
             <div class="hs-stage">
-              <span class="hs-stage-num">02</span>
+              <span class="hs-stage-num">2</span>
               <span class="hs-stage-title">GitHub Actions</span>
               <span class="hs-stage-note">refresh the contribution graph, build the nginx:alpine image, start it and test it</span>
             </div>
             <div class="hs-stage">
-              <span class="hs-stage-num">03</span>
+              <span class="hs-stage-num">3</span>
               <span class="hs-stage-title">GHCR</span>
               <span class="hs-stage-note">pushed to the GitHub container registry as <code>:latest</code></span>
             </div>
             <div class="hs-stage">
-              <span class="hs-stage-num">04</span>
+              <span class="hs-stage-num">4</span>
               <span class="hs-stage-title">docker pull</span>
               <span class="hs-stage-note">the server checks for a new image every morning around 5am</span>
             </div>
             <div class="hs-stage" data-dust="markart.dev">
-              <span class="hs-stage-num">05</span>
+              <span class="hs-stage-num">5</span>
               <span class="hs-stage-title">restart</span>
               <span class="hs-stage-note">the container comes back up on the new image</span>
             </div>

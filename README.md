@@ -224,7 +224,7 @@ CSS and JS are linked with `?v=N`, and browsers keep them for a week. When you c
 grep -rl 'desk\.js?v=44' --include='*.html' . | xargs sed -i 's/desk\.js?v=44/desk.js?v=45/'
 ```
 
-Two numbers are not only in the HTML: `demos/plot.js` in `term.js`, and `glare.wasm` in `glare/glare.js`.
+Two numbers are not only in the HTML: `demos/plot.js` in `term.js`, `desk.js` and `start/start.js`, and `glare.wasm` in `glare/glare.js`.
 
 ## Files that are made, not written
 

@@ -296,8 +296,8 @@ article .repo-link { margin-top: 2rem; }
 article .repo-link > a { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.96875rem; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
 
 /* ---------- Numbers, lists of tags, meters ---------- */
-.pill-row { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; list-style: none; padding: 0; margin: 0 0 1.8rem; color: var(--muted); font-size: 0.9375rem; }
-.pill-row li { margin: 0; }
+.pill-row { list-style: none; padding: 0; margin: 0 0 1.8rem -0.85rem; color: var(--muted); font-size: 0.9375rem; text-wrap: balance; } /* lines of about the same length, and no last tag on its own */
+.pill-row li { display: inline-block; margin: 0 0 0.15rem 0.85rem; }
 :is(.pill-row a, .meta a[href*="?tool="]) { color: inherit; font-weight: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 0.25em; }
 :is(.pill-row a, .meta a[href*="?tool="]):hover { color: var(--accent); text-decoration-color: currentColor; }
 html.desk .stat-tiles:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); } /* not five and one */
