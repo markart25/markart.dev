@@ -49,7 +49,7 @@ const counts = {
   'data-js-files': ['.', 'dust'].flatMap((dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.js'))).length,
 };
 try {
-  const page = { window: {}, location: { search: '' }, innerWidth: 1440, URLSearchParams }; // what shapes.js asks for when it loads
+  const page = { window: {}, location: { search: '' }, innerWidth: 1440, URLSearchParams, document: { createElement: () => ({ getContext() {} }) } }; // what shapes.js asks for when it loads
   runInNewContext(read('dust/shapes.js'), page);
   counts['data-shapes'] = new Set(page.window.DustShapes.names).size;
 } catch (e) { console.log(`data-shapes: not counted, the old number stays (${e.message})`); } // no reason to stop a deploy
