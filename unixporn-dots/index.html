@@ -31,6 +31,11 @@
     .ud-quote code { padding: 0; background: none; } /* or the line under the link has gaps */
     .ud-quote cite { display: block; margin-top: 0.4rem; color: var(--muted-soft); font-size: 0.90625rem; font-style: normal; font-weight: 400; letter-spacing: 0; }
     .ud-credit { margin: 2rem 0 0; color: var(--muted); font-size: 0.9375rem; }
+    /* the windows in the picture: what runs in one runs in the dust while you point at it (dust/rice.js) */
+    .ud-pic { position: relative; }
+    .ud-pic span { position: absolute; border-radius: 5px; cursor: zoom-in; }
+    .ud-pic span:is(:hover, .is-told) { box-shadow: inset 0 0 0 2px var(--ac-dark); } /* it is a dark picture in both themes */
+    @media (hover: none) { .ud-pic span { pointer-events: none; } } /* a finger opens the picture. Their names are under it */
   </style>
 </head>
 <body data-ws="projects">
@@ -73,29 +78,37 @@
           <p class="meta">Hyprland · dotfiles · Pull&nbsp;request&nbsp;#62 · Merged</p>
 
           <p class="ud-tagline">
-            My rice in someone else’s gallery. I submitted <a href="/markdots/">markdots</a>, my
-            Hyprland dotfiles, to <a href="https://unixporn-dots.github.io">unixporn-dots</a>, a
+            <span data-dust="picture">My rice</span> in <span data-dust="wall">someone else’s gallery</span>. I submitted <a href="/markdots/">markdots</a>, my
+            <span data-shape="hyprland">Hyprland</span> dotfiles, to <a href="https://unixporn-dots.github.io" data-dust="wall">unixporn-dots</a>, a
             collection of dotfiles and icons from the r/unixporn community.
           </p>
 
           <div class="cta-row">
             <a class="btn-primary" href="https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62"
-               aria-label="View pull request #62 on GitHub">View PR #62</a>
-            <a class="btn-ghost" href="https://unixporn-dots.github.io">Visit the gallery</a>
+               aria-label="View pull request #62 on GitHub" data-shape="github">View PR #62</a>
+            <a class="btn-ghost" href="https://unixporn-dots.github.io" data-dust="wall">Visit the gallery</a>
           </div>
 
           <ul class="pill-row" aria-label="Project tags">
-            <li>Hyprland</li>
-            <li>Waybar</li>
-            <li>pywal16</li>
-            <li>PR #62</li>
-            <li>Merged</li>
-            <li>unixporn-dots</li>
+            <li data-shape="hyprland">Hyprland</li>
+            <li data-dust="waybar">Waybar</li>
+            <li data-shape="/markdots/" data-wal="any">pywal16</li>
+            <li data-dust="merged">PR #62</li>
+            <li data-dust="merged">Merged</li>
+            <li data-dust="wall">unixporn-dots</li>
           </ul>
 
-          <figure class="screenshot" data-dust="mine">
-            <img src="/projects/unixporn-dots.webp" srcset="/projects/thumbs/unixporn-dots.webp 1400w, /projects/unixporn-dots.webp 2419w" sizes="(min-width: 56.25em) 42rem, 100vw" width="2419" height="1512" alt="The submitted screenshot: a Hyprland desktop in blues, with ASCII art panels, a fastfetch block, a large 11:02 clock and circuit-style line art over an anime wallpaper with fish.">
-            <figcaption>The thumbnail I submitted</figcaption>
+          <figure class="screenshot" data-dust="mine picture">
+            <div class="ud-pic">
+              <img src="/projects/unixporn-dots.webp" srcset="/projects/thumbs/unixporn-dots.webp 1400w, /projects/unixporn-dots.webp 2419w" sizes="(min-width: 56.25em) 42rem, 100vw" width="2419" height="1512" alt="The submitted screenshot: a Hyprland desktop in blues, with cmatrix, asciiquarium, pipes.sh, a fastfetch block and a large 11:02 clock over an anime wallpaper with fish, and Waybar along the top.">
+              <span class="for-dust" data-dust="waybar" style="inset: 0 0 95.1%"></span>
+              <span class="for-dust" data-dust="cmatrix" data-shape="cmatrix" style="inset: 5.6% 50.2% 69.1% 1%"></span>
+              <span class="for-dust" data-dust="asciiquarium" data-shape="asciiquarium" style="inset: 31.5% 50.2% 1.6% 1%"></span>
+              <span class="for-dust" data-dust="fastfetch" data-shape="arch" style="inset: 5.6% 1% 48.3% 50.2%"></span>
+              <span class="for-dust" data-dust="pipes" data-shape="pipes" style="inset: 52.5% 1% 1.6% 50.2%"></span>
+              <span class="for-dust" data-dust="clock" data-shape="clock" style="inset: 39% 38.2% 35.8% 38.7%"></span>
+            </div>
+            <figcaption>The thumbnail I submitted: <span data-dust="cmatrix" data-shape="cmatrix">cmatrix</span>, <span data-dust="asciiquarium" data-shape="asciiquarium">asciiquarium</span>, <span data-dust="pipes" data-shape="pipes">pipes.sh</span>, <span data-dust="fastfetch" data-shape="arch">fastfetch</span> and a <span data-dust="clock" data-shape="clock">clock</span></figcaption>
           </figure>
 
           <h2>What I submitted</h2>
@@ -105,30 +118,30 @@
             and a thumbnail. Mine went in <code>assets/dotfiles/markdots/</code>:
           </p>
 
-          <div class="terminal-mock" data-dust="mine" role="img" aria-label="Terminal showing the manifest.yaml from the pull request: author markart25, title markdots, a description of the Arch Linux Hyprland setup, a link to the markdots repo, wm Hyprland and tags Hyprland, Waybar and pywal16.">
+          <div class="terminal-mock" data-dust="mine picture" role="img" aria-label="Terminal showing the manifest.yaml from the pull request: author markart25, title markdots, a description of the Arch Linux Hyprland setup, a link to the markdots repo, wm Hyprland and tags Hyprland, Waybar and pywal16.">
             <div class="tm-bar"><span>unixporn-dots.github.io</span></div>
             <div class="tm-body"><span class="tm-prompt">$</span> cat assets/dotfiles/markdots/manifest.yaml
 author: markart25
-title: markdots
-description: my arch linux Hyprland setup with waybar, hyprlock, pywal16 and custom wallpaper scripts. an install guide is included
-link:  https://github.com/markart25/markdots
-wm: Hyprland
-tags: ['Hyprland', 'Waybar', 'pywal16']</div>
+<span data-dust="title">title: markdots</span>
+description: my <span data-shape="arch">arch linux</span> <span data-shape="hyprland">Hyprland</span> setup with <span data-dust="waybar">waybar</span>, hyprlock, <span data-shape="/markdots/" data-wal="any">pywal16</span> and custom wallpaper scripts. an install guide is included
+link:  <span data-shape="/markdots/">https://github.com/markart25/markdots</span>
+wm: <span data-shape="hyprland">Hyprland</span>
+tags: ['<span data-shape="hyprland">Hyprland</span>', '<span data-dust="waybar">Waybar</span>', '<span data-shape="/markdots/" data-wal="any">pywal16</span>']</div>
           </div>
 
           <h2>How it went</h2>
-          <div class="callout" role="note" aria-label="Pull request summary" data-dust="gallery" data-merged>
-            <strong>PR #62 · 4 June 2026</strong>
-            <p style="margin-top: 0.5rem;">
+          <div class="callout" role="note" aria-label="Pull request summary" data-dust="gallery">
+            <strong>PR #62 · <span data-shape="activity" data-dust="2026-06-04">4 June 2026</span></strong>
+            <p style="margin-top: 0.5rem;" data-dust="merged">
               I did it all on GitHub’s website: five commits in five minutes to add the manifest,
               delete one I’d put in the wrong folder, create it again under <code>markdots/</code>,
-              upload the screenshot and rename it to <code>thumbnail.png</code>. I opened the PR at
-              20:00 UK time. The maintainer couldn’t see the image at first, found the problem and
-              fixed it, then merged it at 20:17, seventeen minutes after I opened it.
+              <span data-dust="picture">upload the screenshot</span> and rename it to <code>thumbnail.png</code>. I opened the PR at
+              20:00 UK time. <span data-dust="missing">The maintainer couldn’t see the image at first, found the problem and
+              fixed it</span>, then merged it at 20:17, seventeen minutes after I opened it.
             </p>
           </div>
 
-          <blockquote class="ud-quote">
+          <blockquote class="ud-quote" data-dust="missing">
             I can see that it got deleted on commit <a href="https://github.com/unixporn-dots/unixporn-dots.github.io/commit/8296d47ca84dcbe7c93eaa7e879fb27bc3dafaa4"><code>8296d47</code></a>. I have fixed it for you.
             <cite>armoredvortex, reviewing PR #62</cite>
           </blockquote>
@@ -141,7 +154,7 @@ tags: ['Hyprland', 'Waybar', 'pywal16']</div>
 
           <p class="repo-link">
             <a href="https://github.com/unixporn-dots/unixporn-dots.github.io/pull/62"
-               aria-label="View pull request #62 on GitHub">View the PR</a>
+               aria-label="View pull request #62 on GitHub" data-shape="github">View the PR</a>
           </p>
         </article>
 
@@ -155,8 +168,8 @@ tags: ['Hyprland', 'Waybar', 'pywal16']</div>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=33"></script>
-  <script src="/dust/dust.js?v=37"></script>
+  <script src="/dust/shapes.js?v=34"></script>
+  <script src="/dust/dust.js?v=38"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>

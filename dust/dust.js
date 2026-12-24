@@ -327,7 +327,7 @@
   const SOLID = { surface: 1, '/tennis/': 2, '/dice-bot/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/', 'month']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/vibe/': 0.93, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, activity: 0.94, '/stats/': 0.94, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95 };
+  const SIZE = { '/vibe/': 0.93, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, activity: 0.94, '/stats/': 0.94, elsewhere: 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
   const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
@@ -487,7 +487,6 @@
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
     if (name === 'activity' || name === '/stats/') list.push(load('days', () => (window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json').then((r) => r.json())).then((d) => use({ days: d.contributions }))));
     if (fileOf(name)) list.push(moreOf(fileOf(name)).then(() => NEEDS[name]?.()));
-    if (name === '/unixporn-dots/') list.push(load('shot', () => pixels('/projects/thumbs/unixporn-dots.webp').then((shot) => use({ shot }))));
     // the page that is open is read as it stands; another one is fetched
     if (READS[name]) list.push(load(name, () => (document.querySelector('link[rel="canonical"]')?.href.endsWith(name) ? Promise.resolve(document) : fetch(name).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => new DOMParser().parseFromString(html, 'text/html'))).then((doc) => use(READS[name](doc)))));
     return Promise.all(list);
@@ -1099,8 +1098,6 @@
     surface: (t) => mul(rx(0.55), ry(0.6 + Math.sin(t * 0.17) * 0.55)),
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
     '/tennis/': () => mul(rx(tumbled[0]), ry(tumbled[1])),
-    '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),
-    '/markfolio/': sway(0.08, -0.3, 0.14, 0.25),
     '/glare/': () => STILL,
     '/research/shannon-entropy/': () => rx(0.3),
     '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
@@ -1138,7 +1135,6 @@
   const PART = {
     '/vibe/': () => { const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000; return [rz(-(d.getMinutes() + s / 60) / 60 * TAU), rz(-s / 60 * TAU), rz(-(d.getHours() % 12 + d.getMinutes() / 60) / 12 * TAU)]; }, // the clock's hands
     '/glare/': () => { const lid = [1, 0, 0, 0, eye.open, 0, 0, 0, 1]; return [mul(lid, mul(ry(eye.at[0] * 0.62), rx(-eye.at[1] * 0.5))), lid]; }, // it watches the pointer, and blinks
-    '/unixporn-dots/': () => (pointedAt?.dataset.merged === undefined ? [] : [[0.483, 0, 0, 0, 0.483, 0, 0, 0, -0.5]]), // the picture goes to its place in the gallery
     '/pico-adblocker/': () => [falling(true), falling(false), ledOn() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };
 

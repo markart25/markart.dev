@@ -118,6 +118,8 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/cube.js          # the cube on /solutions/, made of the solutions
 ├── dust/shellfish.js     # the nautilus of shellfish, which goes by the risk of a command
 ├── dust/markdots.js      # the desktop of markdots, in the colours of any wallpaper
+├── dust/rice.js          # the gallery on /unixporn-dots/ and my picture in it, and what runs in its windows
+├── dust/folio.js         # my old portfolio on /markfolio/, being built again every day
 ├── dust/time.js          # a clock, and this month's page of the calendar
 ├── dust/elsewhere.js     # the nine small things under Elsewhere
 ├── dust/drift.js         # the 404, made of sand

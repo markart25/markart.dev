@@ -14,10 +14,11 @@ unixporn-dots · gallery
   Hyprland · Waybar · pywal16 · PR #62 · Merged · unixporn-dots
 
   [picture: The submitted screenshot: a Hyprland desktop in blues, with
-  ASCII art panels, a fastfetch block, a large 11:02 clock and circuit-style
-  line art over an anime wallpaper with fish.]
+  cmatrix, asciiquarium, pipes.sh, a fastfetch block and a large 11:02 clock
+  over an anime wallpaper with fish, and Waybar along the top.]
 
-  The thumbnail I submitted
+  The thumbnail I submitted: cmatrix, asciiquarium, pipes.sh, fastfetch and
+  a clock
 
 What I submitted
 ----------------

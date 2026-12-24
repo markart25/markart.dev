@@ -105,7 +105,8 @@ From the project or the world:
 - labscreen in a ring: a simpler drawing of it (`tiny` in `dust/gear.js`), as nobody could read the real screen at 90 px
 - markdots: the desktop of its screenshots, on this site's wallpaper and in its colours. `data-wal="torii"` on a line of its page puts that picture and the colours pywal made from it on everything while you point at it, `any` takes another one each time (`dust/markdots.js`)
 - glare, pico-adblocker: the eye and the LED keep the timings from their source
-- unixporn-dots: the picture I submitted; pointing at the merge hangs it in its place
+- unixporn-dots: the picture I submitted, in its own colours. Point at it, on the page or in the dust, and you see it up close; pointing at the merge hangs it in its place. What runs in its windows has a shape as well: `cmatrix`, `asciiquarium` and `pipes` (`dust/rice.js`)
+- markfolio: the page as it was, with the builds before it behind. Point at "rebuilt every day" and the days go by; point at its theming and each new one has another wallpaper's colours (`dust/folio.js`)
 - wallpapers: which pixels gave each colour of the palette
 - tennis: a patch as big as my pull request is in it
 - markart-dev: a bead for every shape. It says which one when you point at it, and a click turns the dust into that for a while (`dust/beads.js`, `demos/beads.js`)
