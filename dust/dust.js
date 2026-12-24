@@ -962,10 +962,10 @@
   function goTo(lines, always) { // to the middle of the page, unless they are in plain view already
     const behavior = calm.matches ? 'instant' : 'smooth', page = lines[0].closest('.win-scroll');
     if (!page) { lines[0].scrollIntoView({ block: 'center', behavior }); return; }
-    const own = root.classList.contains('desk'), top = own ? page.getBoundingClientRect().top : document.getElementById('bar')?.offsetHeight || 0, height = own ? page.clientHeight : innerHeight - top, edge = height * 0.08;
+    const own = root.classList.contains('desk'), z = (own && window.Desk?.zoom?.()) || 1, top = own ? page.getBoundingClientRect().top : document.getElementById('bar')?.offsetHeight || 0, height = own ? page.clientHeight * z : innerHeight - top, edge = height * 0.08; // z: a very big window is zoomed in, and the page counts in its own pixels
     const spots = lines.map((el) => el.getBoundingClientRect()), from = spots[0].top - top, all = Math.max(...spots.map((r) => r.bottom)) - spots[0].top, tall = all > height * 0.8 ? spots[0].height : all;
     if (!always && from >= edge && from + tall <= height - edge) return;
-    (own ? page : document.scrollingElement).scrollBy({ top: from - Math.max(edge, (height - tall) / 2), behavior });
+    (own ? page : document.scrollingElement).scrollBy({ top: (from - Math.max(edge, (height - tall) / 2)) / z, behavior });
   }
   const typing = () => document.activeElement?.matches('input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select');
   function tell(lines = []) {
