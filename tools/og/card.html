@@ -30,6 +30,8 @@
 <script src="/dust/dust.js"></script>
 <script>
   Dust.room(() => ({ left: 24, top: 16, right: 604, bottom: 528 }));
+  // fainter behind the address, and behind every word where the shape is a word itself: that has the wallpaper all round it
+  Dust.dim((name) => [...document.querySelectorAll(name === '/start/' ? 'h1, .desc, .tags, .url' : '.url')]);
   const $ = (s) => document.querySelector(s);
   // build.mjs calls draw() with what the page says about itself
   window.draw = async (d) => {

@@ -763,6 +763,9 @@
       [...notifyStack.children].find((x) => x.textContent === n.textContent)?.remove(); // said again, not twice
       while (notifyStack.children.length >= 3) notifyStack.firstElementChild.remove(); // never more than three on screen
       notifyStack.appendChild(n);
+      // on a phone it comes in at the bottom, or over the dust while that is in view: there it covers no words and no buttons
+      const gap = !roomy() && (page ? room() : Desk.homeRoom?.()), under = barEl.offsetHeight + 8;
+      notifyStack.classList.toggle('on-dust', !!gap && gap.top < under + 30 && gap.bottom - 20 > under + notifyStack.offsetHeight);
       // where words on the home page reach that high, it stands beside them, over the dust
       notifyStack.style.right = notifyStack.style.maxWidth = '';
       const words = roomy() && !page && !openOverlayEl() && home?.querySelector('.ws.is-active .side-r > .in'), free = words && Desk.homeRoom?.();

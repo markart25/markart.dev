@@ -63,6 +63,12 @@ const browser = await chromium.launch({
   args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist'],
 });
 
+// It is ten past ten in the morning in every picture, whenever this runs: at night the cards would say
+// that I'm asleep, and it is where the hands of vibe's clock look best.
+const TIME = new Date();
+TIME.setUTCHours(10, 9, 30, 0);
+TIME.setUTCHours(20 - TIME.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit' })); // summer time
+
 /* ---------- one wallpaper: the home page's sections, then a card per page ---------- */
 async function renderWall(wall) {
   const dir = join(ROOT, 'og', slugOf(wall));
@@ -73,6 +79,7 @@ async function renderWall(wall) {
     localStorage.setItem('desk-welcomed', '1');
     sessionStorage.setItem('wallpaper', w);
   }, wall);
+  await ctx.clock.setFixedTime(TIME);
   const p = await ctx.newPage();
   p.on('pageerror', (e) => { throw e; });
   const save = async (name, isDefault) => {

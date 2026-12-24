@@ -755,7 +755,7 @@ html.desk body:has(> .win-doc) .notify-stack { top: calc(var(--bar-h) + 50px); }
 @keyframes notify-in { from { opacity: 0; transform: translateX(28px); } }
 @keyframes notify-out { to { opacity: 0; transform: translateX(28px); } }
 @keyframes notify-life { to { transform: scaleX(0); } }
-@media (max-width: 35em) { body:not(:has(.wp-overlay.visible, .day-pop.on)) .notify-stack { top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); } } /* unless something else sits at the bottom */
+@media (max-width: 35em) { body:not(:has(.wp-overlay.visible, .day-pop.on)) .notify-stack:not(.on-dust) { top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); } } /* unless something else sits at the bottom */
 
 /* =====================================================================
    Everyone's settings
