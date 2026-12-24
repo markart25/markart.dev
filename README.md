@@ -8,7 +8,7 @@ This file is how the site works and how to change it. [DESIGN.md](DESIGN.md) is 
 
 ## How it works
 
-**The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback). The page's own thread only has to work out a new shape now and then. The shapes are code too, in `dust/shapes.js`: a rack for the home server, a galaxy for the n-body write-up, my year of commits for the activity section. Drag one to turn it. Phones get 70,000 dots.
+**The dust** (`dust/dust.js`) is one canvas behind every page. Every dot has a place it wants to be, and the graphics card moves them all there: a vertex shader works out the next positions and writes them into a buffer (WebGL 2 transform feedback). The page's own thread only has to work out a new shape now and then. The shapes are code too, in `dust/shapes.js`: a rack for the home server, a galaxy for the n-body write-up, my year of commits for the activity section. Drag one to turn it. Phones get 70,000 dots, and an Android phone moves them when you turn, move or shake it.
 
 **The home page** has seven sections: `~`, about, projects, research, activity, elsewhere and contact. On a big screen one of them fills the window at a time, and projects and research have a step for every row in their list. Pointing at a row chooses it too, and a click on the row or on its shape opens the page. On phones and small windows the sections stack into a normal scrolling page with the dust above each one.
 
@@ -64,7 +64,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | blackjack-rust | plays the dealer's turn, and a recording |
 | shellfish | runs any command past its danger rules, and shows what a reply turns into before it is typed |
 | vibe | writes a `vibe …` command |
-| dice-bot | answers the bot's real commands |
+| dice-bot | answers the bot's real commands; shake an Android phone and it rolls |
 | labscreen | draws the `--test` pattern on four kinds of panel, and judges a stack |
 | handheld GPS | has its screen and its button |
 | pico-adblocker | checks a domain against the real blocklist |

@@ -82,9 +82,9 @@
   const MOVE = `#version 300 es
   layout(location=0) in vec3 aPlace; layout(location=1) in vec3 aSpeed; layout(location=2) in vec3 aColour;
   layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed;
-  uniform float dt, T, age, size, calm, jump;
+  uniform float dt, T, age, size, calm, jump, loose;
   uniform mat3 view, part1, part2, part3;
-  uniform vec3 offset, pointer;
+  uniform vec3 offset, pointer, weight;
   uniform vec2 wind;
   uniform highp sampler2D bodies;
   out vec3 vPlace, vSpeed, vColour;
@@ -105,6 +105,7 @@
     else if (group == 8) q += texelFetch(bodies, ivec2((code / 10) % 256, code / 2560), 0).xyz;
     if (group == 9) q += curl(q * .7 + seed.xyz * 2.) * .16;
     else q = view * q * size + offset;
+    q += normalize(seed.xyz - .5) * seed.w * loose; // shaken: a cloud round where it was
 
     // a spring to where it belongs. Just after a change (age) it is weak and the air is rough
     float wait = seed.z * .4, k = smoothstep(wait, wait + .5, age), rough = exp(-age * 2.2);
@@ -115,6 +116,7 @@
     float near = exp(-dot(d, d) * 22.) * pointer.z;
     pull.xy += (normalize(d + 1e-4) * 13. + wind * 5.) * near;
     pull.z += near * 6. * (seed.y - .3);
+    pull += weight * (.7 + .6 * seed.x); // a phone that is moved leaves it behind
     vSpeed = aSpeed + pull * dt;
     vPlace = aPlace + vSpeed * dt;
     if (calm > .5 || (jump > .5 && (group == 1 || group == 2 || group == 7)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
@@ -388,7 +390,7 @@
   // the first one has no frames to fit between, but a tap on a slow phone shouldn't have to wait for all of it
   const inTurn = (wanted) => async () => { await (window.scheduler?.yield?.() ?? new Promise((go) => setTimeout(go))); return wanted() && 30; };
   let age = 0, count = N, shown = N, late = 0, redraw = 3;
-  const stir = () => { redraw = 3; if (!loop && scene) loop = requestAnimationFrame(frame); }; // something changed: the loop may be asleep
+  const stir = () => { redraw = 3; if (!loop && scene) { loop = requestAnimationFrame(frame); jolt = 0; listen(true); } }; // something changed: the loop may be asleep
   calm.addEventListener('change', stir);
   function upload(soft) {
     shape = made(scene) || keep(scene, start(scene));
@@ -490,6 +492,7 @@
       drop = null;
     }
     scene = to;
+    listen(!!loop); // the die is gone
     stood = null;
     if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     if (!there) { again(); upload(false); }
@@ -599,6 +602,38 @@
   addEventListener('pointerup', letGo);
   addEventListener('pointercancel', letGo);
   addEventListener('pointerout', (e) => { if (!e.relatedTarget) mouse = null; }); // out of the window. Safari says it this way too
+
+  /* ------------------------------------------------------------------
+     On a phone the dust has weight. Turn the phone and the shape stays behind for a moment, move
+     it and the dots lag, tip it and they sag to the low side, shake it and the shape comes apart
+     until you hold still. Android gives a page these numbers without asking. An iPhone wants a
+     question answered first, which this site doesn't ask, so there nothing comes
+     ------------------------------------------------------------------ */
+  const NONE = [0, 0, 0], touched = matchMedia('(pointer: coarse)');
+  let felt = null, usual = null, turning = NONE, moving = NONE, behind = NONE, feltAt = 0, jolt = 0, loose = 0, hits = 0, hitAt = 0, listening = false, sideways = 0; // felt: gravity, seen from the screen; usual: the same, over the last second; behind: how far the shape has stayed back, round x, y and z
+  const upright = (x, y, z, c = Math.cos(sideways), s = Math.sin(sideways)) => [x * c - y * s, x * s + y * c, z]; // from the phone's own axes to the screen's
+  function feel({ accelerationIncludingGravity: all, acceleration: own, rotationRate: turn, interval }) {
+    if (typeof all?.x !== 'number') return; // no sensors: it says so once
+    const angle = (screen.orientation?.angle || 0) * Math.PI / 180, now = upright(all.x, all.y, all.z), was = felt;
+    if (angle !== sideways) { sideways = angle; felt = usual = null; behind = NONE; return; }
+    felt = typeof own?.x === 'number' ? upright(all.x - own.x, all.y - own.y, all.z - own.z) : was ? was.map((v, i) => v + (now[i] - v) * 0.12) : now;
+    usual ||= felt;
+    moving = now.map((v, i) => v - felt[i]);
+    const hard = Math.hypot(...moving), t = (feltAt = performance.now());
+    jolt = Math.max(jolt, hard);
+    if (typeof turn?.alpha === 'number') turning = upright(turn.alpha, turn.beta, turn.gamma).map((v) => v * Math.PI / 180);
+    else if (was) turning = [0, 1, 2].map((i) => { const j = (i + 1) % 3, k = (i + 2) % 3; return (was[k] * felt[j] - was[j] * felt[k]) / 96 * 1000 / (interval || 16); }); // no gyroscope: from how gravity has turned
+    if (hard > 18 && t - hitAt > 80) { hits = t - hitAt < 400 ? hits + 1 : 1; hitAt = t; }
+    else if (hits && t - hitAt > 400) { if (hits > 2) document.dispatchEvent(new Event('shaken')); hits = 0; } // to and fro and still again, not one bump: demos/dice.js rolls
+    if (hard > 1.5 || Math.hypot(...turning) > 0.4) wake();
+  }
+  function listen(on) { // only while there is dust to be seen, as the sensors take power, or a die to be rolled
+    if ((on = (on || asked === '/dice-bot/') && touched.matches && !calm.matches) === listening) return;
+    listening = on;
+    window[on ? 'addEventListener' : 'removeEventListener']('devicemotion', feel);
+    felt = usual = null;
+    turning = moving = NONE;
+  }
 
   /* ------------------------------------------------------------------
      Lighting up a part of the shape: point at anything with data-dust="name
@@ -941,7 +976,7 @@
 
   function frame(now) {
     const ms = now - (last ||= now - 16), still = calm.matches;
-    if (stopped || !seen || (still && redraw <= 0)) { loop = last = 0; return; } // nothing to draw: asleep until stir()
+    if (stopped || !seen || (still && redraw <= 0)) { loop = last = 0; listen(false); return; } // nothing to draw: asleep until stir()
     loop = requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
     const idle = now - awake > 30000;
@@ -964,6 +999,12 @@
     others += (othersTo - others) * soon(12);
     quietTo.forEach((v, i) => { quiet[i] += (v - quiet[i]) * soon(9); });
     STEP[scene]?.(dt, still);
+    if (now - feltAt > 300) turning = moving = NONE; // nothing more came: the phone lies still, as far as anyone knows
+    behind = behind.map((v, i) => Math.max(-0.8, Math.min(0.8, (v - turning[i] * dt) * (1 - dt * 0.85))));
+    const weight = moving.map((v, i) => Math.max(-34, Math.min(34, -2 * v - 0.8 * (felt ? felt[i] - usual[i] : 0))));
+    usual &&= usual.map((v, i) => v + (felt[i] - v) * eased(dt, 1.1));
+    loose = Math.max(loose * (1 - dt * 2.4), Math.min(0.55, (jolt - 12) / 24)); // a hard shake: it comes together again within a second
+    jolt = 0;
     const n = dt * 60, isWord = WORDS.has(scene); // speeds are per frame of a 60 Hz screen, and the same on a faster one
     if (drag) { spin = still ? 0 : yaw === drag.yaw ? spin * 0.6 ** n : (yaw - drag.yaw) / n; drag.yaw = yaw; } // held still, it has lost its speed when you let go
     else { yaw += spin * n; spin *= 0.94 ** n; if (!isWord) yaw = shortest(0, yaw); yaw *= 1 - dt * (isWord ? 2 : 0.35); pitch *= 1 - dt * (isWord ? 2 : 0.6); } // words have to be read again soon
@@ -975,19 +1016,20 @@
     const across = aspect(), paper = isLight() ? 1 : 0, tip = mouse && !still ? [mouse[0] / across, mouse[1]] : [0, 0];
     const [mx, my] = lean = lean.map((v, i) => v + (tip[i] - v) * soon(6)); // no jolt when the pointer leaves the window
     const low = root.classList.contains('desk') ? 0 : Math.atan(offset[1] / 3.2); // on phones it stands far above the eye, and would be seen from below
-    const turned = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch + low - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || SWAY)(T)));
+    const own = isWord ? mul(rx(pitch * 0.3 - my * 0.04), ry(Math.tanh(yaw) * 0.34 + mx * 0.05)) : mul(rx(pitch + low - my * 0.12), mul(ry(yaw + mx * 0.22), (TURN[scene] || SWAY)(T)));
+    const back = (m, ahead) => { const [x, y, z] = behind.map((v, i) => (v - turning[i] * ahead) * (isWord ? 0.5 : 1)); return x || y || z ? mul(rx(x), mul(ry(y), mul(rz(z), m))) : m; }, turned = back(own, 0);
     const [part1 = STILL, part2 = STILL, part3 = STILL] = PART[scene]?.(T) || [];
     // The dust follows a third of a second behind. So it is told where its place will be 0.2 s from now: a shape turns with
     // the hand that drags it, and on a phone it scrolls with the page. Not while it forms or is on its way out: it would fly past
-    const stands = [...turned, ...offset, size], next = still || trial || jump || !stood || asked !== scene ? stands : stands.map((v, i) => v + (v - stood[i]) * 200 * Math.min(1, age) / (ms || 16));
-    const view = next.slice(0, 9), big = next[12];
+    const stands = [...own, ...offset, size], next = still || trial || jump || !stood || asked !== scene ? stands : stands.map((v, i) => v + (v - stood[i]) * 200 * Math.min(1, age) / (ms || 16));
+    const view = back(next.slice(0, 9), 0.2), big = next[12];
     stood = stands;
     seenFrom = turned;
     const room = isWord && shape.room, mid = room ? [room.x, room.y, -Math.abs(view[2]) * room.w / 2] : [0, 0, 0];
     const at = next.slice(9, 12).map((v, i) => v + (mid[i] - view[i] * mid[0] - view[i + 3] * mid[1]) * big); // a word turns round its own middle, and steps back so that no letter leaves the window
 
     // every dot a step further, from one buffer into the other
-    move({ dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push] });
+    move({ dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, weight, loose, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push] });
     jump = 0;
     gl.bindVertexArray(arrays[read]);
     gl.enable(gl.RASTERIZER_DISCARD);

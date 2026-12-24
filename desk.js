@@ -547,6 +547,8 @@
       unfold(t?.firstChild); // from inside it: a solution is folded itself
       if (typeof y === 'number') scrollBack(y); else t?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
       if (t) keysTo(t);
+      p.went = t?.id;
+      p.mark?.();
       light(t?.id);
     };
     // { and }: the heading before or after the one at the top, or the one you just went to
@@ -613,17 +615,16 @@
       steady(el);
 
       const links = [...toc.querySelectorAll('a')];
-      // the one you clicked stays marked until you move, even if it can't reach the top
-      let went = '';
-      toc.addEventListener('click', (e) => { went = e.target.closest('a')?.hash.slice(1) || ''; mark(); });
-      for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown', 'popstate']) addEventListener(ev, (e) => { if (!e.target.closest?.('.doc-toc')) went = ''; }, { passive: true, signal });
-      const mark = () => {
+      // the one you went to stays marked until you move, even if it can't reach the top
+      toc.addEventListener('click', (e) => { p.went = e.target.closest('a')?.hash.slice(1); mark(); });
+      for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown', 'popstate']) addEventListener(ev, (e) => { if (!e.target.closest?.('.doc-toc')) p.went = ''; }, { passive: true, capture: true, signal });
+      const mark = p.mark = () => {
         // the line a heading has to pass: 40% down as you read, on its way there from the top at the start and to the bottom at the end, so short sections get their turn too
         const s = scrollEl(), tall = s.clientHeight, y = s.scrollTop, all = s.scrollHeight - tall;
         const line = under() + (all < tall ? tall * y / (all || 1) : Math.max(Math.min(tall * 0.4, y), tall - all + y)) * zoom();
         let on = heads[0];
         for (const h of heads) if (h.getBoundingClientRect().top < line) on = h;
-        if (went) on = heads.find((h) => h.id === went) || on;
+        if (p.went) on = heads.find((h) => h.id === p.went) || on;
         links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${on.id}`));
       };
       onScroll(mark);
@@ -702,6 +703,8 @@
         b = range.getBoundingClientRect();
       }
       if (b.top < 100 || b.bottom > innerHeight - 40) box.scrollTop += (b.top - innerHeight / 2) / z;
+      page.went = h2.filter((x) => x.compareDocumentPosition(p) & 4).at(-1)?.id; // the outline marks that section
+      page.mark?.();
     };
     go();
     keysTo(range.startContainer.parentElement);
@@ -1281,7 +1284,7 @@
     // Ctrl+K works from inside a text box too; / there is just a slash
     if ((key === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey) || (key === '/' && plainKey)) {
       e.preventDefault();
-      if (ov !== launcher) openLauncher();
+      if (ov !== launcher) openLauncher(); else input.select(); // to type something else
       return;
     }
     // the keys on the sheet work while you read it: it closes and they do what it says

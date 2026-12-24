@@ -95,6 +95,10 @@
   }
 
   form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); input.value = ''; });
+  // shake the phone and it rolls: dust/dust.js says when. The box mentions it once the phone has said how it moves, which an iPhone never does
+  const { signal } = window.Desk?.page || {};
+  document.addEventListener('shaken', () => send('!dice'), { signal });
+  addEventListener('devicemotion', (e) => { if (typeof e.accelerationIncludingGravity?.x === 'number' && matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches && window.Dust?.ok) input.placeholder = 'Message #dice, or shake your phone'; }, { once: true, signal });
   const typable = matchMedia('(hover: hover)'); // on a phone the keyboard would cover the reply
   const fill = (text) => {
     input.value = text; // it stays in the box with its numbers selected, to try others
