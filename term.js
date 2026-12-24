@@ -1013,6 +1013,8 @@
     if (Desk.reading) return null; // the table is on that page for something else
     const named = [...out.querySelectorAll('[data-shape="table"]')].filter((el) => el.dataset.dust.split(' ').includes(part)), b = named.find((el) => el.matches('.term-pick') && el.dataset.dust.split(' ')[0] === part);
     if (b) return { says: b.textContent.replace(/: \d$/, '').toLowerCase(), line: b, go: () => { b.click(); setTimeout(() => felt.again?.()); } };
+    const next = part.startsWith('chip-') && [...out.querySelectorAll('.term-pick')].find((el) => el.textContent.startsWith('Keep Playing'));
+    if (next) return { says: `+${part.slice(5)}`, line: next, go: () => { next.click(); setTimeout(() => felt.bet?.(part)?.go?.()); } }; // a chip before the next hand starts it, with that as the bet
     return felt.bet?.(part) || (named.length && { line: named.pop() });
   }
   function deal() {
