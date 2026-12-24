@@ -75,22 +75,24 @@
                  at the bottom (uncomment that section the first time) and
                  put when you finished it in <span class="sh-when">.
                - <span class="sh-kind"> is the small label: book, manga, game…
+               - data-shape is what the dust turns into when you point at it
+                 (README, "Something to point at"). It can be left out.
                The shelf made of dust is built from this list, so it follows
                by itself: one spine for each <li>, with its title on it. -->
 
-          <h2>Reading</h2>
+          <h2 data-dust="book manga">Reading</h2>
           <ul class="shelf">
-            <li>
+            <li data-shape="rust-book">
               <span class="sh-kind">book</span>
               <span class="sh-title">The Rust Programming Language</span>
               <span class="sh-by">3rd edition · Steve Klabnik &amp; Carol Nichols</span>
               <p>
                 Working through it end-to-end instead of bouncing between tutorials.
                 <a href="/blackjack-rust/">blackjack-rust</a> was my first bigger Rust
-                project; the next one should be less panicky with lifetimes.
+                project; the next one should be less panicky with <span data-dust="lifetimes">lifetimes</span>.
               </p>
             </li>
-            <li>
+            <li data-shape="chainsaw-man">
               <span class="sh-kind">manga</span>
               <span class="sh-title">Chainsaw Man</span>
               <span class="sh-by">Tatsuki Fujimoto</span>
@@ -98,14 +100,14 @@
             </li>
           </ul>
 
-          <h2>Playing</h2>
+          <h2 data-dust="game">Playing</h2>
           <ul class="shelf">
-            <li>
+            <li data-shape="gunslinger">
               <span class="sh-kind">game</span>
               <span class="sh-title">Ultrakill</span>
               <p>Fast, and honest about being fast.</p>
             </li>
-            <li>
+            <li data-shape="runner">
               <span class="sh-kind">game</span>
               <span class="sh-title">Haste</span>
               <p>The most satisfying running system I’ve ever felt in a game.</p>

@@ -6,9 +6,9 @@
 // each can also say how it turns (turn), what its moving parts do (part) and what happens in every
 // frame (step). The names have to be in MORE in shapes.js too.
 //
-// The two figures, the cat, the books' covers and everything else were made up here, out of numbers.
+// The two figures, the cat and everything else were made up here, out of numbers. The two books are in shelf.js.
 
-window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part, rnd, mul, rx, ry, rz, sway, STILL, TURN, needs, X, Y, Z, at, send, ahead, outline, outlines, held, pointer }) => {
+window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part, whole, rnd, mul, rx, ry, rz, sway, STILL, TURN, needs, X, Y, Z, at, send, ahead, outline, outlines, held, pointer }) => {
   const TAU = Math.PI * 2, DEG = Math.PI / 180;
   const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   const mix = (a, b, k) => a + (b - a) * k;
@@ -188,60 +188,6 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
   };
 
   /* ------------------------------------------------------------------
-     Reading: the two books, in covers of my own. A saw's chain runs round the second
-     ------------------------------------------------------------------ */
-  const LINKS = 40, BITS = 60, BOOK = { w: 0.98, h: 1.36, d: 0.24, at: [-0.52, 0.02, -0.1], turned: 0.42 }, MANGA = { w: 0.76, h: 1.12, d: 0.1, at: [0.62, -0.1, 0.12], turned: -0.36 };
-  const put = (b, p) => add(turn(p, b.turned), b.at);
-  const saw = Array.from({ length: LINKS * BITS }, (_, i) => { // the chain: [which link, how far along it, how far off its middle]
-    const link = Math.floor(i / BITS), k = (i % 20) / 20, a = k * TAU, kind = Math.floor(i % BITS / 20);
-    if (kind === 0) return [link, 0.18 * Math.cos(a) * 0.55, 0.0095 * Math.sin(a)]; // a pin
-    if (kind === 1 || link % 2) return [link, k < 0.5 ? k * 2 : 2 - k * 2, k < 0.5 ? 0.014 : -0.014]; // the plate between two pins
-    return k < 0.55 ? [link, 0.08 + k * 1.3, 0.016 + k * 0.055] : [link, 0.795 - (k - 0.55) * 0.25, 0.046 - (k - 0.55) * 0.07]; // a tooth
-  });
-  const books = {
-    needs: () => outline('rust'),
-    make() {
-      const cover = (b, draw) => ink(b.w, b.h, (g, W, H) => draw(g, W, H), 900);
-      const fit = (g, text, x, y, wide, weight = 800) => { g.font = `${weight} 100px Onest`; const px = 100 * wide / g.measureText(text).width; g.font = `${weight} ${px}px Onest`; g.fillText(text, x, y); return px; };
-      const rust = cover(BOOK, (g, W, H) => {
-        g.fillStyle = tint(1, 1); g.textBaseline = 'alphabetic';
-        fit(g, 'The Rust', W * 0.09, H * 0.16, W * 0.6); fit(g, 'Programming', W * 0.09, H * 0.27, W * 0.82); fit(g, 'Language', W * 0.09, H * 0.375, W * 0.62);
-        g.fillStyle = tint(0.6, 0.8); fit(g, 'Steve Klabnik & Carol Nichols', W * 0.09, H * 0.94, W * 0.62, 700);
-        g.save(); g.translate(W * 0.36, H * 0.46); g.scale(W * 0.55 / 24, W * 0.55 / 24); g.fillStyle = tint(0.8, 1); g.fill(new Path2D(outlines.rust || '')); g.restore();
-      });
-      const chain = cover(MANGA, (g, W, H) => {
-        g.fillStyle = tint(1, 1); g.textBaseline = 'alphabetic';
-        fit(g, 'CHAIN', W * 0.17, H * 0.36, W * 0.66); fit(g, 'SAW', W * 0.17, H * 0.58, W * 0.66); fit(g, 'MAN', W * 0.17, H * 0.78, W * 0.66);
-        g.fillStyle = tint(0.6, 0.8); fit(g, 'Tatsuki Fujimoto', W * 0.17, H * 0.87, W * 0.5, 700);
-      });
-      // a book: its cover, back, spine and the edges of its pages
-      const bound = (b, name, colour) => () => {
-        part(name);
-        const k = rnd(), W = b.w / 2, H = b.h / 2, D = b.d / 2, leaf = () => (Math.round(between(-1, 1) * 9) / 9) * D * 0.86;
-        const p = k < 0.42 ? [between(-W, W), between(-H, H), D] : k < 0.62 ? [side() * W, between(-H, H), side() * D] : k < 0.78 ? [between(-W, W), side() * H, side() * D] : k < 0.88 ? [between(-W, W) * 0.97, side() * H * 0.975, leaf()] : [W * 0.97 * (b.turned < 0 ? -1 : 1), between(-H, H) * 0.97, leaf()];
-        dot(...put(b, p), k < 0.42 ? colour : k < 0.78 ? colour + 0.25 : 0.9, k < 0.42 ? 0.4 : k < 0.78 ? 1.3 : 0.65, 0.07);
-      };
-      const print = (b, name, pick) => () => { part(name); const [x, y, c, v] = pick(); dot(...put(b, [x, y, b.d / 2 + 0.012]), c, v * 1.6, 0.14); };
-      return build([
-        [24, bound(BOOK, 'rust-book', 0.25)], [21, print(BOOK, 'rust-book', rust)],
-        [16, bound(MANGA, 'chainsaw-man', 0.45)], [15, print(MANGA, 'chainsaw-man', chain)],
-        [13, () => { part('chainsaw-man'); near(upTo(LINKS * BITS), 0.004, 1, 1.6, 0.12); }],
-      ]);
-    },
-    step(dt, still, t) {
-      const w = MANGA.w / 2 - 0.05, h = MANGA.h / 2 - 0.05, all = 4 * (w + h), L = all / LINKS, run = still ? 0 : t * 0.16 + 0.048;
-      saw.forEach(([link, along, off], i) => { // round the edge, and `off` it to the outside
-        let s = ((link + along) * L + run) % all;
-        const p = s < 2 * w ? [s - w, h + off] : (s -= 2 * w) < 2 * h ? [w + off, h - s] : (s -= 2 * h) < 2 * w ? [w - s, -h - off] : [-w - off, s - 2 * w - h];
-        at(i, ...put(MANGA, [...p, MANGA.d / 2 + 0.03]));
-      });
-      send(LINKS * BITS);
-    },
-    reach: [1.14, 0.76, 0.76],
-    turn: sway(0.08, 0, 0.26, 0.4),
-  };
-
-  /* ------------------------------------------------------------------
      Playing: two figures of my own. A figure is a set of bones. Each has a direction and what is in
      front of it, and the clumps on it say where they are along it (l), in front (f) and beside (s)
      ------------------------------------------------------------------ */
@@ -270,6 +216,8 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
   }
   const tube = (long, thick) => () => { const l = rnd() * long, a = rnd() * TAU, r = thick(l / long); return [Math.cos(a) * r, l, Math.sin(a) * r * 0.92, 0.75 + 0.45 * Math.cos(a - 0.6)]; };
   const swell = (a, b, more, where = 0.35) => (k) => mix(a, b, k) + more * Math.exp(-(((k - where) / 0.22) ** 2));
+  const called = (name, put) => () => { part(name); put(); }; // by their titles, as on /shelf/
+  const slim = (room) => room.w < room.h * 0.75; // beside a page: closer together, so they can be drawn bigger
   // round and round a list of [when, …numbers], smoothly
   const cycle = (keys) => {
     const n = keys.length;
@@ -336,12 +284,12 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
   const haste = {
     make() {
       const ribs = land.map(({ u }) => { const k = u / 0.15 % 1; return k < 0.16 || k > 0.94; }); // across the ground, so that you see it go by
-      return build([
-        [42, runner.dust()],
+      return whole(build([
+        [42, called('Haste', runner.dust())],
         [47, () => { const i = upTo(LAND), g = land[i], rib = ribs[i]; dot(fuzz() * (rib ? 0.004 : 0.017), fuzz() * 0.005, fuzz() * 0.03, g.down ? 0.42 - g.down * 0.8 : rib ? 0.75 : 0.4, (rib ? 1.5 : 0.85) * (g.down ? 0.75 - g.down * 1.2 : 1) * (1 - Math.max(0, -g.z) * 0.9), 0.08, 5 + 10 * (BODY + i)); }],
         [4, () => near(BODY + LAND + upTo(KICK), 0.012, 0.6, 0.9, 0.2, true)],
         [4, () => dot(fuzz() * 0.012, fuzz() * 0.002, 0, 0.8, 0.7, 0.05, 5 + 10 * (BODY + LAND + KICK + upTo(RUSH)))],
-      ], 0.07);
+      ], 0.07), 'Haste');
     },
     step(dt, still, t) {
       if (still) t = 1.02; // off the top of a hill
@@ -362,18 +310,20 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
       for (let i = 0; i < RUSH; i++) { const g = rush[i % rush.length], k = Math.floor(i / rush.length) / (RUSH / rush.length); at(BODY + LAND + KICK + i, ((g.u - t * g.pace) % 3 + 3) % 3 - 1.5 + k * g.long - (still ? 0 : g.pace * 0.3), g.y, g.z); }
       send(BODY + LAND + KICK + RUSH);
     },
-    reach: [1.2, 0.72, 0.86],
+    reach: (room) => [slim(room) ? 0.8 : 1.2, 0.72, 0.86], // the ground may run out of the window
     turn: sway(0.13, -0.34, 0.2, 0.25),
   };
 
   // Ultrakill: a machine that throws three coins and hits them all with one shot
-  const LOOP = 3.8, SHOT = 1.55, COINS = 3, EDGE = 130, BEAM = 900, SPARKS = 240, WIRE = 5, KNOTS = 60, PAST = 260, HAND = [-0.14, 0.1];
-  const mid = [[0.28, 0.5], [0.6, -0.02], [0.86, 0.62]], out = [1.5, 0.02], thrown = [0.22, 0.44, 0.66], FALL = 2.1;
-  const coin = (i, t) => { const s = t - thrown[i], all = SHOT - thrown[i]; return [0, 1].map((j) => { const g = j ? FALL : 0; return HAND[j] + (mid[i][j] - HAND[j] + g * all * all / 2) / all * s - g * s * s / 2; }); };
+  const LOOP = 3.8, SHOT = 1.55, COINS = 3, EDGE = 130, BEAM = 900, SPARKS = 240, WIRE = 5, KNOTS = 60, PAST = 260;
+  const out = [1.5, 0.02], thrown = [0.22, 0.44, 0.66], FALL = 2.1;
+  const WIDE = [-0.48, 1, [[0.28, 0.5], [0.6, -0.02], [0.86, 0.62]]], SLIM = [-0.24, 0.7, [[0.46, 0.57], [0.6, 0.02], [0.72, 0.7]]]; // where it stands, how long its cables are, where the coins are hit
+  let [stand, trail, mid] = WIDE;
+  const coin = (i, t) => { const s = t - thrown[i], all = SHOT - thrown[i]; return [stand + 0.34, 0.1].map((from, j) => { const g = j ? FALL : 0; return from + (mid[i][j] - from + g * all * all / 2) / all * s - g * s * s / 2; }); };
   const kick = (t) => (t < SHOT ? 0 : Math.exp(-(t - SHOT) * 5) * Math.min(1, (t - SHOT) / 0.05)); // of the shot
   const acts = (time) => {
     const t = ((time % LOOP) + LOOP) % LOOP, back = kick(t), bob = Math.sin(time * TAU / LOOP), throws = thrown.reduce((sum, at) => sum + Math.exp(-(((t - at) / 0.085) ** 2)), 0), aim = ease((t - 0.75) / 0.5) * (1 - ease((t - 2.5) / 0.7));
-    const x = -0.48 - back * 0.05, y = -0.1 + bob * 0.02, lean = -0.08 - back * 0.14 + 0.03 * bob;
+    const x = stand - back * 0.05, y = -0.1 + bob * 0.02, lean = -0.08 - back * 0.14 + 0.03 * bob;
     const torso = rises(lean, x, y, 0, 0, 0.18 - 0.3 * aim), top = end(torso, 0.27), head = rises(0.02 - 0.12 * aim + lean * 0.3, top[0] + 0.015, top[1] + 0.02);
     const shoulder = (z) => [top[0] + z * torso[8], top[1] - 0.035, z], raise = mix(40, 118, aim) * DEG + back * 0.55;
     const gunArm = hangs(raise, ...shoulder(0.14), 0.05), gunFore = hangs(raise + mix(50, 3, aim) * DEG + back * 0.35, ...end(gunArm, 0.17), -0.25), gun = hangs(raise + mix(48, 1, aim) * DEG + back * 0.75, ...end(gunFore, 0.19));
@@ -415,14 +365,14 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
   }
   const FRAME = fighter.many, COIN = FRAME, RAY = COIN + COINS * EDGE, SPARK = RAY + BEAM, CABLE = SPARK + SPARKS, STREAK = CABLE + WIRE * KNOTS, ALL = STREAK + PAST;
   const ultrakill = {
-    make: () => build([
-      [62, fighter.dust(0.0085)],
-      [7, () => near(COIN + upTo(COINS * EDGE), 0.007, 1, 1.9, 0.2, true)],
+    make: () => whole(build([
+      [62, called('Ultrakill', fighter.dust(0.0085))],
+      [7, called('Ultrakill', () => near(COIN + upTo(COINS * EDGE), 0.007, 1, 1.9, 0.2, true))],
       [12, () => near(RAY + upTo(BEAM), 0.008, 1, 1.9, 0.25, true)],
       [3, () => near(SPARK + upTo(SPARKS), 0.006, 0.9, 1.7, 0.2, true)],
       [6, () => { const i = upTo(WIRE * KNOTS), k = i % KNOTS / KNOTS; near(CABLE + i, 0.008 * (1.3 - k), 0.7 - k * 0.5, 1.2 - k * 0.7, 0.12); }],
       [4, () => dot(fuzz() * 0.013, fuzz() * 0.002, 0, 0.7, 0.65, 0.05, 5 + 10 * (STREAK + upTo(PAST)))],
-    ], 0.09),
+    ], 0.09), 'Ultrakill'),
     step(dt, still, time) {
       if (still) time = SHOT + 0.1; // just as it hits
       const t = time % LOOP, bones = ahead(acts, time, still), b = acts(time), muzzle = end(b.slice(36, 45), 0.26).map((v, i) => v + (i === 0 ? b[36] * 0.034 : i === 1 ? b[37] * 0.034 : 0));
@@ -441,12 +391,12 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
       for (let i = 0; i < SPARKS; i++) { const from = i % 4, s = t - SHOT - from * 0.02, a = i * 2.4, v = 0.3 + (i * 7 % 19) / 19 * 1.1, [x, y] = path[from]; at(SPARK + i, s > 0 && s < 0.45 + v * 0.25 ? x + Math.cos(a) * v * s : GONE, y + Math.sin(a) * v * s - s * s * 1.2, Math.sin(i) * v * s * 0.6); }
       for (let w = 0; w < WIRE; w++) for (let j = 0; j < KNOTS; j++) { // cables stream from its back
         const k = j / KNOTS, wave = Math.sin(time * 5.2 - k * 7 + w * 1.7) * 0.075 * k, [x, y] = [b[4] + b[2] * (0.1 + w * 0.035) - b[0] * 0.07, b[5] + b[3] * (0.1 + w * 0.035) - b[1] * 0.07];
-        at(CABLE + w * KNOTS + j, x - k * (0.42 + w * 0.05), y + wave - k * k * 0.1 + k * (w - 2) * 0.055, (w - 2) * 0.03 + Math.cos(time * 3.7 - k * 5 + w) * 0.06 * k);
+        at(CABLE + w * KNOTS + j, x - k * (0.42 + w * 0.05) * trail, y + wave - k * k * 0.1 + k * (w - 2) * 0.055, (w - 2) * 0.03 + Math.cos(time * 3.7 - k * 5 + w) * 0.06 * k);
       }
       for (let i = 0; i < PAST; i++) { const g = rush[i % rush.length], k = Math.floor(i / rush.length) / (PAST / rush.length); at(STREAK + i, ((g.u - time * g.pace * 0.8) % 3 + 3) % 3 - 1.5 + k * g.long, g.y * 1.1 - 0.35, g.z); }
       send(ALL);
     },
-    reach: [1.16, 0.76, 0.76],
+    reach(room) { const s = slim(room); [stand, trail, mid] = s ? SLIM : WIDE; return s ? [0.8, 0.84, 0.74] : [1.16, 0.76, 0.76]; },
     turn: sway(0.06, -0.3, 0.22, 0.28),
   };
 
@@ -751,7 +701,7 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
   const tricolour = flag(1.8, 1.2, 2 / 3, (g, W, H) => [1, 2, 3].forEach((c, i) => { g.fillStyle = colour(c); g.fillRect(0, H * i / 3, W, H / 3 + 1); }));
 
   return {
-    sine, adder, dna, flask, atom, dovetail, books, runner: haste, gunslinger: ultrakill,
+    sine, adder, dna, flask, atom, dovetail, runner: haste, gunslinger: ultrakill,
     tiles, seashell, fish, kitty, orbit, clock, projects, research, 'union-jack': unionJack, tricolour,
   };
 });

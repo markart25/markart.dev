@@ -1204,40 +1204,6 @@ window.DustShapes = (() => {
         [6, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()); dot(Math.cos(a) * r * 1.15, -0.56, Math.sin(a) * r * 0.75 - 0.1, 0.1, 0.3); }],
       ]);
     },
-    // a shelf of books, one of them leaning
-    '/shelf/'() {
-      // what is on the page itself, each with its title on the spine: [thick, tall, deep] by kind
-      const SIZES = { book: [0.44, 1.14, 0.66], manga: [0.3, 0.9, 0.5] }, sizeOf = (it) => SIZES[it.kind] || [0.27, 0.96, 0.62];
-      const wide = shelf.reduce((sum, it) => sum + sizeOf(it)[0] + 0.035, 0), k = Math.min(1.12, 1.66 / wide), lean = wide * k < 1.62 && shelf.length > 1 ? 0.17 : 0;
-      let x = -wide * k / 2 - lean * 0.45;
-      const things = shelf.map((it, i) => {
-        const [thick, h, d] = sizeOf(it), w = thick * k, words = it.title.split(' '), at = x + w / 2;
-        const letters = ink(h * 0.86, w, (g, W, H) => {
-          g.textAlign = 'center';
-          g.font = '700 100px Onest';
-          // on as many lines as let the letters be biggest
-          let px = 0, lines;
-          for (let most = 1; most <= it.title.length; most++) {
-            const ls = words.reduce((all, w) => { const last = all.length - 1; if (last >= 0 && `${all[last]} ${w}`.length <= most) all[last] += ` ${w}`; else all.push(w); return all; }, []);
-            const fits = Math.min(...ls.map((l) => W / g.measureText(l).width), (H * 0.86) / ls.length / 95) * 100;
-            if (fits > px) { px = fits; lines = ls; }
-          }
-          g.font = `700 ${px}px Onest`;
-          lines.forEach((l, n) => { g.fillStyle = tint(0, 1); g.fillText(l, W / 2, H / 2 + (n - (lines.length - 1) / 2) * px * 1.02); });
-        }, 1100);
-        x += w + 0.035 * k;
-        const after = shelf[i + 1] ? sizeOf(shelf[i + 1])[1] : 0; // how much of its right side the next one hides
-        return { ...it, w, h, d, at, letters, after, colour: [0.55, 0.95, 0.25, 0.75][i % 4], tip: i === shelf.length - 1 ? lean : 0 };
-      });
-      const put = (t, p, ...rest) => { const q = t.tip ? roll(p, t.tip) : p; piece = named(t.title); dot(q[0] + t.at + t.tip * 0.62, q[1] - 0.52 + t.tip * 0.02, q[2], ...rest); };
-      const shape = build([
-        ...things.map((t) => [40 / things.length * (t.w * t.h / 0.35) ** 0.5, () => { const [u, v] = t.letters(); put(t, [v, t.h / 2 - u, t.d / 2 + 0.012], t.colour, 1.7, 0.12); }]), // read from the top down
-        ...things.map((t) => [40 / things.length, () => { const p = shown(t.w, t.h, t.d, 0.45), top = p[1] === t.h / 2; if (p[0] === t.w / 2 && !top && p[1] + t.h / 2 < t.after) { p[0] = between(-p[0], p[0]); p[2] = t.d / 2; } put(t, [top && t.kind !== 'game' ? (Math.round(p[0] / t.w * 14) / 14 + fuzz() * 0.012) * t.w : p[0], p[1] + t.h / 2, p[2]], t.colour, top ? 1.1 : p[2] === t.d / 2 ? 0.75 : 0.5, 0.05); }]), // the pages show on top of a book
-        [15, () => { const p = shown(1.94, 0.07, 0.8, 0.7); if (p[2] < 0.3 && Math.abs(p[0]) < wide * k / 2) { p[1] = between(-0.035, 0.035); p[2] = 0.4; } dot(p[0], p[1] - 0.555, p[2], 0.3, 0.85, 0.05); }],
-      ]);
-      for (const { kind } of things) group(shape, kind, things.filter((t) => t.kind === kind).map((t) => t.title)); // and by kind (book, manga, game)
-      return shape;
-    },
     // a puzzle cube, its top layer turning. A piece of it for each solution on the page: eight round
     // the middle layer, then the bottom one, then the top
     '/solutions/'() {
@@ -1373,7 +1339,8 @@ window.DustShapes = (() => {
     beads: ['/markart-dev/'],
     contact: ['letter', 'envelope'],
     year: ['activity', '/stats/', 'lifetime'],
-    things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
+    shelf: ['/shelf/', 'books', 'rust-book', 'chainsaw-man'],
+    things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],
     terminal: ['snake', 'figlet', 'heap'],
@@ -1394,6 +1361,12 @@ window.DustShapes = (() => {
     for (const part of parts) if (!names.has(part)) names.set(part, names.size + 1);
     names.set(name, parts.map((part) => names.get(part)));
   }
+  // the whole of a shape has this name: pointing at it marks the line about it, but it isn't lit, as there is nothing to tell it from
+  function whole(shape, name) {
+    const { names } = shape, get = names.get.bind(names);
+    names.get = (part) => (part === name && !shape.more ? [] : get(part));
+    return shape;
+  }
 
   return {
     N,
@@ -1402,7 +1375,7 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, rnd: () => rnd(), sun, land: () => land, doing: () => doing }, // for those files
+    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders } = what); },

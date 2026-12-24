@@ -25,11 +25,13 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **It works the other way round too** (`linesAt` in `dust/dust.js`). Point at a part of the shape and the lines with its name in `data-dust` are marked (`.is-told`), those that name the fewest things; click it (or tap it, on a phone) and the page goes to the first of them. On the pages in elsewhere it goes there by itself once the pointer stays on the part (`goTo`), unless they are in plain view or you are typing. So a part gets a name when something on the page is about it, and the text says which. In projects and research it marks the numbers beside the shape of the one you chose, and a click opens its page. In activity and on `/stats/` a block of a tower says which commit it is and gets a ring, and what counts it is marked: the day's square, its hour, its repo. A click opens the day at that commit, or goes to the repo.
 - **The globe in the about section can be turned** (`dust/globe.js`). The place you take hold of stays under the pointer, it runs on when you let go and comes back after a while; a click brings a place to the middle. Point at it and it holds still and says what time it is there: in the UK, at both ends of Russia (it has eleven time zones, and the page doesn't say where in it), and anywhere else by the sun, as that is all the globe itself knows.
 - **The terminal's answers are in the dust** (`showNow` in `term.js`). The first of these that is there: what the line at the prompt will show, what the last answer is about, what `dust`, `plot`, `figlet` or a game made of it. A name in the answer shows its thing while you point at it, and a thing in the dust marks its name and opens it. Snake has the whole window: the words step back until it is over.
+- **A name for the whole of a shape** (`whole` in `dust/shapes.js`), like a book from the shelf, marks its line but lights nothing up, as there is nothing to tell it from.
 - **A finger taps instead.** Where the shape has scrolled away on a phone, a strip of it comes to the line you tapped, and goes when you scroll on.
 - **On a phone it has weight** (`feel` in `dust/dust.js`). Turn the phone and the shape stays behind for a moment, move or tip it and the dots lag, shake it and the shape comes apart until you hold still (and on `/dice-bot/` the die rolls). Android hands a page these numbers without a question, but only over https or on localhost. An iPhone asks first, and this site never makes it ask, so there the dust just doesn't feel anything. Nothing is kept or sent, the sensors are only on while the dust is in view, and reduced motion leaves them off.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
 - **What only makes sense with the dust** has the class `for-dust`, a sentence about it or a thing to try with it: without WebGL or JavaScript it is left out.
 - **What you point at, the dust turns into**, on every page (`become` in `dust/dust.js`). `data-shape` on anything names the shape: a logo, the books, the time on a clock; several take turns. A link to another page needs nothing, it shows that page, and one to a tool's list shows its ring. It waits 110 ms, or 260 on something among words, so crossing a list changes nothing, and when the pointer leaves, what belongs there comes back, also a plot or a hand of cards. Tab does the same, and on a phone a tap, unless what you tap does something of its own. What moves there moves by itself, and holds still with reduced motion.
+- **On `/shelf/` you can take things down** (`dust/shelf.js`). What a line shows stays while the pointer is on the line or in the dust, and a click on a spine takes that one off the shelf. A click on a book turns its page, Chainsaw Man from right to left, and one beside it puts it back. On a phone it is a tap, or a swipe. The Rust in the book is real code.
 - **A part comes before a page.** Pointing at a link with `data-dust` lights that part if it is in the shape that is there, and otherwise in the shape of the page it goes to, like the MacBook on `/uses/`. `data-shape=""` keeps a link from turning into its page.
 
 What a script can ask for:
@@ -50,7 +52,7 @@ Prefer this to made-up detail. The shapes that read their page's HTML are in `RE
 
 From the page:
 
-- shelf: the titles on it
+- shelf: the titles on it, and what you point at comes forward
 - now: a layer of sand for each thing on it
 - solutions: a piece of the cube for each
 - agent-debate: a strand for each statement in the debate
