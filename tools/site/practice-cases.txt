@@ -1759,7 +1759,9 @@ echo $(( z++ + ++z )) $z
 [[ abc == "a*" ]] || echo nomatch
 [[ abc =~ ^a(b|x)c$ ]] && echo re ${BASH_REMATCH[1]}
 
-set -x; export a=1 b=2; readonly c=3; declare d=4; export a; export -n a; typeset e=5; let f=2; g[1]=x; h=(1 "2 3"); i+=x; unset a; j=1 k=2; echo hi >&2 2>/dev/null; cd /; : $j; true && false || echo z; (echo sub); { echo grp; }; echo a | cat; ! true
+set -x; export a=1 b=2; readonly c=3; declare d=4; export a; export -n a; typeset e=5; let f=2; g[1]=x; h=(1 "2 3"); i+=x; unset a; j=1 k=2; echo hi >&2 2>/dev/null; cd /; : $j; true && false || echo z; (echo sub); { echo grp; }; ! true
+
+{ set -x; echo a | cat; } 2>&1 | sort
 
 set -x; [[ a == a* && b != c ]]; [[ ! -d x ]]; [[ x ]]; [[ 3 -lt 4 || 1 ]]; [[ "a b" == "a b" ]]; [[ abc =~ b(c) ]]; [[ -z "" ]]; [[ (a < b) ]]
 
