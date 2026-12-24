@@ -1147,29 +1147,6 @@ window.DustShapes = (() => {
       ]);
     },
     /* ---------- the pages under elsewhere/ ---------- */
-    // an hourglass: the sand on top runs through the neck onto the heap. It lies in layers, one for each
-    // thing on the page, in the same order and colours
-    '/now/'() {
-      // today: how much of the UK's day has run through
-      const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).split(':').map(Number), gone = (h * 60 + m) / 1440;
-      const above = 0.05 + 0.6 * (1 - gone), below = 0.07 + 0.52 * gone;
-      const radius = (y) => 0.05 + 0.5 * Math.pow(Math.min(1, Math.abs(y) / 0.78), 0.72);
-      const round = (y, r) => { const a = rnd() * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
-      const n = doing.length || 1, sand = (up, at) => () => { // k: how far from its tip, 1 where it is widest
-        const t = Math.sqrt(rnd()) * n, i = Math.floor(t), k = (i + 0.12 + (t - i) * 0.76) / n, one = up ? n - 1 - i : i, [y, r] = at(k);
-        if (doing[one]) piece = named(doing[one]);
-        dot(...round(y, r * (rnd() < 0.6 ? 1 : Math.sqrt(rnd()))), (one + 1) % 5 / 4, 0.9, 0.1);
-      };
-      return build([
-        [30, () => { const y = between(-0.8, 0.8); dot(...round(y, radius(y)), 0.35 + y * 0.2, 0.62, 0.05); }],
-        [16, () => dot(...round(side() * between(0.8, 0.9), Math.sqrt(between(0.55, 1)) * 0.64), 0.6, 1.1, 0.1)],
-        [10, () => { const k = upTo(3) / 3 * TAU; dot(Math.cos(k) * 0.6 + fuzz() * 0.02, between(-0.8, 0.8), Math.sin(k) * 0.6 + fuzz() * 0.02, 0.5, 1, 0.1); }],
-        [6 + 26 * (1 - gone), sand(true, (k) => [above * k, radius(above * k) * 0.92])],
-        [6 + 26 * gone, sand(false, (k) => [below * (1 - k) - 0.78, k * 0.5])],
-        [3, () => dot(fuzz() * 0.016, between(below - 0.8, 0.05), fuzz() * 0.016, 1, 1.7, 0.2)],
-        [5, () => dot(...round(fuzz() * 0.02, between(1, 1.25)), rnd(), 0.6, 0.1, 3)],
-      ]);
-    },
     // the desktop that list adds up to: a bar, a terminal with the wallpaper showing through it, and in front a notification and a launcher
     '/uses/'() {
       const NAMES = ['prompt', 'bar', 'notification', 'launcher'], hill = (x) => 0.07 * Math.cos(x * 4) + 0.025 * Math.sin(x * 9) - 0.46;
@@ -1418,6 +1395,7 @@ window.DustShapes = (() => {
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],
     terminal: ['snake', 'figlet', 'heap'],
+    now: ['/now/'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 
@@ -1442,7 +1420,7 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, rnd: () => rnd(), sun, land: () => land }, // for those files
+    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, rnd: () => rnd(), sun, land: () => land, doing: () => doing }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders } = what); },

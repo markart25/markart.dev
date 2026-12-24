@@ -72,7 +72,7 @@ From the project or the world:
 
 - activity and stats: a tower for each day in `/contributions.json`
 - globes: day and night where they are now. Nothing goes round one as a line: no ring, no orbit
-- now: how much of today is left
+- now: how much of today is left, in sand that really runs (`dust/now.js`). Click the glass or drag it upside down and it turns over, then it runs until it shows the time again. At midnight it turns over for the new day
 - labscreen, mste, markdots: their real screens
 - glare, pico-adblocker: the eye and the LED keep the timings from their source
 - unixporn-dots: the picture I submitted; pointing at the merge hangs it in its place

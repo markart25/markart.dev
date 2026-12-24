@@ -199,7 +199,7 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  22       shared JS files
+  23       shared JS files
   ~179 KB  home page JS, gzipped
   2        self-hosted font families
 

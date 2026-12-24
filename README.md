@@ -103,6 +103,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/tools.js         # what was made with a tool, going round its logo
 ├── dust/gear.js          # a drone and an ESP32 board, measured in mm
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
+├── dust/now.js           # the hourglass on /now/, and its sand
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications

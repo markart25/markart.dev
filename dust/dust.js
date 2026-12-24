@@ -326,7 +326,7 @@
   const SOLID = { surface: 1, '/handheld-gps/': 1, '/tennis/': 2, '/dice-bot/': 3, '/solutions/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15, '/stats/': 0.15 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
@@ -743,6 +743,7 @@
     felt = usual = null;
     turning = moving = NONE;
   }
+  Object.assign(window.DustShapes.kit, { turned: () => [yaw, pitch], felt: () => felt }); // for a shape that has weight in it (now.js): how far you have turned it, and which way is down for a phone
 
   /* ------------------------------------------------------------------
      Lighting up a part of the shape: point at anything with data-dust="name
@@ -1090,7 +1091,6 @@
     '/research/scaling-laws/': sway(0.2, -0.3, 0.26, 0.22),
     '/research/p-vs-np/': (t) => mul(rx(0.3), ry(t * 0.18)),
     '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
-    '/now/': (t) => mul(rx(0.16), ry(t * 0.2)),
     '/devices/': sway(0.24, -0.3, 0.28, 0.2),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
     '/solutions/': () => mul(rx(0.52), ry(cube)),

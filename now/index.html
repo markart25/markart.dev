@@ -89,15 +89,17 @@
                  School, Reading, Playing, Building, Writing…
                - "updated …", just above, is <span class="now-stamp">: change it by hand
                  when you make real changes.
-               - The hourglass follows by itself: a layer of sand for each, named by its <h2>. -->
+               - The hourglass follows by itself: a layer of sand for each, named by its <h2>.
+               - data-shape is what the dust turns into while a heading or a word is pointed
+                 at. Without one the layer still lights up. README.md says what there is. -->
 
           <div class="now-lane">
 
             <div class="now-item">
               <span class="now-tag">Studying</span>
-              <h2>Rust, properly this time</h2>
+              <h2 data-shape="rust">Rust, properly this time</h2>
               <p>
-                Working through <em>The Rust Programming Language</em> end-to-end
+                Working through <em data-shape="books" data-dust="rust-book">The Rust Programming Language</em> end-to-end
                 instead of bouncing between tutorials.
                 <a href="/blackjack-rust/">blackjack-rust</a> was my first bigger
                 Rust project; the next thing I write in it will be less panicky
@@ -107,28 +109,28 @@
 
             <div class="now-item">
               <span class="now-tag">School</span>
-              <h2>GCSE year — maths, CS, triple science, DT</h2>
+              <h2 data-shape="sine adder dna flask atom dovetail">GCSE year — <span data-shape="sine">maths</span>, <span data-shape="adder">CS</span>, <span data-shape="dna flask atom">triple science</span>, <span data-shape="dovetail">DT</span></h2>
               <p>
-                In the middle of GCSEs. Plan is double maths, physics and CS at
+                In the middle of GCSEs. Plan is <span data-shape="sine">double maths</span>, <span data-shape="atom">physics</span> and <span data-shape="adder">CS</span> at
                 <span class="nw">A-level</span>, then something in that direction after. More in the
-                <a href="/#about">about section</a>.
+                <a href="/#about" data-shape="about">about section</a>.
               </p>
             </div>
 
             <div class="now-item">
               <span class="now-tag"><a href="/shelf/#reading" data-dust="book manga">Reading</a></span>
-              <h2><em>The Rust Programming Language</em> &amp; <em>Chainsaw Man</em></h2>
+              <h2 data-shape="books"><em data-dust="rust-book">The Rust Programming Language</em> &amp; <em data-dust="chainsaw-man">Chainsaw Man</em></h2>
               <p>
-                One is for the Rust push above. The other is because I like it.
+                <span data-shape="books" data-dust="rust-book">One</span> is for the Rust push above. <span data-shape="books" data-dust="chainsaw-man">The other</span> is because I like it.
               </p>
             </div>
 
             <div class="now-item">
               <span class="now-tag"><a href="/shelf/#playing" data-dust="game">Playing</a></span>
-              <h2>Ultrakill and Haste</h2>
+              <h2 data-shape="gunslinger runner"><span data-shape="gunslinger">Ultrakill</span> and <span data-shape="runner">Haste</span></h2>
               <p>
-                Both fast, both honest about being fast. Haste has the most
-                satisfying running system I’ve ever felt in a game.
+                Both fast, both honest about being fast. <span data-shape="runner">Haste has the most
+                satisfying running system I’ve ever felt in a game.</span>
               </p>
             </div>
 

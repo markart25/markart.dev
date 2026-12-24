@@ -604,6 +604,7 @@
         const li = document.createElement('li'), a = document.createElement('a');
         a.href = `#${h.id}`;
         a.textContent = h.textContent;
+        if (h.dataset.shape) a.dataset.shape = h.dataset.shape; // the dust answers it like the heading
         li.append(a);
         ol.append(li);
       });
