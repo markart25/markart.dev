@@ -43,8 +43,9 @@ The dust
     page and the dust shows you that one first.
 
   Shapes you can push around (move the pointer · drag)
-    The pointer pushes the dots aside and dragging turns the shape. The eye
-    on glare [7] watches the pointer instead, and blinks.
+    The pointer pushes the dots aside and dragging turns the shape. On an
+    Android phone, turning, tipping or shaking it moves them too. The eye on
+    glare [7] watches the pointer instead, and blinks.
 
   Shapes that mean something (about · activity · vibe)
     The towers on the activity section [8] are my GitHub contributions over
@@ -55,18 +56,20 @@ The dust
     agent-debate [12] is one of the arguments in the debate, and
     prompt-expander [13] has a dash for every word of its prompt.
 
-  Shapes the demos draw (research)
+  Shapes the demos draw (research · learn-linux)
     The tree on P vs NP [14] is a search the solver has just made. The
     galaxy on n-body [15] turns into the bodies in the simulation, and the
-    funnel on Shannon [16] narrows by as much as your text compresses.
+    funnel on Shannon [16] narrows by as much as your text compresses. The
+    tree on learn-linux [17] is the disk of a practice shell, and mkdir
+    grows it a branch.
 
   Shapes that answer the page (activity · stats · devices · wallpapers)
-    Point at a day on the graph and its tower lights up. On stats [17] a bar
-    lights up every day it counts, and wallpapers [18] shows the one you
-    point at. On devices [19] the machine you point at lights up, the
+    Point at a day on the graph and its tower lights up. On stats [18] a bar
+    lights up every day it counts, and wallpapers [19] shows the one you
+    point at. On devices [20] the machine you point at lights up, the
     services on home server [3] light up on its screen, and a time you type
-    on vibe [9] is marked on the clock. Roll on dice-bot [20] and the die
-    lands on the same number. Type a domain on pico-adblocker [21] and it
+    on vibe [9] is marked on the clock. Roll on dice-bot [21] and the die
+    lands on the same number. Type a domain on pico-adblocker [22] and it
     falls onto the board, which stops it or lets it through.
 
   Only the dust (press f)
@@ -222,7 +225,7 @@ Design decisions
 
   The “no analytics” line is a choice, not an accident. I’d rather have a
   slow page than a page that quietly phones home. If someone wants to tell
-  me they liked a project, the contact section [22] has my email.
+  me they liked a project, the contact section [23] has my email.
 
 Why vanilla
 -----------
@@ -279,11 +282,12 @@ links
   [14] https://markart.dev/research/p-vs-np/
   [15] https://markart.dev/research/nbody/
   [16] https://markart.dev/research/shannon-entropy/
-  [17] https://markart.dev/stats/
-  [18] https://markart.dev/wallpapers/
-  [19] https://markart.dev/devices/
-  [20] https://markart.dev/dice-bot/
-  [21] https://markart.dev/pico-adblocker/
-  [22] https://markart.dev/#contact
+  [17] https://markart.dev/resources/learn-linux/#practice
+  [18] https://markart.dev/stats/
+  [19] https://markart.dev/wallpapers/
+  [20] https://markart.dev/devices/
+  [21] https://markart.dev/dice-bot/
+  [22] https://markart.dev/pico-adblocker/
+  [23] https://markart.dev/#contact
 
   the front page:  curl markart.dev

@@ -2023,3 +2023,19 @@ for p in '[]' '[!]' '[!]]' '[]]' '[z-a]' '[a\-z]' '[\]]' '[[:nope:]x]' '[a-]' '[
 case b in ["a-c"]) echo yes;; *) echo no;; esac; case - in [a\-z]) echo yes;; *) echo no;; esac; case ']' in [\]]) echo yes;; *) echo no;; esac
 v='a[b]c-d'; echo "${v//[]]/<>}" "${v#*[[]}" "${v%%[!a-z]*}" "${v//[\]\[]/_}" "${v//[[:punct:]]}"
 touch '[]' '[a]' a; ls []; ls [a]; ls [[]*; ls *[]]
+
+date -d @1767225600 '+%c|%x|%X|%r|%p'; date -d @1767225600
+TZ=Asia/Tokyo date -d @1767225600 '+%F %T %Z %z %:z'
+TZ=America/New_York date -d @1780000000 '+%F %T %Z'
+TZ=UTC+3 date -d @0 '+%F %T %Z'
+date -d '2026-03-29 01:30'
+date -d '2026-03-28 01:30 1 day' '+%F %T %Z'
+date -d 'TZ="Europe/Paris" 2026-07-01 12:00' '+%F %T %Z'
+export TZ=Asia/Kolkata; date -d '2026-07-01 12:00' '+%s %z'
+date -d @1767225600 '+%-d|%_d|%05d|%^a|%#Z|%10Y|%%|%n|%s|%N|%3N'
+
+printf '%s-%s\n' a b c; printf '%d %i\n' 0x1f 010 "'A" '"é'; printf '%5.2f|%-8s|%08d|%+d|% d|%x|%X|%#o\n' 3.14159 ab 42 7 7 255 255 8
+printf '%q\n' 'a b' "it's" $'x\ty' '' é; printf '%b|' 'a\tb' 'x\cy' z; echo
+printf '%c%c%c\n' hello world; printf '%*d|%-*d|%.*f\n' 6 42 6 42 1 2.55; printf '\x41\102\u20ac\n'; printf '%%|%5%|\n'
+printf '%d\n' 12abc; echo $?; printf '%d\n' 99999999999999999999; echo $?; printf '%y\n' 1; echo $?; printf '%d\n' 08; printf '%(%F %H:%M)T\n' 1767225600
+printf '%e %E %g %G\n' 12345.678 0.00012 1e10 0.00001; printf '%s\n'; printf 'x\n' a b; printf -v v '%03d' 7; echo $v; printf '%s %s\n' "${v[@]}"

@@ -84,6 +84,8 @@ for (const [i, c] of cases.entries()) {
   err1.write = (s) => { err += s; };
   await sh.ready;
   sh.alias.clear();
+  await sh.run('export LC_TIME=C');
+  sh.history.length = 0;
   if (c.startsWith('#root')) sh.become(0);
   let have = '';
   for (const line of c.split('\n')) {

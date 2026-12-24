@@ -298,8 +298,20 @@ ls -lht "$dest_dir" | head -n 6
   const OPS = ['&>>', '<<<', '<<-', ';;&', '&&', '||', '&>', '>>', '<<', '>&', '<&', '>|', ';;', ';&', '|&', '&', '|', ';', '(', ')', '<', '>', '\n'];
   const REDIRECT = new Set(['&>>', '<<<', '<<-', '&>', '>>', '<<', '>&', '<&', '>|', '<', '>']);
   const DECLARES = /^(declare|typeset|local|export|readonly)$/; // these take name=( … ) as a word
-  const ESC = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', f: '\f', v: '\v', e: '\x1b', '\\': '\\', 0: '\0' };
-  const escapes = (s) => s.replace(/\\(0[0-7]{0,3}|x[\da-f]{1,2}|[\s\S])/gi, (all, c) => (/^0\d/.test(c) ? String.fromCharCode(parseInt(c, 8)) : /^x./i.test(c) ? String.fromCharCode(parseInt(c.slice(1), 16)) : ESC[c] ?? all));
+  const ESC = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', f: '\f', v: '\v', e: '\x1b', E: '\x1b', '\\': '\\' };
+  const UTF = new TextDecoder(), utf = (s) => new TextEncoder().encode(s), whole8 = (s) => (/[\udc80-\udcff]/.test(s) ? s.replace(/[\udc80-\udcff]+/gu, (m) => UTF.decode(Uint8Array.from(m, (c) => c.charCodeAt(0) & 255))) : s); // \xc3\xa9 is one é: bytes above 127 are half characters until here
+  const END = '\uffff', upTo = (s) => { const i = s.indexOf(END); return i < 0 ? [s, false] : [s.slice(0, i), true]; }; // \c: nothing after it is printed
+  // The codes with a backslash. Which ones there are depends on who reads them. how: echo -e, the b of printf (%b), its format, quote ($'…'), tr or awk. odd: hears of one that isn't any
+  const escapes = (s, how = 'echo', odd) => whole8(s.replace(/\\([0-7]{1,4}|x[\da-fA-F]{1,2}|u[\da-fA-F]{1,4}|U[\da-fA-F]{1,8}|c[^\\]|[\s\S])/g, (all, c) => {
+    const byte = (n) => String.fromCharCode((n &= 255) < 128 ? n : 0xdc00 + n), k = c[0], bare = how === 'tr' || how === 'awk';
+    if (/[0-7]/.test(k)) { if (how === 'echo' && k !== '0') return all; const n = k === '0' && (how === 'echo' || how === 'b') ? 4 : 3; return byte(parseInt(c.slice(0, n), 8)) + c.slice(n); }
+    if (k === 'c' && !bare) return how === 'echo' || how === 'b' ? END : how === 'quote' && c[1] ? String.fromCharCode(c.charCodeAt(1) & 31) : all;
+    if (c.length > 1) return how === 'tr' || (how === 'awk' && k === 'U') ? c : k === 'x' ? byte(parseInt(c.slice(1), 16)) : String.fromCodePoint(Math.min(0x10ffff, parseInt(c.slice(1), 16)));
+    if (ESC[k] && !(bare && /e/i.test(k))) return ESC[k];
+    if (/["'?]/.test(k) && (how === 'format' || how === 'quote' || (how === 'awk' && k === '"'))) return k;
+    odd?.(k);
+    return bare ? c : all;
+  }));
   function closing(src, i) { // where the ) is that belongs to a (
     const comment = (k) => src[k] === '#' && /[\s;(]/.test(src[k - 1] || ' '), begun = i;
     let cases = 0; // the ) of a case in it is not the one
@@ -332,7 +344,7 @@ ls -lht "$dest_dir" | head -n 6
       push('$', src.slice(i + 2, e), q);
       return e + 1;
     }
-    if (src[i + 1] === "'" && !q) { let e = i + 2; while (e < src.length && src[e] !== "'") e += src[e] === '\\' ? 2 : 1; if (e >= src.length) throw new More("'"); push('t', escapes(src.slice(i + 2, e)).replace(/\\'/g, "'"), true); return e + 1; }
+    if (src[i + 1] === "'" && !q) { let e = i + 2; while (e < src.length && src[e] !== "'") e += src[e] === '\\' ? 2 : 1; if (e >= src.length) throw new More("'"); push('t', escapes(src.slice(i + 2, e), 'quote'), true); return e + 1; }
     if (src[i + 1] === '"' && !q) return i + 1; // $"…" is for translations
     const name = src.slice(i + 1).match(/^([A-Za-z_]\w*|[?$!#@*\d-])/);
     if (name) push('$', name[0], q); else push('t', '$', q);
@@ -1743,14 +1755,24 @@ ls -lht "$dest_dir" | head -n 6
       args = [...args];
       let raw = true, end = '\n';
       for (; /^-[neE]+$/.test(args[0] || ''); args.shift()) { if (args[0].includes('n')) end = ''; if (/e[^E]*$/.test(args[0])) raw = false; }
-      const text = args.join(' '), stop = raw ? -1 : text.search(/\\c/);
-      io.out(raw ? text + end : stop < 0 ? escapes(text) + end : escapes(text.slice(0, stop)));
+      const text = args.join(' '), [said, stop] = raw ? [text] : upTo(escapes(text));
+      io.out(stop ? said : said + end);
     },
     printf(io, args) {
-      const to = args[0] === '-v' ? args[1] : null, [f, ...rest] = to ? args.slice(2) : args[0] === '--' ? args.slice(1) : args;
-      if (f == null) throw new Usage('printf: usage: printf [-v var] format [arguments]\n', 2);
-      const text = format(escapes(f), rest, true, (v) => io.err(`${v}: invalid number`));
-      if (to) assign(to, text); else io.out(text);
+      const usage = 'printf: usage: printf [-v var] format [arguments]\n';
+      let to = null;
+      args = [...args];
+      if (args[0]?.startsWith('-v')) {
+        to = args[0].slice(2) || args[1];
+        args.splice(0, args[0].length > 2 ? 1 : 2);
+        if (to == null) { io.err('-v: option requires an argument'); throw new Usage(usage, 2); }
+        if (!/^[A-Za-z_]\w*(\[\d+\])?$/.test(to)) { io.err(`\`${to}': not a valid identifier`); return 2; }
+      }
+      if (args[0] === '--') args.shift(); else if (/^-./.test(args[0] || '')) { io.err(`${args[0].slice(0, 2)}: invalid option`); throw new Usage(usage, 2); }
+      if (!args.length) throw new Usage(usage, 2);
+      const text = printed(io, args[0], args.slice(1), to == null), [, name, at] = to?.match(/^(\w+)(?:\[(\d+)\])?/) || [];
+      if (name) assign(name, text, at && +at); else io.out(text);
+      return undefined;
     },
     declare(io, args, only = '') { // and typeset, local, export and readonly, which are the same with something added
       const o = new Set(only), rest = [...args];
@@ -2108,30 +2130,126 @@ ls -lht "$dest_dir" | head -n 6
     if (/^-(eq|ne|lt|le|gt|ge)$/.test(op)) { for (const v of [x, y]) if (!/^\s*[-+]?\d+\s*$/.test(v)) no(`${v}: integer expected`); } else if (!/^(=|==|!=|<|>)$/.test(op)) no(`${op}: binary operator expected`);
     return { '=': x === y, '==': x === y, '<': x < y, '>': x > y, '!=': x !== y, '-eq': +x === +y, '-ne': +x !== +y, '-lt': +x < +y, '-le': +x <= +y, '-gt': +x > +y, '-ge': +x >= +y }[op] ?? false;
   }
-  function format(f, args, round, bad) { // printf's, and awk's. round: as often as there is something left to fill in. bad: hears of what is no number
-    args = [...args];
-    const once = () => f.replace(/%(%|([-+ 0#]*)(\*|\d+)?(?:\.(\*|\d+))?([diouxXeEfgGcsb]))/g, (all, c, flags, w, p, k) => {
-      if (c === '%') return '%';
-      if (w === '*') w = args.shift();
-      if (p === '*') p = args.shift();
-      const v = args.shift();
-      let s;
-      if (k === 's' || k === 'b' || k === 'c') { s = String(v ?? ''); if (k === 'b') s = escapes(s); if (k === 'c') s = typeof v === 'number' ? String.fromCharCode(v) : s.slice(0, 1); else if (p != null) s = s.slice(0, p); } else {
-        if (bad && v && !/^\s*([-+]?(0x[\da-f]+|\d+(\.\d*)?(e[-+]?\d+)?|\.\d+)|['"].*)$/is.test(v)) bad(v);
-        const x = typeof v === 'number' ? v : /^['"]/.test(v || '') && bad ? v.codePointAt(1) || 0 : /^\s*0x/i.test(v || '') ? parseInt(v, 16) : parseFloat(v) || 0, a = Math.abs(x);
-        s = /[di]/.test(k) ? String(Math.trunc(a)) : k === 'u' ? String(Math.trunc(a)) : k === 'o' ? Math.trunc(a).toString(8) : /x/i.test(k) ? Math.trunc(a).toString(16) : /f/i.test(k) ? a.toFixed(p ?? 6) : /e/i.test(k) ? a.toExponential(p ?? 6).replace(/e([-+])(\d)$/, 'e$10$2') : general(a, p === '0' ? 1 : +(p ?? 6));
-        if (/[XEG]/.test(k)) s = s.toUpperCase();
-        if (/[di]/.test(k) && p != null) s = s.padStart(p, '0');
-        const sign = x < 0 || Object.is(x, -0) ? '-' : flags.includes('+') ? '+' : flags.includes(' ') ? ' ' : '';
-        s = flags.includes('0') && !flags.includes('-') && w ? sign + s.padStart(w - sign.length, '0') : sign + s;
+  // The numbers of printf, as exactly as C has them: a value is a fraction [n, d], never below 0
+  const TEN = (n) => 10n ** BigInt(n), even = (n, d) => { const q = n / d, r = 2n * (n % d); return r > d || (r === d && q & 1n) ? q + 1n : q; }; // a half goes to the even side
+  const after = ([n, d], p) => { const s = String(even(n * TEN(p), d)).padStart(p + 1, '0'); return [s.slice(0, s.length - p), s.slice(s.length - p)]; }; // what is before the point, and p digits after it
+  const leading = ([n, d], p) => { // its first p + 1 digits, and the power of ten of the first of them
+    if (!n) return ['0'.repeat(p + 1), 0];
+    let x = String(n).length - String(d).length;
+    if (x >= 0 ? n < d * TEN(x) : n * TEN(-x) < d) x--;
+    const s = String(p >= x ? even(n * TEN(p - x), d) : even(n, d * TEN(x - p)));
+    return s.length > p + 1 ? [s.slice(0, -1), x + 1] : [s, x];
+  };
+  const fraction = (x) => { let d = 1n; while (x % 1) { x *= 2; d *= 2n; } return [BigInt(x), d]; };
+  const nearest = (digits, dot, e) => { // the nearest number bash can count with, which has 64 bits. null: too big for it
+    const x = e - dot.length, size = (v) => v.toString(2).length;
+    let n = BigInt(digits + dot || 0), d = 1n;
+    if (!n || x < -5200) return [0n, 1n];
+    if (x + String(n).length > 4933) return null;
+    if (x < 0) d = TEN(-x); else n *= TEN(x);
+    const at = (s) => (s < 0 ? even(n, d << BigInt(-s)) : even(n << BigInt(s), d));
+    let s = 64 - size(n) + size(d), m = at(s);
+    if (m >= 1n << 64n) m = at(--s);
+    return s < 0 ? [m << BigInt(-s), 1n] : [m, 1n << BigInt(s)];
+  };
+  // One number in one of printf's ways. v: a BigInt for d i o u x X, and for the others { minus, x: the fraction, or word: inf or nan }
+  function figure(flags, k, w, p, v) {
+    const has = (f) => flags.includes(f), low = k.toLowerCase(), thousands = (s) => (has("'") ? s.replace(/\B(?=(\d{3})+$)/g, ',') : s);
+    let zeros = has('0') && !has('-'), front = '', body, minus = false;
+    if (/[diouxX]/.test(k)) {
+      if (/[di]/.test(k)) { minus = v < 0n; body = String(minus ? -v : v); } else body = BigInt.asUintN(64, v).toString({ o: 8, u: 10 }[k] || 16);
+      if (p != null) { body = p || v ? body.padStart(p, '0') : ''; zeros = false; }
+      if (has('#')) { if (k === 'o' && body[0] !== '0') body = `0${body}`; else if (low === 'x' && v) front = '0x'; }
+      if (/[diu]/.test(k)) body = thousands(body);
+    } else if (v.word) { ({ minus, word: body } = v); zeros = false; } else {
+      const dot = (a, b) => (b || has('#') ? `${a}.${b}` : a), power = (s, e) => `${dot(s[0], s.slice(1))}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`, short = (s) => (has('#') ? s : s.replace(/0+$/, ''));
+      ({ minus } = v);
+      if (low === 'f') { const [a, b] = after(v.x, p ?? 6); body = dot(thousands(a), b); } else if (low === 'e') body = power(...leading(v.x, p ?? 6)); else {
+        const n = p === 0 ? 1 : p ?? 6, [s, e] = leading(v.x, n - 1);
+        if (e < -4 || e >= n) body = power(short(s), e); else { const [a, b] = after(v.x, n - 1 - e); body = dot(thousands(a), short(b)); }
       }
-      return flags.includes('-') ? s.padEnd(w || 0) : s.padStart(w || 0);
-    });
-    let out = once();
-    while (round && args.length && /%[^%]/.test(f)) out += once();
+    }
+    const sign = minus ? '-' : /[ouxX]/.test(k) ? '' : has('+') ? '+' : has(' ') ? ' ' : '';
+    if (k !== low) { front = front.toUpperCase(); body = body.toUpperCase(); }
+    return has('-') ? (sign + front + body).padEnd(w) : zeros ? sign + front + body.padStart(w - sign.length - front.length, '0') : (sign + front + body).padStart(w);
+  }
+  const FORMAT = /%([-+ 0#']*)(\*|\d+)?(?:(\.)(\*|-?\d+)?)?[hjlLtz]*(?:\(([^)]*)\)T|([\s\S]?))/g;
+  function outline(f, words) { // the format, cut into words and what is to be filled in
+    const all = [];
+    let at = 0;
+    for (const m of f.matchAll(FORMAT)) { all.push(words(f.slice(at, m.index)), { text: m[0], at: m.index, flags: m[1], w: m[2], p: m[3] && (m[4] || '0'), time: m[5], k: m[6] }); at = m.index + m[0].length; }
+    return [...all, words(f.slice(at))].filter((x) => x !== '');
+  }
+  const again = (s) => { // so that it can be typed again: %q
+    if (!s) return "''";
+    if (/[\x00-\x1f\x7f]/.test(s)) return `$'${s.replace(/[\x00-\x1f\x7f\\']/g, (c) => { const e = Object.keys(ESC).find((k) => ESC[k] === c && k !== 'e'); return e ? `\\${e}` : c === "'" ? "\\'" : `\\${c.charCodeAt(0).toString(8).padStart(3, '0')}`; })}'`;
+    return s.replace(/[ !"$&'()*,;<>?[\\\]^`{|}]|^[#~]/g, '\\$&').replace(/([:=])~/g, '$1\\~');
+  };
+  function printed(io, f, args, now) { // the shell's printf. It goes through the format again for as long as there is something left. now: it's for the screen, line by line
+    let out = '', i = 0;
+    const oops = (text) => { const n = out.lastIndexOf('\n') + 1; if (now && n) { io.out(whole8(out.slice(0, n))); out = out.slice(n); } io.err(text); };
+    const code = (c) => { if (/[xuU]/.test(c)) oops(`missing ${c === 'x' ? 'hex' : 'unicode'} digit for \\${c}`); }, odd = (v) => oops(`${v}: invalid ${/^0\d/.test(v) ? 'octal ' : v.startsWith('0x') ? 'hex ' : ''}number`);
+    const all = outline(f, (s) => escapes(s, 'format', code)), next = () => (i++, args[i - 1]), size = (s) => (/^[\x00-\x7f]*$/.test(s) ? s.length : bytes(s));
+    const count = (v, signed = true) => { // the number a text starts with
+      if (v == null) return 0n;
+      if (/^['"]/.test(v)) return BigInt(v.codePointAt(1) || 0);
+      const [got, sign, digits] = /^\s*([-+]?)(0[xX][\da-fA-F]+|0[0-7]*|[1-9]\d*)/.exec(v) || [''], below = sign === '-', top = signed ? (1n << 63n) - (below ? 0n : 1n) : (1n << 64n) - 1n;
+      let n = digits ? BigInt(/^0[0-7]/.test(digits) ? `0o${digits.slice(1)}` : digits) : 0n;
+      if (!got || got.length < v.length) odd(v);
+      if (n > top) { oops(`${v}: Numerical result out of range`); if (!signed) return top; n = top; }
+      return below ? -n : n;
+    };
+    const real = (v) => {
+      if (v == null) return { x: [0n, 1n] };
+      if (/^['"]/.test(v)) return { x: [BigInt(v.codePointAt(1) || 0), 1n] };
+      const [got, sign, hex, a, b = '', e = 0, word] = /^\s*([-+]?)(?:(0[xX][\da-fA-F]+)|(\d+|(?=\.\d))(?:\.(\d*))?(?:[eE]([-+]?\d+))?|(inf(?:inity)?|nan))/i.exec(v) || [''];
+      if (!got || got.length < v.length) odd(v);
+      const x = hex ? [BigInt(hex), 1n] : a == null ? [0n, 1n] : nearest(a, b, +e);
+      if (!x) oops(`${v}: Numerical result out of range`);
+      return { minus: sign === '-', x, word: word ? word.slice(0, 3).toLowerCase() : x ? '' : 'inf' };
+    };
+    do {
+      const from = i;
+      for (const one of all) {
+        if (typeof one === 'string' || one.text === '%%') { out += one.text ? '%' : one; continue; }
+        const { k, time } = one;
+        let { flags } = one, w = one.w === '*' ? Number(count(next())) : +(one.w || 0), p = one.p == null ? null : one.p === '*' ? Number(count(next())) : +one.p;
+        if (w < 0) { flags += '-'; w = -w; }
+        w = Math.min(w, 1e6);
+        p = p < 0 ? null : p && Math.min(p, 1e5);
+        const put = (s) => { // width and precision are bytes here, not characters
+          let n = size(s);
+          if (p != null && n > p) { s = n === s.length ? s.slice(0, p) : UTF.decode(utf(s).slice(0, p)); n = p; }
+          out += flags.includes('-') ? s + ' '.repeat(Math.max(0, w - n)) : ' '.repeat(Math.max(0, w - n)) + s;
+        };
+        if (time != null) { const v = count(next() ?? '-1'); put(strftime(time || '%X', v < 0n && v > -3n ? clock() : Number(v) * 1000)); } else if (k === 's') put(next() ?? ''); else if (k === 'b') { const [s, stop] = upTo(escapes(next() ?? '', 'b', code)); put(s); if (stop) return whole8(out); } else if (k === 'q' || k === 'Q') put(again(next() ?? '')); else if (k === 'c') { const s = next() || '\0'; p = null; put(s.charCodeAt(0) < 128 ? s[0] : '\ufffd'); } else if (/^[diouxXeEfFgG]$/.test(k)) { const s = figure(flags, k, w, p, /[diouxX]/.test(k) ? count(next(), /[di]/.test(k)) : real(next())); out += s; } else if (k === 'n') { const n = next(); if (n) assign(n, String(bytes(out))); } else {
+          oops(!k ? "`%': missing format character" : /[aA]/.test(k) ? `%${k}: not in this practice shell` : `\`${k}': invalid format character`);
+          return whole8(out);
+        }
+      }
+      if (i === from) break;
+    } while (i < args.length);
+    return whole8(out);
+  }
+  const endless = (v) => (Number.isNaN(v) ? '-nan' : v < 0 ? '-inf' : '+inf'), said = (v) => (typeof v !== 'number' ? v : Number.isInteger(v) ? (Math.abs(v) < 1e21 ? String(v) : String(BigInt(v))) : !Number.isFinite(v) ? endless(v) : figure('', 'g', 0, null, { minus: v < 0, x: fraction(Math.abs(v)) })); // a number as awk writes it
+  function filled(f, args) { // awk's printf: it counts characters, and a word is the number it starts with
+    let out = '', i = 0;
+    const next = (one) => { if (i >= args.length) throw new Usage(`awk: cmd. line:1: fatal: not enough arguments to satisfy format string\n\t\`${f}'\n\t${' '.repeat(one.at + 1)}^ ran out for this one\n`, 2); return args[i++]; }, num = (v) => (typeof v === 'number' ? v : parseFloat(v) || 0);
+    for (const one of outline(f, (s) => s)) {
+      if (typeof one === 'string') { out += one; continue; }
+      const { k } = one;
+      let { flags } = one, w = one.w === '*' ? Math.trunc(num(next(one))) : +(one.w || 0), p = one.p == null ? null : one.p === '*' ? Math.trunc(num(next(one))) : +one.p;
+      if (w < 0) { flags += '-'; w = -w; }
+      w = Math.min(w, 1e6);
+      p = p < 0 ? null : p && Math.min(p, 1e5);
+      const put = (s) => { const gap = ' '.repeat(Math.max(0, w - [...s].length)); out += flags.includes('-') ? s + gap : gap + s; };
+      if (k === '%') out += '%'; else if (k === 's') { const s = said(next(one)); put(p == null ? s : [...s].slice(0, p).join('')); } else if (k === 'c') { const v = next(one); put(typeof v === 'number' ? String.fromCodePoint(Math.min(0x10ffff, Math.max(0, Math.trunc(v)))) : [...v][0] || ''); } else if (/^[diouxXeEfFgG]$/.test(k)) {
+        const v = num(next(one));
+        if (!Number.isFinite(v)) put(endless(v)); else out += figure(flags, k, w, p, /[diouxX]/.test(k) ? BigInt(Math.trunc(v)) : { minus: v < 0 || Object.is(v, -0), x: fraction(Math.abs(v)) });
+      } else out += one.text;
+    }
     return out;
   }
-  const general = (a, p) => { if (!a) return '0'; const e = Math.floor(Math.log10(+a.toPrecision(p))); return e < -4 || e >= p ? a.toExponential(p - 1).replace(/\.?0+e/, 'e').replace(/e([-+])(\d)$/, 'e$10$2') : a.toFixed(Math.max(0, p - 1 - e)).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''); };
 
   /* ------------------------------------------------------------------
      Looking at files
@@ -3062,7 +3180,7 @@ ls -lht "$dest_dir" | head -n 6
       const s = src.slice(i), last = t[t.length - 1], value = last && (/^(num|str|re|name)$/.test(last.k) || /^([)\]]|\+\+|--)$/.test(last.v));
       let m = s.match(/^(?:[ \t\r]+|\\\n|#[^\n]*)/);
       if (m) { i += m[0].length; continue; }
-      if ((m = s.match(/^"((?:[^"\\\n]|\\[\s\S])*)"/))) t.push({ k: 'str', v: escapes(m[1].replace(/\\(["/])/g, '$1')), i });
+      if ((m = s.match(/^"((?:[^"\\\n]|\\[\s\S])*)"/))) t.push({ k: 'str', v: escapes(m[1], 'awk'), i });
       else if (!value && (m = s.match(/^\/((?:[^/\\\n[]|\\.|\[\^?\]?[^\]\n]*\])*)\//))) t.push({ k: 're', v: m[1], i });
       else if ((m = s.match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/))) t.push({ k: 'num', v: +m[0], i });
       else if ((m = s.match(/^[A-Za-z_]\w*/))) t.push({ k: /^(if|else|while|for|do|in|print|printf|next|exit|delete|break|continue|BEGIN|END|getline|function|return)$/.test(m[0]) ? 'word' : 'name', v: m[0], call: s[m[0].length] === '(', i });
@@ -3071,7 +3189,7 @@ ls -lht "$dest_dir" | head -n 6
       i += m[0].length;
     }
     const E = { vars: new Map(Object.entries({ FS: ' ', OFS: ' ', ORS: '\n', NR: 0, FNR: 0, NF: 0, SUBSEP: '\x1c', FILENAME: '' })), rec: '', f: [], out: '', files: new Map() }, V = E.vars;
-    const str = (v) => (v == null ? '' : typeof v === 'number' ? (Number.isInteger(v) ? String(v) : general(Math.abs(v), 6).replace(/^/, v < 0 ? '-' : '')) : String(v)), num = (v) => (typeof v === 'number' ? v : parseFloat(v == null ? 0 : String(v)) || 0);
+    const str = (v) => (v == null ? '' : typeof v === 'number' ? said(v) : String(v)), num = (v) => (typeof v === 'number' ? v : parseFloat(v == null ? 0 : String(v)) || 0);
     const truth = (v) => (v == null ? false : typeof v === 'number' ? v !== 0 : v instanceof Seen && looks(v.s) ? num(v) !== 0 : String(v) !== ''), digits = (v) => v == null || typeof v === 'number' || (v instanceof Seen && looks(v.s));
     const compare = (a, b) => { if (digits(a) && digits(b)) return num(a) - num(b); const x = str(a), y = str(b); return x < y ? -1 : x > y ? 1 : 0; };
     const cutUp = (s, fs) => (fs === ' ' ? s.trim() ? s.trim().split(/\s+/) : [] : s === '' ? [] : s.split(typeof fs === 'string' ? (fs.length === 1 && fs !== ' ' ? (fs === '|' || fs !== '\\' ? fs : fs) : pattern(fs, 'awk')) : fs));
@@ -3143,7 +3261,7 @@ ls -lht "$dest_dir" | head -n 6
         let to = null, add = false;
         if (is('>') || is('>>')) { add = t[i++].v === '>>'; to = joins(); }
         return () => {
-          const s = k.v === 'print' ? (args.length ? args.map((a) => str(a())).join(str(V.get('OFS'))) : E.rec) + str(V.get('ORS')) : format(str(args[0]()), args.slice(1).map((a) => { const v = a(); return typeof v === 'number' ? v : str(v); }));
+          const s = k.v === 'print' ? (args.length ? args.map((a) => str(a())).join(str(V.get('OFS'))) : E.rec) + str(V.get('ORS')) : filled(str(args[0]()), args.slice(1).map((a) => { const v = a(); return typeof v === 'number' ? v : str(v); }));
           if (!to) { E.out += s; return; }
           const f = str(to());
           if (!E.files.has(f)) E.files.set(f, open(f, add));
@@ -3178,12 +3296,12 @@ ls -lht "$dest_dir" | head -n 6
       if (args[i] === '--help') throw new Usage(manual('awk'), 0);
       if (!m) throw new Usage(`awk: unknown option \`${args[i]}', or not one this practice shell knows\n`, 2);
       const v = m[2] || args[++i];
-      if (m[1] === 'F') fs = escapes(v ?? ' '); else if (m[1] === 'v') sets.push(v ?? ''); else throw new Usage('awk: this practice shell takes the program itself, not -f and a file\n', 2);
+      if (m[1] === 'F') fs = escapes(v ?? ' ', 'awk'); else if (m[1] === 'v') sets.push(v ?? ''); else throw new Usage('awk: this practice shell takes the program itself, not -f and a file\n', 2);
     }
     if (args[i] == null) throw new Usage("Usage: awk [-F fs] [-v var=value] 'program' [file ...]\n");
     const E = says({ name: 'awk' }, () => awkProgram(args[i])), files = args.slice(i + 1);
     if (fs != null) E.vars.set('FS', fs === 't' ? '\t' : fs);
-    for (const s of sets) { const at = s.indexOf('='); if (at > 0) E.vars.set(s.slice(0, at), new Seen(escapes(s.slice(at + 1)))); }
+    for (const s of sets) { const at = s.indexOf('='); if (at > 0) E.vars.set(s.slice(0, at), new Seen(escapes(s.slice(at + 1), 'awk'))); }
     const flush = () => { io.out(E.out); E.out = ''; };
     let stop = E.each('BEGIN');
     if (!stop && E.reads) {
@@ -3201,15 +3319,29 @@ ls -lht "$dest_dir" | head -n 6
   /* ------------------------------------------------------------------
      The rest
      ------------------------------------------------------------------ */
-  // a time in words, as date -d and touch -d take it: yesterday, 2 days ago, 24 Dec 2026 15:30, @0. NaN if it isn't one
-  function dated(text, utc) {
-    const now = new Date(clock() + (utc ? new Date(clock()).getTimezoneOffset() * 6e4 : 0)), by = { year: 0, month: 0, day: 0, ms: 0 }, MS = { sec: 1e3, second: 1e3, min: 6e4, minute: 6e4, hour: 36e5 }, month = (m) => MONTHS.findIndex((x) => m.startsWith(x.toLowerCase()));
+  // How far a clock is from UTC at some moment, in minutes, and what its time is called: TZ=Asia/Tokyo date
+  const ZONES = { 'Asia/Tokyo': 'JST', 'Asia/Seoul': 'KST', 'Asia/Shanghai': 'CST', 'Asia/Taipei': 'CST', 'Asia/Hong_Kong': 'HKT', 'Asia/Manila': 'PST', 'Asia/Jakarta': 'WIB', 'Asia/Karachi': 'PKT', 'Asia/Dubai': '+04', 'Europe/Moscow': 'MSK', 'Africa/Lagos': 'WAT', 'Africa/Nairobi': 'EAT' }, zonesSeen = new Map(); // the names browsers don't know
+  function zoneAt(at, tz = sh.vars.get('TZ')) {
+    const m = tz?.match(/^(?:<([-+\w]+)>|([A-Za-z]{3,}))([-+]?)(\d\d?)(?::(\d\d))?$/); // UTC+3 is a place where it's three hours less, that's how it was once agreed
+    if (m) return [(m[3] === '-' ? 1 : -1) * (m[4] * 60 + +(m[5] || 0)), m[1] || m[2]];
+    if (tz === '') return [0, 'UTC'];
+    try {
+      const says = (l, long) => new Intl.DateTimeFormat(l, { timeZone: tz, timeZoneName: long ? 'longOffset' : 'short' }).formatToParts(at).find((p) => p.type === 'timeZoneName').value;
+      const [, minus, h, min] = tz == null ? [] : says('en-GB', true).match(/([-+])(\d+):?(\d+)?/) || ['', '+', 0], away = tz == null ? -new Date(at).getTimezoneOffset() : (minus === '-' ? -1 : 1) * (h * 60 + +(min || 0)), key = `${tz}|${away}`, a = Math.abs(away);
+      if (!zonesSeen.has(key)) zonesSeen.set(key, ZONES[tz || Intl.DateTimeFormat().resolvedOptions().timeZone] || ['en-GB', 'en-US', 'en-AU', 'en-IN', 'en-ZA'].map((l) => says(l)).find((n) => !/\d/.test(n)) || `${away < 0 ? '-' : '+'}${p2(Math.floor(a / 60))}${a % 60 ? p2(a % 60) : ''}`);
+      return [away, zonesSeen.get(key)];
+    } catch { return [0, /^[A-Za-z]{3,}/.exec(tz)?.[0] || 'UTC']; }
+  }
+  function dated(text, utc) { // a time in words, as date -d and touch -d take it: yesterday, 2 days ago, 24 Dec 2026 15:30, @0. NaN if it isn't one
+    const other = text.match(/^\s*TZ="([^"]*)"\s*/), away = (t) => (utc && !other ? 0 : zoneAt(t, other?.[1])[0] * 6e4);
+    if (other) text = text.slice(other[0].length);
+    const now = new Date(clock() + away(clock())), by = { year: 0, month: 0, day: 0, ms: 0 }, MS = { sec: 1e3, second: 1e3, min: 6e4, minute: 6e4, hour: 36e5 }, month = (m) => MONTHS.findIndex((x) => m.startsWith(x.toLowerCase())), on = (y, mo, d) => new Date(Date.UTC(y, mo, d));
     let left = ` ${text.toLowerCase().replace(/[\s,]+/g, ' ').trim()} `, day = null, time = null, week = null, zone = null, m;
     const take = (re) => { m = left.match(re); if (m) left = `${left.slice(0, m.index)} ${left.slice(m.index + m[0].length)}`; return m; };
     if ((m = left.match(/^ @(-?\d+(\.\d+)?) $/))) return m[1] * 1000;
     if (take(/ (\d{4})[-/](\d\d?)[-/](\d\d?)(t(?=\d)|(?= ))/)) day = [+m[1], m[2] - 1, +m[3]];
-    else if (take(/ (\d\d?)[ -](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*([ -](\d{4}))?(?= )/)) day = [+(m[4] || now.getFullYear()), month(m[2]), +m[1]];
-    else if (take(/ (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d\d?)( (\d{4}))?(?= )/)) day = [+(m[4] || now.getFullYear()), month(m[1]), +m[2]];
+    else if (take(/ (\d\d?)[ -](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*([ -](\d{4}))?(?= )/)) day = [+(m[4] || now.getUTCFullYear()), month(m[2]), +m[1]];
+    else if (take(/ (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d\d?)( (\d{4}))?(?= )/)) day = [+(m[4] || now.getUTCFullYear()), month(m[1]), +m[2]];
     if (take(/ (\d\d?):(\d\d)(:(\d\d)(\.\d+)?)?( ?(am|pm))?( ?([-+])(\d\d?):?(\d\d)?(?= )|z(?= )| (utc|gmt)(?= ))?(?= )/)) { // a + after a time is a time zone, in the real one too
       time = [m[7] ? (m[1] % 12) + (m[7] === 'pm' ? 12 : 0) : +m[1], +m[2], +(m[4] || 0)];
       if (m[8]) zone = m[9] ? (m[9] === '-' ? -1 : 1) * (m[10] * 60 + +(m[11] || 0)) : 0;
@@ -3221,11 +3353,35 @@ ls -lht "$dest_dir" | head -n 6
       if (MS[u]) by.ms += n * MS[u]; else if (u === 'week' || u === 'fortnight') by.day += n * (u === 'week' ? 7 : 14); else by[u] += n;
     }
     if (take(/ ((next|last|this) )?(sun|mon|tue|wed|thu|fri|sat)[a-z]*(?= )/)) week = [WEEK.findIndex((w) => w.toLowerCase() === m[3]), { next: 1, last: -1 }[m[2]] || 0];
-    const [y, mo, d] = day || [now.getFullYear(), now.getMonth(), now.getDate()], [h, mi, sec] = time || (day || week ? [0, 0, 0] : [now.getHours(), now.getMinutes(), now.getSeconds()]);
-    if (left.trim() || Math.abs(zone) > 1440 || h > 23 || mi > 59 || sec > 60 || new Date(y, mo, d).getMonth() !== mo || !d) return NaN;
-    const ahead = week ? (week[0] - new Date(y, mo, d).getDay() + 7) % 7 + 7 * (week[1] - (week[1] > 0 && new Date(y, mo, d).getDay() !== week[0] ? 1 : 0)) : 0;
-    const parts = [y + by.year, mo + by.month, d + by.day + ahead, h, mi, sec, time || day || week ? 0 : now.getMilliseconds()];
-    return (utc || zone != null ? Date.UTC(...parts) - (zone || 0) * 6e4 : new Date(...parts).getTime()) + by.ms;
+    const [y, mo, d] = day || [now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()], [h, mi, sec] = time || (day || week ? [0, 0, 0] : [now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds()]);
+    if (left.trim() || Math.abs(zone) > 1440 || h > 23 || mi > 59 || sec > 60 || on(y, mo, d).getUTCMonth() !== mo || !d) return NaN;
+    const ahead = week ? (week[0] - on(y, mo, d).getUTCDay() + 7) % 7 + 7 * (week[1] - (week[1] > 0 && on(y, mo, d).getUTCDay() !== week[0] ? 1 : 0)) : 0;
+    const parts = [y + by.year, mo + by.month, d + by.day + ahead, h, mi, sec, time || day || week ? 0 : now.getUTCMilliseconds()], t = Date.UTC(...parts);
+    const from = (x) => x - away(x - away(x)), first = Date.UTC(y, mo, d + ahead, h, mi, sec);
+    if (zone != null) return t - zone * 6e4 + by.ms;
+    return from(first) + away(from(first)) === first ? from(t) + by.ms : NaN; // the clocks went forward over some times that never were
+  }
+  const inC = (what) => /^(C|POSIX)(\.|$)/.test(['LC_ALL', what, 'LANG'].map((k) => sh.vars.get(k)).find(Boolean) || 'C'); // LC_ALL=C sort: without the habits of any country
+  function strftime(text, real, utc) { // date's formats, and those of printf's %(…)T
+    const plain = inC('LC_TIME');
+    const [z, zone] = utc ? [0, 'UTC'] : zoneAt(real), d = new Date(real + z * 6e4), a = Math.abs(z), year = d.getUTCFullYear(), noon = () => (d.getUTCHours() < 12 ? 'am' : 'pm'), long = (o) => d.toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+    const day = Math.floor((Date.UTC(year, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(year, 0, 0)) / DAY), thu = new Date(Date.UTC(year, d.getUTCMonth(), d.getUTCDate() + 4 - (d.getUTCDay() || 7))), theirs = thu.getUTCFullYear(), weeks = (from) => Math.floor((day + 6 - ((d.getUTCDay() + 7 - from) % 7)) / 7); // the year a week belongs to is that of its Thursday
+    const NUMBERS = { Y: [year, 1], y: [year % 100, 2], C: [Math.floor(year / 100), 2], G: [theirs, 1], g: [theirs % 100, 2], m: [d.getUTCMonth() + 1, 2], d: [d.getUTCDate(), 2], e: [d.getUTCDate(), 2, ' '], H: [d.getUTCHours(), 2], I: [d.getUTCHours() % 12 || 12, 2], k: [d.getUTCHours(), 2, ' '], l: [d.getUTCHours() % 12 || 12, 2, ' '], M: [d.getUTCMinutes(), 2], S: [d.getUTCSeconds(), 2], j: [day, 3], q: [Math.floor(d.getUTCMonth() / 3) + 1, 1], u: [d.getUTCDay() || 7, 1], w: [d.getUTCDay(), 1], s: [Math.floor(real / 1000), 1], U: [weeks(0), 2], W: [weeks(1), 2], V: [Math.ceil(((thu - Date.UTC(theirs, 0, 1)) / DAY + 1) / 7), 2] };
+    const away = `${z < 0 ? '-' : '+'}${p2(Math.floor(a / 60))}`;
+    const WORDS = {
+      a: () => WEEK[d.getUTCDay()], A: () => long({ weekday: 'long' }), b: () => MONTHS[d.getUTCMonth()], h: () => MONTHS[d.getUTCMonth()], B: () => long({ month: 'long' }), p: () => (plain ? noon().toUpperCase() : noon()), P: noon, r: () => say(plain ? '%I:%M:%S %p' : '%l:%M:%S %P %Z'), F: () => say('%Y-%m-%d'), T: () => say('%H:%M:%S'), R: () => say('%H:%M'), D: () => say('%m/%d/%y'), c: () => say(plain ? '%a %b %e %T %Y' : '%a %d %b %Y %T %Z'), x: () => say(plain ? '%D' : '%d/%m/%y'), X: () => say('%T'), n: () => '\n', t: () => '\t', '%': () => '%',
+      Z: () => zone, z: () => away + p2(a % 60), ':z': () => `${away}:${p2(a % 60)}`, '::z': () => `${away}:${p2(a % 60)}:00`, ':::z': () => away + (a % 60 ? `:${p2(a % 60)}` : ''),
+    };
+    const say = (t) => t.replace(/%([-_0^#+]*)(\d*)[EO]?(:{0,3}z|[a-zA-Z%])/g, (all, flags, wide, c) => {
+      const has = (f) => flags.includes(f), fill = has('_') ? ' ' : has('0') || has('+') ? '0' : null, n = NUMBERS[c];
+      if (n) { const plus = has('+') && c === 'Y' && +wide > 4 ? '+' : ''; return has('-') ? String(n[0]) : plus + String(n[0]).padStart((+wide || n[1]) - plus.length, fill || n[2] || '0'); }
+      if (c === 'N') return `${String(d.getUTCMilliseconds()).padStart(3, '0')}000000`.slice(0, +wide || 9);
+      let v = WORDS[c]?.();
+      if (v == null) return all;
+      if (has('^')) v = v.toUpperCase(); else if (has('#')) v = /[Zp]/.test(c) ? v.toLowerCase() : v.toUpperCase();
+      return has('-') ? v : v.padStart(+wide || 0, fill || ' ');
+    });
+    return say(text);
   }
   function date(io, args) {
     args.splice(0, args.length, ...args.map((a) => a.replace(/^(-I|--iso-8601$|--iso-8601=)(.*)$/, (all, i, what) => `--iso=${what || 'date'}`)));
@@ -3234,11 +3390,7 @@ ls -lht "$dest_dir" | head -n 6
     let real = clock();
     if (o.r) { const n = attempt(io, o.r, () => get(o.r)); if (!n) return; real = n.at; }
     if (o.d != null) { real = dated(o.d, o.u); if (Number.isNaN(real)) throw new Usage(`date: invalid date ${curly(o.d)}\n`); }
-    const d = new Date(o.u ? real + new Date(real).getTimezoneOffset() * 6e4 : real), z = o.u ? 0 : -d.getTimezoneOffset(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / DAY), LONG = (o) => d.toLocaleDateString('en-GB', o);
-    const zone = () => o.u ? 'UTC' : (new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' }).formatToParts(d).find((p) => p.type === 'timeZoneName') || {}).value || 'UTC';
-    const thu = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 4 - (d.getDay() || 7)), weeks = (from) => p2(Math.floor((day + 6 - ((d.getDay() + 7 - from) % 7)) / 7)); // the year a week belongs to is that of its Thursday
-    const say = (text) => text.replace(/%([-_0^#]?)(\d*)(:?[a-zA-Z%])/g, (all, bare, wide, c) => { const v = { Y: () => String(d.getFullYear()), y: () => String(d.getFullYear()).slice(2), m: () => p2(d.getMonth() + 1), d: () => p2(d.getDate()), e: () => String(d.getDate()).padStart(2), H: () => p2(d.getHours()), I: () => p2(d.getHours() % 12 || 12), M: () => p2(d.getMinutes()), S: () => p2(d.getSeconds()), N: () => `${String(d.getMilliseconds()).padStart(3, '0')}000000`.slice(0, wide || 9), p: () => (d.getHours() < 12 ? 'AM' : 'PM'), P: () => (d.getHours() < 12 ? 'am' : 'pm'), k: () => String(d.getHours()).padStart(2), l: () => String(d.getHours() % 12 || 12).padStart(2), C: () => String(d.getFullYear()).slice(0, 2), G: () => String(thu.getFullYear()), g: () => String(thu.getFullYear()).slice(2), V: () => p2(Math.ceil(((thu - new Date(thu.getFullYear(), 0, 1)) / DAY + 1) / 7)), U: () => weeks(0), W: () => weeks(1), q: () => String(Math.floor(d.getMonth() / 3) + 1), r: () => say('%I:%M:%S %p'), a: () => WEEK[d.getDay()], A: () => LONG({ weekday: 'long' }), b: () => MONTHS[d.getMonth()], h: () => MONTHS[d.getMonth()], B: () => LONG({ month: 'long' }), j: () => String(day).padStart(3, '0'), u: () => String(d.getDay() || 7), w: () => String(d.getDay()), s: () => String(Math.floor(real / 1000)), F: () => say('%Y-%m-%d'), T: () => say('%H:%M:%S'), R: () => say('%H:%M'), D: () => say('%m/%d/%y'), c: () => say('%a %b %e %T %Y'), x: () => say('%m/%d/%y'), X: () => say('%T'), Z: zone, z: () => `${z < 0 ? '-' : '+'}${p2(Math.floor(Math.abs(z) / 60))}${p2(Math.abs(z) % 60)}`, ':z': () => `${z < 0 ? '-' : '+'}${p2(Math.floor(Math.abs(z) / 60))}:${p2(Math.abs(z) % 60)}`, n: () => '\n', t: () => '\t', '%': () => '%' }[c]?.() ?? all; return bare === '-' ? v.replace(/^[0 ]+(?=.)/, '') : bare === '_' ? v.replace(/^0+(?=.)/, (z) => ' '.repeat(z.length)) : bare === '0' ? v.replace(/^ +/, (z) => '0'.repeat(z.length)) : bare === '^' ? v.toUpperCase() : v; });
-    io.line(say(f ? f.slice(1) : '%a %b %e %T %Z %Y'));
+    io.line(strftime(f ? f.slice(1) : inC('LC_TIME') ? '%a %b %e %T %Z %Y' : '%a %e %b %T %Z %Y', real, o.u));
   }
   function uname(io) {
     const [o] = io.opts('asnrvmpio', { all: 'a', 'kernel-name': 's', nodename: 'n', 'kernel-release': 'r', 'kernel-version': 'v', machine: 'm', 'operating-system': 'o' }), all = [['s', 'Linux'], ['n', HOST], ['r', KERNEL], ['v', '#1 SMP PREEMPT_DYNAMIC'], ['m', MACHINE], ['o', 'GNU/Linux']];
@@ -3891,7 +4043,7 @@ ls -lht "$dest_dir" | head -n 6
 
   /* systemctl and journalctl */
   const ago = (ms) => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60); return `${h > 47 ? `${Math.floor(h / 24)} days` : h >= 5 ? `${h}h` : h ? `${h}h ${m % 60}min` : m >= 5 ? `${m}min` : m ? `${m}min ${s % 60}s` : s ? `${s}s` : `${Math.max(1, Math.floor(ms))}ms`} ago`; };
-  const zoned = (at) => { const d = new Date(at), z = (new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' }).formatToParts(d).find((p) => p.type === 'timeZoneName') || {}).value || 'UTC'; return `${WEEK[d.getDay()]} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${hms(at)} ${z}`; };
+  const zoned = (at) => { const d = new Date(at), z = zoneAt(at, undefined)[1]; return `${WEEK[d.getDay()]} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${hms(at)} ${z}`; };
   const ink = (io, code, s) => (io.tty ? `\x1b[${code}m${s}\x1b[m` : s), says1 = (io, e) => `${entry(e)}${e.pri <= 3 ? ink(io, '1;31', e.text) : e.pri === 4 ? ink(io, '1;33', e.text) : e.text}`;
   const stale = (u) => { const n = seen(u.path); return n && n.data !== u.text; };
   const unfit = (u) => { const [path] = of(u, 'Service.ExecStart').split(/\s/); return !path ? `${u.name}: Service has no ExecStart=, ExecStop=, or SuccessAction=. Refusing.` : /^[^/].*\//.test(path) ? `${u.path}:${u.text.split('\n').findIndex((l) => /^\s*ExecStart\s*=/.test(l)) + 1}: Neither a valid executable name nor an absolute path: ${path}` : ''; };

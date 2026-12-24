@@ -777,7 +777,7 @@
      the domain you type falls onto the ad blocker's board
      ------------------------------------------------------------------ */
   const TAU = Math.PI * 2, HALF = Math.PI / 2, FACE = { 1: [0, 0], 2: [HALF, 0], 3: [0, -HALF], 4: [0, HALF], 5: [-HALF, 0], 6: [0, Math.PI] };
-  const die = { at: [0.5, 0, 0], throws: [], now: null, rest: 0, square: 0, shows: 0 }; // rest: how long it still lies there; square: how much it is turned to show one face
+  const die = { at: [0.5, -0.62, 0], throws: [], now: null, rest: 0, square: 0, shows: 0 }; // rest: how long it still lies there; square: how much it is turned to show one face
   function tumble(dt, still) {
     if (still) {
       if (!die.throws.length) return;
