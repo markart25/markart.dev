@@ -71,6 +71,7 @@ From the page:
 - facial-sentiment: the network is drawn from its table of layers, and is there while you read that (`demos/layers.js`). The face pulls the faces a line names, like `data-dust="surprised"` (`dust/faces.js`)
 - agent-debate: a strand for each statement in the debate
 - prompt-expander: a dash for each word of the prompt
+- uses: a workspace for each section (`SCREENS` in `dust/uses.js`, in the same order). The editor on the second, and the note and its graph on the fourth, are the page itself. Every line shows its logo. What has none (the bars, picom, the AUR) is the desktop with that very thing large in front of it (`CLOSE` in the same file): never something that looks like an official logo
 
 From a screenshot:
 
@@ -108,6 +109,7 @@ From the project or the world:
 - wallpapers: which pixels gave each colour of the palette
 - tennis: a patch as big as my pull request is in it
 - markart-dev: a bead for every shape. It says which one when you point at it, and a click turns the dust into that for a while (`dust/beads.js`, `demos/beads.js`)
+- uses: the desktop from `/markdots/`, on the wallpaper you have on, with the time in the UK and the last half year of contributions
 
 ## Colour
 

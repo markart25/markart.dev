@@ -102,6 +102,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/beads.js         # and for /markart-dev/: a bead for every shape there is
 ├── dust/terminal.js      # and for the terminal: snake, and the words of figlet
 ├── dust/cards.js         # the blackjack table, and playing on it
+├── dust/uses.js          # for /uses/: the desktop, with a workspace for each section, and the things on that page that have no logo
 ├── dust/tools.js         # what was made with a tool, going round its logo
 ├── dust/gear.js          # a drone, an ESP32 board, and labscreen's panel with what is behind it, measured in mm
 ├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides

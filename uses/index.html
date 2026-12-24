@@ -26,8 +26,10 @@
   <style>
     /* only this page: the tool on the left, what it is for on the right. On a narrow phone one after the other */
     .uses ul { list-style: none; padding: 0; }
+    @media (hover: hover) { .uses h2 { position: relative; } .uses h2::before { content: ""; position: absolute; inset: -2.9rem 0 100%; } } /* the space above it is part of it, or the dust would go back to the desktop on the way down the list */
     .uses li { margin: 0; padding: 0.35rem 0; border-top: 1px solid var(--border); color: var(--muted); line-height: 1.5; }
     .uses li > strong { color: var(--text); }
+    .uses li :is(strong, span):active { color: var(--accent); } /* without this a phone gives a tap on a name to a link close by */
     @media (min-width: 35em) {
       .uses li { padding-left: 13rem; }
       .uses li > strong { float: left; width: 12.5rem; margin-left: -13rem; }
@@ -78,60 +80,60 @@
             <a href="/devices/">devices</a> for the machines these run on.
           </p>
 
-          <h2>OS &amp; window managers</h2>
+          <h2 data-dust="ws-1 open" data-shape="arch hyprland bspwm tiles gentoo kde debian docker">OS &amp; window managers</h2>
           <ul>
-            <li><strong>Arch Linux:</strong> main OS on the <a href="/devices/#main-laptop" data-dust="main-laptop">HP Envy</a></li>
-            <li data-dust="border"><strong>Hyprland:</strong> primary compositor, config in Lua</li>
-            <li data-dust="border"><strong>bspwm + sxhkd:</strong> secondary X11 setup, all plain-text config</li>
-            <li data-dust="border"><strong>vxwm:</strong> dwm fork, also runs on the MacBook</li>
-            <li><strong>Gentoo + KDE Plasma:</strong> on the <a href="/devices/#macbook-air" data-dust="macbook-air">MacBook Air</a></li>
-            <li><strong>Debian + Docker:</strong> <a href="/homeserver/">home lab server</a></li>
+            <li data-dust="arch" data-shape="arch"><strong>Arch Linux:</strong> main OS on the <a href="/devices/#main-laptop" data-dust="main-laptop">HP Envy</a></li>
+            <li data-dust="windows" data-shape="hyprland"><strong>Hyprland:</strong> primary compositor, config in Lua</li>
+            <li data-dust="windows" data-shape="bspwm"><strong>bspwm + sxhkd:</strong> secondary X11 setup, all plain-text config</li>
+            <li data-dust="windows" data-shape="tiles"><strong>vxwm:</strong> dwm fork, also runs on the MacBook</li>
+            <li data-shape="gentoo kde"><strong><span data-shape="gentoo">Gentoo</span> + <span data-shape="kde">KDE Plasma:</span></strong> on the <a href="/devices/#macbook-air" data-dust="macbook-air">MacBook Air</a></li>
+            <li data-shape="debian docker"><strong><span data-shape="debian">Debian</span> + <span data-shape="docker">Docker:</span></strong> <a href="/homeserver/">home lab server</a></li>
           </ul>
 
-          <h2>Terminal &amp; shell</h2>
+          <h2 data-dust="ws-2 open" data-shape="kitty seashell fish neovim /mste/ openbsd">Terminal &amp; shell</h2>
           <ul>
-            <li data-dust="window"><strong>kitty:</strong> terminal emulator</li>
-            <li data-dust="prompt"><strong>zsh:</strong> daily shell</li>
-            <li data-dust="prompt"><strong>fish:</strong> shell on other machines</li>
-            <li><strong>neovim / mste:</strong> editors, the second is <a href="/mste/">mine</a></li>
-            <li><strong>doas:</strong> less-bloated replacement for sudo</li>
+            <li data-dust="kitty" data-shape="kitty"><strong>kitty:</strong> terminal emulator</li>
+            <li data-dust="zsh" data-shape="seashell"><strong>zsh:</strong> daily shell</li>
+            <li data-dust="fish" data-shape="fish"><strong>fish:</strong> shell on other machines</li>
+            <li data-dust="editor" data-shape="neovim /mste/"><strong><span data-shape="neovim">neovim</span> / <span data-shape="/mste/">mste:</span></strong> editors, the second is <a href="/mste/">mine</a></li>
+            <li data-dust="doas" data-shape="openbsd"><strong>doas:</strong> less-bloated replacement for sudo</li>
           </ul>
 
-          <h2>Desktop bits</h2>
+          <h2 data-dust="ws-3 open" data-shape="waybar polybar launcher notification picom /wallpapers/ pywal16">Desktop bits</h2>
           <ul>
-            <li data-dust="bar"><strong>waybar:</strong> bar on Hyprland</li>
-            <li data-dust="bar"><strong>polybar:</strong> bar on bspwm</li>
-            <li data-dust="launcher"><strong>wofi / rofi:</strong> app launchers</li>
-            <li data-dust="notification"><strong>mako / dunst:</strong> notifications</li>
-            <li><strong>picom:</strong> compositor for X11</li>
-            <li data-dust="wallpaper"><strong>feh:</strong> wallpapers</li>
-            <li data-dust="window bar launcher notification wallpaper"><strong>pywal16:</strong> one colour scheme pushed to everything</li>
+            <li data-dust="bar workspaces" data-shape="waybar"><strong>waybar:</strong> bar on Hyprland</li>
+            <li data-dust="bar workspaces" data-shape="polybar"><strong>polybar:</strong> bar on bspwm</li>
+            <li data-dust="launcher" data-shape="launcher"><strong>wofi / rofi:</strong> app launchers</li>
+            <li data-dust="notification" data-shape="notification"><strong>mako / dunst:</strong> notifications</li>
+            <li data-dust="glass" data-shape="picom"><strong>picom:</strong> compositor for X11</li>
+            <li data-dust="wallpaper glass" data-shape="/wallpapers/"><strong>feh:</strong> wallpapers</li>
+            <li data-dust="bar workspaces launcher notification wallpaper glass" data-shape="pywal16"><strong>pywal16:</strong> one colour scheme pushed to everything</li>
           </ul>
-          <p>
+          <p data-shape="/markdots/">
             Dotfiles for the Hyprland setup: <a href="/markdots/">markdots</a>.
           </p>
 
-          <h2>Apps</h2>
+          <h2 data-dust="ws-4 open" data-shape="obsidian">Apps</h2>
           <ul>
-            <li><strong>Obsidian:</strong> notes, kept as plain Markdown files</li>
+            <li data-dust="obsidian" data-shape="obsidian"><strong>Obsidian:</strong> notes, kept as plain Markdown files</li>
           </ul>
 
-          <h2>Dev</h2>
+          <h2 data-dust="ws-5 open" data-shape="rust cplusplus python git github package">Dev</h2>
           <ul>
-            <li><strong>Rust, C++, Python:</strong> what I write most</li>
-            <li><strong>Git + GitHub:</strong> everything ends up on <a href="https://github.com/markart25">markart25</a></li>
-            <li><strong>AUR:</strong> publishing <a href="/mste/#install">my own Arch packages</a></li>
+            <li data-dust="code" data-shape="rust cplusplus python"><strong><span data-shape="rust">Rust</span>, <span data-shape="cplusplus">C++</span>, <span data-shape="python">Python:</span></strong> what I write most</li>
+            <li data-dust="commits" data-shape="git github"><strong><span data-shape="git">Git</span> + <span data-shape="github">GitHub:</span></strong> everything ends up on <a href="https://github.com/markart25">markart25</a></li>
+            <li data-dust="aur" data-shape="package"><strong>AUR:</strong> publishing <a href="/mste/#install">my own Arch packages</a></li>
           </ul>
 
-          <h2>Home lab</h2>
+          <h2 data-dust="ws-6 open" data-shape="portainer nginxproxymanager cloudflare vaultwarden nextcloud cloud">Home lab</h2>
           <ul>
-            <li><strong>Portainer:</strong> managing Docker stacks</li>
-            <li><strong>Nginx Proxy Manager:</strong> reverse proxy and TLS</li>
-            <li><strong>Cloudflare:</strong> DNS + DDNS</li>
-            <li><strong>Vaultwarden:</strong> passwords</li>
-            <li><strong>Nextcloud / OpenCloud:</strong> self-hosted storage</li>
+            <li data-dust="portainer" data-shape="portainer"><strong>Portainer:</strong> managing Docker stacks</li>
+            <li data-dust="npm" data-shape="nginxproxymanager"><strong>Nginx Proxy Manager:</strong> reverse proxy and TLS</li>
+            <li data-dust="cloudflare" data-shape="cloudflare"><strong>Cloudflare:</strong> DNS + DDNS</li>
+            <li data-dust="vaultwarden" data-shape="vaultwarden"><strong>Vaultwarden:</strong> passwords</li>
+            <li data-dust="nextcloud" data-shape="nextcloud cloud"><strong><span data-shape="nextcloud">Nextcloud</span> / <span data-shape="cloud">OpenCloud:</span></strong> self-hosted storage</li>
           </ul>
-          <p>
+          <p data-shape="/homeserver/">
             More on the <a href="/homeserver/">home server page</a>.
           </p>
         </article>
@@ -146,8 +148,8 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=28"></script>
-  <script src="/dust/dust.js?v=31"></script>
+  <script src="/dust/shapes.js?v=29"></script>
+  <script src="/dust/dust.js?v=32"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/effects.js?v=21"></script>
 </body>

@@ -784,42 +784,6 @@ window.DustShapes = (() => {
       ]);
     },
     /* ---------- the pages under elsewhere/ ---------- */
-    // the desktop that list adds up to: a bar, a terminal with the wallpaper showing through it, and in front a notification and a launcher
-    '/uses/'() {
-      const NAMES = ['prompt', 'bar', 'notification', 'launcher'], hill = (x) => 0.07 * Math.cos(x * 4) + 0.025 * Math.sin(x * 9) - 0.46;
-      const p = ink(1.9, 1.26, (g, w, h) => {
-        g.translate(w / 2, h / 2); g.scale(w / 1.9, w / 1.9); // dust units from here on, y down
-        const block = (x, y, w, h, ...c) => { g.fillStyle = tint(...c); g.fillRect(x, y, w, h); }; // the third of c: its place in NAMES, times 40
-        const frame = (x, y, w, h, r, ...c) => { g.lineWidth = r / 2; g.strokeStyle = tint(...c); rrect(g, x, y, w, h, r); g.stroke(); };
-        g.lineCap = g.lineJoin = 'round';
-        g.lineWidth = 0.105; g.strokeStyle = tint(0.55);
-        g.beginPath(); g.moveTo(-0.72, -0.19); g.lineTo(-0.36, 0.06); g.lineTo(-0.72, 0.31); g.stroke();
-        block(-0.24, 0.23, 0.35, 0.12, 1);
-        for (let i = 0; i < 5; i++) disc(g, i * 0.062 - 0.88, -0.58, i === 1 ? 0.021 : 0.014, i === 1 ? 1 : 0.5, 1, 40); // the workspaces, and after them the clock and the rest
-        for (const [x, w] of [[-0.07, 0.14], [0.62, 0.066], [0.72, 0.066], [0.82, 0.066]]) block(x, -0.592, w, 0.024, 0.8, 1, 40);
-        frame(0.4, -0.4, 0.48, 0.18, 0.028, 0.95, 1, 80); disc(g, 0.488, -0.31, 0.043, 0.95, 1, 80);
-        block(0.565, -0.358, 0.19, 0.03, 0.95, 1, 80); block(0.565, -0.295, 0.26, 0.022, 0.95, 0.8, 80);
-        frame(0.36, -0.1, 0.52, 0.6, 0.028, 0.25, 1, 120); frame(0.405, -0.055, 0.43, 0.095, 0.02, 0.25, 0.9, 120);
-        [0.29, 0.16, 0.23, 0.19].forEach((w, i) => { disc(g, 0.442, 0.11 + i * 0.102, 0.03, i / 4, 1, 120); block(0.505, 0.093 + i * 0.102, w, 0.034, 0.25, i ? 0.75 : 1, 120); });
-      }, 900);
-      const shape = build([
-        [50, () => {
-          const [x, y, c, b, mark] = p(), n = Math.round(mark / 40), k = rnd();
-          piece = named(NAMES[n]);
-          if (n) dot(x, y, (n === 1 ? 0.06 : 0.2) + fuzz() * 0.008, c, b, 0.1);
-          else dot(x, y, k < 0.4 ? 0.1 : k < 0.6 ? -0.1 : between(-0.1, 0.1), c * 0.75 + x * 0.3 + 0.1, k < 0.4 ? 1.5 : 0.65, 0.15);
-        }],
-        [16, () => { const q = box(1.9, 1.13, 0.12, 0.85); piece = named('border'); dot(q[0], q[1] - 0.065, q[2], 0.4, 0.8, 0.1); }],
-        [6, () => { const q = box(1.9, 0.1, 0.05, 0.9); piece = named('bar'); dot(q[0], q[1] + 0.58, q[2] + 0.04, 0.7, 0.9, 0.1); }],
-        [9, () => {
-          const x = between(-0.94, 0.94), top = hill(x), ridge = rnd() < 0.14, y = ridge ? top : between(-0.63, top);
-          piece = named('wallpaper');
-          dot(x, y, -0.09, 0.1 + (y + 0.63) * 0.8, ridge ? 0.6 : 0.4, 0.05);
-        }],
-      ]);
-      group(shape, 'window', ['border', 'prompt']);
-      return shape;
-    },
     // an open book, and over it the three things on the page: each a small copy of the shape on its own page, in the colour it has in the list
     '/resources/'() {
       const small = (name, left, up, wide, colour) => (x, y, z, bright, shift = 0) => { piece = named(name); dot(left + x * wide, up + y * wide, z * wide, colour + shift, bright, 0.1); };
@@ -946,6 +910,7 @@ window.DustShapes = (() => {
     scaling: ['/research/scaling-laws/'],
     print: ['/research/anti-fingerprinting/', 'crowd'],
     server: ['/homeserver/'],
+    uses: ['/uses/', 'bspwm', 'waybar', 'polybar', 'launcher', 'notification', 'picom', 'pywal16', 'package', 'cloud'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 
