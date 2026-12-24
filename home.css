@@ -11,7 +11,7 @@
 .t-more { color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; letter-spacing: 0; text-decoration: none; }
 a.t-more:hover { color: var(--accent); }
 /* buttons that look like words */
-.tool, .seg button, .mf-note button, .dp-more button, .dp-x, button.term-link { border: 0; background: none; cursor: pointer; }
+.tool, .seg button, .mf-note button, .dp-more button, .dp-x, button.term-link, button.prow { border: 0; background: none; cursor: pointer; }
 @media (pointer: coarse) { a:is(.t-more, .fetch-link) { position: relative; } a:is(.t-more, .fetch-link)::after { content: ""; position: absolute; inset: -12px -6px -6px; } } /* easier to hit than they look */
 /* the dust writes these two itself */
 .js:not(.no-dust, .no-words) .hello-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -216,7 +216,9 @@ button.term-link { padding: 0; }
 .pr-desc, .pr-tag, .ws-research .r-tags, .rlist .r-q { display: none; }
 .desk .prow { position: relative; display: flex; align-items: center; padding: clamp(1px, 0.4vh, 5px) 0; scroll-margin-block: 60px; font-weight: 500; font-size: 1rem; line-height: 1.375rem; transition: color 0.2s, font-size 0.35s var(--ease-out); } /* 60px: clear of the fade at the end of the list */
 .desk .prow::before { content: ""; flex: none; width: 0; height: 3px; border-radius: 3px; background: var(--accent); transition: width 0.35s var(--ease-out), margin 0.35s var(--ease-out); }
-.desk .prow:hover { color: var(--text); }
+.desk button.prow { width: 100%; }
+.prow:is(:hover, .is-on) { color: var(--text); }
+.desk .prow.is-on::before { width: 12px; margin-right: 8px; } /* what you point at in the dust, or what a number is about */
 .desk .prow[aria-current] { color: var(--text); font-weight: 700; font-size: 1.1875rem; letter-spacing: -0.02em; }
 .desk .prow[aria-current]::before { width: 22px; margin-right: 10px; }
 @media (hover: hover) and (pointer: fine) { .desk :is(.ws-projects, .ws-research) .side-l > .in { overflow: hidden; } } /* the wheel changes the row, which moves a long list along: scrolling it as well made it jump */
@@ -238,7 +240,7 @@ button.term-link { padding: 0; }
 .plist-sort { padding: 3px 1.6em 3px 0; border: 0; background: var(--select-arrow) right 0.2em center / 0.68em auto no-repeat; color: var(--text); -webkit-appearance: none; appearance: none; cursor: pointer; }
 .plist-sort option { background: var(--bg-elev); color: var(--text); }
 .pv { display: none; }
-.pv.is-shown, html:not(.js) .pv { display: block; }
+.pv.is-shown, html:not(.js) .pv:not(.pv-all) { display: block; }
 .pv.is-shown { margin-top: 0 !important; } /* only one shows: the space between them would let the dust through on a phone */
 .pv-title { font-size: clamp(2rem, 3.2vw, 3.125rem); }
 .pv-q { font-weight: 600; font-size: clamp(1.5625rem, 2.2vw, 2.125rem); line-height: 1.13; }
@@ -247,6 +249,9 @@ button.term-link { padding: 0; }
 .st b { font-size: 1.6875rem; }
 .st code { padding: 0; background: none; }
 .pv-desc code { white-space: nowrap; }
+.pv-what { opacity: 0; transition: opacity 0.15s; }
+.pv-what.on { opacity: 1; }
+html:not(.desk) .pv-what { display: none; }
 .pv-tags { margin-top: 16px; color: var(--muted); font-size: 0.875rem; text-wrap: balance; }
 .pv-when:empty::before { content: "\a0 · updated\a0 22\a0 Dec"; visibility: hidden; } /* room for the date, or a new line pushes everything under it down */
 .pv .go { margin: 20px 0 0; }
@@ -255,6 +260,7 @@ button.term-link { padding: 0; }
 .desk .ws-research .prow[aria-current] { font-size: 1.15625rem; }
 .desk .rlist .r-title { text-wrap: balance; } /* a long one keeps its two lines when it is chosen */
 .r-note { color: var(--muted); font-size: 0.90625rem; line-height: 1.45; text-wrap: balance; }
+@media screen { .js:not(.no-dust) .ws-research .r-note { display: none; } } /* it stands beside them all */
 .r-new { display: inline-block; margin-left: 8px; color: var(--accent); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; }
 .desk .prow[aria-current] .r-new { display: none; } /* the date beside it says so, and its name keeps to one line */
 
@@ -582,10 +588,14 @@ html:has(.on-shape) #dust:not(:active) { cursor: pointer; }
   .desk .pv .st { gap: 6px 22px; margin-top: 12px; }
   .desk .pv .go { margin-top: 12px; }
   .desk .ew .r-more { display: none; } /* all nine pages, in one line each */
-  .desk .plist-group, .desk .plist-body > .plist-tools { margin-top: 5px; } /* the sort menu on the screen too */
 }
+@media (max-height: 41em) { /* the sort menu under projects has to be on the screen too */
+  .desk .ws-projects .prow { line-height: 1.1875rem; }
+  .desk .plist-group, .desk .plist-body > .plist-tools { margin-top: 5px; }
+}
+@media (max-height: 38.25em), (max-width: 62em) and (max-height: 38.75em) { .desk .ws-projects .prow { line-height: 1.125rem; } }
 @media (max-height: 36.25em), (max-width: 62em) and (max-height: 38.75em) { /* the ends of projects and activity in the lowest windows */
-  .desk .ws-projects .prow { line-height: 1.125rem; }
+  .desk .ws-projects .prow { padding-block: 1px; }
   .desk .ws-activity .big { font-size: 2.125rem; }
   .desk .ws-activity .gn { padding-top: 4px; }
   .desk .ws-activity .gn-grid { row-gap: 0; }

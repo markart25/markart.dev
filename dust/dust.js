@@ -331,7 +331,7 @@
       const given = REACH[scene]?.(r), half = given && (given[1] + given[2]) / 2; // then it is drawn as big as fits, with its middle in the middle
       const { reach, up, down } = given ? { reach: given[0], up: half, down: half } : shape, phone = !root.classList.contains('desk'), end = r.h * 0.47;
       const more = phone ? Math.max(1, Math.min(1.25, 0.82 / Math.max(up, down))) : 1; // on phones a low one may be wider
-      sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (given ? 1 / half : SIZE[scene] || 1) * more, (r.w - (more > 1 ? 0.11 : 0.16)) / 2 / reach);
+      sizeTo = given?.[3] || Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (given ? 1 / half : SIZE[scene] || 1) * more, (r.w - (more > 1 ? 0.11 : 0.16)) / 2 / reach);
       offsetTo = [r.x, r.y + (given ? (given[2] - given[1]) / 2 * sizeTo : 0) + (phone ? Math.max(0, Math.min(down * sizeTo - end, end - up * sizeTo)) : 0), 0]; // and one with a wide foot stands higher, clear of the buttons
     }
     if (jump) { offset = [...offsetTo]; size = sizeTo; }
@@ -750,7 +750,7 @@
   let told = [], aim = null, aiming = 0, going = 0, pressed = [0, 0];
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
-    const desk = root.classList.contains('desk'), on = (desk || inView()) && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk && document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown')));
+    const desk = root.classList.contains('desk'), on = (desk || inView()) && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk && document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)')));
     const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length && !folded(el)).map((el) => ({ el, names: namesOf(el) }));
     const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
     const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
@@ -984,7 +984,7 @@
   const outlines = {}, outline = (file) => outlines[file] || fetch(`/icons/${file}.svg`).then((r) => r.text()).then((svg) => { outlines[file] = svg.match(/ d="([^"]+)"/)[1]; });
 
   // takes in the shapes of things.js and the like: each says how to make it and, where it isn't the usual, how it turns and moves.
-  // `reach` is how far it goes to the sides, up and down, or a function that says so for the room it gets
+  // `reach` is how far it goes to the sides, up and down, or a function that says so for the room it gets, and how big it is there
   function more(get) {
     const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => held?.on === scene && !!held.names, pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
     for (const [name, { make: put, ...how }] of Object.entries(get(kit))) {

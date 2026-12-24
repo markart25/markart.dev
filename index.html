@@ -197,11 +197,13 @@
     </section>
 
     <!-- projects: the list on the left, the chosen one on the right. A new one is
-         an <li> here, a .pv below, and a shape in dust/shapes.js -->
+         an <li> here, a .pv below, and a shape in dust/shapes.js. The first row
+         shows them all, with numbers home.js counts (.pv-all) -->
     <section class="ws ws-projects" id="projects" aria-labelledby="projects-heading">
       <div class="side side-l"><div class="in plist-body">
           <h2 class="visually-hidden" id="projects-heading">Things I’ve built</h2>
           <ul class="plist" role="list">
+            <li class="for-dust"><button class="prow" type="button" data-slug="projects"><span class="pr-name">all projects</span></button></li>
             <li><a class="prow" href="/mste/" data-slug="mste" data-repo="mste"><span class="pr-name">mste</span><span class="pr-tag">Python · curses · AUR</span><span class="pr-desc">A small nano-style terminal text editor in Python, themed by your terminal colours.</span></a></li>
             <li><a class="prow" href="/vibe/" data-slug="vibe" data-repo="vibe"><span class="pr-name">vibe</span><span class="pr-tag">Python · curses · Linux · macOS</span><span class="pr-desc">Keeps your machine awake while Claude Code works: on a timer, until a time of day, or until Claude is done.</span></a></li>
             <li><a class="prow" href="/shellfish/" data-slug="shellfish" data-repo="shellfish"><span class="pr-name">shellfish</span><span class="pr-tag">Rust · TUI · Ollama</span><span class="pr-desc">A split-screen terminal: a local AI model suggests shell commands next to your real shell. It types them for you to review and never runs anything.</span></a></li>
@@ -234,6 +236,11 @@
           </div>
       </div></div>
       <div class="side side-r"><div class="in">
+            <div class="pv pv-all" data-slug="projects">
+              <h2 class="pv-title" aria-hidden="true">Things I’ve built</h2>
+              <ul class="st"><li data-count="built"><b></b><span>built</span></li><li data-count="upstream"><b></b><span>merged upstream</span></li><li data-count="python"><b></b><span>with Python</span></li><li data-count="rust"><b></b><span>with Rust</span></li><li data-count="esp32 pico rpi"><b></b><span>on a small board</span></li><li data-count="demo"><b></b><span>you can try here</span></li></ul>
+              <p class="pv-desc pv-what" aria-hidden="true"></p>
+            </div>
             <div class="pv" data-slug="mste">
               <h2 class="pv-title">mste</h2>
               <p class="pv-desc">A nano-style terminal text editor that borrows its colours from your shell. Zero dependencies, under 800 lines of Python.</p>
@@ -348,6 +355,7 @@
       <div class="side side-l"><div class="in rreadme-body">
           <h2 class="t" id="research-heading">Research projects</h2>
           <ul class="rlist" role="list">
+            <li class="for-dust"><button class="prow rrow" type="button" data-slug="research"><span class="r-title">All write-ups</span></button></li>
             <li><a class="prow rrow" href="/research/shannon-entropy/" data-slug="shannon-entropy"><span class="r-title">How compressible is English?</span><span class="r-tags">Information theory · Neural networks · Python</span><span class="r-q">Is the real limit of English compression nearer 40% or 90%?</span></a></li>
             <li><a class="prow rrow" href="/research/nbody/" data-slug="nbody"><span class="r-title">Optimised <span class="nw">n-body</span> simulation</span><span class="r-tags">Physics · Numerical methods · Python → Rust</span><span class="r-q">How much speed does an O(n²) simulation get from a language rewrite alone?</span></a></li>
             <li><a class="prow rrow" href="/research/anti-fingerprinting/" data-slug="anti-fingerprinting"><span class="r-title">Anti-fingerprinting browser</span><span class="r-tags">Browser privacy · Security</span><span class="r-q">Which fingerprinting surfaces can be made uniform without breaking sites?</span></a></li>
@@ -358,6 +366,11 @@
           <p class="r-note">Experiments and write-ups that grew out of questions I had. These lean towards information theory, machine learning and complexity. Each one is a short page on what I did and what it taught me.</p>
       </div></div>
       <div class="side side-r"><div class="in">
+            <div class="pv pv-all" data-slug="research">
+              <h2 class="pv-q">Experiments and <span class="nw">write-ups</span> that grew out of questions I had</h2>
+              <p class="pv-desc">These lean towards <span data-dust="/research/shannon-entropy/">information theory</span>, <span data-dust="/research/shannon-entropy/ /research/tiny-lm/ /research/scaling-laws/">machine learning</span> and <span data-dust="/research/p-vs-np/">complexity</span>. Each one is a short page on what I did and what it taught me.</p>
+              <ul class="st"><li data-count="built"><b></b><span>write-ups</span></li><li data-count="demo"><b></b><span>you can try here</span></li><li data-count="python"><b></b><span>with Python</span></li><li data-count="rust"><b></b><span>with Rust</span></li></ul>
+            </div>
             <div class="pv" data-slug="shannon-entropy">
               <h2 class="pv-q">Is the real limit of English compression nearer 40% or 90%?</h2>
               <p class="pv-desc">Shannon’s 1948 paper <em>A Mathematical Theory of Communication</em> puts a limit on how far English text can be compressed. I wanted to test that limit in practice instead of just reading about it.</p>

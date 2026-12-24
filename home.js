@@ -1,7 +1,8 @@
 // home.js — the home page: seven sections, one on screen at a time.
 //
-// Sections are made of steps. Projects and research have a step for every row
-// in their list; the others are one step each. Scrolling, the arrow keys and
+// Sections are made of steps. Projects and research have one that shows them
+// all, on a wheel, and then a step for every row in their list; the others are
+// one step each. Scrolling, the arrow keys and
 // swipes go through all of them in order, and the dust forms the shape of the
 // step you are on. On small screens the page simply scrolls, and the shape
 // belongs to the section you have reached.
@@ -31,8 +32,8 @@
   function listSteps() {
     const was = steps[cur];
     steps = sections.flatMap((section) => {
-      const rows = [...section.querySelectorAll('.prow')];
-      if (rows.length) return rows.map((row) => ({ section, row, shape: new URL(row.href).pathname }));
+      const rows = [...section.querySelectorAll('.prow')].filter((row) => row.href || Dust.ok); // the first row is all of them, in the dust
+      if (rows.length) return rows.map((row) => ({ section, row, shape: row.href ? new URL(row.href).pathname : section.id }));
       return { section, get shape() { return section.id === 'home' ? Desk.homeShape || 'hello' : section.id; } };
     });
     if (was) cur = steps.findIndex((s) => s.shape === was.shape);
@@ -60,6 +61,7 @@
     const { section, row } = step, slug = row.dataset.slug;
     section.querySelectorAll('.prow').forEach((r) => {
       if (r === row) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current');
+      r.classList.remove('is-on');
       r.tabIndex = r === row || !Desk.roomy() ? 0 : -1; // Tab goes from the chosen row on to its links; the arrows change the row
     });
     section.querySelectorAll('.pv').forEach((p) => p.classList.toggle('is-shown', p.dataset.slug === slug));
@@ -88,6 +90,7 @@
     if (i === cur && !quiet) { Dust.show(step.shape); return; }
     cur = i;
     last[section.id] = step.shape;
+    point(null);
     pick(step);
     if (Desk.roomy()) {
       if (moved) {
@@ -131,7 +134,8 @@
   }).observe(main);
   function toSection(id, { from, item, y, push, focus, now } = {}) {
     if (push) Desk.stay();
-    const i = stepIn(id, from || item), step = steps[i], { section, row } = step;
+    const again = push && !from && !item && steps[cur]?.section.id === id; // asked for where you are already: its first step, with all of them
+    const i = again ? steps.findIndex((s) => s.section.id === id) : stepIn(id, from || item), step = steps[i], { section, row } = step;
     if (Desk.roomy()) { show(i, { push, focus, quiet: true }); return; }
     pick(step);
     last[id] = step.shape;
@@ -238,7 +242,7 @@
     if (busy() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     const k = Desk.keyOf(e), go = (i) => { e.preventDefault(); show(i, { focus: true }); };
     if (/^[1-7]$/.test(k)) { e.preventDefault(); showSection(ids[k - 1], { push: true, focus: true }); return; }
-    if (k === 'Enter' && steps[cur].row && !e.target.closest('a, button')) { e.preventDefault(); Desk.visit(steps[cur].row.href); return; }
+    if (k === 'Enter' && steps[cur].row?.href && !e.target.closest('a, button')) { e.preventDefault(); Desk.visit(steps[cur].row.href); return; }
     if (!Desk.roomy()) { // the page itself scrolls: j and k go by section, the arrows along its row of names
       const d = { j: 1, ArrowRight: 1, k: -1, ArrowLeft: -1 }[k], to = steps[cur + d], here = performance.now() - went < 700 ? goal : ids.indexOf(steps[cur].section.id);
       if (k.length > 1) { if (to?.section === steps[cur].section) { e.preventDefault(); if (e.target.matches('.prow')) to.row.focus({ preventScroll: true }); to.row.click(); } }
@@ -276,7 +280,7 @@
     if (row) aim = setTimeout(() => { if (!busy()) show(steps.findIndex((s) => s.row === row)); }, 70);
   }, { passive: true });
   main.addEventListener('pointerleave', () => { clearTimeout(aim); aimed = null; });
-  addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') mouse = null; }, { passive: true, capture: true });
+  addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; }, { passive: true, capture: true });
   for (const by of ['wheel', 'keydown']) addEventListener(by, () => { still = mouse || still; clearTimeout(aim); aimed = null; }, { passive: true, capture: true });
   main.querySelectorAll('.prow').forEach((r) => r.addEventListener('focus', () => { if (Desk.roomy() && r.matches(':focus-visible')) show(steps.findIndex((s) => s.row === r)); }));
   // "play it": the command it names, typed into the terminal
@@ -354,33 +358,38 @@
      Pointing at the dust itself, and clicking it
      ------------------------------------------------------------------ */
   // Each thing in it stands for something on the page: elsewhere's nine small shapes for the rows of their pages, the
-  // shape in projects and research for the row that is chosen, a tower in activity for that day's square. That answers when
-  // you point at it, and gets the click
-  const rows = [...ew.children];
-  const onDust = (e) => Desk.roomy() && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
+  // small ones on the wheel of projects and research for theirs, a big one there for the row that is chosen, a tower in
+  // activity for that day's square. That answers when you point at it, and gets the click
+  const rows = [...ew.children], all = () => steps[cur]?.row && !steps[cur].row.href; // all: the wheel is on
+  const onDust = (e) => (Desk.roomy() || all()) && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
   function standsFor(e) {
     if (!onDust(e)) return null;
     const { section, row } = steps[cur];
     if (section.id === 'activity') return Desk.dayAt?.(e.clientX, e.clientY);
     const name = row || section.id === 'elsewhere' ? Dust.under(e.clientX, e.clientY) : null;
+    if (all()) return name && section.querySelector(`a.prow[href="${name}"]`);
     return row ? name != null && row : rows.find((a, i) => name === `row-${i}`);
   }
   let there = null, press = [0, 0];
-  const label = Object.assign(document.createElement('div'), { className: 'cl-tip cl-hover day-tip' }); // which day it is
+  const label = Object.assign(document.createElement('div'), { className: 'cl-tip cl-hover day-tip' }); // which day it is, or which project
   document.body.append(label);
+  const what = main.querySelector('.pv-what'); // and in projects, under the numbers, what that one is
   function point(e) {
-    const a = (e && standsFor(e)) || null, day = a?.dataset.date;
+    const a = (e && standsFor(e)) || null, day = a?.dataset.date, one = a && all();
     main.classList.toggle('on-shape', !!a);
     if (a !== there) {
       there?.classList.remove('is-on');
       a?.classList.add('is-on');
       there = a;
       const open = main.querySelector('.is-picked')?.dataset.date; // the day whose popup is open
-      Dust.hold(day || open ? [day || open] : a && !a.matches('.prow') ? [`row-${rows.indexOf(a)}`] : null);
-      label.textContent = day ? a.title : label.textContent;
-      label.classList.toggle('on', !!day);
+      Dust.hold(day || open ? [day || open] : one ? [a.getAttribute('href')] : a && !a.matches('.prow') ? [`row-${rows.indexOf(a)}`] : null);
+      label.textContent = day ? a.title : one ? a.querySelector('.pr-name, .r-title').textContent : label.textContent;
+      label.classList.toggle('on', !!(day || one));
+      if (one) what.textContent = a.querySelector('.pr-desc')?.textContent || '';
+      what.classList.toggle('on', !!one);
+      if (a?.href) Desk.fetchPage(new URL(a.href).pathname).catch(() => {}); // usually there by the click, as with a link
     }
-    if (!day) return;
+    if (!day && !one) return;
     const z = Desk.zoom(), wide = label.offsetWidth * z, right = e.clientX + 14 + wide > Desk.homeRoom().right; // no room there: to the left
     label.style.transform = `translate(${(right ? e.clientX - 14 - wide : e.clientX + 14) / z}px, ${(e.clientY - label.offsetHeight * z - 10) / z}px)`;
   }
@@ -436,12 +445,26 @@
      just adding its row: nothing else to keep in sync
      ------------------------------------------------------------------ */
   {
-    const upstream = main.querySelectorAll('.plist-group ~ li .prow').length, built = main.querySelectorAll('.plist .prow').length - upstream;
-    const research = main.querySelectorAll('.ws-research .prow').length;
+    const upstream = main.querySelectorAll('.plist-group ~ li .prow').length, built = main.querySelectorAll('.plist a.prow').length - upstream;
+    const research = main.querySelectorAll('.ws-research a.prow').length;
     set('fetch-projects', `${built} built${upstream ? ` · ${plural(upstream, 'PR')} merged upstream` : ''}`);
     set('fetch-research', plural(research, 'write-up'));
     set('e-count', plural(main.querySelectorAll('.ew a').length, 'page'));
     if (window.__wall) set('e-wall-count', window.__wall.list.length);
+    // Beside the wheel: how many there are, how many with a button to try them, how many made with a tool (its list is in the
+    // about section). Pointing at one of these numbers lights them, and marks their rows
+    const tools = JSON.parse(document.getElementById('stack-map').textContent);
+    main.querySelectorAll('.pv-all [data-count]').forEach((li) => {
+      const what = li.dataset.count, list = li.closest('.ws').querySelectorAll('a.prow');
+      const has = { built: (a) => !a.closest('.plist-group ~ li'), upstream: (a) => a.closest('.plist-group ~ li'), demo: (a) => main.querySelector(`.pv .btn-ghost[href^="${a.getAttribute('href')}"]`) }[what] || ((a) => what.split(' ').some((tool) => tools[tool].some(([href]) => href === a.getAttribute('href'))));
+      const own = [...list].filter(has);
+      li.dataset.dust = own.map((a) => a.getAttribute('href')).join(' ');
+      li.firstChild.textContent = own.length;
+    });
+    main.querySelectorAll('.pv-all [data-dust]').forEach((el) => {
+      const mark = (e) => { point(null); if (e.pointerType === 'mouse') el.dataset.dust.split(' ').forEach((href) => el.closest('.ws').querySelector(`a.prow[href="${href}"]`)?.classList.toggle('is-on', e.type === 'pointerenter')); };
+      for (const by of ['pointerenter', 'pointerleave']) el.addEventListener(by, mark);
+    });
   }
 
   /* a side with more in it than fits fades out at the bottom until you are there */
@@ -488,7 +511,7 @@
   {
     const sortSel = document.getElementById('plist-sort');
     const list = main.querySelector('.plist'), divider = list.querySelector('.plist-group');
-    const mine = [...list.querySelectorAll('li:not(.plist-group, .plist-group ~ li)')];
+    const mine = [...list.querySelectorAll('li:not(.for-dust, .plist-group, .plist-group ~ li)')];
     const row = (li) => li.querySelector('.prow');
     const tags = [...list.querySelectorAll('.pr-tag')];
     tags.forEach((t) => { t.dataset.tag = t.textContent; });
@@ -633,7 +656,7 @@
     Desk.sawUpdated(updated);
     const lines = [];
     let pages = 0;
-    document.querySelectorAll('.plist .prow').forEach((a) => {
+    document.querySelectorAll('.plist a.prow').forEach((a) => {
       const n = a.dataset.repo ? fresh[`markart25/${a.dataset.repo}`] || 0 : 0;
       const page = changed(a.getAttribute('href'));
       if (!n && !page) return;

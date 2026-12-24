@@ -558,7 +558,7 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
 .pr-dir { color: var(--accent); font-weight: 700; }
 .pr-link { color: var(--c3); }
 .pr-run { color: var(--good); }
-.pr-pic, .pr-name { color: var(--c2); }
+.pr-pic, .practice .pr-name { color: var(--c2); }
 .pr-dev { color: var(--warn); }
 .pr-hit, .pr-bad { color: var(--bad); }
 .pr-open { background: var(--good); color: var(--bg); }
@@ -946,7 +946,7 @@ html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) 
   .term-line, .tools-hint, .cr-act, .ck, #mail-form, #badges, .plist, .rlist, :is(.cta-row, .go) a:not([href^="http"]) { display: none !important; } /* only good on a screen */
   .cta-row, .go { gap: 0 1.6rem; } :is(.cta-row, .go) a[href^="http"] { padding: 0; box-shadow: none; }
   :is(.cta-row, .go) a[href^="http"]::after { content: "\a0" attr(href) !important; }
-  .pv { display: block !important; margin-top: 1.4rem !important; break-inside: avoid; } /* every project, not only the one that was chosen */
+  .pv { display: block !important; margin-top: 1.4rem !important; break-inside: avoid; } .pv-all { display: none !important; } /* every project, not only the one that was chosen */
   .st { grid-template-columns: repeat(4, 1fr) !important; } :is(.pv-title, .pv-q) { font-size: 1.5rem !important; }
   html.desk .ws { visibility: visible; opacity: 1; }
   html.desk .ws :is(.side, .side > .in, .pv.is-shown) { position: static; zoom: 1; width: auto; max-height: none; margin: 0; overflow: visible; visibility: visible; opacity: 1; mask: none; -webkit-mask: none; }

@@ -108,7 +108,7 @@
       run: async () => {
         await sleep(2600);
         const root = document.documentElement, cs = getComputedStyle(root);
-        const order = () => $$('.prow .pr-name').slice(0, 4).map((n) => flat(n.textContent));
+        const order = () => $$('a.prow .pr-name').slice(0, 4).map((n) => flat(n.textContent));
         const sort = must('#plist-sort'), before = order();
         const sparkWidth = Math.round(must('.pr-spark').getBoundingClientRect().width); // a sorted list doesn't show them
         pick(sort, 'commits'); await sleep(1000);
@@ -116,7 +116,7 @@
           bigScreen: root.classList.contains('desk'),
           dust: root.classList.contains('dusted') || root.classList.contains('no-dust'),
           overflow: root.scrollWidth - innerWidth,
-          rows: $$('.prow').length,
+          rows: $$('a.prow').length,
           sparks: $$('.pr-spark').length,
           sparkWidth,
           wallpaper: window.__wall.current(),
@@ -188,13 +188,13 @@
       name: 'home-phone', path: '/?wall=sakura', width: 390, shot: true,
       run: async () => {
         await sleep(2600);
-        must('.prow');
+        must('a.prow');
         const root = document.documentElement;
         return {
           bigScreen: root.classList.contains('desk'),
           dust: root.classList.contains('dusted') || root.classList.contains('no-dust'),
           overflow: root.scrollWidth - innerWidth,
-          rows: $$('.prow').length,
+          rows: $$('a.prow').length,
           _screens: Math.round(root.scrollHeight / innerHeight),
         };
       },

@@ -1430,7 +1430,7 @@
     since, seenUpdated, sawUpdated, stats, file,
     get sinceData() { const built = ukTime(new Date(seenBuild)); return isTime(built) && built < since ? built : since; },
     reduceMotion, roomy, zoom, wide, keyOf, notify, bare, openLauncher, openKeys, openWallpapers, copyWallLink,
-    SECTIONS, SITE: { PROJECTS, RESEARCH, PAGES },
+    SECTIONS, SITE: { PROJECTS, RESEARCH, PAGES }, fetchPage,
     visit, markSection, sectionIn, stay, slips, copy, copyAddress, noPointer,
     overlayOpen: () => !!(openOverlayEl() || document.querySelector('dialog[open], .lightbox.visible')),
     get reading() { return !!page; },
