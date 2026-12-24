@@ -238,7 +238,7 @@
   on('pointerdown', (e) => { press = e; if (e.pointerType === 'touch' && way && !e.target.closest?.('[data-way]')) take(); });
   on('click', (e) => {
     if (Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 5 || !e.target.matches?.('#dust, html, body, main')) return; // the end of a drag
-    const finger = press.pointerType === 'touch', i = branchAt(e, finger ? 28 : 16);
+    const finger = press.pointerType === 'touch', i = finger ? branchAt(e, 28) : over ?? branchAt(e, 16); // with a mouse the one the label names, though the tree may have turned a little since
     if (i === null && pin === null) return;
     pin = i === pin ? null : i; // the same again lets go, and so does a click beside the tree
     if (pin === null) over = null;
