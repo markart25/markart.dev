@@ -259,9 +259,10 @@
   const pageOf = (name) => PAGES[name] || [...Desk.SITE.PROJECTS, ...Desk.SITE.PAGES].find(([href]) => href.endsWith(`/${name}/`))?.[0];
   if (stats) {
     [...stats.repos].sort((a, b) => (a.pushed < b.pushed ? 1 : -1)).forEach((r) => {
-      const name = el('td', null, extLink(r.url, r.name)), on = daysWith((c) => c[0].split('/')[1] === r.name);
-      if (r.fork) name.append(el('span', 'repo-tag', 'fork'));
-      if (pageOf(r.name)) name.append(pageLink(pageOf(r.name), 'page →', `${r.name} page`)); // or a list of links has thirteen called “page”
+      const link = extLink(r.url, ''), name = el('td', null, link), on = daysWith((c) => c[0].split('/')[1] === r.name);
+      r.name.match(/\.?[^_.]*_?/g).filter(Boolean).forEach((part, i) => link.append(...(i ? [el('wbr')] : []), part)); // on a phone a long name breaks after a _ or before a dot
+      if (r.fork) name.append(' ', el('span', 'repo-tag', 'fork'));
+      if (pageOf(r.name)) name.append(' ', pageLink(pageOf(r.name), 'page →', `${r.name} page`)); // or a list of links has thirteen called “page”
       const row = el('tr', null, name, el('td', null, r.language || '—'), el('td', 'num', r.commits ? fmt(r.commits) : '—'), el('td', 'num', dateFor(r.pushed)));
       if (on.length) row.dataset.dust = on.join(' ');
       $('repo-rows').append(row);
@@ -273,7 +274,7 @@
     const WRITEUPS = { 'gurgeous/tennis': '/tennis/', 'unixporn-dots/unixporn-dots.github.io': '/unixporn-dots/' };
     [...stats.upstream].sort((a, b) => (a.merged < b.merged ? 1 : -1)).forEach((p) => {
       const head = el('span', 'up-head', extLink(p.url, `${p.repo} #${p.number}`));
-      if (WRITEUPS[p.repo]) head.append(pageLink(WRITEUPS[p.repo], 'write-up →', `${p.repo} write-up`));
+      if (WRITEUPS[p.repo]) head.append(' ', pageLink(WRITEUPS[p.repo], 'write-up →', `${p.repo} write-up`));
       // some PR titles are just my username (gallery submissions); skip those
       const li = el('li', null, head, el('span', 'up-meta', `${p.title === stats.user ? '' : `${p.title} · `}merged ${dateFor(p.merged)}`));
       li.dataset.dust = ukDay(p.merged);

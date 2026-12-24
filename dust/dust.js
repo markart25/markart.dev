@@ -273,6 +273,8 @@
     canvas.height = h;
     frames.forEach((f) => { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); });
     frames = [target(w, h), target(w >> 2, h >> 2), target(w >> 2, h >> 2)];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); // the step that moves the dots draws nothing, but Firefox warns if these two don't go together
+    gl.viewport(0, 0, w, h);
   }
 
   /* ------------------------------------------------------------------
