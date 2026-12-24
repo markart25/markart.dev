@@ -368,12 +368,13 @@
       const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(W - 1, Math.floor((e.clientX - b.left) / b.width * W))), d = days[i];
       on?.classList.remove('hit');
       on = svg.children[i];
-      day = d.date;
       on.classList.add('hit');
+      if (d.date !== day) { year.dataset.dust = d.date; Dust.light?.([d.date]); } // its tower, as soon as they stand there
+      day = d.date;
       say.style.setProperty('--at', `${((i + 0.5) / W * 100).toFixed(2)}%`);
       say.textContent = `${plural(d.count, 'contribution')}${i === W - 1 ? ' so far' : ''} on ${date(d.date, { year: 'numeric' })}`; // the last day has only begun
     });
-    svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); day = null; say.textContent = sum; say.style.removeProperty('--at'); });
+    svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); day = null; year.dataset.dust = ''; Dust.light?.([]); say.textContent = sum; say.style.removeProperty('--at'); });
     year.addEventListener('click', () => {
       const picked = day;
       showSection('activity', { push: true });
@@ -500,7 +501,7 @@
   }
 
   // a line of tags breaks after a dot, never before one or inside a tag
-  main.querySelectorAll('.pv-tags').forEach((p) => { const t = p.firstChild; if (t?.data) t.data = t.data.split(' · ').map((x) => x.replaceAll(' ', '\u00a0')).join('\u00a0· '); });
+  main.querySelectorAll('.pv-tags').forEach((p) => p.childNodes.forEach((n) => { const t = n.data ? n : n.matches('[data-shape]') && n.firstChild; if (t) t.data = t.data.replace(/ /g, '\u00a0').replace(/\u00a0·\u00a0/g, '\u00a0· '); }));
   // when each page last changed, after its tags
   Desk.file('/updated.json').then((updated) => {
     main.querySelectorAll('.pv-when[data-page]').forEach((el) => {

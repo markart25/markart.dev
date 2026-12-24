@@ -23,6 +23,9 @@
     Desk.aboutShape = key && ring(key);
     if (Desk.home?.section === 'about' && !Desk.reading) Dust.show(Desk.aboutShape || 'about');
   }
+  // pointing at one is enough for its logo. While a list is open the dust stays with that
+  const logos = () => tools.forEach((t) => { t.dataset.shape = panel.hidden ? t.querySelector('img').src.match(/(\w+)\.svg/)[1] : ''; });
+  logos();
   const address = (key) => {
     const here = new URL(location.href);
     if (key) here.searchParams.set('tool', key); else here.searchParams.delete('tool');
@@ -73,6 +76,7 @@
     const wasOpen = !panel.hidden;
     if (!wasOpen && window.Desk?.roomy()) box.style.height = `${box.offsetHeight}px`; // the tools stay under the pointer
     panel.hidden = false;
+    logos();
     box.dispatchEvent(new Event('scroll')); // home.js fades the end of a long list: now, not once it has settled
     if (!calm.matches) {
       list.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
@@ -91,6 +95,7 @@
     hint.textContent = hint0;
     tools.forEach((t) => t.removeAttribute('aria-pressed'));
     panel.hidden = true;
+    logos();
     box.style.height = '';
     box.dispatchEvent(new Event('scroll'));
   }

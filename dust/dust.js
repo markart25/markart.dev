@@ -851,18 +851,24 @@
 
   /* ------------------------------------------------------------------
      Point at something and the dust turns into it, until you point elsewhere: into what its data-shape
-     names (several take turns, and each word in a line can have its own), or into the page a link goes
-     to. Tab does the same and a finger taps. It waits a moment first, so crossing a list changes nothing.
+     names (several take turns, and each word in a line can have its own), or into where a link goes.
+     Tab does the same and a finger taps. It waits a moment first, so crossing a list changes nothing.
      data-shape="" keeps a link out of this, and so does data-dust with a part of the shape that is there
      ------------------------------------------------------------------ */
   let subject = null, waiting = 0, pointed = false, tappedAt = 0; // subject: what is pointed at. pointed: the guest is here because of that, not because a script asked for it
   const SHAPED = '[data-shape]:not(main), a[href]:not(.prow)'; // <main> names its page's own, and pointing at a row of projects chooses it (home.js)
+  const ROWS = '[data-shape]:not(p :is(span, strong, a)), :is(.ew, .tl-list) a';
   const roomy = () => root.classList.contains('desk'), inBase = (part) => shapes.get(base)?.names.has(part), tidy = (path) => path.replace(/index\.html$/, '');
+  function goal(link) { // a page; or on the home page what was made with a tool (stack.js), or a section that looks the same from anywhere
+    const path = link.origin === location.origin ? tidy(link.pathname) : '', tool = path === '/' && link.search.match(/[?&]tool=(\w+)/)?.[1];
+    if (tool) return `made-with-${tool}`;
+    return path === tidy(location.pathname) ? '' : path !== '/' ? path : (link.closest('article') && link.hash.match(/about|activity|elsewhere/)?.[0]) || '';
+  }
   function shapedAt(t) { // the element that says so, and the shapes it names
     for (let el = t?.closest?.(SHAPED); el; el = el.parentElement?.closest(SHAPED)) {
       const { shape } = el.dataset, lights = shape === undefined && t.closest('[data-dust]');
       if (shape === '' || (lights && el.contains(lights) && lights.dataset.dust.split(' ').some(inBase))) return null;
-      const page = el.origin === location.origin && tidy(el.pathname) !== tidy(location.pathname) ? tidy(el.pathname) : '', names = (shape ?? page).split(' ').filter(has);
+      const names = (shape ?? goal(el)).split(' ').filter(has);
       if (names.length) return { el, names };
     }
     return null;
@@ -895,7 +901,7 @@
     const at = shapedAt(e.target);
     if ((at?.el || null) === subject) return;
     if (subject) goBack(subject.matches('[data-shape]') ? 240 : 420);
-    if (at && ev === 'pointermove' && !e.buttons) become(at, guest || at.el.matches('[data-shape], .ew a') ? 110 : 260); // a link among the words has to be meant
+    if (at && ev === 'pointermove' && !e.buttons) become(at, guest || at.el.matches(ROWS) ? 110 : 260); // something among the words has to be meant
   }, { passive: true });
   root.addEventListener('pointerleave', (e) => { if (subject && e.pointerType !== 'touch') goBack(240); });
   document.addEventListener('keyup', (e) => { // not focusin: the row you come back to from its page would bring that page's shape along

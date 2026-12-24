@@ -94,6 +94,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/dust.js          # the canvas: moving the dots, turning shapes, lighting up parts
 ├── dust/shapes.js        # what the dust turns into, one function per page or section
 ├── dust/things.js        # and for the lines of the first section, loaded when one is asked for
+├── dust/school.js        # three more of my subjects, for the about section
 ├── dust/marks.js         # the same for logos
 ├── dust/logo.js          # and for the M in the bar
 ├── dust/tools.js         # what was made with a tool, going round its logo
@@ -147,7 +148,7 @@ After any of these, raise the [version numbers](#version-numbers) of the scripts
    <li><a class="prow" href="/<slug>/" data-slug="<slug>" data-repo="<repo>">…</a></li>
    ```
    `data-repo` is its GitHub repo, for the sparkline and the sort menu. Leave it out if there is no public one.
-3. Beside the list, add its `<div class="pv" data-slug="<slug>">`: the title, a few facts and the links. This is what shows when the row is chosen.
+3. Beside the list, add its `<div class="pv" data-slug="<slug>">`: the title, a few facts and the links. This is what shows when the row is chosen. A fact with a logo can show it while you point at it (`<span data-shape="rust">Rust</span>`), and so does the GitHub button (`data-shape="github"`).
 4. Give it a shape in `dust/shapes.js`: `SHAPES['/<slug>/'] = () => build([...])`, next to the line for `/stats/`. The top of that file explains how. A page without one gets loose dust, but its link preview can't be drawn.
 5. Add it to `PROJECTS` in `desk.js`, for search, the terminal and previous / next.
 6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`, and make its tag on the page a link: `/?tool=python#about`. It joins the tool's ring in the dust by itself. (A new tool also needs its name in `MORE` in `dust/shapes.js`, under `tools`, and its logo in `dust/marks.js`.)
@@ -176,7 +177,7 @@ The same idea, under `research/<slug>/`:
 
 ### Something to point at
 
-`data-shape="rust"` on anything, on any page, turns the dust into that shape while it is pointed at, or tapped on a phone. Several names (`data-shape="arch gentoo"`) take turns, and each word in a line can have its own. The shapes are in `dust/things.js`, logos in `dust/marks.js`, hardware in `dust/gear.js`. Each name has to be in `MORE` in `dust/shapes.js` too, under its file, so that the file is only loaded when it's needed; a name that isn't there does nothing. Any page's shape works too (`data-shape="/mste/"`), but a link to that page needs nothing (and `data-shape=""` keeps it from turning into it).
+`data-shape="rust"` on anything, on any page, turns the dust into that shape while it is pointed at, or tapped on a phone. Several names (`data-shape="arch gentoo"`) take turns, and each word in a line can have its own. The shapes are in the files in `dust/`, logos in `dust/marks.js`. Each name has to be in `MORE` in `dust/shapes.js` too, under its file, so that the file is only loaded when it's needed; a name that isn't there does nothing. Any page's shape works too (`data-shape="/mste/"`), but a link to that page needs nothing, and neither does a tag that leads to a tool: it shows that tool's ring. (`data-shape=""` keeps a link from doing it.)
 
 A logo is one line in `dust/marks.js`, `logo('rust')`, and is cut out of `icons/rust.svg` (one path, 24×24). Where its parts should be told apart, `parts` says which of the path's closed loops belong together, and for each group its colour, how bright it is and how far it stands out. `badge([1])` is short for a sign (loop 1) on a plate. For anything that isn't free to use, like a character from a game or a book's cover, draw something of your own instead.
 

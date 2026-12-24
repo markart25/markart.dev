@@ -97,20 +97,20 @@ const linker = () => {
 const inset = (lines) => lines.map((l) => l && `  ${l}`).join('\n');
 const { list, link } = linker();
 const about = inset([...lay(parse(home.match(/id="about-heading">[^<]*<\/h2>([\s\S]*?)<dl/)?.[1] || '').kids, 74, link), '', ...list.map((l, i) => `[${i + 1}] ${l}`)]);
-const facts = all(/<div><dt\b[^>]*>([\s\S]*?)<\/dt><dd\b[^>]*>([\s\S]*?)<\/dd><\/div>/g, home.match(/<dl class="facts">[\s\S]*?<\/dl>/)?.[0] || '').map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
-const projects = all(/<a class="prow" href="([^"]+)"[^>]*><span class="pr-name">([\s\S]*?)<\/span><span class="pr-tag">([\s\S]*?)<\/span><span class="pr-desc">([\s\S]*?)<\/span>/g)
+const facts = all(/<div\b[^>]*><dt\b[^>]*>([\s\S]*?)<\/dt><dd\b[^>]*>([\s\S]*?)<\/dd><\/div>/g, home.match(/<dl class="facts">[\s\S]*?<\/dl>/)?.[0] || '').map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
+const projects = all(/<a class="prow" href="([^"]+)"[^>]*><span class="pr-name"[^>]*>([\s\S]*?)<\/span><span class="pr-tag"[^>]*>([\s\S]*?)<\/span><span class="pr-desc"[^>]*>([\s\S]*?)<\/span>/g)
   .map((m) => `  ${text(m[2]).padEnd(18)}https://markart.dev${m[1]}\n${wrap(text(m[4]))}`).join('\n\n');
 const question = (slug) => text(home.match(new RegExp(`<div class="pv[^"]*" data-slug="${slug}">\\s*<h2 class="pv-q">([\\s\\S]*?)</h2>`))?.[1] || '');
-const research = all(/<a class="prow rrow" href="(\/research\/[^"]+)" data-slug="([^"]+)"[^>]*><span class="r-title">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
+const research = all(/<a class="prow rrow" href="(\/research\/[^"]+)" data-slug="([^"]+)"[^>]*><span class="r-title"[^>]*>((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
   .map((m) => `  ${text(m[3])}\n${wrap(question(m[2]))}\n    https://markart.dev${m[1]}`).join('\n\n');
-const elsewhere = all(/<a class="rrow" href="([^"]+)"[^>]*><span class="r-title">[^<]*<\/span><span class="r-q">((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
+const elsewhere = all(/<a class="rrow" href="([^"]+)"[^>]*><span class="r-title"[^>]*>[^<]*<\/span><span class="r-q"[^>]*>((?:[^<]|<span class="nw">[^<]*<\/span>)*)<\/span>/g)
   .map((m) => `  ${`https://markart.dev${m[1]}`.padEnd(33)}${text(m[2])}`).join('\n');
 // the year as the home page draws it: a column a week, Sunday on top
 const DAYS = JSON.parse(read('contributions.json')).contributions, STATS = JSON.parse(read('stats.json'));
 const num = (n) => n.toLocaleString('en-GB'), lastYear = DAYS.reduce((sum, d) => sum + d.count, 0);
 const lead = new Date(DAYS[0].date).getUTCDay();
 const activity = `${Array.from({ length: 7 }, (_, row) => `  ${Array.from({ length: Math.ceil((lead + DAYS.length) / 7) }, (_, week) => ' ·░▒▓█'[(DAYS[week * 7 + row - lead]?.level ?? -1) + 1]).join('')}`.trimEnd()).join('\n')}\n\n  ${num(lastYear)} contributions in the last 12 months, more in https://markart.dev/stats/`;
-const contact = all(/<span class="cr-label">([\s\S]*?)<\/span><span class="cr-value">([\s\S]*?)<\/span>/g).map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
+const contact = all(/<span class="cr-label"[^>]*>([\s\S]*?)<\/span><span class="cr-value"[^>]*>([\s\S]*?)<\/span>/g).map((m) => `  ${text(m[1]).padEnd(18)}${text(m[2])}`).join('\n');
 const rule = (t) => `\n${t}\n${'-'.repeat(t.length)}\n`;
 for (const [name, got] of Object.entries({ about, facts, activity, projects, research, elsewhere, contact })) if (!got) throw new Error(`txt/: nothing found for ${name}: has the home page's HTML changed?`);
 const txt = {}; // file name: text
