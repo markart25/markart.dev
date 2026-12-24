@@ -73,6 +73,7 @@
           <div class="cta-row">
             <a class="btn-primary" href="https://github.com/markart25/learn-linux" target="_blank" rel="noopener">View on GitHub</a>
             <a class="btn-ghost" href="https://github.com/markart25/learn-linux/blob/master/01-getting-started.md" target="_blank" rel="noopener">Start at chapter 01</a>
+            <a class="btn-ghost for-js" href="#practice">Practise here ↓</a>
           </div>
 
           <h2>Chapters</h2>
@@ -105,6 +106,80 @@
             <li><strong>Read the manual.</strong> When a command is new to you, run <code>man &lt;command&gt;</code> or <code class="nw">&lt;command&gt; --help</code>. Chapter 01 covers how to get help.</li>
             <li><strong>Do the exercises.</strong> Most chapters end with a short set of tasks. Don’t skip them.</li>
           </ol>
+
+          <h2 id="practise">Practise here</h2>
+          <p>
+            The exercises of chapters 01 to 06, in a shell that runs on this page. It has a small
+            filesystem of its own, so nothing you type touches a real computer, and each exercise
+            ticks itself off when you’ve done it.
+            <span class="for-dust">On a big screen the tree in the dust shows where you are, and grows when you make a directory.</span>
+          </p>
+          <figure class="demo practice" id="practice" data-shell="/demos/practice-shell.js?v=1">
+            <figcaption class="demo-head"><span><b>live</b> · a shell to practise in</span><span class="pr-count"></span></figcaption>
+            <div class="demo-body">
+              <div class="pr-pick">
+                <div class="pr-set pr-chapters" role="group" aria-label="Chapter"><span>chapter</span></div>
+                <div class="pr-set pr-numbers" role="group" aria-label="Exercise"><span>exercise</span></div>
+              </div>
+              <div class="pr-task">
+                <ol class="pr-list" data-name="Getting Started">
+                  <li>Open a terminal and identify your username, hostname, and current shell.</li>
+                  <li>Use <code>man</code> to find out what the <code>-h</code> option does for <code>ls</code>. (Hint: human-readable.) Then run <code>ls -lh</code> somewhere with files in it.</li>
+                  <li>Use <code>apropos</code> to find a command related to “disk usage”.</li>
+                  <li>Press <code>Ctrl-R</code> and type a few letters of a command you ran earlier. Watch it find it.</li>
+                  <li>Run <code>uname -a</code> and identify your kernel version and CPU architecture.</li>
+                </ol>
+                <ol class="pr-list" data-name="The Filesystem &amp; Navigation">
+                  <li>From your home directory, navigate to <code>/var/log</code> using an absolute path, then back home with a single <code>cd -</code>.</li>
+                  <li>Run <code>ls -lah ~</code> and find your largest hidden file.</li>
+                  <li>Use <code>find</code> to list every <code>.conf</code> file under <code>/etc</code> (you may need <code>sudo</code> and can ignore “Permission denied” lines for now).</li>
+                  <li>Run <code>du -h --max-depth=1 ~</code> and identify which directory in your home is using the most space.</li>
+                  <li>Run <code>file /bin/ls</code> and <code>stat /bin/ls</code>. What type of file is <code>ls</code>, and when was it last modified?</li>
+                </ol>
+                <ol class="pr-list" data-name="File Management">
+                  <li>Make a directory <code>~/sandbox</code>, then inside it create the nested path <code>a/b/c</code> with a single command.</li>
+                  <li>Create three empty files in <code>~/sandbox/a</code>, copy them all into <code>~/sandbox/b</code>, then rename one of the copies.</li>
+                  <li>Create a symlink in your home directory that points at <code>~/sandbox</code>. Confirm with <code>ls -l</code> that it shows the <code>-&gt;</code> arrow.</li>
+                  <li>Archive <code>~/sandbox</code> into <code>sandbox.tar.gz</code>, then list its contents <em>without</em> extracting.</li>
+                  <li>Carefully delete the <code>~/sandbox/a/b/c</code> directory and everything under it, then verify it’s gone. (Use <code>ls</code> to double-check your target before any <code>rm -r</code>.)</li>
+                </ol>
+                <ol class="pr-list" data-name="Users &amp; Permissions">
+                  <li>Run <code>id</code> and list every group you belong to. Which one is your primary group?</li>
+                  <li>Create a file, then use numeric <code>chmod</code> to make it <code>600</code>. Confirm with <code>ls -l</code> that it shows <code>rw-------</code>.</li>
+                  <li>Write a one-line script (<code>echo 'echo hi' &gt; hi.sh</code>), try to run it with <code>./hi.sh</code> (it should fail), then <code>chmod +x</code> it and run it successfully.</li>
+                  <li>Run <code>ls -ld /tmp</code> and identify the sticky bit. Explain in your own words why it’s there.</li>
+                  <li>Look at <code>/etc/passwd</code> and find your own line. Identify your UID, home directory, and login shell.</li>
+                </ol>
+                <ol class="pr-list" data-name="The Shell &amp; Bash">
+                  <li>Set a variable <code>me="$(whoami)"</code> and echo a sentence that includes it.</li>
+                  <li>Add a directory to your <code>PATH</code> for the current session with <code>export PATH="$HOME/bin:$PATH"</code>, then <code>echo $PATH</code> to confirm it’s at the front.</li>
+                  <li>Run <code>ls *.md | wc -l</code> in this repo’s folder. Then build a pipeline that prints only the <em>names</em> of <code>.md</code> files sorted alphabetically. <span class="pr-hint">Here that’s ~/learn-linux.</span></li>
+                  <li>Use redirection to save the output of <code>date</code> into a file, then <em>append</em> the output of <code>uname -a</code> to the same file. Check the result with <code>cat</code>.</li>
+                  <li>Add an alias <code>ll='ls -lah'</code> to your <code>~/.bashrc</code>, reload it with <code>source</code>, and use it.</li>
+                </ol>
+                <ol class="pr-list" data-name="Text Processing">
+                  <li>Print only the names of everyone in London. <span class="pr-hint">people.txt is in your home directory.</span></li>
+                  <li>Count how many distinct cities appear, and how many people are in each. <span class="pr-hint">people.txt is in your home directory.</span></li>
+                  <li>Use <code>awk</code> to print the average age of everyone in the file. <span class="pr-hint">people.txt is in your home directory.</span></li>
+                  <li>Use <code>sed</code> to change every occurrence of “Engineer” to “Developer”, writing the result to a new file <code>people2.txt</code> (don’t modify the original). <span class="pr-hint">people.txt is in your home directory.</span></li>
+                  <li>Build one pipeline that prints job roles sorted from most common to least common, each with its count. <span class="pr-hint">people.txt is in your home directory.</span></li>
+                </ol>
+                <p class="pr-note" hidden></p>
+              </div>
+              <div class="demo-row">
+                <button class="demo-btn is-primary pr-next" type="button" hidden>Next exercise</button>
+                <button class="demo-btn pr-show" type="button">Show me</button>
+                <button class="demo-btn pr-again" type="button">Start over</button>
+              </div>
+              <div class="terminal-mock pr-term">
+                <div class="pr-out" aria-live="polite"></div>
+                <div class="pr-line"><label for="pr-in"></label><input id="pr-in" type="text" aria-label="A command. Enter runs it" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+                <div class="pr-found" hidden></div>
+              </div>
+              <div class="pr-keys" role="group" aria-label="Keys"></div>
+              <p class="pr-said visually-hidden" aria-live="polite"></p>
+            </div>
+          </figure>
 
           <h2>Conventions</h2>
           <ul>
@@ -143,5 +218,6 @@
   <script src="/desk.js?v=46"></script>
   <script src="/copy.js?v=8"></script>
   <script src="/effects.js?v=20"></script>
+  <script src="/demos/practice.js?v=1"></script>
 </body>
 </html>

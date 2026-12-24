@@ -53,6 +53,7 @@ From a demo:
 - Shannon: the funnel ends as narrow as the text you typed got
 - anti-fingerprinting: the print takes its breaks from your browser's own values
 - mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
+- learn-linux: the tree grows with the directories you make in its practice shell, and the way to the one you are in is lit
 - `table`: the hand being played in the terminal's blackjack
 
 From the project or the world:

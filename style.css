@@ -480,6 +480,47 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .demo-bar > span:last-child { color: var(--muted); text-align: right; white-space: nowrap; }
 @media (max-width: 35em) { .demo-bar { grid-template-columns: 5.6rem 1fr 7.6rem; column-gap: 0.5rem; font-size: 0.78125rem; } }
 
+/* learn-linux: the guide's exercises, one at a time, and a terminal to do them in */
+.pr-pick, .pr-set { display: flex; flex-wrap: wrap; align-items: center; }
+.pr-pick { gap: 0.5rem 1.6rem; }
+.pr-set { gap: 2px; color: var(--muted); font-size: 0.875rem; }
+.pr-set span { margin-right: 0.4rem; }
+.pr-set button, .pr-keys button { position: relative; border: 0; border-radius: 6px; background: none; color: inherit; font: 500 0.84375rem/1.2 var(--font-mono); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.pr-set button { min-width: 2.1rem; padding: 0.4rem 0.5rem 0.55rem; }
+.pr-set button[aria-pressed="true"] { background: var(--surface-strong); color: var(--text); }
+@media (hover: hover) { .pr-set button:hover { color: var(--text); } }
+.pr-set button::after { content: ""; position: absolute; inset: auto 0.5rem 0.25rem; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(var(--got, 0)); transform-origin: left; transition: transform 0.4s var(--ease-out); } /* as much of the chapter as is done */
+.pr-task { min-height: 4.7em; }
+article .pr-list { margin: 0; padding: 0; list-style: none; }
+.pr-list li { margin: 0; }
+.pr-hint { color: var(--muted); }
+article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
+.pr-again { margin-left: auto; }
+.practice .pr-term { height: clamp(14rem, 100vh - 34rem, 26rem); margin-bottom: 0; padding: 0.8rem 1.1rem; background: var(--bg); overflow-y: auto; cursor: text; } /* as high as leaves the exercise in sight */
+.pr-term:focus-within { outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent); outline-offset: -2px; }
+.pr-term :is(.pr-out, .pr-found) { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pr-line { display: flex; flex-wrap: wrap; }
+.pr-line label { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.pr-line input { flex: 1 1 10rem; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; caret-color: var(--accent); }
+.pr-found { color: var(--muted-soft); }
+.pr-found mark { background: none; color: var(--accent); text-decoration: underline; }
+.pr-ruler { position: absolute; visibility: hidden; }
+.pr-who { color: var(--muted-soft); }
+.pr-dir { color: var(--accent); font-weight: 700; }
+.pr-link { color: var(--c3); }
+.pr-run { color: var(--good); }
+.pr-pic, .pr-name { color: var(--c2); }
+.pr-dev { color: var(--warn); }
+.pr-hit, .pr-bad { color: var(--bad); }
+.pr-open { background: var(--good); color: var(--bg); }
+.pr-keys { display: none; }
+@media (pointer: coarse) {
+  .demo .demo-body > .pr-keys { display: flex; gap: 4px; margin-top: 6px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+  .pr-keys button { flex: none; min-width: 2.5rem; height: 2.5rem; padding: 0 0.6rem; background: var(--surface-strong); color: var(--text); }
+  .pr-set button::before { content: ""; position: absolute; inset: -5px 0; }
+}
+@media (max-width: 35em) { .pr-who { display: none; } .practice .pr-term { padding-inline: 0.8rem; } .pr-set span { min-width: 3.7rem; } } /* the room is for what you type */
+
 /* entropy: every character tinted by how many bits it cost */
 .ent-heat { margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--well); font: 0.875rem/1.75 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
 .ent-heat span { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), calc(var(--a, 0) * 0.5)); border-radius: 2px; }
@@ -857,6 +898,9 @@ html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) 
   .hello-title, #projects-heading { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
   #projects-heading { font-size: 2.125rem; }
   .btn-primary, .btn-ghost, .demo-btn, .win-btn { background: none !important; color: #111 !important; box-shadow: inset 0 0 0 1px #999; }
+  .practice :is(.demo-head, .pr-pick, .pr-term, .pr-keys, .pr-note, .pr-hint, .demo-row) { display: none !important; } /* on paper: all the exercises */
+  article .pr-list { display: block !important; margin: 0 0 1em; padding-left: 1.4rem; list-style: decimal; } .pr-list li { display: list-item !important; }
+  .pr-list::before { content: attr(data-name); margin-left: -1.4rem; font-weight: 600; }
   .mock-chat, .mock-chat *, .tp-screen span, .db-big-die, .mste-ed-title, .mste-ed-status, .vb-msgs li::before { background: none !important; color: #111 !important; } /* light words on a dark fill, and the fill isn't printed */
   img { opacity: 1 !important; }
   .px-prompt { max-height: none; break-inside: auto; } /* paper doesn't scroll, and it is longer than a sheet */

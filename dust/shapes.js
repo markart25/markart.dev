@@ -167,6 +167,7 @@ window.DustShapes = (() => {
     }, Math.round(Math.min(1400, Math.max(320, w * 1100)))); // small words don't need more
     pick.h = w * H / W;
     pick.xh = w * (m.measureText('x').actualBoundingBoxAscent + 10) / W;
+    pick.foot = w * (b.actualBoundingBoxDescent + 10) / W; // from its lower edge to the line it stands on
     return pick;
   }
   // a dot of such a word, now with some depth and its middle at x0, y0. The colour runs across its room `f`, w wide
@@ -183,7 +184,7 @@ window.DustShapes = (() => {
   const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
   /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], doing = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null;
+  let wall = null, land = null, days = [], shelf = [], doing = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // `size` is [w, h] for a framed picture; without it the wallpaper fills the
   // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there.
@@ -266,6 +267,23 @@ window.DustShapes = (() => {
       [answer ? 9 : 0, () => { piece = named('answer'); dot(...line(oneOf(good)), 1, 1.5, 0.3); }],
       [answer ? 3 : 0, () => { piece = named('answer'); dot(...add(spots[answer], ball(0.05, 0.3)), 1, 1.5, 0.3); }],
     ], 1 - 0.87 * size);
+  }
+
+  // the directories of the practice shell as a tree: a list of { name, text, up, files }, with holes where one
+  // was deleted. `up` is the place in it of the one it is in, and / comes first. Each gets its place and size
+  const SLOTS = 16;
+  function hung(list) {
+    const kids = list.map(() => []), deep = [], room = [], out = list.map((d) => d && { ...d });
+    list.forEach((d, i) => { if (d && d.up != null) kids[d.up].push(i); });
+    const measure = (i, d) => { deep[i] = d; return (room[i] = Math.max([...list[i].text].length + 1.8, kids[i].reduce((sum, k) => sum + measure(k, d + 1), 0))); }; // in letters
+    // the / is taller than a word, so in a deep tree there is more room under it than between the others
+    const across = measure(0, 0), down = deep.reduce((a, b) => Math.max(a, b), 1), first = down > 3 ? 1.36 : 1, step = Math.min(0.62, 1.78 / (down - 1 + first)), size = Math.min(0.083, 2.1 / across, step * 0.2), high = step * (down - 1 + first), top = 0.1 - (high - 1.24) / 4 + high / 2;
+    (function place(i, x, z) {
+      Object.assign(out[i], { x, y: deep[i] ? top - (deep[i] - 1 + first) * step : top, z, size, far: Math.min(size * 2.05, step * 0.29), w: i ? size * ([...list[i].text].length - 0.2) : size * 3.28 });
+      let left = x - kids[i].reduce((sum, k) => sum + room[k], 0) * size / 2;
+      kids[i].forEach((k) => { place(k, left + room[k] * size / 2, [0, 0.2, -0.25, 0.25, -0.15, 0.42, -0.1][k] ?? z * 0.7 + (k % 2 ? 0.14 : -0.14)); left += room[k] * size; });
+    })(0, 0, 0);
+    return out;
   }
 
   // “mark” as wide as its room, a few small words on it, `wide` of that width, and the wallpaper behind
@@ -1320,13 +1338,28 @@ window.DustShapes = (() => {
         [3, () => { const p = page(rnd(), down(), 0); dot(p[0] * 1.03, p[1] * 0.4 - 0.43, p[2] * 1.03, 0, 0.7, 0.05); }],
       ]);
     },
-    // / and what hangs off it. A chapter on the page lights the directories the guide uses in it
+    // / and what hangs off it. A chapter on the page lights the directories the guide uses in it. With the
+    // practice shell there it grows: `folders` has its directories, each with the number of files you made in it
     '/resources/learn-linux/'() {
-      const dirs = [['/', 0, 0.72, 0, 0.34], ['bin', -0.88, 0.12, 0.2, 0.3, 0], ['etc', -0.3, 0.12, -0.25, 0.3, 0], ['home', 0.32, 0.12, 0.25, 0.44, 0], ['var', 0.92, 0.12, -0.15, 0.3, 0], ['mark', 0.06, -0.52, 0.42, 0.42, 3], ['log', 0.94, -0.52, -0.1, 0.28, 4]]; // name, x, y, z, width, and which of these it is in
+      const dirs = (folders ? hung(folders) : [['/', 0, 0.72, 0, 0.272], ['bin', -0.88, 0.12, 0.2, 0.24, 0], ['etc', -0.3, 0.12, -0.25, 0.24, 0], ['home', 0.32, 0.12, 0.25, 0.352, 0], ['var', 0.92, 0.12, -0.15, 0.24, 0], ['mark', 0.06, -0.52, 0.42, 0.336, 3], ['log', 0.94, -0.52, -0.1, 0.224, 4]] // word, x, y, z, width, and which of these it is in
+        .map(([text, x, y, z, w, up]) => ({ name: text, text, x, y, z, w, up, size: 0.083, far: 0.17, files: 0 }))).map((d) => d && { ...d, letters: word(d.text, d.w, '600 300px "JetBrains Mono"', 24) });
+      // a dot tries one place after another until there is a directory in it: so when a new one comes, only its own dots leave the others
+      const any = (much) => { let i; do i = upTo(SLOTS); while (!dirs[i] || rnd() > much(dirs[i], i)); return i; };
+      const beads = dirs.flatMap((d) => (d ? Array.from({ length: Math.min(9, d.files) }, (_, k, n = Math.min(9, d.files)) => [d.x + (k - (n - 1) / 2) * d.size * 0.62, d.y - d.size * 1.55, d.z, d.name]) : [])).slice(0, 60);
+      const letter = () => {
+        const i = any((d, k) => (k ? Math.min(1, [...d.text].length / 8) : 0.42)), d = dirs[i], [x, y] = d.letters();
+        piece = named(d.name);
+        dot(d.x + x, d.y + y + (folders && i ? d.letters.h / 2 - d.letters.foot - d.size * 0.5 : 0), d.z, i ? 0.35 + (i % 7) * 0.1 : 1, 1.15, 0.05); // the grown ones stand on a line, an a next to a b
+      };
       return build([
-        ...dirs.map(([name, x, y, z, w], i) => { const p = word(name, w * 0.8, '600 300px "JetBrains Mono"', 24); return [i ? 7 : 6, () => { const [px, py] = p(); piece = named(name); dot(x + px, y + py, z, i ? 0.35 + i * 0.1 : 1, 1.15, 0.05); }]; }),
-        [22, () => { const b = dirs[1 + upTo(dirs.length - 1)], a = dirs[b[5]]; piece = named(b[0]); dot(...strand(a[0] === '/' ? [-0.09, 0.47, 0] : [a[1], a[2] - 0.17, a[3]], [b[1], b[2] + 0.17, b[3]], 0.004), 0.5, 0.95, 0.05); }],
-      ]);
+        [48, letter],
+        [22, () => {
+          const d = dirs[any((x, k) => (k ? 1 : 0))], a = dirs[d.up], k = a.size / 0.083;
+          piece = named(d.name);
+          dot(...strand(a.up == null ? [a.x - 0.09 * k, a.y - 0.25 * k, a.z] : [a.x, a.y - d.far - (a.files ? d.size * 0.6 : 0), a.z], [d.x, d.y + d.far, d.z], 0.004), 0.5, 0.95, 0.05);
+        }],
+        [7, () => { const b = beads[upTo(60)]; if (!b) { letter(); return; } piece = named(b[3]); dot(...add(b, ball(0.011)), 0.95, 1.3, 0.2); }],
+      ], 0.13, true);
     },
     // two sides, and what passes between them
     '/resources/agent-debate/'() {
@@ -1406,7 +1439,7 @@ window.DustShapes = (() => {
     names: Object.keys(SHAPES),
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];
