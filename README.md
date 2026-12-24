@@ -97,6 +97,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/marks.js         # the same for logos
 ├── dust/logo.js          # and for the M in the bar
 ├── dust/tools.js         # what was made with a tool, going round its logo
+├── dust/gear.js          # a drone and an ESP32 board, measured in mm
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
@@ -175,7 +176,7 @@ The same idea, under `research/<slug>/`:
 
 ### Something to point at
 
-`data-shape="rust"` on anything, on any page, turns the dust into that shape while it is pointed at, or tapped on a phone. Several names (`data-shape="arch gentoo"`) take turns, and each word in a line can have its own. The shapes are in `dust/things.js`, logos in `dust/marks.js`. Each name has to be in `MORE` in `dust/shapes.js` too, under its file, so that the file is only loaded when it's needed; a name that isn't there does nothing. Any page's shape works too (`data-shape="/mste/"`), but a link to that page needs nothing (and `data-shape=""` keeps it from turning into it).
+`data-shape="rust"` on anything, on any page, turns the dust into that shape while it is pointed at, or tapped on a phone. Several names (`data-shape="arch gentoo"`) take turns, and each word in a line can have its own. The shapes are in `dust/things.js`, logos in `dust/marks.js`, hardware in `dust/gear.js`. Each name has to be in `MORE` in `dust/shapes.js` too, under its file, so that the file is only loaded when it's needed; a name that isn't there does nothing. Any page's shape works too (`data-shape="/mste/"`), but a link to that page needs nothing (and `data-shape=""` keeps it from turning into it).
 
 A logo is one line in `dust/marks.js`, `logo('rust')`, and is cut out of `icons/rust.svg` (one path, 24×24). Where its parts should be told apart, `parts` says which of the path's closed loops belong together, and for each group its colour, how bright it is and how far it stands out. `badge([1])` is short for a sign (loop 1) on a plate. For anything that isn't free to use, like a character from a game or a book's cover, draw something of your own instead.
 

@@ -7,7 +7,7 @@ How the parts work and how to add a page is in [README.md](README.md). This file
 ## The dust
 
 - **A shape means something.** It shows what the page is about, drawn from what the project really is: the board and its screen for labscreen, the ray-cast eye for glare. A page without a shape gets loose dust, which is fine for a page about nothing in particular.
-- **Shapes are code** (`dust/shapes.js`, `dust/things.js`, `dust/tools.js`, `dust/marks.js`), not pictures or models. They stay small, are sharp at any size, and take any wallpaper's colours.
+- **Shapes are code** (`dust/shapes.js`, `dust/things.js`, `dust/tools.js`, `dust/marks.js`, `dust/gear.js`), not pictures or models. They stay small, are sharp at any size, and take any wallpaper's colours.
 - **A logo takes the wallpaper's colours too**, not its own (`dust/marks.js`). Parts with different colours in the real one get different ones here, and a white sign on a coloured plate becomes a bright one on a dim plate.
 - **Words are never set on top of a bright shape.** `Dust.room()` gives the dust the free part of the window to stand in, and it fades behind anything in `Dust.dim()`.
 - **A shape sways a little, and turns when dragged.** Give it a way to move in `TURN` (`dust/dust.js`) only if the default sway doesn't suit it.

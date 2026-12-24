@@ -1162,7 +1162,7 @@
   // takes in the shapes of things.js and the like: each says how to make it and, where it isn't the usual, how it turns and moves.
   // `reach` is how far it goes to the sides, up and down, or a function that says so for the room it gets, and how big it is there
   function more(get) {
-    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, PART, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => !!held?.names.some((n) => shape?.names.has(n)), lit: () => (glowTo ? lit : null), pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
+    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, PART, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => !!held?.names.some((n) => shape?.names.has(n)), lit: () => (glowTo ? lit : null), seen: () => stood && seenFrom, pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
     for (const [name, { make: put, ...how }] of Object.entries(get(kit))) {
       window.DustShapes.more({ [name]: put });
       if (Array.isArray(how.reach)) { const { reach } = how; how.reach = () => reach; }
