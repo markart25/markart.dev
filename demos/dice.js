@@ -45,7 +45,6 @@
     mark: () => '@mark mark is cool, creator of this amazing bot, mtn',
   };
   const NEEDS_ARG = new Set(['dicesides', 'dicemm']);
-  const PRIVATE = new Set(['goon', 'looksmax', 'elkin']);
 
   const now = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   function make(tag, cls, ...inside) {
@@ -81,8 +80,7 @@
       const [name, ...rest] = text.slice(1).split(/\s+/);
       const arg = rest.join(' ');
       const fn = Object.hasOwn(COMMANDS, name) && COMMANDS[name]; // not !toString
-      if (PRIVATE.has(name)) system('that one is an inside joke, so it stays off this page.');
-      else if (!fn) system(`no reply: there is no !${name} command.`);
+      if (!fn) system(`no reply: !${name} is not a command here.`);
       else if (NEEDS_ARG.has(name) && !arg) system(`no reply: !${name} needs a number after it. The real bot just logs an error here.`);
       else {
         const reply = fn(arg);

@@ -5,10 +5,10 @@ dice-bot
 
   Python · discord.py · Docker · Self-hosted
 
-  A tiny self-hosted Discord bot that rolls dice, flips coins and runs a
-  handful of inside-joke commands for a small group of friends. Written in
-  an afternoon with discord.py, packaged in Docker, and sitting on my home
-  server [1] where it has been running for months with no babysitting.
+  A tiny self-hosted Discord bot that rolls dice and flips coins for a small
+  group of friends. Written in an afternoon with discord.py, packaged in
+  Docker, and sitting on my home server [1] where it has been running for
+  months with no babysitting.
 
   View on GitHub [2] · Install guide [3]
 
@@ -52,8 +52,6 @@ Supported commands
   !job             Posts two job-board links. For when someone needs a hint.
   !mark            Pings me, says the bot’s creator is cool. I wrote the
                    bot.
-  + a few more     Private inside jokes between me and the regulars. Nothing
-                   shareable.
 
 Where it runs
 -------------
@@ -72,7 +70,7 @@ Where it runs
 Facts
 -----
   1       Python file
-  10      commands
+  7       commands to try
   0       databases
   months  uptime between reboots
 
@@ -91,8 +89,7 @@ Notes
 
   Discord’s message content and server members intents are privileged: they
   have to be enabled in the developer portal before the bot can see commands
-  or look up the member IDs that !mark and the inside-joke pings use. Easy
-  to miss the first time.
+  or look up the member ID that !mark pings. Easy to miss the first time.
 
   Small, silly, boring enough to just keep running. If you want to pick it
   apart or run your own — view it on GitHub [2].

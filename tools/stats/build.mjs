@@ -51,6 +51,7 @@ const DOW = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 // commit messages that swear stay on GitHub: the popup counts them but
 // doesn't print the wording
 const SWEARS = /\b(fuck\w*|shit\w*|crap|bitch\w*|bastard|dick|piss\w*|wank\w*|bollocks|twat|cunt\w*|arse\w*|asshole|damn)\b/i;
+const UNSAID = ['8679340']; // the same for this one: what it names isn't on the site any more
 
 // YYYY-MM-DD and HH:MM in UK time, for the graph's day popups
 const ukDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -104,7 +105,7 @@ for (const r of repos) {
     byHour[t.hour]++;
     byWeekday[t.dow]++;
     let msg = (c.commit.message || '').split('\n')[0].trim();
-    if (SWEARS.test(msg)) msg = '';
+    if (SWEARS.test(msg) || UNSAID.includes(c.sha.slice(0, 7))) msg = '';
     (byDay[ukDay.format(new Date(when))] ||= []).push([r.full_name, c.sha.slice(0, 7), ukTime.format(new Date(when)), msg.length > 100 ? `${msg.slice(0, 99)}…` : msg]);
     if (!first || when < first) first = when;
   }
