@@ -980,7 +980,7 @@
     for (const [els, on] of [[told, false], [lines, true]]) els.forEach((el) => el.classList.toggle('is-told', on));
     told = lines;
     canvas.classList.toggle('answers', !!aim);
-    pointAt(aim && { target: aim });
+    if (aim) pointAt({ target: aim }); else if (!pointedAt?.matches(':hover')) pointAt(); // the pointer may have reached a line of the page by now: that one stays lit
   }
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || e.buttons) return;
