@@ -244,25 +244,6 @@ window.DustShapes = (() => {
     const b = Math.asin(Math.sin(e) * Math.sin(l)), a = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) - (18.697375 + 24.06570983 * n) * 15 * rad;
     return globe(a, b);
   }
-  // a search tree the solver on the P vs NP page really went through: { up: each
-  // fork's parent, deep: how far down it is, found: the forks that led to an answer }
-  function searched({ up, deep, found }) {
-    const n = up.length, kids = Array.from({ length: n }, () => []), from = new Float32Array(n), D = Math.max(8, ...deep);
-    for (let i = 1; i < n; i++) kids[up[i]].push(i);
-    let leaves = 0;
-    for (let i = 0; i < n; i++) if (!kids[i].length) from[i] = leaves++; // they were written down in the order it went, so leaves come round in turn
-    for (let i = n - 1; i >= 0; i--) if (kids[i].length) from[i] = kids[i].reduce((sum, k) => sum + from[k], 0) / kids[i].length;
-    const at = (i) => { const a = (from[i] + 0.5) / leaves * TAU, d = deep[i], r = d ? 0.16 + 0.9 * Math.pow(d / D, 1.15) : 0; return [Math.cos(a) * r, 0.86 - d * 1.64 / D, Math.sin(a) * r]; };
-    const spots = up.map((_, i) => at(i)), size = Math.min(1, 0.16 + n / 160); // a small tree gets less dust, not brighter dust
-    const line = (i) => strand(spots[up[i]], spots[i], 0.004);
-    const good = found.filter((i) => i > 0), answer = good[good.length - 1];
-    return build([
-      [n > 1 ? 64 : 0, () => { const i = 1 + Math.floor(rnd() * (n - 1)); piece = named('search'); dot(...line(i), deep[i] / D, 0.8); }],
-      [20, () => { const i = upTo(n); piece = named('forks'); dot(...add(spots[i], ball(0.019)), 0.35 + deep[i] / D * 0.5, 1.2, 0.05); }],
-      [answer ? 9 : 0, () => { piece = named('answer'); dot(...line(oneOf(good)), 1, 1.5, 0.3); }],
-      [answer ? 3 : 0, () => { piece = named('answer'); dot(...add(spots[answer], ball(0.05, 0.3)), 1, 1.5, 0.3); }],
-    ], 1 - 0.87 * size);
-  }
 
   // the directories of the practice shell as a tree: a list of { name, text, up, files }, with holes where one
   // was deleted. `up` is the place in it of the one it is in, and / comes first. Each gets its place and size
@@ -719,20 +700,6 @@ window.DustShapes = (() => {
         }],
       ]);
     },
-    '/research/nbody/'() {
-      if (masses) return build([[1, () => { const i = upTo(masses.length); dot(...ball(0.011 + masses[i] * 0.011, 0), 0.15 + (masses[i] - 0.5) * 0.85, 1.1, 0.1, 8 + 10 * i); }]], 0.08); // the demo's own bodies
-      return build([
-        [78, () => {
-          const r = 0.12 + Math.pow(rnd(), 0.8) * 1.12,
-            a = upTo(2) * Math.PI - Math.log(r * 6) * 2.3 + (rnd() < 0.25 ? rnd() * TAU : fuzz() * (0.8 - 0.2 * r));
-          dot(Math.cos(a) * r, fuzz() * 0.05 * (1.3 - r), Math.sin(a) * r, 1 - r * 0.75, 1.25 - r * 0.55, rnd() * 0.4, 3);
-        }],
-        [18, () => {
-          const p = ball(0.2, 0);
-          dot(p[0], p[1] * 0.7, p[2], 1, 1.3, 0.2);
-        }],
-      ]);
-    },
     '/research/tiny-lm/'() {
       // the table on the page: a column for each layer and a ball for each question, bigger the
       // further its probe got from always guessing (0) to always right (1)
@@ -756,37 +723,6 @@ window.DustShapes = (() => {
       LAYERS.forEach((l) => group(shape, l, READ.map((_, q) => `${l}-${q + 1}`)));
       READ.forEach((_, q) => group(shape, `question-${q + 1}`, LAYERS.map((l) => `${l}-${q + 1}`)));
       return shape;
-    },
-    '/research/p-vs-np/'() {
-      if (tree) return searched(tree);
-      const D = 8,
-        at = (d, i) => {
-          const a = (i + 0.5) / 2 ** d * TAU,
-            r = d ? 0.16 + 0.9 * Math.pow(d / D, 1.15) : 0;
-          return [Math.cos(a) * r, 0.86 - d * 0.205, Math.sin(a) * r];
-        },
-        path = [0, 1, 2, 5, 11, 22, 45, 91, 182];
-      return build([
-        [64, () => {
-          const d = Math.floor(Math.sqrt(rnd()) * D), i = upTo(2 ** d);
-          piece = named('search');
-          dot(...strand(at(d, i), at(d + 1, i * 2 + upTo(2)), 0.003), d / D, 0.75);
-        }],
-        [20, () => {
-          const d = 1 + Math.floor(Math.sqrt(rnd()) * D);
-          piece = named('forks');
-          dot(...add(ball(0.017), at(d, upTo(2 ** d))), 0.35 + (d / D) * 0.5, 1.2, 0.05);
-        }],
-        [9, () => {
-          const d = upTo(D);
-          piece = named('answer');
-          dot(...strand(at(d, path[d]), at(d + 1, path[d + 1]), 0.008), 1, 1.5, 0.3);
-        }],
-        [3, () => {
-          piece = named('answer');
-          dot(...add(ball(0.05, 0.3), at(D, path[D])), 1, 1.5, 0.3);
-        }],
-      ]);
     },
     /* ---------- the pages under elsewhere/ ---------- */
     // an open book, and over it the three things on the page: each a small copy of the shape on its own page, in the colour it has in the list
@@ -916,6 +852,8 @@ window.DustShapes = (() => {
     picture: ['/wallpapers/'],
     shellfish: ['/shellfish/'],
     markdots: ['/markdots/'],
+    search: ['/research/p-vs-np/'],
+    gravity: ['/research/nbody/', 'one-static', 'one-moving', 'n-static', 'n-moving', 'nbody', 'pairs'],
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32', '/labscreen/'],
@@ -961,7 +899,7 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
+    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), tree: () => tree, masses: () => masses, sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },

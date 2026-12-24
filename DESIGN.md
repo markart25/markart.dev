@@ -76,8 +76,8 @@ From a screenshot:
 
 From a demo:
 
-- P vs NP: the tree is a search it made
-- n-body: the galaxy turns into its bodies
+- P vs NP: the tree is a search the solver made, and the light goes through it in the order it went (`dust/search.js`). Point at a branch and it says what was tried there and what came of it; a click stops the light there, and the slider in the demo walks it on
+- n-body: the galaxy turns into its bodies (`dust/gravity.js`). Take the heavy one above them and throw it in, and its path is drawn, or that of any you click. Each stage of the prototype has a shape with its own numbers
 - Shannon: the funnel ends as narrow as the text you typed got
 - anti-fingerprinting: two ridges for each of your browser's answers, with breaks that come from it. An answer that everyone gives closes its two (`dust/print.js`)
 - scaling laws: point at the demo and every model goes up by its weights, with a ring round the smallest. Click one and the slider goes to where it is the smallest (`dust/scaling.js`)

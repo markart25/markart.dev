@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=51">
+  <link rel="stylesheet" href="/style.css?v=52">
   <script src="/theme.js?v=27"></script>
 </head>
 <body data-ws="research">
@@ -65,9 +65,9 @@
           <p class="meta">Physics&nbsp;· Numerical methods&nbsp;· <a href="/?tool=python#about" title="Everything here made with Python">Python</a> → <a href="/?tool=rust#about" title="Everything here made with Rust">Rust</a></p>
 
           <p>
-            A gravitational n-body simulator, first prototyped in Python and then rewritten
-            in Rust for speed. Each mass pulls on every other one, every step; the number
-            of interactions grows as O(n²), so the implementation language matters a lot.
+            A gravitational n-body simulator, first prototyped in <span data-shape="python">Python</span> and then rewritten
+            in <span data-shape="rust">Rust</span> for speed. Each mass pulls on every other one, every step; <span data-shape="pairs">the number
+            of interactions grows as O(n²)</span>, so the implementation language matters a lot.
           </p>
 
           <div class="cta-row">
@@ -82,7 +82,7 @@
 
           <h2>What I did</h2>
           <ul>
-            <li>Built it in stages: one stationary body → one moving body → n stationary → n moving → n moving with full physics.</li>
+            <li data-shape="one-static one-moving n-static n-moving nbody">Built it in stages: <span data-shape="one-static">one stationary body</span> → <span data-shape="one-moving">one moving body</span> → <span data-shape="n-static">n stationary</span> → <span data-shape="n-moving">n moving</span> → <span data-shape="nbody">n moving with full physics</span>.</li>
             <li>Visualisation came <em>first</em> and the physics afterwards, so every stage could be checked by eye.</li>
             <li>Rewrote the whole thing in Rust once Python ran out of budget — this doubled as how I learned Rust.</li>
           </ul>
@@ -99,9 +99,9 @@
             The total energy should never change; here it does, because bodies that pass close
             are gone again before a step is over. The gravity lines
             come from the prototype’s viewer: they join the 500 pairs that pull on each
-            other the hardest.
+            other the hardest. Drag across the picture to throw in a body as heavy as all the others together.
             <span class="for-dust">On a big screen the dust beside the page turns into the same bodies, in all
-            three dimensions.</span>
+            three dimensions, and there you can throw it as well.</span>
           </p>
           <figure class="demo" id="nbody-demo">
             <figcaption class="demo-head"><span><b>live</b> · brute force, O(n²)</span><span>measured in your browser, not recorded</span></figcaption>
@@ -123,6 +123,7 @@
               <div class="demo-row">
                 <button class="demo-btn is-primary" type="button" data-bench>time it at 100 → 1,600 bodies</button>
                 <button class="demo-btn" type="button" data-test aria-pressed="false">two-body test</button>
+                <button class="demo-btn" type="button" data-ball aria-label="heavy body: throw in one as heavy as all the others together">heavy body</button>
               </div>
               <p class="demo-note" data-test-note aria-live="polite" hidden></p>
               <div class="demo-bars" data-bars></div>
@@ -148,13 +149,13 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=30"></script>
-  <script src="/dust/dust.js?v=33"></script>
+  <script src="/dust/shapes.js?v=31"></script>
+  <script src="/dust/dust.js?v=34"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/share.js?v=6"></script>
-  <script src="/demos/nbody.js?v=12"></script>
+  <script src="/demos/nbody.js?v=13"></script>
 </body>
 </html>

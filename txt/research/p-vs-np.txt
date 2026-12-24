@@ -33,8 +33,9 @@ Run it
 
   The tree made of dust is one of those searches, where every fork is a
   guess: the hardest at the ratio being solved, and at the end the hardest
-  of the whole run. On a big screen, pointing at a bar grows that ratio’s
-  hardest search; the thickest path is the answer, if there is one.
+  of the whole run. The light goes through it the way the solver went. On a
+  big screen, pointing at a bar grows that ratio’s hardest search; the
+  brightest path is the answer, if there is one.
 
   [live, on the page: random 3-SAT, DPLL]
 

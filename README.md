@@ -54,11 +54,11 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 
 | Page | What it does |
 |---|---|
-| n-body | runs stage 5 of the simulation, times it at doubling sizes, and does the prototype's two-body test |
+| n-body | runs stage 5 of the simulation, times it at doubling sizes, and does the prototype's two-body test. A heavy body can be thrown in |
 | Shannon entropy | measures any text three ways, then compresses it with the project's own trained model |
 | tiny-lm | shows how far into its word the same model thinks each letter is |
 | scaling laws | works out which model is smallest once its weights are sent too, and the plot in the dust goes along; click a ball there to go to where that one wins |
-| P vs NP | solves random 3-SAT |
+| P vs NP | solves random 3-SAT, and the search can be walked through branch by branch |
 | anti-fingerprinting | reads your own browser, and shows what is left of that with Firefox's resistFingerprinting on |
 | glare | glare's Rust as WebAssembly; copy the frame as text or save it as a PNG |
 | mste | is mste itself, to type in; recolours one from its config, and plays a recording |
@@ -123,6 +123,8 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/devices.js       # the machines on /devices/, and what is on their screens
 ├── dust/scaling.js       # the plot of the four models, and what their weights add to it
 ├── dust/print.js         # a fingerprint with the breaks your browser gives it, and a crowd of them
+├── dust/search.js        # the tree on P vs NP, and the light that goes through it
+├── dust/gravity.js       # the galaxy on n-body, the bodies it turns into, and the stages of the prototype
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications

@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=51">
+  <link rel="stylesheet" href="/style.css?v=52">
   <script src="/theme.js?v=27"></script>
 </head>
 <body data-ws="research">
@@ -65,8 +65,8 @@
           <p class="meta">Theoretical computer science&nbsp;· Complexity</p>
 
           <p>
-            P vs NP asks whether every problem whose <span data-dust="answer">answer can be checked quickly</span> can also
-            be <span data-dust="search forks"><em>solved</em> quickly</span>. It’s unsolved. I set out to understand it through
+            P vs NP asks whether every problem whose <span data-dust="answer" data-way="check">answer can be checked quickly</span> can also
+            be <span data-dust="tree" data-way="solve"><em>solved</em> quickly</span>. It’s unsolved. I set out to understand it through
             experiments rather than just reading about it.
           </p>
 
@@ -76,15 +76,15 @@
 
           <h2>Key question</h2>
           <blockquote class="research-q">
-            Why do some instances of an <span class="nw">NP-complete</span> problem take far longer to solve than
-            others, and what does that suggest about whether P = NP?
+            Why do <span data-dust="tree" data-way="hard">some instances</span> of an <span class="nw">NP-complete</span> problem take far longer to solve than
+            <span data-dust="tree" data-way="easy">others</span>, and what does that suggest about whether P = NP?
           </blockquote>
 
           <h2>What I did</h2>
           <ul>
             <li>Studied how SAT solvers work (DPLL and modern CDCL) and wrote my own simple solver to feel the shape of the search.</li>
             <li>Generated random 3-SAT instances across a range of clause-to-variable ratios.</li>
-            <li>Measured solve time as the ratio changed; hard instances are known to cluster around a ratio of about <strong>4.26</strong>.</li>
+            <li>Measured solve time as the ratio changed; <span data-dust="tree" data-way="hard">hard instances</span> are known to cluster around a ratio of about <strong>4.26</strong>.</li>
           </ul>
 
           <h2>Run it</h2>
@@ -98,9 +98,9 @@
           <p class="for-dust">
             The tree made of dust is one of those searches, where
             <span data-dust="forks">every fork is a guess</span>: the hardest at the ratio being solved, and at
-            the end the hardest of the whole run. On a big screen, pointing at a bar grows
-            that ratio’s hardest search; the thickest path is
-            <span data-dust="answer">the answer</span>, if there is one.
+            the end the hardest of the whole run. The light goes through it the way the solver went.
+            On a big screen, pointing at a bar grows that ratio’s hardest search; the brightest path is
+            <span data-dust="answer" data-way="check">the answer</span>, if there is one.
           </p>
           <figure class="demo" id="sat-demo">
             <figcaption class="demo-head"><span><b>live</b> · random 3-SAT, DPLL</span><span>solved in your browser, not recorded</span></figcaption>
@@ -117,6 +117,11 @@
                 <li><b data-count>0</b><span>instances solved</span></li>
               </ul>
               <p class="demo-note" data-note aria-live="polite">Below the threshold almost every instance has a solution and it is found quickly. Above it almost none do, and the contradiction turns up quickly. The slow ones sit in between.</p>
+              <div class="demo-row for-dust">
+                <button class="demo-btn" type="button" data-stop>pause</button>
+                <label class="demo-field">branch <input type="range" min="0" max="120" value="0" autocomplete="off" data-step aria-label="Step through the search the dust shows" style="min-width: 0"> <output class="nw">0 of 120</output></label>
+              </div>
+              <p class="demo-note for-dust" data-told></p>
             </div>
           </figure>
 
@@ -138,13 +143,13 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=30"></script>
-  <script src="/dust/dust.js?v=33"></script>
+  <script src="/dust/shapes.js?v=31"></script>
+  <script src="/dust/dust.js?v=34"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/share.js?v=6"></script>
-  <script src="/demos/sat.js?v=12"></script>
+  <script src="/demos/sat.js?v=13"></script>
 </body>
 </html>

@@ -483,6 +483,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .demo-bar i { height: 10px; width: var(--w, 0%); min-width: 2px; border-radius: 2px; background: var(--c, var(--accent)); transition: width 0.4s var(--ease-out); }
 .demo-bar > span:last-child { color: var(--muted); text-align: right; white-space: nowrap; }
 @media (max-width: 35em) { .demo-bar { grid-template-columns: 5.6rem 1fr 7.6rem; column-gap: 0.5rem; font-size: 0.78125rem; } }
+@media (max-width: 35em) { [data-told] { min-height: 3em; } } /* two lines, or the page moves with every branch */
 
 /* mste as it draws itself. demos/mste.js brings it to life, on /mste/ and in the practice terminal */
 .mste-editor { --pad: 1.1rem; }

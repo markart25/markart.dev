@@ -17,13 +17,13 @@
   const RATIOS = []; for (let r = 2; r <= 7; r += 0.25) RATIOS.push(r);
   const PER = 30; // instances per ratio
 
-  function instance(n, m) {
+  function instance(n, m, rnd = Math.random) {
     const cls = [];
     for (let i = 0; i < m; i++) {
-      const a = 1 + Math.floor(Math.random() * n);
-      let b; do { b = 1 + Math.floor(Math.random() * n); } while (b === a);
-      let c; do { c = 1 + Math.floor(Math.random() * n); } while (c === a || c === b);
-      cls.push([Math.random() < 0.5 ? a : -a, Math.random() < 0.5 ? b : -b, Math.random() < 0.5 ? c : -c]);
+      const a = 1 + Math.floor(rnd() * n);
+      let b; do { b = 1 + Math.floor(rnd() * n); } while (b === a);
+      let c; do { c = 1 + Math.floor(rnd() * n); } while (c === a || c === b);
+      cls.push([rnd() < 0.5 ? a : -a, rnd() < 0.5 ? b : -b, rnd() < 0.5 ? c : -c]);
     }
     return cls;
   }
@@ -31,9 +31,10 @@
   // returns { sat, decisions, tree }: the tree is every branch it tried, for the dust beside the page
   function dpll(n, cls) {
     const up = [0], deep = [0], trying = [0]; // each branch's parent and depth; the branches it is inside right now
+    const lits = [0], sets = [0], broke = []; // what was guessed on it, how many others that settled, and the clause that can't be true any more
     const val = new Int8Array(n + 1); // 0 unset, 1 true, -1 false
     const trail = [];
-    let decisions = 0;
+    let decisions = 0, broken = null;
     const set = (lit) => { val[Math.abs(lit)] = lit > 0 ? 1 : -1; trail.push(Math.abs(lit)); };
     const undo = (to) => { while (trail.length > to) val[trail.pop()] = 0; };
     // unit propagation: false on a conflict. Otherwise the variable to branch on (0 = all satisfied)
@@ -48,7 +49,7 @@
             if (v === 0) { open++; last = c[k]; } else if ((v > 0) === (c[k] > 0)) { sat = true; break; }
           }
           if (sat) continue;
-          if (open === 0) return false;
+          if (open === 0) { broken = c; return false; }
           if (open === 1) { unit = last; break; }
           if (open < shortest) { shortest = open; pick = last; }
         }
@@ -57,14 +58,15 @@
       }
     }
     function solve() {
-      const mark = trail.length;
+      const mark = trail.length, on = trying[trying.length - 1];
       const pick = propagate();
-      if (pick === false) { undo(mark); return false; }
+      sets[on] = trail.length - mark;
+      if (pick === false) { broke[on] = broken; undo(mark); return false; }
       if (pick === 0) return true;
       decisions++;
       const here = trail.length;
       for (const lit of [pick, -pick]) {
-        up.push(trying[trying.length - 1]); deep.push(trying.length); trying.push(up.length - 1);
+        up.push(on); deep.push(trying.length); lits.push(lit); trying.push(up.length - 1);
         set(lit);
         if (solve()) return true;
         trying.pop();
@@ -74,9 +76,11 @@
       return false;
     }
     const sat = solve();
-    return { sat, decisions, tree: { up, deep, found: sat ? trying : [] } };
+    return { sat, decisions, tree: { up, deep, lits, sets, broke, decisions, clauses: cls.length, variables: n, found: sat ? trying : [] } };
   }
 
+  const signal = window.Desk?.page?.signal;
+  let running = false, busy = false, token = 0; // busy: the dust shows the searches as they are made
   let results = []; // per ratio: { ratio, mean, satFrac, tree of the hardest one }
   let at = null; // the ratio being pointed at
   const L = 38, R = 38;
@@ -157,22 +161,130 @@
     e.preventDefault(); point(Math.max(0, Math.min(last, to)));
   });
 
-  // two in three runs end on a search that found nothing: pointing at a line about the
-  // answer grows the hardest one that has an answer to light
-  for (const el of document.querySelectorAll('article [data-dust="answer"]')) {
-    const swap = (r) => { if (!running && most && !most.sat && r) grow(r.tree); };
-    el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') swap(solved); }); // over, not enter: before the dust hears of it
-    el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') swap(most); });
+  /* ------------------------------------------------------------------
+     The tree in the dust (dust/search.js) is one of these searches, and a light goes through it the way the
+     solver went. The row under the numbers stops it and steps it, pointing at a branch sends it there, and some
+     words of the text have a way or a tree of their own for it (data-way)
+     ------------------------------------------------------------------ */
+  const HERE = '/research/p-vs-np/', dust = document.getElementById('dust'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const stop = $('stop'), step = $('step'), told = $('told');
+  const seeded = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), seed | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const known = {}, search = (seed) => (known[seed] ||= dpll(50, instance(50, 213, seeded(seed))).tree); // always the same one
+  const FIRST = 426, HARD = 981, EASY = 3691; // the one that dust/search.js begins with, and the hardest and the easiest of seeds 1 to 6000
+  let there = null, over = null, pin = null, way = '', before = null; // the tree that is there; the branch that is pointed at, and the one it was stopped at; the words that are pointed at, and the tree there was before those
+
+  const lit = (l) => `${l < 0 ? 'not ' : ''}x${Math.abs(l)}`;
+  function about({ deep, lits, sets, broke, found, clauses, variables }, i, brief) { // what was guessed there, and what it led to. brief: for the label beside the pointer, which is in the way of the tree
+    if (!i) return `${brief ? '' : `${variables} variables, ${clauses} clauses, `}nothing guessed yet`;
+    let below = 0;
+    while (deep[i + below + 1] > deep[i]) below++;
+    return [
+      `x${Math.abs(lits[i])} = ${lits[i] > 0}`,
+      !brief && sets[i] && `${sets[i]} other${sets[i] > 1 ? 's follow' : ' follows'}`,
+      broke[i] ? (brief ? 'contradiction' : `“${broke[i].map(lit).join(' or ')}” can’t be true`) : below ? `${below} more branch${below > 1 ? 'es' : ''}, ${found.includes(i) ? 'and the answer' : 'no answer'}` : `${brief ? '' : 'every clause is true: '}the answer`,
+    ].filter(Boolean).join(' → ');
+  }
+  const size = ({ decisions, found }) => `${decisions.toLocaleString('en-GB')} guess${decisions === 1 ? '' : 'es'}${found.length ? ' to the answer' : ', and no answer'}`;
+
+  function mark(i) { step.value = i; step.nextElementSibling.textContent = `${i} of ${step.max}`; step.setAttribute('aria-valuetext', about(there, i)); }
+  function guide() { // tells the light where to go, and the row what to say
+    const to = over ?? pin;
+    Object.assign(there, { goal: busy ? 0 : to ?? (way === 'check' ? way : null), steady: over !== null });
+    window.Dust?.hold?.(to === null ? null : ['walk'], 0.45);
+    mark(to ?? there.at);
+    told.textContent = to === null ? `This tree: ${size(there)}` : about(there, to);
+    told.classList.toggle('is-told', over !== null);
+    stop.textContent = pin === null ? 'pause' : 'go on';
+    stop.hidden = calm.matches; // then it doesn't go by itself
+    stop.disabled = step.disabled = busy;
+  }
+  function grow(tree) {
+    if (tree !== there) {
+      if (there) there.passed = null;
+      if (over !== null) aim(null);
+      over = pin = null;
+      there = tree;
+      tree.at = calm.matches ? tree.found[tree.found.length - 1] || 0 : 0;
+      tree.passed = (i) => { if (over === null && pin === null) mark(i); };
+      step.max = tree.up.length - 1;
+      step.nextElementSibling.style.minWidth = `${step.max.length * 2 + 3}ch`; // or the slider would move with every digit
+      window.Dust?.remake?.(HERE, { tree })?.then(() => { if (there === tree && !signal?.aborted) guide(); }); // what is lit in it can only be lit once it is there
+    }
+    guide();
   }
 
-  let running = false, token = 0;
-  const signal = window.Desk?.page?.signal;
-  signal?.addEventListener('abort', () => { token++; clearTimeout(resting); }); // the page was closed: stop working
+  // point at a branch in the dust. A click stops the light there and goes to the row
+  let mouse = null, press = {}, frame = 0, soon = 0, taking = 0, fast = 0; // fast: until when the pointer is only on its way to somewhere else
+  function branchAt(e, px) {
+    const { scene, asked, base } = window.Dust?.info?.() || {};
+    return scene === HERE && asked === HERE && base === HERE && !busy && e.target.matches?.('#dust, html, body, main') ? there.pick?.(e.clientX, e.clientY, px) ?? null : null;
+  }
+  function aim(i, e) {
+    if (i === over) return;
+    over = i;
+    window.Desk?.tip?.(i === null ? '' : about(there, i, true), e);
+    dust?.classList.toggle('answers', i !== null);
+    clearTimeout(soon);
+    soon = setTimeout(guide, 50); // not to every branch the pointer runs over
+  }
+  const on = (what, fn, who = window) => who.addEventListener(what, fn, { passive: true, signal });
+  on('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (mouse && Math.hypot(e.clientX - mouse.clientX, e.clientY - mouse.clientY) > (e.timeStamp - mouse.timeStamp) / 2) fast = performance.now() + 60;
+    mouse = e;
+    frame ||= requestAnimationFrame(() => { frame = 0; if (!signal?.aborted) aim(mouse.buttons ? null : branchAt(mouse, 16), mouse); });
+  });
+  on('pointerleave', (e) => { if (e.pointerType !== 'touch') { mouse = e; aim(null); } }, document.documentElement);
+  on('pointerdown', (e) => { press = e; if (e.pointerType === 'touch' && way && !e.target.closest?.('[data-way]')) take(); });
+  on('click', (e) => {
+    if (Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 5 || !e.target.matches?.('#dust, html, body, main')) return; // the end of a drag
+    const finger = press.pointerType === 'touch', i = branchAt(e, finger ? 28 : 16);
+    if (i === null && pin === null) return;
+    pin = i === pin ? null : i; // the same again lets go, and so does a click beside the tree
+    if (pin === null) over = null;
+    guide();
+    if (pin === null) return;
+    if (finger) window.Desk?.tip?.(about(there, pin, true), press);
+    else if (!document.documentElement.classList.contains('bare')) step.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+  });
+
+  step.addEventListener('input', () => { pin = +step.value; guide(); window.Dust?.near?.(step); });
+  stop.addEventListener('click', () => { pin = pin === null ? there.at : null; guide(); window.Dust?.near?.(step); });
+
+  // checking an answer is one way down, finding it is all of the tree; and of two problems of the same size one can take a hundred times as long
+  function take(el, e) {
+    clearTimeout(taking);
+    const next = busy ? '' : el?.dataset.way || '';
+    if (next === way) return;
+    way = next;
+    if (!way) { const tree = before; before = null; if (over === null) window.Desk?.tip?.(); grow(tree || there); return; } // or it is a branch's by now
+    before ||= there;
+    if (way === 'check') grow(before.found.length ? before : solved?.tree || search(FIRST)); // two in three runs end on a search that found nothing
+    else if (way === 'solve') { there.again = true; pin = null; guide(); }
+    else { grow(search(way === 'hard' ? HARD : EASY)); window.Desk?.tip?.(`50 variables, 213 clauses: ${size(there)}`, e); }
+    if (press.pointerType === 'touch') window.Dust?.near?.(el);
+  }
+  const arrive = (el, e) => { if (performance.now() < fast) taking = setTimeout(arrive, 40, el, e); else take(el, e); };
+  for (const el of document.querySelectorAll('article [data-way]')) {
+    el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') { clearTimeout(taking); taking = setTimeout(arrive, 120, el, e); } });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { clearTimeout(taking); taking = setTimeout(take, 160); } });
+    el.addEventListener('click', () => { if (press.pointerType !== 'touch') { take(el, press); if (way) before = there; } else take(way === el.dataset.way ? null : el, press); }); // a click keeps that tree
+  }
+
+  signal?.addEventListener('abort', () => { // the page was closed: stop working, and let the light go its own way
+    token++; clearTimeout(resting); clearTimeout(soon); clearTimeout(taking);
+    running = busy = false;
+    Object.assign(there, { goal: null, steady: false, passed: null });
+    dust?.classList.remove('answers');
+    window.Dust?.hold?.(null);
+    window.Dust?.remake?.(HERE, { tree: null });
+  });
   document.addEventListener('colours', draw, { signal });
-  const meaning = note.textContent, grow = (tree) => window.Dust?.remake?.('/research/p-vs-np/', { tree });
-  async function run() {
+  const meaning = note.textContent;
+  async function run(kept) { // kept: the light was sent to a branch, and that tree stays
     const my = ++token;
     running = true; btn.textContent = 'stop'; results = []; most = solved = null; point(null); note.textContent = meaning;
+    if ((busy = !kept)) { way = ''; before = pin = null; guide(); }
     const n = Number(selN.value);
     let done = 0;
     let last = performance.now(), shown = last - 500, work = 0; // work: time spent solving, without the pauses and the drawing
@@ -192,10 +304,11 @@
       draw();
       sCount.textContent = done.toLocaleString('en-GB');
       if (!most || big.decisions > most.decisions) most = big;
-      if (document.documentElement.classList.contains('desk') && at === null && performance.now() - shown > 450 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { grow(big.tree); shown = performance.now(); } // with less motion only the last one is drawn
+      if (busy && document.documentElement.classList.contains('desk') && at === null && performance.now() - shown > 450 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { grow(big.tree); shown = performance.now(); } // with less motion only the last one is drawn
       last = performance.now();
     }
-    if (at === null) grow(most.tree);
+    running = false;
+    if (busy) { busy = false; if (at === null) grow(most.tree); else guide(); }
     const peak = results.reduce((a, b) => (b.mean > a.mean ? b : a));
     // where the satisfiable fraction crosses one half
     let half = null;
@@ -206,10 +319,10 @@
     sPeak.textContent = peak.ratio;
     sHalf.textContent = half ? half.toFixed(1) : '–'; // from 30 instances a ratio it moves by about 0.1 from run to run
     note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
-    running = false; btn.textContent = 'run it again';
+    btn.textContent = 'run it again';
   }
-  btn.addEventListener('click', () => { if (running) { token++; running = false; btn.textContent = 'run it'; } else run(); });
-  selN.addEventListener('change', run); // a run in progress stops and starts again at the new size
+  btn.addEventListener('click', () => { if (running) { token++; running = busy = false; btn.textContent = 'run it'; guide(); } else run(); });
+  selN.addEventListener('change', () => run()); // a run in progress stops and starts again at the new size
   // a shared link carries the instance size (the instances themselves are random every run)
   {
     const n = window.Share?.get('variables');
@@ -218,7 +331,8 @@
   }
   new ResizeObserver(draw).observe(canvas);
   draw();
+  grow(search(FIRST));
   // start when it scrolls into view, once
-  const io = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { io.disconnect(); run(); } }, { threshold: 0.3 });
+  const io = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { io.disconnect(); run(pin !== null); } }, { threshold: 0.3 });
   io.observe(host);
 })();

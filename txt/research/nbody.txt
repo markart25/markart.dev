@@ -35,8 +35,10 @@ Run it
   The total energy should never change; here it does, because bodies that
   pass close are gone again before a step is over. The gravity lines come
   from the prototype’s viewer: they join the 500 pairs that pull on each
-  other the hardest. On a big screen the dust beside the page turns into the
-  same bodies, in all three dimensions.
+  other the hardest. Drag across the picture to throw in a body as heavy as
+  all the others together. On a big screen the dust beside the page turns
+  into the same bodies, in all three dimensions, and there you can throw it
+  as well.
 
   [live, on the page: brute force, O(n²)]
 

@@ -557,7 +557,7 @@
   async function remake(name, what) {
     use(what);
     growing.delete(name); // half made from the old
-    if ('masses' in what) { crowded = !!what.masses; stood = null; }
+    if ('masses' in what) stood = null; // the bodies stand in another way than the galaxy
     if (scene !== name) { shapes.delete(name); return; }
     const was = shapes.get(name);
     lacking.add(name);
@@ -1095,7 +1095,6 @@
   const SWAY = sway(0, 0, 0.36, 0.3); // how a shape turns that isn't in TURN
   const terrain = sway(0.55, 0, 0.45, 0.13);
   const PATCH = [Math.PI / 4, Math.PI / 2], tumbled = [...PATCH]; // the tennis ball, turned so that the pull request's patch is in front
-  let crowded = false; // the n-body shape is the demo's own bodies now
   const TURN = {
     activity: terrain,
     '/stats/': terrain,
@@ -1106,9 +1105,7 @@
     '/unixporn-dots/': sway(0.08, -0.25, 0.3, 0.2),
     '/markfolio/': sway(0.08, -0.3, 0.14, 0.25),
     '/glare/': () => STILL,
-    '/research/nbody/': (t) => (crowded ? mul(rx(0.28), ry(t * 0.14)) : rx(0.72)),
     '/research/shannon-entropy/': () => rx(0.3),
-    '/research/p-vs-np/': (t) => mul(rx(0.3), ry(t * 0.18)),
     '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
     '/resources/': sway(0.38, 0, 0.35, 0.2),
