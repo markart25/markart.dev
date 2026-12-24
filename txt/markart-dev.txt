@@ -73,7 +73,7 @@ The dust
 
   Shapes that answer the page (activity · stats · devices · wallpapers)
     Point at a day on the graph and its tower lights up. On stats [18] a bar
-    lights up every day it counts, and wallpapers [19] shows the one you
+    lights up every commit it counts, and wallpapers [19] shows the one you
     point at. On devices [20] the machine you point at lights up, the
     services on home server [3] light up on its screen, and a time you type
     on vibe [9] is marked on the clock. Roll on dice-bot [21] and the die
@@ -132,7 +132,7 @@ The dust
 
 How the dust works
 ------------------
-  Each of the 130 shapes is drawn by a small function, in one of the files
+  Each of the 131 shapes is drawn by a small function, in one of the files
   in dust/. There are no 3D models: the function says where a dot goes, what
   colour it is and how bright, and it is called until the dots run out.
   dust/dust.js does the moving, on the graphics card, with plain WebGL 2 and
@@ -199,8 +199,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  24       shared JS files
-  ~179 KB  home page JS, gzipped
+  25       shared JS files
+  ~181 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

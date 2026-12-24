@@ -15,7 +15,14 @@ const el = (tag, cls, ...inside) => {
   return e;
 };
 const extLink = (href, text, cls) => Object.assign(el('a', cls, text), { href, target: '_blank', rel: 'noopener' });
-const repoLink = (name) => extLink(`https://github.com/${name}`, name);
+// a repo, on GitHub. If it has a page here the dust shows that: its row under projects knows which, or the page has its name
+const repoLink = (repo, text = repo, cls) => {
+  const a = extLink(`https://github.com/${repo}`, text, cls), [who, name] = repo.split('/'), mine = who === 'markart25';
+  const row = document.querySelector(mine ? `.prow[data-repo="${name}"]` : [name, who].map((slug) => `.plist-group ~ li .prow[href="/${slug}/"]`).join());
+  const page = row?.getAttribute('href') || (mine && Object.values(window.Desk?.SITE || {}).flat().find(([href]) => href.endsWith(`/${name}/`))?.[0]);
+  if (page) a.dataset.shape = page;
+  return a;
+};
 
 const NUM = new Intl.NumberFormat('en-GB'), fmt = (n) => NUM.format(n);
 const many = (n, what) => `${fmt(n)} ${what}${n === 1 ? '' : 's'}`;
@@ -131,6 +138,10 @@ function buildGraph(days) {
     return next && next !== month ? '' : monthName(month); // a month with one week left has no room for its name before the next one's
   }
 
+  // a word beside the squares: pointing at it lights in the dust what it stands for
+  const word = (text, dust) => { const span = el('span', null, text); if (text) span.dataset.dust = dust; return span; };
+  document.querySelectorAll('.contrib-legend .cell').forEach((c) => { c.dataset.dust = `level-${c.dataset.level}`; });
+
   function square(d, i) {
     const cell = el('div', 'contrib-cell');
     cell.style.setProperty('--ci', i);
@@ -152,12 +163,12 @@ function buildGraph(days) {
     wrapper.style.setProperty('--weeks', weeks);
     for (let from = 0; from < totalWeeks; from += weeks) {
       const inRow = cells.slice(from * 7, (from + weeks) * 7);
-      const months = Array.from({ length: inRow.length / 7 }, (_, i) => el('span', null, monthLabel(from + i)));
+      const months = Array.from({ length: inRow.length / 7 }, (_, i) => word(monthLabel(from + i), monthOf(from + i)));
       if (from) wrapper.append(el('div', 'contrib-row-divider'));
       wrapper.append(el('div', 'contrib-row',
         el('div', 'contrib-months-wrap', el('div', 'contrib-side-spacer'), el('div', 'contrib-months', ...months)),
         el('div', 'contrib-content',
-          el('div', 'contrib-days', ...['', 'Mon', '', 'Wed', '', 'Fri', ''].map((name) => el('span', null, name))),
+          el('div', 'contrib-days', ...['', 'Mon', '', 'Wed', '', 'Fri', ''].map((name, i) => word(name, `weekday-${i}`))),
           el('div', 'contrib-grid', ...inRow.map(square)))));
     }
     redrawn();
@@ -212,7 +223,7 @@ const LineGraph = (() => {
       const months = new Map();
       for (const d = new Date(list[0][0].slice(0, 7)); d <= new Date(last); d.setUTCMonth(d.getUTCMonth() + 1)) months.set(d.toISOString().slice(0, 7), 0);
       for (const [d, n] of list) months.set(d.slice(0, 7), months.get(d.slice(0, 7)) + n);
-      const pts = [...months].map(([m, value]) => ({ value, dust: days.filter((d) => d.date.startsWith(m)).map((d) => d.date), label: monthYear(m), tip: `${monthYear(m)} · ${many(value, 'contribution')}` }));
+      const pts = [...months].map(([m, value]) => ({ value, dust: [m], label: monthYear(m), tip: `${monthYear(m)} · ${many(value, 'contribution')}` }));
       const n = pts.reduce((sum, p) => sum + p.value, 0), top = best(pts);
       return { pts, text: `${many(n, 'contribution')} since ${pts[0].label} · ${rate(n / pts.length)} a month · busiest ${top.label} with ${fmt(top.value)}` };
     }
@@ -312,6 +323,12 @@ const LineGraph = (() => {
     main.dataset.view = view;
     for (const b of main.querySelectorAll('[data-set-view]')) b.setAttribute('aria-pressed', b.dataset.setView === view);
     for (const b of main.querySelectorAll('[data-range]')) b.setAttribute('aria-pressed', b.dataset.range === range);
+    // the dust shows the same days as the line: a few of them large, or every month there has been
+    const now = view === 'line' ? range : 'year';
+    if (!window.Desk || (Desk.range || 'year') === now) return;
+    Desk.range = now;
+    for (const id of ['year', 'last-push']) Object.assign(document.getElementById(id)?.dataset || {}, { shape: now === 'year' ? 'activity' : '/stats/' }); // these are about the whole year
+    window.Dust?.remake?.('activity', {});
   }
 
   function point(e) {
@@ -319,16 +336,18 @@ const LineGraph = (() => {
     const px = (e.clientX - box.left) * (w / box.width); // a big screen shows it larger
     pick(Math.round(((px - line[0][0]) / Math.max(1, line.at(-1)[0] - line[0][0])) * (pts.length - 1)));
   }
-  function pick(to) {
+  function pick(to, told) { // told: it is the dust that was pointed at, and says it there
     const { pts, line, w } = parts, i = Math.max(0, Math.min(pts.length - 1, to)), [x, y] = line[i];
     parts.guide.setAttribute('x1', x); parts.guide.setAttribute('x2', x);
     parts.dot.setAttribute('cx', x); parts.dot.setAttribute('cy', y);
     parts.tip.textContent = pts[i].tip;
-    if (parts.at !== i) { parts.at = i; window.Dust?.light?.(pts[i].dust); }
+    if (parts.at !== i && !told) window.Dust?.light?.(pts[i].dust);
+    parts.at = i;
     const tw = parts.tip.offsetWidth, ty = y - 6 - parts.tip.offsetHeight;
     const tx = x + 12 + tw > w ? x - 12 - tw : x + 12;
     parts.tip.style.transform = `translate(${Math.max(0, tx)}px, ${ty < 0 && tx < 0 ? y + 12 : Math.max(0, ty)}px)`; // no room beside the dot or above it: under it
-    parts.hover.classList.add('on'); parts.tip.classList.add('on');
+    parts.hover.classList.add('on'); parts.tip.classList.toggle('on', !told);
+    if (told) return;
     plot.setAttribute('aria-valuenow', i + 1); plot.setAttribute('aria-valuetext', pts[i].tip);
   }
   // ← → go along the line, as they do on the squares
@@ -339,11 +358,16 @@ const LineGraph = (() => {
     e.preventDefault();
     pick(to);
   }
-  const unpoint = () => {
-    parts.hover.classList.remove('on'); parts.tip.classList.remove('on');
-    parts.at = null;
-    window.Dust?.light?.();
-  };
+  const hide = () => { parts.hover.classList.remove('on'); parts.tip.classList.remove('on'); parts.at = null; };
+  const unpoint = () => { hide(); window.Dust?.light?.(); };
+  // marks the point on the line for a tower in the dust, and gives it back
+  let telling = false;
+  function tell(tower) {
+    const i = tower && view === 'line' && parts ? parts.pts.findIndex((p) => p.dust.some((name) => tower.startsWith(name))) : -1; // a day is in its month
+    if (i >= 0) pick(i, true); else if (telling) hide();
+    telling = i >= 0;
+    return telling && parts.dot;
+  }
 
   async function start(list) {
     days = list;
@@ -394,7 +418,7 @@ const LineGraph = (() => {
       }, { threshold: 0.4 }).observe(main);
     }
   }
-  return { start };
+  return { start, tell };
 })();
 
 /* ---------- The numbers ---------- */
@@ -407,7 +431,7 @@ function buildNums(days, stats) {
     const num = document.getElementById(`gn-${id}`);
     num.textContent = text;
     if (label) document.getElementById(`gn-${id}-label`).textContent = label;
-    if (dust.length) num.parentElement.dataset.dust = dust.join(' '); // the days it counts light up in the dust
+    if (dust.length) num.parentElement.dataset.dust = dust.join(' '); // the days or commits it counts light up in the dust (dust/year.js has their names)
   };
   const byDay = stats?.commits.byDay || {}, counted = everyDay(stats, days);
   // "15 Dec", once the daily build has missed a day: what is about now then says up to when
@@ -417,13 +441,13 @@ function buildNums(days, stats) {
     set('total', fmt(Math.max(stats.contributions, counted.reduce((sum, [, n]) => sum + n, 0))));
     const upTo = ukDate(stats.generated), from = dayBefore(upTo, 6); // the week the numbers were made in
     const week = Object.keys(byDay).filter((d) => d >= from), n = week.reduce((sum, d) => sum + byDay[d].length, 0);
-    set('week', fmt(n), `commit${n === 1 ? '' : 's'}, ${late(upTo) ? `week to ${late(upTo)}` : 'last 7 days'}`, week);
+    set('week', fmt(n), `commit${n === 1 ? '' : 's'}, ${late(upTo) ? `week to ${late(upTo)}` : 'last 7 days'}`, week.flatMap((d) => byDay[d].map((_, i) => `${d}/${i}`)));
   } else set('week', '—'); // the one in the markup is some other week's
   if (!days.length) { set('streak', '—'); return; }
 
   const year = days.at(-1).date.slice(0, 4), inYear = days.filter((d) => d.count && d.date.startsWith(year));
   const n = inYear.reduce((sum, d) => sum + d.count, 0);
-  set('year', fmt(n), `contribution${n === 1 ? '' : 's'} in ${year}`, inYear.map((d) => d.date));
+  set('year', fmt(n), `contribution${n === 1 ? '' : 's'} in ${year}`, n ? [year] : []);
 
   // The two files can end on different days, so a day counts if either has
   // something on it (history goes back further than the graph's year: without
@@ -452,15 +476,27 @@ STATS.then((stats) => {
   set(fmt(stats.languages.length), 'stt-langs', 'e-langs');
   set(fmt(own.reduce((n, r) => n + r.stars, 0)), 'gn-stars');
   set(fmt(stats.followers), 'gn-followers');
+  // pointed at, a number lights what it counts in the dust, or turns the dust into it: the months since the first one, the projects with stars
+  const about = (id, how) => Object.assign(document.getElementById(id).parentElement.dataset, how);
+  const logo = ({ name }) => ({ HTML: 'html5', Shell: 'gnubash', Dockerfile: 'docker', 'C++': 'cplusplus' })[name] || name.toLowerCase(); // as in /icons/
+  const starred = own.filter((r) => r.stars).sort((a, b) => b.stars - a.stars).map((r) => repoLink(`markart25/${r.name}`).dataset.shape);
+  about('gn-total', { shape: 'lifetime' });
+  about('gn-stars', { shape: starred.filter(Boolean).join(' ') });
+  about('gn-followers', { shape: 'github' });
+  about('stt-langs', { shape: stats.languages.map(logo).join(' ') });
+  for (const id of ['gn-repos', 'stt-repos']) about(id, { dust: 'repos' });
+  about('stt-commits', { dust: 'commits' });
 
   document.getElementById('stt-lrows').replaceChildren(...stats.languages.slice(0, 3).map((l) => {
     const bar = el('i');
     const share = `${Math.round(l.share * 100)}%`;
     bar.style.setProperty('--w', share);
-    return el('span', 'stt-lang', el('span', 'stt-ln', l.name), el('span', 'stt-lt', bar), el('span', 'stt-lp', share));
+    const row = el('span', 'stt-lang', el('span', 'stt-ln', l.name), el('span', 'stt-lt', bar), el('span', 'stt-lp', share));
+    row.dataset.shape = logo(l);
+    return row;
   }));
 
-  const { byHour, byDay } = stats.commits, max = Math.max(...byHour), peak = byHour.indexOf(max);
+  const { byHour } = stats.commits, max = Math.max(...byHour), peak = byHour.indexOf(max);
   const oclock = (h) => `${String(h % 24).padStart(2, '0')}:00`, hour = (h) => `${oclock(h)}–${oclock(h + 1)}`;
   const bars = document.getElementById('stt-bars'), cap = bars.previousElementSibling;
   const note = (text) => {
@@ -474,7 +510,7 @@ STATS.then((stats) => {
   bars.replaceChildren(...byHour.map((n, h) => {
     const bar = el('i', h === peak ? 'pk' : !n && 'zero');
     bar.dataset.say = `${hour(h)} · ${fmt(n)}`;
-    if (n) bar.dataset.dust = Object.keys(byDay).filter((d) => byDay[d].some(([, , time]) => +time.slice(0, 2) === h)).join(' '); // as on /stats/
+    if (n) bar.dataset.dust = `hour-${h}`; // as on /stats/
     bar.style.setProperty('--h', `${Math.round((n / max) * 100)}%`);
     return bar;
   }));
@@ -575,6 +611,8 @@ function dayPopup(wrapper, days) {
   const MAX_PER_REPO = 6, SQUARE = '.contrib-cell[data-date]';
   const byDate = new Map(days.map((d) => [d.date, d]));
   let cell = null; // the square it is about
+  let block = null; // and the one contribution in it that was clicked, as dust/year.js calls it
+  let from = null; // where the page was scrolled to when a tower was clicked: on a phone the square is somewhere else
   const pop = el('div', 'day-pop');
   pop.setAttribute('role', 'dialog');
   pop.hidden = true;
@@ -584,12 +622,41 @@ function dayPopup(wrapper, days) {
   wrapper.after(say);
 
   const squares = () => [...wrapper.querySelectorAll(SQUARE)];
-  // the dust shows the same year: the square of the day whose tower is at this point of the window (home.js)
-  if (window.Desk) Desk.dayAt = (x, y) => { const date = Dust.under(x, y, (d) => byDate.get(d)?.count); return date && squares().find((c) => c.dataset.date === date); };
-  const toggle = (c) => { if (!pop.hidden && cell === c) close(); else open(c); };
+  const squareOf = (date) => squares().find((c) => c.dataset.date === date), opened = () => !pop.hidden && cell.dataset.date;
+  // The dust shows the same days, with a block for each contribution. What is about the one pointed at is marked: its
+  // point on the line, its hour, that day in the feed
+  let there = null;
+  function tell(hit = null) {
+    LineGraph.tell(hit ? hit.day : opened());
+    if (hit === there) return;
+    there = hit;
+    for (const [all, mark] of [['#stt-bars i', 'is-on'], ['.activity-item', 'is-told']]) document.querySelectorAll(all).forEach((e) => e.classList.toggle(mark, !!hit?.names.includes(e.dataset.dust)));
+  }
+  // for home.js: the square of the day at this point of the window, with what to say about it in .says. A month has no
+  // square: something stands in for it, and a click opens the day
+  const months = {};
+  if (window.Desk) Desk.dayAt = (x, y) => {
+    const hit = Desk.blockAt?.(x, y);
+    tell(hit || null);
+    if (!hit) { Desk.block = block; return null; }
+    const c = squareOf(hit.day) || (months[hit.day] ||= Object.assign(el('i'), { onclick: () => squareOf(Desk.block)?.click() }));
+    c.dataset.date = hit.day;
+    c.says = hit.says;
+    c.opens = !!squareOf(Desk.block.slice(0, 10)); // the squares only go back a year
+    return c;
+  };
+  // the ring in the dust goes to the commit you point at in the list, or else back to the one that was clicked
+  const ring = (e) => {
+    tell();
+    if (window.Desk) Desk.block = e.target.closest?.('.dp-list [data-dust]')?.dataset.dust || block;
+  };
+  for (const [on, by] of [[document, 'pointerover'], [pop, 'focusin'], [document.documentElement, 'pointerleave'], [window, 'ws:switch']]) on.addEventListener(by, ring);
+  addEventListener('pointermove', (e) => { if (e.buttons && there) ring(e); }, { passive: true }); // it is being turned
+  // a click on the same square closes it, one on another block of the same tower goes to that commit
+  const toggle = (c, clicked) => { if (!pop.hidden && cell === c && (!clicked || clicked === block)) close(); else open(c, clicked); };
   wrapper.addEventListener('click', (e) => {
     const c = e.target.closest(SQUARE);
-    if (c) toggle(c);
+    if (c) toggle(c, e.isTrusted ? undefined : window.Desk?.block?.startsWith(`${c.dataset.date}/`) ? Desk.block : null); // home.js hands on a click on the dust
   });
   wrapper.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -626,16 +693,20 @@ function dayPopup(wrapper, days) {
   addEventListener('resize', () => close());
   addEventListener('ws:switch', () => close());
   document.addEventListener('page', () => close()); // search opens a page without a click
-  // scrolling the graph away takes the square off screen: the popup goes with it
+  // scrolling the graph away takes the square off screen: the popup goes with it. Or the dust, if that was clicked
   const inView = new IntersectionObserver((seen) => { if (seen.some((s) => !s.isIntersecting)) close(); });
+  addEventListener('scroll', () => { if (from !== null && Math.abs(scrollY - from) > innerHeight / 3) close(); }, { passive: true });
 
   let details; // /stats.json, once it is here
   STATS.then((s) => { details = s; });
-  function open(c) {
+  function open(c, clicked) { // clicked: in the dust, a block or null
     cell?.classList.remove('is-picked');
     cell = c;
+    block = clicked || null;
+    from = clicked === undefined ? null : scrollY;
     c.classList.add('is-picked');
-    inView.disconnect(); inView.observe(c);
+    inView.disconnect();
+    if (from === null) inView.observe(c);
     show(c.dataset.date);
     // still on its way: what the graph knows is there meanwhile. If it failed, once more
     if (!details) STATS.then((s) => s || window.Desk?.stats()).then((s) => { details = s || null; if (cell === c && !pop.hidden) show(c.dataset.date); });
@@ -643,12 +714,14 @@ function dayPopup(wrapper, days) {
   function show(date) {
     const inside = pop.contains(document.activeElement);
     fill(date, details);
-    pop.scrollTop = 0;
     if (inside) pop.querySelector('button').focus({ preventScroll: true });
     pop.hidden = false;
+    pop.scrollTop = 0; // hidden it can't be scrolled
     pop.dataset.dust = date;
     window.Dust?.hold?.([date]); // its tower stays lit while this is open
     place();
+    const told = block && pop.querySelector(`[data-dust="${block}"]`);
+    if (told) { told.classList.add('is-told'); pop.scrollTop = told.offsetTop - pop.clientHeight / 2; }
     requestAnimationFrame(() => pop.classList.add('on'));
     say.textContent = `${[...pop.querySelectorAll('.dp-count, .dp-k, .dp-rname')].map((e) => e.textContent).join(', ')}. Tab goes to it, Escape closes it`;
   }
@@ -659,18 +732,22 @@ function dayPopup(wrapper, days) {
     say.textContent = '';
     pop.classList.remove('on');
     pop.hidden = true;
+    block = from = null;
+    tell();
+    if (window.Desk) Desk.block = null;
     window.Dust?.hold?.(null);
     inView.disconnect();
     if (refocus && cell.isConnected) cell.focus();
   }
 
   function place() {
-    const r = cell.getBoundingClientRect(), g = wrapper.getBoundingClientRect();
-    pop.classList.toggle('sheet', innerWidth < 600);
-    if (innerWidth < 600) {
+    const r = (LineGraph.tell(cell.dataset.date) || cell).getBoundingClientRect(), g = wrapper.getBoundingClientRect();
+    const sheet = innerWidth < 600 || (from !== null && !window.Desk?.roomy());
+    pop.classList.toggle('sheet', sheet);
+    if (sheet) {
       pop.style.left = pop.style.top = '';
       const under = r.bottom + 14 - (innerHeight - 10 - pop.offsetHeight);
-      if (under > 0) scrollBy({ top: under, behavior: calm.matches ? 'instant' : 'smooth' }); // the day you tapped comes out from under it
+      if (under > 0 && from === null) scrollBy({ top: under, behavior: calm.matches ? 'instant' : 'smooth' }); // the day you tapped comes out from under it
       return;
     }
     // below the whole graph (or above it), lined up with the square, so the
@@ -691,11 +768,9 @@ function dayPopup(wrapper, days) {
     pop.style.top = `${Math.max(m, top) / z}px`;
   }
 
-  // a repo's page here, as on /stats/: its row under projects knows it, or the page has its name
-  const pageOf = (name) => document.querySelector(`.prow[data-repo="${name}"]`)?.getAttribute('href') || Object.values(window.Desk?.SITE || {}).flat().find(([href]) => href.endsWith(`/${name}/`))?.[0];
-
   function fill(date, stats) {
     const day = byDate.get(date), row = (time, ...what) => el('li', null, el('time', null, time), ...what);
+    const lit = (li, name) => { li.dataset.dust = `${date}/${name}`; return li; }; // pointing at it lights its block in the dust
     const square = el('span', 'dp-sq'), x = el('button', 'dp-x', '×');
     square.dataset.level = day.level;
     x.type = 'button'; x.setAttribute('aria-label', 'Close');
@@ -708,8 +783,8 @@ function dayPopup(wrapper, days) {
     // commits, grouped by repo
     const commits = stats?.commits.byDay[date] || [], repos = [...new Set(commits.map(([repo]) => repo))];
     const blocks = repos.map((repo) => {
-      const all = commits.filter((c) => c[0] === repo), rows = all.filter((c) => c[3]).map(([, sha, time, message]) => row(time, extLink(`https://github.com/${repo}/commit/${sha}`, message)));
-      const more = rows.splice(MAX_PER_REPO), silent = all.length - rows.length - more.length; // silent: no message to show
+      const all = commits.filter((c) => c[0] === repo), rows = all.filter((c) => c[3]).map((c) => lit(row(c[2], extLink(`https://github.com/${repo}/commit/${c[1]}`, c[3])), commits.indexOf(c)));
+      const more = rows.findIndex((li) => li.dataset.dust === block) < MAX_PER_REPO ? rows.splice(MAX_PER_REPO) : [], silent = all.length - rows.length - more.length; // silent: no message to show
       const last = silent ? [el('li', 'dp-more', `+${silent} more`)] : [], list = el('ul', 'dp-list', ...rows);
       if (more.length) {
         const button = el('button', null, `+${more.length + silent} more`), li = el('li', 'dp-more', button);
@@ -721,20 +796,22 @@ function dayPopup(wrapper, days) {
         });
         list.append(li);
       } else list.append(...last);
-      const name = repo.replace('markart25/', ''), href = pageOf(name), page = href ? [Object.assign(el('a', 'dp-page', 'page →'), { href, ariaLabel: `${name} page` })] : [];
-      return el('div', 'dp-repo', extLink(`https://github.com/${repo}`, name, 'dp-rname'), ...page, list);
+      const name = repo.replace('markart25/', ''), link = repoLink(repo, name, 'dp-rname'), href = link.dataset.shape, page = href ? [Object.assign(el('a', 'dp-page', 'page →'), { href, ariaLabel: `${name} page` })] : [];
+      return el('div', 'dp-repo', link, ...page, list);
     });
     if (commits.length) pop.append(el('div', 'dp-sec', el('p', 'dp-k', many(commits.length, 'commit')), ...blocks));
 
     // everything else from the public feed (the last few weeks): PRs, comments,
     // new repos and branches, stars. Pushes only where no commit above covers
     // them, e.g. a push to a branch that isn't main, or one from after the numbers were made.
-    const events = FEED_EVENTS.filter((e) => ukDate(e.created_at) === date && !(e.type === 'PushEvent' && repos.includes(e.repo.name) && e.created_at < stats.generated));
+    const made = (stats?.repos || []).filter((r) => !r.fork && ukDate(r.created) === date), isMade = (e) => e.type === 'CreateEvent' && e.payload.ref_type === 'repository' && made.some((r) => e.repo.name === `markart25/${r.name}`);
+    const events = FEED_EVENTS.filter((e) => ukDate(e.created_at) === date && !isMade(e) && !(e.type === 'PushEvent' && repos.includes(e.repo.name) && e.created_at < stats.generated));
     const inFeed = (pr) => events.some((e) => e.type === 'PullRequestEvent' && e.repo.name === pr.repo && e.payload.number === pr.number);
     const merged = (stats?.upstream || []).filter((pr) => ukDate(pr.merged) === date && !inFeed(pr));
     const others = [
+      ...made.map((r) => lit(row(clock(r.created), el('div', 'activity-body', 'created ', repoLink(`markart25/${r.name}`))), r.name)),
       ...groupEvents(events).map((g) => row(clock(g.items.at(-1).created_at), feedBody(g))),
-      ...merged.map((pr) => row(clock(pr.merged), el('div', 'activity-body', `PR #${pr.number} merged into `, extLink(pr.url, pr.repo), ...(told(pr.title) ? [el('span', 'activity-title', `: ${pr.title}`)] : [])))),
+      ...merged.map((pr) => row(clock(pr.merged), el('div', 'activity-body', `PR #${pr.number} merged into `, Object.assign(repoLink(pr.repo), { href: pr.url }), ...(told(pr.title) ? [el('span', 'activity-title', `: ${pr.title}`)] : [])))),
     ];
     if (others.length) pop.append(el('div', 'dp-sec', el('p', 'dp-k', commits.length ? 'also' : 'activity'), el('ul', 'dp-list dp-events', ...others)));
 
@@ -752,8 +829,8 @@ function dayPopup(wrapper, days) {
       const to = all[at + by], b = el('button', 'win-btn', to ? `${by < 0 ? '← ' : ''}${dayMonth(to.dataset.date)}${by > 0 ? ' →' : ''}` : '');
       b.type = 'button'; b.hidden = !to;
       b.addEventListener('click', async () => {
-        to.scrollIntoView({ block: 'nearest' }); // off the screen it would close this
-        await open(to);
+        if (from === null) to.scrollIntoView({ block: 'nearest' }); // off the screen it would close this
+        await open(to, from === null ? undefined : null);
         pop.querySelectorAll('.dp-days button')[by < 0 ? 0 : 1].focus({ preventScroll: true });
       });
       return b;

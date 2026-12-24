@@ -77,7 +77,7 @@
       const col = el('div', `vc-col${!d.value ? ' zero' : d.cut ? ' cut' : ''}`, el('div', 'vc-bar'));
       col.style.setProperty('--h', `${(d.value / top) * 100}%`);
       col.dataset.tip = `${d.long} · ${many(d.value, unit)}`;
-      if (d.dust.length) col.dataset.dust = d.dust.join(' ');
+      if (d.dust) col.dataset.dust = d.dust;
       plot.append(col);
     });
     const last = data.findLastIndex((d) => d.tick);
@@ -95,7 +95,8 @@
       const bar = el('span', 'hc-bar'), row = el('div', `hc-row${d.value ? '' : ' zero'}`, el('span', 'hc-lbl', d.name), el('span', 'hc-track', bar), el('span', 'hc-val', valueText(d)));
       bar.style.setProperty('--w', `${(d.value / max) * 100}%`);
       row.dataset.tip = d.tip;
-      if (d.dust?.length) row.dataset.dust = d.dust.join(' ');
+      if (d.dust) row.dataset.dust = d.dust;
+      if (d.shape) row.dataset.shape = d.shape;
       host.append(row);
     });
     tableView(host, head, table);
@@ -106,13 +107,14 @@
   const dateFor = (when) => inUK(when, { day: 'numeric', month: 'short', ...(new Date(when).getUTCFullYear() !== thisYear && { year: 'numeric' }) });
   const ukTime = (when) => new Date(when).toLocaleString('sv-SE', { timeZone: 'Europe/London' }).slice(0, 16); // "2026-12-14 18:09"
   const ukDay = (when) => ukTime(when).slice(0, 10);
-  // the days with a commit that passes `test`: pointing at a bar lights them up in the dust (data-dust, see dust.js)
-  const daysWith = (test) => Object.entries(stats.commits.byDay).filter(([day, list]) => list.some((c) => test(c, day))).map(([day]) => day);
+  // Pointing at a number or a bar lights exactly what it counts in the dust: data-dust, with the names from dust/year.js
+  const lights = (id, dust) => { $(id).parentElement.dataset.dust = dust; };
 
   /* ---------- tiles ---------- */
   const days = contribs?.contributions || [];
   if (days.length) {
     $('st-contribs').textContent = fmt(contribs.total.lastYear);
+    lights('st-contribs', 'contributions');
     // a day counts if either file has something on it, as on the home page
     const on = [...new Set([...days.filter((d) => d.count).map((d) => d.date), ...Object.keys(stats?.commits.byDay || {}), ...(stats?.history || []).map(([d]) => d)])].sort();
     let best = 0, run = 0, end = 0;
@@ -123,7 +125,7 @@
     const streak = on.slice(end - best, end);
     const span = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', ...(streak.at(-1) < `${thisYear}` && { year: 'numeric' }), timeZone: 'UTC' }).formatRange(new Date(streak[0]), new Date(streak.at(-1))).replace(/^(\d+)\s*–\s*(?=\d)/, '$1–');
     $('st-streak').textContent = many(best, 'day');
-    $('st-streak').parentElement.dataset.dust = streak.join(' ');
+    lights('st-streak', streak.join(' '));
     $('st-streak-lbl').append(',', el('br'), span);
   }
   if (stats) {
@@ -131,7 +133,8 @@
     $('st-commits').textContent = fmt(stats.commits.total);
     $('st-commits-lbl').textContent = `commits since ${inUK(stats.commits.first, { month: 'short', year: 'numeric' })}`;
     $('st-repos').textContent = fmt(own.length);
-    $('st-repos').parentElement.dataset.dust = own.map((r) => ukDay(r.created)).join(' '); // the days they were made
+    lights('st-commits', 'commits');
+    lights('st-repos', 'repos');
     // what changed since this browser was last here (Desk.since, see desk.js)
     if (window.Desk?.since && Desk.since.slice(0, 10) < ukDay(Date.now())) { // not for a second tab, or a second look today
       const cut = Desk.sinceData; // the data this browser last saw can be older than the visit (see desk.js)
@@ -150,14 +153,14 @@
     const oclock = (i) => `${String(i % 24).padStart(2, '0')}:00`;
     const hours = h.map((v, i) => ({
       value: v,
-      dust: daysWith((c) => Number(c[2].slice(0, 2)) === i),
+      dust: v && `hour-${i}`,
       long: `${oclock(i)}–${oclock(i + 1)}`,
       tick: i % 6 ? '' : oclock(i).slice(0, 2),
     }));
     columns($('hour-chart'), hours, { label: 'Commits by hour of the day, UK time', unit: 'commit' });
     const peakH = h.indexOf(Math.max(...h));
     $('hour-note').textContent = `most between ${oclock(peakH)} and ${oclock(peakH + 1)}`;
-    $('hour-note').dataset.dust = hours[peakH].dust.join(' ');
+    $('hour-note').dataset.dust = hours[peakH].dust;
 
     const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const w = stats.commits.byWeekday;
@@ -171,13 +174,13 @@
     const mostAt = (d) => most(grid[d], oclock), mostOn = (i) => most(grid.map((r) => r[i]), (d) => names[d].slice(0, 3));
     const week = w.map((v, i) => ({
       name: names[i].slice(0, 3), value: v,
-      dust: daysWith((c, day) => weekday(day) === i),
+      dust: v && `commits-${(i + 1) % 7}`,
       tip: `${names[i]} · ${many(v, 'commit')} (${share(v)})`,
     }));
     rows($('dow-chart'), week, { label: 'Commits by day of the week', valueText: (d) => fmt(d.value), head: ['day', 'commits', 'share', 'most at'], table: w.map((v, i) => [names[i], fmt(v), share(v), (v && mostAt(i)) || '—']) });
     const top = w.indexOf(Math.max(...w));
     $('dow-note').textContent = `${names[top]}s are the busiest`;
-    $('dow-note').dataset.dust = week[top].dust.join(' ');
+    $('dow-note').dataset.dust = week[top].dust;
 
     // point at a day and the hours fill with that day's part of them, and the other way round
     const cols = [...$('hour-chart').querySelectorAll('.vc-col')], lines = [...$('dow-chart').children];
@@ -206,7 +209,7 @@
       return {
         cut,
         value: its.reduce((sum, d) => sum + d.count, 0),
-        dust: its.filter((d) => d.count).map((d) => d.date),
+        dust: its.some((d) => d.count) && month,
         long: (cut ? `${a === b ? a : `${a}–${b}`} ` : '') + inUK(month, { month: 'long', year: 'numeric' }),
         tick: inUK(month, { month: 'short' }).slice(0, 3),
         tick2: i === 0 || month.endsWith('-01') ? `’${month.slice(2, 4)}` : '', // a year under the month where it changes
@@ -222,27 +225,14 @@
     }
   }
 
-  /* ---------- the year in the dust: point at a day's tower and the tooltip says which it is ---------- */
-  const counts = new Map(days.map((d) => [d.date, d.count]));
-  let tower = null;
-  if (window.Dust?.ok) document.addEventListener('pointermove', (e) => {
-    const there = window.Desk?.roomy() && e.pointerType !== 'touch' && !e.buttons && e.target.matches?.('#dust, html, body, main');
-    const day = (there && Dust.under(e.clientX, e.clientY, (d) => counts.get(d))) || null;
-    if (day !== tower) { Dust.hold(day && [day]); tip.classList.toggle('on', !!day); }
-    tower = day;
-    if (!day) return;
-    tip.textContent = `${inUK(day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '')} · ${many(counts.get(day), 'contribution')}`;
-    tip.style.left = `${Math.max(e.clientX, tip.offsetWidth * Desk.zoom() / 2 + 8) / Desk.zoom()}px`;
-    tip.style.top = `${e.clientY / Desk.zoom()}px`;
-  }, { signal });
-
   /* ---------- languages ---------- */
   if (stats) {
     const data = stats.languages.slice(0, 7), rest = stats.languages.slice(7), sum = (what) => rest.reduce((n, l) => n + l[what], 0);
     if (rest.length) data.push({ name: 'other', share: sum('share'), bytes: sum('bytes'), list: rest.map((l) => l.name).join(', ') });
     const pct = (v) => (v >= 0.095 ? `${Math.round(v * 100)}%` : v < 0.0005 ? '<0.1%' : `${(v * 100).toFixed(1)}%`);
     const kb = (b) => `${b < 1e4 ? (b / 1e3).toFixed(1) : fmt(Math.round(b / 1e3))} KB`; // of 1,000, as in the projects list
-    rows($('lang-chart'), data.map((l) => ({ name: l.name, value: l.share, tip: `${l.list || l.name} · ${pct(l.share)} · ${kb(l.bytes)}` })), {
+    const logo = (l) => ({ HTML: 'html5', Shell: 'gnubash', Dockerfile: 'docker', 'C++': 'cplusplus' })[l.name] || l.name.toLowerCase(); // as in /icons/
+    rows($('lang-chart'), data.map((l) => ({ name: l.name, value: l.share, shape: (l.list ? rest : [l]).map(logo).join(' '), tip: `${l.list || l.name} · ${pct(l.share)} · ${kb(l.bytes)}` })), {
       label: 'Languages by share of code',
       valueText: (d) => pct(d.value),
       head: ['language', 'share', 'size'],
@@ -259,12 +249,12 @@
   const pageOf = (name) => PAGES[name] || [...Desk.SITE.PROJECTS, ...Desk.SITE.PAGES].find(([href]) => href.endsWith(`/${name}/`))?.[0];
   if (stats) {
     [...stats.repos].sort((a, b) => (a.pushed < b.pushed ? 1 : -1)).forEach((r) => {
-      const link = extLink(r.url, ''), name = el('td', null, link), on = daysWith((c) => c[0].split('/')[1] === r.name);
+      const link = extLink(r.url, ''), name = el('td', null, link);
       r.name.match(/\.?[^_.]*_?/g).filter(Boolean).forEach((part, i) => link.append(...(i ? [el('wbr')] : []), part)); // on a phone a long name breaks after a _ or before a dot
       if (r.fork) name.append(' ', el('span', 'repo-tag', 'fork'));
       if (pageOf(r.name)) name.append(' ', pageLink(pageOf(r.name), 'page →', `${r.name} page`)); // or a list of links has thirteen called “page”
       const row = el('tr', null, name, el('td', null, r.language || '—'), el('td', 'num', r.commits ? fmt(r.commits) : '—'), el('td', 'num', dateFor(r.pushed)));
-      if (on.length) row.dataset.dust = on.join(' ');
+      row.dataset.dust = `repo-${r.name} ${ukDay(r.created)}/${r.name}`; // its commits, and the day it was made
       $('repo-rows').append(row);
     });
   }
@@ -280,5 +270,35 @@
       li.dataset.dust = ukDay(p.merged);
       $('upstream-list').append(li);
     });
+  }
+
+  /* ---------- the year in the dust ---------- */
+  // Point at a block of a tower and it says which commit it is, and the bars and rows that count it are marked. A click goes
+  // to its repo in the list, or to the month if there is more to a contribution than GitHub tells
+  const canvas = document.getElementById('dust'), counting = [...document.querySelectorAll('.vc-col[data-dust], .hc-row[data-dust], #repo-rows tr, #upstream-list li')];
+  let there = null, press = [], rest = 0;
+  const point = (e, on, again) => {
+    clearTimeout(rest);
+    const at = (on && e.target.matches?.('#dust, html, body, main') && Desk.blockAt?.(e.clientX, e.clientY)) || null;
+    if (!at) Desk.block = null;
+    else if (!again) rest = setTimeout(point, 400, e, on, true); // the towers were still turning with the pointer
+    if (at === there) return;
+    if (at?.day !== there?.day) Dust.hold(at && [at.day]);
+    there = at;
+    counting.forEach((bar) => bar.classList.toggle('is-told', !!at && bar.dataset.dust.split(' ').some((name) => at.names.includes(name))));
+    canvas.classList.toggle('answers', !!at);
+    Desk.tip?.(at?.says, e);
+  };
+  if (window.Dust?.ok && window.Desk) {
+    document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') point(e, Desk.roomy() && !e.buttons); }, { signal });
+    document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') point(e); }, { signal });
+    document.addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY, e.pointerType]; }, { signal });
+    document.addEventListener('click', (e) => {
+      if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return; // the end of a drag
+      if (press[2] === 'touch') { point(e, true, true); return; } // a finger can't point: its tap does
+      const row = there && (counting.find((bar) => bar.matches('tr.is-told')) || counting.find((bar) => bar.matches('#month-chart .is-told')));
+      row?.scrollIntoView({ block: 'center', behavior: Desk.reduceMotion.matches ? 'instant' : 'smooth' });
+    }, { signal });
+    signal?.addEventListener('abort', () => { clearTimeout(rest); Desk.block = null; canvas.classList.remove('answers'); });
   }
 })();

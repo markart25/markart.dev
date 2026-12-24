@@ -103,7 +103,7 @@ html.desk, html.desk body { height: 100%; overflow: hidden; }
 #dust.words:active { cursor: pointer; } /* a finger, that writes in it */
 #dust.answers:not(:active) { cursor: pointer; }
 /* what the thing under the pointer is (Desk.tip) */
-.tip-label { position: fixed; z-index: 330; left: 0; top: 0; width: max-content; max-width: min(24rem, calc(100vw - 1rem)); padding: 5px 10px; border-radius: 6px; background: var(--bg-elev); color: var(--text); font-size: 0.84375rem; line-height: 1.35; opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+.tip-label { position: fixed; z-index: 330; left: 0; top: 0; width: max-content; max-width: min(24rem, calc(100vw - 1rem)); padding: 5px 10px; border-radius: 6px; background: var(--bg-elev); color: var(--text); font-size: 0.84375rem; line-height: 1.35; white-space: pre-line; opacity: 0; transition: opacity 0.12s; pointer-events: none; }
 .tip-label.on { opacity: 1; }
 /* what is about the part of the dust you point at: a little wider than its words */
 .is-told { --t: color-mix(in oklab, var(--accent) 15%, transparent); box-shadow: inset 0 0 0 100vmax var(--t), -0.5rem 0 var(--t), 0.5rem 0 var(--t); } /* over a background of its own as well */

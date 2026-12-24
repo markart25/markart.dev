@@ -332,7 +332,7 @@
   // row that is chosen, a tower in activity for that day's square, in contact the words for your message and the envelope for
   // the button. That answers when you point at it, and gets the click
   const rows = [...main.querySelector('.ew').children], all = () => (steps[cur]?.row ? !steps[cur].row.href : steps[cur]?.section.id === 'about' && !!Desk.aboutShape); // all: the small ones are there
-  const onDust = (e) => (Desk.roomy() || all()) && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
+  const onDust = (e) => (Desk.roomy() || all() || steps[cur]?.section.id === 'activity') && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
   function standsFor(e) {
     if (!onDust(e)) return null;
     const { section, row } = steps[cur];
@@ -342,22 +342,27 @@
     if (all()) return name && section.querySelector(`:is(a.prow, .tr-item)[href="${name}"]`);
     return row ? name != null && row : rows.find((a, i) => name === `row-${i}`);
   }
-  let there = null, press = [0, 0];
+  let there = null, press = [0, 0], rest = 0;
   const what = main.querySelector('.pv-what'); // in projects, under the numbers, what the one you point at is
-  function point(e) {
+  function point(e, again) {
+    clearTimeout(rest);
     const a = (e && standsFor(e)) || null, day = a?.dataset.date, one = a && all();
-    main.classList.toggle('on-shape', !!a);
+    main.classList.toggle('on-shape', !!a && a.opens !== false);
     if (a !== there) {
       there?.classList.remove('is-on');
       a?.classList.add('is-on');
       there = a;
       const open = main.querySelector('.is-picked')?.dataset.date; // the day whose popup is open
       Dust.hold(day || open ? [day || open] : one ? [a.getAttribute('href')] : a && !a.matches('.prow') ? [`row-${rows.indexOf(a)}`] : null);
-      Desk.tip(day ? a.title : one && a.querySelector('.pr-name, .r-title, .tr-title').textContent, e); // which day it is, or which project
+      if (day) Dust.light([day]); // also while a square has the focus, as after Esc
+      else Desk.tip(one && a.querySelector('.pr-name, .r-title, .tr-title').textContent, e); // which project it is
       if (one) what.textContent = a.querySelector('.pr-desc')?.textContent || '';
       what.classList.toggle('on', !!one);
       if (a?.href) Desk.fetchPage(new URL(a.href).pathname).catch(() => {}); // usually there by the click, as with a link
     }
+    if (!day) return;
+    Desk.tip(a.says, e); // which day it is, and which commit: there are many in one tower
+    if (!again) rest = setTimeout(point, 400, e, true); // the towers were still turning with the pointer
   }
   const moved = (e) => Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (!e.buttons || moved(e))) point(e.buttons ? null : e); });
@@ -366,7 +371,7 @@
   addEventListener('click', (e) => {
     if (!onDust(e) || moved(e)) return; // the end of a drag
     if (root.classList.contains('bare')) { Desk.bare(false); return; }
-    const a = standsFor(e);
+    const a = press[2] === 'mouse' && there?.dataset.date ? there : standsFor(e); // of a tower the commit it says, however little it still turned
     if (press[2] === 'touch' && a?.matches('.tr-item')) return; // a finger's first tap says which it is (dust.js)
     point(null);
     if (a?.control) a.control.focus(); else a?.click?.(); // a line to write in, or what can be pressed
@@ -398,11 +403,10 @@
     svg.addEventListener('pointerleave', () => { on?.classList.remove('hit'); day = null; year.dataset.dust = ''; Dust.light?.([]); say.textContent = sum; say.style.removeProperty('--at'); });
     year.addEventListener('click', () => {
       const picked = day;
+      if (picked) main.querySelector('[data-set-view="heat"]').click(); // the line graph has no squares
       showSection('activity', { push: true });
       if (picked) setTimeout(() => { // and open the day you clicked
-        const square = document.querySelector(`.contrib-cell[data-date="${picked}"]`);
-        if (steps[cur].section.id !== 'activity' || Desk.reading) return;
-        if (square?.offsetParent) square.click(); else Dust.hold?.([picked]); // the line graph has no squares
+        if (steps[cur].section.id === 'activity' && !Desk.reading) document.querySelector(`.contrib-cell[data-date="${picked}"]`)?.click();
       }, 1100);
     });
     Dust.settle();

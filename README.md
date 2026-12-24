@@ -97,6 +97,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/things.js        # and for the lines of the first section, loaded when one is asked for
 ├── dust/school.js        # three more of my subjects, for the about section
 ├── dust/marks.js         # the same for logos
+├── dust/year.js          # and for my contributions: a tower a day, a block for each commit
 ├── dust/logo.js          # and for the M in the bar
 ├── dust/beads.js         # and for /markart-dev/: a bead for every shape there is
 ├── dust/terminal.js      # and for the terminal: snake, and the words of figlet

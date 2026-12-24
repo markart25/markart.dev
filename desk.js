@@ -799,9 +799,9 @@
   }
   function beside({ clientX: x, clientY: y, pointerType }) {
     const z = zoom(), wide = label.offsetWidth * z, high = label.offsetHeight * z, free = room(), finger = pointerType === 'touch';
-    const edge = free && x < free.right ? free.right : innerWidth - 8; // over the dust it keeps off the words beside it
+    const edge = free && x < free.right ? free.right : innerWidth - 8, start = free && x > free.left ? Math.max(8, free.left) : 8; // over the dust it keeps off the words beside it
     const left = finger ? x - wide / 2 : x + 14 + wide > edge ? x - 14 - wide : x + 14, top = y - high - (finger ? 36 : 10); // a finger covers what is right above it
-    label.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - wide - 8, left))) / z}px, ${Math.round(top < barEl.offsetHeight * z ? y + 24 : top) / z}px)`;
+    label.style.transform = `translate(${Math.round(Math.max(start, Math.min(innerWidth - wide - 8, left))) / z}px, ${Math.round(top < barEl.offsetHeight * z ? y + 24 : top) / z}px)`;
   }
   addEventListener('pointermove', (e) => { if (labelled && e.pointerType !== 'touch') beside(e); }, { passive: true });
   addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') tip(); }, { passive: true, capture: true });

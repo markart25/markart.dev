@@ -64,6 +64,7 @@
     .upstream-list { padding: 0; list-style: none; }
     .upstream-list li { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--border); }
     .upstream-list .up-meta { display: block; color: var(--muted); font-size: 0.9375rem; }
+    .vc-col.is-told { box-shadow: inset 0 0 0 100vmax var(--t); } /* the bars of the commit you point at in the dust. No wider: they stand close */
     .stats-tip { position: fixed; z-index: 80; pointer-events: none; padding: 0.3rem 0.65rem; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 0.84375rem; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 10px)); transition: opacity 0.12s; }
     .stats-tip.on { opacity: 1; }
     html.desk .stats-tip { zoom: var(--z, 1); } /* as big as the page it is about */

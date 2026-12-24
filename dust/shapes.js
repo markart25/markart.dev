@@ -1103,25 +1103,6 @@ window.DustShapes = (() => {
         }],
       ]);
     },
-    // the last year of commits as a landscape: a week across, a day deep
-    activity() {
-      if (!days.some((d) => d.count)) return build([], 1);
-      const from = new Date(days[0].date).getUTCDay(), most = Math.max(...days.map((d) => d.count)); // weeks from Sunday, like the squares
-      const all = days.map((d, i) => ({ ...d, x: Math.floor((i + from) / 7) / 52 * 2.3 - 1.15, z: ((i + from) % 7 - 3) * 0.0845, h: Math.sqrt(d.count / most) }));
-      const often = all.flatMap((d) => (d.h ? Array(Math.round((d.h + 0.12) * 300)).fill(d) : [])); // the higher, the more dust
-      return build([
-        [76, () => {
-          const d = oneOf(often), p = box(0.034, d.h * 1.05, 0.066, 0.55);
-          piece = named(d.date);
-          dot(d.x + p[0], p[1] + d.h * 0.525 - 0.42, d.z + p[2], 0.1 + d.level * 0.225, 0.6 + d.h * 0.9, 0.05);
-        }],
-        [20, () => {
-          const d = oneOf(all);
-          piece = named(d.date);
-          dot(d.x + between(-0.016, 0.016), -0.43, d.z + between(-0.034, 0.034), 0.25, 0.5);
-        }],
-      ]);
-    },
     // ~ and the nine pages in it, in the order they are listed: each is a small copy of its own shape
     elsewhere() {
       const at = (p, x, y, z = 0) => [p[0] + x, p[1] + y, p[2] + z], hill = (x) => Math.max(0.35 - Math.abs(x + 0.3) * 0.9, 0.05 - Math.abs(x - 0.45) * 0.8) - 0.1;
@@ -1383,7 +1364,6 @@ window.DustShapes = (() => {
       ], 0.2);
     },
   };
-  SHAPES['/stats/'] = SHAPES.activity;
   // Others are in files of their own in /dust/, loaded when one of theirs is asked for: the file, and the shapes in it
   const MORE = {
     logo: ['logo'],
@@ -1392,6 +1372,7 @@ window.DustShapes = (() => {
     school: ['contours', 'tower', 'quill'],
     beads: ['/markart-dev/'],
     contact: ['letter', 'envelope'],
+    year: ['activity', '/stats/', 'lifetime'],
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],

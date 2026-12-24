@@ -321,7 +321,7 @@ html:not(.desk) .ws-activity .side-r { order: 1; padding-bottom: 3rem; backgroun
 .stt-bars i.pk { background: var(--accent); }
 .stt-bars i.zero { background: var(--border-strong); }
 .stt-bars i::after { content: ''; position: absolute; top: 0; bottom: 0; width: calc(100% / 24); } /* point anywhere above a bar */
-.stt-bars i:hover { background: var(--text); }
+.stt-bars i:is(:hover, .is-on) { background: var(--text); }
 .stt-axis { margin-top: 3px; color: var(--muted-soft); font-size: 0.78125rem; }
 .stt-go { margin-left: auto; transition: color 0.2s; }
 
@@ -402,7 +402,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .day-pop:not(.on) { pointer-events: none; }
 .day-pop.sheet { left: 10px; right: 10px; bottom: 10px; width: auto; max-height: 58vh; }
 .day-pop p { margin: 0; }
-.dp-head { display: flex; align-items: center; gap: 0.55rem; }
+.dp-head { position: sticky; z-index: 1; top: -0.9rem; display: flex; align-items: center; gap: 0.55rem; margin: -0.9rem -1.1rem 0; padding: 0.9rem 1.1rem 0.2rem; background: inherit; } /* it can open at a commit further down */
 .dp-sq { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .dp-sq[data-level="0"] { background: color-mix(in oklab, var(--text) 20%, var(--bg)); } /* the popup is lighter than the page */
 .dp-date { flex: 1; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.025em; }
