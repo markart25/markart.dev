@@ -3,7 +3,8 @@
 //
 //   theme.js                   the COLOURS table: the five dust colours, the
 //                              accent and the ground, dark and light
-//   wallpapers/palettes.json   the accent and eight-colour palette on /wallpapers/
+//   wallpapers/palettes.json   the accent and eight-colour palette on /wallpapers/,
+//                              and which hues of the picture gave them
 //
 // It runs wallpapers/extract.js in a browser: the dust colours come from the
 // 480×300 thumbnail, the palette from the full-size picture. Run it after
@@ -30,14 +31,17 @@ const { table, schemes } = await page.evaluate(async () => {
   const hex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
   for (const url of W.list) {
     const px = await X.pixels(W.thumb(url), 480), row = {};
+    let piles;
     for (const theme of ['dark', 'light']) {
       const c = X.dust(px, theme === 'light');
       row[theme] = [hex(c.bg), ...c.pal.map(hex), c.ac];
+      piles = c.piles.map((p) => p.map((v) => Math.round(v * 255)));
     }
     table[W.slug(url)] = row;
-    // null = nothing saturated enough in the picture to build a palette from
+    // null = nothing saturated enough in the picture to build a palette from: the page
+    // takes the five dust colours then, and they came from these piles
     const s = await X.scheme(url), ac = row.dark[1 + row.dark[6]];
-    schemes[W.slug(url)] = s && { accent: [1, 3, 5].map((i) => parseInt(ac.slice(i, i + 2), 16)), palette: s.palette };
+    schemes[W.slug(url)] = s ? { accent: [1, 3, 5].map((i) => parseInt(ac.slice(i, i + 2), 16)), ...s } : { piles };
   }
   return { table, schemes };
 });

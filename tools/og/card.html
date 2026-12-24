@@ -53,6 +53,7 @@
     const fits = () => h.scrollWidth <= h.clientWidth + 1 && h.offsetHeight <= size * 0.96 * 3 + 6 && tags.getBoundingClientRect().bottom - h.getBoundingClientRect().top <= 520;
     h.style.fontSize = '';
     while (!fits() && size > 44) { size -= 3; h.style.fontSize = `${size}px`; }
+    $('#dust').style.filter = d.url === '/wallpapers/' ? 'none' : ''; // that picture is as bright as it should be
     await Dust.show(d.url);
     Dust.settle(true);
     for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);

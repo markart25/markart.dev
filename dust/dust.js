@@ -153,7 +153,7 @@
   precision lowp float; out vec4 c; void main() { c = vec4(0); }`;
   const DOTS = `#version 300 es
   layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=6) in vec2 parts;
-  uniform float aspect, px, T, depth, solid, firm, glow, rest, over;
+  uniform float aspect, px, T, depth, solid, firm, glow, rest, most, least, over, grain;
   uniform mat3 view, part1;
   uniform vec4 quiet[5];
   out vec4 vColour;
@@ -163,7 +163,7 @@
     p.x /= aspect;
     gl_Position = vec4(p, 0., 1.);
     float big = step(1.9, toColour.a), lit = mix(parts.x, parts.y, over);
-    gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.) * (1. + lit * glow * .3);
+    gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.) * (1. + lit * glow * .3) * (toPlace.w < 8.5 ? grain : 1.);
     float a = mix(.8, .1, big) * (.82 + .18 * sin(T * (1. + seed.x * 2.) + seed.y * 6.3)) * clamp(.35 + z * .6, 0., 1.35);
     if (solid == 1.) a *= mix(.22, 1.12, smoothstep(-.3, .3, aPlace.z / depth));
     else if (solid > 1. && toPlace.w < 8.5) { // n: which way its side faces. If that is away from you it is hidden, unless it is lit up
@@ -172,12 +172,12 @@
       if (toPlace.w > .5) n = part1 * n;
       a *= mix(1., 1.1 * max(smoothstep(-.03, .12, dot(view * n, vec3(0., 0., 3.2) - aPlace) / 3.2), lit * glow * .3), firm);
     }
-    a *= mix(1., mix(rest, 1.9, lit), glow); // one part lit up, the rest dimmed
+    a *= mix(1., mix(rest, most, lit), glow); // one part lit up, the rest dimmed
     for (int i = 0; i < 5; i++) { // fainter behind the words
       vec2 e = abs(p - quiet[i].xy) - quiet[i].zw;
       a *= mix(.09, 1., smoothstep(-.03, .1, max(e.x, e.y)));
     }
-    vColour = vec4(aColour, a);
+    vColour = vec4(aColour * max(1., lit * glow * least / (max(aColour.r, max(aColour.g, aColour.b)) + .001)), a);
   }`;
   const DOT = `#version 300 es
   precision highp float; in vec4 vColour; uniform float light; out vec4 c;
@@ -195,7 +195,7 @@
     c *= .813;
   }`;
   const FINISH = `#version 300 es
-  precision highp float; in vec2 uv; uniform sampler2D image, blurred; uniform vec3 ground, c1, c2; uniform float light, T, aspect; out vec4 c;
+  precision highp float; in vec2 uv; uniform sampler2D image, blurred; uniform vec3 ground, c1, c2; uniform float light, T, aspect, haze; out vec4 c;
   float spot(vec2 p, vec2 at, float k) { vec2 d = p - at; return exp(-dot(d, d) * k); }
   void main() {
     vec4 s = texture(image, uv);
@@ -205,7 +205,7 @@
       vec3 g = mix(mix(ground, c1, a * .04), c2, b * .04);
       c = vec4(g * (1. - min(s.a, 1.)) + s.rgb, 1.);
     } else {
-      vec3 g = ground + (c1 * a + c2 * b) * .085, h = s.rgb * .9 + texture(blurred, uv).rgb * .95;
+      vec3 g = ground + (c1 * a + c2 * b) * .085, h = s.rgb * .9 + texture(blurred, uv).rgb * .95 * haze;
       float m = max(h.r, max(h.g, h.b)) + 1e-4, k = 1. - exp(-m * 1.35);
       h = mix(h / m, vec3(1.), smoothstep(1.6, 7., m) * .42) * k; // very bright dust goes white, but not all the way
       c = vec4(g * (1. - k * .8) + h, 1.);
@@ -328,6 +328,8 @@
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
   const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
+  // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
+  const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
   const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15, '/stats/': 0.15 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
@@ -426,13 +428,13 @@
   calm.addEventListener('change', stir);
   function upload(soft) {
     shape = made(scene) || keep(scene, start(scene));
-    const { place, look } = shape, colours = new Float32Array(N * 4), paper = isLight(), c = [0, 0, 0];
+    const { place, look } = shape, colours = new Float32Array(N * 4), paper = isLight(), c = [0, 0, 0], { ink = 0.8 } = looks(scene);
     for (let i = 0; i < N * 4; i += 4) {
       let bright = look[i + 1];
       const own = look[i + 3];
       if (own >= 0) { c[0] = (own >> 16) / 255; c[1] = ((own >> 8) & 255) / 255; c[2] = (own & 255) / 255; } else ramp(look[i], c);
       if (paper) { // on paper, brighter means darker ink
-        const k = own < -1 ? -1 - own : own >= 0 ? Math.min(1, bright) : 0.45 + Math.min(1, bright) * 0.55, dark = own >= 0 ? 0.8 : 1;
+        const k = own < -1 ? -1 - own : own >= 0 ? Math.min(1, bright) : 0.45 + Math.min(1, bright) * 0.55, dark = own >= 0 ? ink : 1;
         for (let j = 0; j < 3; j++) c[j] = Math.max(0, 1 - (1 - c[j] * dark) * k);
         bright = 1;
       }
@@ -459,7 +461,7 @@
   });
   const once = {}, load = (key, get) => (once[key] ||= get().catch((e) => { once[key] = null; throw e; })); // one that failed is tried again next time
   let ownWall = null, wallOf = '';
-  const wallAt = (url) => load(url, () => pixels(window.__wall.thumb(url)));
+  const wallAt = (url) => load(url, () => pixels(window.__wall.thumb(url)).then((px) => ({ ...px, url })));
   async function getWall() {
     const url = (wallOf = window.__wall.current()), wall = await wallAt(url);
     if (wallOf !== url) return getWall(); // another one was picked meanwhile
@@ -510,6 +512,7 @@
   }
   const lacking = new Set(); // shapes made without what they are made from
   async function show(name, anew) { // anew: even if that is what it was asked for last
+    if (peeked && ![name, base].includes(PICTURE)) { peeked = peeking = null; use({ picture: null }); shapes.delete(PICTURE); }
     if (name === asked && !anew) return;
     asked = wanted = name;
     const all = needs(name);
@@ -531,7 +534,6 @@
       if (asked !== want || stopped) return;
     }
     if (to !== scene) { // what went with the old one
-      if (peeked) { peeked = null; shapes.delete(PICTURE); }
       glowTo = 0;
       die.throws = [];
       die.rest = 0;
@@ -574,7 +576,13 @@
     } catch { /* it is tried again when it is shown */ }
   }
 
-  document.addEventListener('colours', () => { readColours(); for (const k of ['/unixporn-dots/', PICTURE]) { shapes.delete(k); growing.delete(k); } if (scene) { upload(true); stir(); } }); // pictures: in light their dark parts are the ink
+  let madeLight = isLight();
+  document.addEventListener('colours', () => {
+    readColours();
+    if (madeLight !== isLight()) for (const k of ['/unixporn-dots/', PICTURE]) { shapes.delete(k); growing.delete(k); } // pictures: in light their dark parts are the ink
+    madeLight = isLight();
+    if (scene) { upload(true); stir(); }
+  });
   document.addEventListener('theme-change', () => { ground = [...groundTo]; }); // with the words on it, not after them
   document.addEventListener('wallpaper-change', () => getWall().then(async () => {
     const at = scene;
@@ -582,21 +590,24 @@
     if (FROM_WALL.includes(at)) { await grow(at, between(() => true)); if (scene === at) { upload(true); settle(); } }
     stir();
   }).catch(() => {}));
-  // the wallpapers page: point at one and the dust shows it, before you pick it
-  let peeked = null;
-  async function peek(url = null) {
-    if (scene !== PICTURE || url === peeked) return;
-    peeked = url;
-    const pointing = () => peeked === url && scene === PICTURE; // or it has moved on
-    let wall = ownWall;
-    try { if (url) wall = await wallAt(url); } catch { return; }
-    if (!pointing()) return;
+  // another wallpaper than this tab's in the picture: the one you point at on /wallpapers/ or in the menu, before you pick it.
+  // It stays until peek() or another page. sorted: with its colours fallen out of it, into heaps. Gives the names of its parts once it is there
+  let peeked = null, peeking = null;
+  function peek(url = null, sorted = false) {
+    const want = url && `${url} ${sorted}`, still = () => peeked === want; // or it has moved on
+    if (!still()) { peeked = want; peeking = paint(url, sorted, still).catch(() => null); }
+    return peeking;
+  }
+  async function paint(url, sorted, still) {
+    const [picture] = url ? await Promise.all([wallAt(url), needs(PICTURE)]) : [null];
+    if (!still()) return null;
+    use({ picture: picture && { ...picture, sorted } });
     growing.delete(PICTURE);
-    use({ wall });
-    const grown = grow(PICTURE, between(pointing)); // it keeps the picture it began with
-    use({ wall: ownWall });
-    await grown;
-    if (pointing()) { upload(true); stir(); }
+    if (scene === PICTURE) await grow(PICTURE, between(still)); else shapes.delete(PICTURE);
+    if (!still() || scene !== PICTURE) return null;
+    upload(true);
+    relight();
+    return shape.names;
   }
   let resizing = 0;
   addEventListener('resize', () => {
@@ -751,7 +762,7 @@
      ------------------------------------------------------------------ */
   let glow = 0, glowTo = 0, others = 0.3, othersTo = 0.3, lit = [], over = 1; // others: how bright the rest stays; lit: the names; over: how far the light has moved over to them
   const bright = new Uint8Array(N * 2); // for each dot, before and now
-  function light(names, rest = 0.3) { // and says whether this shape has any of them
+  function light(names, rest = looks(scene).rest ?? 0.3) { // and says whether this shape has any of them
     lit = names || [];
     const { pieces, names: known } = shape || {}, on = new Uint8Array((known?.size || 0) + 1);
     for (const p of lit.flatMap((n) => known?.get(n) ?? [])) on[p] = 255;
@@ -822,10 +833,11 @@
     if (strip && e.target === canvas) hush = performance.now();
     if (told.length) tell();
     tapped = !!el && el !== pointedAt && !e.target.closest('.contrib-cell, .day-pop'); // a day opens its popup, which lights it
-    const away = tapped && (!!strip || !inView());
-    if (away && e.target.closest('a, button, input, select, textarea, label, summary, canvas, img, [tabindex="0"], .js-copy')) tapped = false; // that does something of its own
+    const away = tapped && (!!strip || !inView()), was = strip, own = e.target.closest('a, button, input, select, textarea, label, summary, canvas, img, [tabindex="0"], .js-copy'); // own: that does something of its own
+    if (away && own) tapped = false;
     pointAt(tapped ? e : null);
-    bring(away && tapped && (glowTo || (guest && namesOf(el).some(inBase))) ? e.clientY : 0); // the click that comes now sends the guest away
+    if (was && own) setTimeout(() => { if (strip === was) bring(); }, 120); // unless its click wants the strip there again (near): it would blink
+    else bring(away && tapped && (glowTo || (guest && namesOf(el).some(inBase))) ? e.clientY : 0); // the click that comes now sends the guest away
   });
   let hush = 0; // a tap on the strip sends it away, and its click would press what was under it
   addEventListener('click', (e) => { if (e.detail && performance.now() - hush < 400) { hush = 0; e.preventDefault(); e.stopPropagation(); goBack(0); } }, true);
@@ -1094,7 +1106,6 @@
     '/devices/': sway(0.24, -0.3, 0.28, 0.2),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
     '/solutions/': () => mul(rx(0.52), ry(cube)),
-    '/wallpapers/': sway(0.04, 0, 0.3, 0.25),
     '/resources/': sway(0.38, 0, 0.35, 0.2),
     '/resources/agent-debate/': sway(0.18, 0, 0.42, 0.24),
   };
@@ -1171,14 +1182,14 @@
     for (const [name, { make: put, ...how }] of Object.entries(get(kit))) {
       window.DustShapes.more({ [name]: put });
       if (Array.isArray(how.reach)) { const { reach } = how; how.reach = () => reach; }
-      for (const [key, table] of Object.entries({ turn: TURN, step: STEP, part: PART, solid: SOLID, push: PUSH, reach: REACH, needs: NEEDS })) if (key in how) table[name] = how[key];
+      for (const [key, table] of Object.entries({ turn: TURN, step: STEP, part: PART, solid: SOLID, push: PUSH, reach: REACH, needs: NEEDS, look: LOOK })) if (key in how) table[name] = how[key];
     }
   }
 
   /* ------------------------------------------------------------------
      A frame
      ------------------------------------------------------------------ */
-  let last = 0, T = 0, every = 16;
+  let last = 0, T = 0, every = 16, drawn = [1, 1]; // drawn: how big the dots are and how much they glow, see LOOK
   // Too slow for this many dots? Draw fewer, then fewer pixels. If that didn't
   // help it wasn't the dust (a browser saving battery, say), so put it back.
   let watched = 0, times = [], before = null, left = ['dots', 'pixels'], bad = 0, good = 0, patience = 10, fewer = null;
@@ -1280,13 +1291,15 @@
     gl.disable(gl.RASTERIZER_DISCARD);
     read = 1 - read;
 
+    const { grain = 1, haze = 1, lit: most = 1.9, least = 0 } = looks(scene);
+    drawn = [grain, haze].map((v, i) => drawn[i] + (v - drawn[i]) * (trial ? 1 : soon(7)));
     gl.bindFramebuffer(gl.FRAMEBUFFER, frames[0].f);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, paper ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
     dots({
-      aspect: across, T, glow, rest: others, over, light: paper, quiet,
+      aspect: across, T, glow, rest: others, most, least, over, light: paper, quiet, grain: drawn[0],
       px: canvas.height / 900 * (innerWidth < 900 ? 1.25 : 1.45 * Math.min(1.7, Math.sqrt(160000 / shown))), // fewer dots are bigger
       depth: size, solid: SOLID[scene] || 0, firm: still || trial ? 1 : Math.min(1, age * 2), view: turned, part1,
     });
@@ -1311,7 +1324,7 @@
     gl.bindTexture(gl.TEXTURE_2D, frames[2].t);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, frames[0].t);
-    finish({ ground, c1: palette[1], c2: palette[3], light: paper, T, aspect: across });
+    finish({ ground, c1: palette[1], c2: palette[3], light: paper, T, aspect: across, haze: drawn[1] });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (++painted === 2) root.classList.add('dusted');
   }

@@ -208,33 +208,30 @@ window.DustShapes = (() => {
   // the edge of a window, w by h and d deep
   const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
-  /* ---------- the wallpaper itself, bright parts nearer than dark ones ---------- */
-  let wall = null, land = null, days = [], shelf = [], doing = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null;
+  /* ---------- the wallpaper behind the words, bright parts nearer than dark ones. As a picture it is in picture.js ---------- */
+  let wall = null, land = null, days = [], shelf = [], doing = [], print = null, tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null, picture = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
-  // `size` is [w, h] for a framed picture; without it the wallpaper fills the
-  // window, and thins out round `clear` ({x, y, w, h}) so a word can stand there.
-  // On a light page a framed one is printed: what is dark or colourful is the ink
-  function relief(dim = 1, z = -0.55, clear, size) {
-    const { d, w, h } = wall, tones = [], print = size && document.documentElement.dataset.theme === 'light';
+  // It fills the window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
+  function relief(dim, z, clear) {
+    const { d, w, h } = wall, tones = [];
     for (let i = 0; i < w * h * 4; i += 388) tones.push(light(d, i));
     tones.sort((a, b) => a - b);
     const lo = tones[Math.floor(tones.length * 0.03)] / 255, hi = Math.max(lo + 0.15, tones[Math.floor(tones.length * 0.96)] / 255);
-    const wide = size ? size[0] / 2 : Math.max(aspect(), w / h) * 1.34, high = size ? size[1] / 2 : wide * h / w;
+    const wide = Math.max(aspect(), w / h) * 1.34, high = wide * h / w;
     const over = Math.max(0, Math.round((1 - 1.5 / high) / 2 * h)) * w; // a very wide window shows only the middle of the picture: no dots for the rest
     return () => {
-      let i, l, k;
+      let i, l;
       do {
         i = (over + Math.floor(rnd() * (w * h - 2 * over))) * 4;
         l = Math.max(0, Math.min(1, (light(d, i) / 255 - lo) / (hi - lo)));
-        k = print ? Math.min(1, Math.max(1 - l, (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 110)) : l;
-      } while (rnd() > (print ? 0.12 : size ? 0.5 : 0.16) + k);
+      } while (rnd() > 0.16 + l);
       const px = (i / 4) % w, py = Math.floor(i / 4 / w);
       const x = (px + rnd() - w / 2) / w * 2 * wide, y = -(py + rnd() - h / 2) / h * 2 * high;
-      const away = clear ? Math.max(0, Math.min(1, Math.max((Math.abs(x / 1.17 - clear.x) - clear.w / 2) / 0.25, (Math.abs(y / 1.17 - clear.y) - clear.h / 2) / 0.2))) : 1;
+      const away = Math.max(0, Math.min(1, Math.max((Math.abs(x / 1.17 - clear.x) - clear.w / 2) / 0.25, (Math.abs(y / 1.17 - clear.y) - clear.h / 2) / 0.2)));
       // its own colour, a little stronger than in the picture
-      const rgb = [d[i], d[i + 1], d[i + 2]], grey = (rgb[0] + rgb[1] + rgb[2]) / 3, lift = print ? 1 + 22 / Math.max(22, grey) : Math.min(3.2, (0.22 + l * 0.7) * 255 / Math.max(12, grey));
+      const rgb = [d[i], d[i + 1], d[i + 2]], grey = (rgb[0] + rgb[1] + rgb[2]) / 3, lift = Math.min(3.2, (0.22 + l * 0.7) * 255 / Math.max(12, grey));
       const own = rgb.reduce((sum, v) => (sum << 8) | Math.max(0, Math.min(255, Math.floor((grey + (v - grey) * 1.45) * lift))), 0);
-      dot(x, y, z + (l - 0.5) * (size ? 0.42 : 0.7) - 0.25 * (1 - away), 0, print ? 1 : dim * (0.7 + l * 0.9) * (0.2 + 0.8 * away), 0.7 + k * 0.7, 0, own); // away: bit by bit further back behind the word. In one step it left a gap you could see
+      dot(x, y, z + (l - 0.5) * 0.7 - 0.25 * (1 - away), 0, dim * (0.7 + l * 0.9) * (0.2 + 0.8 * away), 0.7 + l * 0.7, 0, own); // away: bit by bit further back behind the word. In one step it left a gap you could see
     };
   }
 
@@ -1223,10 +1220,6 @@ window.DustShapes = (() => {
         }],
       ]);
     },
-    // whichever wallpaper this is, framed
-    '/wallpapers/'() {
-      return build([[86, relief(0.72, 0, null, [2.1, 1.31])], [10, pane(2.2, 1.41, 0.08, 0.8)]], 0.1);
-    },
     // an open book, and over it the three things on the page: each a small copy of the shape on its own page, in the colour it has in the list
     '/resources/'() {
       const small = (name, left, up, wide, colour) => (x, y, z, bright, shift = 0) => { piece = named(name); dot(left + x * wide, up + y * wide, z * wide, colour + shift, bright, 0.1); };
@@ -1340,6 +1333,7 @@ window.DustShapes = (() => {
     contact: ['letter', 'envelope'],
     year: ['activity', '/stats/', 'lifetime'],
     shelf: ['/shelf/', 'books', 'rust-book', 'chainsaw-man'],
+    picture: ['/wallpapers/'],
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],
@@ -1375,10 +1369,10 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing }, // for those files
+    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];

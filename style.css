@@ -699,9 +699,11 @@ html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal
 .wg-info { display: grid; gap: 0.4rem; padding-top: 0.6rem; }
 .wg-name { font-weight: 600; font-size: 0.9375rem; }
 .wg-item.is-current .wg-name { color: var(--accent); }
-.wg-sw { display: flex; align-items: center; gap: 3px; min-height: 18px; color: var(--muted-soft); font-size: 0.8125rem; }
-.wg-sw i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--border-strong); } /* one is nearly black, one nearly white */
-.wg-sw i.wg-accent { width: 30px; margin-right: 5px; border-radius: 8px; }
+.wg-sw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 18px; color: var(--muted-soft); font-size: 0.8125rem; }
+.wg-sw button { width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--border-strong); cursor: pointer; } /* one is nearly black, one nearly white */
+.wg-sw button:first-child { width: 30px; margin-right: 5px; border-radius: 8px; } /* the accent */
+.wg-sw button:is(:hover, .is-told, [aria-pressed="true"]) { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+@media (pointer: coarse) { .wg-sw { gap: 6px; } .wg-sw button { width: 24px; height: 24px; } .wg-sw button:first-child { width: 38px; border-radius: 12px; } }
 .wg-sw code { margin-left: 0.4rem; padding: 0; background: none; color: var(--muted); }
 .wg-acts { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .wg-acts .win-btn { padding: 0 0.56rem; font-size: 0.8125rem; }
@@ -903,7 +905,7 @@ html.desk body:has(> .win-doc) .notify-stack { top: calc(var(--bar-h) + 50px); }
 }
 /* Windows' high contrast: what says something with colour keeps its own */
 @media (forced-colors: active) {
-  :is(.contrib-grid, .contrib-legend .cell, .dp-sq, .wc-dots, .status-dot, .lp-dot, .m-bar, .gn-bar, .stt-lt, .stt-bars, .fb-track, .hc-track, .vc-bar, .hc-bar, .demo-bar i, .sc-bar span, .wg-sw i, .wgd-code i, .mste-sw, .ab-led, .ls-row i, .pr-new, .win-progress, .gps-lcd, .ent-heat span),
+  :is(.contrib-grid, .contrib-legend .cell, .dp-sq, .wc-dots, .status-dot, .lp-dot, .m-bar, .gn-bar, .stt-lt, .stt-bars, .fb-track, .hc-track, .vc-bar, .hc-bar, .demo-bar i, .sc-bar span, .wg-sw button, .wgd-code i, .mste-sw, .ab-led, .ls-row i, .pr-new, .win-progress, .gps-lcd, .ent-heat span),
   :is(.bar-nav a[aria-current], .seg button[aria-pressed="true"], .launch-item[aria-selected="true"], .wgd-tabs .win-btn[aria-selected="true"]),
   :is(.prow, .doc-toc a, .ls-states li)::before, .cal-days [data-level] { forced-color-adjust: none; }
   .ent-heat span { color: CanvasText; }

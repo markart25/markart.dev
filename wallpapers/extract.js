@@ -2,8 +2,8 @@
 // tools/wallpapers/build.mjs runs it over every wallpaper.
 //
 //   Extract.pixels(src, w, h)      a picture as raw pixels
-//   Extract.dust(pixels, light)    the five dust colours, the accent and the ground
-//   Extract.scheme(src)            an eight-colour, pywal-ish palette
+//   Extract.dust(pixels, light)    the five dust colours, the accent and the ground, and the piles they came from
+//   Extract.scheme(src)            an eight-colour, pywal-ish palette, and which hues it came from
 
 window.Extract = (() => {
   const toHsl = (r, g, b) => {
@@ -65,7 +65,7 @@ window.Extract = (() => {
     }
     const ranked = piles.map((c, i) => {
       const [hue, s, l] = toHsl(...c);
-      return { h: hue, s, l, weight: sizes[i] * (0.15 + s * s * (1 - Math.abs(l - 0.5))) };
+      return { h: hue, s, l, weight: sizes[i] * (0.15 + s * s * (1 - Math.abs(l - 0.5))), pile: c };
     }).sort((a, b) => b.weight - a.weight);
     const got = [];
     for (const gap of [0.09, 0.04, 0]) {
@@ -108,7 +108,7 @@ window.Extract = (() => {
       }
       return rgb;
     });
-    return { bg, pal, ac };
+    return { bg, pal, ac, piles: [...got, ...ranked.filter((c) => !got.includes(c))].map((c) => c.pile) }; // the five that were taken first
   }
 
   /* The scheme shown and exported on /wallpapers/: the strongest hues in the
@@ -126,8 +126,8 @@ window.Extract = (() => {
       buckets.set(key, v);
     }
     if (!buckets.size) return null;
-    const hues = [...buckets.values()].sort((a, b) => b.weight - a.weight).slice(0, 6)
-      .map((v) => toHsl(v.r / v.weight / 255, v.g / v.weight / 255, v.b / v.weight / 255));
+    const from = [...buckets.keys()].sort((a, b) => buckets.get(b).weight - buckets.get(a).weight).slice(0, 6);
+    const hues = from.map((k) => buckets.get(k)).map((v) => toHsl(v.r / v.weight / 255, v.g / v.weight / 255, v.b / v.weight / 255));
     const h = hues[0][0];
     while (hues.length < 6) hues.push([(h + hues.length * 0.09) % 1, 0.5, 0.6]);
     const bytes = (c) => c.map((v) => Math.round(v * 255));
@@ -137,7 +137,7 @@ window.Extract = (() => {
       do { c = toRgb(hh, Math.min(0.7, Math.max(0.35, s)), l); l += 0.02; } while ((luminance(c) + 0.05) / (luminance(ground) + 0.05) < 3);
       return c;
     };
-    return { palette: [ground, ...hues.map(onGround), toRgb(h, 0.25, 0.9)].map(bytes) };
+    return { palette: [ground, ...hues.map(onGround), toRgb(h, 0.25, 0.9)].map(bytes), from }; // from: which 24th of the colour wheel each of the six is
   }
 
   return { pixels, dust, scheme };

@@ -9,6 +9,7 @@ How the parts work and how to add a page is in [README.md](README.md). This file
 - **A shape means something.** It shows what the page is about, drawn from what the project really is: the board and its screen for labscreen, the ray-cast eye for glare. A page without a shape gets loose dust, which is fine for a page about nothing in particular.
 - **Shapes are code** (the files in `dust/`), not pictures or models. They stay small, are sharp at any size, and take any wallpaper's colours.
 - **A logo takes the wallpaper's colours too**, not its own (`dust/marks.js`). Parts with different colours in the real one get different ones here, and a white sign on a coloured plate becomes a bright one on a dim plate.
+- **The one picture is the wallpaper itself** (`dust/picture.js`, on `/wallpapers/` and in the picker): a dot for every pixel of its small copy, in the picture's own colours, on paper as well. How big and how bright its dots have to be for that is worked out backwards from what should be seen in the end.
 - **Words are never set on top of a bright shape.** `Dust.room()` gives the dust the free part of the window to stand in, and it fades behind anything in `Dust.dim()`.
 - **A shape sways a little, and turns when dragged.** Give it a way to move in `TURN` (`dust/dust.js`) only if the default sway doesn't suit it.
 - **Words are written in, not turned.** Drag through the greeting (or "say hi", or `/start/`) and it's a finger in the dust on a window: the dots go out of its way and lie along the line, and a few seconds after the last one they drift back (`write` in `dust/dust.js`). A click blows a few away. On a phone the finger sets out sideways; up and down it scrolls.
@@ -43,7 +44,8 @@ What a script can ask for:
 | `Dust.under(x, y)` | what is at that point of the window: the name of a part, `''` for the rest of the shape, `null` for none of it. Pointing at one of the small shapes in projects, research or elsewhere marks its row, and a click opens its page. In contact the words stand for the line you write them on, the envelope for the button |
 | `Dust.hold(names)` | keeps parts lit while something is open (a day's popup) or switched on (the GPS fix), until another shape belongs there |
 | `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
-| `Dust.roll()` `Dust.drop()` `Dust.peek()` | the die, the ad blocker's board and the wallpapers page |
+| `Dust.roll()` `Dust.drop()` | the die and the ad blocker's board |
+| `Dust.peek(url, sorted)` | another wallpaper than this tab's in its picture, until `Dust.peek()` or another page. `sorted`: with its colours fallen out of it, into heaps |
 | `Desk.tip(text, event)` | a small label beside the pointer that goes along with it, until `Desk.tip()`: which day, which part. Screen readers don't hear it, so it only says what the page says as well |
 
 ### Shapes built from something real
@@ -79,6 +81,7 @@ From the project or the world:
 - labscreen, mste, markdots: their real screens
 - glare, pico-adblocker: the eye and the LED keep the timings from their source
 - unixporn-dots: the picture I submitted; pointing at the merge hangs it in its place
+- wallpapers: which pixels gave each colour of the palette
 - tennis: a patch as big as my pull request is in it
 - markart-dev: a bead for every shape. It says which one when you point at it, and a click turns the dust into that for a while (`dust/beads.js`, `demos/beads.js`)
 
@@ -155,6 +158,7 @@ From the project or the world:
 - **The bar:** point at a section's name and the dust turns into what a click on it brings (`shapesIn` in `desk.js`), so with the click that only glides to its place. The wallpaper's name, the clock and the last push have a `data-shape` as well.
 - **Search:** what is chosen shows in the dust beside the box, if there is room for it, and the words step back meanwhile (`html.choosing`). Closing it puts everything back.
 - **Wallpaper picker:** its backdrop is see-through, so picking one recolours the site visibly behind it. Point at one and the dust is that picture; pick it and what was there comes back in its colours. The page hears `wallpaper-change`. `window.__wall` at the end of `theme.js` is what other scripts use.
+- **Wallpapers page:** point at a tile and the dust is that picture, at "get colours" and its colours fall out of it into heaps, at one of its colours and the dots that gave it light up. Click a colour and it is copied and stays lit, in the dust as well. The accent can be a colour made to go with the picture, and a palette with too few hues is filled up: those say "not in the picture".
 - **Notifications:** `Desk.notify({ app, title, body, timeout })`, top right, or over the dust where words on the home page reach that high.
 
 ## Rules of thumb

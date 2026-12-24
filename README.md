@@ -107,6 +107,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/now.js           # the hourglass on /now/, and its sand
 ├── dust/shelf.js         # the shelf on /shelf/, and the two books on it to leaf through
 ├── dust/contact.js       # the letter you write in contact, and the front of an envelope
+├── dust/picture.js       # a wallpaper as a picture, a dot for every pixel, and its colours in heaps
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications
