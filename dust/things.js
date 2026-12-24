@@ -1,56 +1,20 @@
 // dust/things.js — what the lines of the first section turn the dust into: point at "studying Rust"
-// and it is Rust's logo, at the flag and it is the flag. home.js says when, this file says how.
+// and it is Rust's logo (that one is in marks.js), at the flag and it is the flag. home.js says when,
+// this file says how.
 //
 // It is loaded the first time one of them is asked for. They are written like those in shapes.js, and
 // each can also say how it turns (turn), what its moving parts do (part) and what happens in every
-// frame (step). The names have to be in THINGS in shapes.js too.
+// frame (step). The names have to be in MORE in shapes.js too.
 //
-// The logos are the projects' own, from the files in /icons/: Rust (CC BY-SA 4.0), Arch Linux (its
-// trademark), Gentoo (CC BY-SA 2.5), Neovim (CC BY-SA 3.0) and Hyprland. The two figures, the cat, the
-// books' covers and everything else were made up here, out of numbers.
+// The two figures, the cat, the books' covers and everything else were made up here, out of numbers.
 
-window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part, rnd, mul, rx, ry, rz, sway, STILL, TURN, needs, ride, pointer }) => {
+window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part, rnd, mul, rx, ry, rz, sway, STILL, TURN, needs, X, Y, Z, at, send, ahead, outline, outlines, held, pointer }) => {
   const TAU = Math.PI * 2, DEG = Math.PI / 180;
   const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   const mix = (a, b, k) => a + (b - a) * k;
-
-  /* ------------------------------------------------------------------
-     Things that move by themselves are made of many small clumps of dots. Where each clump is gets
-     worked out for every frame, and its dots ride along (group 5 and 8 in dust.js)
-     ------------------------------------------------------------------ */
-  const MOST = 16384, X = new Float32Array(MOST), Y = new Float32Array(MOST), Z = new Float32Array(MOST), GONE = 30;
-  const at = (i, x, y, z) => { X[i] = x; Y[i] = y; Z[i] = z; };
-  const send = (n) => ride(X, Y, Z, 1, n);
+  const GONE = 30; // too far away to be seen
   // a dot near clump i; `leaps` if that may be put somewhere else at once
   const near = (i, wide, colour, bright, size, leaps) => dot(fuzz() * wide, fuzz() * wide, fuzz() * wide, colour, bright, size, (leaps ? 5 : 8) + 10 * i);
-  // The dots hang on springs, so they would come late and cut every corner. This tells them to go to
-  // where they will then be in the right place at the right time: it undoes the spring in dust.js
-  // (its 34 and 10.2). f gives a list of numbers for a time
-  function ahead(f, t, still) {
-    if (still) return f(t);
-    const h = 1 / 60, a = f(t - h), b = f(t), c = f(t + h);
-    return b.map((v, i) => v + (c[i] - a[i]) / (2 * h) * (10.2 / 34) + (c[i] - 2 * v + a[i]) / (h * h * 34));
-  }
-
-  /* ------------------------------------------------------------------
-     Logos, cut out of a thick sheet
-     ------------------------------------------------------------------ */
-  const lines = {}; // name → the outline in its file
-  const logo = (file, deep = 0.13) => ({
-    needs: () => lines[file] || fetch(`/icons/${file}.svg`).then((r) => r.text()).then((svg) => { lines[file] = svg.match(/ d="([^"]+)"/)[1]; }),
-    make() {
-      const w = 1.72, sheet = (draw) => ink(w, w, (g, W) => { const k = W / 25.4; g.scale(k, k); g.translate(0.7, 0.7); draw(g, new Path2D(lines[file] || '')); }, 1100);
-      const face = sheet((g, p) => { g.fillStyle = tint(0, 1); g.fill(p); }), edge = sheet((g, p) => { g.strokeStyle = tint(0, 1); g.lineWidth = 0.13; g.stroke(p); });
-      const tone = (x, y) => 0.52 + (x * 0.5 + y) * 0.42;
-      return build([
-        [50, () => { const [x, y] = face(); dot(x, y, deep + fuzz() * 0.006, tone(x, y), 1.05, 0.12); }],
-        [9, () => { const [x, y] = face(); dot(x, y, -deep, tone(x, y), 0.4, 0.05); }],
-        [16, () => { const [x, y] = edge(); dot(x, y, deep, tone(x, y) + 0.12, 1.75, 0.2); }],
-        [16, () => { const [x, y] = edge(); dot(x, y, between(-deep, deep), tone(x, y) - 0.1, 0.6, 0.06); }],
-      ], 0.11);
-    },
-    turn: sway(0.04, -0.12, 0.5, 0.42),
-  });
 
   /* ------------------------------------------------------------------
      School: one thing for each subject
@@ -235,7 +199,7 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
     return k < 0.55 ? [link, 0.08 + k * 1.3, 0.016 + k * 0.055] : [link, 0.795 - (k - 0.55) * 0.25, 0.046 - (k - 0.55) * 0.07]; // a tooth
   });
   const books = {
-    needs: () => lines.rust || logo('rust').needs(),
+    needs: () => outline('rust'),
     make() {
       const cover = (b, draw) => ink(b.w, b.h, (g, W, H) => draw(g, W, H), 900);
       const fit = (g, text, x, y, wide, weight = 800) => { g.font = `${weight} 100px Onest`; const px = 100 * wide / g.measureText(text).width; g.font = `${weight} ${px}px Onest`; g.fillText(text, x, y); return px; };
@@ -243,7 +207,7 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
         g.fillStyle = tint(1, 1); g.textBaseline = 'alphabetic';
         fit(g, 'The Rust', W * 0.09, H * 0.16, W * 0.6); fit(g, 'Programming', W * 0.09, H * 0.27, W * 0.82); fit(g, 'Language', W * 0.09, H * 0.375, W * 0.62);
         g.fillStyle = tint(0.6, 0.8); fit(g, 'Steve Klabnik & Carol Nichols', W * 0.09, H * 0.94, W * 0.62, 700);
-        g.save(); g.translate(W * 0.36, H * 0.46); g.scale(W * 0.55 / 24, W * 0.55 / 24); g.fillStyle = tint(0.8, 1); g.fill(new Path2D(lines.rust || '')); g.restore();
+        g.save(); g.translate(W * 0.36, H * 0.46); g.scale(W * 0.55 / 24, W * 0.55 / 24); g.fillStyle = tint(0.8, 1); g.fill(new Path2D(outlines.rust || '')); g.restore();
       });
       const chain = cover(MANGA, (g, W, H) => {
         g.fillStyle = tint(1, 1); g.textBaseline = 'alphabetic';
@@ -670,11 +634,13 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
     reach: [1.0, 0.99, 0.99],
   };
 
-  // Projects and research: small ones of their own shapes, on a wheel that always shows them from the front
-  const rows = (where) => [...document.querySelectorAll(`${where} .prow`)].map((a) => new URL(a.href).pathname);
-  const wheel = (list, { small, wide, deep, tip, pace, middle = () => [] }) => {
-    let n = 0;
-    const spot = (i, t) => { const a = i / n * TAU + t * pace; return [Math.sin(a) * wide, -Math.cos(a) * tip, Math.cos(a) * deep]; };
+  // Projects, research, and what was made with one tool: small ones of their own shapes, on a wheel that always
+  // shows them from the front. It takes the form of the room it has, and waits while you point at one of them
+  const rows = (where) => [...document.querySelectorAll(`${where} a.prow`)].map((a) => new URL(a.href).pathname);
+  const girth = (k) => Math.PI * (3 + 3 * k - Math.sqrt((3 + k) * (1 + 3 * k))); // the way round an ellipse that is 1 wide and k high
+  const wheel = (list, { small, deep, pace, middle = () => [] }) => {
+    let n = 1, angle = 0, speed = pace, wide = 1, tall = 0.5;
+    const spot = (i, a) => { a += i / n * TAU; return [Math.sin(a) * wide, -Math.cos(a) * tall, Math.cos(a) * deep]; };
     // a dot of one of them, as it stands on its own page
     const one = (path, k, i, by = [0, 0, 0]) => {
       const pick = mini(path), m = TURN[path]?.(0);
@@ -682,20 +648,33 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
         const [x, y, z, colour, bright, size, group, own] = pick();
         if (group === 9 || (path === '/pico-adblocker/' && group) || group === 7 && path === '/facial-sentiment/') return; // loose dust, and what is only sometimes there
         const p = m ? [0, 1, 2].map((r) => m[r] * x + m[3 + r] * y + m[6 + r] * z) : [x, y, z];
+        part(path);
         dot(...p.map((v, j) => v * k + by[j]), colour, bright, size * 0.5, i < 0 ? 0 : 8 + 10 * i, own);
       };
     };
     return {
       needs: () => Promise.all([...list(), ...middle()].map((p) => needs(p))),
       make() { const all = list(); n = all.length || 1; return build([...all.map((p, i) => [80 / n, one(p, small, i)]), ...middle().map((p, i, m) => [9, one(p, small * 1.15, -1, [(i - (m.length - 1) / 2) * small * 2.9, 0.02, 0])])], 0.1); },
-      step(dt, still, t) { const p = ahead((s) => Array.from({ length: n }, (_, i) => spot(i, s)).flat(), still ? 0 : t, still); for (let i = 0; i < n; i++) at(i, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); send(n); },
-      reach: [wide + small * 1.15, tip + small * 1.15, tip + small * 1.15],
+      step(dt, still, t) {
+        speed += ((still || held() ? 0 : pace) - speed) * (1 - Math.exp(-dt * 5));
+        angle += speed * dt;
+        const p = ahead((s) => Array.from({ length: n }, (_, i) => spot(i, angle + (s - t) * speed)).flat(), t, still);
+        for (let i = 0; i < n; i++) at(i, p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
+        send(n);
+      },
+      reach(room) {
+        const k = Math.max(0.46, Math.min(0.9, room.h / room.w * 0.9)), out = small * 1.15;
+        wide = n < 2 ? 0 : Math.max(n * small * 2.24 / girth(k), small * 1.5);
+        tall = wide * k;
+        return [wide + out, tall + out, tall + out];
+      },
+      push: 0.05, // what you point at has to stay where it is
       turn: sway(0.02, 0, 0.12, 0.25),
     };
   };
   const PULLS = '.plist-group ~ li'; // into other people's repos
-  const built = wheel(() => rows('.ws-projects').filter((p) => !rows(PULLS).includes(p)), { small: 0.22, wide: 1.42, deep: 0.5, tip: 0.66, pace: 0.16, middle: () => rows(PULLS) });
-  const papers = wheel(() => rows('.ws-research'), { small: 0.3, wide: 1.2, deep: 0.45, tip: 0.74, pace: 0.2 });
+  const projects = wheel(() => rows('.ws-projects').filter((p) => !rows(PULLS).includes(p)), { small: 0.22, deep: 0.5, pace: 0.16, middle: () => rows(PULLS) });
+  const research = wheel(() => rows('.ws-research'), { small: 0.3, deep: 0.45, pace: 0.2 });
 
   /* ------------------------------------------------------------------
      The two flags, in the wind and in their own colours
@@ -737,8 +716,7 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
   const tricolour = flag(1.8, 1.2, 2 / 3, (g, W, H) => [1, 2, 3].forEach((c, i) => { g.fillStyle = colour(c); g.fillRect(0, H * i / 3, W, H / 3 + 1); }));
 
   return {
-    rust: logo('rust'), arch: logo('archlinux'), gentoo: logo('gentoo'), hyprland: logo('hyprland'), neovim: logo('neovim'),
     sine, adder, dna, flask, atom, dovetail, books, runner: haste, gunslinger: ultrakill,
-    tiles, seashell, fish, kitty, orbit, clock, built, 'write-ups': papers, 'union-jack': unionJack, tricolour,
+    tiles, seashell, fish, kitty, orbit, clock, projects, research, 'union-jack': unionJack, tricolour,
   };
 });

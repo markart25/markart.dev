@@ -308,7 +308,7 @@
      Point at something and the dust becomes it: a page under Elsewhere, or
      what a line of the first section is about, until you point elsewhere
      ------------------------------------------------------------------ */
-  // data-shape names what a line turns the dust into (dust/things.js). If there are several it goes
+  // data-shape names what a line turns the dust into (dust/things.js, dust/marks.js). If there are several it goes
   // through them one after the other, and each word in the line can have its own
   const ew = main.querySelector('.ew'), POINTED = '.ew a, .ws-home [data-shape]', shapesOf = (el) => (el.dataset.shape || new URL(el.href).pathname).split(' ');
   function become(el, wait, tapped) { // null: what was there before
@@ -349,7 +349,7 @@
     become(el, 0, true);
   });
   addEventListener('scroll', () => { if (over && !Desk.roomy() && Math.abs(scrollY - tappedAt) > 30) become(null, 0); }, { passive: true });
-  main.querySelector('.ws-home .side-r')?.addEventListener('pointerover', () => Dust.warm('rust'), { once: true }); // that file is loaded by the time you are on a line
+  main.querySelector('.ws-home .side-r')?.addEventListener('pointerover', () => ['rust', 'sine'].forEach(Dust.warm), { once: true }); // their files are loaded by the time you are on a line
   /* ------------------------------------------------------------------
      Pointing at the dust itself, and clicking it
      ------------------------------------------------------------------ */

@@ -27,7 +27,7 @@
 
 (() => {
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const { N, make, has, use, ready, names, extra } = window.DustShapes;
+  const { N, make, has, use, ready, names, fileOf } = window.DustShapes;
   const trial = new URLSearchParams(location.search).has('dots'); // the preview tool draws without a graphics card
   const canvas = document.createElement('canvas');
   canvas.id = 'dust';
@@ -301,7 +301,7 @@
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
   const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
-  const REACH = {}, MID = {}, NEEDS = {}; // for things.js: how far a shape goes where that can't be measured, how much higher its middle stands, what it is made from
+  const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15, '/stats/': 0.15 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
@@ -328,10 +328,11 @@
       if (stays) { sizeTo = now.w / was.w; offsetTo[0] = now.x - was.x * sizeTo; } // else they grow and shrink with it
       offsetTo = [offsetTo[0], r.y - was.y * sizeTo, 0];
     } else {
-      const { reach, up, down } = shape, phone = !root.classList.contains('desk'), end = r.h * 0.47;
+      const given = REACH[scene]?.(r), half = given && (given[1] + given[2]) / 2; // then it is drawn as big as fits, with its middle in the middle
+      const { reach, up, down } = given ? { reach: given[0], up: half, down: half } : shape, phone = !root.classList.contains('desk'), end = r.h * 0.47;
       const more = phone ? Math.max(1, Math.min(1.25, 0.82 / Math.max(up, down))) : 1; // on phones a low one may be wider
-      sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (SIZE[scene] || 1) * more, (r.w - (more > 1 ? 0.11 : 0.16)) / 2 / reach);
-      offsetTo = [r.x, r.y + (MID[scene] || 0) * sizeTo + (phone ? Math.max(0, Math.min(down * sizeTo - end, end - up * sizeTo)) : 0), 0]; // and one with a wide foot stands higher, clear of the buttons
+      sizeTo = Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (given ? 1 / half : SIZE[scene] || 1) * more, (r.w - (more > 1 ? 0.11 : 0.16)) / 2 / reach);
+      offsetTo = [r.x, r.y + (given ? (given[2] - given[1]) / 2 * sizeTo : 0) + (phone ? Math.max(0, Math.min(down * sizeTo - end, end - up * sizeTo)) : 0), 0]; // and one with a wide foot stands higher, clear of the buttons
     }
     if (jump) { offset = [...offsetTo]; size = sizeTo; }
     const boxes = askQuiet(scene).map((e) => e?.getBoundingClientRect()).filter((b) => b?.width && b.height);
@@ -350,7 +351,7 @@
   // how far out a shape goes to the sides when it is turned a little, and up and down as a phone
   // shows it (`low` in frame), without its loose dots and what PART puts in place (at z = 1)
   function reachOf(name, place) {
-    if (REACH[name]) return REACH[name];
+    if (REACH[name]) return {}; // see settle
     const far = [], high = [], view = mul(rx(0.16), (TURN[name] || SWAY)(0));
     for (let i = 0; i < N; i += 19) {
       const x = place[i * 4], y = place[i * 4 + 1], z = place[i * 4 + 2], group = place[i * 4 + 3] % 10;
@@ -452,13 +453,13 @@
     }) }),
     '/resources/prompt-expander/': (doc) => ({ prompt: { idea: text(doc, '.px-idea'), text: text(doc, '.px-prompt') } }),
   };
-  const things = () => load('things', () => new Promise((done, fail) => { document.head.append(Object.assign(document.createElement('script'), { src: '/dust/things.js?v=1', onload: done, onerror: () => fail(new Error('things.js')) })); }));
+  const moreOf = (file) => load(file, () => new Promise((done, fail) => { document.head.append(Object.assign(document.createElement('script'), { src: `/dust/${file}.js?v=1`, onload: done, onerror: () => fail(new Error(file)) })); })); // one ?v= for all of them
   const needs = (name) => {
     const list = [WORDS.has(name) ? document.fonts.load('800 100px Onest').catch(() => {}) : fonts()]; // the first thing you see waits for nothing it doesn't use
     if (FROM_WALL.includes(name)) list.push(getWall());
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
     if (name === 'activity' || name === '/stats/') list.push(load('days', () => (window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json').then((r) => r.json())).then((d) => use({ days: d.contributions }))));
-    if (extra(name)) list.push(things().then(() => NEEDS[name]?.()));
+    if (fileOf(name)) list.push(moreOf(fileOf(name)).then(() => NEEDS[name]?.()));
     if (name === '/unixporn-dots/') list.push(load('shot', () => pixels('/projects/thumbs/unixporn-dots.webp').then((shot) => use({ shot }))));
     // the page that is open is read as it stands; another one is fetched
     if (READS[name]) list.push(load(name, () => (document.querySelector('link[rel="canonical"]')?.href.endsWith(name) ? Promise.resolve(document) : fetch(name).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => new DOMParser().parseFromString(html, 'text/html'))).then((doc) => use(READS[name](doc)))));
@@ -691,9 +692,11 @@
     const out = which && new Set([...known].filter(([name]) => !which(name)).map(([, n]) => n));
     let near = 0.09 ** 2, hit = 0, any = false;
     for (let i = 0; i < N; i += 40) {
-      if (pieces[i] ? out?.has(pieces[i]) : any || place[i * 4 + 3] % 10 > 7 || place[i * 4 + 3] % 10 === 5) continue; // 9 is loose dust, 5 and 8 are wherever the simulation has them
-      const q = (k) => (view[k] * place[i * 4] + view[k + 3] * place[i * 4 + 1] + view[k + 6] * place[i * 4 + 2]) * size + offset[k], z = 3.2 / (3.2 - q(2));
-      const far = (q(0) * z - mx) ** 2 + (q(1) * z - my) ** 2;
+      const code = place[i * 4 + 3], rides = code % 10 === 8 || code % 10 === 5, on = Math.floor(code / 10) * 4; // on body n of a simulation: it is wherever that is
+      if (pieces[i] ? out?.has(pieces[i]) : any || rides || code % 10 === 9) continue; // 9 is loose dust
+      const [x, y, z] = [0, 1, 2].map((j) => place[i * 4 + j] + (rides ? where[on + j] : 0));
+      const q = (k) => (view[k] * x + view[k + 3] * y + view[k + 6] * z) * size + offset[k], close = 3.2 / (3.2 - q(2));
+      const far = (q(0) * close - mx) ** 2 + (q(1) * close - my) ** 2;
       if (far >= near) continue;
       if (pieces[i]) { near = far; hit = pieces[i]; } else any = true;
     }
@@ -964,14 +967,30 @@
     '/pico-adblocker/': () => [falling(true), falling(false), ledOn() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };
 
-  // takes in the shapes of things.js: each says how to make it and, where it isn't the usual, how it turns and moves.
-  // `reach` is how far it goes to the sides, up and down: then it is drawn as big as fits, with its middle in the middle
+  // Things that move by themselves are made of many small clumps of dots. Where each clump is gets
+  // worked out for every frame, and its dots ride along (group 5 and 8)
+  const X = new Float32Array(16384), Y = new Float32Array(16384), Z = new Float32Array(16384);
+  const at = (i, x, y, z) => { X[i] = x; Y[i] = y; Z[i] = z; }, send = (n) => ride(X, Y, Z, 1, n);
+  // The dots hang on springs, so they would come late and cut every corner. This tells them to go to
+  // where they will then be in the right place at the right time: it undoes the spring (its 34 and
+  // 10.2). f gives a list of numbers for a time
+  function ahead(f, t, still) {
+    if (still) return f(t);
+    const h = 1 / 60, a = f(t - h), b = f(t), c = f(t + h);
+    return b.map((v, i) => v + (c[i] - a[i]) / (2 * h) * (10.2 / 34) + (c[i] - 2 * v + a[i]) / (h * h * 34));
+  }
+
+  // a logo's outline, from its file in /icons/
+  const outlines = {}, outline = (file) => outlines[file] || fetch(`/icons/${file}.svg`).then((r) => r.text()).then((svg) => { outlines[file] = svg.match(/ d="([^"]+)"/)[1]; });
+
+  // takes in the shapes of things.js and the like: each says how to make it and, where it isn't the usual, how it turns and moves.
+  // `reach` is how far it goes to the sides, up and down, or a function that says so for the room it gets
   function more(get) {
-    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, needs, ride, pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
+    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => held?.on === scene && !!held.names, pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
     for (const [name, { make: put, ...how }] of Object.entries(get(kit))) {
       window.DustShapes.more({ [name]: put });
-      if (how.reach) { const [reach, up, down] = how.reach; Object.assign(how, { reach: { reach, up: (up + down) / 2, down: (up + down) / 2 }, mid: (down - up) / 2, size: 2 / (up + down) }); }
-      for (const [key, table] of Object.entries({ turn: TURN, step: STEP, part: PART, size: SIZE, solid: SOLID, reach: REACH, mid: MID, needs: NEEDS })) if (key in how) table[name] = how[key];
+      if (Array.isArray(how.reach)) { const { reach } = how; how.reach = () => reach; }
+      for (const [key, table] of Object.entries({ turn: TURN, step: STEP, part: PART, solid: SOLID, push: PUSH, reach: REACH, needs: NEEDS })) if (key in how) table[name] = how[key];
     }
   }
 

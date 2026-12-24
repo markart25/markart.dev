@@ -94,6 +94,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/dust.js          # the canvas: moving the dots, turning shapes, lighting up parts
 ├── dust/shapes.js        # what the dust turns into, one function per page or section
 ├── dust/things.js        # and for the lines of the first section, loaded when one is asked for
+├── dust/marks.js         # the same for logos
 ├── dust/land.png         # a small land/sea map for the globe (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications
@@ -171,9 +172,9 @@ The same idea, under `research/<slug>/`:
 
 ### A line on the first screen
 
-`data-shape="rust"` on anything in the first section turns the dust into that shape while it is pointed at. Several names (`data-shape="arch gentoo"`) take turns, and each word in the line can have its own. The shapes are in `dust/things.js`; their names also have to be in `THINGS` in `dust/shapes.js`. Any page's shape works too (`data-shape="/mste/"`).
+`data-shape="rust"` on anything in the first section turns the dust into that shape while it is pointed at. Several names (`data-shape="arch gentoo"`) take turns, and each word in the line can have its own. The shapes are in `dust/things.js`, logos in `dust/marks.js`. Each name has to be in `MORE` in `dust/shapes.js` too, under its file, so that the file is only loaded when it's needed. Any page's shape works too (`data-shape="/mste/"`).
 
-A project's logo is one line there, `logo('rust')`, and is cut out of `icons/rust.svg` (one path, 24×24). For anything that isn't free to use, like a character from a game or a book's cover, draw something of your own instead.
+A project's logo is one line in `dust/marks.js`, `logo('rust')`, and is cut out of `icons/rust.svg` (one path, 24×24). For anything that isn't free to use, like a character from a game or a book's cover, draw something of your own instead.
 
 The logos are the projects' own, as [Simple Icons](https://simpleicons.org) has them: [Rust](https://www.rust-lang.org/policies/media-guide) (CC BY-SA 4.0), [Arch Linux](https://wiki.archlinux.org/title/DeveloperWiki:TrademarkPolicy) (a trademark), [Gentoo](https://www.gentoo.org/inside-gentoo/foundation/name-logo-guidelines.html) (CC BY-SA 2.5), [Neovim](https://neovim.io) (CC BY-SA 3.0) and [Hyprland](https://hyprland.org).
 

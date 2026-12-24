@@ -58,8 +58,8 @@ window.DustShapes = (() => {
   }
 
   let place, look, next = 0, pieces, names, piece = 0, wide = 1;
-  const named = (name) => { let n = names.get(name); if (!n) names.set(name, (n = names.size + 1)); return n; };
   let caught = null, only = false; // see mini
+  const named = (name) => { if (caught || only) return 0; let n = names.get(name); if (!n) names.set(name, (n = names.size + 1)); return n; };
   function dot(x, y, z, colour = 0.5, bright = 1, size = 0, group = 0, own = -1) {
     if (caught) { caught = [x, y, z, colour, bright, size, group, own]; return; }
     const k = order[next++] * 4;
@@ -853,7 +853,7 @@ window.DustShapes = (() => {
       ]);
     },
     '/markart-dev/'() {
-      const p = word('M', 1.35, '800 600px Onest', 0), all = new Set([...Object.keys(SHAPES), ...THINGS]).size;
+      const p = word('M', 1.35, '800 600px Onest', 0), all = new Set([...Object.keys(SHAPES), ...fileOf.keys()]).size;
       return build([
         [88, () => {
           const [x, y] = p(),
@@ -1444,9 +1444,12 @@ window.DustShapes = (() => {
     },
   };
   SHAPES['/stats/'] = SHAPES.activity;
-  // what the lines of the first section turn the dust into is in dust/things.js. That is only loaded
-  // when one of these is asked for
-  const THINGS = ['rust', 'sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'arch', 'gentoo', 'hyprland', 'tiles', 'seashell', 'fish', 'neovim', 'kitty', 'orbit', 'clock', 'built', 'write-ups', 'union-jack', 'tricolour'];
+  // Others are in files of their own in /dust/, loaded when one of theirs is asked for: the file, and the shapes in it
+  const MORE = {
+    marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim'],
+    things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
+  };
+  const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 
   // a box you can't see through: what would be on its back, underside or left goes to the front, top and right
   function shown(w, h, d, edges) {
@@ -1465,11 +1468,11 @@ window.DustShapes = (() => {
   return {
     N,
     make: (name, room, slowly) => { const s = SHAPES[name]?.(room) || build([], 1); if (!slowly) s.more(); return s; }, // slowly: more() is left to you
-    has: (name) => name in SHAPES || THINGS.includes(name),
-    names: [...Object.keys(SHAPES), ...THINGS],
-    extra: (name) => THINGS.includes(name),
+    has: (name) => name in SHAPES || fileOf.has(name),
+    names: [...Object.keys(SHAPES), ...fileOf.keys()],
+    fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, rnd: () => rnd() }, // for dust/things.js
+    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, rnd: () => rnd() }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders } = what); },
