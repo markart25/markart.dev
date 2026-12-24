@@ -1,7 +1,11 @@
 // term.js — the terminal on the home page is a (tiny) working shell.
 // Type `help`. Tab completes, ↑/↓ walk history, Ctrl+R searches it, Ctrl+L clears.
 // It only knows about this site: ls, cd, open, cat, grep, tree, git log, cal,
-// man, wal, dust, plot, fortune, cowsay, snake, blackjack and a few jokes.
+// man, wal, dust, plot, figlet, fortune, cowsay, snake, blackjack and a few jokes.
+//
+// What it says is in the dust as well. An answer that is about something shows
+// it until the next line, a name shows it while you point at it, and the thing
+// in the dust marks its name and opens it.
 
 (() => {
   const input = document.getElementById('term-input');
@@ -73,7 +77,36 @@
     p.append(cmd);
     out.append(p);
   }
-  const link = (href, text) => Object.assign(make('a', 'term-link', text), { href });
+  /* What the dust shows, one of these: { shape, parts: what of it is lit, rest: how bright the others stay, draw: puts
+     into the shape what this one is about, wall: a wallpaper }. The first that is there counts:
+     typed: what the line at the prompt will show, before you press Enter
+     said:  what the last answer is about, until the next line
+     made:  what `dust`, `plot`, `figlet` or a game made of it, until `dust hello` */
+  let typed = null, said = null, made = null, names = null, leaving = false; // names: see listNames. leaving: a page is about to open, and the dust is that already
+  const drawn = {}; // whose drawing is in a shape just now
+  function showNow(close) { // close: on a phone a strip of it comes to this line, whichever section that is by now
+    const now = typed || said || made || { shape: 'hello' }, { shape, parts, rest, draw, wall } = now;
+    Desk.homeShape = shape; // it is still there when you come back to this section
+    if (!Dust.ok || Desk.reading || (Desk.home && Desk.home.section !== 'home' && (Desk.roomy() || !close))) return;
+    if (draw && drawn[shape] !== now) { drawn[shape] = now; draw(); }
+    Dust.show(shape);
+    Dust.hold(parts || null, rest);
+    if (shape === WALLS) peek(wall);
+    names = null;
+  }
+  const shaped = (el, shape, part) => { if (shape?.split(' ').some((name) => Dust.has(name))) { el.dataset.shape = shape; if (part) el.dataset.dust = part; } return el; }; // what it turns the dust into while you point at it, and what of that lights up
+  const tells = (shape, parts) => { if (Dust.has(shape) && Desk.roomy()) said = { shape, parts: piping ? null : parts }; }; // on a phone the dust is far up the page
+  // the dust on the wallpapers page can be any of the pictures, once it is there
+  const WALLS = '/wallpapers/';
+  let peeking = 0;
+  function peek(url, tries = 40) {
+    clearTimeout(peeking);
+    if (Dust.info?.().scene === WALLS) Dust.peek(url); else if (url && tries) peeking = setTimeout(peek, 60, url, tries - 1);
+  }
+  for (const by of ['pointerover', 'focusin']) out.addEventListener(by, (e) => { const a = e.target.closest('[data-wall]'); if (a && Desk.roomy()) peek(a.dataset.wall); });
+  for (const by of ['pointerout', 'focusout']) out.addEventListener(by, (e) => { if (e.target.closest('[data-wall]')) peeking = setTimeout(() => { if (Dust.info?.().scene === WALLS) Dust.peek((typed || said)?.wall); }, 200); });
+  const pathOf = (href) => href.split(/[?#]/)[0]; // a page's shape goes by its address
+  const link = (href, text) => shaped(Object.assign(make('a', 'term-link', text), { href }), pathOf(href));
   function wordsLink(page, words, text, part = '') { // to these words on a page, lit up there, as from a search. part: the heading they are under
     const a = link(`${page}#:~:text=${encodeURIComponent(words).replace(/-/g, '%2D')}`, text);
     a.dataset.part = part;
@@ -83,7 +116,7 @@
     const a = link(`/#${dir}`, text);
     a.classList.add('term-dir');
     a.dataset.cd = dir;
-    return a;
+    return shaped(a, dir);
   }
   function fit(p) { // names in columns, down and then across, in as few rows as fit: what ls does
     for (let n = 1; p.clientWidth && n <= p.children.length && (p.style.setProperty('--rows', n), p.scrollWidth > p.clientWidth); n++);
@@ -115,9 +148,10 @@
   function table(rows, cls = '') { // what stands on the left can also be a link, or a list of things
     const dl = make('dl', `term-o term-table ${cls}`.trim());
     for (const [left, right] of rows) {
-      const dt = make('dt'), dd = make('dd');
+      const dt = make('dt'), dd = make('dd'), { shape, dust } = (right.dataset?.shape ? right : left).dataset || {};
       dt.append(...[left].flat());
       dd.append(right);
+      shaped(dd, shape, dust); // the whole row answers
       dl.append(dt, dd);
     }
     out.append(dl);
@@ -134,9 +168,12 @@
   scroller.addEventListener('scroll', () => { y = scroller.scrollTop; end = y + scroller.clientHeight > scroller.scrollHeight - 4; }, { passive: true });
   const back = () => { if (Desk.roomy()) scroller.scrollTop = y; };
   addEventListener('ws:switch', back);
-  addEventListener('home', () => { refit(); back(); if (left && Desk.roomy() && Desk.home.section === 'home') left.focus({ preventScroll: true }); left = null; });
+  addEventListener('ws:switch', (e) => { if (e.detail === 'home') showNow(); });
+  addEventListener('home', () => { refit(); back(); showNow(); if (left && Desk.roomy() && Desk.home.section === 'home') left.focus({ preventScroll: true }); left = null; });
   function openPage(f) {
     left = document.activeElement;
+    leaving = true;
+    if (Desk.roomy() && Dust.has(pathOf(f.href))) Dust.show(pathOf(f.href));
     line(`opening ${f.href} …`, 'dim');
     scrollDown();
     setTimeout(() => Desk.visit(f.href), reduce.matches ? 0 : 260);
@@ -147,8 +184,13 @@
   let hIdx = 0;
 
   const showDust = () => setTimeout(() => Dust.near(input)); // on a phone the shape is far up the page. Once this line has scrolled
+  function keep(what) { said = null; made = what.shape === 'hello' ? null : what; showNow(true); }
+  const plotter = async () => { try { if (!window.Plot) await import('/demos/plot.js?v=2'); } catch {} return window.Plot; };
+  const graphed = (graph) => { const shape = graph.surface ? 'surface' : 'curve'; return { shape, draw: () => Dust.remake(shape, { graph }) }; };
+  const written = (text) => ({ shape: 'figlet', draw: () => { Desk.figlet = text; Dust.remake('figlet', {}); } }); // see dust/terminal.js
+  const noLonger = (shape, part) => out.querySelectorAll(`[data-shape="${shape}"]${part ? `[data-dust="${part}"]` : ''}`).forEach((el) => { delete el.dataset.shape; delete el.dataset.dust; }); // what was in it until now
   // every shape the dust knows, by the last part of its address: glare → /glare/
-  const shapes = () => new Map((Dust.names || []).filter((n) => !['404', '/start/', 'table', 'curve', 'surface'].includes(n) && !n.startsWith('made-with-')).map((n) => [lastPart(n), n]));
+  const shapes = () => new Map((Dust.names || []).filter((n) => !['404', '/start/', 'table', 'curve', 'surface', 'figlet'].includes(n) && !n.startsWith('made-with-')).map((n) => [lastPart(n), n]));
   // the letters of the options: -l -a and -la are both "la". Which ones a command knows is in OPTIONS
   const letters = (args) => args.filter((a) => /^-\w/.test(a)).join('');
 
@@ -156,6 +198,9 @@
   const PRACTICE = { href: '/resources/learn-linux/#practice' }, IN_PRACTICE = /^(sh|rmdir|ln|chmod|chown|find|sort|uniq|cut|tr|sed|awk|tar|zip|unzip|gzip|less|more|nano|id|groups|env|export|alias|which|type|file|stat|du|df|uname|hostname|diff|tee|xargs|sleep|seq|apropos|printf|read|source|ps|pstree|top|htop|kill|killall|pkill|pgrep|jobs|fg|bg|nice|renice|nohup|disown|free|vmstat|systemctl|journalctl|apt|apt-get|apt-cache|apt-mark|dpkg|ip|ping|dig|host|nslookup|traceroute|mtr|ss|curl|wget|ssh|ssh-keygen|ssh-copy-id|scp|rsync|ufw|hostnamectl)$/;
   const overThere = () => line('it works in the shell on ', 'dim tip').append(link(PRACTICE.href, 'learn-linux'));
   let before = null; // where cd went last: you are back at ~ by the time you can type cd -
+  // what these show, each time: with their answer, when you point at them in help, and once you have typed them
+  const SHOWS = { __proto__: null, ls: 'elsewhere', tree: '/markart-dev/', 'git log': 'activity', cal: 'activity', 'man markart': '/markart-dev/', fastfetch: 'arch', neofetch: 'arch', wal: WALLS, whoami: 'hello', date: 'clock', uptime: 'orbit', pwd: '/resources/learn-linux/', pacman: 'arch', yay: 'arch', hyprctl: 'hyprland' };
+  const LIKE = { __proto__: null, ...SHOWS, cd: 'projects', open: 'research', cat: '/mste/', dust: '/glare/', plot: 'sine', figlet: 'figlet', snake: 'snake', blackjack: '/blackjack-rust/', bash: PRACTICE.href.split('#')[0] }; // and in help something these can show
   const COMMANDS = {
     help(args) {
       const name = args[0]?.toLowerCase(), rows = [
@@ -171,6 +216,7 @@
         ['wal [-p|-l|-s|name]', 'new wallpaper · picker · list · share · set one'],
         ['dust <name>', 'turn the dust into something else (dust glare)'],
         ['plot <formula>', 'or into a graph (plot sin(x), plot sin(x)*cos(y))'],
+        ['figlet <words>', 'or into words (figlet hello, date | figlet)'],
         ['theme [light | dark]', 'switch between light and dark'],
         ['snake · blackjack', 'arrows, wasd, hjkl · my Rust blackjack, same rules'],
         ['bash', 'a shell to practise in, on the learn-linux page'],
@@ -182,12 +228,12 @@
       ].map(([cmds, what]) => [cmds.split(' · '), what]).filter(([cmds]) => !name || cmds.some((c) => c.split(' ')[0] === name));
       if (!rows.length) return line(`help: no help topics match '${args[0]}'`, 'err');
       // each can be pressed; one that needs a <word> waits for it at the prompt
-      table(rows.map(([cmds, what]) => [cmds.flatMap((c, i) => [i ? ' · ' : '', runButton(c, c.replace(/ ?[<[].*/, (rest) => (rest.includes('<') ? ' ' : '')))]), what]));
+      table(rows.map(([cmds, what]) => [cmds.flatMap((c, i) => [i ? ' · ' : '', shaped(runButton(c, c.replace(/ ?[<[].*/, (rest) => (rest.includes('<') ? ' ' : ''))), LIKE[c.replace(/ ?[<[].*/, '')])]), what]));
       if (!name) line('tab completes · ↑↓ history, ctrl+r searches it · esc leaves the prompt', 'dim');
     },
     async ls(args) {
       const paths = args.filter((a) => !a.startsWith('-')).flatMap(glob), long = letters(args).includes('l'), files = paths.filter(named);
-      if (files.length) showFiles(files.map(named), long); // the files first, in one piece
+      if (files.length) { showFiles(files.map(named), long); tells(named(files[files.length - 1]).href); } // the files first, in one piece
       for (const d of paths.length ? paths.filter((p) => !named(p)) : ['~']) await listFolder(d, long, paths.length > 1);
     },
     cd(args) {
@@ -230,14 +276,16 @@
       if (!Dust.ok) return line('dust: this browser is showing the picture instead', 'err');
       const all = shapes(), names = [...all.keys()], q = (args[0] || '').toLowerCase().replace(/^\/|\/$/g, '');
       if (!q || q === '-l') {
-        columns(names.map((n) => button(n, (e) => { Dust.show(all.get(n)); Dust.near(e.target); })));
+        columns(names.map((n) => shaped(button(n, (e) => { keep({ shape: all.get(n) }); Dust.near(e.target); }), all.get(n))));
         return line('pick one, or dust <name> · dust hello puts it back', 'dim');
       }
       const name = q === 'random' ? names[Math.floor(Math.random() * names.length)] : all.has(q) ? q : names.find((n) => n.startsWith(q));
       if (!name) return line(`dust: no shape called ${args[0]} (dust -l lists them)`, 'err');
-      Dust.show(all.get(name));
+      keep({ shape: all.get(name) });
       showDust();
-      line(name === 'hello' ? 'back to hello' : `that is ${name}. dust hello puts it back`, 'dim');
+      if (name === 'hello') return line('back to hello', 'dim');
+      const f = everything.find((x) => x.href === all.get(name));
+      line('that is ', 'dim').append(f ? link(f.href, name) : name, '. dust hello puts it back');
     },
     async plot(args) {
       if (!Dust.ok) return line('plot: this browser is showing the picture instead', 'err');
@@ -245,14 +293,24 @@
         columns(['sin(x)', 'sin(x)*cos(y)', 'sin(r)/r', 'x^3 - 3x*y^2', 'sin(x), cos(x)', 'tan(x)'].map((f) => runButton(f, `plot ${f}`)));
         return line('pick one, or plot <formula>: a curve, or a surface if there is a y in it', 'dim');
       }
-      try { if (!window.Plot) await import('/demos/plot.js?v=2'); } catch { return line('plot: could not load what reads the formula', 'err'); }
-      const { Plot } = window;
+      const Plot = await plotter();
+      if (!Plot) return line('plot: could not load what reads the formula', 'err');
       let graph;
       try { graph = Plot.read(args.join(' ')); } catch (e) { return line(`plot: ${e.message}`, 'err'); }
-      graph.formulas.forEach(({ text }, i) => { line(`${graph.surface ? 'z' : 'y'} = ${text}`).dataset.dust = graph.surface ? 'top' : `f${i + 1}`; });
+      const now = graphed(graph);
+      noLonger(now.shape);
+      graph.formulas.forEach(({ text }, i) => shaped(line(`${graph.surface ? 'z' : 'y'} = ${text}`), now.shape, graph.surface ? 'top' : `f${i + 1}`));
       line(`${Plot.says(graph)} · drag turns it · dust hello ends it`, 'dim');
-      Plot.draw(graph);
+      keep(now);
       showDust();
+    },
+    figlet(args, piped) {
+      if (!Dust.ok) return line('figlet: this browser is showing the picture instead', 'err');
+      const text = (args.join(' ') || piped || '').trim();
+      if (!text) return line('usage: figlet <words>   (try: figlet hello, date | figlet)', 'dim');
+      keep(written(text));
+      showDust();
+      line('it’s in the dust. dust hello puts it back', 'dim');
     },
     blackjack,
     grep,
@@ -262,7 +320,7 @@
       line(new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/London', timeZoneName: 'short' }).replace(/,/g, '').replace('GMT+0', 'GMT').replace('GMT+1', 'BST'));
     },
     cal,
-    pwd() { line('/home/mark'); },
+    pwd() { line('/home/mark'); tells(SHOWS.pwd, ['home', 'mark']); }, // the tree on the learn-linux page
     theme(args) {
       const to = (args[0] || '').toLowerCase();
       if (to && to !== 'light' && to !== 'dark') return line('usage: theme [light | dark]', 'dim');
@@ -284,7 +342,7 @@
       if (/^(-p|--pick|pick)$/.test(a)) { Desk.openWallpapers(); return line('opening the picker…', 'dim'); }
       if (/^(-l|--list|ls)$/.test(a)) {
         const cur = W.current();
-        W.list.forEach((u) => line(u === cur ? '● ' : '  ').append(runButton(W.name(u), `wal ${W.name(u)}`)));
+        W.list.forEach((u) => { const b = shaped(runButton(W.name(u), `wal ${W.name(u)}`), WALLS); b.dataset.wall = u; line(u === cur ? '● ' : '  ').append(b); });
         return line('wal <name> sets one · wal -p opens the picker · wal -s copies a share link', 'dim');
       }
       if (/^(-s|--link|link|share)$/.test(a)) {
@@ -310,6 +368,7 @@
       const [text, from] = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
       line(text);
       line('    — ', 'dim').append(wordsLink(from, text, from));
+      tells(from);
     },
     cowsay(args, piped) { cowsay((args.join(' ') || piped || '').trim() || 'moo'); },
     snake,
@@ -332,10 +391,16 @@
       line('mark is not in the sudoers file. This incident will be reported.', 'err');
       Desk.notify({ app: 'terminal', title: 'incident reported', body: 'someone tried sudo on a static website.', timeout: 3500 });
     },
-    rm() { line('rm: it’s a static site. there’s nothing in here to delete.', 'err'); },
+    async rm(args) {
+      if (/r/i.test(letters(args)) && Dust.ok && Desk.roomy() && !reduce.matches) { // for a moment it looks as if there was
+        Dust.show('heap');
+        await new Promise((r) => setTimeout(r, 1400));
+      }
+      line('rm: it’s a static site. there’s nothing in here to delete.', 'err');
+    },
     yay() { line('error: you cannot perform this operation unless you are root.', 'err'); },
     pacman() { COMMANDS.yay(); overThere(); },
-    vim() { line('you’d never get back out. try `open mste`, the editor I wrote instead.', 'dim'); },
+    vim() { line('you’d never get back out. try ', 'dim').append(shaped(runButton('open mste'), '/mste/'), ', the editor I wrote instead.'); },
     exit() { line('there is no exit. try another section: 2–7', 'dim'); },
     bash() { openPage(PRACTICE); },
   };
@@ -364,17 +429,18 @@
   };
   for (const c of ['touch', 'mkdir', 'mv', 'cp']) COMMANDS[c] = () => { line(`${c}: Read-only file system`, 'err'); overThere(); };
   // the options each command knows (after a space: the ones that change nothing here); the commands not in it read their own
-  const OPTIONS = new Map(Object.entries({ ls: 'l aAh1', grep: 'cilv nrREF', wc: 'lwc', head: 'n 0123456789', tail: 'n 0123456789', history: ' 0123456789', uptime: ' p', cat: '', open: '', glow: '', tree: '', date: '', whoami: '', pwd: '', fortune: '', snake: '', blackjack: '', fastfetch: '', clear: '' }).map(([c, o]) => [COMMANDS[c], o]));
+  const OPTIONS = new Map(Object.entries({ ls: 'l aAh1', grep: 'cilv nrREF', wc: 'lwc', head: 'n 0123456789', tail: 'n 0123456789', history: ' 0123456789', uptime: ' p', cat: '', open: '', glow: '', tree: '', date: '', whoami: '', pwd: '', figlet: '', fortune: '', snake: '', blackjack: '', fastfetch: '', clear: '' }).map(([c, o]) => [COMMANDS[c], o]));
   const options = (fn) => [...(OPTIONS.get(fn) || '').split(' ')[0]].map((c) => `-${c}`);
 
   /* ---------- cat: a summary straight from the home page's markup ---------- */
   const rowOf = (f) => document.querySelector(`:is(.prow, .rrow)[href="${f.href}"]`); // in the list of its section
   function heading(text) { return line(text, 'term-h'); }
   function openLink(f, label = `open ${f.id}`) { line().append(link(f.href, `→ ${label}`)); }
+  const copied = (el, to, shape, part) => { to.append(...el.cloneNode(true).childNodes); return shaped(to, shape, part); }; // each word in it keeps its own shape
   function catFile(f) {
     if (f.slug === 'now.md') {
       heading('# now');
-      table([...document.querySelectorAll('.now-list li')].map((li) => [...li.children].map((c) => c.textContent)));
+      table([...document.querySelectorAll('.now-list li')].map((li) => [...li.children].map((c) => copied(c, make('span'), li.dataset.shape))));
     } else {
       const row = rowOf(f), text = (part) => row?.querySelector(part)?.textContent;
       heading(`# ${(text('.pr-name, .r-title') || f.name).replace(/\/$/, '')}`);
@@ -382,18 +448,20 @@
       line(text('.pr-desc, .r-q') || f.desc);
     }
     openLink(f);
+    tells(f.href);
   }
 
   function catAbout() {
     heading('# about');
     document.querySelectorAll('.about-body > p').forEach((p) => { // its links are links here too
       line('', p.classList.contains('currently') ? 'dim' : '').append(...[...p.childNodes].map((n, i) => {
-        const t = n.textContent.replace(/\s+/g, ' ');
-        return n.href ? link(n.getAttribute('href'), t) : i ? t : t.trimStart();
+        const t = n.textContent.replace(/\s+/g, ' '), { shape, dust } = n.dataset || {};
+        return n.href ? copied(n, link(n.getAttribute('href'), ''), shape, dust) : shape ? shaped(make('span', '', t), shape, dust) : i ? t : t.trimStart();
       }));
     });
-    table([...document.querySelectorAll('.facts > div')].map((d) => [...d.children].map((c) => c.textContent)));
+    table([...document.querySelectorAll('.facts > div')].map((d) => [...d.children].map((c) => copied(c, make('span'), d.dataset.shape, c.dataset.dust))));
     line().append(dirLink('about', '→ cd about'));
+    tells('about');
   }
 
   /* ---------- real data: /stats.json is built from GitHub with the site ---------- */
@@ -401,30 +469,36 @@
   const getStats = () => soon(Desk.stats());
   const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
 
-  const onlySection = (dir) => line(`(${dir} is a section: cd ${dir})`, 'dim');
+  const onlySection = (dir) => { tells(dir); line(`(${dir} is a section: cd ${dir})`, 'dim'); };
   const showFiles = (found, long, dirs = []) => (long ? table([...dirs.map((s) => [dirLink(s.id), s.desc]), ...found.map((f) => [link(f.href, f.slug), f.desc])], 'term-long') : links(found));
   async function listFolder(path, long, title) {
     const dir = bare(path), found = dir ? FOLDERS[dir] : pages;
     if (!found) return WORKSPACES.includes(dir) ? onlySection(dir) : line(`ls: cannot access '${path}': No such file or directory`, 'err');
+    tells(dir || SHOWS.ls);
     if (title) line(`${path}:`);
     if (!long && !dir) columns(WORKSPACES.map((d) => dirLink(d)));
     if (!long || dir !== 'projects') return showFiles(found, long, dir ? [] : SECTIONS);
     const stats = await getStats(), pushed = new Map(stats?.repos?.map((r) => [r.name, r.pushed]));
     table(found.map((f) => {
       const when = pushed.get(rowOf(f)?.dataset.repo || f.slug); // tennis is a fork: its row has no repo of mine
-      return [link(f.href, f.slug), make('span', 'term-hang', `${when ? day(when) : '—'.padEnd(11)}  ${f.desc}`)];
+      return [link(f.href, f.slug), shaped(make('span', 'term-hang', `${when ? day(when) : '—'.padEnd(11)}  ${f.desc}`), f.href)];
     }), 'term-long');
     line(stats ? 'dates: last push to the repo on GitHub · — means no public repo' : 'dates need /stats.json, which did not load', 'dim');
   }
 
   async function gitLog(most, short) {
-    const stats = await getStats();
+    const [stats, days] = await Promise.all([getStats(), getDays()]);
     const byDay = stats?.commits?.byDay;
     if (!byDay) return line('git log: /stats.json did not load', 'err');
-    const rows = Object.keys(byDay).sort().reverse()
-      .flatMap((d) => [...byDay[d]].reverse().map(([repo, sha, time, msg]) => [short ? sha : `${sha}  ${d} ${time}`, `${repo.split('/').pop()}: ${msg}`]))
-      .slice(0, most);
+    const list = Object.keys(byDay).sort().reverse().flatMap((d) => [...byDay[d]].reverse().map((c) => [d, ...c])).slice(0, most);
+    const pageOf = new Map(everything.map((f) => [rowOf(f)?.dataset.repo || f.id, f]));
+    const rows = list.map(([d, repo, sha, time, msg]) => { // when: that day in the activity. What: the project's page
+      const name = repo.split('/').pop(), f = pageOf.get(name), what = shaped(make('span'), f?.href);
+      what.append(f ? link(f.href, name) : name, `: ${msg}`);
+      return [dayLink(days, d, short ? sha : `${sha}  ${d} ${time}`), what];
+    });
     table(rows);
+    tells(SHOWS['git log'], list.map(([d]) => d));
     line(`my last ${rows.length === 1 ? 'public commit' : `${rows.length} public commits`}, UK time · `, 'dim').append(link('/stats/', 'all of it on /stats'));
   }
 
@@ -440,6 +514,14 @@
     days.from = recent[0]?.date ?? '9'; // the heatmap has nothing before this
     return days;
   }
+  function dayLink(days, date, text) { // to that day in the activity, if it is there
+    const there = days.get(date)?.count && date >= days.from, a = make(there ? 'a' : 'span', '', text);
+    if (!there) return a;
+    a.href = '/#activity';
+    a.dataset.day = date;
+    a.title = `${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', '')} · ${plural(days.get(date).count, 'contribution')}`;
+    return shaped(a, 'activity', date);
+  }
 
   async function cal(args) {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
@@ -451,7 +533,7 @@
       else if (/^\d{4}$/.test(a) && +a > 0) year = +a;
       else return line(`cal: ${a}: not a month or a year (cal may, cal 5 2026, cal 2026)`, 'err');
     }
-    const days = await getDays(), box = make('div', 'term-o term-cal');
+    const days = await getDays(), box = make('div', 'term-o term-cal'), lit = [];
     let total = 0, active = 0, best = null;
     box.setAttribute('aria-live', 'off'); // up to 365 numbers: only the line under it is read out
     for (const m of month ? [month] : MONTHS.map((_, i) => i + 1)) {
@@ -459,28 +541,27 @@
       grid.append(...['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => make('i', '', d)));
       const from = `${String(year).padStart(4, '0')}-${String(m).padStart(2, '0')}-01`;
       for (const at = new Date(from); at.getUTCMonth() === m - 1; at.setUTCDate(at.getUTCDate() + 1)) {
-        const date = at.toISOString().slice(0, 10), n = at.getUTCDate(), d = days.get(date), count = d?.count || 0;
-        const there = count && date >= days.from, cell = make(there ? 'a' : 'span', '', n);
+        const date = at.toISOString().slice(0, 10), n = at.getUTCDate(), d = days.get(date), count = d?.count || 0, cell = dayLink(days, date, n);
         grid.append(cell);
+        lit.push(date);
         if (n === 1) cell.style.gridColumnStart = (at.getUTCDay() + 6) % 7 + 1;
         if (date === today) cell.className = 'cal-today';
         if (!count) continue;
         total += count; active++;
         if (!best || count > best.count) best = { date, count };
         cell.dataset.level = d.level;
-        cell.title = plural(count, 'contribution');
-        if (!there) continue;
-        cell.setAttribute('aria-label', `${n} ${title}: ${cell.title}`);
-        cell.href = '/#activity';
-        cell.dataset.day = date;
+        cell.title ||= plural(count, 'contribution');
+        if (cell.href) cell.setAttribute('aria-label', `${n} ${title}: ${plural(count, 'contribution')}`);
       }
       one.append(make('p', '', title), grid);
       box.append(one);
     }
     out.append(box);
     const when = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
+    if (!total) said = null;
     if (!days.size) return line('no colours: the contributions did not load', 'dim');
     if (!total) return line('nothing on GitHub then', 'dim');
+    if (lit[lit.length - 1] >= days.from) tells(SHOWS.cal, month ? lit : null); // the month among the others
     line(`${plural(total, 'contribution')} on ${plural(active, 'day')}${active > 1 ? `, most on ${when(best.date)} (${best.count})` : ''}${box.querySelector('a') ? '. pick a day to see it' : ''}`, 'dim');
   }
 
@@ -510,6 +591,7 @@
     const p = line(only ? `${dir}/\n` : '~\n', 'term-pre');
     const branch = (i, all) => (i === all.length - 1 ? '└── ' : '├── ');
     const twigs = (items, indent) => items.forEach((f, i) => p.append(indent + branch(i, items), link(f.href, f.slug), '\n'));
+    tells(only ? dir : SHOWS.tree);
     if (only) { twigs(only, ''); return line(`${only.length} files`, 'dim'); }
     WORKSPACES.forEach((d, i) => { p.append(branch(i, WORKSPACES), dirLink(d), '\n'); twigs(FOLDERS[d] || [], '│   '); });
     line(`${WORKSPACES.length} directories, ${everything.length} files`, 'dim');
@@ -581,40 +663,114 @@
     ].join('\n'), 'term-pre'), `a cow says: ${text}`);
   }
 
-  /* ---------- snake ---------- */
-  let game = null;
+  /* ---------- snake: as big as the window, in the dust (dust/terminal.js draws it from what Desk.snake says).
+     On phones, or if things are to keep still, on a board of its own here ---------- */
+  let game = null, rounds = 0;
   function snake() {
-    const touch = matchMedia('(pointer: coarse)').matches;
+    const touch = matchMedia('(pointer: coarse)').matches, inDust = Dust.ok && Desk.roomy() && !touch && !reduce.matches;
     // the game takes the whole window: fastfetch and old output come back after it (they have been read out)
     const before = [...out.children], fetched = !fetchBlock[0].hidden;
     before.forEach((el) => el.setAttribute('aria-live', 'off'));
     wipe(false);
-    const wrap = make('div', 'term-o snake'), hud = make('p', 'snake-hud'), canvas = make('canvas', 'snake-board');
-    wrap.append(hud, canvas);
+    const wrap = make('div', 'term-o snake'), hud = make('p', 'snake-hud');
+    wrap.append(hud);
     out.append(wrap);
-
-    const CELL = touch ? 18 : 16;
-    const w = Math.max(240, out.clientWidth || scroller.clientWidth - 40);
-    const roomH = Desk.roomy() ? innerHeight - 330 : CELL * 16;
-    const cols = Math.max(12, Math.min(44, Math.floor(w / CELL)));
-    const rows = Math.max(8, Math.min(26, Math.floor(roomH / CELL)));
-    const dpr = (window.devicePixelRatio || 1) * Desk.zoom(); // sharp on a big screen too
-    canvas.width = cols * CELL * dpr;
-    canvas.height = rows * CELL * dpr;
-    canvas.style.width = `${cols * CELL}px`; // the height follows, also when the window gets narrower
-    const ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-
-    const css = getComputedStyle(document.documentElement);
-    const rgb = (n) => `rgb(${css.getPropertyValue(`--${n}-r`)}, ${css.getPropertyValue(`--${n}-g`)}, ${css.getPropertyValue(`--${n}-b`)})`;
-    let C;
-    const colours = () => { C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--text').trim() || '#fff', dot: 'rgba(128,128,140,0.22)' }; };
-    const recolour = () => { colours(); draw(); }; // another wallpaper, or light, in the middle of a game
-    colours();
 
     let best = 0;
     try { best = Number(localStorage.getItem('snake-best') || 0) || 0; } catch {}
-    let body, dir, queue, food, score, timer, state, ended; // state: ready | run | over | paused
+    let body, dir, queue, food, score, steps = 0, timer, state, won = false, ended; // state: ready | run | over | paused
+    const pace = () => Math.max(55, 115 - score * 3); // faster with every bite
+    const { cols, rows, draw, crash, leave } = inDust ? inTheDust() : onCanvas();
+    // the board in the terminal
+    function onCanvas() {
+      const canvas = make('canvas', 'snake-board'), CELL = touch ? 18 : 16;
+      wrap.append(canvas);
+      const w = Math.max(240, out.clientWidth || scroller.clientWidth - 40);
+      const roomH = Desk.roomy() ? innerHeight - 330 : CELL * 16;
+      const cols = Math.max(12, Math.min(44, Math.floor(w / CELL)));
+      const rows = Math.max(8, Math.min(26, Math.floor(roomH / CELL)));
+      const dpr = (window.devicePixelRatio || 1) * Desk.zoom(); // sharp on a big screen too
+      canvas.width = cols * CELL * dpr;
+      canvas.height = rows * CELL * dpr;
+      canvas.style.width = `${cols * CELL}px`; // the height follows, also when the window gets narrower
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const css = getComputedStyle(document.documentElement);
+      const rgb = (n) => `rgb(${css.getPropertyValue(`--${n}-r`)}, ${css.getPropertyValue(`--${n}-g`)}, ${css.getPropertyValue(`--${n}-b`)})`;
+      let C;
+      const colours = () => { C = { head: rgb('accent-2'), body: rgb('accent'), food: css.getPropertyValue('--text').trim() || '#fff', dot: 'rgba(128,128,140,0.22)' }; };
+      const recolour = () => { colours(); draw(); }; // another wallpaper, or light, in the middle of a game
+      colours();
+      document.addEventListener('colours', recolour);
+      // square corners where the browser has no roundRect (Safari before 16)
+      const rr = (x, y, s, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, s, s, r); else ctx.rect(x, y, s, s); ctx.fill(); };
+      function draw() {
+        ctx.clearRect(0, 0, cols * CELL, rows * CELL);
+        ctx.fillStyle = C.dot;
+        for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) ctx.fillRect(x * CELL + CELL / 2 - 1, y * CELL + CELL / 2 - 1, 2, 2);
+        ctx.fillStyle = C.food;
+        ctx.beginPath(); ctx.arc(food[0] * CELL + CELL / 2, food[1] * CELL + CELL / 2, CELL * 0.32, 0, Math.PI * 2); ctx.fill();
+        body.forEach(([x, y], i) => {
+          ctx.fillStyle = i === 0 ? C.head : C.body;
+          ctx.globalAlpha = i === 0 ? 1 : Math.max(0.45, 1 - i * 0.025);
+          rr(x * CELL + 1.5, y * CELL + 1.5, CELL - 3, 4);
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      canvas.addEventListener('click', () => go());
+      // swipes steer on touchscreens, while the finger is still moving: one stroke can turn several times
+      let t0 = null, tapOn = null; // where the stroke is measured from; what a tap would answer
+      canvas.addEventListener('touchstart', (e) => { t0 = [e.touches[0].clientX, e.touches[0].clientY]; tapOn = state; e.stopPropagation(); }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const { clientX: x, clientY: y } = e.touches[0], dx = x - t0[0], dy = y - t0[1];
+        const [near, far] = [Math.abs(dx), Math.abs(dy)].sort((a, b) => a - b);
+        if (far < 20 || (tapOn === null && far < near * 1.5)) return; // the second turn of a stroke has to be a clear one
+        t0 = [x, y]; tapOn = null;
+        if (state !== 'over') Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy));
+      }, { passive: false });
+      canvas.addEventListener('touchend', (e) => {
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault(); // no click after it, that would start a game that has just ended
+        if (tapOn === state) go();
+      });
+      return {
+        cols, rows, draw,
+        crash() { canvas.classList.add('is-over'); setTimeout(() => canvas.classList.remove('is-over'), 400); },
+        leave() { document.removeEventListener('colours', recolour); },
+      };
+    }
+    // the board in the dust: only its size is worked out here, about 500 cells in the form of the room
+    function inTheDust() {
+      const had = made, words = document.querySelectorAll('.ws-home > .side-l, #year');
+      const makeWay = (on) => words.forEach((el) => el.toggleAttribute('inert', on)); // the words on the left and the year are out of the way meanwhile (home.css)
+      const g = Desk.snake = { on: true, cols: 1, rows: 1, get body() { return body; }, get food() { return food; }, get steps() { return steps; }, get round() { return rounds; }, get pace() { return pace(); }, get state() { return state; }, get won() { return won; } };
+      makeWay(true);
+      const r = Desk.homeRoom(), high = (r.bottom - r.top) / 0.99, wide = (Math.min(r.right - r.left, (r.bottom - r.top) * 2.4) - innerHeight * 0.08) / 1.075, cell = Math.sqrt(wide * high / 560);
+      g.cols = Math.max(12, Math.floor(wide / cell - 0.9));
+      g.rows = Math.max(8, Math.floor(high / cell - 0.9));
+      const click = (e) => { if (e.target.matches?.('#dust, html, body, main, .ws')) go(); }, section = (e) => makeWay(e.detail === 'home');
+      addEventListener('click', click);
+      addEventListener('ws:switch', section);
+      document.addEventListener('layout-change', quit);
+      made = { shape: 'snake', draw: () => Dust.remake('snake', {}) };
+      showNow();
+      return {
+        cols: g.cols, rows: g.rows, draw() {}, crash() {},
+        leave() {
+          g.on = false;
+          made = had;
+          makeWay(false);
+          removeEventListener('click', click);
+          removeEventListener('ws:switch', section);
+          document.removeEventListener('layout-change', quit);
+          setTimeout(() => { if (Desk.snake === g) { Desk.snake = null; Dust.remake('snake', {}); } }, 1500); // it is still fading
+        },
+      };
+    }
+
     // pick from the cells that are actually free; false when the snake fills the board
     const placeFood = () => {
       const taken = new Set(body.map(([x, y]) => y * cols + x));
@@ -628,7 +784,7 @@
     const reset = () => {
       const cy = Math.floor(rows / 2), cx = Math.floor(cols / 3);
       body = [[cx, cy], [cx - 1, cy], [cx - 2, cy]];
-      dir = [1, 0]; queue = []; score = 0; state = 'ready';
+      dir = [1, 0]; queue = []; score = 0; state = 'ready'; won = false; rounds++;
       placeFood(); draw(); status();
     };
     const status = () => {
@@ -637,21 +793,6 @@
         : { ready: 'arrows / wasd / hjkl', run: 'space pauses', paused: `paused · ${document.activeElement === input ? 'space' : 'click'} resumes`, over: `game over · ${document.activeElement === input ? 'enter' : 'click'} retries` })[state];
       hud.textContent = `${touch ? '' : 'snake · '}score ${score} · best ${best} · ${msg}`;
     };
-    // square corners where the browser has no roundRect (Safari before 16)
-    const rr = (x, y, s, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, s, s, r); else ctx.rect(x, y, s, s); ctx.fill(); };
-    function draw() {
-      ctx.clearRect(0, 0, cols * CELL, rows * CELL);
-      ctx.fillStyle = C.dot;
-      for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) ctx.fillRect(x * CELL + CELL / 2 - 1, y * CELL + CELL / 2 - 1, 2, 2);
-      ctx.fillStyle = C.food;
-      ctx.beginPath(); ctx.arc(food[0] * CELL + CELL / 2, food[1] * CELL + CELL / 2, CELL * 0.32, 0, Math.PI * 2); ctx.fill();
-      body.forEach(([x, y], i) => {
-        ctx.fillStyle = i === 0 ? C.head : C.body;
-        ctx.globalAlpha = i === 0 ? 1 : Math.max(0.45, 1 - i * 0.025);
-        rr(x * CELL + 1.5, y * CELL + 1.5, CELL - 3, 4);
-      });
-      ctx.globalAlpha = 1;
-    }
     function step() {
       if (Desk.reading) return pause(); // Back on a phone opened a page over it
       if (queue.length) dir = queue.shift();
@@ -660,6 +801,7 @@
       const hit = nx < 0 || ny < 0 || nx >= cols || ny >= rows || body.slice(0, -1).some(([x, y]) => x === nx && y === ny);
       if (hit) return over();
       body.unshift([nx, ny]);
+      steps++;
       if (nx === food[0] && ny === food[1]) {
         score++;
         if (!placeFood()) { draw(); return over(true); }
@@ -673,9 +815,9 @@
       state = 'run'; status();
       tick();
     }
-    function tick() { // faster with every bite
+    function tick() {
       clearInterval(timer);
-      timer = setInterval(step, Math.max(55, 115 - score * 3));
+      timer = setInterval(step, pace());
     }
     function pause() {
       if (state !== 'run') return;
@@ -688,20 +830,19 @@
       try { localStorage.setItem('snake-best', String(best)); } catch {}
       return true;
     }
-    function over(won = false) {
+    function over(full = false) {
       clearInterval(timer);
-      state = 'over';
+      state = 'over'; won = full;
       if (won) Desk.notify({ app: 'snake', title: 'you filled the board', body: `${score}. that’s the whole game.`, timeout: 4000 });
       if (newBest()) Desk.notify({ app: 'snake', title: 'new high score', body: `${score}. not bad.`, timeout: 3000 });
       status();
-      canvas.classList.add('is-over');
-      setTimeout(() => canvas.classList.remove('is-over'), 400);
+      crash();
     }
     function turn(dx, dy) {
       const last = queue.length ? queue[queue.length - 1] : dir;
       if (last[0] === -dx && last[1] === -dy) {
         if (state !== 'ready') return; // no reversing into yourself
-        body.reverse(); dir = [dx, dy]; // but before the first step it can still face the other way
+        body.reverse(); dir = [dx, dy]; rounds++; // but before the first step it can still face the other way
       } else if (last[0] !== dx && queue.length < 2) queue.push([dx, dy]);
       if (state !== 'run') start();
     }
@@ -714,7 +855,7 @@
       input.placeholder = 'type help';
       input.removeEventListener('blur', onBlur);
       ['pointerdown', 'visibilitychange'].forEach((e) => document.removeEventListener(e, away));
-      document.removeEventListener('colours', recolour);
+      leave();
       wipe(fetched);
       out.append(...before);
       line(`snake: final score ${score} · best ${best}`, 'dim');
@@ -725,26 +866,7 @@
     const away = (e) => { if (document.hidden || (e.type === 'pointerdown' && !wrap.contains(e.target))) pause(); }; // on a phone nothing blurs
     input.addEventListener('blur', onBlur);
     ['pointerdown', 'visibilitychange'].forEach((e) => document.addEventListener(e, away));
-    document.addEventListener('colours', recolour);
     const go = () => { if (!touch) input.focus({ preventScroll: true }); if (state !== 'run') start(); };
-    canvas.addEventListener('click', go);
-    // swipes steer on touchscreens, while the finger is still moving: one stroke can turn several times
-    let t0 = null, tapOn = null; // where the stroke is measured from; what a tap would answer
-    canvas.addEventListener('touchstart', (e) => { t0 = [e.touches[0].clientX, e.touches[0].clientY]; tapOn = state; e.stopPropagation(); }, { passive: true });
-    canvas.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      const { clientX: x, clientY: y } = e.touches[0], dx = x - t0[0], dy = y - t0[1];
-      const [near, far] = [Math.abs(dx), Math.abs(dy)].sort((a, b) => a - b);
-      if (far < 20 || (tapOn === null && far < near * 1.5)) return; // the second turn of a stroke has to be a clear one
-      t0 = [x, y]; tapOn = null;
-      if (state !== 'over') Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy));
-    }, { passive: false });
-    canvas.addEventListener('touchend', (e) => {
-      e.stopPropagation();
-      if (e.cancelable) e.preventDefault(); // no click after it, that would start a game that has just ended
-      if (tapOn === state) go();
-    });
-
     game = {
       quit,
       key(e) {
@@ -802,7 +924,7 @@
       for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) at.push([i, q.length]);
       return at;
     };
-    let hits = 0, files = 0, shown = 0;
+    let hits = 0, files = 0, shown = 0, found = '';
     const MAX = piping ? Infinity : 24;
     for (const page of where) {
       const path = `~${page.u.replace(/\/$/, '')}.md`;
@@ -821,17 +943,18 @@
             to = body.indexOf(' ', Math.max(to + 1, at + long));
             said = body.slice(from, to < 0 ? body.length : to).replace(/[.,;:!?)”’"]+$/, '');
           } while (to > 0 && all.indexOf(said.toLowerCase()) < at0);
-          line('', 'term-grep').append(
+          shaped(line('', 'term-grep'), page.u).append(
             wordsLink(page.u, said, `${path}${h ? `:${h}` : ''}`, h), make('span', 'tg-file', ': '),
             `${a > 0 ? '…' : ''}${body.slice(a, at)}`.replace('……', '…'), make('mark', '', body.slice(at, at + long)), `${body.slice(at + long, b)}${b < body.length ? '…' : ''}`.replace('……', '…'),
           );
           shown++;
         }
       }
-      if (inPage) { files++; if (count) line().append(link(page.u, path), names ? '' : `: ${inPage}`); }
+      if (inPage) { files++; found = page.u; if (count) line().append(link(page.u, path), names ? '' : `: ${inPage}`); }
     }
     failed = !hits;
     if (!hits) return piping ? null : line(`grep: nothing matches “${q}”${where === pageText ? '' : ` in ${file.href}`}`, 'dim');
+    if (files === 1) tells(found);
     line(`${plural(hits, 'match', 'es')} in ${plural(files, 'page')}${!count && hits > shown ? `, first ${shown} shown (grep -c ${q} counts per page)` : ''}`, 'dim');
   }
 
@@ -865,13 +988,14 @@
       line('Please type a valid number!', 'err');
     }
   }
-  function cards(values) { // null is one face down
+  function cards(values, whose) { // null is one face down. whose: the name of their part of the table
     const row = (box) => values.map(box).join('');
-    drawing(line([
+    noLonger('table', whose);
+    drawing(shaped(line([
       row(() => '┌────┐ '),
       row((v) => (v ? `│ ${(v === 11 ? 'A' : String(v)).padEnd(2)} │ ` : '│////│ ')),
       row(() => '└────┘ '),
-    ].join('\n'), 'term-pre'), `cards: ${values.map((v) => (v === 11 ? 'ace' : v ?? 'and one face down')).join(', ')}`);
+    ].join('\n'), 'term-pre'), 'table', whose), `cards: ${values.map((v) => (v === 11 ? 'ace' : v ?? 'and one face down')).join(', ')}`);
     deal();
   }
   // the same cards in dust, once the program has said all it has to say for now
@@ -879,19 +1003,19 @@
   function deal() {
     clearTimeout(dealing);
     dealing = setTimeout(async () => {
-      const D = window.Dust;
-      if (!D?.ok || location.pathname !== '/') return;
-      Desk.homeShape = felt ? 'table' : ''; // and still there when you come back to this section
-      if (!felt) { if (D.info().base === 'table') D.show('hello'); return; }
-      const laid = D.remake('table', { hand: felt });
-      await D.show('table');
+      let laid;
+      made = { shape: 'table', parts: felt.won || felt.turn, rest: 0.4, draw: () => { laid = Dust.remake('table', { hand: felt }); } };
+      showNow(true);
       await laid;
-      D.hold(felt?.won || felt?.turn || null, 0.4);
+      if (felt) showNow(true); // the new cards light up once they lie there
     });
   }
   async function blackjack() {
     out.textContent = '';
     fetchBlock.forEach((el) => { el.hidden = true; });
+    const had = made;
+    made = { shape: '/blackjack-rust/' }; // until there are cards on the table
+    showNow();
     let chips = 100;
     try { chips = Number(localStorage.getItem('bj-chips')) || 100; } catch {}
 
@@ -916,7 +1040,7 @@
       if (hand.total <= 21) return;
       if (hand.aces) { hand.total -= 10; hand.aces -= 1; } else hand.bust = true;
     }
-    const hit = (hand) => { give(hand, deck.pop()); cards(hand.cards); };
+    const hit = (hand, whose) => { give(hand, deck.pop()); cards(hand.cards, whose); };
     const at21 = (hand) => hand.total === 21 && !!line('21! standing'); // there it stands by itself
 
     try {
@@ -940,10 +1064,11 @@
         const [first, second] = you.cards, dealerNatural = dealer.total === 21;
         let hands = [you], natural = you.total === 21;
         felt = { dealer: [dealer.cards[0], null], hands: [you.cards] };
+        noLonger('table');
         line('----------'); line('DEALER CARDS');
-        cards(felt.dealer);
+        cards(felt.dealer, 'dealer');
         line('----------'); line('PLAYER CARDS');
-        cards(you.cards);
+        cards(you.cards, 'you-1');
 
         if (dealerNatural) line('DEALER HAS NATURAL BLACKJACK');
         else {
@@ -952,12 +1077,12 @@
             const play = await choice(canDouble, canSplit);
             if (play === 1) {
               natural = false; // a hit means it is no longer a natural
-              hit(you);
+              hit(you, 'you-1');
               if (you.bust) break;
             } else if (play === 3 && canDouble) {
               bet += bet;
               natural = false;
-              hit(you);
+              hit(you, 'you-1');
               break;
             } else if (play === 4 && canSplit) {
               hands = [newHand(), newHand()];
@@ -966,7 +1091,7 @@
               for (const [i, hand] of hands.entries()) {
                 if (i) { line('----------'); line('NEXT HAND'); }
                 felt.turn = ['dealer', `you-${i + 1}`]; // the hand that has to wait is dimmer
-                do { hit(hand); } while (!hand.bust && !at21(hand) && (await choice()) === 1);
+                do { hit(hand, `you-${i + 1}`); } while (!hand.bust && !at21(hand) && (await choice()) === 1);
               }
               felt.turn = null;
               break;
@@ -979,10 +1104,10 @@
           line('----------'); line('DEALER CARDS CONTINUED');
           line('the dealers cards were:');
           felt.dealer = dealer.cards;
-          cards(dealer.cards);
+          cards(dealer.cards, 'dealer');
           while (dealer.total <= 16 || (dealer.total === 17 && dealer.aces)) {
             line(`dealer hits on ${dealer.total}`);
-            hit(dealer);
+            hit(dealer, 'dealer');
           }
         }
 
@@ -1010,7 +1135,9 @@
     } finally {
       session = null;
       felt = null;
-      deal();
+      clearTimeout(dealing);
+      made = had;
+      showNow(true);
       input.placeholder = 'type help';
       line(`blackjack: you leave with ${chips} chips`, 'dim');
     }
@@ -1078,28 +1205,35 @@
     if (cmdline && !lost) history.push(cmdline);
     hIdx = history.length;
     if (!cmdline) return scrollDown();
+    clearTimeout(pause);
+    typed = said = null;
+    read = '';
+    leaving = false;
     const r = lost ? line(`zsh: event not found: ${lost}`, 'err') : await runSteps(cmdline);
     if (out.firstChild) win.classList.add('term-on'); // not after clear
     if (r !== 'noscroll') scrollDown();
+    if (!leaving) showNow();
   }
   async function runSteps(text, asText) { // asText: a $(…), so what it prints comes back instead of staying
-    const steps = parse(text), said = [];
+    const steps = parse(text), printed = [];
     if (typeof steps === 'string') { line(`zsh: ${steps}`, 'err'); return ''; }
     let r, piped, skip = false;
     for (const [i, { op, words, quiet, hush, both }] of steps.entries()) {
       if (op !== '|') { skip = op === '&&' ? failed : op === '||' && !failed; piped = null; }
       if (skip) continue;
-      const args = await expand(words), from = out.lastChild, on = steps[i + 1]?.op === '|';
+      const args = await expand(words), from = out.lastChild, on = steps[i + 1]?.op === '|', told = said;
       piping = on || quiet || asText;
       failed = false;
       win.classList.add('term-on'); // before it runs: a game measures the room it has
       r = args.length ? exec(args, piped) : null;
       if (r?.then) { if (!game) scrollDown(); r = await r; }
-      if (piping) { piped = take(from, both ? '.tip' : '.err, .tip'); if (quiet) piped = ''; else if (!on) said.push(piped); }
+      if (failed) said = told;
+      if (said && !piping && (said !== told || op === '|')) for (let el = from?.isConnected ? from.nextSibling : out.firstChild; el; el = el.nextSibling) if (!el.dataset.shape) shaped(el, said.shape, said.parts?.join(' ')); // pointing at the answer shows it again, later on
+      if (piping) { piped = take(from, both ? '.tip' : '.err, .tip'); if (quiet) piped = ''; else if (!on) printed.push(piped); }
       if (hush) for (const el of out.querySelectorAll('.err, .tip')) if (!from?.isConnected || from.compareDocumentPosition(el) & 4) el.remove();
     }
     piping = false;
-    return asText ? said.join('\n') : r;
+    return asText ? printed.join('\n') : r;
   }
   async function expand(words) { // the parts parse marked
     const done = [], code = Number(failed);
@@ -1122,7 +1256,10 @@
     if (/^(snake|blackjack)$/.test(name) && (piping || piped != null)) line(`${name}: needs the terminal to itself`, 'err');
     else if (fn && name !== 'echo' && /^(-h|--help)$/.test(args.join())) COMMANDS.help([name]);
     else if (odd) line(`${name}: no option ${odd} here${options(fn).length ? `, only ${options(fn).join(' ')}` : ''}`, 'err');
-    else if (fn) return fn(args, piped);
+    else if (fn) {
+      tells(SHOWS[name] || SHOWS[`${name} ${args[0]}`]);
+      return fn(args, piped);
+    }
     else if (program) return openPage(program);
     else if (!bare(name) || WORKSPACES.includes(bare(name))) return COMMANDS.cd([name]); // `projects` and .. go there
     else {
@@ -1131,18 +1268,21 @@
       if (IN_PRACTICE.test(name)) return overThere();
       const near = name.length > 2 && [...visibleCommands, ...projects.map((p) => p.slug)].filter((w) => Math.abs(w.length - name.length) < 3).map((w) => [Desk.slips(name, w), w]).filter(([n, w]) => n <= (w.length > 7 ? 2 : 1)).sort((a, b) => a[0] - b[0])[0]?.[1];
       if (near) { // one slip away from something that exists: offer that, with the rest of the line as typed
-        line('close to it: ', 'dim tip').append(runButton([near, ...args.map((a) => (/[\s;|&]/.test(a) ? `"${a}"` : a))].join(' ')));
+        line('close to it: ', 'dim tip').append(shaped(runButton([near, ...args.map((a) => (/[\s;|&]/.test(a) ? `"${a}"` : a))].join(' ')), LIKE[near] || placeOf(near)));
       }
     }
   }
 
   /* ---------- completion ---------- */
-  const visibleCommands = ['help', 'dust', 'plot', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'bash', 'grep', 'head', 'tail', 'wc', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
+  const visibleCommands = ['help', 'dust', 'plot', 'figlet', 'ls', 'cd', 'open', 'cat', 'tree', 'git', 'cal', 'man', 'fastfetch', 'wal', 'theme', 'snake', 'blackjack', 'bash', 'grep', 'head', 'tail', 'wc', 'fortune', 'cowsay', 'whoami', 'pwd', 'date', 'uptime', 'history', 'clear', 'echo', 'hyprctl'];
   let listed = null; // what Tab or Ctrl+R showed last: the next one, or Enter, takes it away
-  function list(what) {
+  function list(what, cmd) {
     listed?.remove();
     win.classList.add('term-on');
-    listed = typeof what === 'string' ? line(what, 'dim') : columns(what.map((t) => make('span', '', t)), 'dim');
+    listed = typeof what === 'string' ? line(what, 'dim') : columns(what.map((t) => { // pressing one does what typing the rest of it would
+      const b = button(t, () => { input.value = input.value.replace(/[^\s;|&(/]*$/, '') + t + (t.endsWith('/') ? '' : ' '); listed?.remove(); input.focus({ preventScroll: true }); ahead(); });
+      return shaped(b, !cmd ? LIKE[t] || placeOf(t) : cmd === 'dust' ? shapes().get(t) : cmd === 'help' ? LIKE[t] : placeOf(t));
+    }), 'dim');
     scrollDown();
   }
   function complete() {
@@ -1175,8 +1315,36 @@
     let pre = hits[0];
     hits.forEach((h) => { while (!h.startsWith(pre)) pre = pre.slice(0, -1); });
     if (pre.length > name.length) put(pre);
-    else list(hits.map((h) => h.trim()));
+    else list(hits.map((h) => h.trim()), cmd);
   }
+
+  /* ---------- the line at the prompt ----------
+     Once it says in full what it is about, the dust shows that: it needn't wait for Enter.
+     A graph and the words of figlet are drawn as you type them */
+  function placeOf(path) { const dir = bare(path).replace(/\.md$/, ''); return WORKSPACES.includes(dir) ? dir : named(path)?.href; }
+  async function about(text) {
+    const cmd = text.split(/\s/)[0].toLowerCase(), rest = text.slice(cmd.length).trim(), words = rest.toLowerCase().split(/\s+/), only = (shape) => (Dust.has(shape) ? { shape } : null);
+    if (!rest) return only(SHOWS[cmd] || (cmd === 'snake' ? cmd : placeOf(cmd)));
+    if (cmd === 'figlet') return written(rest.replace(/^["']|["']$/g, ''));
+    if (cmd === 'plot') { const Plot = await plotter(); try { return graphed(Plot.read(rest)); } catch { return /^(curve|surface)$/.test(typed?.shape) ? typed : null; } } // half a formula: the last whole one stays
+    if (cmd === 'dust') return only(shapes().get(words[0]));
+    if (cmd === 'wal') { const W = window.__wall, wall = W.list.find((u) => W.name(u).replace(/ /g, '-') === words.join('-')); return wall ? { shape: WALLS, wall } : null; }
+    return only(SHOWS[`${cmd} ${words[0]}`] || (/^(cd|ls|dir|tree|cat|less|bat|open|xdg-open|glow|head|tail)$/.test(cmd) ? words.map(placeOf).filter(Boolean).pop() : null));
+  }
+  let pause = 0, read = '';
+  function ahead() {
+    clearTimeout(pause);
+    if (Dust.ok && Desk.roomy()) pause = setTimeout(async () => {
+      const text = input.value.split(/[|;&<>]/)[0].trim();
+      if (text === read || game || session) return;
+      read = text;
+      const next = await about(text);
+      if (read !== text || (!next && !typed)) return;
+      typed = next;
+      showNow();
+    }, 280);
+  }
+  for (const by of ['input', 'keyup']) input.addEventListener(by, ahead); // keyup: Tab and the way through the history
 
   /* ---------- wiring ---------- */
   let draft = ''; // what stood at the prompt before going up into the history
@@ -1258,7 +1426,7 @@
     if (e.key === 'd' && e.ctrlKey) { e.preventDefault(); return run('exit'); }
     if (e.key === 'ArrowUp' || (e.key === 'p' && e.ctrlKey)) { e.preventDefault(); return recall(-1); }
     if (e.key === 'ArrowDown' || (e.key === 'n' && e.ctrlKey)) { e.preventDefault(); return recall(1); }
-    if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); COMMANDS.clear(); return; }
+    if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); COMMANDS.clear(); said = null; showNow(); return; }
     if (e.key === 'c' && e.ctrlKey && !window.getSelection()?.toString() && input.selectionStart === input.selectionEnd) { e.preventDefault(); win.classList.add('term-on'); echo(`${input.value}^C`); input.value = ''; hIdx = history.length; scrollDown(); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); input.blur(); }
   });
@@ -1295,6 +1463,55 @@
     if (document.activeElement !== input) setTimeout(take, 120); // the section is still on its way in
     if (!Desk.roomy()) input.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
   }
+  /* ---------- the other way round ----------
+     Point at something in the dust and its name in the last answer is marked; a click there goes where that goes */
+  let marked = [], press = [0, 0], typing = false;
+  function listNames() { // part of the dust, or a shape → { els: what the last answer says about it, many: about how many parts that is }
+    const asked = [...out.querySelectorAll('.fetch-cmd')].pop(), all = new Map();
+    for (const el of out.querySelectorAll('[data-shape]')) {
+      if (asked && !(asked.compareDocumentPosition(el) & 4)) continue;
+      const parts = el.dataset.dust?.split(' '), many = parts?.length || 0;
+      for (const name of parts || el.dataset.shape.split(' ')) { // a day in cal, not the month round it
+        const had = all.get(name);
+        if (!had || many < had.many) all.set(name, { els: [el], many }); else if (many === had.many) had.els.push(el);
+      }
+    }
+    return all;
+  }
+  const inList = (part) => (/^row-\d$/.test(part) ? document.querySelectorAll('.ew a')[part.slice(4)]?.getAttribute('href') : part); // the small ones in `elsewhere` are its pages
+  function namesAt(e) {
+    const now = said || made;
+    if (!now || typed || game || Desk.reading || !Desk.roomy() || Desk.home?.section !== 'home' || !e.target.matches?.('#dust, html, body, main, .ws')) return [];
+    names ||= listNames();
+    const part = Dust.under(e.clientX, e.clientY, (name) => names.has(inList(name)));
+    if (part == null) return [];
+    const { els = [] } = names.get(part ? inList(part) : now.shape) || {};
+    return Object.assign(part ? [...els] : els.filter((el) => el.matches('a, button')), { part });
+  }
+  function mark(els = [], e) {
+    if (els[0] !== marked[0]) {
+      marked.forEach((el) => el.classList.remove('is-told'));
+      els.forEach((el) => el.classList.add('is-told'));
+      if (els.part) Dust.hold([els.part]); else if (marked.part) showNow();
+      if (els.part || marked.part) Desk.tip(els.part && !els[0].matches('.term-pre') ? [els[0].dataset.day ? '' : els[0].textContent, els[0].title].filter(Boolean).join(' · ') : '', e);
+      marked = els;
+    }
+    if (els.length) win.closest('main').classList.add('on-shape');
+  }
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') mark(e.buttons ? [] : namesAt(e), e); });
+  for (const [on, by] of [[window, 'ws:switch'], [document, 'page'], [document.documentElement, 'pointerleave']]) on.addEventListener(by, () => mark());
+  addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY]; typing = document.activeElement === input; });
+  addEventListener('click', (e) => { // before home.js, for which a click ends just the dust
+    const turned = Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5;
+    if (turned && typing && Desk.roomy() && e.target.matches?.('#dust, html, body, main, .ws')) input.focus({ preventScroll: true }); // you turn what you made and type on
+    if (turned || document.documentElement.classList.contains('bare')) return;
+    const [el] = namesAt(e), to = el?.closest('a, button') || el?.querySelector('a, button');
+    if (!to) return;
+    e.stopPropagation(); // or home.js looks for what is there in the section it goes to, and presses that day as well
+    to.focus({ preventScroll: true }); // where the keys are again when its page closes
+    to.click();
+  }, true);
+
   addEventListener('keydown', (e) => {
     if (Desk.keyOf(e) !== 't' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;

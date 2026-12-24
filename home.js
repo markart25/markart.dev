@@ -161,6 +161,7 @@
     const floor = (section.id === 'activity' ? side(section, 'b') : year.offsetHeight ? year : null)?.getBoundingClientRect().top ?? innerHeight;
     if (root.classList.contains('bare')) return { left: 40, top, right: innerWidth - 40, bottom: innerHeight - 20 };
     const l = side(section, 'l')?.getBoundingClientRect(), r = side(section, 'r')?.getBoundingClientRect();
+    if (section.id === 'home' && Desk.snake?.on) return { left: 30, top, right: innerWidth - 30, bottom: r.top - 12 }; // a game has all of it but the line with the score
     if (section.id === 'home' || section.id === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
     return { left: (l ? l.right : Desk.wide()) + 22, top, right: r ? r.left - 22 : innerWidth - Desk.wide(), bottom: floor };
   };
@@ -170,6 +171,7 @@
   Desk.homeQuiet = () => {
     if (root.classList.contains('bare')) return [];
     const { section } = steps[cur] || steps[0];
+    if (section.id === 'home' && Desk.snake?.on) return [side(section, 'r')];
     return [side(section, 'l'), side(section, 'r'), section.id === 'activity' ? side(section, 'b') : year];
   };
 

@@ -203,7 +203,7 @@
                 <span class="mad-egg-name">A terminal that answers</span>
                 <span class="mad-egg-where">press <kbd>t</kbd>, section 1</span>
               </div>
-              <p class="mad-egg-desc">Type <code>help</code>. It knows <code>ls</code>, <code>cd</code>, <code>open</code>, <code>fastfetch</code>, <code>wal</code>, <code>dust</code>, <code>cal</code> (a calendar in the heatmap’s colours), <code>hyprctl dispatch workspace</code> and a few jokes. Tab completes, arrow keys go through history. Play <code>blackjack</code> and the dust deals your cards.</p>
+              <p class="mad-egg-desc">Type <code>help</code>. It knows <code>ls</code>, <code>cd</code>, <code>open</code>, <code>fastfetch</code>, <code>wal</code>, <code>dust</code>, <code>cal</code> (a calendar in the heatmap’s colours), <code>hyprctl dispatch workspace</code> and a few jokes. Tab completes, arrow keys go through history. <span class="for-dust">On a big screen its answers are in the dust too: point at a name, or at the thing itself. <code>blackjack</code> deals your cards there, <code>figlet</code> writes your words, and <code>snake</code> has the whole window.</span></p>
             </li>
             <li class="mad-egg" data-dust="tools">
               <div class="mad-egg-head">
@@ -251,7 +251,7 @@
 
           <h2 id="how">How the dust works</h2>
           <p data-dust="shapes">
-            Each of the <span data-shapes>125</span> shapes is drawn by a small function, in one of
+            Each of the <span data-shapes>128</span> shapes is drawn by a small function, in one of
             the files in <code>dust/</code>. There are no 3D models: the function says where a
             dot goes, what colour it is and how bright, and it is called until the dots run out.
             <code>dust/dust.js</code> does the moving, on the graphics card, with plain
@@ -338,8 +338,8 @@
             <li><span class="st-num">0</span><span class="st-lbl">build steps</span></li>
             <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">stylesheets</span></li>
-            <li><span class="st-num" data-js-files>21</span><span class="st-lbl">shared JS files</span></li>
-            <li><span class="st-num" data-js-size>~174 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
+            <li><span class="st-num" data-js-files>22</span><span class="st-lbl">shared JS files</span></li>
+            <li><span class="st-num" data-js-size>~179 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">self-hosted font families</span></li>
           </ul>
           <p>

@@ -1417,6 +1417,7 @@ window.DustShapes = (() => {
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],
+    terminal: ['snake', 'figlet', 'heap'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 

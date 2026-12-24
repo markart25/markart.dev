@@ -127,6 +127,7 @@ button.term-link { padding: 0; }
 .term-table { display: grid; grid-template-columns: max-content 1fr; gap: 0.1rem 1.4rem; }
 .term-table dt { color: var(--accent); }
 .term-table dd { color: var(--muted); }
+.term-table [data-day]:not(:hover) { text-decoration: none; }
 @media (max-width: 35em) { .term-table { grid-template-columns: 1fr; } .term-table dd { margin: 0 0 0.3rem; padding-left: 2ch; } }
 .term-long dd { white-space: pre-wrap; }
 .term-hang { display: block; padding-left: 13ch; text-indent: -13ch; } /* a long one goes on under its text, not under the date */
@@ -158,6 +159,7 @@ button.term-link { padding: 0; }
 .snake-board.is-over { outline: 2px solid var(--bad); }
 .desk .ws-home:has(.term-on) { --rw: min(46vw, 41.25rem); --lw: min(40vw, 35rem); }
 .desk .side-r:has(.term-on) .now-body { display: none; }
+.desk :is(.ws-home > .side-l, .year)[inert], .desk .ws-home > .side-l[inert] > .in { opacity: 0; pointer-events: none; } /* a game in the dust has the window */
 .desk .term-on { padding: 16px 20px 18px; border-radius: var(--radius); background: var(--bg-elev); animation: term-grow 0.35s var(--ease-out); }
 @keyframes term-grow { from { clip-path: inset(0 0 0 36%); } } /* its lines are as long as they will be from the start, so none of them breaks twice */
 

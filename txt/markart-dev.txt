@@ -96,8 +96,10 @@ The dust
   A terminal that answers (press t, section 1)
     Type help. It knows ls, cd, open, fastfetch, wal, dust, cal (a calendar
     in the heatmap’s colours), hyprctl dispatch workspace and a few jokes.
-    Tab completes, arrow keys go through history. Play blackjack and the
-    dust deals your cards.
+    Tab completes, arrow keys go through history. On a big screen its
+    answers are in the dust too: point at a name, or at the thing itself.
+    blackjack deals your cards there, figlet writes your words, and snake
+    has the whole window.
 
   Tools that point at projects (section 2)
     Click a tool icon (Rust, Python, ESP32…) and it lists every project and
@@ -130,7 +132,7 @@ The dust
 
 How the dust works
 ------------------
-  Each of the 125 shapes is drawn by a small function, in one of the files
+  Each of the 128 shapes is drawn by a small function, in one of the files
   in dust/. There are no 3D models: the function says where a dot goes, what
   colour it is and how bright, and it is called until the dots run out.
   dust/dust.js does the moving, on the graphics card, with plain WebGL 2 and
@@ -197,8 +199,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  21       shared JS files
-  ~174 KB  home page JS, gzipped
+  22       shared JS files
+  ~179 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file
