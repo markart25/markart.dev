@@ -532,37 +532,6 @@ window.DustShapes = (() => {
         [36, () => { const [x, y, t, b, n] = back(); piece = named('shoe'); dot(x, y, n / 30 * 0.06 - 0.38 + fuzz() * 0.006, t, b, 0.06); }],
       ]);
     },
-    // a hand being played in the terminal: { dealer: [10, null], hands: [[5, 7, 9]] }, null for the
-    // card face down. Values only and no suits, as the program prints them
-    table() {
-      const CW = 0.5, CH = 0.72, faces = {};
-      const face = (v, t) => (faces[`${v}/${t}`] ||= ink(CW, CH, (g, W, H) => {
-        g.lineWidth = 13; g.strokeStyle = tint(t, v ? 1.2 : 0.7);
-        rrect(g, 8, 8, W - 16, H - 16, 40); g.stroke();
-        if (!v) {
-          g.beginPath(); g.rect(34, 40, W - 68, H - 80); g.clip();
-          g.lineWidth = 9; g.beginPath();
-          for (let i = -6; i < 9; i++) { g.moveTo(i * 60 + 20, H - 40); g.lineTo(i * 60 + 160, 40); }
-          g.stroke();
-          return;
-        }
-        g.font = '800 150px Onest'; g.fillStyle = tint(t, 1.35);
-        const s = v === 11 ? 'A' : String(v);
-        g.fillText(s, 36, 104);
-        g.translate(W - 36, H - 104); g.rotate(Math.PI); g.fillText(s, 0, 0);
-      }, 360));
-      const lay = (list, who, t, x, y, wide) => list.map((v, i) => {
-        const step = Math.min(CW + 0.06, (wide - CW) / Math.max(1, list.length - 1)), pick = face(v, t), last = i === list.length - 1;
-        return [1, () => {
-          let q = pick();
-          while (!last && q[0] > step - CW / 2) q = pick(); // the next card lies over this part
-          piece = named(who);
-          dot(x + (i - (list.length - 1) / 2) * step + q[0], y + q[1], i * 0.035 + fuzz() * 0.008, q[2], q[3] * 1.1, 0.12);
-        }];
-      });
-      const { dealer, hands } = hand || { dealer: [10, null], hands: [[11, 10]] }, n = hands.length;
-      return build([...lay(dealer, 'dealer', 0.5, 0, n ? 0.42 : 0, 1.9), ...hands.flatMap((h, i) => lay(h, `you-${i + 1}`, 0.95, (i - (n - 1) / 2) * 1.2, -0.42, n > 1 ? 1.08 : 1.9))]);
-    },
     // y = f(x), or a few of them, from demos/plot.js: `plot` in the terminal, the formula on /markart-dev/
     curve() {
       const { formulas, x: [a, b], lo, hi } = graph, W = 1.04, H = 0.7;
@@ -1205,6 +1174,7 @@ window.DustShapes = (() => {
   // Others are in files of their own in /dust/, loaded when one of theirs is asked for: the file, and the shapes in it
   const MORE = {
     dice: ['coin', 'two-dice', 'd20', '5-to-10', 'many-sided'],
+    cards: ['table'],
     logo: ['logo'],
     globe: ['about'],
     marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim', 'python', 'cplusplus', 'gnubash', 'git', 'linux', 'espressif', 'raspberrypi', 'github', 'discord', 'apple', 'debian', 'vim', 'firefox', 'fedora', 'ubuntu', 'docker', 'nextcloud', 'vaultwarden', 'kde', 'obsidian', 'portainer', 'nginx', 'nginxproxymanager', 'cloudflare', 'githubactions', 'openbsd', 'pytorch', 'micropython', 'javascript', 'opencv', 'ollama', 'ratatui', 'webassembly', 'typescript', 'css', 'html5', 'arduino', 'astro', 'react', 'claude', 'claudecode', 'adventofcode', 'codeforces'],
@@ -1253,7 +1223,7 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall }, // for those files
+    kit: { N, build, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, print = print, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture } = what); },

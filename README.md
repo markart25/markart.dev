@@ -38,7 +38,7 @@ This file is how the site works and how to change it. [DESIGN.md](DESIGN.md) is 
   - `git log`, `ls -l projects` and `cal` show real dates and commits
   - `wal` changes the wallpaper, `dust <name>` turns the dust into any shape on the site, `plot sin(x)*cos(y)` into a graph and `figlet hello` into words
   - the dust shows what an answer is about, and what a line will show before you press Enter. Point at a name in the answer, or at the thing in the dust, and click either one
-  - `snake` (in the dust, as big as the window), `blackjack` (a port of my `blackjack-rust`, same rules and messages), `fortune` (real lines from the site), `cowsay`
+  - `snake` (in the dust, as big as the window), `blackjack` (a port of my `blackjack-rust`, same rules and messages; you can play it on the table in the dust too), `fortune` (real lines from the site), `cowsay`
   - pipes, `;`, `&&`, quotes, `$USER` and `$(…)` work as in a shell: `fortune | cowsay`, `git log | head -3`
   - Tab completes, ↑/↓ walks the history, Ctrl+R searches it
 - **Wallpapers.** Click the five coloured dots in the bar for the picker. "Copy link" there copies a link that opens the page in the same colours. "Get colours" on [/wallpapers/](https://markart.dev/wallpapers/) turns one into a kitty, Hyprland, CSS or pywal-style JSON file.
@@ -62,7 +62,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | anti-fingerprinting | reads your own browser |
 | glare | glare's Rust as WebAssembly; copy the frame as text or save it as a PNG |
 | mste | is mste itself, to type in; recolours one from its config, and plays a recording |
-| blackjack-rust | plays the dealer's turn, and a recording |
+| blackjack-rust | plays the dealer's turn, and a recording, both on a table in the dust |
 | shellfish | runs any command past its danger rules, and shows what a reply turns into before it is typed |
 | vibe | writes a `vibe …` command |
 | dice-bot | answers the bot's real commands, and the dust throws the same; click it, or shake an Android phone, and it is thrown again |
@@ -101,6 +101,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/logo.js          # and for the M in the bar
 ├── dust/beads.js         # and for /markart-dev/: a bead for every shape there is
 ├── dust/terminal.js      # and for the terminal: snake, and the words of figlet
+├── dust/cards.js         # the blackjack table, and playing on it
 ├── dust/tools.js         # what was made with a tool, going round its logo
 ├── dust/gear.js          # a drone and an ESP32 board, measured in mm
 ├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides

@@ -965,17 +965,24 @@
      by side, and a typo re-asks instead of ending the program. */
   let session = null; // while a game reads the prompt: what takes the next answer (null ends the game)
   const QUIT = Symbol('quit');
+  function answer(v) { // a click instead of Enter
+    input.value = '';
+    line(`> ${v}`, 'dim');
+    session(v);
+    if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true });
+  }
   async function askInt(lines, placeholder) {
     for (;;) {
       lines.forEach((l) => {
-        const n = l.match(/: (\d)$/)?.[1]; // "Hit: 1" can be clicked too
+        const [, text, n] = l.match(/^(.*): (\d)$/) || []; // "Hit: 1" can be clicked too
         if (!n) return line(l);
-        const b = line().appendChild(document.createElement('button'));
+        const b = line().appendChild(document.createElement('button')), part = onTable(text);
         b.type = 'button';
         b.className = 'term-link term-pick';
         b.textContent = l;
+        if (part) shaped(b, 'table', part);
         b.addEventListener('mousedown', (e) => e.preventDefault()); // the prompt keeps the focus, and a phone its keyboard away
-        b.addEventListener('click', () => { input.value = ''; line(`> ${n}`, 'dim'); session(n); if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true }); });
+        b.addEventListener('click', () => answer(n));
       });
       const v = await new Promise((res) => {
         session = res;
@@ -998,24 +1005,29 @@
     ].join('\n'), 'term-pre'), 'table', whose), `cards: ${values.map((v) => (v === 11 ? 'ace' : v ?? 'and one face down')).join(', ')}`);
     deal();
   }
-  // the same cards in dust, once the program has said all it has to say for now
+  // The same game on a table in the dust (dust/cards.js), once the program has said all it has to say for now. It can be
+  // played there as well: `felt` is what lies on it, onTable the part of it that stands for a line of the program
   let felt = null, dealing = 0;
+  const onTable = (text) => ({ Hit: 'shoe', Stand: `you-${(felt?.turn ?? 0) + 1}${felt?.pair ? ' split' : ''}`, 'Double Down': 'bet-1', Split: 'split', 'Keep Playing': 'shoe' })[text];
+  function can(part) { // what a click there does: the same as the line that goes with it, or it moves the bet. Any other part only marks what the program says about it
+    if (Desk.reading) return null; // the table is on that page for something else
+    const named = [...out.querySelectorAll('[data-shape="table"]')].filter((el) => el.dataset.dust.split(' ').includes(part)), b = named.find((el) => el.matches('.term-pick') && el.dataset.dust.split(' ')[0] === part);
+    if (b) return { says: b.textContent.replace(/: \d$/, '').toLowerCase(), line: b, go: () => { b.click(); setTimeout(() => felt.again?.()); } };
+    return felt.bet?.(part) || (named.length && { line: named.pop() });
+  }
   function deal() {
     clearTimeout(dealing);
-    dealing = setTimeout(async () => {
-      let laid;
-      made = { shape: 'table', parts: felt.won || felt.turn, rest: 0.4, draw: () => { laid = Dust.remake('table', { hand: felt }); } };
+    dealing = setTimeout(() => {
+      made = { shape: 'table', draw: () => Dust.remake('table', { hand: felt }) };
       showNow(true);
-      await laid;
-      if (felt) showNow(true); // the new cards light up once they lie there
+      if (Dust.ok) showDust();
     });
   }
+  addEventListener('home', () => { if (felt && Dust.ok) Dust.remake('table', { hand: felt }); }); // blackjack-rust's page lays other cards on it
   async function blackjack() {
     out.textContent = '';
     fetchBlock.forEach((el) => { el.hidden = true; });
-    const had = made;
-    made = { shape: '/blackjack-rust/' }; // until there are cards on the table
-    showNow();
+    const had = made?.shape === 'table' ? null : made;
     let chips = 100;
     try { chips = Number(localStorage.getItem('bj-chips')) || 100; } catch {}
 
@@ -1040,21 +1052,35 @@
       if (hand.total <= 21) return;
       if (hand.aces) { hand.total -= 10; hand.aces -= 1; } else hand.bust = true;
     }
-    const hit = (hand, whose) => { give(hand, deck.pop()); cards(hand.cards, whose); };
+    const lay = () => { felt = { dealer: [], hands: [], bets: [], chips, left: deck.length, can }; deal(); };
+    const hit = (hand, whose) => { give(hand, deck.pop()); felt.left = deck.length; cards(hand.cards, whose); };
     const at21 = (hand) => hand.total === 21 && !!line('21! standing'); // there it stands by itself
 
+    const stacks = [1, 5, 25, 100, 500].map((n) => `chip-${n}`).join(' ');
+    const put = (n) => { input.value = n || ''; felt.bets = n ? [n] : []; deal(); };
+    const betTyped = () => { const n = Number(input.value); if (felt.bet) { felt.bets = n > 0 && n <= chips && n % 1 === 0 ? [n] : []; deal(); } };
+    input.addEventListener('input', betTyped);
+    lay();
     try {
+      let bet = 0, stake = 0; // stake: the bet before it was doubled
       while (chips > 0) {
-        line(`Amount of chips: ${chips}`);
+        shaped(line(`Amount of chips: ${chips}`), 'table', stacks);
         if ((await askInt(['Keep Playing: 1', 'Stop: 2'], '1 keep playing · 2 stop')) !== 1) break;
         if (deck.length < 15) { line('Reshuffling deck...'); deck = fresh(); }
         shuffle(deck);
-        line(`Cards remaining: ${deck.length}`);
-        line(`Amount of chips: ${chips}`);
-        let bet;
+        noLonger('table'); // those cards are in the tray now
+        shaped(line(`Cards remaining: ${deck.length}`), 'table', 'shoe');
+        shaped(line(`Amount of chips: ${chips}`), 'table', stacks);
+        lay();
+        felt.bet = (part) => { // on the table: a chip goes to the bet, the bet comes back, and the shoe deals
+          const n = felt.bets[0] || 0, chip = Number(part.match(/^chip-(\d+)$/)?.[1]);
+          if (chip) return n + chip <= chips && { says: `+${chip}`, go: () => put(n + chip) };
+          return n && { 'bet-1': { says: 'take it back', go: () => put(0) }, shoe: { says: 'deal', go: () => answer(String(n)) } }[part];
+        };
+        if (stake) felt.again = () => put(Math.min(stake, chips)); // whoever plays there goes on with the same bet
         for (;;) {
           bet = await askInt(['Your Bet:'], `your bet (1–${chips})`);
-          if (chips >= bet && bet > 0) break;
+          if (chips >= bet && bet > 0) { stake = bet; break; }
           line(`You do not have the chips to bet ${bet}`);
           line(`You have ${chips} available`);
         }
@@ -1063,8 +1089,8 @@
         for (const hand of [dealer, dealer, you, you]) give(hand, deck.pop());
         const [first, second] = you.cards, dealerNatural = dealer.total === 21;
         let hands = [you], natural = you.total === 21;
-        felt = { dealer: [dealer.cards[0], null], hands: [you.cards] };
         noLonger('table');
+        Object.assign(felt, { dealer: [dealer.cards[0], null], hands: [you.cards], bets: [bet], bet: null, again: null, left: deck.length });
         line('----------'); line('DEALER CARDS');
         cards(felt.dealer, 'dealer');
         line('----------'); line('PLAYER CARDS');
@@ -1073,7 +1099,7 @@
         if (dealerNatural) line('DEALER HAS NATURAL BLACKJACK');
         else {
           for (let firstTurn = true; !at21(you); firstTurn = false) {
-            const canDouble = firstTurn && chips >= bet * 2, canSplit = canDouble && first === second;
+            const canDouble = firstTurn && chips >= bet * 2, canSplit = (felt.pair = canDouble && first === second);
             const play = await choice(canDouble, canSplit);
             if (play === 1) {
               natural = false; // a hit means it is no longer a natural
@@ -1081,16 +1107,17 @@
               if (you.bust) break;
             } else if (play === 3 && canDouble) {
               bet += bet;
+              felt.bets = [bet];
               natural = false;
               hit(you, 'you-1');
               break;
             } else if (play === 4 && canSplit) {
               hands = [newHand(), newHand()];
               hands.forEach((hand) => give(hand, first));
-              felt.hands = hands.map((hand) => hand.cards);
+              Object.assign(felt, { hands: hands.map((hand) => hand.cards), bets: [bet, bet], pair: false });
               for (const [i, hand] of hands.entries()) {
                 if (i) { line('----------'); line('NEXT HAND'); }
-                felt.turn = ['dealer', `you-${i + 1}`]; // the hand that has to wait is dimmer
+                felt.turn = i; // the hand that has to wait is dimmer
                 do { hit(hand, `you-${i + 1}`); } while (!hand.bust && !at21(hand) && (await choice()) === 1);
               }
               felt.turn = null;
@@ -1119,13 +1146,9 @@
           if (hand.total < dealer.total) return ['YOU LOST', -bet];
           return natural && !dealerNatural ? ['YOU WON due to having natural', prize] : ['PUSH', 0];
         };
-        felt.won = []; // whoever won lights up
-        hands.forEach((hand, i) => {
-          const [says, pays] = result(hand);
-          line(says);
-          chips += pays;
-          if (pays) felt.won.push(pays > 0 ? `you-${i + 1}` : 'dealer');
-        });
+        const results = hands.map(result);
+        Object.assign(felt, { says: results.map(([says]) => says), pays: results.map(([, pays]) => pays), pair: false });
+        results.forEach(([says, pays], i) => { shaped(line(says), 'table', `says you-${i + 1}`); chips += pays; });
         deal();
         try { localStorage.setItem('bj-chips', String(chips)); } catch {}
       }
@@ -1134,10 +1157,11 @@
       if (e !== QUIT) throw e;
     } finally {
       session = null;
-      felt = null;
-      clearTimeout(dealing);
-      made = had;
-      showNow(true);
+      felt.can = null; // it can still be looked at
+      input.removeEventListener('input', betTyped);
+      Desk.tip?.();
+      const leave = (now) => { if (session || made?.shape !== 'table') return; clearTimeout(dealing); made = had; showNow(now); };
+      if (chips) leave(true); else setTimeout(leave, 5000); // time to see what the last hand came to
       input.placeholder = 'type help';
       line(`blackjack: you leave with ${chips} chips`, 'dim');
     }
@@ -1481,7 +1505,7 @@
   const inList = (part) => (/^row-\d$/.test(part) ? document.querySelectorAll('.ew a')[part.slice(4)]?.getAttribute('href') : part); // the small ones in `elsewhere` are its pages
   function namesAt(e) {
     const now = said || made;
-    if (!now || typed || game || Desk.reading || !Desk.roomy() || Desk.home?.section !== 'home' || !e.target.matches?.('#dust, html, body, main, .ws')) return [];
+    if (!now || typed || game || session || Desk.reading || !Desk.roomy() || Desk.home?.section !== 'home' || !e.target.matches?.('#dust, html, body, main, .ws')) return [];
     names ||= listNames();
     const part = Dust.under(e.clientX, e.clientY, (name) => names.has(inList(name)));
     if (part == null) return [];

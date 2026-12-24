@@ -41,6 +41,7 @@
       }
       for (const y in now) lines[y].innerHTML = rowHtml(now[y]);
       showTime();
+      host.dispatchEvent(new CustomEvent('cast', { detail: at })); // for a page that shows more of it than the screen
     };
     const showTime = () => {
       bar.value = at;

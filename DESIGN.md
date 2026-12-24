@@ -74,7 +74,7 @@ From a demo:
 - mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
 - learn-linux: the tree grows with the directories you make in its practice shell, and the way to the one you are in is lit
 - shellfish: the animal is out, half in or shut behind its hood, by the risk of the command in the box, or of the badge or example you point at (`data-mood` on the demo, `dust/shellfish.js`)
-- `table`: the hand being played in the terminal's blackjack
+- `table`: the hand being played in the terminal's blackjack, and it can be played there: the shoe, your cards and the chips do what the lines of the program do. On `/blackjack-rust/` it has the dealer's turn, the recorded game, or the rule you point at
 - `snake`: the game being played in the terminal, as it is this moment. Without one (`dust snake`) it plays by itself
 - `figlet`: the words you gave it in the terminal
 - `letter`: what you are writing in contact. Send it and it goes into its envelope and is off

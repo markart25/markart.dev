@@ -136,27 +136,27 @@
                     <td class="yes">Yes</td>
                     <td>Shuffled before every hand; rebuilt when fewer than 15 cards remain</td>
                   </tr>
-                  <tr data-dust="ace king">
-                    <th scope="row">Natural pays 3:2</th>
+                  <tr data-dust="ace king" data-shape="table" data-rule="natural">
+                    <th scope="row" data-dust="three-two">Natural pays 3:2</th>
                     <td class="yes">Yes</td>
                     <td><code>player_chips += bet * 3 / 2</code></td>
                   </tr>
-                  <tr data-dust="ace king">
+                  <tr data-dust="ace king" data-shape="table" data-rule="peek">
                     <th scope="row">Dealer peek for natural</th>
                     <td class="yes">Yes</td>
                     <td>Dealer checks for 21 before the player acts; player hit loop is skipped</td>
                   </tr>
-                  <tr data-dust="ace">
-                    <th scope="row">Dealer hits on soft 17</th>
+                  <tr data-dust="ace" data-shape="table" data-rule="soft">
+                    <th scope="row" data-dust="soft-17">Dealer hits on soft 17</th>
                     <td class="yes">Yes (H17)</td>
                     <td>Loop condition is <code>dealer_total &lt;= 16 || (dealer_total == 17 &amp;&amp; aces &gt;= 1)</code>, so a soft 17 keeps drawing</td>
                   </tr>
-                  <tr>
+                  <tr data-shape="table" data-rule="split">
                     <th scope="row">Split pairs</th>
                     <td class="yes">Yes, once</td>
                     <td>Only on first decision, no re-split</td>
                   </tr>
-                  <tr>
+                  <tr data-shape="table" data-rule="double">
                     <th scope="row">Double down</th>
                     <td class="yes">Yes</td>
                     <td>Only on first decision, if you have the chips</td>
@@ -171,12 +171,12 @@
                     <td class="no">No</td>
                     <td>Not implemented</td>
                   </tr>
-                  <tr>
+                  <tr data-shape="table" data-rule="hit">
                     <th scope="row">21-after-hit counts as natural</th>
                     <td class="no">No</td>
                     <td>Any hit clears the natural flag → pays 1:1</td>
                   </tr>
-                  <tr>
+                  <tr data-dust="chip-1 chip-5 chip-25 chip-100 chip-500" data-shape="table" data-rule="chips">
                     <th scope="row">Chip balances persist</th>
                     <td class="yes">Yes</td>
                     <td>Your row in <code>saves.csv</code> (name, password, chips) is rewritten with the new total on exit</td>
@@ -194,7 +194,7 @@
               stays face-down as a hatched box until the player has finished their hand.
             </p>
 
-            <div class="terminal-mock bj-real" role="img" aria-label="Terminal transcript of a real blackjack-rust session: login, a bet of 50, a hit to 20, and a push against the dealer’s 20.">
+            <div class="terminal-mock bj-real" data-shape="table" data-rule="session" role="img" aria-label="Terminal transcript of a real blackjack-rust session: login, a bet of 50, a hit to 20, and a push against the dealer’s 20.">
               <div class="tm-body"><span class="bj-half"><span class="tm-prompt">$</span> ./target/debug/blackjack
 <span class="tm-dim">    (a large ASCII-art “cli blackjack” banner prints here; cut to save space)</span>
 
@@ -463,14 +463,14 @@ Keep Playing: 1
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=21"></script>
-  <script src="/dust/dust.js?v=23"></script>
+  <script src="/dust/shapes.js?v=22"></script>
+  <script src="/dust/dust.js?v=24"></script>
   <script src="/desk.js?v=47"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
-  <script src="/demos/termplay.js?v=6"></script>
+  <script src="/demos/termplay.js?v=7"></script>
   <script>
     // the terminal on the home page has a port of the game: go there and start it
     document.getElementById('bj-play').addEventListener('click', (e) => {
@@ -483,8 +483,9 @@ Keep Playing: 1
     // the dealer's turn from main.rs, with you as the shoe: an ace is 11 and gets counted, and
     // when the total goes over 21 one of them gives 10 back
     {
-      const fig = document.getElementById('bj-dealer'), rows = fig.querySelector('tbody'), note = fig.querySelector('[data-note]');
-      let hand = [], total = 0, aces = 0, over = false, watch;
+      const D = window.Dust, signal = window.Desk?.page?.signal, big = () => D?.ok && window.Desk?.roomy?.();
+      const fig = document.getElementById('bj-dealer'), cast = document.querySelector('figure.tp'), rows = fig.querySelector('tbody'), note = fig.querySelector('[data-note]');
+      let hand = [], total = 0, aces = 0, over = false;
       const deal = (card) => {
         if (over) { hand = []; total = aces = 0; rows.textContent = ''; }
         hand.push(card);
@@ -500,28 +501,92 @@ Keep Playing: 1
         [card === 11 ? 'A' : card, sum, aces, says || (!over ? '' : total > 21 ? '(bust)' : '(stands)')].forEach((t) => { tr.insertCell().textContent = t; });
         tr.lastChild.classList.toggle('is-quiet', !says);
         note.textContent = over ? 'The next card starts a new hand.' : 'Pick the cards the dealer gets.';
+        table.set(fig, { dealer: [...hand], left: 312 - hand.length, says: says && [says], can: (part) => part === 'shoe' && { says: 'deal a card', go: () => pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11][Math.floor(Math.random() * 13)]) } });
       };
-      // the same hand in dust, until you scroll on
-      const show = async () => {
-        const D = window.Dust;
-        if (!D?.ok || !window.Desk?.roomy?.()) return;
-        D.remake('table', { hand: { dealer: [...hand], hands: [] } });
-        await D.show('table');
-        if (watch) return;
-        watch = new IntersectionObserver((seen) => { if (fig.isConnected && !seen[seen.length - 1].isIntersecting && D.info().scene === 'table') D.show('/blackjack-rust/'); });
-        watch.observe(fig);
-        Desk.page?.signal.addEventListener('abort', () => watch.disconnect());
+
+      // All of it on a table in the dust (dust/cards.js): the dealer's turn while that is in view, the recorded game while
+      // that is, and a rule while you point at it. `table` has what each of the two has lying there now
+      const table = new Map();
+      let who = null, laid = null, wait = 0, rule = null;
+      const lay = (what) => { if (what !== laid) D.remake('table', { hand: (laid = what) }); };
+      const show = (from) => {
+        who = from;
+        if (signal?.aborted) return; // the page has closed: at home there may be a game on the table
+        if (table.has(who)) { lay(table.get(who)); D.show('table'); } else if (D.info().base === 'table') D.show('/blackjack-rust/');
       };
+      function pick(card, b = fig) {
+        deal(card);
+        if (!D?.ok) return;
+        show(fig);
+        D.near(b); // on a phone the dust is far up the page
+      }
       for (const card of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'demo-btn';
         b.textContent = card === 11 ? 'A' : card;
-        b.addEventListener('click', () => { deal(card); show(); });
+        b.addEventListener('click', () => pick(card, b));
         fig.querySelector('.bj-picks').append(b);
       }
       deal(11);
       deal(6); // a soft 17
+
+      // the recording: from which second on what lies on the table, as the program printed it
+      const lies = (dealer, hands, more) => ({ dealer, hands, chips: 1000, bets: [50], left: 308, ...more });
+      const GAME = [
+        [0, lies([], [], { bets: [], left: 312 })],
+        [7.63, lies([], [], { left: 312 })],
+        [8.1, lies([10, null], [[5, 7]])],
+        [9.88, lies([10, null], [[5, 7, 8]], { left: 307 })],
+        [11.66, lies([10, 10], [[5, 7, 8]], { left: 307, says: ['PUSH'], pays: [0] })],
+        [13.44, lies([], [], { bets: [], left: 307 })],
+        [14.87, lies([], [], { left: 307 })],
+        [15.33, lies([4, null], [[3, 2]], { left: 303 })],
+        [17.11, lies([4, null], [[3, 2, 3]], { left: 302 })],
+        [18.89, lies([4, 10, 7], [[3, 2, 3]], { left: 301, says: ['YOU LOST'], pays: [-50] })],
+      ];
+      table.set(cast, GAME[0][1]);
+      cast.addEventListener('cast', ({ detail: t }) => {
+        const now = GAME.filter(([from]) => from <= t).pop()[1];
+        if (now === table.get(cast)) return;
+        table.set(cast, now);
+        if (who === cast) show(cast);
+      });
+
+      // a hand for each rule: what is dealt, and what the code makes of it
+      const small = (dealer, hands, more) => lies(dealer, hands, { chips: 100, bets: [10], ...more });
+      const RULES = {
+        natural: [small([9, null], [[11, 10]]), small([9, 8], [[11, 10]], { says: ['YOU WON with natural'], pays: [15] })],
+        peek: [small([10, null], [[10, 9]]), small([10, 11], [[10, 9]], { says: ['DEALER HAS NATURAL BLACKJACK'], pays: [-10] })],
+        soft: [small([11, null], [[10, 8]]), small([11, 6], [[10, 8]], { says: ['dealer hits on 17'] }), small([11, 6, 4], [[10, 8]], { left: 307, says: ['YOU LOST'], pays: [-10] })],
+        split: [small([6, null], [[8, 8]], { pair: true, lit: ['split'] }), small([6, null], [[8, 10], [8]], { bets: [10, 10], turn: 0, left: 307 }), small([6, null], [[8, 10], [8, 3]], { bets: [10, 10], turn: 1, left: 306 })],
+        double: [small([6, null], [[6, 5]], { lit: ['bet-1'] }), small([6, null], [[6, 5, 9]], { bets: [20], left: 307, lit: ['bet-1', 'you-1'] })],
+        hit: [small([9, null], [[5, 6]]), small([9, null], [[5, 6, 10]], { left: 307 }), small([9, 8], [[5, 6, 10]], { left: 307, says: ['YOU WON'], pays: [10] })],
+        chips: [small([], [], { bets: [], left: 312 })],
+        session: GAME.slice(2, 5).map(([, what]) => ({ ...what })),
+      };
+      for (const steps of Object.values(RULES)) steps[0].still = true;
+      const point = (el) => {
+        if (el === rule || !D?.ok || signal?.aborted) return;
+        rule = el;
+        clearTimeout(wait);
+        if (!el) { if (D.info().base === 'table') show(who); return; }
+        const steps = RULES[el.dataset.rule].slice(Desk.reduceMotion?.matches ? -1 : 0);
+        const next = (i) => { lay(steps[i]); if (steps[i + 1]) wait = setTimeout(next, 1600, i + 1); };
+        next(0);
+      };
+      const article = fig.closest('article');
+      article.addEventListener('pointerover', (e) => point(e.target.closest('article [data-rule]')));
+      article.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') point(null); });
+
+      // the one that has more of it in view. On a phone only what you tapped, until it is out of view
+      const seen = new Map(), watch = D?.ok && new IntersectionObserver((list) => {
+        for (const e of list) seen.set(e.target, e.intersectionRect.height);
+        const [most] = [...seen].sort((a, b) => b[1] - a[1]), now = most[1] > 100 ? most[0] : null;
+        if (now !== who && fig.isConnected && (big() || (who && !seen.get(who)))) show(big() ? now : null);
+      }, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+      if (watch) { watch.observe(fig); watch.observe(cast); }
+      signal?.addEventListener('abort', () => { clearTimeout(wait); if (watch) watch.disconnect(); });
     }
   </script>
   <script src="/demos/os.js?v=6"></script>

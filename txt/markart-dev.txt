@@ -99,8 +99,8 @@ The dust
     in the heatmap’s colours), hyprctl dispatch workspace and a few jokes.
     Tab completes, arrow keys go through history. On a big screen its
     answers are in the dust too: point at a name, or at the thing itself.
-    blackjack deals your cards there, figlet writes your words, and snake
-    has the whole window.
+    blackjack is played at a table there, figlet writes your words, and
+    snake has the whole window.
 
   Tools that point at projects (section 2)
     Click a tool icon (Rust, Python, ESP32…) and it lists every project and
@@ -200,8 +200,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  32       shared JS files
-  ~178 KB  home page JS, gzipped
+  33       shared JS files
+  ~179 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file
