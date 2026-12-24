@@ -260,7 +260,8 @@
   //   fill           as many lines as mock has room for, and not 13: the help just fits on those
   //   pressed(keys)  hears of the keys, and blurred() of the focus going
   //   left()         it was closed, and that is the end of it here. Without it, Enter opens it again
-  function live(mock, { open, fill, pressed, blurred, left, signal }) {
+  //   drawn(ed, closed)  hears of every new screen
+  function live(mock, { open, fill, pressed, blurred, left, drawn, signal }) {
     const body = mock.querySelector('.tm-body'), [title, pane, status, help] = body.children, file = title.lastElementChild, hint = mock.querySelector('.mste-hint');
     const field = Object.assign(make('textarea', 'mste-field'), { autocomplete: 'off', autocapitalize: 'off', spellcheck: false, wrap: 'off', maxLength: 50000 });
     const over = make('div', 'mste-over'), screen = make('div', 'mste-screen'), says = make('span', 'visually-hidden');
@@ -343,6 +344,7 @@
       says.textContent = closed ? 'mste is closed. Enter opens it again' : page ? page.join('\n') : aloud;
       tell();
       mirror();
+      drawn?.(ed, closed);
     }
     function tell() {
       const inside = document.activeElement === field;
@@ -376,6 +378,17 @@
       ed.lastEdit = null;
     }
     const editing = () => !closed && !ed.shown.help && !ed.shown.asking;
+    function click(y, x) { // on line y of the screen, letter x of the text there
+      if (closed) press(['enter']); else if (ed.shown.help) press(['esc']);
+      else if (editing()) {
+        ed.cy = Math.min(ed.lines.length - 1, ed.rowOff + y);
+        ed.cx = Math.max(0, Math.min(ed.lines[ed.cy].length, x));
+        ed.anchor = ed.lastEdit = null;
+        ed.draw();
+        draw();
+      }
+    }
+    function enter() { field.focus({ preventScroll: true }); passing = false; }
     field.addEventListener('input', () => {
       const [was, from, to] = here(), now = field.value;
       if (now === was) return;
@@ -444,10 +457,11 @@
     // as many columns as there is room for, and lines if it fills its place
     function fit() {
       if (!mock.clientHeight) return; // not to be seen just now
-      const probe = make('span', '', '0'.repeat(50)), scale = parseFloat(getComputedStyle(body).fontSize) / parseFloat(getComputedStyle(field).fontSize), high = (el) => el.getBoundingClientRect().height;
+      const probe = make('span', '', '0'.repeat(50)), scale = parseFloat(getComputedStyle(body).fontSize) / parseFloat(getComputedStyle(field).fontSize);
+      const z = mock.getBoundingClientRect().width / mock.offsetWidth, high = (el) => el.getBoundingClientRect().height / z; // z: a very big window is zoomed in, and the rest counts in the page's own pixels
       probe.style.position = 'absolute';
       body.append(probe);
-      const wide = probe.getBoundingClientRect().width / 50;
+      const wide = probe.getBoundingClientRect().width / 50 / z;
       probe.remove();
       cell = wide / scale;
       tall = parseFloat(getComputedStyle(field).lineHeight);
@@ -465,41 +479,94 @@
     document.fonts?.ready.then(() => { if (!end.signal.aborted) fit(); });
     fit();
     draw();
-    return { get ed() { return ed; }, field, press, editing };
+    return { get ed() { return ed; }, field, press, click, enter };
   }
 
   /* ---------- on /mste/ ---------- */
-  // the same file as in the picture there, the same place in it, not saved yet
-  const mock = (window.Desk?.page?.el || document).querySelector('.mste-live'), signal = window.Desk?.page?.signal;
+  // the same file as in the picture there, the same place in it. Its last : was only just typed and isn't saved yet
+  const { Desk = {}, Dust } = window, page = Desk.page?.el || document, mock = page.querySelector('.mste-live'), signal = Desk.page?.signal;
   if (!mock) return;
-  const disk = shelf({ 'hello.py': [...mock.querySelectorAll('.mste-ed-row')].map((r) => r.lastElementChild.textContent).join('\n') }), touch = matchMedia('(pointer: coarse)').matches;
-  let name = '', touched = false, held = 0, waiting = 0;
+  const text = [...mock.querySelectorAll('.mste-ed-row')].map((r) => r.lastElementChild.textContent.trimEnd()), touch = matchMedia('(pointer: coarse)').matches;
+  text[6] = text[6].slice(0, -1);
+  const disk = shelf({ 'hello.py': text.join('\n') });
+  let name = '', held = 0, waiting = 0, mine = null, trying = false;
+
+  /* The dust beside it is the same screen, a little narrower (dust/curses.js) */
+  const COLUMNS = 54;
+  function seen(ed, closed) {
+    const { shown } = ed, screen = { cols: COLUMNS, rows: Array(13).fill(null) }, cut = (line) => upTo(line, COLUMNS - 1), long = (line) => [...line].length;
+    if (closed) { const line = cut(`$ mste ${ed.filename || ''}`); return { ...screen, lines: [line], cursor: [0, long(line)] }; }
+    if (shown.help) return { ...screen, lines: shown.help.map(cut) };
+    const twin = Object.assign(Object.create(Editor.prototype), ed, { size: () => [16, COLUMNS], colOff: 0, status: shown.says });
+    twin.draw();
+    Object.assign(screen, twin.shown, { from: twin.colOff });
+    const [said, at] = shown.asking || [], found = !shown.asking && /^Found "(.*)"$/s.exec(shown.says), [y, x] = screen.cursor;
+    if (shown.asking) Object.assign(screen, { status: cut(shown.says + said), cursor: [14, Math.min(COLUMNS - 1, long(shown.says + said.slice(0, at)))] });
+    if (found) screen.hit = [y, x, x + long(found[1])];
+    return screen;
+  }
+  function show(screen) { Desk.mste.screen = screen; Dust?.settle?.(); }
+  function light(names, ms) { // for a moment
+    clearTimeout(held);
+    held = names ? setTimeout(light, ms) : 0;
+    Dust?.hold?.(names || null);
+  }
+  Desk.mste ||= {};
   const it = live(mock, {
     signal,
     open(was) {
       name = was?.filename || name || 'hello.py';
-      return Object.assign(new Editor(disk, name), was ? {} : { cy: 6, cx: 26, dirty: true, status: '' });
+      const ed = new Editor(disk, name);
+      if (!was) { Object.assign(ed, { cy: 6, cx: text[6].length, status: '' }); ed.insert(':'); ed.lastEdit = null; }
+      return ed;
     },
-    pressed(keys) {
-      touched = true;
-      later();
-      const letter = keys.length === 1 && /^ctrl-([sxzyakuwg])$/.exec(keys[0]); // its two letters in the dust light up for a moment
-      if (!letter || touch) return;
-      window.Dust?.hold?.([`key-${letter[1]}`], 0.72);
-      clearTimeout(held);
-      held = setTimeout(() => window.Dust.hold(null), 650);
+    drawn(ed, closed) { clearTimeout(waiting); trying = false; show(mine = seen(ed, closed)); },
+    pressed(keys) { // its two letters in the dust light up, and so does what was found
+      const letter = keys.length === 1 && /^ctrl-([sxzyakuwg])$/.exec(keys[0]);
+      if (touch) return;
+      if (mine.hit) light(['cursor', 'hit'], 1400); else if (letter) light([`key-${letter[1]}`], 650);
     },
-    blurred() { if (touch) later(); },
   });
-  // the dust beside the page is the same screen, once you have typed something
-  function later() {
-    clearTimeout(waiting);
-    if (touch && document.activeElement === it.field) return; // a phone has its keyboard there: once that is gone
-    waiting = setTimeout(() => {
-      if (!touched || !it.editing()) return;
-      const { ed } = it, { rows, status: line, cursor: [y, x] } = ed.shown, seen = rows.filter(Boolean), gutter = seen[0].n.length, col = x - gutter, from = Math.max(0, col - 57), some = (n) => Math.max(0, Math.min(59, n - from)); // it is 59 letters wide
-      window.Dust?.remake?.('/mste/', { typed: { name: `${ed.filename || '[New File]'}${ed.dirty ? ' [Modified]' : ''}`, first: ed.rowOff + 1, lines: seen.map((r) => [...r.text].slice(from, from + 59).join('')), at: y - 1, col: col - from, says: line, sel: seen.map((r) => r.sel?.map(some)) } });
-    }, 120);
+  // a click in the dust is one in here: in the text, or on a key
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function come() {
+    if (touch) return; // it would open the keyboard
+    it.enter();
+    const { top, bottom } = mock.getBoundingClientRect();
+    if (top < 60 || bottom > innerHeight) mock.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
   }
-  signal?.addEventListener('abort', () => { clearTimeout(waiting); clearTimeout(held); if (held) window.Dust?.hold?.(null); if (touched) window.Dust?.remake?.('/mste/', { typed: null }); });
+  Desk.mste.to = (y, x) => { it.click(y - 1, x - (mine.rows[0]?.n.length || 0) + (mine.from || 0)); come(); };
+  Desk.mste.press = (key) => { it.press([key]); come(); };
+
+  /* The keys in the text do what they say, in the dust: point at one and a copy of your text gets it (data-keys) */
+  let over = null, from = 0;
+  function tryOut(el) {
+    clearTimeout(waiting);
+    if (!el) { if (trying) { trying = false; show(mine); } return; }
+    const { ed: { lines, undos, redos } } = it, keys = el.dataset.keys.split(' ');
+    const ed = Object.assign(Object.create(Editor.prototype), it.ed, { disk: shelf({}), lines: [...lines], undos: [...undos], redos: [...redos], quit: false }), run = ed.run();
+    trying = true;
+    run.next();
+    (function next() {
+      const key = keys.shift(), { done } = run.next(key);
+      show(seen(ed, done));
+      if (keys.length && !done) waiting = setTimeout(next, key.length > 1 ? 700 : 140);
+    })();
+  }
+  const finger = (e) => (e.pointerType ? e.pointerType === 'touch' : matchMedia('(hover: none)').matches);
+  function point(el, wait) {
+    if (el === over) return;
+    over = el;
+    clearTimeout(waiting);
+    waiting = setTimeout(tryOut, wait, el);
+  }
+  for (const by of ['pointerover', 'pointermove']) page.addEventListener(by, (e) => { // it takes a move to begin: the page may only be scrolling along under the pointer
+    const el = e.target.closest('[data-keys]');
+    if (e.pointerType !== 'touch' && el !== over) point(by === 'pointermove' ? el : null, 150);
+  }, { passive: true, signal });
+  page.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') point(null, 150); }, { signal });
+  addEventListener('click', (e) => { if (finger(e)) { const el = e.target.closest?.('[data-keys]'); from = scrollY; point(el === over ? null : el, 0); } }, { signal });
+  addEventListener('scroll', () => { if (touch && over && Math.abs(scrollY - from) > 30) point(null, 0); }, { passive: true, signal });
+
+  signal?.addEventListener('abort', () => { clearTimeout(waiting); if (held) light(null); Desk.mste = null; Dust?.settle?.(); }); // the page was closed
 })();

@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=52">
+  <link rel="stylesheet" href="/style.css?v=53">
   <script src="/theme.js?v=27"></script>
   <style>
     /* only this page. How the editor looks is in style.css */
@@ -101,13 +101,13 @@
 
           <div class="cta-row">
             <a class="btn-primary" href="https://github.com/markart25/mste">View on GitHub</a>
-            <a class="btn-ghost" href="https://aur.archlinux.org/packages/mste">AUR package</a>
+            <a class="btn-ghost" href="https://aur.archlinux.org/packages/mste" data-shape="package">AUR package</a>
           </div>
 
           <ul class="pill-row" aria-label="Tech stack">
             <li><a href="/?tool=python#about" title="Everything here made with Python">Python</a></li>
             <li>curses</li>
-            <li>AUR</li>
+            <li data-shape="package">AUR</li>
             <li>MIT</li>
             <li>775 lines</li>
             <li>0 deps</li>
@@ -144,7 +144,7 @@
               I like nano. It gets out of the way, the keybindings live at the bottom of the
               screen so I never have to remember them, and quitting takes exactly one keypress.
               But nano doesn’t know about my theme — whenever
-              <a href="https://github.com/dylanaraps/pywal">pywal</a> retints my terminal
+              <a href="https://github.com/dylanaraps/pywal" data-shape="pywal16">pywal</a> retints my terminal
               to match my wallpaper, nano stays beige.
             </p>
             <p>
@@ -187,15 +187,15 @@
                 <span class="fb-lbl">Retints with the terminal palette</span><span class="fb-pct">live</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
-              <li data-dust="key-s key-x" style="--fill: 100%;">
+              <li data-dust="key-s key-x" data-keys="ctrl-x" style="--fill: 100%;">
                 <span class="fb-lbl">Save / Save As with unsaved-changes warning</span><span class="fb-pct">solid</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
-              <li data-dust="key-w" style="--fill: 92%;">
+              <li data-dust="key-w found" data-keys="ctrl-w g r e e t enter" style="--fill: 92%;">
                 <span class="fb-lbl">Search from the cursor on (^W)</span><span class="fb-pct">good</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
-              <li data-dust="key-k key-u" style="--fill: 85%;">
+              <li data-dust="key-k key-u" data-keys="ctrl-k ctrl-u" style="--fill: 85%;">
                 <span class="fb-lbl">Cut / paste a line (^K / ^U)</span><span class="fb-pct">line-only</span>
                 <span class="fb-track"><span class="fb-fill"></span></span>
               </li>
@@ -216,43 +216,43 @@
               editor spells out the common ones, and these are the full set shipped today:
             </p>
             <ul class="mste-keys">
-              <li data-dust="key-s">
+              <li data-dust="key-s" data-keys="ctrl-s">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>S</kbd></span>
                 <span>Save</span>
               </li>
-              <li data-dust="status">
+              <li data-dust="status" data-keys="ctrl-o">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>O</kbd></span>
                 <span>Save As</span>
               </li>
-              <li data-dust="key-x">
+              <li data-dust="key-x" data-keys="ctrl-x">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>X</kbd></span>
                 <span>Quit</span>
               </li>
-              <li data-dust="key-z">
+              <li data-dust="key-z" data-keys="ctrl-z">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>Z</kbd></span>
                 <span>Undo</span>
               </li>
-              <li data-dust="key-y">
+              <li data-dust="key-y" data-keys="ctrl-z ctrl-y">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>Y</kbd></span>
                 <span>Redo</span>
               </li>
-              <li data-dust="key-a">
+              <li data-dust="key-a" data-keys="ctrl-a">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>A</kbd></span>
                 <span>Select all</span>
               </li>
-              <li data-dust="key-k">
+              <li data-dust="key-k" data-keys="ctrl-k">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>K</kbd></span>
                 <span>Cut line</span>
               </li>
-              <li data-dust="key-u">
+              <li data-dust="key-u" data-keys="ctrl-k ctrl-u">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>U</kbd></span>
                 <span>Paste line</span>
               </li>
-              <li data-dust="key-w">
+              <li data-dust="key-w found" data-keys="ctrl-w g r e e t enter">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>W</kbd></span>
                 <span>Search (Where Is)</span>
               </li>
-              <li data-dust="key-g">
+              <li data-dust="key-g" data-keys="ctrl-g">
                 <span class="mste-combo"><kbd>Ctrl</kbd><span class="mste-plus">+</span><kbd>G</kbd></span>
                 <span>Help overlay</span>
               </li>
@@ -311,7 +311,7 @@ status_fg = <span data-slot="status_fg">0</span></span>
 <span data-dust="gutter current">gutter_bg = <span data-slot="gutter_bg">-1</span>
 gutter_fg = <span data-slot="gutter_fg">-1</span></span>
 <span data-dust="current">gutter_current = <span data-slot="gutter_current">1</span></span>
-<span class="mste-sel">selection_bg = <span data-slot="selection_bg">6</span>
+<span class="mste-sel" data-keys="ctrl-a">selection_bg = <span data-slot="selection_bg">6</span>
 selection_fg = <span data-slot="selection_fg">0</span></span></code></pre>
             <div class="terminal-mock mste-editor" role="img" aria-label="The end of that file open in mste, drawn with these numbers: a title bar, 14 numbered lines and a status line. While you are at the selection's numbers, all of it is selected.">
               <div class="tm-body">
@@ -353,7 +353,7 @@ selection_fg = <span data-slot="selection_fg">0</span></span></code></pre>
               <p data-os="mobile" hidden>These are terminal programs, so there is nothing to install on this device. Open this page on a computer when you want to try it.</p>
             </div>
             <p>
-              On Arch, it’s in the AUR. Any AUR helper picks it up:
+              On <span data-shape="arch">Arch</span>, it’s in the <span data-shape="package">AUR</span>. Any AUR helper picks it up:
             </p>
 
             <div class="terminal-mock" role="img" aria-label="Terminal mock showing 'yay -S mste' installing the package.">
@@ -406,8 +406,8 @@ mste notes.txt</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=34"></script>
-  <script src="/dust/dust.js?v=38"></script>
+  <script src="/dust/shapes.js?v=35"></script>
+  <script src="/dust/dust.js?v=39"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
@@ -415,7 +415,7 @@ mste notes.txt</code></pre>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/termplay.js?v=7"></script>
   <script src="/demos/os.js?v=6"></script>
-  <script src="/demos/mste.js?v=2"></script>
-  <script src="/demos/mste-config.js?v=3"></script>
+  <script src="/demos/mste.js?v=3"></script>
+  <script src="/demos/mste-config.js?v=4"></script>
 </body>
 </html>

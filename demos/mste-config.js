@@ -9,14 +9,17 @@
   const main = window.Desk?.page?.el || document, slots = [...main.querySelectorAll('[data-slot]')], conf = {};
   if (!slots.length) return;
   const PART = { title_bg: 'title', title_fg: 'title', status_bg: 'status', status_fg: 'status', gutter_bg: 'gutter current', gutter_fg: 'gutter', gutter_current: 'current' }; // in the dust
-  let changed = false;
 
   // where a slot is among the dust's five colours, dark to light (0 to 1). Black, grey and white aren't: null
   const tone = (n) => {
     const ac = window.__wall.colours()?.ac ?? 4, k = n % 8;
     return n < 1 || k === 0 || k === 7 ? null : (k === 1 ? ac : k === 6 ? (ac + 2) % 5 : k - 2) / 4;
   };
-  const dust = () => { if (changed) window.Dust?.remake?.('/mste/', { mste: { title: tone(conf.title_bg), status: tone(conf.status_bg), gutter: tone(conf.gutter_fg), current: tone(conf.gutter_current) } }); };
+  const { Desk = {} } = window;
+  function dust() {
+    (Desk.mste ||= {}).tones = { title: tone(conf.title_bg), status: tone(conf.status_bg), gutter: tone(conf.gutter_fg), current: tone(conf.gutter_current), select: tone(conf.selection_bg) };
+    window.Dust?.settle?.();
+  }
 
   function draw() {
     main.querySelectorAll('.mste-editor').forEach((ed) => {
@@ -36,11 +39,12 @@
     for (let n = -1; n < 16; n++) { const o = new Option('', n); o.label = n < 0 ? '-1, the terminal’s own' : n; o.setAttribute('aria-label', o.label); pick.append(o); } // a label, not text: the copy button takes all the text there is (and a screen reader reads only the aria one)
     pick.value = conf[key];
     el.append(pick); // see-through, over the number
-    pick.addEventListener('change', () => { conf[key] = Number(pick.value); el.firstChild.data = pick.value; changed = true; draw(); dust(); });
+    pick.addEventListener('change', () => { conf[key] = Number(pick.value); el.firstChild.data = pick.value; draw(); dust(); });
   });
   draw();
+  dust();
   main.querySelector('[data-try]').hidden = false; // says that they work
   const signal = window.Desk?.page?.signal;
   document.addEventListener('colours', dust, { signal });
-  signal?.addEventListener('abort', () => { if (changed) window.Dust?.remake?.('/mste/', { mste: null }); }); // the page was closed: the default again
+  signal?.addEventListener('abort', () => { Desk.mste = null; }); // the page was closed: the default again
 })();

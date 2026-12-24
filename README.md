@@ -61,10 +61,10 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 | P vs NP | solves random 3-SAT, and the search can be walked through branch by branch |
 | anti-fingerprinting | reads your own browser, and shows what is left of that with Firefox's resistFingerprinting on |
 | glare | glare's Rust as WebAssembly, and the eye in the dust does the same; copy the frame as text or save it as a PNG |
-| mste | is mste itself, to type in; recolours one from its config, and plays a recording |
+| mste | is mste itself, to type in, and the screen in the dust is the same one; recolours one from its config, and plays a recording |
 | blackjack-rust | plays the dealer's turn, and a recording, both on a table in the dust |
 | shellfish | runs any command past its danger rules, and shows what a reply turns into before it is typed |
-| vibe | writes a `vibe …` command |
+| vibe | writes a `vibe …` command, and the clock in the dust runs it; drag its rim to set the time |
 | dice-bot | answers the bot's real commands, and the dust throws the same; click it, or shake an Android phone, and it is thrown again |
 | labscreen | draws the `--test` pattern on four kinds of panel, and judges a stack; the display in the dust shows both |
 | handheld GPS | has its screen and its button |
@@ -121,6 +121,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/rice.js          # the gallery on /unixporn-dots/ and my picture in it, and what runs in its windows
 ├── dust/folio.js         # my old portfolio on /markfolio/, being built again every day
 ├── dust/time.js          # a clock, and this month's page of the calendar
+├── dust/curses.js        # mste's screen, and vibe's countdown in a clock
 ├── dust/elsewhere.js     # the nine small things under Elsewhere
 ├── dust/drift.js         # the 404, made of sand
 ├── dust/devices.js       # the machines on /devices/, and what is on their screens
@@ -312,7 +313,7 @@ What each commit added and removed is remembered in `tools/stats/lines-cache.jso
 **Copies to keep in step yourself:**
 
 - The hello text on the home page is there twice, in English and in Russian (`.hello-lede-ru` in `index.html`).
-- `demos/vibe-builder.js` knows vibe's options from `build_parser` in `vibe.py`.
+- `demos/vibe-builder.js` knows vibe's options from `build_parser` in `vibe.py`, and what it says once it runs. Its digits, badge and spinner are in `dust/curses.js`.
 - `demos/danger.js` is shellfish's `src/danger.rs` in JavaScript. When the rules change there, change them here and run `node tools/site/danger-check.mjs`. It puts the commands from shellfish's own tests through the port. It looks for shellfish in `~/coding`; otherwise give it the path to `danger.rs`.
 - `demos/mste.js` is the editor in `mste.py` in JavaScript. You type into it on `/mste/`, and it is the editor of the practice shell on `/resources/learn-linux/`. When mste changes, change it here and run `node tools/site/mste-check.mjs`. It plays the same random keys to both and compares every screen (`~/coding/mste/mste.py`, or give it the path).
 - The exercises on `/resources/learn-linux/` are word for word the ones in the guide. `demos/practice.js` knows when each is done, and the lines that do it. The shell they run in, `demos/practice-shell.js`, is a small bash with the tools of its chapters, and `backup.sh` in its home directory is the script from chapter 10. `demos/practice-text.js` is its chapter 06: the tools for text from `head` to `awk`, with all their options. `demos/practice-packages.js` is its chapter 08: `apt`, `dpkg` and `pacman` with one list of packages behind them, and `htop`, `fastfetch` and `cowsay` once you install them. The versions, sizes and descriptions in that list are the ones Arch had in December 2026. `demos/practice-network.js` is chapter 09: a router, a second machine called pi to log in to, `ssh`, `scp`, `rsync`, `ufw` and the rest. pi is the same shell a second time, with a disk of its own. It really asks this site and GitHub's API, with `curl` for example. Nothing else leaves the page: what other sites answer is made up, and says so. `node tools/site/practice-check.mjs` types the lines in `practice-cases.txt` into it and into a real bash with the same files, and compares what both print and which files are left. It needs Linux with a line for you in `/etc/subuid`. `node tools/site/practice-random.mjs` does the same with random scripts, and `node tools/site/practice-jobs.mjs` with the sessions in `practice-jobs.txt`: jobs, signals, `Ctrl+Z` and what `pstree` shows. `node tools/site/practice-tools.mjs` compares the tools for text with the real ones: the lines in `practice-tools.txt`, then as many random calls as you like. `node tools/site/practice-guide.mjs` types every command the guide shows into it, and lists the ones it doesn't know; run it when the guide has changed. The services, the journal and the other processes of its machine are made up.

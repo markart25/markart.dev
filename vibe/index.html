@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=52">
+  <link rel="stylesheet" href="/style.css?v=53">
   <script src="/theme.js?v=27"></script>
   <style>
     /* short commands in the tables never break mid-flag */
@@ -99,7 +99,7 @@
           <p class="meta">Python · curses · Linux · macOS</p>
 
           <p>
-            Keeps your machine awake while Claude Code works. A terminal app that holds a
+            Keeps your machine awake while <span data-shape="claudecode">Claude Code</span> works. A terminal app that holds a
             sleep lock for exactly as long as the work needs it: on a timer, until a time
             of day, until Claude Code is done, until a process exits, or for as long as a
             command runs. It can message your phone when a Claude finishes or needs your
@@ -115,7 +115,7 @@
           <ul class="pill-row" aria-label="Project tags">
             <li><a href="/?tool=python#about" title="Everything here made with Python">Python</a></li>
             <li>curses</li>
-            <li>Linux + macOS</li>
+            <li><span data-shape="linux">Linux</span> + <span data-shape="apple">macOS</span></li>
             <li>standard library only</li>
             <li>~3.6k LOC</li>
             <li>77 tests</li>
@@ -136,8 +136,8 @@
               and guess how long you need.
             </p>
             <p>
-              vibe holds the lock for exactly as long as the work needs it. When vibe stops,
-              the lock goes with it, however vibe stops.
+              <span data-dust="shown">vibe holds the lock for exactly as long as the work needs it.</span> <span data-dust="shown" data-ended>When vibe stops,
+              the lock goes with it, however vibe stops.</span>
             </p>
           </section>
 
@@ -153,17 +153,17 @@
                   </tr>
                 </thead>
                 <tbody data-times>
-                  <tr><th scope="row">Timer</th><td><code>2h</code>, <code>90m</code>, <code>1:30</code></td><td>the time’s up, with a notification 5 minutes before so you can add more</td></tr>
-                  <tr><th scope="row">Until a time</th><td><code>@18:30</code>, <code>6pm</code></td><td>that time of day comes round</td></tr>
-                  <tr><th scope="row">Infinite</th><td><code>inf</code></td><td>you stop it</td></tr>
-                  <tr><th scope="row">Claude</th><td><code>claude</code></td><td>Claude Code is done, or every session has been waiting for you for 10 minutes</td></tr>
-                  <tr><th scope="row">Process</th><td><code>--pid 4242</code>, <code>--pid cargo</code></td><td>that PID exits, or every process with that name</td></tr>
-                  <tr><th scope="row">Wrapped command</th><td><code>-- make build</code></td><td>the command finishes (vibe exits with its exit code)</td></tr>
+                  <tr data-dust="shown"><th scope="row">Timer</th><td><code>2h</code>, <code>90m</code>, <code>1:30</code></td><td>the time’s up, with a notification 5 minutes before so you can add more</td></tr>
+                  <tr data-dust="shown"><th scope="row">Until a time</th><td><code>@18:30</code>, <code>6pm</code></td><td>that time of day comes round</td></tr>
+                  <tr data-dust="shown"><th scope="row">Infinite</th><td><code>inf</code></td><td>you stop it</td></tr>
+                  <tr data-dust="shown"><th scope="row">Claude</th><td><code>claude</code></td><td>Claude Code is done, or every session has been waiting for you for 10 minutes</td></tr>
+                  <tr data-dust="shown"><th scope="row">Process</th><td><code>--pid 4242</code>, <code>--pid cargo</code></td><td>that PID exits, or every process with that name</td></tr>
+                  <tr data-dust="shown"><th scope="row">Wrapped command</th><td><code>-- make build</code></td><td>the command finishes (vibe exits with its exit code)</td></tr>
                 </tbody>
               </table>
             </div>
             <p>
-              Running <code>vibe</code> on its own opens the TUI: a pixel-font countdown, an
+              Running <code>vibe</code> on its own opens the TUI: <span data-dust="count">a pixel-font countdown</span>, an
               animated logo and buttons for all of the above, by keyboard or mouse. It adapts
               to any terminal size, down to a tiny fallback view.
             </p>
@@ -301,9 +301,9 @@ vibe 378118 <span class="vb-gap">  </span>tui <span class="vb-gap">      </span>
               <div class="tm-bar"><span>~</span></div>
               <div class="tm-body"><span class="tm-prompt">$</span> vibe log
 Mon 14 Dec<span class="vb-gap">                </span>                            awake 14m 52s
-<span data-dust="rim-110 rim-111 rim-112"><span class="vb-gap">  </span>21:10 → 21:22  11m 47s  ∞          <span class="vb-gap">           </span>  vibe closed</span>
-<span data-dust="rim-109"><span class="vb-gap">  </span>21:09 → 21:09       3s  Claude Code<span class="vb-gap">           </span>  vibe closed</span>
-<span data-dust="rim-109"><span class="vb-gap">  </span>21:06 → 21:09    3m 4s  Claude Code<span class="vb-gap">           </span>  stopped by you</span></div>
+<span data-dust="shown"><span class="vb-gap">  </span>21:10 → 21:22  11m 47s  ∞          <span class="vb-gap">           </span>  vibe closed</span>
+<span data-dust="shown"><span class="vb-gap">  </span>21:09 → 21:09       3s  Claude Code<span class="vb-gap">           </span>  vibe closed</span>
+<span data-dust="shown"><span class="vb-gap">  </span>21:06 → 21:09    3m 4s  Claude Code<span class="vb-gap">           </span>  stopped by you</span></div>
             </div>
             <p>
               It keeps the last 1,000 sessions in <code>~/.local/state/vibe/history.jsonl</code>;
@@ -318,8 +318,8 @@ Mon 14 Dec<span class="vb-gap">                </span>                          
                 <thead>
                   <tr>
                     <th scope="col"></th>
-                    <th scope="col">Linux</th>
-                    <th scope="col">macOS</th>
+                    <th scope="col" data-shape="linux">Linux</th>
+                    <th scope="col" data-shape="apple">macOS</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -444,14 +444,14 @@ vibe log                <span class="cm"># past sessions</span></code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=34"></script>
-  <script src="/dust/dust.js?v=38"></script>
+  <script src="/dust/shapes.js?v=35"></script>
+  <script src="/dust/dust.js?v=39"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/os.js?v=6"></script>
-  <script src="/demos/vibe-builder.js?v=8"></script>
+  <script src="/demos/vibe-builder.js?v=9"></script>
 </body>
 </html>

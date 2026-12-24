@@ -327,7 +327,7 @@
   const SOLID = { surface: 1, '/tennis/': 2, '/dice-bot/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/', 'month']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/vibe/': 0.93, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, activity: 0.94, '/stats/': 0.94, elsewhere: 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95 };
+  const SIZE = { '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, activity: 0.94, '/stats/': 0.94, elsewhere: 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
   const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
@@ -1133,7 +1133,6 @@
     },
   };
   const PART = {
-    '/vibe/': () => { const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000; return [rz(-(d.getMinutes() + s / 60) / 60 * TAU), rz(-s / 60 * TAU), rz(-(d.getHours() % 12 + d.getMinutes() / 60) / 12 * TAU)]; }, // the clock's hands
     '/glare/': () => { const lid = [1, 0, 0, 0, eye.open, 0, 0, 0, 1]; return [mul(lid, mul(ry(eye.at[0] * 0.62), rx(-eye.at[1] * 0.5))), lid]; }, // it watches the pointer, and blinks
     '/pico-adblocker/': () => [falling(true), falling(false), ledOn() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };

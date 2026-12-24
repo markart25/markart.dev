@@ -30,29 +30,16 @@
   }
   const quote = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
 
-  // how long that is on the clock beside the page: its rim, five minutes at a time, from the hour hand on
-  function rim(secs) {
-    const now = new Date(), from = Math.floor(((now.getHours() % 12) * 60 + now.getMinutes()) / 5), n = Math.min(144, Math.max(1, Math.round(secs / 300)));
-    return Array.from({ length: n }, (_, i) => `rim-${(from + i) % 144}`);
-  }
-  const arc = (secs) => window.Dust?.hold?.(secs ? rim(secs) : null, 0.5);
   function next(h, m) { // when the clock says that next
     const end = new Date();
     end.setHours(h, m, 0, 0);
     if (end <= new Date()) end.setDate(end.getDate() + 1);
     return end;
   }
-  // the times in the table above are shown there too while you point at them
   const until = (text) => { // seconds until @18:30 or 6pm
     const m = text.match(/^@?(\d{1,2})(?::(\d\d))?(am|pm)?$/);
     return m ? (next((m[1] % (m[3] ? 12 : 24)) + (m[3] === 'pm' ? 12 : 0), m[2] || 0) - new Date()) / 1000 : 0;
   };
-  document.querySelector('[data-times]')?.addEventListener('pointerover', (e) => {
-    const row = e.target.closest('tr'), codes = [...row?.cells[1]?.querySelectorAll('code') || []];
-    const code = codes.includes(e.target) ? e.target : codes[0], t = code?.textContent.trim() || '';
-    const long = t === 'inf' ? 12 * 3600 : t === 'claude' ? 600 : /^@|[ap]m$/.test(t) ? until(t) : duration(t);
-    if (typeof long === 'number' && long > 0) (codes.includes(e.target) ? code : row).dataset.dust = rim(long).join(' ');
-  }, true);
   // vibe's ends_at: 18:30, tomorrow 01:10, Fri 09:00
   const at = (secs) => {
     const end = new Date(Date.now() + secs * 1000), day = new Date();
@@ -61,6 +48,22 @@
     day.setDate(day.getDate() + 1);
     return `${end.toDateString() === day.toDateString() ? 'tomorrow' : end.toLocaleDateString('en-GB', { weekday: 'short' })} ${time}`;
   };
+  // vibe's human: 1h 30m, 45s
+  const human = (secs) => { const s = Math.ceil(secs), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return [h && `${h}h`, m && `${m}m`, s % 60 && !h && `${s % 60}s`].filter(Boolean).join(' '); };
+
+  // What vibe does when you run that goes to the clock beside the page (dust/curses.js): from when it keeps the machine
+  // awake, to when (0 if nobody knows), and what it says. Without its TUI there is only what it prints
+  const fold = (text) => text.split(' ').reduce((lines, word) => { if (`${lines.at(-1)} ${word}`.length > 28) lines.push(word); else lines.push(`${lines.pop()} ${word}`); return lines; }, ['']).map((line) => line.trim().slice(0, 40)).filter(Boolean);
+  function session(target, line, quiet) {
+    const from = Date.now(), pid = target.match(/^--pid (.+)/)?.[1], cmd = target.match(/^-- (.+)/)?.[1], long = /^@|\d[ap]m$/.test(target) ? until(target) : duration(target);
+    if (long > 0) { const says = `for ${human(long)} (until ${at(long)})`; return { from, to: from + long * 1000, print: quiet && [...fold(`$ ${line}`), ...fold(`vibe: Staying awake ${says}`)] }; }
+    const says = target === 'inf' ? 'you stop it' : /^claude$/i.test(pid || target) ? 'Claude Code is done' : cmd ? `\`${cmd.length > 40 ? `${cmd.slice(0, 39)}…` : cmd}\` finishes` : pid.includes(',') ? `${pid.split(',').length} processes exit` : /^\d+$/.test(pid) ? `PID ${pid} exits` : `every ${pid} process exits`;
+    return { from, to: target === 'inf' ? Infinity : 0, line: `until ${says}`, print: (quiet || cmd) && [...fold(`$ ${line}`), ...fold(`vibe: Staying awake until ${says}`)] };
+  }
+  const { Desk = {}, Dust } = window, page = Desk.page?.el || document;
+  let mine = null; // what the builder says
+  function show(what) { Desk.vibe.session = what; Dust?.settle?.(); }
+
   // vibe starts one program itself, so what only a shell understands (a && b, a & b, a | b, A=1 cmd) has to go through sh -c
   function wrap(cmd) {
     let q = '', plain = '';
@@ -72,7 +75,7 @@
   }
 
   function build(e) {
-    let lasts = 0; // seconds, when it is known
+    let lasts = 0, target = ''; // seconds, when it is known
     const parts = ['vibe'], problems = [], says = [];
     const add = (say, ...words) => { says.push(say); parts.push(...words); };
     const shown = (k) => !$(k).closest('[data-for]')?.hidden, v = (k) => (shown(k) ? $(k).value.trim() : '');
@@ -80,21 +83,21 @@
     let tail = '';
     if (mode.value === 'timer') {
       const d = duration(v('dur') || '2h');
-      if (typeof d === 'string') problems.push(d); else { lasts = d; add(`stays awake for that long (until ${at(d)} if you start it now), then lets the machine sleep again`, v('dur').replace(/\s+/g, '') || '2h'); }
+      if (typeof d === 'string') problems.push(d); else { lasts = d; target = v('dur') || '2h'; add(`stays awake for that long (until ${at(d)} if you start it now), then lets the machine sleep again`, v('dur').replace(/\s+/g, '') || '2h'); }
     } else if (mode.value === 'clock') {
       const t = v('time');
-      if (!t) problems.push('pick a time of day'); else { const end = next(...t.split(':')); lasts = (end - Date.now()) / 1000; add(`stays awake until ${t} ${end.getDate() === new Date().getDate() ? 'today' : 'tomorrow'}, then lets the machine sleep again`, `@${t}`); }
-    } else if (mode.value === 'claude') add('stays awake until Claude Code is done', 'claude');
-    else if (mode.value === 'inf') add('stays awake until you stop it', 'inf');
+      if (!t) problems.push('pick a time of day'); else { const end = next(...t.split(':')); lasts = (end - Date.now()) / 1000; target = `@${t}`; add(`stays awake until ${t} ${end.getDate() === new Date().getDate() ? 'today' : 'tomorrow'}, then lets the machine sleep again`, `@${t}`); }
+    } else if (mode.value === 'claude') add('stays awake until Claude Code is done', target = 'claude');
+    else if (mode.value === 'inf') add('stays awake until you stop it', target = 'inf');
     else if (mode.value === 'pid') {
       const p = v('pid'), list = p.split(/[,\s]+/).filter(Boolean), pids = list.every((x) => /^\d+$/.test(x)); // make_watcher: several PIDs, or one name
       if (!list.length || p[0] === '-') problems.push('give a process ID or a process name');
       else if (!pids && list.length > 1) problems.push('one process name at a time, or several PIDs');
-      else add(`stays awake until ${/^claude$/i.test(p) ? 'Claude Code is done' : `${list.length > 1 ? `processes ${list.join(', ')} have` : `${pids ? 'process' : 'every process called'} ${p} has`} exited (has to be running when you start vibe)`}`, '--pid', quote(pids ? list.join(',') : p));
+      else add(`stays awake until ${/^claude$/i.test(p) ? 'Claude Code is done' : `${list.length > 1 ? `processes ${list.join(', ')} have` : `${pids ? 'process' : 'every process called'} ${p} has`} exited (has to be running when you start vibe)`}`, '--pid', quote(target = pids ? list.join(',') : p));
     } else if (mode.value === 'cmd') {
       const c = v('cmd');
       const run = wrap(c);
-      if (!c) problems.push('give the command to run'); else if (!run) problems.push('the command isn’t finished'); else { tail = ` -- ${run}`; says.push(`runs the command${run === c ? '' : ', all of it in one shell,'} and stays awake until it finishes`); }
+      if (!c) problems.push('give the command to run'); else if (!run) problems.push('the command isn’t finished'); else { target = tail = ` -- ${run}`; says.push(`runs the command${run === c ? '' : ', all of it in one shell,'} and stays awake until it finishes`); }
     }
     if ($('headless').checked && shown('headless')) add('no TUI: it prints what happens and exits when the session ends', '--headless');
     if ($('screen').value === 'on') add('keeps the screen on too', '--screen');
@@ -116,7 +119,6 @@
       if (!/^https?:\/\/[^\s/]+/.test(v('push'))) problems.push('push needs an http(s) URL'); else add('also sends end and battery alerts to that ntfy topic', '--push', quote(v('push')));
     }
     const ok = !problems.length;
-    if (e) arc(ok ? lasts : 0); // only once you have changed something
     const line = ok ? parts.join(' ') + tail : '…', said = ok ? `This ${says.join('; ')}.` : problems.join(' · ');
     if (line !== out.textContent) out.textContent = ''; // what hasn't changed stays: you may be selecting it
     if (!out.firstChild) line.split(' ').forEach((word, i) => { // a flag stays in one piece at the end of a line
@@ -129,13 +131,52 @@
     note.setAttribute('aria-live', e ? 'polite' : 'off'); // the clock moving on isn't news
     if (said !== note.textContent) note.textContent = said;
     note.classList.toggle('is-bad', !ok);
+    if (ok && (e || !mine)) show(mine = session(mode.value === 'pid' ? `--pid ${target}` : target.trim(), line, $('headless').checked && shown('headless'))); // not every ten seconds: it is running
   }
   host.addEventListener('input', build);
-  host.addEventListener('change', build);
+  host.addEventListener('change', (e) => { build(e); Dust?.near?.(host); }); // on a phone the clock is further up
   $('copy').addEventListener('click', async () => {
     if (!await Desk.copy(out.textContent, $('copy'))) getSelection()?.selectAllChildren(out); // ready to copy by hand
   });
+  // the rim of the clock was turned to a time of day, or, without one, let go
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  Desk.vibe = { until(time) {
+    if (time) { mode.value = 'clock'; $('time').value = time; build(true); return; }
+    const { top, bottom } = host.getBoundingClientRect();
+    if (top < 60 || bottom > innerHeight) host.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+  } };
   build();
-  const signal = window.Desk?.page?.signal, clock = setInterval(() => { if (!document.hidden) build(); }, 10000); // "until 18:30" is from now on
-  signal?.addEventListener('abort', () => clearInterval(clock)); // the page was closed
+  const signal = Desk.page?.signal, clock = setInterval(() => { if (!document.hidden) build(); }, 10000); // "until 18:30" is from now on
+
+  // Point at one of the ways to run it, or at a line of its log, and the clock does that
+  let over = null, waiting = 0, from = 0;
+  const minutes = (t) => { const [h, m] = t.split(':'); return h * 60 + +m; };
+  function example(el) {
+    if (!el) return null;
+    if (el.dataset.ended !== undefined) return { from: 0, to: 1 };
+    const line = el.textContent.trim(), log = line.match(/^(\d\d:\d\d) → (\d\d:\d\d) +(.+?) {2,}(.+?) {2,}(.+)$/);
+    if (!log) return session(line, `vibe ${line}`);
+    const [, a, b, long, what, end] = log, first = Math.floor(minutes(a) / 5);
+    return { from: 0, to: 0, print: ['$ vibe log', `${a} → ${b}  ${long}`, what, end], arc: [first % 144, Math.ceil(minutes(b) / 5) - first || 1] };
+  }
+  const exampleAt = (t) => t.closest('[data-ended], .vb-log [data-dust]') || t.closest('[data-times] code') || t.closest('[data-times] tr')?.querySelector('code');
+  function point(el, wait) {
+    if (el === over) return;
+    over = el;
+    clearTimeout(waiting);
+    waiting = setTimeout(() => show(example(el) || mine), wait);
+  }
+  for (const by of ['pointerover', 'pointermove']) page.addEventListener(by, (e) => { // it takes a move to begin: the page may only be scrolling along under the pointer
+    const el = exampleAt(e.target);
+    if (e.pointerType !== 'touch' && el !== over) point(by === 'pointermove' ? el : null, 130);
+  }, { passive: true, signal });
+  page.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') point(null, 130); }, { signal });
+  addEventListener('click', (e) => { // a finger taps it, and the same tap again, one elsewhere or a scroll lets go
+    if (e.pointerType ? e.pointerType !== 'touch' : !matchMedia('(hover: none)').matches) return;
+    const el = e.target.closest ? exampleAt(e.target) : null;
+    from = scrollY;
+    point(el === over ? null : el, 0);
+  }, { signal });
+  addEventListener('scroll', () => { if (over && !Desk.roomy?.() && Math.abs(scrollY - from) > 30) point(null, 0); }, { passive: true, signal });
+  signal?.addEventListener('abort', () => { clearInterval(clock); clearTimeout(waiting); Desk.vibe = null; Dust?.settle?.(); }); // the page was closed
 })();

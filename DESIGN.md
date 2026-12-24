@@ -82,7 +82,8 @@ From a demo:
 - Shannon: the funnel ends as narrow as the text you typed got
 - anti-fingerprinting: two ridges for each of your browser's answers, with breaks that come from it. An answer that everyone gives closes its two (`dust/print.js`)
 - scaling laws: point at the demo and every model goes up by its weights, with a ring round the smallest. Click one and the slider goes to where it is the smallest (`dust/scaling.js`)
-- mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
+- mste: the editor on the page as it is at this moment: what you type, select or find, its prompts and its help, in the colours you set. Click in its text and the cursor goes there, click a key in its help bar and it is pressed. A key you point at in the text is pressed on a copy, in the dust only (`data-keys`, `dust/curses.js`)
+- vibe: what vibe shows with the command you put together, inside a clock that tells the right time. Its rim is lit for as long as the machine stays awake, and dragging it sets the time. A way to run vibe, or a line of its log, shows there while you point at it (`dust/curses.js`)
 - labscreen: the colour test and the stack you put together are on its display while you are at them
 - learn-linux: the tree is the disk of its practice shell, with the way to where you are lit and under it what is in there: a ring for a directory, a bead for a file. What you type or point at in the terminal lights up. A click on a part types the command for it, or its name into the line you have begun
 - handheld-gps: the display says what the one on the page says, in the same colour, and its button is that button too. Without a fix there is no pin

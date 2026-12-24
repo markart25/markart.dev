@@ -206,11 +206,9 @@ window.DustShapes = (() => {
     const list = Array.from({ length: n }, () => { const [x, z] = at(); return [(Math.floor(x * 40) + 0.5) / 40, between(bottom, top), (Math.floor(z * 40) + 0.5) / 40, between(0.05, 0.11), colour()]; });
     return () => { const [x, y, z, long, c] = oneOf(list), k = rnd(); dot(x + fuzz() * 0.006, y + k * long, z + fuzz() * 0.006, c, 1.3 - k * 0.8, 0.15, group); };
   }
-  // the edge of a window, w by h and d deep
-  const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
   /* ---------- the wallpaper behind the words, bright parts nearer than dark ones. As a picture it is in picture.js ---------- */
-  let wall = null, land = null, days = [], shelf = [], doing = [], tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, mste = null, typed = null, graph = null, folders = null, picture = null, said = null, screen = null;
+  let wall = null, land = null, days = [], shelf = [], doing = [], tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, graph = null, folders = null, picture = null, said = null, screen = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // It fills the window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim, z, clear) {
@@ -312,95 +310,6 @@ window.DustShapes = (() => {
         [44, () => { piece = named('hi'); say(); }],
         [52, relief(0.85, -0.6, { ...f, h: hi.h })],
       ], 0.06, true);
-    },
-    '/mste/'() {
-      // the real screen: title, numbered lines, status, help bar (draw() in mste.py),
-      // with the piece of blackjack-rust that is open in projects/mste.png, or what is typed on its page
-      const src = [
-        'fn get_user_first_choice(first: i32, second: i32) -> i32 {',
-        '    if first == second{',
-        '        println!("Hit: 1\\nStand: 2\\nDouble Down: 3\\nSplit: 4");',
-        '    }',
-        '    else {',
-        '        println!("Hit: 1\\nStand: 2\\nDouble Down: 3");',
-        '    }',
-        '    let mut input = String::new();',
-        '    io::stdin()',
-        '        .read_line(&mut input)',
-        '        .expect("Failed to read line");',
-        '',
-        '    let choice: i32 = input.trim().parse()',
-        '    choice',
-        '}',
-      ];
-      const KEYS = '^S Save  ^X Quit  ^Z Undo  ^Y Redo  ^A SelAll  ^K Cut  ^U Paste  ^W Search  ^G Help';
-      const { name, first, lines, at, col, says, sel = [] } = typed || { name: 'src/main.rs', first: 129, lines: src, at: 13, col: 10, says: 'Ln 142, Col 11' }; // at and col: where the cursor is
-      const { title = 0.95, status = 0.95, gutter = 0.2, current = 1 } = mste || {}; // from the config on its page. null: no colour of its own
-      const W = 1000, H = 660, row = H / 18, cell = W / 63, small = W / (KEYS.length + 1);
-      const p = ink(1.76, 1.76 * H / W, (g) => {
-        const say = (t, x, r, c, b, step = cell, weight = 700) => mono(g, t, x, (r + 0.54) * row, step / 0.6, c, b, weight);
-        const bar = (r, words, c) => {
-          g.fillStyle = tint(c, 0.17); if (c !== null) for (let x = 0; x < W; x += 3) g.fillRect(x, r * row + 2, 1, row - 4); // faint, with the words bright on it: as holes they fill up with glow
-          words.forEach(([t, x]) => say(t, x * cell, r, (c ?? 0.45) + 0.05, 1.4, cell, 800));
-        };
-        bar(0, [['mste 0.4.0', 1], [`File: ${name}`, 27]], title);
-        lines.forEach((t, i) => {
-          if (sel[i]) { g.fillStyle = tint(0.7, 0.45); for (let x = Math.ceil((4 + sel[i][0]) * cell); x < (4 + sel[i][1]) * cell; x += 3) g.fillRect(x, (i + 1) * row + 2, 1, row - 4); }
-          say(first + i, (3 - `${first + i}`.length) * cell, i + 1, (i === at ? current : gutter) ?? 0.2, i === at ? 1.2 : 0.45);
-          say(t, 4 * cell, i + 1, 0.5, 0.95);
-        });
-        g.fillStyle = tint(1, 1.2); g.fillRect((4 + col) * cell, (at + 1) * row + 3, cell, row - 6);
-        bar(16, [[says, 0.5]], status);
-        KEYS.split('  ').forEach((k) => { const x = KEYS.indexOf(k) * small; say(k.slice(0, 2), x, 17, 1, 1.4, small, 800); say(k.slice(3), x + 3 * small, 17, 0.5, 0.95, small); });
-      }, W);
-      const part = (x, r) => (r === 0 ? 'title' : r === 16 ? 'status' : r < 16 ? (x < 3.5 * cell ? (r === at + 1 ? 'current' : 'gutter') : 'text') : `key-${KEYS[KEYS.lastIndexOf('^', x / small) + 1].toLowerCase()}`);
-      return build([
-        [80, () => {
-          const [x, y, t, b] = p();
-          piece = named(part((x / 1.76 + 0.5) * W, Math.min(17, Math.floor((0.5 - y / (1.76 * H / W)) * 18))));
-          dot(x, y, 0.06 + fuzz() * 0.01, t, b * 1.25, 0.1);
-        }],
-        [13, pane(1.88, 1.28, 0.12, 0.6)],
-        [5, () => dot(between(-0.94, 0.94), between(-0.64, 0.64), -0.12, 0.1, 0.2)],
-      ], undefined, true);
-    },
-    '/vibe/'() {
-      const hand = (l, w, g, t) => () => {
-          const y = between(-0.1, l);
-          dot(fuzz() * w * (1 - (y / l) * 0.6), y, 0.06 + fuzz() * 0.02, t, 1.5, 0.3, g);
-        };
-      return build([
-        [30, () => {
-          const a = rnd() * TAU,
-            b = rnd() * TAU,
-            r = 0.055;
-          dot(
-            Math.cos(a) * (0.86 + Math.cos(b) * r),
-            Math.sin(a) * (0.86 + Math.cos(b) * r),
-            Math.sin(b) * r,
-            0.2 + 0.6 * (Math.sin(a) * 0.5 + 0.5),
-            0.9,
-            0.1,
-          );
-        }],
-        [13, () => {
-          const k = (rnd() * 60) | 0,
-            a = (k / 60) * TAU,
-            m = k % 5 === 0,
-            r = between(m ? 0.64 : 0.72, 0.77);
-          dot(Math.sin(a) * r + fuzz() * (m ? 0.014 : 0.004), Math.cos(a) * r + fuzz() * (m ? 0.014 : 0.004), fuzz() * 0.02, m ? 1 : 0.5, 1.2, m ? 0.3 : 0.05);
-        }],
-        [12, () => { const r = Math.sqrt(rnd()) * 0.8; dot(...circle(r), -0.08, 0.1 + r * 0.3, 0.28); }],
-        [9, hand(0.42, 0.03, 7, 0.75)],
-        [10, hand(0.64, 0.024, 1, 0.9)],
-        [5, hand(0.74, 0.008, 2, 1)],
-        [9, () => {
-          const k = (rnd() * 144) | 0, a = (k + between(0.06, 0.94)) / 144 * TAU, r = between(0.95, 1.0);
-          piece = named(`rim-${k}`);
-          dot(Math.sin(a) * r, Math.cos(a) * r, fuzz() * 0.03, 1, 0.42, 0.12);
-        }],
-        [6, () => dot(...circle(between(1.04, 1.3)), fuzz() * 0.12, rnd(), 0.45, 0.1)],
-      ]);
     },
     '/dice-bot/'() {
       const s = 0.56, middle = [[0, 0]], corners = [[-1, -1], [1, 1]], others = [[-1, 1], [1, -1]], sides = [[-1, 0], [1, 0]];
@@ -661,6 +570,7 @@ window.DustShapes = (() => {
     skills: ['/resources/agent-debate/', '/resources/prompt-expander/'],
     rice: ['/unixporn-dots/', 'cmatrix', 'asciiquarium', 'pipes'],
     folio: ['/markfolio/'],
+    curses: ['/mste/', '/vibe/'],
   };
   const fileOf = new Map(Object.entries(MORE).flatMap(([file, names]) => names.map((name) => [name, file])));
 
@@ -694,7 +604,7 @@ window.DustShapes = (() => {
     kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), tree: () => tree, masses: () => masses, sun, land: () => land, doing: () => doing, debate: () => debate, prompt: () => prompt, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];

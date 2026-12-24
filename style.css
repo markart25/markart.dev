@@ -510,7 +510,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .mste-live .mste-ed-title { overflow: hidden; white-space: nowrap; }
 .mste-live .mste-ed-status { white-space: pre; overflow: hidden; }
 .mste-over { position: absolute; top: 1.5em; right: var(--pad); left: calc(var(--pad) + var(--gutter, 2ch)); height: calc(var(--lines, 13) * 1.5em); overflow: hidden; }
-.mste-field { display: block; width: calc(100% / var(--k, 1)); height: calc(100% / var(--k, 1)); padding: 0; border: 0; outline: 0; overflow: hidden; opacity: 0; resize: none; white-space: pre; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+.mste-field { display: block; width: calc(100% / var(--k, 1)); height: calc(100% / var(--k, 1)); padding: 0; border: 0 solid; border-right-width: 2ch; outline: 0; overflow: hidden; opacity: 0; resize: none; white-space: pre; transform: scale(var(--k, 1)); transform-origin: 0 0; }
 .mste-screen { position: absolute; inset: 0; visibility: hidden; padding: 0 var(--pad); white-space: pre-wrap; }
 .is-covered :is(.mste-ed-title, .mste-ed-pane, .mste-ed-status, .mste-ed-help) { visibility: hidden; }
 .is-covered .mste-screen { visibility: visible; }
