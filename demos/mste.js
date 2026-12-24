@@ -395,7 +395,7 @@
   let passing = false; // Tab brought you here and nothing was typed yet: another Tab goes on
   field.addEventListener('keydown', (e) => {
     if (e.isComposing || e.keyCode === 229) return;
-    const ctrl = e.ctrlKey && !e.altKey && !e.metaKey, letter = ctrl && !e.shiftKey && /^[azyxsokuwg]$/i.test(e.key) && `ctrl-${e.key.toLowerCase()}`, key = letter || (!e.ctrlKey && !e.altKey && !e.metaKey && NAMES[e.key]);
+    const ctrl = e.ctrlKey && !e.altKey && !e.metaKey, at = window.Desk?.keyOf(e) ?? e.key, letter = ctrl && !e.shiftKey && /^[azyxsokuwg]$/i.test(at) && `ctrl-${at.toLowerCase()}`, key = letter || (!e.ctrlKey && !e.altKey && !e.metaKey && NAMES[e.key]);
     arm(ctrl);
     if (key === 'tab' && (e.shiftKey || passing || closed)) return;
     if (key === 'esc' && (closed || (editing() && !ed.anchor))) { e.stopPropagation(); field.blur(); return; }

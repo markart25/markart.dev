@@ -50,7 +50,8 @@
     const row = (tag, cells) => el('tr', null, ...cells.map((c) => el(tag, null, c)));
     const table = el('table', null, el('thead', null, row('th', head)), el('tbody', null, ...rows.map((r) => row('td', r))));
     table.querySelectorAll('th').forEach((th) => { th.scope = 'col'; });
-    host.after(el('details', 'chart-table', el('summary', null, 'show the numbers'), table));
+    const what = host.getAttribute('aria-label').split(/[.:]/)[0].toLowerCase(); // there are four of them
+    host.after(el('details', 'chart-table', el('summary', null, 'show the numbers', el('span', 'visually-hidden', ` for ${what}`)), table));
   }
 
   // a round number at or above max, for the top gridline

@@ -116,7 +116,7 @@ html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
 .desk.no-dust:is(.reading, :has(> body:not(.home))) { --fade: var(--thin) 36%, var(--thick) 52%; }
 .no-dust body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--fade)), var(--picture, none) center / cover; }
 html:is(.no-dust, :not(.js)) .for-dust { display: none; } /* what speaks of it, or needs it */
-html:not(.js) :is(#dust, .bar button, [data-launch], .doc-foot > span:last-child, .demo-head ~ *, .demo-head > span + span) { display: none; } /* they do nothing without it: of a demo there is one line, that says so */
+html:not(.js) :is(#dust, .for-js, .bar button, [data-launch], .doc-foot > span:last-child, .demo-head ~ *, .demo-head > span + span) { display: none; } /* they do nothing without it: of a demo there is one line, that says so */
 html:not(.js) .demo-head { padding-bottom: 0.8rem; }
 html:not(.js) .demo-head::after { content: "needs JavaScript"; color: var(--warn); }
 

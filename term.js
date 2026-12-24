@@ -152,6 +152,7 @@
   // the letters of the options: -l -a and -la are both "la". Which ones a command knows is in OPTIONS
   const letters = (args) => args.filter((a) => /^-\w/.test(a)).join('');
 
+  let before = null; // where cd went last: you are back at ~ by the time you can type cd -
   const COMMANDS = {
     help(args) {
       const name = args[0]?.toLowerCase(), rows = [
@@ -187,11 +188,12 @@
     },
     cd(args) {
       if (args[0] === '/') return line('cd: permission denied: /', 'err');
+      if (args[0] === '-') return before ? COMMANDS.cd([before]) : line('cd: no such entry in dir stack', 'err');
       const raw = bare(args[0] || '~'), to = WORKSPACES.find((w) => w.startsWith(raw)); // cd pro is projects, not prompt-expander
       if (raw === '' || raw === 'home') return Desk.home.section === 'home' ? null : Desk.goWorkspace('home'); // here already: the prompt keeps the keys
-      if (to) return Desk.goWorkspace(to);
+      if (to) { before = to; return Desk.goWorkspace(to); }
       const f = findFile(raw);
-      if (f) return openPage(f);
+      if (f) { before = f.slug; return openPage(f); }
       line(`cd: no such file or directory: ${args[0]}`, 'err');
     },
     open(args, piped, name = 'open') {
@@ -339,11 +341,19 @@
   COMMANDS.dir = COMMANDS.ls;
   COMMANDS.less = COMMANDS.bat = COMMANDS.cat;
   const say = (lines) => lines.forEach((l) => { const f = everything.find((x) => x.slug === l); if (f) links([f]); else line(l); });
+  // head mste is cat mste | head
+  function ofFiles(c, args) {
+    const names = args.filter((a) => !/^(-.*|\d+)$/.test(a)), was = piping;
+    return names.length && runSteps(`cat ${names.join(' ')} | ${c} ${args.filter((a) => !names.includes(a)).join(' ')}`).then((r) => { piping = was; return r; });
+  }
   for (const [c, cut] of [['head', (l, n) => l.slice(0, n)], ['tail', (l, n) => l.slice(Math.max(0, l.length - n))]]) {
-    COMMANDS[c] = (args, piped) => (piped == null ? line(`usage: git log | ${c} -3`, 'dim') : piped && say(cut(piped.split('\n'), Number(args.join(' ').match(/\d+/)?.[0] ?? 10))));
+    COMMANDS[c] = (args, piped) => {
+      if (piped == null) return ofFiles(c, args) || line(`usage: git log | ${c} -3`, 'dim');
+      return piped && say(cut(piped.split('\n'), Number(args.join(' ').match(/\d+/)?.[0] ?? 10)));
+    };
   }
   COMMANDS.wc = (args, piped) => {
-    if (piped == null) return line('usage: ls projects | wc -l', 'dim');
+    if (piped == null) return ofFiles('wc', args) || line('usage: ls projects | wc -l', 'dim');
     const text = piped && `${piped}\n`, n = { l: text.split('\n').length - 1, w: text.split(/\s+/).filter(Boolean).length, c: new Blob([text]).size };
     line((letters(args).match(/[lwc]/g) || ['l', 'w', 'c']).map((k) => n[k]).join('  '));
   };
@@ -735,7 +745,7 @@
       key(e) {
         if (e.ctrlKey && (e.key === 'c' || e.key === 'l')) { e.preventDefault(); if (e.key === 'c') quit(); return; }
         if (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
-        const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        const by = Desk.keyOf(e), k = by.length === 1 ? by.toLowerCase() : by;
         e.preventDefault();
         e.stopPropagation();
         if (k === 'q' || k === 'Escape') quit();
@@ -1280,7 +1290,7 @@
     if (!Desk.roomy()) input.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   addEventListener('keydown', (e) => {
-    if (e.key !== 't' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (Desk.keyOf(e) !== 't' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     if (Desk.reading || Desk.overlayOpen()) return;
     e.preventDefault();

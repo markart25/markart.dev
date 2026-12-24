@@ -93,7 +93,7 @@ function initLightbox(root) {
           const b = [...box.querySelectorAll('img[tabindex="0"], button')].filter((x) => x.getClientRects().length);
           b[(b.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
         }
-        const by = { ArrowLeft: -1, ArrowRight: 1, h: -1, l: 1 }[e.key];
+        const by = { ArrowLeft: -1, ArrowRight: 1, h: -1, l: 1 }[Desk.keyOf(e)];
         if (by && all.length > 1 && !box.classList.contains('real') && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); step(by); } // at real size the arrows move around the picture
         if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); }
       }, true);
@@ -153,7 +153,7 @@ function initKonami() {
   const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
   let i = 0;
   document.addEventListener('keydown', (e) => {
-    const k = e.key?.length === 1 ? e.key.toLowerCase() : e.key; // picking a filled-in address sends one without a key
+    const key = window.Desk?.keyOf(e) ?? e.key, k = key?.length === 1 ? key.toLowerCase() : key; // picking a filled-in address sends one without a key
     if (k === seq[i]) {
       i++;
       if (i === seq.length) { triggerKonami(); i = 0; }

@@ -1130,7 +1130,7 @@
       input.addEventListener('input', () => { sel = 0; renderLauncher(); });
       for (const ev of ['mousedown', 'mouseup']) launcher.addEventListener(ev, (e) => { if (e.target !== input) e.preventDefault(); }); // the box keeps the keys, and a middle click pastes nothing into it
       input.addEventListener('keydown', (e) => {
-        const down = e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey) || (e.ctrlKey && /^[nj]$/.test(e.key)), up = /^(ArrowUp|Tab)$/.test(e.key) || (e.ctrlKey && (e.key === 'p' || (e.key === 'k' && sel)));
+        const key = keyOf(e), down = key === 'ArrowDown' || (key === 'Tab' && !e.shiftKey) || (e.ctrlKey && /^[nj]$/.test(key)), up = /^(ArrowUp|Tab)$/.test(key) || (e.ctrlKey && (key === 'p' || (key === 'k' && sel)));
         if (down || up) { e.preventDefault(); sel = (sel + (down ? 1 : -1) + shown.length) % (shown.length || 1); mark(); }
         else if (e.key === 'Enter') { e.preventDefault(); if (shown[sel]) run(shown[sel], e); }
       });
@@ -1223,7 +1223,7 @@
       grid.addEventListener('keydown', (e) => {
         const i = tiles.indexOf(document.activeElement), row = (b) => b.offsetTop;
         const cols = tiles.filter((b) => row(b) === row(tiles[0])).length;
-        const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, l: 1, h: -1, j: cols, k: -cols }[e.key];
+        const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, l: 1, h: -1, j: cols, k: -cols }[keyOf(e)];
         if (i < 0 || !step || e.ctrlKey || e.metaKey) return;
         e.preventDefault();
         const to = tiles[Math.min(tiles.length - 1, Math.max(0, i + step))];
@@ -1257,37 +1257,44 @@
   /* ------------------------------------------------------------------
      Keys that work everywhere
      ------------------------------------------------------------------ */
+  // the key as the shortcuts mean it: where another alphabet is switched on, the one in the same place (й is q, . is /)
+  function keyOf({ key, code = '', shiftKey }) {
+    if (key?.length !== 1 || (key < '\x7f' && !(code === 'Slash' && /[.,]/.test(key)))) return key;
+    const there = { Slash: '/?', BracketLeft: '[{', BracketRight: ']}' }[code] || (/^Key[A-Z]$/.test(code) && code[3].toLowerCase() + code[3]);
+    return there ? there[+shiftKey] : key;
+  }
   let lastG = -1e3; // when g was pressed: it waits a second for the next key
   document.addEventListener('keydown', (e) => {
+    const key = keyOf(e);
     // an open pop-up dialog (the colour export on /wallpapers) owns the keyboard:
     // its Esc closes just the dialog, and no shortcut reaches the page behind it
     if (document.querySelector('dialog[open]')) return;
     const lb = document.querySelector('.lightbox.visible');
     if (lb) {
       // the lightbox handles Esc itself; q closes it too, nothing else gets through
-      if (e.key === 'q' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); lb.querySelector('.lb-close')?.click(); }
+      if (key === 'q' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); lb.querySelector('.lb-close')?.click(); }
       return;
     }
     let ov = openOverlayEl();
     const plainKey = !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target);
-    if (ov === launcher && plainKey && e.target === body && !/^(Escape|Tab)$/.test(e.key)) { input.focus(); return; } // the search is open but its box lost the keys (Firefox, when a result's own tab closes)
-    // Ctrl+K works from inside a text box too, and with a Russian layout; / there is just a slash
-    if (((e.key === 'k' || (e.code === 'KeyK' && e.key > '~')) && (e.ctrlKey || e.metaKey) && !e.altKey) || (e.key === '/' && plainKey)) {
+    if (ov === launcher && plainKey && e.target === body && !/^(Escape|Tab)$/.test(key)) { input.focus(); return; } // the search is open but its box lost the keys (Firefox, when a result's own tab closes)
+    // Ctrl+K works from inside a text box too; / there is just a slash
+    if ((key === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey) || (key === '/' && plainKey)) {
       e.preventDefault();
       if (ov !== launcher) openLauncher();
       return;
     }
     // the keys on the sheet work while you read it: it closes and they do what it says
-    if (ov === keys && plainKey && /^[1-7jktwWdfgGpn{}]$/.test(e.key)) {
+    if (ov === keys && plainKey && /^[1-7jktwWdfgGpn{}]$/.test(key)) {
       if (typing(lastFocus)) lastFocus = null; // or the letter lands in there
       closeOverlay(ov);
       ov = null;
     }
     if (ov) {
-      if (e.key === 'Escape' || (plainKey && (e.key === 'q' || (ov === keys && e.key === '?')))) { e.preventDefault(); closeOverlay(ov); }
-      else if (ov === walls && plainKey && e.key === 'w') { e.preventDefault(); window.__wall.reroll(); }
-      else if (ov === walls && plainKey && e.key === 'c') { e.preventDefault(); copyWallLink(); }
-      else if (e.key === 'Tab' && !e.defaultPrevented) { // stays among its own buttons
+      if (key === 'Escape' || (plainKey && (key === 'q' || (ov === keys && key === '?')))) { e.preventDefault(); closeOverlay(ov); }
+      else if (ov === walls && plainKey && key === 'w') { e.preventDefault(); window.__wall.reroll(); }
+      else if (ov === walls && plainKey && key === 'c') { e.preventDefault(); copyWallLink(); }
+      else if (key === 'Tab' && !e.defaultPrevented) { // stays among its own buttons
         e.preventDefault();
         const all = [...ov.querySelectorAll('a[href], button, input, [tabindex="0"]')].filter((b) => b.offsetWidth);
         all[(all.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
@@ -1295,33 +1302,33 @@
       return;
     }
 
-    if (e.key === 'Escape' && !alone && typing(e.target) && !e.defaultPrevented && !e.isComposing) { e.target.blur(); return; } // out of the box: the keys are the page's again
+    if (key === 'Escape' && !alone && typing(e.target) && !e.defaultPrevented && !e.isComposing) { e.target.blur(); return; } // out of the box: the keys are the page's again
     if (!plainKey || e.defaultPrevented) return;
     // nothing has the keys (you clicked the dust, or f hid what had them): they are for the page
-    if (page && roomy() && e.target === body && /^( |Arrow|Page|Home|End)/.test(e.key)) page.el.querySelector('.win-scroll')?.focus({ preventScroll: true });
-    if (e.key === '?') { e.preventDefault(); openKeys(); return; }
-    if (e.key === 'W') { e.preventDefault(); openWallpapers(); return; }
-    if (e.key === 'w') { window.__wall?.reroll(); return; }
-    if (root.classList.contains('bare') && (e.key === 'Escape' || e.key === 'q')) { bare(false); return; }
-    if (page && (e.key === 'q' || e.key === 'Escape')) { e.preventDefault(); closePage(); return; }
+    if (page && roomy() && e.target === body && /^( |Arrow|Page|Home|End)/.test(key)) page.el.querySelector('.win-scroll')?.focus({ preventScroll: true });
+    if (key === '?') { e.preventDefault(); openKeys(); return; }
+    if (key === 'W') { e.preventDefault(); openWallpapers(); return; }
+    if (key === 'w') { window.__wall?.reroll(); return; }
+    if (root.classList.contains('bare') && (key === 'Escape' || key === 'q')) { bare(false); return; }
+    if (page && (key === 'q' || key === 'Escape')) { e.preventDefault(); closePage(); return; }
 
     if (performance.now() - lastG < 1000) {
       lastG = -1e3;
-      const id = { h: 'home', p: 'projects', c: 'contact', r: 'research', a: 'about' }[e.key];
+      const id = { h: 'home', p: 'projects', c: 'contact', r: 'research', a: 'about' }[key];
       if (id) { e.stopImmediatePropagation(); goSection(id); }
-      else if (e.key === 'g') toEnd(-1);
+      else if (key === 'g') toEnd(-1);
       return;
     }
-    if (e.key === 'g') { lastG = performance.now(); return; }
-    if (e.key === 'd') { window.__theme.toggle(); return; }
+    if (key === 'g') { lastG = performance.now(); return; }
+    if (key === 'd') { window.__theme.toggle(); return; }
     if (alone) return;
-    if (e.key === 'f' && Dust.ok && roomy()) bare(!root.classList.contains('bare'));
-    else if (e.key === 't') { e.preventDefault(); toTerminal(); }
-    else if (page && /^[1-7]$/.test(e.key)) { e.preventDefault(); goSection(SECTIONS[e.key - 1].id); } // or home.js, open again by then, goes there as well
-    else if (e.key === 'G') toEnd(1);
-    else if (page && /^[jk]$/.test(e.key)) scrollPage(e.key === 'j' ? 70 : -70);
-    else if (page && /^[{}]$/.test(e.key)) page.hop(e.key === '}' ? 1 : -1);
-    else if (page && /^[pn]$/.test(e.key) && !e.repeat) page.el.querySelector(e.key === 'n' ? '.pn-next' : '.pn-prev')?.click();
+    if (key === 'f' && Dust.ok && roomy()) bare(!root.classList.contains('bare'));
+    else if (key === 't') { e.preventDefault(); toTerminal(); }
+    else if (page && /^[1-7]$/.test(key)) { e.preventDefault(); goSection(SECTIONS[key - 1].id); } // or home.js, open again by then, goes there as well
+    else if (key === 'G') toEnd(1);
+    else if (page && /^[jk]$/.test(key)) scrollPage(key === 'j' ? 70 : -70);
+    else if (page && /^[{}]$/.test(key)) page.hop(key === '}' ? 1 : -1);
+    else if (page && /^[pn]$/.test(key) && !e.repeat) page.el.querySelector(key === 'n' ? '.pn-next' : '.pn-prev')?.click();
   });
   const toEnd = (d) => (page ? scrollPage(d * Infinity) : goSection(d < 0 ? 'home' : 'contact'));
   // The browser's own smooth scroll starts over at every repeat of a held key and hardly
@@ -1396,7 +1403,7 @@
   Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     since, seenUpdated, sawUpdated, stats, file,
     get sinceData() { const built = ukTime(new Date(seenBuild)); return isTime(built) && built < since ? built : since; },
-    reduceMotion, roomy, zoom, wide, notify, bare, openLauncher, openKeys, openWallpapers, copyWallLink,
+    reduceMotion, roomy, zoom, wide, keyOf, notify, bare, openLauncher, openKeys, openWallpapers, copyWallLink,
     SECTIONS, SITE: { PROJECTS, RESEARCH, PAGES },
     visit, markSection, sectionIn, stay, slips, copy, copyAddress, noPointer,
     overlayOpen: () => !!(openOverlayEl() || document.querySelector('dialog[open], .lightbox.visible')),

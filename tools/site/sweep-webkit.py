@@ -63,6 +63,7 @@ ONLY = [n for n in opt('only', '').split(',') if n]
 SIZES = {1440: (1440, 900), 390: (390, 844)}
 CHECKS = open(os.path.join(HERE, 'sweep-checks.js'), encoding='utf-8').read()
 PATHS = re.findall(r'<loc>https://markart\.dev([^<]*)</loc>', open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read())
+FEED = open(os.path.join(HERE, 'feed.json'), encoding='utf-8').read()  # the activity feed: GitHub is never asked, it answers 60 times an hour
 os.makedirs(OUT, exist_ok=True)
 
 # Runs at the very start of every page: reports script errors, failed files
@@ -78,8 +79,10 @@ HOOK = r"""
   addEventListener('unhandledrejection', (e) => send({ kind: 'script error', what: 'unhandled rejection: ' + String(e.reason && (e.reason.message || e.reason)) }));
   const real = console.error;
   console.error = function (...a) { send({ kind: 'console', what: a.map(String).join(' ') }); return real.apply(this, a); };
+  const ask = window.fetch;
+  window.fetch = (url, ...o) => (String(url.url || url).startsWith('https://api.github.com/') ? Promise.resolve(new Response(JSON.stringify(FEED), { headers: { 'Content-Type': 'application/json' } })) : ask(url, ...o));
 })();
-"""
+""".replace('FEED', FEED)
 
 
 def short(url):

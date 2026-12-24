@@ -270,7 +270,7 @@
     if (e.target === q && e.key === 'ArrowDown') { const a = view.querySelector('.st-link'); if (a && !view.hidden) { e.preventDefault(); a.focus(); } return; }
     if (e.target.closest?.('input, textarea, select')) return;
     if (e.key === 'Escape') { e.stopPropagation(); return; } // pressed once too often: only q leaves for the rest of the site
-    if (e.key === '/') { e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
+    if ((window.Desk?.keyOf(e) ?? e.key) === '/') { e.preventDefault(); e.stopPropagation(); q.focus(); q.select(); return; }
     const a = e.target.closest?.('.st-link');
     if (a && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       const all = [...view.querySelectorAll('.st-link')], next = all.indexOf(a) + (e.key === 'ArrowDown' ? 1 : -1);

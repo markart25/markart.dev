@@ -233,7 +233,7 @@
   let goal = 0, went = -1e3; // the section j or k is still scrolling to
   addEventListener('keydown', (e) => {
     if (busy() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    const k = e.key, go = (i) => { e.preventDefault(); show(i, { focus: true }); };
+    const k = Desk.keyOf(e), go = (i) => { e.preventDefault(); show(i, { focus: true }); };
     if (/^[1-7]$/.test(k)) { e.preventDefault(); showSection(ids[k - 1], { push: true, focus: true }); return; }
     if (k === 'Enter' && steps[cur].row && !e.target.closest('a, button')) { e.preventDefault(); Desk.visit(steps[cur].row.href); return; }
     if (!Desk.roomy()) { // the page itself scrolls: j and k go by section, the arrows along its row of names

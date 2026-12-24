@@ -35,6 +35,7 @@ const OUT = opt('out', join(tmpdir(), 'markart-sweep'));
 const ONLY = opt('only')?.split(','), wanted = (part) => !ONLY || ONLY.includes(part);
 const SIZES = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
 const CHECKS = readFileSync(join(import.meta.dirname, 'sweep-checks.js'), 'utf8');
+const FEED = readFileSync(join(import.meta.dirname, 'feed.json'), 'utf8'); // the activity feed: GitHub is never asked, it answers 60 times an hour
 const PATHS = [...readFileSync(join(import.meta.dirname, '..', '..', 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/markart\.dev([^<]*)<\/loc>/g)].map((m) => m[1]);
 mkdirSync(OUT, { recursive: true });
 
@@ -53,6 +54,8 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
     ? { args: ['--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist'], ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) }
     : { firefoxUserPrefs: { 'webgl.force-enabled': true } });
   const context = await browser.newContext({ viewport: SIZES[1440], acceptDownloads: true });
+  const noGitHub = (c) => c.route('https://api.github.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: FEED }));
+  await noGitHub(context);
   const page = await context.newPage();
 
   // everything that goes wrong in a tab lands in the list this gives back
@@ -95,6 +98,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
     for (const size of [1440, 390]) result.sweep[size] = Object.fromEntries(PATHS.map((p) => [p, null]));
     await Promise.all(Array.from({ length: 4 }, async () => {
       const tab = await (await browser.newContext({ viewport: SIZES[1440] })).newPage(), bad = watch(tab);
+      await noGitHub(tab.context());
       while (jobs.length) {
         const { size, path } = jobs.shift();
         try {
@@ -217,6 +221,7 @@ for (const engine of opt('engines', 'chromium,firefox').split(',')) {
   if (engine === 'chromium' && wanted('touch')) {
     result.touch = {};
     const phone = await browser.newContext({ viewport: SIZES[390], hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+    await noGitHub(phone);
     const tp = await phone.newPage();
     for (const path of PATHS) {
       try {
