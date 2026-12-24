@@ -296,7 +296,7 @@
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
   const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
-  const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
+  const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15, '/stats/': 0.15 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
@@ -567,6 +567,7 @@
      The pointer pushes the dust; dragging turns the shape
      ------------------------------------------------------------------ */
   let mouse = null, mouseWas = null, wind = [0, 0], push = 0, lean = [0, 0], yaw = 0, pitch = 0, spin = 0, stood = null, drag = null, onSwipe = null, awake = performance.now(); // stood: how the shape was turned, where and how big, in the last frame
+  const BARE = '#dust, html, body, main, .ws'; // what the pointer is on when it is on the dust
   const wake = () => { awake = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(ev, wake, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
@@ -574,7 +575,7 @@
     if (!document.hidden && !stopped && stale(scene)) { shapes.delete(scene); upload(true); stir(); } // a tab that was left open
   });
   setInterval(() => { if (!document.hidden && !stopped && stale(scene, 36e5)) remake(scene, {}); }, 6e4); // and one that stayed in view, or the laptop slept
-  addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary && e.target.matches?.('#dust, html, body, main, .ws')) drag = { yaw, x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  addEventListener('pointerdown', (e) => { if (e.button === 0 && e.isPrimary && e.target.matches?.(BARE)) drag = { yaw, x: e.clientX, y: e.clientY, id: e.pointerId }; });
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' && !drag) return;
     if (drag && !e.buttons) drag = null; // let go where the page couldn't see it
@@ -624,7 +625,8 @@
   }
   let pointedAt = null, pointedSince = 0, leaving = 0, held = null; // held: { on: the shape it is for, names, rest }
   const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title, h2')?.textContent.trim()]; // things on the shelf and on /now/ go by their title
-  const dusty = (e) => e?.target.closest?.('[data-dust], .shelf > li, .now-item') || null;
+  const LINES = '[data-dust], .shelf > li, .now-item';
+  const dusty = (e) => e?.target.closest?.(LINES) || null;
   const pointAt = (e) => {
     const el = dusty(e);
     if (el === pointedAt) return;
@@ -692,6 +694,45 @@
     tapped = true;
     bring((r.top + r.bottom) / 2);
   }
+
+  /* ------------------------------------------------------------------
+     A shape is a map of its page as well: point at a part of it and the lines
+     about that part are marked, click it and the page goes to the first of them
+     ------------------------------------------------------------------ */
+  let told = [], aim = null, aiming = 0, pressed = [0, 0];
+  function linesAt(e) {
+    const on = root.classList.contains('desk') && e.target.matches?.(BARE) && document.querySelector('.win-doc, .ws-about.is-active');
+    const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length).map((el) => ({ el, names: namesOf(el) }));
+    const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
+    const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
+    if (/^\d{4}-/.test(name) && least > 1) return []; // a day is in a month, a weekday, a streak: only what is about that very day
+    return about.filter((l) => l.names.length === least).map((l) => l.el);
+  }
+  function tell(lines = []) {
+    clearTimeout(aiming);
+    aim = lines[0];
+    for (const [els, on] of [[told, false], [lines, true]]) els.forEach((el) => el.classList.toggle('is-told', on));
+    told = lines;
+    canvas.classList.toggle('answers', !!aim);
+    pointAt(aim && { target: aim });
+  }
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || e.buttons) return;
+    const lines = linesAt(e);
+    if (lines[0] === aim) return;
+    aim = lines[0];
+    clearTimeout(aiming);
+    aiming = setTimeout(tell, 60, lines); // not every part the pointer runs over
+  }, { passive: true });
+  for (const [on, by] of [[root, 'pointerleave'], [document, 'page']]) on.addEventListener(by, () => { if (aim || told.length) tell(); });
+  addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
+  addEventListener('click', (e) => {
+    if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || root.classList.contains('bare')) return; // the end of a drag
+    const lines = linesAt(e);
+    if (!lines.length) return;
+    tell(lines);
+    aim.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });
+  });
 
   /* ------------------------------------------------------------------
      Two pages talk to their shape: the die lands on what dice-bot rolled, and
@@ -928,7 +969,7 @@
     const moved = mouse && mouse !== mouseWas, stays = (moved ? 0.43 : 0.86) ** n;
     for (let i = 0; i < 2; i++) wind[i] = wind[i] * stays + (moved && mouseWas ? (mouse[i] - mouseWas[i]) / n * 18 * (1 - stays) : 0);
     mouseWas = mouse;
-    const blows = mouse && !drag ? Math.max(0, Math.min(1, Math.hypot(...wind) * 15 - 0.4)) * (PUSH[scene] ?? 1) : 0;
+    const blows = mouse && !drag ? Math.max(0, Math.min(1, Math.hypot(...wind) * 15 - 0.4)) * (PUSH[scene] ?? (aim ? 0.2 : 1)) : 0;
     push += (blows - push) * soon(drag || blows > push ? 10 : 3); // under a pointer that rests the shape is whole again
     const across = aspect(), paper = isLight() ? 1 : 0, tip = mouse && !still ? [mouse[0] / across, mouse[1]] : [0, 0];
     const [mx, my] = lean = lean.map((v, i) => v + (tip[i] - v) * soon(6)); // no jolt when the pointer leaves the window

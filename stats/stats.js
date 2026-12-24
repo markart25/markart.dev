@@ -221,6 +221,20 @@
     }
   }
 
+  /* ---------- the year in the dust: point at a day's tower and the tooltip says which it is ---------- */
+  const counts = new Map(days.map((d) => [d.date, d.count]));
+  let tower = null;
+  if (window.Dust?.ok) document.addEventListener('pointermove', (e) => {
+    const there = window.Desk?.roomy() && e.pointerType !== 'touch' && !e.buttons && e.target.matches?.('#dust, html, body, main');
+    const day = (there && Dust.under(e.clientX, e.clientY, (d) => counts.get(d))) || null;
+    if (day !== tower) { Dust.hold(day && [day]); tip.classList.toggle('on', !!day); }
+    tower = day;
+    if (!day) return;
+    tip.textContent = `${inUK(day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '')} · ${many(counts.get(day), 'contribution')}`;
+    tip.style.left = `${Math.max(e.clientX, tip.offsetWidth * Desk.zoom() / 2 + 8) / Desk.zoom()}px`;
+    tip.style.top = `${e.clientY / Desk.zoom()}px`;
+  }, { signal });
+
   /* ---------- languages ---------- */
   if (stats) {
     const data = stats.languages.slice(0, 7), rest = stats.languages.slice(7), sum = (what) => rest.reduce((n, l) => n + l[what], 0);

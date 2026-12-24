@@ -18,6 +18,7 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 
 - **It has to show something true:** the number that was rolled, the days a bar counts.
 - **Pointing is choosing** in the lists of projects and write-ups: a row is chosen once a moving mouse has been on it for 70 ms, and one click opens its page. The wheel and the arrow keys go on from there, also when they take the rows along under a mouse at rest.
+- **It works the other way round too** (`linesAt` in `dust/dust.js`). Point at a part of the shape and the lines with its name in `data-dust` are marked (`.is-told`), those that name the fewest things; click it and the page goes to the first of them. So a part gets a name when something on the page is about it, and the text says which. In activity and on `/stats/` a tower says which day it is.
 - **A finger taps instead.** Where the shape has scrolled away on a phone, a strip of it comes to the line you tapped, and goes when you scroll on.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
 - **What only makes sense with the dust** has the class `for-dust`, a sentence about it or a thing to try with it: without WebGL or JavaScript it is left out.

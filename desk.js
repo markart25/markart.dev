@@ -1167,7 +1167,7 @@
           <li><kbd>g</kbd> <kbd>h</kbd> / <kbd>p</kbd> / <kbd>c</kbd><span>go home / projects / contact</span></li>
           <li><kbd>?</kbd><span>this sheet</span></li>`}
         </ul>
-        <p class="keys-hint">drag a shape to turn it. also try <span class="keys-code">↑↑↓↓←→←→BA</span></p>`);
+        <p class="keys-hint"><span class="k-dust">drag a shape to turn it, click a part of it to read about that. </span>also try <span class="keys-code">↑↑↓↓←→←→BA</span></p>`);
     }
     openOverlay(keys, keys.querySelector('.win-close'));
   }
