@@ -96,14 +96,14 @@
 
         <article data-repo="labscreen">
           <h1>labscreen</h1>
-          <p class="meta">Python · Raspberry Pi · Portainer · 3D print</p>
+          <p class="meta"><span data-shape="python">Python</span> · <span data-shape="raspberrypi">Raspberry Pi</span> · <span data-shape="portainer">Portainer</span> · <span data-dust="mount">3D print</span></p>
 
           <p>
-            A status screen for a home lab. A Raspberry Pi with a 3.5-inch SPI
-            touchscreen shows the health of your Docker stacks, read from Portainer,
+            A status screen for a home lab. A <span data-dust="board">Raspberry Pi</span> with a <span data-dust="display">3.5-inch SPI
+            touchscreen</span> shows the health of your <span data-shape="docker">Docker</span> stacks, read from <span data-shape="portainer">Portainer</span>,
             plus the host’s uptime, CPU, RAM and disk, read from Glances. It sits in a
-            3D-printed 1U panel for a 10-inch rack. There is no desktop, browser or X
-            server on the Pi: one Python file draws the page and writes it straight to
+            <span data-dust="mount">3D-printed 1U panel</span> for a 10-inch rack. There is no desktop, browser or X
+            server on the Pi: one <span data-shape="python">Python</span> file draws the page and writes it straight to
             the screen’s framebuffer, every 10 seconds.
           </p>
 
@@ -115,13 +115,13 @@
 
           <ul class="pill-row" aria-label="Project tags">
             <li><a href="/?tool=python#about" title="Everything here made with Python">Python</a></li>
-            <li>Raspberry Pi 3B</li>
-            <li>480×320 SPI display</li>
+            <li data-dust="board">Raspberry Pi 3B</li>
+            <li data-dust="display">480×320 SPI display</li>
             <li>Pillow + NumPy</li>
-            <li>Portainer API</li>
+            <li data-shape="portainer">Portainer API</li>
             <li>Glances</li>
             <li>systemd</li>
-            <li>3D-printed 1U mount</li>
+            <li data-dust="mount">3D-printed 1U mount</li>
           </ul>
 
           <figure class="screenshot ls-screen">
@@ -159,7 +159,7 @@
               grouped into one row called <code>other</code>, which is left out of the
               stacks count.
             </p>
-            <figure class="demo" id="ls-judge">
+            <figure class="demo" id="ls-judge" data-dust="yours">
               <figcaption class="demo-head"><span><b>live</b> · judge a stack</span><span>the program’s own rules</span></figcaption>
               <div class="demo-body">
                 <div class="ls-pick"><label class="demo-field"><span>container 1</span><select class="demo-input"></select></label><label class="demo-field"><span>container 2</span><select class="demo-input"></select></label><label class="demo-field"><span>container 3</span><select class="demo-input"></select></label></div>
@@ -172,7 +172,7 @@
           <section class="anchor" id="data">
             <h2>Where the numbers come from</h2>
             <p data-dust="badge stacks running list-down list-warn list-ok list-off">
-              Portainer is what manages the Docker stacks on
+              <span data-shape="portainer">Portainer</span> is what manages the <span data-shape="docker">Docker</span> stacks on
               <a href="/homeserver/">my home server</a>, so labscreen asks its API, with
               an access token, for three things: the environments, the stacks and every
               container. Containers are matched to their stack by the
@@ -184,10 +184,10 @@
               Glances fails, only that row disappears; the stacks still show.
             </p>
             <p>
-              All of the HTTP is Python’s own <code>urllib</code>. The only things
+              All of the HTTP is <span data-shape="python">Python</span>’s own <code>urllib</code>. The only things
               installed on the Pi beyond Python are Pillow, NumPy and the DejaVu fonts.
             </p>
-            <figure class="screenshot ls-screen">
+            <figure class="screenshot ls-screen" data-dust="error">
               <img src="/projects/labscreen-offline.png" alt="The labscreen error page: a red OFFLINE badge in the header, Can't reach Portainer in large red text, the error urlopen error Errno 101 Network is unreachable, and retrying every 10s." width="1440" height="960" loading="lazy">
               <figcaption>If Portainer can’t be reached, the screen says so, prints the error and keeps retrying. This one was made by pointing it at an address it can’t reach.</figcaption>
             </figure>
@@ -224,7 +224,7 @@
               green, blue and white blocks, each row packed a different way, and you
               pick the row that looks right:
             </p>
-            <figure class="demo ls-test" id="ls-test">
+            <figure class="demo ls-test" id="ls-test" data-dust="test">
               <figcaption class="demo-head"><span><b>live</b> · the colour test</span><span>as four kinds of panel would show it</span></figcaption>
               <div class="demo-body">
                 <div class="demo-row" role="group" aria-label="What the panel expects"><button class="demo-btn" type="button" value="A">usual order</button><button class="demo-btn" type="button" value="B">bytes swapped</button><button class="demo-btn" type="button" value="C">blue first</button><button class="demo-btn" type="button" value="D">both</button></div>
@@ -238,10 +238,10 @@
                   <tr><th scope="col">Row that looks right</th><th scope="col">Add to <code>/etc/labscreen.env</code></th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">A</th><td>nothing</td></tr>
-                  <tr><th scope="row">B</th><td><code>FB_SWAP_BYTES=1</code></td></tr>
-                  <tr><th scope="row">C</th><td><code>FB_BGR=1</code></td></tr>
-                  <tr><th scope="row">D</th><td><code>FB_SWAP_BYTES=1</code> and <code>FB_BGR=1</code></td></tr>
+                  <tr data-dust="test-A"><th scope="row">A</th><td>nothing</td></tr>
+                  <tr data-dust="test-B"><th scope="row">B</th><td><code>FB_SWAP_BYTES=1</code></td></tr>
+                  <tr data-dust="test-C"><th scope="row">C</th><td><code>FB_BGR=1</code></td></tr>
+                  <tr data-dust="test-D"><th scope="row">D</th><td><code>FB_SWAP_BYTES=1</code> and <code>FB_BGR=1</code></td></tr>
                 </tbody>
               </table>
             </div>
@@ -265,11 +265,11 @@
                   <tr><th scope="col">Part</th><th scope="col">Notes</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Raspberry Pi 3B</th><td>Other Pis with the 40-pin header should work too.</td></tr>
-                  <tr><th scope="row">3.5" 480×320 SPI display</th><td>ILI9486 display driver and XPT2046 touch: the common “3.5inch RPi LCD” type that plugs onto the GPIO pins.</td></tr>
-                  <tr><th scope="row">microSD card</th><td>8&nbsp;GB or more, with Raspberry Pi OS Lite (64-bit).</td></tr>
-                  <tr><th scope="row">Power supply</th><td>5&nbsp;V 2.5&nbsp;A micro-USB. A right-angle cable makes the rack mount much easier.</td></tr>
-                  <tr><th scope="row">Network</th><td>Ethernet (recommended) or Wi-Fi.</td></tr>
+                  <tr data-dust="pi usb network power card"><th scope="row">Raspberry Pi 3B</th><td>Other Pis with the 40-pin header should work too.</td></tr>
+                  <tr data-dust="display bezel"><th scope="row">3.5" 480×320 SPI display</th><td>ILI9486 display driver and XPT2046 touch: the common “3.5inch RPi LCD” type that plugs onto the GPIO pins.</td></tr>
+                  <tr data-dust="card"><th scope="row">microSD card</th><td>8&nbsp;GB or more, with Raspberry Pi OS Lite (64-bit).</td></tr>
+                  <tr data-dust="power"><th scope="row">Power supply</th><td>5&nbsp;V 2.5&nbsp;A micro-USB. A right-angle cable makes the rack mount much easier.</td></tr>
+                  <tr data-dust="network"><th scope="row">Network</th><td>Ethernet (recommended) or Wi-Fi.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -292,7 +292,7 @@ dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,
 
           <section class="anchor" id="rack">
             <h2>Rack mount</h2>
-            <p>
+            <p data-dust="mount">
               The repo’s <code>case/</code> folder has a 1U panel for 10-inch racks. The
               ears and mounting slots are standard 1U, and the screen sits in a tab that
               sticks up about 28&nbsp;mm above the 1U. It is designed for the top slot of a
@@ -308,18 +308,18 @@ dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,
                   <tr><th scope="col">File</th><th scope="col">What it is</th></tr>
                 </thead>
                 <tbody>
-                  <tr data-dust="panel"><th scope="row"><code>pi_panel_1u.stl</code></th><td>The faceplate: the screen window, plus four screw posts on the back.</td></tr>
-                  <tr><th scope="row"><code>pi_carrier.stl</code></th><td>The plate the Pi screws onto, which then screws to the panel.</td></tr>
+                  <tr data-dust="panel posts"><th scope="row"><code>pi_panel_1u.stl</code></th><td>The faceplate: the screen window, plus four screw posts on the back.</td></tr>
+                  <tr data-dust="carrier"><th scope="row"><code>pi_carrier.stl</code></th><td>The plate the Pi screws onto, which then screws to the panel.</td></tr>
                 </tbody>
               </table>
             </div>
             <ul>
               <li><strong>Printing:</strong> both files are already oriented. The panel prints front face down for a clean front, with no supports. It is 254&nbsp;mm long, so the bed has to be at least that size. PLA or PETG, 0.2&nbsp;mm layers, 3–4 walls, 20–30% infill.</li>
-              <li><strong>Screws:</strong> four M2.5&nbsp;×&nbsp;6&nbsp;mm hold the Pi to the carrier, and four M3&nbsp;×&nbsp;10&nbsp;mm hold the carrier to the panel. Both kinds cut their own thread in the plastic.</li>
-              <li><strong>Assembly:</strong> screw the Pi to the carrier before plugging the screen on, then hold the stack against the back of the panel and screw the carrier to the four posts from behind. Ethernet exits to the right and power exits downwards.</li>
+              <li data-dust="screws"><strong>Screws:</strong> four M2.5&nbsp;×&nbsp;6&nbsp;mm hold the Pi to the carrier, and four M3&nbsp;×&nbsp;10&nbsp;mm hold the carrier to the panel. Both kinds cut their own thread in the plastic.</li>
+              <li data-dust="carrier posts screws network power"><strong>Assembly:</strong> screw the Pi to the carrier before plugging the screen on, then hold the stack against the back of the panel and screw the carrier to the four posts from behind. Ethernet exits to the right and power exits downwards.</li>
             </ul>
             <div class="callout warn">
-              <p>
+              <p data-dust="posts">
                 The posts are sized for a 19&nbsp;mm stack, measured from the front of the
                 screen glass to the back of the Pi’s circuit board. If your screen and
                 header are thicker, the carrier will press the screen into the panel.
@@ -366,7 +366,7 @@ sudo systemctl enable --now labscreen</code></pre>
                   <tr data-dust="badge stacks running list-down list-warn list-ok list-off"><td><code>ENDPOINT_ID</code></td><td>first environment</td><td>The Portainer environment, if you have more than one.</td></tr>
                   <tr data-dust="updated"><td><code>REFRESH_SECONDS</code></td><td><code>10</code></td><td>How often it updates.</td></tr>
                   <tr><td><code>FB_DEVICE</code></td><td>found automatically</td><td>The screen’s framebuffer, for example <code class="nw">/dev/fb0</code>.</td></tr>
-                  <tr><td><code>FB_BGR</code>, <code>FB_SWAP_BYTES</code></td><td>off</td><td>The colour fixes from the test above.</td></tr>
+                  <tr data-dust="test"><td><code>FB_BGR</code>, <code>FB_SWAP_BYTES</code></td><td>off</td><td>The colour fixes from the test above.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -379,7 +379,7 @@ sudo systemctl enable --now labscreen</code></pre>
                 <li>The access token has the same permissions as your Portainer user. It lives only in <code class="nw">/etc/labscreen.env</code> on the Pi, readable by root, and the repo’s <code>.gitignore</code> keeps real <code>.env</code> files out.</li>
                 <li>labscreen doesn’t check Portainer’s certificate, because on a home network it is usually self-signed.</li>
                 <li>Glances serves its stats without a password. Keep port 61208 on your local network and don’t forward it on your router.</li>
-                <li>The display has a touch layer, but labscreen doesn’t use it: the page is read-only.</li>
+                <li data-dust="display">The display has a touch layer, but labscreen doesn’t use it: the page is read-only.</li>
               </ul>
             </div>
           </section>
@@ -397,13 +397,13 @@ sudo systemctl enable --now labscreen</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=27"></script>
-  <script src="/dust/dust.js?v=30"></script>
+  <script src="/dust/shapes.js?v=28"></script>
+  <script src="/dust/dust.js?v=31"></script>
   <script src="/desk.js?v=48"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
-  <script src="/demos/labtest.js?v=4"></script>
+  <script src="/demos/labtest.js?v=5"></script>
 </body>
 </html>

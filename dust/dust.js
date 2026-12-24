@@ -819,7 +819,7 @@
   }
   // the line of sight through a point of the window, for a shape that knows what it looks like: two points of it, in the shape's own measure
   const sight = (x, y) => seenFrom && [[0, 0, 3.2], [...toDust(x, y), 0]].map((p) => { const [a, b, c] = p.map((v, i) => (v - offset[i]) / size), m = seenFrom; return [0, 3, 6].map((i) => m[i] * a + m[i + 1] * b + m[i + 2] * c); });
-  Object.assign(window.DustShapes.kit, { sight, stir, letGo: () => { drag = null; } }); // letGo: a shape that is turned by hand in a way of its own takes the drag over (globe.js)
+  Object.assign(window.DustShapes.kit, { sight, measure, stir, letGo: () => { drag = null; } }); // letGo: a shape that is turned by hand in a way of its own takes the drag over (globe.js)
   document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') pointAt(e); });
   document.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) pointAt(e); });
   document.addEventListener('focusout', (e) => { if (!tapped || pointedAt?.contains(e.target)) pointAt(); });

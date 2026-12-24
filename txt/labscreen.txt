@@ -71,7 +71,7 @@ Where the numbers come from
   API version 5, then 4, then 3, and uses the first one that answers. If
   Glances fails, only that row disappears; the stacks still show.
 
-  All of the HTTP is Python’s own urllib. The only things installed on the
+  All of the HTTP is Python ’s own urllib. The only things installed on the
   Pi beyond Python are Pillow, NumPy and the DejaVu fonts.
 
   [picture: The labscreen error page: a red OFFLINE badge in the header,

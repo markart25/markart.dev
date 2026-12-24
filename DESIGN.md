@@ -32,6 +32,7 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **On `/dice-bot/` it is what the bot throws** (`dust/dice.js`): a coin, two dice, or a die with as many sides as you ask for. Up to 120 it really has that many, each with its number, and two opposite ones add up to the same; with more it is all but a ball. It lands on what the chat says, and a click on it sends the same command again. Point at an older reply and that throw comes back.
 - **On `/start/` the dust says what is in the box** once you stop typing (`answer` in `start/start.js`): a sum and what it comes to, or where Enter goes, as a logo or as the name of the link in the greeting's place. Only the letters change, the wallpaper round them stays where it is. A click on it copies the answer, or goes there. Typing never waits for any of this.
 - **The 404 is sand** (`dust/drift.js`). Sweep over it or click it and what you blow off drifts away; leave it alone and the wind brings it back. A mouse can turn it as well, a finger only sweeps.
+- **On `/labscreen/` it is the printed panel with the Raspberry Pi behind it** (`dust/gear.js`), as measured in its STL files. Drag it round to see the back, or point at a line about a part and it comes apart. A click on the display goes on to the next thing the program can show. Like the real one it draws its page again every ten seconds, and what a click brought up goes with that.
 - **A finger taps instead.** Where the shape has scrolled away on a phone, a strip of it comes to the line you tapped, and goes when you scroll on.
 - **On a phone it has weight** (`feel` in `dust/dust.js`). Turn the phone and the shape stays behind for a moment, move or tip it and the dots lag, shake it and the shape comes apart until you hold still (and on `/dice-bot/` it is thrown again). Android hands a page these numbers without a question, but only over https or on localhost. An iPhone asks first, and this site never makes it ask, so there the dust just doesn't feel anything. Nothing is kept or sent, the sensors are only on while the dust is in view, and reduced motion leaves them off.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
@@ -83,6 +84,7 @@ From a demo:
 - anti-fingerprinting: two ridges for each of your browser's answers, with breaks that come from it. An answer that everyone gives closes its two (`dust/print.js`)
 - scaling laws: point at the demo and every model goes up by its weights, with a ring round the smallest. Click one and the slider goes to where it is the smallest (`dust/scaling.js`)
 - mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
+- labscreen: the colour test and the stack you put together are on its display while you are at them
 - learn-linux: the tree grows with the directories you make in its practice shell, and the way to the one you are in is lit
 - handheld-gps: the display says what the one on the page says, in the same colour, and its button is that button too. Without a fix there is no pin
 - shellfish: the animal is out, half in or shut behind its hood, by the risk of the command in the box, or of the badge or example you point at (`data-mood` on the demo, `dust/shellfish.js`)
@@ -99,6 +101,7 @@ From the project or the world:
 - handheld-gps: how high each system's satellites fly, how far their orbits are tilted and how fast they go round, next to each other. The wires are the ones in the table
 - pico-adblocker: every drop is a domain, from the board's list or from the examples on the page
 - labscreen, mste: their real screens
+- labscreen in a ring: a simpler drawing of it (`tiny` in `dust/gear.js`), as nobody could read the real screen at 90 px
 - markdots: the desktop of its screenshots, on this site's wallpaper and in its colours. `data-wal="torii"` on a line of its page puts that picture and the colours pywal made from it on everything while you point at it, `any` takes another one each time (`dust/markdots.js`)
 - glare, pico-adblocker: the eye and the LED keep the timings from their source
 - unixporn-dots: the picture I submitted; pointing at the merge hangs it in its place

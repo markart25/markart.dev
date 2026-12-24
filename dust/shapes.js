@@ -210,7 +210,7 @@ window.DustShapes = (() => {
   const pane = (w, h, d, colour) => () => dot(...add(box(w, h, d, 0.8), [0, 0, -d / 2]), colour, 0.75, 0.1);
 
   /* ---------- the wallpaper behind the words, bright parts nearer than dark ones. As a picture it is in picture.js ---------- */
-  let wall = null, land = null, days = [], shelf = [], doing = [], tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null, picture = null, said = null;
+  let wall = null, land = null, days = [], shelf = [], doing = [], tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, shot = null, mste = null, typed = null, graph = null, folders = null, picture = null, said = null, screen = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // It fills the window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim, z, clear) {
@@ -436,47 +436,6 @@ window.DustShapes = (() => {
           piece = named(`face-${n}`);
           dot(...face(n, a * 0.29 + x, b * 0.29 + y).map((v) => v * 1.01), 1, 1.6, 0.35);
         }],
-      ]);
-    },
-    '/labscreen/'() {
-      // the program's own demo screen, as in projects/labscreen.png
-      const OK = 100, WARN = 150, DOWN = 200, OFF = 250, OWN = { [OK]: 0x2bdc6c, [WARN]: 0xffb300, [DOWN]: 0xff4a4a };
-      const LIST = [['password-manager', '0/1', DOWN], ['mail', '5/6', WARN], ['cloud-storage', '1/1', OK], ['dns-updater', '1/1', OK], ['media-server', '1/1', OK], ['monitoring', '1/1', OK], ['reverse-proxy', '1/1', OK], ['website', '1/1', OK], ['other', '8/12', OK], ['game-server', 'off', OFF]];
-      const NAME = { [OK]: 'list-ok', [WARN]: 'list-warn', [DOWN]: 'list-down', [OFF]: 'list-off' };
-      const p = ink(1.62, 1.06, (g) => {
-        const c = (...ink) => { g.fillStyle = tint(...ink); };
-        const say = (t, x, y, px, align = 'left', weight = 700) => { g.font = `${weight} ${px}px Onest`; g.textAlign = align; g.fillText(t, x, y); };
-        c(0.6, 1); say('homelab', 28, 50, 56); say('17:48', 972, 50, 52, 'right');
-        c(0, 0.35, DOWN); rrect(g, 580, 18, 216, 64, 32); g.fill();
-        c(1, 1); say('1 DOWN', 688, 51, 42, 'center', 800);
-        c(0.3, 0.45); g.fillRect(0, 94, 1000, 5); g.fillRect(28, 290, 944, 5);
-        c(0, 1, DOWN); say('6/8', 28, 162, 78);
-        c(0.6, 1); say('18/23', 390, 162, 78); c(0.75, 1); say('6d 3h', 972, 134, 46, 'right');
-        c(0.4, 0.65); say('stacks', 168, 174, 32); say('running', 622, 174, 32); say('uptime', 972, 176, 32, 'right');
-        [['CPU', 12, OK], ['RAM', 58, OK], ['DISK', 71, WARN]].forEach(([n, v, own], i) => {
-          const x = 28 + i * 328;
-          c(0.4, 0.7); say(n, x, 232, 34); g.fillRect(x + 288 * v / 100, 258, 288 * (1 - v / 100), 15);
-          c(0, 1, own); say(`${v}%`, x + 288, 232, 34, 'right'); g.fillRect(x, 256, 288 * v / 100, 19);
-        });
-        LIST.forEach(([n, count, own], i) => {
-          const x = i < 5 ? 28 : 520, y = 334 + (i % 5) * 54;
-          disc(g, x + 15, y, 15, 0.4, own === OFF ? 0.45 : 1, own);
-          c(0.55, own === OFF ? 0.45 : 0.95); say(n.length > 14 ? `${n.slice(0, 13)}…` : n, x + 46, y, 36);
-          c(0.4, 0.65, own === OK || own === OFF ? 0 : own); say(count, x + 452, y, 32, 'right');
-        });
-        c(0.3, 0.5); say('192.0.2.2', 28, 626, 28); say('updated 17:48:21', 972, 626, 28, 'right');
-      });
-      const part = (x, y) => (y < 92 ? (x < 500 ? 'title' : x < 810 ? 'badge' : 'time') : y < 205 ? (x < 370 ? 'stacks' : x < 780 ? 'running' : 'meters') : y < 286 ? (x > 670 ? 'disk' : 'meters') : y > 598 ? (x > 500 ? 'updated' : 'address') : y < 300 ? '' : NAME[LIST[Math.min(4, Math.floor((y - 307) / 54)) + (x > 505 ? 5 : 0)][2]]);
-      const frame = pane(1.78, 1.22, 0.3, 0.7);
-      return build([
-        [70, () => {
-          const [x, y, t, b, own] = p(), name = part((x / 1.62 + 0.5) * 1000, (0.5 - y / 1.06) * 654);
-          if (name) piece = named(name);
-          dot(x, y, 0.05 + fuzz() * 0.01, t, b * 1.25, 0.12, 0, OWN[own] ?? -1);
-        }],
-        [18, () => { piece = named('panel'); frame(); }],
-        [7, () => { piece = named('panel'); dot(side() * between(0.95, 1.08), between(-0.61, 0.61), -0.02, 0.3, 0.6); }],
-        [4, () => { const [x, y] = circle(0.03); piece = named('panel'); dot(side() * 1.015 + x, side() * 0.45 + y, 0, 1, 1.4, 0.2); }],
       ]);
     },
     '/blackjack-rust/'() {
@@ -975,7 +934,7 @@ window.DustShapes = (() => {
     markdots: ['/markdots/'],
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
-    gear: ['drone', 'esp32'],
+    gear: ['drone', 'esp32', '/labscreen/'],
     terminal: ['snake', 'figlet', 'heap'],
     now: ['/now/'],
     faces: ['/facial-sentiment/', 'cnn'],
@@ -1017,10 +976,10 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand }, // for those files
+    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), sun, land: () => land, doing: () => doing, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, shot = shot, mste = mste, typed = typed, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];
