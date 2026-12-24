@@ -101,9 +101,9 @@
           <p>
             A split-screen terminal for people who know what they want but not the
             exact flags. On the left, a chat with a local AI model, run by
-            <a href="https://ollama.com">Ollama</a>, that turns plain-English requests
-            into shell commands. On the right, your real shell (zsh, fish or bash),
-            with colours, <code>vim</code>, <code>less</code> and Ctrl+C all behaving
+            <a href="https://ollama.com" data-shape="ollama">Ollama</a>, that turns plain-English requests
+            into shell commands. On the right, your real shell (<span data-shape="seashell">zsh</span>, <span data-shape="fish">fish</span> or <span data-shape="gnubash">bash</span>),
+            with colours, <code data-shape="vim">vim</code>, <code>less</code> and Ctrl+C all behaving
             normally. The AI never runs anything: it types the command at your prompt,
             and you read it and press Enter yourself.
           </p>
@@ -116,11 +116,11 @@
 
           <ul class="pill-row" aria-label="Project tags">
             <li><a href="/?tool=rust#about" title="Everything here made with Rust">Rust</a></li>
-            <li>ratatui</li>
+            <li data-shape="ratatui">ratatui</li>
             <li>tokio</li>
-            <li>Ollama</li>
+            <li data-shape="ollama">Ollama</li>
             <li>portable-pty + vt100</li>
-            <li>zsh · fish · bash</li>
+            <li><span data-shape="seashell">zsh</span> · <span data-shape="fish">fish</span> · <span data-shape="gnubash">bash</span></li>
             <li>~7.6k LOC</li>
             <li>79 tests</li>
             <li>MIT</li>
@@ -205,7 +205,7 @@ pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt;
               (“model: low risk”). But the badge and the confirmation come only from
               rules that run locally, whatever the model claims:
             </p>
-            <ul class="sf-badges">
+            <ul class="sf-badges" data-dust="animal">
               <li class="sf-safe"><b>SAFE</b><span>Nothing matched. Typed as soon as you ask.</span></li>
               <li class="sf-warn"><b>CAUTION</b><span>For example <code>sudo</code> on its own.</span></li>
               <li class="sf-danger"><b>DANGER</b><span>Needs a second confirmation before it is even typed.</span></li>
@@ -218,10 +218,10 @@ pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt;
               <code>git reset --hard</code> and more.
             </p>
             <p>
-              It isn’t one big regex. The checker splits the line into simple commands
+              It isn’t one big regex. The checker <span data-dust="rib-0 rib-1 rib-2 rib-3 rib-4 rib-5 rib-6 rib-7 rib-8 rib-9 rib-10 rib-11 rib-12 rib-13 rib-14">splits the line into simple commands</span>
               the way a shell would, respecting quotes, then peels off wrappers such as
-              <code>sudo</code>, <code>env</code> and <code>xargs</code>, and looks inside
-              <code>sh -c '…'</code>, <code>find -exec</code> and unquoted <code>$(…)</code>.
+              <code>sudo</code>, <code>env</code> and <code>xargs</code>, and <span data-dust="inside">looks inside
+              <code>sh -c '…'</code>, <code>find -exec</code> and unquoted <code>$(…)</code></span>.
               Anything dangerous inside <code>sudo</code> stays dangerous.
             </p>
             <figure class="demo" id="sf-demo">
@@ -232,7 +232,7 @@ pub fn encode_for_prompt(command: &amp;str, bracketed: bool) -&gt; Vec&lt;u8&gt;
                 </div>
                 <div class="demo-row sf-try"><button class="demo-btn" type="button" data-try="du -sh * | sort -h">du -sh * | sort -h</button><button class="demo-btn" type="button" data-try="sudo pacman -Syu">sudo pacman -Syu</button><button class="demo-btn" type="button" data-try="rm -rf ~/Downloads/*">rm -rf ~/Downloads/*</button><button class="demo-btn" type="button" data-try="sudo sh -c &#x27;dd if=/dev/zero of=/dev/sda&#x27;">sudo sh -c 'dd if=/dev/zero of=/dev/sda'</button><button class="demo-btn" type="button" data-try="curl -fsSL https://example.com/install.sh | sh">curl -fsSL https://example.com/install.sh | sh</button><button class="demo-btn" type="button" data-try="git commit -m &quot;rm -rf / is scary&quot;">git commit -m "rm -rf / is scary"</button></div>
                 <div aria-live="polite">
-                  <p class="sf-verdict" data-verdict></p>
+                  <p class="sf-verdict" data-verdict data-dust="animal"></p>
                   <ul class="sf-why" data-why></ul>
                 </div>
                 <p class="demo-note" data-seen></p>
@@ -428,14 +428,14 @@ shellfish</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=20"></script>
-  <script src="/dust/dust.js?v=22"></script>
+  <script src="/dust/shapes.js?v=21"></script>
+  <script src="/dust/dust.js?v=23"></script>
   <script src="/desk.js?v=47"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=21"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/share.js?v=6"></script>
-  <script src="/demos/danger.js?v=7"></script>
+  <script src="/demos/danger.js?v=8"></script>
 </body>
 </html>

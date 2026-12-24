@@ -330,10 +330,40 @@
   // in dust, a line is the last turn of the shell, shared out between its commands from the opening
   // in, and what runs inside one of them is the turn within that
   const RIBS = Array.from({ length: 15 }, (_, i) => `rib-${i}`);
+  // The animal in the dust goes by a risk (dust/shellfish.js): that of the badge or the example you point at, or
+  // else of the command in the box, while that is on screen
+  const badges = document.querySelector('.sf-badges');
+  let risk = SAFE, seen = false, aimed = null, waiting = 0;
+  function feel() {
+    const mood = `${aimed ?? (seen ? risk : SAFE)}`;
+    if (host.dataset.mood === mood) return;
+    host.dataset.mood = mood;
+    window.Dust?.settle?.(); // with reduced motion it only looks again when something changed
+  }
+  function aim(e, wait = 0) {
+    const el = e?.target.closest('.sf-badges li, #sf-demo [data-try]');
+    clearTimeout(waiting);
+    waiting = setTimeout(() => {
+      aimed = !el ? null : el.dataset.try ? classify(el.dataset.try).level : [...badges.children].indexOf(el);
+      feel();
+    }, el ? wait : 0);
+  }
+  for (const el of badges ? [badges, host] : []) {
+    el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') aim(e, 110); }); // not when you only pass
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') aim(); });
+  }
+  host.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) aim(e); });
+  host.addEventListener('focusout', () => aim());
+  badges?.addEventListener('click', (e) => aim(e)); // a finger, until it touches the screen again
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && aimed !== null) aim(); }, { signal: window.Desk?.page?.signal });
+  new IntersectionObserver(([e]) => { seen = e.intersectionRatio > 0.9; feel(); }, { threshold: 0.95 }).observe(input);
+
   function check() {
     input.parentElement.dataset.text = input.value; // what it grows with
     const command = input.value.trim(), { level, reasons, inside } = classify(command), parts = split(command);
     host.classList.toggle('is-empty', !command);
+    risk = level;
+    feel();
     const [name, cls, then] = LEVEL[level], v = $('verdict');
     v.className = `sf-verdict ${cls}`;
     v.replaceChildren(...(command ? [text('b', name), ' ', then, ...(level === DANGER ? [text('kbd', 'y', 'kbd')] : [])] : ['type a command']));

@@ -408,81 +408,6 @@ window.DustShapes = (() => {
         [6, () => dot(...circle(between(1.04, 1.3)), fuzz() * 0.12, rnd(), 0.45, 0.1)],
       ]);
     },
-    '/shellfish/'() {
-      // a tube wound into a spiral that widens as it goes: `a` is how far along it, `b` where on its skin
-      const END = TAU * 3.05, B = 0.172, start = Math.exp(-2 * B * END);
-      const skin = (a, b, wide) => { const r = 0.86 * Math.exp(B * (a - END)), c = r + r * 0.49 * wide * Math.cos(b); return [Math.cos(a) * c - 0.2, Math.sin(a) * c + 0.02, r * 0.49 * 1.12 * Math.sin(b)]; };
-      return build([
-        [86, () => {
-          const a = END + Math.log(between(start, 1)) / (2 * B); // more dust where it is wider
-          const b = rnd() * TAU, rib = 0.5 + 0.5 * Math.sin(a * 15), back = (END - a) / TAU; // turns in from the opening
-          piece = named(back < 1 ? `rib-${Math.floor(back * 15)}` : back < 2 ? 'inside' : 'deep'); // the commands the checker finds in a line, and those within them
-          dot(...skin(a, b, 0.98), 0.15 + 0.85 * (a / END) * (0.6 + 0.4 * Math.cos(b)), 0.35 + rib * 0.95, rib * 0.25);
-        }],
-        [6, () => { const [x, y, z] = skin(END, rnd() * TAU, 1); dot(x, y + fuzz() * 0.01, z, 1, 1.7, 0.4); }], // the opening
-      ]);
-    },
-    '/markdots/'() {
-      const tile = (name, x, y, w, h, z, t, draw) => {
-          const p = ink(
-            w,
-            h,
-            (g, W, H) => {
-              g.lineWidth = (W * 0.012) / w;
-              g.strokeStyle = tint(t, 1.2);
-              rrect(g, g.lineWidth, g.lineWidth, W - g.lineWidth * 2, H - g.lineWidth * 2, (W * 0.035) / w);
-              g.stroke();
-              draw(g, W, H);
-            },
-            700,
-          );
-          return [
-            w * h,
-            () => {
-              const q = p();
-              piece = named(name === 'bar' && Math.abs(q[0] + 0.64) < 0.32 && Math.abs(q[1]) < 0.04 ? 'workspaces' : name);
-              dot(x + q[0], y + q[1], z + fuzz() * 0.012, q[2], q[3] * 1.15, 0.1);
-            },
-          ];
-        },
-        // fastfetch, as in projects/markdots-kitty.webp: its Arch logo, and how long the name and value on each line beside it are
-        ARCH = [[18, '-`'], [17, '.o+`'], [16, '`ooo/'], [15, '`+oooo:'], [14, '`+oooooo:'], [14, '-+oooooo+:'], [12, '`/:-:++oooo+:'], [11, '`/++++/+++++++:'], [10, '`/++++++++++++++:'], [9, '`/+++ooooooooooooo/`'], [8, './ooosssso++osssssso+`'], [7, '.oossssso-````/ossssss+`'], [6, '-osssssso.      :ssssssso.'], [5, ':osssssss/        osssso+++.'], [4, '/ossssssss/        +ssssooo/-'], [2, '`/ossssso+/:-        -:/+osssso+-'], [1, '`+sso+:-`                 `.-/+oso:'], [0, '`++:.                           `-/+/'], [0, '.`                                 `/']],
-        INFO = [0, 0, [2, 10], [6, 14], [8, 13], [7, 28], [8, 12], [2, 8], 0, 0, [4, 4], 0, [3, 30], [3, 20], [6, 27], [6, 8], [6, 16]],
-        APPS = ['Mozilla Firefox', 'Steam', 'Thonny', 'VSCodium', 'Chromium', 'Spotify (Launcher)', 'Volume Control']; // and wofi, as in projects/markdots-wofi.webp
-      return build([
-        tile('kitty', -0.47, 0.23, 1.02, 0.6, 0.1, 0.9, (g, W, H) => {
-          const cell = W / 86, row = H / 21.6;
-          ARCH.forEach(([x, t], i) => mono(g, t, (x + 3) * cell, (i + 1.5) * row, cell / 0.6, 0.75, 1.3));
-          INFO.forEach((l, i) => l && l.reduce((x, n, k) => { g.fillStyle = tint(k ? 0.5 : 0.1, k ? 0.7 : 1.1); g.fillRect(x * cell, (i + 1.2) * row, n * cell, row * 0.6); return x + n + 2; }, 46));
-          for (let i = 0; i < 8; i++) disc(g, (47 + i * 2.4) * cell, 19.5 * row, row * 0.36, i / 7, 1.3);
-        }),
-        tile('wofi', -0.47, -0.37, 1.02, 0.56, 0.06, 0.4, (g, W, H) => {
-          const row = H / 9.2;
-          g.lineWidth = 5; g.strokeStyle = tint(0.4, 0.8); rrect(g, 24, 24, W - 48, row, 8); g.stroke();
-          APPS.forEach((t, i) => {
-            const y = (i + 2.2) * row;
-            disc(g, 50, y, row * 0.34, i / 6, 1.2);
-            mono(g, t, 84, y, row * 0.66, 0.9, i ? 0.8 : 1.4, 700);
-          });
-        }),
-        tile('pywal', 0.57, 0.24, 0.9, 0.58, -0.06, 0.4, (g, W, H) => {
-          g.textAlign = 'center';
-          mono(g, 'pywal', W / 2, H * 0.52, H * 0.42, 1, 1.3);
-        }),
-        tile('palette', 0.57, -0.36, 0.9, 0.58, 0.16, 0.6, (g, W, H) => {
-          for (let i = 0; i < 16; i++) {
-            g.fillStyle = tint((i % 8) / 7, i > 7 ? 1.2 : 0.7);
-            rrect(g, W * (0.1 + 0.102 * (i % 8)), H * (i > 7 ? 0.52 : 0.2), W * 0.085, H * 0.24, 8);
-            g.fill();
-          }
-        }),
-        tile('bar', 0.03, 0.66, 2.0, 0.13, 0.02, 0.2, (g, W, H) => {
-          for (let i = 0; i < 9; i++) disc(g, W * (0.045 + i * 0.034), H / 2, H * 0.2, i === 1 ? 1 : 0.4, i === 1 ? 1.3 : 0.6); // SUPER+1 to 9
-          g.fillRect(W * 0.42, H * 0.36, W * 0.16, H * 0.28);
-          g.fillRect(W * 0.86, H * 0.36, W * 0.1, H * 0.28);
-        }),
-      ]);
-    },
     '/dice-bot/'() {
       const s = 0.56, middle = [[0, 0]], corners = [[-1, -1], [1, 1]], others = [[-1, 1], [1, -1]], sides = [[-1, 0], [1, 0]];
       const pips = [middle, corners, [...corners, ...middle], [...corners, ...others], [...corners, ...others, ...middle], [...corners, ...others, ...sides]].flatMap((list, i) => list.map((at) => [i + 1, at]));
@@ -1289,6 +1214,8 @@ window.DustShapes = (() => {
     year: ['activity', '/stats/', 'lifetime'],
     shelf: ['/shelf/', 'books', 'rust-book', 'chainsaw-man'],
     picture: ['/wallpapers/'],
+    shellfish: ['/shellfish/'],
+    markdots: ['/markdots/'],
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],

@@ -327,7 +327,7 @@
   const SOLID = { surface: 1, '/handheld-gps/': 1, '/tennis/': 2, '/dice-bot/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/pico-adblocker/': 1.2, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
+  const SIZE = { '/pico-adblocker/': 1.2, '/vibe/': 0.93, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
   const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
@@ -1110,7 +1110,6 @@
     '/handheld-gps/': () => mul(rx(0.25), ry(globe)),
     '/homeserver/': sway(0.22, -0.42, 0.32, 0.22),
     '/markfolio/': sway(0.08, -0.3, 0.14, 0.25),
-    '/shellfish/': sway(-0.1, 0, 0.62, 0.28),
     '/glare/': () => STILL,
     '/research/nbody/': (t) => (crowded ? mul(rx(0.28), ry(t * 0.14)) : rx(0.72)),
     '/research/shannon-entropy/': () => rx(0.3),

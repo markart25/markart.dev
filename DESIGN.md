@@ -73,6 +73,7 @@ From a demo:
 - anti-fingerprinting: the print takes its breaks from your browser's own values
 - mste: it shows what you type into the editor on the page, and its bars and numbers take the colours you set
 - learn-linux: the tree grows with the directories you make in its practice shell, and the way to the one you are in is lit
+- shellfish: the animal is out, half in or shut behind its hood, by the risk of the command in the box, or of the badge or example you point at (`data-mood` on the demo, `dust/shellfish.js`)
 - `table`: the hand being played in the terminal's blackjack
 - `snake`: the game being played in the terminal, as it is this moment. Without one (`dust snake`) it plays by itself
 - `figlet`: the words you gave it in the terminal
@@ -83,7 +84,8 @@ From the project or the world:
 - globes: day and night where they are now. Nothing goes round one as a line: no ring, no orbit
 - now: how much of today is left, in sand that really runs (`dust/now.js`). Click the glass or drag it upside down and it turns over, then it runs until it shows the time again. At midnight it turns over for the new day
 - activity and stats: a tower for each day in `/contributions.json`, and in it a block for each contribution, with the commits from `/stats.json`. With the line graph it has the days you picked, or a tower for every month
-- labscreen, mste, markdots: their real screens
+- labscreen, mste: their real screens
+- markdots: the desktop of its screenshots, on this site's wallpaper and in its colours. `data-wal="torii"` on a line of its page puts that picture and the colours pywal made from it on everything while you point at it, `any` takes another one each time (`dust/markdots.js`)
 - glare, pico-adblocker: the eye and the LED keep the timings from their source
 - unixporn-dots: the picture I submitted; pointing at the merge hangs it in its place
 - wallpapers: which pixels gave each colour of the palette

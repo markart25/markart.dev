@@ -111,6 +111,8 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/picture.js       # a wallpaper as a picture, a dot for every pixel, and its colours in heaps
 ├── dust/faces.js         # the face on /facial-sentiment/, and the network that reads it
 ├── dust/cube.js          # the cube on /solutions/, made of the solutions
+├── dust/shellfish.js     # the nautilus of shellfish, which goes by the risk of a command
+├── dust/markdots.js      # the desktop of markdots, in the colours of any wallpaper
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
 │                         #   wallpaper picker, notifications
