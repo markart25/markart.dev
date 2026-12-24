@@ -74,7 +74,7 @@ From the project or the world:
 - glare, pico-adblocker: the eye and the LED keep the timings from their source
 - unixporn-dots: the picture I submitted; pointing at the merge hangs it in its place
 - tennis: a patch as big as my pull request is in it
-- markart-dev: a bead for every shape
+- markart-dev: a bead for every shape. It says which one when you point at it, and a click turns the dust into that for a while (`dust/beads.js`, `demos/beads.js`)
 
 ## Colour
 

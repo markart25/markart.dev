@@ -37,6 +37,9 @@
     .mad-egg-name { color: var(--c); font-weight: 650; }
     .mad-egg-where { color: var(--muted-soft); font-size: 0.875rem; }
     .mad-egg-desc { margin: 0.1rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
+    .mad-one { margin: 0 0.35em; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 500; letter-spacing: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--accent-line); text-underline-offset: 0.2em; cursor: pointer; }
+    .mad-one-is { color: var(--muted); }
+    @media (pointer: coarse) { .mad-one { position: relative; } .mad-one::after { content: ""; position: absolute; inset: -0.7rem -0.4rem; } } /* enough for a finger */
     .mad-formula { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; }
     @media (pointer: coarse) { html:not(.desk) :is(#try-it, .mad-try-list) { display: none; } } /* all of it needs a keyboard */
   </style>
@@ -101,22 +104,22 @@
           </div>
 
           <ul class="pill-row" aria-label="Stack">
-            <li>HTML</li>
-            <li>CSS</li>
-            <li>JavaScript</li>
+            <li data-shape="html5">HTML</li>
+            <li data-shape="css">CSS</li>
+            <li data-shape="javascript">JavaScript</li>
             <li>WebGL 2</li>
-            <li>Docker</li>
-            <li>nginx</li>
-            <li>GitHub Actions</li>
-            <li>GHCR</li>
-            <li>Cloudflare DNS</li>
+            <li data-shape="docker">Docker</li>
+            <li data-shape="nginx">nginx</li>
+            <li data-shape="githubactions">GitHub Actions</li>
+            <li data-shape="github">GHCR</li>
+            <li data-shape="cloudflare">Cloudflare DNS</li>
             <li>0 build steps</li>
           </ul>
 
           <h2 id="the-dust">The dust</h2>
           <p>
             The idea is that the site should take its colours the way my computer does.
-            My daily driver is Arch with Hyprland (<a href="/markdots/">dotfiles here</a>),
+            My daily driver is <span data-shape="arch">Arch</span> with <span data-shape="hyprland">Hyprland</span> (<a href="/markdots/">dotfiles here</a>),
             and there the whole desktop is themed from the wallpaper. Here the wallpaper
             becomes the dust: the first and the last section are laid out like the
             picture itself, and every other shape borrows its five strongest colours. On
@@ -125,54 +128,61 @@
           </p>
           <p>Everything you can do with it:</p>
           <ul class="mad-egg-list" aria-label="Things the site does">
-            <li class="mad-egg">
+            <li class="mad-egg" data-dust="shape:hello shape:about shape:projects shape:research shape:activity shape:elsewhere shape:contact">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Sections</span>
                 <span class="mad-egg-where">scroll · <kbd>1</kbd>–<kbd>7</kbd> · just scroll on phones</span>
               </div>
               <p class="mad-egg-desc">The home page is seven sections: hello, about, projects, research, activity, elsewhere, contact. One scroll flick is one step, and the dust flies from the old shape into the next one.</p>
             </li>
-            <li class="mad-egg">
+            <li class="mad-egg" data-dust="pages">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Pages that open beside the dust</span>
                 <span class="mad-egg-where"><span data-tap="tap">click</span> anything that links somewhere</span>
               </div>
               <p class="mad-egg-desc">A project opens next to its own shape, without loading a new page. Press <kbd>q</kbd> and you are back where you were. Rest the pointer on a link to another page and the dust shows you that one first.</p>
             </li>
-            <li class="mad-egg for-dust">
+            <li class="mad-egg for-dust" data-dust="shape:/glare/">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Shapes you can push around</span>
                 <span class="mad-egg-where">move the pointer · drag</span>
               </div>
               <p class="mad-egg-desc">The pointer pushes the dots aside and dragging turns the shape. In the words on the first screen a drag draws a line, like a finger in dust. On an Android phone, turning, tipping or shaking it moves them too. The eye on <a href="/glare/">glare</a> watches the pointer instead, and blinks.</p>
             </li>
-            <li class="mad-egg for-dust">
+            <li class="mad-egg for-dust" data-dust="shape:activity shape:/vibe/ shape:about shape:/shelf/ shape:/research/anti-fingerprinting/ shape:/resources/agent-debate/ shape:/resources/prompt-expander/">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Shapes that mean something</span>
                 <span class="mad-egg-where">about · activity · vibe</span>
               </div>
               <p class="mad-egg-desc">The towers on the <a href="/#activity">activity section</a> are my GitHub contributions over the last year, the clock on <a href="/vibe/">vibe</a> tells the right time, and it is day and night on the globe where it is day and night right now. The <a href="/shelf/">shelf</a> has a spine for everything on that page, and the <a href="/research/anti-fingerprinting/">fingerprint</a> is drawn from your own browser. Each line on <a href="/resources/agent-debate/">agent-debate</a> is one of the arguments in the debate, and <a href="/resources/prompt-expander/">prompt-expander</a> has a dash for every word of its prompt.</p>
             </li>
-            <li class="mad-egg for-dust">
+            <li class="mad-egg for-dust" data-dust="lines">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Lines that turn into shapes</span>
-                <span class="mad-egg-where">section 1</span>
+                <span class="mad-egg-where">sections 1 to 3 · here</span>
               </div>
-              <p class="mad-egg-desc"><span data-tap="Tap">Point at</span> what I’m studying, reading or playing, at a line of the <code>fastfetch</code> or at a flag, and the dust turns into it. The GCSE year goes through its subjects one by one, and the uptime is drawn as how far the earth has gone round the sun in that time.</p>
+              <p class="mad-egg-desc"><span data-tap="Tap">Point at</span> what I’m <span data-shape="sine adder dovetail dna flask atom contours tower quill">studying</span>, <span data-shape="books">reading</span> or <span data-shape="gunslinger runner">playing</span>, at a <span data-shape="rust python espressif">tool</span>, a <span data-shape="union-jack tricolour">flag</span> or a line of the <code data-shape="kitty">fastfetch</code>, and the dust turns into it. The GCSE year goes through its subjects one by one, and the uptime is drawn as how far the earth has gone <span data-shape="orbit">round the sun</span> in that time. The stack at the top of this page and the steps of the <a href="#pipeline">pipeline</a> do it too.</p>
             </li>
-            <li class="mad-egg for-dust">
+            <li class="mad-egg for-dust" data-dust="shape:/research/p-vs-np/ shape:/research/nbody/ shape:/research/shannon-entropy/ shape:/resources/learn-linux/">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Shapes the demos draw</span>
                 <span class="mad-egg-where">research · learn-linux</span>
               </div>
               <p class="mad-egg-desc">The tree on <a href="/research/p-vs-np/">P vs NP</a> is a search the solver has just made. The galaxy on <a href="/research/nbody/">n-body</a> turns into the bodies in the simulation, and the funnel on <a href="/research/shannon-entropy/">Shannon</a> narrows by as much as your text compresses. The tree on <a href="/resources/learn-linux/#practice">learn-linux</a> is the disk of a practice shell, and <code>mkdir</code> grows it a branch.</p>
             </li>
-            <li class="mad-egg for-dust">
+            <li class="mad-egg for-dust" data-dust="shape:activity shape:/stats/ shape:/wallpapers/ shape:/devices/ shape:/homeserver/ shape:/vibe/ shape:/dice-bot/ shape:/pico-adblocker/">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Shapes that answer the page</span>
                 <span class="mad-egg-where">activity · stats · devices · wallpapers</span>
               </div>
               <p class="mad-egg-desc"><span data-tap="Tap">Point at</span> a day on the graph and its tower lights up. On <a href="/stats/">stats</a> a bar lights up every day it counts, and <a href="/wallpapers/">wallpapers</a> shows the one you point at. On <a href="/devices/">devices</a> the machine you point at lights up, the services on <a href="/homeserver/">home server</a> light up on its screen, and a time you type on <a href="/vibe/">vibe</a> is marked on the clock. Roll on <a href="/dice-bot/">dice-bot</a> and the die lands on the same number. Type a domain on <a href="/pico-adblocker/">pico-adblocker</a> and it falls onto the board, which stops it or lets it through.</p>
+            </li>
+            <li class="mad-egg for-dust" data-dust="shapes">
+              <div class="mad-egg-head">
+                <span class="mad-egg-name">Every shape there is</span>
+                <span class="mad-egg-where">here, round the M</span>
+              </div>
+              <p class="mad-egg-desc">The ring has a bead for every shape the dust knows. <span data-tap="Tap one and">Point at one for its name. Click it and</span> the dust turns into it for a while. <button class="mad-one" type="button" data-one>show me one</button> <span class="mad-one-is" role="status" data-one-is></span></p>
             </li>
             <li class="mad-egg for-dust">
               <div class="mad-egg-head">
@@ -181,21 +191,21 @@
               </div>
               <p class="mad-egg-desc">Hides the words, so there is only the shape and its colours. <kbd>Esc</kbd> brings them back.</p>
             </li>
-            <li class="mad-egg">
+            <li class="mad-egg" data-dust="shape:projects shape:research">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Project preview</span>
-                <span class="mad-egg-where">section 3</span>
+                <span class="mad-egg-where">sections 3 and 4</span>
               </div>
-              <p class="mad-egg-desc">Moving down the project list changes the preview and the dust with it. <kbd>Enter</kbd> opens the selected one.</p>
+              <p class="mad-egg-desc"><span class="for-dust">Projects and research open with all of them going round in the dust. <span data-tap="Tap one">Point at one for its name, click it</span> and it opens. </span>Moving down the list changes the preview and the dust with it. <kbd>Enter</kbd> opens the selected one.</p>
             </li>
-            <li class="mad-egg">
+            <li class="mad-egg" data-dust="shape:table shape:curve shape:surface">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">A terminal that answers</span>
                 <span class="mad-egg-where">press <kbd>t</kbd>, section 1</span>
               </div>
               <p class="mad-egg-desc">Type <code>help</code>. It knows <code>ls</code>, <code>cd</code>, <code>open</code>, <code>fastfetch</code>, <code>wal</code>, <code>dust</code>, <code>cal</code> (a calendar in the heatmap’s colours), <code>hyprctl dispatch workspace</code> and a few jokes. Tab completes, arrow keys go through history. Play <code>blackjack</code> and the dust deals your cards.</p>
             </li>
-            <li class="mad-egg">
+            <li class="mad-egg" data-dust="tools">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Tools that point at projects</span>
                 <span class="mad-egg-where">section 2</span>
@@ -216,7 +226,7 @@
               </div>
               <p class="mad-egg-desc">Ask from a terminal and any page comes back as text instead of HTML. <code>wget</code> and <code>httpie</code> get the same.</p>
             </li>
-            <li class="mad-egg">
+            <li class="mad-egg" data-dust="shape:/wallpapers/">
               <div class="mad-egg-head">
                 <span class="mad-egg-name">Wallpaper theming</span>
                 <span class="mad-egg-where">a new one every day · <kbd>w</kbd> for another</span>
@@ -241,8 +251,8 @@
 
           <h2 id="how">How the dust works</h2>
           <p data-dust="shapes">
-            <code>dust/shapes.js</code> and <code>dust/things.js</code> are sixty-odd small
-            functions, one for each shape. There are no 3D models: a function says where a
+            Each of the <span data-shapes>125</span> shapes is drawn by a small function, in one of
+            the files in <code>dust/</code>. There are no 3D models: the function says where a
             dot goes, what colour it is and how bright, and it is called until the dots run out.
             <code>dust/dust.js</code> does the moving, on the graphics card, with plain
             WebGL 2 and no library. Every dot hangs on a spring to its place in the
@@ -299,15 +309,15 @@
           <div class="stack-diagram" role="list" aria-label="Deployment pipeline">
             <div class="sd-layer" role="listitem"><span class="sd-label">local edit</span><span class="sd-note">plain files, no build</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" role="listitem"><span class="sd-label">git push to main</span><span class="sd-note">triggers the workflow</span></div>
+            <div class="sd-layer" role="listitem" data-shape="git"><span class="sd-label">git push to main</span><span class="sd-note">triggers the workflow</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" role="listitem"><span class="sd-label">GitHub Actions</span><span class="sd-note">refreshes the GitHub data · builds nginx:alpine + the files · starts the image and tests it</span></div>
+            <div class="sd-layer" role="listitem" data-shape="githubactions docker"><span class="sd-label">GitHub Actions</span><span class="sd-note">refreshes the GitHub data · builds nginx:alpine + the files · starts the image and tests it</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" role="listitem"><span class="sd-label">push to GHCR</span><span class="sd-note">ghcr.io/markart25/markart.dev:latest</span></div>
+            <div class="sd-layer" role="listitem" data-shape="github"><span class="sd-label">push to GHCR</span><span class="sd-note">ghcr.io/markart25/markart.dev:latest</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer" role="listitem"><span class="sd-label">home server pulls the image</span><span class="sd-note">checks for a new one every morning around 5am · restarts on it</span></div>
+            <div class="sd-layer" role="listitem" data-shape="/homeserver/"><span class="sd-label">home server pulls the image</span><span class="sd-note">checks for a new one every morning around 5am · restarts on it</span></div>
             <div class="sd-arrow" aria-hidden="true">↓</div>
-            <div class="sd-layer mad-you-are-here" role="listitem"><span class="sd-label">you load the page</span><span class="sd-note">router, ports 80/443 → Nginx Proxy Manager → this container · hi</span></div>
+            <div class="sd-layer mad-you-are-here" role="listitem" data-shape="nginxproxymanager"><span class="sd-label">you load the page</span><span class="sd-note">router, ports 80/443 → Nginx Proxy Manager → this container · hi</span></div>
           </div>
           <p>
             So a push goes live the next morning, not the next minute. The
@@ -328,7 +338,7 @@
             <li><span class="st-num">0</span><span class="st-lbl">build steps</span></li>
             <li><span class="st-num">0</span><span class="st-lbl">npm deps</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">stylesheets</span></li>
-            <li><span class="st-num">13</span><span class="st-lbl">shared JS files</span></li>
+            <li><span class="st-num" data-js-files>21</span><span class="st-lbl">shared JS files</span></li>
             <li><span class="st-num" data-js-size>~174 KB</span><span class="st-lbl">home page JS, gzipped</span></li>
             <li><span class="st-num">2</span><span class="st-lbl">self-hosted font families</span></li>
           </ul>
@@ -450,6 +460,7 @@
   <script src="/reading.js?v=5"></script>
   <script src="/demos/share.js?v=5"></script>
   <script src="/demos/plot.js?v=2"></script>
+  <script src="/demos/beads.js?v=1"></script>
   <script>
     // how many dots there are on this screen, for as long as the page is open
     (() => {

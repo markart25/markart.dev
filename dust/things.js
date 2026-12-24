@@ -636,7 +636,8 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
 
   // Projects, research, and what was made with one tool: small ones of their own shapes, on a wheel that always
   // shows them from the front. It takes the form of the room it has, and waits while you point at one of them
-  const rows = (where) => [...document.querySelectorAll(`${where} a.prow`)].map((a) => new URL(a.href).pathname).filter((p) => window.DustShapes.has(p));
+  let front = document; // where the rows are: the first page. When another page was opened directly it isn't there, so it is fetched
+  const rows = (where) => [...front.querySelectorAll(`${where} a.prow`)].map((a) => new URL(a.href).pathname).filter((p) => window.DustShapes.has(p));
   const girth = (a, b) => Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))); // the way round an ellipse
   const wheel = (list, { small, deep, pace, says }) => { // says: the word in the middle
     let n = 1, angle = 0, speed = pace, wide = 1, tall = 0.5, low = 0, long = 1;
@@ -672,7 +673,10 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
       };
     };
     return {
-      needs: () => Promise.all(list().map((p) => needs(p))),
+      async needs() {
+        front = document.querySelector('.ws-projects') ? document : new DOMParser().parseFromString(await Desk.fetchPage('/'), 'text/html');
+        await Promise.all(list().map((p) => needs(p)));
+      },
       make() {
         const all = list(), sign = word(says, 1, '700 300px "JetBrains Mono"', -8);
         n = all.length || 1;

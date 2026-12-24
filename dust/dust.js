@@ -1082,7 +1082,6 @@
     '/pico-adblocker/': sway(0.62, -0.4, 0.3, 0.2),
     '/handheld-gps/': () => mul(rx(0.25), ry(globe)),
     '/homeserver/': sway(0.22, -0.42, 0.32, 0.22),
-    '/markart-dev/': sway(0.12, 0, 0.7, 0.35),
     '/markfolio/': sway(0.08, -0.3, 0.14, 0.25),
     '/shellfish/': sway(-0.1, 0, 0.62, 0.28),
     '/glare/': () => STILL,
@@ -1144,7 +1143,6 @@
     '/facial-sentiment/': (t) => { const s = Math.max(-1, Math.min(1, Math.sin(t * 0.7 + 0.5) * 3)), up = s > 0; if (up !== smiles) { smiles = up; jump = 1; } return [[1, 0, 0, 0, s, 0, 0, -(1 - s) * 0.4, 1], up ? STILL : AWAY, up ? AWAY : STILL]; }, // happy, sad, and the word for it
     '/handheld-gps/': (t) => [mul(rx(0.9), ry(t * 0.45)), mul(rx(-0.7), mul(rz(0.5), ry(-t * 0.36)))],
     '/solutions/': (t) => [ry(quarter(t))],
-    '/markart-dev/': (t) => [mul(rx(0.22), ry(t * 0.22))], // the ring of beads
     '/unixporn-dots/': () => (pointedAt?.dataset.merged === undefined ? [] : [[0.483, 0, 0, 0, 0.483, 0, 0, 0, -0.5]]), // the picture goes to its place in the gallery
     '/pico-adblocker/': () => [falling(true), falling(false), ledOn() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };

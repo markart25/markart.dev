@@ -831,22 +831,6 @@ window.DustShapes = (() => {
         ...[[0.3, 1], [1, 2]].map(([colour, group]) => [1, () => { piece = named('board'); dot(...circle(Math.sqrt(rnd())), 1, colour, 1.2, 0.2, group); }]),
       ]);
     },
-    '/markart-dev/'() {
-      const p = word('M', 1.35, '800 600px Onest', 0), all = new Set([...Object.keys(SHAPES), ...fileOf.keys()]).size;
-      return build([
-        [88, () => {
-          const [x, y] = p(),
-            k = rnd(),
-            z = k < 0.36 ? 0.24 : k < 0.6 ? -0.24 : between(-0.24, 0.24);
-          dot(x, y, z, 0.5 + (x + y) * 0.45, k < 0.36 ? 1.4 : 0.6, 0.15);
-        }],
-        [10, () => { // a bead for every shape
-          const n = upTo(all), a = n / all * TAU;
-          piece = named('shapes');
-          dot(...add([Math.cos(a) * 1.12, 0, Math.sin(a) * 1.12], ball(0.023)), n / all, 1.3, 0.12, 1);
-        }],
-      ]);
-    },
     '/markfolio/'() {
       // the site as projects/markfolio-2025.png shows it, only its column, and older builds behind it: it was built
       // again every day, in the colours of the wallpaper it had. What would be too small to read is a line
@@ -1429,6 +1413,7 @@ window.DustShapes = (() => {
     globe: ['about'],
     marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim', 'python', 'cplusplus', 'gnubash', 'git', 'linux', 'espressif', 'raspberrypi', 'github', 'discord', 'apple', 'debian', 'vim', 'firefox', 'fedora', 'ubuntu', 'docker', 'nextcloud', 'vaultwarden', 'kde', 'obsidian', 'portainer', 'nginx', 'nginxproxymanager', 'cloudflare', 'githubactions', 'openbsd', 'pytorch', 'micropython', 'javascript', 'opencv', 'ollama', 'ratatui', 'webassembly', 'typescript', 'css', 'html5', 'arduino', 'astro', 'react', 'claude', 'claudecode', 'adventofcode', 'codeforces'],
     school: ['contours', 'tower', 'quill'],
+    beads: ['/markart-dev/'],
     things: ['sine', 'adder', 'dna', 'flask', 'atom', 'dovetail', 'books', 'gunslinger', 'runner', 'tiles', 'seashell', 'fish', 'kitty', 'orbit', 'clock', 'projects', 'research', 'union-jack', 'tricolour'],
     tools: ['python', 'rust', 'cpp', 'bash', 'git', 'linux', 'esp32', 'pico', 'rpi'].map((tool) => `made-with-${tool}`), // as in #stack-map in index.html
     gear: ['drone', 'esp32'],

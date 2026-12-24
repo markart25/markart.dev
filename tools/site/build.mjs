@@ -12,7 +12,9 @@
 //   docker/walls.conf     which wallpaper a link preview gets, and which scripts
 //                 written in a page may run, for nginx
 //   data-js-size  how much script the home page loads, gzipped, written into the
-//                 pages that say so
+//                 pages that say so. The same goes for data-js-files (scripts
+//                 that belong to no single page) and data-shapes (what the dust
+//                 can turn into)
 //   deploy.json   the commit being built. Not committed (a commit can't name
 //                 itself): the GitHub Action writes it just before the image
 //                 is built, and /homeserver/ shows it when it is there
@@ -27,6 +29,7 @@ import { writeFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
 import { ROOT, PAGES, WALLS, HOME_SECTIONS, slugOf, read } from './pages.mjs';
 import { parse, sections, words, lay, fold, find, attr } from './text.mjs';
@@ -41,8 +44,19 @@ const home = read('index.html'), slugs = WALLS.map(slugOf);
 // first, because the search text has it too
 const scripts = [...home.matchAll(/<script\b[^>]*\bsrc="\/([^"?]+)/g)].map((m) => m[1]);
 const kb = Math.round(scripts.reduce((sum, f) => sum + gzipSync(read(f), { level: 5 }).length, 0) / 1000); // level 5, as nginx.conf has it
+const counts = {
+  'data-js-size': `~${kb} KB`,
+  'data-js-files': ['.', 'dust'].flatMap((dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.js'))).length,
+};
+try {
+  const page = { window: {}, location: { search: '' }, innerWidth: 1440, URLSearchParams }; // what shapes.js asks for when it loads
+  runInNewContext(read('dust/shapes.js'), page);
+  counts['data-shapes'] = new Set(page.window.DustShapes.names).size;
+} catch (e) { console.log(`data-shapes: not counted, the old number stays (${e.message})`); } // no reason to stop a deploy
+const counted = (html) => html.replace(/(<[^<>]* (data-js-size|data-js-files|data-shapes)>)([^<]*)/g, (all, tag, what, was) => tag + (counts[what] ?? was));
+if (counted(home) !== home) write('index.html', counted(home));
 const pages = PAGES.map((path) => {
-  const file = `${path}/index.html`, was = read(file), html = was.replace(/(data-js-size>)[^<]*/g, `$1~${kb} KB`);
+  const file = `${path}/index.html`, was = read(file), html = counted(was);
   if (html !== was) write(file, html);
   return { u: `/${path}/`, file, html, unlisted: html.includes('<meta name="robots" content="noindex">') };
 });

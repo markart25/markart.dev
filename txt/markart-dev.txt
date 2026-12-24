@@ -57,11 +57,12 @@ The dust
     agent-debate [12] is one of the arguments in the debate, and
     prompt-expander [13] has a dash for every word of its prompt.
 
-  Lines that turn into shapes (section 1)
-    Point at what I’m studying, reading or playing, at a line of the
-    fastfetch or at a flag, and the dust turns into it. The GCSE year goes
+  Lines that turn into shapes (sections 1 to 3 · here)
+    Point at what I’m studying, reading or playing, at a tool, a flag or a
+    line of the fastfetch, and the dust turns into it. The GCSE year goes
     through its subjects one by one, and the uptime is drawn as how far the
-    earth has gone round the sun in that time.
+    earth has gone round the sun in that time. The stack at the top of this
+    page and the steps of the pipeline do it too.
 
   Shapes the demos draw (research · learn-linux)
     The tree on P vs NP [14] is a search the solver has just made. The
@@ -79,13 +80,18 @@ The dust
     lands on the same number. Type a domain on pico-adblocker [22] and it
     falls onto the board, which stops it or lets it through.
 
+  Every shape there is (here, round the M)
+    The ring has a bead for every shape the dust knows. Point at one for its
+    name. Click it and the dust turns into it for a while.
+
   Only the dust (press f)
     Hides the words, so there is only the shape and its colours. Esc brings
     them back.
 
-  Project preview (section 3)
-    Moving down the project list changes the preview and the dust with it.
-    Enter opens the selected one.
+  Project preview (sections 3 and 4)
+    Projects and research open with all of them going round in the dust.
+    Point at one for its name, click it and it opens. Moving down the list
+    changes the preview and the dust with it. Enter opens the selected one.
 
   A terminal that answers (press t, section 1)
     Type help. It knows ls, cd, open, fastfetch, wal, dust, cal (a calendar
@@ -124,8 +130,8 @@ The dust
 
 How the dust works
 ------------------
-  dust/shapes.js and dust/things.js are sixty-odd small functions, one for
-  each shape. There are no 3D models: a function says where a dot goes, what
+  Each of the 125 shapes is drawn by a small function, in one of the files
+  in dust/. There are no 3D models: the function says where a dot goes, what
   colour it is and how bright, and it is called until the dots run out.
   dust/dust.js does the moving, on the graphics card, with plain WebGL 2 and
   no library. Every dot hangs on a spring to its place in the shape. When
@@ -191,7 +197,7 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  13       shared JS files
+  21       shared JS files
   ~174 KB  home page JS, gzipped
   2        self-hosted font families
 

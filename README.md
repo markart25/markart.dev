@@ -97,6 +97,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/school.js        # three more of my subjects, for the about section
 ├── dust/marks.js         # the same for logos
 ├── dust/logo.js          # and for the M in the bar
+├── dust/beads.js         # and for /markart-dev/: a bead for every shape there is
 ├── dust/tools.js         # what was made with a tool, going round its logo
 ├── dust/gear.js          # a drone and an ESP32 board, measured in mm
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
@@ -259,7 +260,7 @@ Two numbers are not only in the HTML: `demos/plot.js` in `term.js`, `desk.js` an
 | `docker/walls.conf` | which wallpaper a link preview gets, and which scripts written in a page may run, for nginx |
 | `deploy.json` | the commit being built, shown on `/homeserver/`. Not committed |
 
-It also writes how much script the home page loads into the pages that mention it (`data-js-size`).
+It also writes how much script the home page loads into the pages that mention it (`data-js-size`), and how many shared scripts (`data-js-files`) and shapes (`data-shapes`) there are.
 
 **The Action** refreshes `contributions.json` (from github-contributions-api.jogruber.de) and `stats.json` (from GitHub's API). The heatmap, the sparklines, `/stats/` and the commit logs all come from those two. To refresh them by hand:
 
