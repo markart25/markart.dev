@@ -54,11 +54,12 @@ How to use it
 
 Practise here
 -------------
-  The exercises of chapters 01 to 06 and 10, in a shell that runs on this
-  page. It has a small filesystem of its own, so nothing you type touches a
-  real computer, and each exercise ticks itself off when you’ve done it. On
-  a big screen the tree in the dust shows where you are, and grows when you
-  make a directory.
+  The exercises of chapters 01 to 07 and 10, in a shell that runs on this
+  page. It has a small filesystem and processes of its own, so nothing you
+  type touches a real computer, and each exercise ticks itself off when
+  you’ve done it. On a big screen the tree in the dust shows where you are,
+  and grows when you make a directory. In chapter 07 it’s the tree of
+  processes.
 
   [live, on the page: a shell to practise in]
 

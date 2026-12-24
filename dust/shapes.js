@@ -278,11 +278,11 @@ window.DustShapes = (() => {
     list.forEach((d, i) => { if (d && d.up != null) kids[d.up].push(i); });
     const measure = (i, d) => { deep[i] = d; return (room[i] = Math.max([...list[i].text].length + 1.8, kids[i].reduce((sum, k) => sum + measure(k, d + 1), 0))); }; // in letters
     // the / is taller than a word, so in a deep tree there is more room under it than between the others
-    const across = measure(0, 0), down = deep.reduce((a, b) => Math.max(a, b), 1), first = down > 3 ? 1.36 : 1, step = Math.min(0.62, 1.78 / (down - 1 + first)), size = Math.min(0.083, 2.1 / across, step * 0.2), high = step * (down - 1 + first), top = 0.1 - (high - 1.24) / 4 + high / 2;
+    const across = measure(0, 0), down = deep.reduce((a, b) => Math.max(a, b), 1), first = down > 3 && list[0].text === '/' ? 1.36 : 1, step = Math.min(0.62, 1.78 / (down - 1 + first)), size = Math.min(0.083, 2.1 / across, step * 0.2), high = step * (down - 1 + first), top = 0.1 - (high - 1.24) / 4 + high / 2, pace = size * Math.min(1.35, 2.1 / (across * size)); // pace: a letter's room across, more of it when there is enough
     (function place(i, x, z) {
-      Object.assign(out[i], { x, y: deep[i] ? top - (deep[i] - 1 + first) * step : top, z, size, far: Math.min(size * 2.05, step * 0.29), w: i ? size * ([...list[i].text].length - 0.2) : size * 3.28 });
-      let left = x - kids[i].reduce((sum, k) => sum + room[k], 0) * size / 2;
-      kids[i].forEach((k) => { place(k, left + room[k] * size / 2, [0, 0.2, -0.25, 0.25, -0.15, 0.42, -0.1][k] ?? z * 0.7 + (k % 2 ? 0.14 : -0.14)); left += room[k] * size; });
+      Object.assign(out[i], { x, y: deep[i] ? top - (deep[i] - 1 + first) * step : top, z, size, far: Math.min(size * 2.05, step * 0.29), w: size * (list[i].text === '/' ? 3.28 : ([...list[i].text].length - 0.2) * (i ? 1 : 1.2)) });
+      let left = x - kids[i].reduce((sum, k) => sum + room[k], 0) * pace / 2;
+      kids[i].forEach((k) => { place(k, left + room[k] * pace / 2, [0, 0.2, -0.25, 0.25, -0.15, 0.42, -0.1][k] ?? z * 0.7 + (k % 2 ? 0.14 : -0.14)); left += room[k] * pace; });
     })(0, 0, 0);
     return out;
   }
@@ -1340,7 +1340,7 @@ window.DustShapes = (() => {
       ]);
     },
     // / and what hangs off it. A chapter on the page lights the directories the guide uses in it. With the
-    // practice shell there it grows: `folders` has its directories, each with the number of files you made in it
+    // practice shell there it grows: `folders` has its directories, each with the number of files you made in it. Or its processes
     '/resources/learn-linux/'() {
       const dirs = (folders ? hung(folders) : [['/', 0, 0.72, 0, 0.272], ['bin', -0.88, 0.12, 0.2, 0.24, 0], ['etc', -0.3, 0.12, -0.25, 0.24, 0], ['home', 0.32, 0.12, 0.25, 0.352, 0], ['var', 0.92, 0.12, -0.15, 0.24, 0], ['mark', 0.06, -0.52, 0.42, 0.336, 3], ['log', 0.94, -0.52, -0.1, 0.224, 4]] // word, x, y, z, width, and which of these it is in
         .map(([text, x, y, z, w, up]) => ({ name: text, text, x, y, z, w, up, size: 0.083, far: 0.17, files: 0 }))).map((d) => d && { ...d, letters: word(d.text, d.w, '600 300px "JetBrains Mono"', 24) });
@@ -1350,14 +1350,14 @@ window.DustShapes = (() => {
       const letter = () => {
         const i = any((d, k) => (k ? Math.min(1, [...d.text].length / 8) : 0.42)), d = dirs[i], [x, y] = d.letters();
         piece = named(d.name);
-        dot(d.x + x, d.y + y + (folders && i ? d.letters.h / 2 - d.letters.foot - d.size * 0.5 : 0), d.z, i ? 0.35 + (i % 7) * 0.1 : 1, 1.15, 0.05); // the grown ones stand on a line, an a next to a b
+        dot(d.x + x, d.y + y + (folders && d.text !== '/' ? d.letters.h / 2 - d.letters.foot - d.size * 0.5 : 0), d.z, i ? 0.35 + (i % 7) * 0.1 : 1, 1.15, 0.05); // the grown ones stand on a line, an a next to a b
       };
       return build([
         [48, letter],
         [22, () => {
           const d = dirs[any((x, k) => (k ? 1 : 0))], a = dirs[d.up], k = a.size / 0.083;
           piece = named(d.name);
-          dot(...strand(a.up == null ? [a.x - 0.09 * k, a.y - 0.25 * k, a.z] : [a.x, a.y - d.far - (a.files ? d.size * 0.6 : 0), a.z], [d.x, d.y + d.far, d.z], 0.004), 0.5, 0.95, 0.05);
+          dot(...strand(a.text === '/' ? [a.x - 0.09 * k, a.y - 0.25 * k, a.z] : [a.x, a.y - d.far - (a.files ? d.size * 0.6 : 0), a.z], [d.x, d.y + d.far, d.z], 0.004), 0.5, 0.95, 0.05);
         }],
         [7, () => { const b = beads[upTo(60)]; if (!b) { letter(); return; } piece = named(b[3]); dot(...add(b, ball(0.011)), 0.95, 1.3, 0.2); }],
       ], 0.13, true);

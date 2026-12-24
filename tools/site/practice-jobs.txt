@@ -1,0 +1,729 @@
+The sessions for practice-jobs.mjs. Each begins with a line that starts with =
+= the second exercise of chapter 7
+sleep 200 &
+jobs
+fg
+^Z
+jobs
+bg
+jobs
+kill %1
+
+= done, and what is said when
+sleep 0.3 &
++0.4
+echo hello
+false &
+
+echo hi &
+
+= several, and which is plus
+sleep 100 & sleep 101 & sleep 102 &
+jobs
+fg %2
+^Z
+jobs
+bg %2
+bg %2
+fg %7
+kill %7
+kill -9 %1
+
+kill -STOP %2
+jobs
+kill -CONT %2
+jobs
+kill %2 %3
+
+jobs
+fg
+bg
+= plus and minus go on
+sleep 100 & sleep 200 & sleep 300 &
+kill %2
+
+jobs
+sleep 400 &
+jobs
+kill %3
+
+jobs
+kill %1 %4
+
+jobs
+= two stopped and one that runs
+sleep 100
+^Z
+sleep 200
+^Z
+sleep 300 &
+jobs
+bg
+jobs
+kill %1
+
+jobs
+kill %2 %3
+
+= what kill says
+kill
+kill abc
+kill 1
+kill 999999
+sleep 100 &
+kill -FOO %1
+kill -99 %1
+kill -s
+kill -9
+kill %1; sleep 0.2; echo z
+kill -l 15
+kill -l TERM
+kill -l 143
+kill -l 99
+kill -l SIGTERM; kill -l 9 15 INT
+kill -0 $$; echo $?
+kill -L | head -2
+= the ways to write a signal
+sleep 100 &
+kill -s TERM %1
+
+sleep 100 &
+kill -SIGTERM %1
+
+sleep 100 &
+kill -n 15 %1
+
+sleep 100 &
+kill -15 $!
+
+sleep 100 &
+kill -HUP %1
+
+sleep 100 &
+kill -INT %1
+
+= all the signals
+kill -l
+= the options of jobs
+sleep 100 &
+jobs -p
+jobs -r
+jobs -s
+jobs -z
+jobs %1
+jobs %3
+jobs -l
+%1
+^Z
+jobs -r
+jobs -s
+%1 &
+= a job by its first letters
+sleep 100 & sleep 200 &
+fg %sl
+fg %?20
+^Z
+jobs
+%-
+^C
+%sleep
+^C
+jobs
+= Ctrl+C ends the line
+sleep 100; echo hi
+^C
+echo $?
+sleep 100 &
+fg
+^C
+echo $?
+= Ctrl+Z in a row of commands
+sleep 100; echo hi
+^Z
+echo $?
+jobs
+fg
+^C
+echo $?
+= Ctrl+Z in a loop
+for i in 1 2 3; do sleep 100; echo $i; done
+^Z
+jobs
+fg
+^C
+= Ctrl+Z in a function
+f() { sleep 100; echo hi; }; f
+^Z
+jobs
+fg
+^C
+= a loop in the background
+while true; do sleep 1; done &
+jobs
+kill %1
+
+= pipes
+sleep 100 | cat &
+jobs
+jobs -l
+kill %1
+
+sleep 100 | sleep 200 | sleep 300 &
+jobs -l
+jobs -p
+sleep 100 | grep x
+^Z
+jobs
+fg
+^C
+kill %1
+
+= the end of a pipe
+sleep 0.2 | sleep 0.1 &
++0.4
+
+false | true &
+
+= ( … )
+(sleep 0.2; echo done) &
++0.4
+
+(exit 7) & wait $!; echo $?
+= the keyboard is for the one in front
+cat &
+
+jobs
+fg
+hello
+^D
+= stopped while it reads
+cat
+one
+^Z
+fg
+two
+^D
+= read isn't stopped
+read x
+^Z
+hello
+echo $x
+= exit asks when something is stopped
+sleep 100
+^Z
+exit
+jobs
+exit
+= disown
+sleep 100 &
+disown
+jobs
+disown
+disown %4
+sleep 100 & disown; jobs
+sleep 100
+^Z
+disown
+jobs
+= wait
+sleep 0.4 &
+wait
+echo $?
+sleep 0.3 & wait %1
++0.3
+sleep 100 &
+kill -9 $!; wait $!; echo $?
+wait 1234; echo $?
+wait %9; echo $?
+= && in the background
+sleep 0.2 && echo late &
++0.3
+
+sleep 0.2 &
++0.3
+jobs
+jobs
+= said before the next command
+sleep 0.1 & sleep 0.4; echo x
++0.4
+= another directory
+mkdir d; cd d; sleep 100 &
+cd ..; jobs; fg
+^Z
+jobs
+bg
+cd d; bg; jobs; fg
+^C
+= jobs in a pipe and in $( )
+sleep 100 &
+jobs | cat
+x=$(jobs); echo "[$x]"
+(jobs)
+= the number of the last one
+sleep 0.1 & echo $!; echo $(($! - $$ > 0))
++0.2
+fg 1
+= killed in front
+bash -c 'kill -9 $$'
+echo $?
+bash -c 'kill $$'; echo $?
+bash -c 'kill -9 $$' | cat; echo $?
+echo hi; (kill -9 $BASHPID); echo $?
+= how compound ones are written
+f() { sleep 100; }; f &
+{ sleep 100; echo a; } &
+if true; then sleep 100; fi &
+for i in 1 2; do sleep 100; done &
+case x in x) sleep 100;; esac &
+until false; do sleep 100; done &
+[[ -n x ]] && sleep 100 &
+sleep 100 > /dev/null 2>&1 &
+X=1 sleep 100 &
+! sleep 100 &
+if true; then sleep 100; else echo b; fi | cat &
+f() { sleep 100; echo a; } ; f | cat &
+for ((i=0;i<3;i++)); do sleep 100; echo $i; done &
+(sleep 100; sleep 200) &
+sleep 100 && sleep 200 || echo c &
+echo a; { sleep 100; } &
+jobs
+= a stopped one that is killed
+sleep 100 &
+kill -STOP $!
+jobs
+fg
+^C
+sleep 100
+^Z
+kill %1
+fg
+jobs
+= a script has jobs too
+cat > s.sh <<'E'
+echo start
+sleep 100 &
+jobs
+kill $!
+wait $!
+echo "code $?"
+sleep 100 &
+kill -9 $!
+wait $!
+echo "code $?"
+sleep 100 &
+kill -9 $!
+sleep 0.2
+echo end
+(sleep 0.1; echo inner) &
+echo outer
+wait
+jobs
+sleep 0.1 & sleep 0.2 &
+wait
+fg
+bg
+E
+bash s.sh
++1.2
+= wait -n
+bash -c 'sleep 0.3 & sleep 0.1 & wait -n; echo first $?; wait; echo all'
++0.5
+= a trap for EXIT
+cat > u.sh <<'E'
+trap "echo bye" EXIT
+sleep 100
+echo no
+E
+bash u.sh
+^C
+bash u.sh
+^Z
+jobs
+kill %1
+
+= traps for signals
+cat > v.sh <<'E'
+trap "echo got it" TERM
+trap "echo int" INT
+for i in 1 2 3 4 5 6; do sleep 0.2; done; echo end
+E
+bash v.sh &
+kill $!
++0.4
+kill -INT $!
++1.2
+
+bash v.sh
+^C
++1.5
+= a trap that is waited in
+cat > t.sh <<'E'
+trap "echo now" USR1
+sleep 100 &
+(sleep 0.2; kill -USR1 $$) &
+wait %1
+echo $?
+kill $(jobs -p)
+E
+bash t.sh
++0.4
+= a script in front
+printf 'sleep 0.5\necho one\nsleep 0.5\necho two\n' > w.sh
+bash w.sh
+^Z
+jobs
+bg
++0.8
+
+= another shell
+sleep 100 &
+bash
+jobs
+exit
+jobs
+= nohup
+nohup sleep 100 &
+
+jobs
+ls
+= signals nobody minds
+sleep 100 &
+kill -WINCH %1
+kill -CONT %1
+jobs
+kill -USR1 %1
+
+= a job that starts others
+bash -c 'sleep 100 & sleep 100 & wait' &
+jobs
+kill %1
+
+= the exit code of what was stopped
+sleep 100
+^Z
+echo $?
+true
+fg
+^C
+= a background job writes while you type
+(sleep 0.3; echo tick) &
+echo one
++0.3
+echo two
+= a script and the last one it started
+cat > a.sh <<'E'
+sleep 0.1 &
+sleep 0.3
+jobs
+echo one
+jobs
+sleep 0.1 & sleep 0.1 &
+sleep 0.3
+jobs
+echo two
+jobs
+sleep 0.1 &
+sleep 0.3
+echo $(jobs -p | wc -l)
+wait
+echo $(jobs -p | wc -l)
+false & sleep 0.2; jobs
+sleep 0.1 &
+sleep 0.3
+true &
+sleep 0.2
+jobs
+E
+bash a.sh
++2.6
+= nice, nohup and setsid
+nice
+nice -n 5 nice
+nice -n 5 nice -n 5 nice
+nice -7 nice
+nice --adjustment=3 nice
+nice -n 30 nice
+nice -n x nice
+nice -n 5
+nice nosuch
+nice nice -n 2 sh -c 'nice; echo $0'
+nice -n -5 nice
+nohup
+nohup nosuch
+nohup echo hi
+cat nohup.out
+nohup sh -c 'echo out; echo err >&2' > x.txt
+cat x.txt
+nohup echo again 2>/dev/null; cat nohup.out
+setsid
+setsid echo hello
+
+= renice your own
+sleep 100 &
+renice -n 5 -p $!
+renice 7 $!
+renice -n 3 $!
+renice -n 3 -p 99999999
+renice
+renice 5
+renice x 1
+renice -n 5 -p abc
+ps -o ni= -p $!
+kill %1
+
+= ps with what is asked for
+sleep 100 & sleep 200 &
+ps -o pid,ppid,ni,stat,comm,args -p $!
+ps -o pid= -p $!
+ps -o comm=,args= -p $!
+ps -o pid=Number,comm -p $!
+ps -o args --no-headers -p $!
+ps -p 99999999; echo $?
+ps -o nosuch
+ps --sort=-pid -o args -p $(jobs -p | tr '\n' ,)
+ps --sort=-pid -o args -p $(echo $(jobs -p) | tr ' ' ,)
+ps --sort pid -o args= -p "$(jobs -p)"
+ps -o ppid= -p $! | tr -d ' ' | grep -c $$
+ps -C nosuch; echo $?
+ps --ppid $$ -o args=
+ps -o etime,time,tty -p $$ | head -1
+kill %1 %2
+
+= pgrep and pkill
+sleep 111 & sleep 112 &
+pgrep -P $$ sleep | wc -l
+pgrep -P $$ -a sleep
+pgrep -P $$ -l sleep
+pgrep -P $$ -n -a sleep
+pgrep -P $$ -o -a sleep
+pgrep -P $$ -c sleep
+pgrep -P $$ -x slee; echo $?
+pgrep -P $$ -f 'sleep 112' -a
+pgrep -P $$ -d, sleep | tr -d 0-9
+pgrep nosuchthing; echo $?
+pgrep
+pgrep a b
+pkill -P $$ -f 'sleep 111'; sleep 0.1
+pkill -P $$ -e sleep; sleep 0.1
+jobs
+= bash -c and the jobs that are over
+bash -c 'sleep 0.1 & sleep 0.3; jobs; echo x; jobs'
++0.4
+bash -c 'sleep 0.1 & sleep 0.3; echo y; echo $(jobs -p | wc -l); wait; jobs'
++0.4
+bash -c 'sleep 0.1 & sleep 0.1 & sleep 0.3; jobs; false & sleep 0.2; jobs'
++0.8
+
+= whose place a command takes: lists and subshells
+t() { pstree $$; kill %% 2> /dev/null; wait; }
+sleep 9 && echo a &
+t
+echo a > x && sleep 9 &
+t
+(sleep 9) &
+t
+(sleep 9; echo a) &
+t
+(cd /; sleep 9) &
+t
+(cd . && sleep 9 > x) &
+t
+(cd /; sleep 9) > x &
+t
+(sleep 9 & sleep 8; wait) &
+t
+( (sleep 9) ) &
+t
+( (sleep 9; echo a); echo b) &
+t
+{ sleep 9; } &
+t
+if true; then sleep 9; fi &
+t
+f() { sleep 9; }; f &
+t
+(f) &
+t
+(exec sleep 9) &
+t
+nohup sleep 9 > /dev/null 2>&1 &
+t
+nice env sleep 9 &
+t
+
+= whose place a command takes: pipes, scripts and $(…)
+t() { pstree $$; kill %% 2> /dev/null; wait; }
+printf '#!/bin/bash\nsleep 9\necho a\n' > s.sh; printf 'sleep 9' > n.sh
+printf '#!/bin/bash\nsleep 9 &\nsleep 8\n' > b.sh
+printf '#!/usr/bin/env bash\nsleep 9\n' > e.sh
+chmod +x *.sh
+sleep 9 | cat &
+t
+(bash s.sh; echo a) | cat &
+t
+(cd /; sleep 9) | cat &
+t
+{ sleep 9; } | cat &
+t
+./s.sh | cat &
+t
+./b.sh &
+t
+./e.sh &
+t
+bash n.sh &
+t
+./n.sh &
+t
+bash -c 'sleep 9' &
+t
+bash -c 'cd /; sleep 9' &
+t
+bash -c 'cd /
+sleep 9' &
+t
+bash -c 'sleep 9; echo a' &
+t
+bash -c '(sleep 9)' &
+t
+bash -c 'sleep 9 > x' &
+t
+bash -c 'trap "echo b" EXIT; sleep 9' &
+t
+x=$(sleep 0.6) &
+t
+echo $(sleep 0.6; echo a) &
+t
+echo $(cd /; sleep 0.6) &
+t
+
+= what wait says
+sleep 0.1 & wait; echo x
+sleep 0.1 & sleep 0.2 & wait; echo x
+sleep 0.2 & sleep 0.1 & wait; echo x
+sleep 0.1 & wait $!; echo x
+sleep 0.1 & wait %1; echo x
+sleep 0.1 & wait 2> /dev/null; echo x
+false & wait; echo x
+(exit 3) & wait $!; echo $?
+sleep 0.1 & wait -n; echo x
+sleep 0.3 & sleep 0.1 & wait %1; echo x
++0.2
+jobs
+sleep 0.3 & sleep 0.1 & sleep 0.4 & wait; echo x
++0.3
+sleep 0.3 & sleep 0.1 & sleep 0.4 & wait %3; echo x; jobs
++0.3
+sleep 0.1 & sleep 5 & sleep 0.2 & wait %1 %3; echo x; jobs
++0.2
+kill %2
+
+sleep 5 & kill $!; wait $!; echo $?
+sleep 5 & kill $!; wait; echo $?
+f() { sleep 0.1 & wait; echo y; }; f
+{ sleep 0.1 & wait; }; echo z
+sleep 0.1 & sleep 0.3; wait; echo x
++0.3
+sleep 0.1 & sleep 0.3; echo y; wait; echo x
++0.3
+
+= what a killed script leaves behind
+printf '#!/bin/bash\necho $$ > pid\nbash -c "sleep 1; echo late"\necho a\n' > s.sh
+printf '#!/bin/bash\ntrap "echo c; exit 5" TERM\nsleep 1\necho b\n' > c.sh
+chmod +x *.sh
+./s.sh &
++0.2
+kill $!
+
++1.2
+
+./s.sh &
++0.2
+kill %1
+
++1.2
+
+./s.sh &
++0.2
+kill -9 $!
+
++1.2
+
+./c.sh &
++0.2
+kill $!
++1.2
+
+./c.sh &
++0.2
+kill %1
+
+(sleep 0.4; kill $(cat pid); sleep 1) &
+./s.sh
++0.8
+echo $?
++1.2
+
+= a killed end of a pipe
+printf '#!/bin/bash\nbash -c "sleep 1; echo late"\necho a\n' > s.sh; chmod +x *.sh
+{ sleep 1; echo late; } | cat &
++0.2
+kill $(jobs -p)
+
++1.2
+
+(sleep 1; echo late) | cat &
++0.2
+kill $!
+
++1.2
+
+(./s.sh; echo d) &
++0.2
+kill $!
+
++1.2
+
+= the line of an error in the background
+nope &
+
+(nope) &
+
+nope | cat
+(nope)
+cat < nope &
+
+{ nope; } &
+
+cd nope &
+
+f() { nope; }; f &
+
+if true; then nope; fi &
+
+x=$(nope) &
+
+nope | cat &
+
+(cd nope) &
+
+true && nope &
+
+((1/0)) &
+
+echo ${x?no} &
+
+(set -u; echo $nx) &
+
+echo a | { nope; } &
+
+{ nope; } | cat &
+
+(echo $LINENO; nope
+nope) &
+
+echo $LINENO
+f() { echo $LINENO
+echo $LINENO; }
+f
+echo $LINENO

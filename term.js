@@ -153,7 +153,7 @@
   const letters = (args) => args.filter((a) => /^-\w/.test(a)).join('');
 
   // the shell on the learn-linux page, and the commands it has that you might try here
-  const PRACTICE = { href: '/resources/learn-linux/#practice' }, IN_PRACTICE = /^(sh|rmdir|ln|chmod|chown|find|sort|uniq|cut|tr|sed|awk|tar|zip|unzip|gzip|less|more|nano|id|groups|env|export|alias|which|type|file|stat|du|df|uname|hostname|diff|tee|xargs|sleep|seq|apropos|printf|read|source)$/;
+  const PRACTICE = { href: '/resources/learn-linux/#practice' }, IN_PRACTICE = /^(sh|rmdir|ln|chmod|chown|find|sort|uniq|cut|tr|sed|awk|tar|zip|unzip|gzip|less|more|nano|id|groups|env|export|alias|which|type|file|stat|du|df|uname|hostname|diff|tee|xargs|sleep|seq|apropos|printf|read|source|ps|pstree|top|htop|kill|killall|pkill|pgrep|jobs|fg|bg|nice|renice|nohup|disown|free|vmstat|systemctl|journalctl)$/;
   const overThere = () => line('it works in the shell on ', 'dim tip').append(link(PRACTICE.href, 'learn-linux'));
   let before = null; // where cd went last: you are back at ~ by the time you can type cd -
   const COMMANDS = {

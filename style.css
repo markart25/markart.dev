@@ -543,6 +543,11 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
 .pr-line label { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
 .pr-line input { flex: 1 1 10rem; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; caret-color: var(--accent); }
 .pr-line .pr-secret { color: transparent; caret-color: transparent; }
+.pr-out .pr-full { white-space: pre; overflow: hidden; }
+.is-full .pr-line { height: 0; opacity: 0; }
+.is-full .pr-out > :not(.is-on), .is-full + .pr-keys :not(.pr-top), :not(.is-full) + .pr-keys .pr-top { display: none; }
+.pr-rev { background: var(--text); color: var(--bg); }
+.pr-bold { font-weight: 700; }
 .pr-found { color: var(--muted-soft); }
 .pr-found mark { background: none; color: var(--accent); text-decoration: underline; }
 .pr-ruler { position: absolute; visibility: hidden; }
@@ -561,7 +566,7 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
   .pr-set button::before { content: ""; position: absolute; inset: -5px 0; }
   .practice .pr-term.is-editing { height: 19rem; }
 }
-@media (max-width: 35em) { .pr-who { display: none; } .practice .pr-term { padding-inline: 0.8rem; } .pr-set span { min-width: 3.7rem; } } /* the room is for what you type */
+@media (max-width: 35em) { .pr-who { display: none; } .practice .pr-term { padding-inline: 0.8rem; } .pr-set { width: 100%; } .pr-set span { min-width: 3.7rem; } .pr-set button { min-width: 0; width: clamp(1.6rem, (100% - 4.1rem) / 8 - 2.3px, 2.1rem); padding-inline: 0; } } /* the room is for what you type */
 
 /* entropy: every character tinted by how many bits it cost */
 .ent-heat { margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--well); font: 0.875rem/1.75 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }

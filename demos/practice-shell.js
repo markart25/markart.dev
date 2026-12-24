@@ -1,21 +1,27 @@
 // demos/practice-shell.js — a small Linux to practise on, for the exercises on
 // /resources/learn-linux/: a shell that runs scripts too, a filesystem of its own, and the
-// commands the guide uses in chapters 01 to 06 and 10. The files are objects in this tab and
-// nothing more, so nothing you type in it reaches a real computer.
+// commands the guide uses in chapters 01 to 07 and 10. The files are objects in this tab and
+// nothing more, so nothing you type in it reaches a real computer. The same goes for its processes: jobs
+// really run side by side, and the rest is a machine that was made up, with its services and their journal.
 //
 // It answers the way bash and GNU's tools do: tools/site/practice-check.mjs runs the guide's
 // examples, and a lot more, both here and in a real bash, and compares what they print.
 //
-//   const sh = practiceShell({ tty, read, edit, width, now })
+//   const sh = practiceShell({ tty, read, edit, screen, width, changed, exit, now })
 //     tty(text)          gets what is printed, with colours as \x1b[…m
 //     read({ hidden })   a promise of the next line you type, null for Ctrl+D. hidden: it isn't shown
 //     edit(name, files)  opens mste on that file, and is done when it's closed. files: { read(path), write(path, text) }.
 //                        Without anything it gives mste's version
+//     screen()           for top: { size() → [across, down], draw(text), key(ms) → the next one, or null, close() }
 //     width()            how many letters fit on a line
+//     changed()          a process came or went
+//     exit()             the shell was closed, and there will be a new one
 //   await sh.run(text)   runs it, and gives back its exit code. A line that isn't
 //                        finished, such as one with an open quote, throws sh.More
 //   sh.log               the commands that ran, at most 400 for a line: { argv, out, err, code, cwd, line }.
 //                        script: the script it was in, and node: the script it was
+//   sh.stop(), pause()   Ctrl+C and Ctrl+Z. sh.rest(true) while the page is away, sh.end() for good
+//   sh.procs, jobs, made the processes by their number, the jobs there are, and the last ones there were
 
 window.practiceShell = (host = {}) => {
   const clock = host.now || Date.now, born = clock(), DAY = 864e5;
@@ -60,7 +66,7 @@ window.practiceShell = (host = {}) => {
   const p2 = (n) => String(n).padStart(2, '0');
 
   const conf = (what) => file(`# ${what}\n`, root), binary = (magic, size, how) => file(magic, { size, ...how });
-  const ELF = '\x7fELF\x02\x01\x01';
+  const ELF = '\x7fELF\x02\x01\x01', daemon = (name, size) => node('-', { data: ELF, daemon: name, size }, { uid: 0, days: 40, mode: 0o755 });
   // the guide's backup script, and what it made on other days
   const BACKUP = `#!/usr/bin/env bash
 #
@@ -134,7 +140,15 @@ ls -lht "$dest_dir" | head -n 6
       shadow: file('root:!::0:99999:7:::\nmark:!::0:99999:7:::\n', { ...root, mode: 0o600 }),
       ssh: dir({ ssh_config: conf('for every user of ssh'), 'sshd_config.d': dir({ '10-practice.conf': conf('nothing changed here yet') }, root) }, root),
       sudoers: file('root ALL=(ALL:ALL) ALL\n%wheel ALL=(ALL:ALL) NOPASSWD: ALL\n', { ...root, mode: 0o440 }),
-      systemd: dir({ 'journald.conf': conf('the journal'), 'logind.conf': conf('logins'), 'system.conf': conf('systemd itself') }, root),
+      systemd: dir({
+        'journald.conf': conf('the journal'), 'logind.conf': conf('logins'), 'system.conf': conf('systemd itself'),
+        system: dir({
+          // the script is one directory up from where this looks for it
+          'backup.service': file("[Unit]\nDescription=Back up mark's documents\n\n[Service]\nType=oneshot\nUser=mark\nExecStart=/home/mark/bin/backup.sh /home/mark/Documents\n\n[Install]\nWantedBy=multi-user.target\n", root),
+          'multi-user.target.wants': dir({ 'backup.service': link('/etc/systemd/system/backup.service', root), 'crond.service': link('/usr/lib/systemd/system/crond.service', root), 'sshd.service': link('/usr/lib/systemd/system/sshd.service', root) }, root),
+          'ssh.service': link('/usr/lib/systemd/system/sshd.service', root),
+        }, root),
+      }, root),
     }, root),
     home: dir({
       mark: dir({
@@ -156,13 +170,30 @@ ls -lht "$dest_dir" | head -n 6
         }, { days: 7 }),
       }, { days: 0.2 }),
     }, root),
-    usr: dir({ bin: dir({}, root), lib: dir({}, root), sbin: dir({}, root), share: dir({ man: dir({}, root) }, root) }, root),
+    usr: dir({
+      bin: dir({}, root),
+      lib: dir({
+        systemd: dir({
+          systemd: daemon('systemd', 100648), 'systemd-journald': daemon('systemd-journald', 178456), 'systemd-udevd': daemon('systemd-udevd', 1202360),
+          system: dir({
+            'crond.service': file('[Unit]\nDescription=Command Scheduler\n\n[Service]\nExecStart=/usr/sbin/crond -n\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n', root),
+            'cups.service': file('[Unit]\nDescription=CUPS Scheduler\n\n[Service]\nExecStart=/usr/sbin/cupsd -l\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n', root),
+            'sshd.service': file('[Unit]\nDescription=OpenSSH Daemon\nAfter=network.target\n\n[Service]\nType=notify\nExecStart=/usr/sbin/sshd -D\nExecReload=/bin/kill -HUP $MAINPID\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n', root),
+            'systemd-journald.service': file('[Unit]\nDescription=Journal Service\n\n[Service]\nExecStart=/usr/lib/systemd/systemd-journald\nRestart=always\n', root),
+            'systemd-udevd.service': file('[Unit]\nDescription=Rule-based Manager for Device Events and Files\n\n[Service]\nExecStart=/usr/lib/systemd/systemd-udevd\nRestart=always\n', root),
+          }, root),
+        }, root),
+      }, root),
+      sbin: dir({ crond: daemon('crond', 80264), cupsd: daemon('cupsd', 512984), sshd: daemon('sshd', 997400) }, root),
+      share: dir({ man: dir({}, root) }, root),
+    }, root),
     var: dir({
       cache: dir({}, root), lib: dir({}, root), www: dir({ 'index.html': file('<h1>It works!</h1>\n', root) }, root),
       log: dir({
-        'auth.log': file('sudo: mark : TTY=tty1 ; PWD=/home/mark ; USER=root ; COMMAND=/usr/bin/id\n', { uid: 0, mode: 0o640, days: 1.3 }),
+        'auth.log': file('', { uid: 0, mode: 0o640, days: 1.3 }),
         'boot.log': file('[  OK  ] Started the make-believe disk.\n[  OK  ] Mounted /home.\n[  OK  ] Reached the login prompt.\n', { uid: 0, days: 0.1 }),
         'kern.log': file(`Linux version ${KERNEL}\nmemory: enough\nusb 1-1: new keyboard found\n`, { uid: 0, days: 0.1 }),
+        syslog: file('', { uid: 0, mode: 0o640, days: 0.1 }),
       }, { uid: 0, days: 0.1 }),
     }, root),
   }, root);
@@ -633,8 +664,8 @@ ls -lht "$dest_dir" | head -n 6
   const tilde = (s) => s.replace(/^~([\w-]*)(?=\/|$)/, (all, name) => (name ? homeOf(name) ?? all : sh.vars.get('HOME') ?? HOME));
   // what a name stands for. Lists are kept apart from the rest, and a list without a number is its first one
   const SPECIAL = new Map(Object.entries({
-    '?': () => String(sh.code), $: () => String(sh.pid), '!': () => (sh.last ? String(sh.last) : undefined), '#': () => String(sh.args.length - 1), '-': () => 'abefhikmnprtuvxBCEHPTsc'.replace(/./g, (c) => (sh.on[c] && c !== 'P' ? c : /[hB]/.test(c) || (sh.typing && /[imHs]/.test(c)) ? c : '')),
-    _: () => sh.final, LINENO: () => String(sh.line), RANDOM: () => String(Math.floor(Math.random() * 32768)), SECONDS: () => String(Math.floor((clock() - born) / 1000)), UID: () => String(sh.uid), EUID: () => String(sh.uid), HOSTNAME: () => HOST, BASH_VERSION: () => BASH, FUNCNAME: () => sh.calls[sh.calls.length - 1],
+    '?': () => String(sh.code), $: () => String(sh.pid), '!': () => (sh.last ? String(sh.last) : undefined), BASHPID: () => String(sh.me.pid), PPID: () => String(procs.has(sh.me.ppid) ? sh.me.ppid : 1), '#': () => String(sh.args.length - 1), '-': () => 'abefhikmnprtuvxBCEHPTsc'.replace(/./g, (c) => (sh.on[c] && c !== 'P' ? c : /[hB]/.test(c) || (sh.typing && /[imHs]/.test(c)) ? c : '')),
+    _: () => sh.final, LINENO: () => String(sh.line - sh.from), RANDOM: () => String(Math.floor(Math.random() * 32768)), SECONDS: () => String(Math.floor((clock() - born) / 1000)), UID: () => String(sh.uid), EUID: () => String(sh.uid), HOSTNAME: () => HOST, BASH_VERSION: () => BASH, FUNCNAME: () => sh.calls[sh.calls.length - 1],
   }));
   const valued = (name) => (SPECIAL.has(name) ? SPECIAL.get(name)() : /^\d/.test(name) ? sh.args[name] : sh.lists.has(name) ? sh.lists.get(name)[0] : sh.vars.get(name));
   function assign(name, v, at) { // at: a place in a list
@@ -890,18 +921,24 @@ ls -lht "$dest_dir" | head -n 6
   /* ------------------------------------------------------------------
      Running it
      ------------------------------------------------------------------ */
-  class Stop extends Error {} // Ctrl+C
   class Leave extends Error { constructor(code, says) { super(); this.exit = code; this.says = says; } } // exit, or -e
   class Return extends Error { constructor(code) { super(); this.exit = code; } } // out of a function
   class Jump extends Error { constructor(n, again, code = 0) { super(); this.n = n; this.again = again; this.code = code; } } // break and continue
   class Drop extends Error { constructor(fatal) { super(); this.fatal = fatal; } } // after a Bad word: the rest of what was read with it is off
-  const alias = new Map(), ran = new Map(), history = [], log = [], BASH = '5.3.0(1)-release';
-  const FIRST = { HOME, USER: 'mark', LOGNAME: 'mark', SHELL: '/bin/bash', PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'en_GB.UTF-8', TERM: 'xterm-256color', PWD: HOME }, sh = {}, exported = new Set();
+  const history = [], log = [], BASH = '5.3.0(1)-release';
+  const FIRST = { HOME, USER: 'mark', LOGNAME: 'mark', SHELL: '/bin/bash', PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'en_GB.UTF-8', TERM: 'xterm-256color', PWD: HOME }, main = {}; // main: the shell you type in
+  let sh = main, exported = new Set(), alias = new Map(), ran = new Map(); // of the shell whose turn it is, see Jobs
   // What every shell and every script starts with. on: what set -euo pipefail turned on, by letter (P for pipefail)
-  const fresh1 = () => ({ code: 0, on: {}, name: '', line: 0, funcs: new Map(), lists: new Map(), fixed: new Set(), calls: [], locals: [], loops: 0, deep: 0, trap: null, pipes: 0 });
+  const fresh1 = () => ({ code: 0, on: {}, name: '', line: 0, funcs: new Map(), lists: new Map(), fixed: new Set(), calls: [], locals: [], loops: 0, deep: 0, traps: new Map(), pipes: 0, last: 0, jobs: [], plus: null, minus: null, kids: new Map(), read: 0, from: 0, lined: false });
   // a new shell knows what ~/.bashrc says and nothing of the one before it
   async function begin() {
-    Object.assign(sh, fresh1(), { cwd: HOME, old: null, uid: ME, umask: 0o022, args: ['bash'], typing: true, pid: 4207, last: 0, stack: [], vars: new Map(Object.entries({ ...FIRST, PS1: '\\u@\\h:\\w\\$ ' })) });
+    task = top;
+    dress(OURS);
+    top.frames.splice(0).forEach(gone);
+    Object.assign(sh, fresh1(), { cwd: HOME, old: null, uid: ME, umask: 0o022, args: ['bash'], typing: true, stack: [], vars: new Map(Object.entries({ ...FIRST, PS1: '\\u@\\h:\\w\\$ ' })) });
+    const window1 = terminal();
+    ourShell(['bash']);
+    Object.assign(sh.me, { ppid: window1.pid, lead: true, at: clock() - 3000 });
     exported.clear();
     Object.keys(FIRST).forEach((k) => exported.add(k));
     await settle();
@@ -914,67 +951,352 @@ ls -lht "$dest_dir" | head -n 6
     log.length = Math.min(log.length, was);
     Object.assign(sh, { code: 0, name: '', line: 0 });
   }
-  // sh is the shell you are in. A pipe's ends, $(…) and scripts run in a copy of it
+  // sh is the shell you are in. A pipe's ends, $(…), jobs and scripts run in a copy of it
+  const twin = () => [{ ...sh, copy: true, lent: true, vars: new Map(sh.vars), funcs: new Map(sh.funcs), lists: new Map([...sh.lists].map(([k, l]) => [k, l.slice()])), fixed: new Set(sh.fixed), locals: sh.locals.map((m) => new Map(m)), on: { ...sh.on }, traps: new Map([...sh.traps].filter(([, does]) => !does)) }, new Set(exported), new Map(alias), new Map(ran)];
   async function inCopy(what) {
-    const was = { ...sh }, out = new Set(exported), had = [...ran], names = [...alias];
-    Object.assign(sh, { vars: new Map(sh.vars), funcs: new Map(sh.funcs), lists: new Map([...sh.lists].map(([k, l]) => [k, l.slice()])), fixed: new Set(sh.fixed), locals: sh.locals.map((m) => new Map(m)), on: { ...sh.on }, trap: null });
+    const mine = dressed();
+    dress(twin());
     try { return await what(); } finally {
       const { code } = sh;
-      Object.assign(sh, was, { code });
-      for (const [set, old] of [[ran, had], [alias, names]]) { set.clear(); old.forEach(([k, v]) => set.set(k, v)); }
-      exported.clear();
-      out.forEach((n) => exported.add(n));
+      dress(mine);
+      sh.code = code;
     }
   }
   const screen = { tty: !host.plain, write: (s) => host.tty?.(s) }, wrong = { ...screen }, keys = { tty: !host.plain, text: '' };
-  const pipe = (most = Infinity) => { // most: the lines that will be read. After those, or after far too much, who writes is stopped, as in a real pipe
+  const pipe = (most = Infinity) => { // most: the lines that will be read. A moment after those the other end is gone, and who still writes then is stopped, as in a real pipe
     const bits = [];
-    let size = 0, count = 0;
-    return { get text() { return bits.join(''); }, write(s) { if (size > 1e6 || count >= most) throw new Leave(141); bits.push(s); size += s.length; if (most < Infinity) count += s.split('\n').length - 1; } };
+    let size = 0, count = 0, full = 0;
+    return {
+      get text() { return bits.join(''); },
+      write(s) {
+        if (size > 1e6 || (full && (size > 65536 || performance.now() - full > 30))) throw new Leave(141);
+        bits.push(s);
+        size += s.length;
+        if (most < Infinity && !full && (count += s.split('\n').length - 1) >= most) full = performance.now();
+      },
+    };
   };
   const wanted = (cmd) => { // by head -n 5
     const [name, ...w] = (cmd.words || []).map((p) => p.raw), l = w.join(' ');
     return name !== 'head' || !/^((-n ?|-)?\d+|)$/.test(l) ? Infinity : +(l.match(/\d+/) || [10])[0] || 1;
   };
   const left = (e) => { if (e instanceof Leave || e instanceof Return) return e.exit; if (e instanceof Jump) return 0; if (e instanceof Drop) return 1; throw e; }; // what ends a shell inside this one, and with which code
-  let halted = false, since = 0;
-  async function breathe() { // now and then the page gets a turn, and Ctrl+C is heard
-    const t = performance.now();
-    if (t - since > 24) { await new Promise((go) => { setTimeout(go); }); since = performance.now(); }
-    if (halted) { halted = false; throw new Stop(); }
+
+  /* ------------------------------------------------------------------
+     Jobs. What you type runs in the shell itself, and every job beside it. Only one of them can have its
+     turn: while it waits for something, a clock or a key, the others go on. sh, exported, alias and ran
+     always belong to the one whose turn it is. Whoever wakes another does it with later(), so that it has
+     a turn of its own
+     ------------------------------------------------------------------ */
+  const SIGNALS = 'HUP INT QUIT ILL TRAP ABRT BUS FPE KILL USR1 SEGV USR2 PIPE ALRM TERM STKFLT CHLD CONT STOP TSTP TTIN TTOU URG XCPU XFSZ VTALRM PROF WINCH IO PWR SYS'.split(' '), SIG = Object.fromEntries(SIGNALS.map((n, i) => [n, i + 1]));
+  const FELL = { HUP: 'Hangup', INT: 'Interrupt', QUIT: 'Quit', ILL: 'Illegal instruction', TRAP: 'Trace/breakpoint trap', ABRT: 'Aborted', BUS: 'Bus error', FPE: 'Floating point exception', KILL: 'Killed', USR1: 'User defined signal 1', SEGV: 'Segmentation fault', USR2: 'User defined signal 2', PIPE: 'Broken pipe', ALRM: 'Alarm clock', TERM: 'Terminated', STKFLT: 'Stack fault', XCPU: 'CPU time limit exceeded', XFSZ: 'File size limit exceeded', VTALRM: 'Virtual timer expired', PROF: 'Profiling timer expired', IO: 'I/O possible', PWR: 'Power failure', SYS: 'Bad system call' };
+  class Killed extends Error { constructor(who, sig) { super(); this.who = who; this.sig = sig; this.exit = 128 + SIG[sig]; } } // a signal ended this process
+  class Into extends Error { constructor(open) { super(); this.open = open; } } // a program that is another shell to type in
+  const procs = new Map(), tasks = new Set(), later = (what) => { setTimeout(what); }; // procs: what ps lists, by number
+  const made = []; // the last jobs of the shell you type in, for the exercises
+  let pids = 4206, task = null, since = 0, resting = null;
+  // task: something that runs. frames: its processes, each started by the one before it. gate: a promise while it's stopped.
+  // hit: the signal that ends it when it has its turn. idle: it waits, and needs no processor
+  const newTask = (job = null) => { const t = { job, frames: [], gate: null, open: null, hit: null, no: null, idle: true }; tasks.add(t); return t; };
+  const top = newTask(), OURS = [main, exported, alias, ran], dress = (c) => { [sh, exported, alias, ran] = c; }, dressed = () => [sh, exported, alias, ran];
+  const asTop = (what) => (...a) => { const was = task, c = dressed(); task = top; dress(OURS); try { return what(...a); } finally { task = was; dress(c); } }; // from the page, whoever had a turn last
+  const inner = (t) => t.frames[t.frames.length - 1];
+
+  function begun(args, more) { // a new process
+    const by = inner(task), p = { pid: ++pids, ppid: by?.pid || 1, uid: sh.uid, args, at: clock(), nice: by?.nice || 0, tty: by ? by.tty : 'pts/0', used: 0, task, sh: null, hits: [], deaf: new Set(by && [...by.deaf, ...[...by.sh?.traps || []].filter(([, does]) => !does).map(([n]) => n)]), ...more };
+    procs.set(p.pid, p);
+    host.changed?.();
+    return p;
   }
+  const reaper = (p) => { for (let q = procs.get(p.ppid); q; q = procs.get(q.ppid)) if (q.reaps) return q.pid; return 1; };
+  function gone(p) { // and whoever it started belongs to systemd from now on, the one of the same user
+    if (!procs.delete(p.pid)) return;
+    const to = reaper(p);
+    procs.forEach((q) => { if (q.ppid === p.pid) q.ppid = to; });
+    host.changed?.();
+  }
+  const ourShell = (args) => { const p = begun(args, { sh, typed: true }); task.frames.push(p); Object.assign(sh, { me: p, pid: p.pid }); };
+  // a copy of the shell with a process of its own: an end of a pipe, ( … ), or what an & is after. Gives back the exit code
+  async function as(p, what) {
+    if (p.fell) return 128 + SIG[p.fell]; // before it could start
+    task.frames.push(p);
+    Object.assign(sh, { me: p });
+    if (!p.lone) p.sh = sh;
+    let code;
+    try { code = await what(p); } catch (e) {
+      if (!(e instanceof Killed) || e.who !== p) throw e;
+      p.fell = e.sig;
+      code = e.exit;
+    } finally { left1(p); }
+    fallen();
+    return code;
+  }
+  function left1(p) {
+    const { frames } = task;
+    frames.length = frames.indexOf(p);
+    if (task.hit?.who === p) task.hit = null;
+    gone(p);
+  }
+  function fallen() { const by = inner(task); if (by?.fell) throw new Killed(by, by.fell); } // what waited for the last one was ended meanwhile, and does no more
+  // a program is a process too. When there is nothing else to a job or to the end of a pipe, it takes the place of that
+  async function forked(args, what, err, last) {
+    const by = inner(task);
+    if (by.lone || last) { Object.assign(by, { args, lone: false }); return what(by); }
+    const p = begun(args);
+    let code;
+    task.frames.push(p);
+    try { code = await what(p); } catch (e) {
+      if (!(e instanceof Killed) || e.who !== p) throw e;
+      if (err && !/^(INT|PIPE)$/.test(e.sig)) err.write(`${e.sig === 'TERM' ? '' : `${me()}: ${p.pid} `}${FELL[e.sig].padEnd(27)}${sh.now ? written([{ cmds: [sh.now] }]) : args.join(' ')}\n`);
+      code = e.exit;
+    } finally { left1(p); }
+    fallen();
+    return code;
+  }
+
+  // Waits for something, and the others have a turn meanwhile. A signal can end that, and what is stopped stays here until it may go on
+  async function away(what, idle = true) {
+    const t = task, mine = dressed(), struck = () => { const { hit: h } = t; t.hit = null; if (h) throw h; };
+    let out, bad;
+    if (!t.gate) struck();
+    tick();
+    t.idle = idle;
+    try { out = await Promise.race([typeof what === 'function' ? what() : what, new Promise((_, no) => { t.no = no; })]); } catch (e) { bad = e; }
+    while (t.gate) await t.gate;
+    tick();
+    Object.assign(t, { idle: false, no: null });
+    task = t;
+    dress(mine);
+    since = performance.now();
+    struck();
+    if (bad) throw bad;
+    return out;
+  }
+  const isFront = (t) => t === top || !!t.job?.front, share = (p) => 1.25 ** -(p?.nice || 0);
+  async function breathe() { // now and then the page has its turn, and the other jobs. One in the background does little at a time, for the page to stay smooth
+    const front = isFront(task);
+    if (resting) await away(resting);
+    if (task.hit || task.gate || performance.now() - since > (front ? 24 : 8 * Math.min(1, share(task.frames[0])))) await away(new Promise((go) => { setTimeout(go, front ? 0 : 24); }), false);
+  }
+  const nap = (ms) => { let t; return away(new Promise((go) => { t = setTimeout(go, Math.min(ms, 2 ** 31 - 1)); })).finally(() => clearTimeout(t)); };
+  async function typed(how) { // the next line from the keyboard. Only what is in front can have it: a job in the background is stopped until fg
+    for (;;) {
+      if (!host.read || task.job?.done) return null;
+      while (!isFront(task)) { stopJob(task.job); await away(); }
+      const l = await away(() => host.read(how));
+      if (l !== undefined) return l; // or else it was stopped meanwhile
+    }
+  }
+  // The processor's time goes to those who want it, less to one that is nicer. The three numbers of uptime are how many that were
+  let ticked = performance.now();
+  const load = [0, 0, 0];
+  function tick() {
+    const now = performance.now(), ms = now - ticked, want = [...tasks].filter((t) => !t.idle && !t.gate && t.frames.length).map(inner), all = want.reduce((n, p) => n + share(p), 0);
+    ticked = now;
+    want.forEach((p) => { p.used += (ms * share(p)) / all; });
+    [60, 300, 900].forEach((s, i) => { const keep = Math.exp(-ms / 1000 / s); load[i] = load[i] * keep + want.length * (1 - keep); });
+  }
+
+  /* signals */
+  const tasksOf = (job) => [job.task, ...job.more.flatMap(tasksOf)];
+  function goOn(t) { const { open: go } = t; t.gate = t.open = null; if (go) later(() => { go(); orphans(t); }); }
+  function die(p, sig) {
+    const { task: t } = p, at = t ? t.frames.indexOf(p) : -1;
+    if (!t) { gone(p); p.fallen?.(sig); return; } // one of those that are only there to be seen
+    if (at < 0) { p.fell = sig; gone(p); return; } // it hasn't started
+    if (!p.fell || (t.gate && sig === 'KILL')) p.fell = sig;
+    if (p.typed || (t.gate && sig === 'KILL')) t.frames.slice(at).forEach((q) => { q.fell ||= 'HUP'; }); // the terminal closes with a shell, and what is stopped doesn't outlive the one that started it
+    const from = t.frames.findLastIndex((q) => !q.fell) + 1;
+    if (from < t.frames.length) t.hit = new Killed(t.frames[from], t.frames[from].fell);
+    if (sig === 'KILL') goOn(t);
+    later(() => { if (t.hit) t.no?.(t.hit); orphans(t); });
+  }
+  function orphans(t) { // kill -9 of a script ends the script. What it was waiting for goes on, and belongs to systemd now
+    const { job, frames, gate } = t;
+    if (gate) return;
+    frames.slice(0, Math.max(0, frames.findLastIndex((q) => !q.fell))).filter((q) => q.fell).forEach(gone);
+    if (job && !job.procs.some((q) => procs.has(q.pid))) { const { fell } = job.procs[job.procs.length - 1]; if (fell) ended(job, 128 + SIG[fell], fell); }
+  }
+  function hit(p, sig) { // sends one to a process
+    const job = p.task?.job, does = p.sh?.traps.get(sig);
+    if (p.pid === 1 || p.kernel || !procs.has(p.pid)) return;
+    if (sig === 'CONT') { if (p.halt) { p.lost = (p.lost || 0) + clock() - p.halt; p.halt = 0; } if (job) continueJob(job); }
+    if (sig !== 'KILL' && sig !== 'STOP') {
+      if (p.deaf.has(sig) || does === '') return;
+      if (p.reload && sig === 'HUP') { p.reload(); return; }
+      if (does) { p.hits.push(sig); if (p.wake) later(p.wake); return; }
+      if (p.typed && /^(INT|QUIT|TERM|TSTP|TTIN|TTOU)$/.test(sig)) return; // a shell that someone types in takes no notice
+    }
+    if (/^(STOP|TSTP|TTIN|TTOU)$/.test(sig)) { if (job) stopJob(job); else if (!p.typed) p.halt ||= clock(); host.changed?.(); return; }
+    if (!/^(CHLD|CONT|URG|WINCH)$/.test(sig)) die(p, sig);
+  }
+  function hitAll(job, sig) { // to all of a job, as Ctrl+C does and kill %1
+    const was = job.state;
+    [...job.procs, ...tasksOf(job).flatMap((t) => t.frames)].filter((p, i, all) => all.indexOf(p) === i).forEach((p) => hit(p, sig));
+    if (was === 'Stopped' && /^(TERM|HUP)$/.test(sig)) tasksOf(job).forEach(goOn); // it has to run to notice
+  }
+  function stopJob(job) {
+    if (job.state !== 'Running' && !job.done) return;
+    tasksOf(job).forEach((t) => { t.gate ||= new Promise((go) => { t.open = go; }); });
+    if (job.done) return;
+    Object.assign(job, { state: 'Stopped', told: false });
+    if (job.of.jobs.includes(job)) choose(job.of, job);
+    later(() => job.tell?.());
+    host.changed?.();
+  }
+  function continueJob(job) {
+    if (job.state !== 'Stopped' && !job.done) return;
+    if (!job.done) Object.assign(job, { state: 'Running', told: true });
+    tasksOf(job).forEach(goOn);
+    host.changed?.();
+  }
+
+  /* the jobs a shell has. plus is the one fg takes, minus the one after that */
+  const isStopped = (j) => j?.state === 'Stopped', isRunning = (j) => j?.state === 'Running', newest = (s, is, below) => s.jobs.filter((j) => is(j) && !j.front && (!below || j.n < below.n)).pop() || null;
+  function choose(s, job) { // as set_current_job in bash
+    if (s.plus !== job) [s.plus, s.minus] = [job, s.plus];
+    if (s.minus !== job && s.jobs.includes(s.minus) && isStopped(s.minus)) return;
+    s.minus = (isStopped(job) && newest(s, isStopped, job)) || newest(s, isRunning, isRunning(job) ? job : null) || job;
+  }
+  function chooseAgain(s) { // and as its reset_current
+    const job = [s.plus, s.minus].find((j) => s.jobs.includes(j) && isStopped(j)) || newest(s, isStopped) || newest(s, isRunning);
+    if (job) choose(s, job); else s.plus = s.minus = null;
+  }
+  // list: what it does, args: the processes it starts with, front: whether the shell waits for it
+  function newJob(list, args, front) {
+    if (sh.lent) Object.assign(sh, { jobs: [], plus: null, minus: null, lent: false }); // a copy sees the jobs of the shell it was made from, until it has some itself
+    const job = { list, n: Math.max(0, ...sh.jobs.map((j) => j.n)) + 1, of: sh, state: 'Running', code: 0, sig: null, front, told: front, cwd: sh.cwd, more: [], did: [front ? 'front' : 'back'], tell: null, get text() { return this.words ??= written(list); } };
+    job.task = newTask(job);
+    job.over = new Promise((go) => { job.end = go; });
+    job.procs = args.map(([a, lone]) => begun(a, { task: job.task, lone }));
+    job.pid = job.procs[job.procs.length - 1].pid;
+    job.dress = twin();
+    sh.jobs.push(job);
+    if (control()) { made.push(job); if (made.length > 60) made.shift(); }
+    return job;
+  }
+  async function launch(job, by, what) { // by: the job this one was started in, if it was. Stopping or ending that takes this one along
+    const { task: t } = job;
+    let code = 0, sig = null;
+    by?.more.push(job);
+    task = t;
+    dress(job.dress);
+    since = performance.now();
+    t.idle = false;
+    try { code = await what(job.procs); } catch (e) { if (e instanceof Into) job.into = e.open; else try { code = left(e); } catch (x) { code = 1; if (x instanceof Killed) sig = x.sig; else console.error(x); } }
+    tick();
+    tasks.delete(t);
+    if (by) by.more = by.more.filter((x) => x !== job);
+    job.procs.forEach(gone);
+    ended(job, code, job.procs[job.procs.length - 1].fell || sig);
+  }
+  function ended(job, code, sig) {
+    if (job.done) return;
+    Object.assign(job, { done: true, code, sig, state: sig ? FELL[sig] : code ? `Exit ${code}` : 'Done', told: false });
+    job.end();
+    job.tell?.();
+    host.changed?.();
+  }
+  const simple = (c) => !c.kind && c.words.length > 0 && !BUILTINS[c.words[0].raw] && !sh.funcs.has(c.words[0].raw), shown = (c) => (simple(c) ? [c.words.map((w) => w.map((p) => p.v).join('')).filter(Boolean), true] : [sh.me.args, false]);
+  // starts something, and waits until it's over or stopped
+  function inFront(list, args, io, what) { const job = newJob(list, args, true); return front(job, io, () => { launch(job, task.job, what); }); }
+  async function front(job, io, go) {
+    job.front = true;
+    await away(() => new Promise((yes) => { job.tell = yes; go?.(); }));
+    Object.assign(job, { front: false, tell: null });
+    if (isStopped(job)) {
+      chooseAgain(sh);
+      say(io, job, '\n');
+      if (sh.loops) throw new Jump(99, false, 148);
+      return 148;
+    }
+    dropJob(job);
+    if (job.into) return job.into(io);
+    if (job.sig === 'INT') throw new Killed(sh.me, 'INT'); // then the rest of the line is off too
+    if (job.sig && job.sig !== 'PIPE') io.err.write(`${job.state.padEnd(27)}${job.text}\n`);
+    tell(io);
+    return job.code;
+  }
+  function behind(list, io) { // with an & after it
+    const only = list.length === 1 && list[0].cmds.length > 0 && list[0].cmds, by = task.job, ours = control();
+    if (ours && only?.length === 1 && /^%/.test(only[0].words?.[0]?.raw || '')) return call('bg', BUILTINS.bg, [only[0].words[0].raw], { ...io }, `${me()}: `);
+    const job = newJob(list, only ? only.map(shown) : [[sh.me.args, false]], false), own = { ...io, in: ours && io.in.tty ? io.in : { text: '' }, soft: false, last: only?.length === 1 && only[0].kind === 'sub' ? 2 : 0 };
+    sh.last = job.pid;
+    if (ours) { own.back = true; job.dress[0].lined = !only || (only.length === 1 && !!only[0].kind); }
+    sh.kids = new Map([...sh.kids || [], [job.pid, job]]);
+    if (ours) io.err.write(`[${job.n}] ${job.pid}\n`); else job.procs.forEach((p) => { p.deaf.add('INT').add('QUIT'); }); // so Ctrl+C is not for the jobs of a script
+    chooseAgain(sh);
+    later(() => { launch(job, by, (p) => (only?.length > 1 ? piped(only, own, p) : as(p[0], () => runList(list.map((x) => ({ ...x, bg: false })), own).catch(left)))); });
+    return 0;
+  }
+  function dropJob(job) { sh.jobs = sh.jobs.filter((j) => j !== job); if (sh.plus === job || sh.minus === job) chooseAgain(sh); }
+  const control = () => sh.typing && !sh.copy; // whether this is the shell you type in, itself
+  const where = (path) => { const home = sh.vars.get('HOME'); return path === home || path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path; };
+  const row = (job, pid = '', text = job.text) => `[${job.n}]${sh.plus === job ? '+' : sh.minus === job ? '-' : ' '} ${pid} ${job.state.padEnd(27)}${text}${isRunning(job) && text === job.text ? ' &' : ''}${job.cwd === sh.cwd ? '' : `  (wd: ${where(job.cwd)})`}\n`;
+  function say(io, job, first = '') { io.err.write(`${first}${row(job)}${job.cwd === sh.cwd ? '' : `(wd now: ${where(sh.cwd)})\n`}`); job.told = true; }
+  function tell(io) { // before the next prompt: what became of the jobs
+    if (sh.copy) return;
+    for (const j of sh.jobs) if (!j.told && !isRunning(j)) { if (sh.typing) say(io, j, isStopped(j) ? '\n' : ''); else if (j.sig && !/^(INT|PIPE|TERM)$/.test(j.sig)) io.err.write(`${me()}: ${j.procs[0].pid} ${j.state.padEnd(27)}${j.text}\n`); else if (!j.sig && !sh.on.c) continue; j.told = true; } // in a script they stay on the list until jobs or wait has seen them
+    const over = sh.jobs.filter((j) => j.told && !isRunning(j) && !isStopped(j));
+    if (over.length) { sh.jobs = sh.jobs.filter((j) => !over.includes(j)); if (over.includes(sh.plus) || over.includes(sh.minus)) chooseAgain(sh); }
+  }
+  async function trapped(io) { // what a trap is for, when the command that was running is over
+    const { me: p, code } = sh;
+    while (p.hits.length) { const does = sh.traps.get(p.hits.shift()); if (does) await lines(does, io); }
+    sh.code = code;
+  }
+
   async function output(list, s, io) {
     const to = pipe(), line = sh.line;
-    sh.sub = await inCopy(() => { sh.deep++; delete sh.on.e; return runList(list, { in: io.in, out: to, err: io.err }).catch(left); });
+    sh.sub = await inCopy(() => as(begun(sh.me.args), () => { sh.deep++; delete sh.on.e; return runList(list, { in: io.in, out: to, err: io.err, last: 1 }).catch(left); }));
     Object.assign(sh, { line, code: sh.sub });
     return to.text;
   }
   // -e: a command that fails ends the shell. Not one whose code is asked for: soft
+  // The last command of ( … ), $(…) and bash -c takes the place of the shell it's in, when that has nothing to do after it.
+  // last: 2 for ( … ), where that goes for another ( … ) and a command with a > too, if it's the only one
+  const takes = (list, { cmds: [one], cmds, not }, last) => (cmds.length === 1 && !not && (last > 1 && list.length === 1 ? !one.kind || one.kind === 'sub' : !one.kind && !one.io.length && ![...sh.traps.values()].some(Boolean)) ? last : 0);
   async function runList(list, io) {
+    const { last } = io;
+    if (last) io = { ...io, last: 0 };
     for (const d of list.warn || []) io.err.write(`${me()}: warning: here-document at line ${d.line} delimited by end-of-file (wanted \`${d.until}')\n`);
-    for (const [i, p] of list.entries()) {
+    const joined = (p) => /^(&&|\|\|)$/.test(p?.op || '');
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (!i || !joined(p)) { // a && b & goes to the background as one
+        let to = i;
+        while (joined(list[to + 1])) to++;
+        if (list[to].bg) { sh.code = await behind(list.slice(i, to + 1), io); i = to; continue; }
+      }
       if ((p.op === '&&' && sh.code) || (p.op === '||' && !sh.code)) continue;
-      const soft = io.soft || p.not || /^(&&|\|\|)$/.test(list[i + 1]?.op || ''), [one] = p.cmds;
-      if (p.bg) { sh.last = ++sh.pid + 35; if (sh.typing) io.err.write(`[1] ${sh.last}\n`); }
-      try { sh.code = await runPipe(p, p.bg ? { ...io, bg: true } : soft === io.soft ? io : { ...io, soft }); } catch (e) { if (p.not && e instanceof Jump) e.code = +!e.code; throw e; }
+      const soft = io.soft || p.not || joined(list[i + 1]), [one] = p.cmds;
+      const here = last && i === list.length - 1 && takes(list, p, last);
+      try { sh.code = await runPipe(p, soft === io.soft && !here ? io : { ...io, soft, last: here }); } catch (e) { if (p.not && e instanceof Jump) e.code = +!e.code; throw e; }
       if (p.not) sh.code = +!sh.code;
-      if (p.bg) sh.code = 0;
+      if (sh.me.hits.length) await trapped(io);
       if (sh.code && sh.on.e && !soft && !(p.cmds.length === 1 && /^(group|if|for|count|while|case|def)$/.test(one.kind))) throw new Leave(sh.code);
     }
     return sh.code;
   }
-  async function runPipe({ cmds }, io) {
+  async function runPipe(p, io) {
+    const { cmds } = p;
     if (cmds.length < 2) return cmds.length ? runOne(cmds[0], io) : 0;
+    if (control()) return inFront([{ cmds }], cmds.map(shown), io, (ends) => piped(cmds, io, ends));
+    return piped(cmds, io, cmds.map(shown).map(([args, lone]) => begun(args, { lone })));
+  }
+  async function piped(cmds, io, ends) { // ends: a process for each
     let input = io.in, code = 0, worst = 0;
-    for (const [n, cmd] of cmds.entries()) {
-      const last = n === cmds.length - 1, to = last ? io.out : pipe(wanted(cmds[n + 1]));
-      code = await inCopy(() => { sh.loops = 0; return runOne(cmd, { ...io, in: input, out: to, err: cmd.both ? to : io.err, piped: true }).catch(left); });
-      worst = code || worst;
-      if (!last) input = { text: to.text };
-    }
+    try {
+      for (const [n, cmd] of cmds.entries()) {
+        const last = n === cmds.length - 1, to = last ? io.out : pipe(wanted(cmds[n + 1]));
+        code = await inCopy(() => as(ends[n], () => { sh.loops = 0; if (io.back && cmd.kind) sh.lined = true; return runOne(cmd, { ...io, in: input, out: to, err: cmd.both ? to : io.err, piped: true, last: cmd.kind === 'sub' ? 2 : 0 }).catch(left); }));
+        worst = code || worst;
+        if (!last) input = { text: to.text };
+      }
+    } finally { ends.forEach(gone); }
     return sh.on.P ? worst : code;
   }
-  const me = () => (sh.typing || !sh.name ? 'bash' : `${sh.name}: line ${sh.line}`);
+  const me = () => (sh.lined ? `bash: line ${sh.line}` : sh.typing || !sh.name ? 'bash' : `${sh.name}: line ${sh.line}`);
   const quoted = (s) => (!s ? "''" : /[\s'"\\|&;()<>!{}*[?\]^$`]|^~|[=:]~|^#/.test(s) ? single(s) : s);
   const trace = (io, text) => { if (sh.on.x) io.err.write(`${'+'.repeat(sh.deep + 1)} ${text}\n`); };
   function sink(n) { return n.type === 'c' ? (n.dev === '5, 0' ? screen : { write() {} }) : { node: n, write(s) { n.data += s; touchNode(n); } }; }
@@ -1002,7 +1324,7 @@ ls -lht "$dest_dir" | head -n 6
   async function runOne(cmd, io) {
     if (cmd.line) sh.line = cmd.line;
     await breathe();
-    if (cmd.kind === 'def') { sh.funcs.set(cmd.name, cmd.body); return 0; }
+    if (cmd.kind === 'def') { sh.funcs.set(cmd.name, sh.typing && !sh.name ? { ...cmd.body, from: cmd.body.line - 1 } : cmd.body); return 0; }
     let fd = [io.in, io.out, io.err];
     try {
       if (cmd.kind) { fd = await redirected(cmd.io, io); return await runBig(cmd, { ...io, in: fd[0], out: fd[1], err: fd[2] }); }
@@ -1026,7 +1348,8 @@ ls -lht "$dest_dir" | head -n 6
       fd = await redirected(cmd.io, io);
       if (!argv.length) return sh.sub;
       const own = { ...io, in: fd[0], out: fd[1], err: fd[2] }, before = env.map(([k, v]) => { const was = [k, sh.vars.get(k), exported.has(k)]; assign(k, v); exported.add(k); return was; });
-      try { return await start(argv, own); } finally { sh.final = argv[argv.length - 1]; before.forEach(([k, v, out]) => { if (v == null) sh.vars.delete(k); else sh.vars.set(k, v); if (!out) exported.delete(k); }); }
+      sh.now = cmd;
+      try { const code = await start(argv, own); if (task.hit || task.gate) await breathe(); return code; } finally { sh.final = argv[argv.length - 1]; before.forEach(([k, v, out]) => { if (v == null) sh.vars.delete(k); else sh.vars.set(k, v); if (!out) exported.delete(k); }); }
     } catch (e) {
       if (!(e instanceof Wrong)) throw e;
       if (e instanceof Syntax) { e.says.forEach((s) => fd[2].write(`${me()}: ${s}\n`)); return 2; }
@@ -1058,7 +1381,11 @@ ls -lht "$dest_dir" | head -n 6
       } finally { sh.loops--; }
     }
     switch (cmd.kind) {
-      case 'sub': return inCopy(() => { sh.loops = 0; return runList(cmd.list, io).catch(left); });
+      case 'sub': {
+        const go = () => { Object.assign(sh, { loops: 0, jobs: [], plus: null, minus: null, lent: false }); return runList(cmd.list, { ...io, last: 2 }).catch(left); };
+        if (io.last) return inCopy(() => { sh.me.sh = sh; return go(); });
+        return control() ? inFront([{ cmds: [cmd] }], [[sh.me.args, false]], io, ([p]) => as(p, go)) : inCopy(() => as(begun(sh.me.args), go));
+      }
       case 'group': return runList(cmd.list, io);
       case 'if': {
         for (const [test, then] of cmd.arms) if (!await soft(test)) return runList(then, io);
@@ -1146,17 +1473,18 @@ ls -lht "$dest_dir" | head -n 6
     const [name, ...args] = argv, entry = { argv, out: '', err: '', code: 0, cwd: sh.cwd, uid: sh.uid, line: sh.typed, piped: !!io.piped, script: sh.typing ? '' : sh.name };
     const seen = (to, key) => ({ tty: to.tty, node: to.node, write(s) { if (entry[key].length < 4e4) entry[key] += s; to.write(s); } });
     if (sh.count++ < 400) log.push(entry); // a loop can run a lot of them
-    const own = { in: io.in, out: seen(io.out, 'out'), err: seen(io.err, 'err'), bg: io.bg, soft: io.soft };
+    const own = { in: io.in, out: seen(io.out, 'out'), err: seen(io.err, 'err'), soft: io.soft, note: (what) => Object.assign(entry, what) };
     entry.code = await (async () => {
       if (!plain && sh.funcs.has(name)) return callFunction(name, args, own);
-      if (!plain && BUILTINS[name]) return (await call(name, BUILTINS[name], args, own, `${me()}: `)) ?? 0;
+      if (!plain && BUILTINS[name]) { const code = (await call(name, BUILTINS[name], args, own, `${me()}: `)) ?? 0; sh.own = name; return code; }
+      if (!plain && name[0] === '%' && control()) return call('fg', BUILTINS.fg, [name], own, `${me()}: `);
       let path = name, n;
       if (name.includes('/')) {
         try { n = get(name); } catch (e) { own.err.write(`${me()}: ${name}: ${e.message}\n`); return e.code === 'EACCES' ? 126 : 127; }
       } else {
         const hit = lookUp(name);
         if (!hit) {
-          own.err.write(LATE.has(name) ? `${name}: not in this practice shell, which has chapters 01 to 06 and 10\n` : `${me()}: ${name}: command not found\n`);
+          own.err.write(LATE.has(name) ? notYet(name) : `${me()}: ${name}: command not found\n`);
           return 127;
         }
         ({ path, node: n } = hit);
@@ -1164,17 +1492,19 @@ ls -lht "$dest_dir" | head -n 6
       }
       if (n.type === 'd') { own.err.write(`${me()}: ${path}: Is a directory\n`); return 126; }
       if (!can(n, 1)) { own.err.write(`${me()}: ${path}: Permission denied\n`); return 126; }
-      if (n.prog) return (await call(name.split('/').pop(), PROGRAMS[n.prog][0], args, own)) ?? 0;
-      entry.node = n;
-      return byShebang(path, args, own);
+      if (!n.prog) entry.node = n;
+      const by = n.prog ? argv : [...(n.data?.match(/^#!\s*(?:\S*\/env\s+)?([^\n]+)/)?.[1].trim().split(/\s+/) || ['bash']), path, ...args];
+      const go = () => forked(by, async () => (n.prog ? (await call(name.split('/').pop(), PROGRAMS[n.prog][0], args, own)) ?? 0 : byShebang(path, args, own)), own.err, io.last);
+      return control() ? inFront([{ cmds: [sh.now] }], [[by, true]], own, ([p]) => as(p, go)) : go();
     })();
     return entry.code;
   }
   async function callFunction(name, args, io) {
-    const was = { args: sh.args, loops: sh.loops }, mine = new Map();
+    const was = { args: sh.args, loops: sh.loops, from: sh.from }, mine = new Map();
     if (sh.calls.length > 400) { io.err.write(`${me()}: ${name}: maximum function nesting level exceeded (400)\n`); throw new Drop(); }
     sh.args = [was.args[0], ...args];
     sh.loops = 0;
+    sh.from = sh.funcs.get(name).from || 0;
     sh.calls = [...sh.calls, name];
     sh.locals = [...sh.locals, mine];
     const { calls, locals } = sh;
@@ -1196,15 +1526,19 @@ ls -lht "$dest_dir" | head -n 6
   // in a bash of its own, which knows the variables that were exported and nothing else of this one
   async function script(text, args, io, opts = '', how = {}) {
     return inCopy(async () => {
-      Object.assign(sh, fresh1(), { args, name: args[0], typing: false, pid: sh.pid + 14 });
+      const p = inner(task);
+      Object.assign(sh, fresh1(), { args, name: args[0], typing: false, copy: false, lent: false, me: p, pid: p.pid });
+      p.sh = sh;
       for (const n of [...sh.vars.keys()]) if (!exported.has(n)) sh.vars.delete(n);
       for (const c of opts.replace(/^-/, '')) sh.on[c] = true;
       if (how.pipefail) sh.on.P = true;
       if (how.one) sh.on.c = true;
       alias.clear(); // they are for typing
-      let code;
-      try { code = await lines(text, io, how); } catch (e) { if (!(e instanceof Leave)) throw e; code = e.exit; }
-      if (sh.trap) { const { trap } = sh; sh.trap = null; sh.code = code; try { await lines(trap, io); } catch (e) { if (!(e instanceof Leave)) throw e; code = e.exit; } }
+      let code, killed;
+      try { code = await lines(text, io, how); } catch (e) { if (e instanceof Killed && e.who === p && e.sig !== 'KILL') killed = e; else if (!(e instanceof Leave)) throw e; code = e.exit; }
+      const bye = sh.traps.get('EXIT');
+      if (bye) { p.fell = null; sh.traps.delete('EXIT'); sh.code = code; try { await lines(bye, io); } catch (e) { if (!(e instanceof Leave)) throw e; code = e.exit; } }
+      if (killed) throw killed;
       return code;
     });
   }
@@ -1226,7 +1560,8 @@ ls -lht "$dest_dir" | head -n 6
       try { list = parse(have, from, i === all.length - 1); } catch (e) { if (e instanceof More && i < all.length - 1) continue; return oops(e); }
       have = ''; from = 0;
       if (check || !list.length) continue;
-      try { await runList(list, io); } catch (e) {
+      if (!sh.typing && sh.jobs.length) { sh.line = list[0].line; tell(io); }
+      try { await runList(list, one && i === all.length - 1 ? { ...io, last: 1 } : io); } catch (e) {
         if (!(e instanceof Drop)) throw e;
         sh.code = 1;
         if (e.fatal && !sh.typing) throw new Leave(1);
@@ -1242,7 +1577,7 @@ ls -lht "$dest_dir" | head -n 6
   class Usage extends Error { constructor(text, code = 1) { super(text); this.exit = code; } }
   async function call(name, fn, args, fds, before = '') {
     const io = {
-      name, args: [...args], fds, tty: !!fds.out.tty, bg: fds.bg,
+      name, args: [...args], fds, tty: !!fds.out.tty,
       out: (s) => fds.out.write(s),
       line: (s = '') => fds.out.write(`${s}\n`),
       err: (s) => { fds.err.write(`${before}${name}: ${s}\n`); io.code = 1; },
@@ -1250,20 +1585,21 @@ ls -lht "$dest_dir" | head -n 6
       async stdin() { // all of it
         if (!fds.in.tty) { const t = fds.in.text; fds.in.text = ''; return t; }
         let all = '';
-        for (let l; (l = await host.read?.()) != null;) all += `${l}\n`;
+        for (let l; (l = await typed()) != null;) all += `${l}\n`;
         return all;
       },
       async ask(q) { // one line
         fds.err.write(q);
-        if (fds.in.tty) return (await host.read?.()) ?? '';
+        if (fds.in.tty) return (await typed()) ?? '';
         const [l, ...rest] = fds.in.text.split('\n');
         fds.in.text = rest.join('\n');
         return l;
       },
       yes: async (q) => /^y/i.test(await io.ask(`${name}: ${q} `)),
       // the text of the files, or what comes in through the pipe
-      async *texts(files, say = (f, why) => io.err(`${ifOdd(f)}: ${why}`)) {
+      async *texts(files, say = (f, why) => io.err(`${ifOdd(f)}: ${why}`), live = false) { // live: what is typed comes line by line
         for (const f of files.length ? files : ['-']) {
+          if (f === '-' && live && fds.in.tty) { for (let l; (l = await typed()) != null;) yield [f, `${l}\n`]; continue; }
           if (f === '-') { yield ['-', await io.stdin()]; continue; }
           let text;
           try { text = read(f); } catch (e) { if (!(e instanceof Fail)) throw e; say(f, e.message); continue; }
@@ -1390,7 +1726,7 @@ ls -lht "$dest_dir" | head -n 6
       try { list = parse(args.join(' '), 1, true); } catch (e) { if (!(e instanceof More)) throw e; io.fds.err.write(`${me()}: syntax error: unexpected end of file${e.what ? ` from \`${e.what}' command on line ${e.line}` : ''}\n`); return 2; }
       return runList(list, { ...io.fds });
     },
-    async exec(io, args) { if (!args.length) return 0; if (/^(.*\/)?bash$/.test(args[0]) && args.length === 1 && sh.typing) { const { stack } = sh; await settle(); sh.stack = stack; return 0; } throw new Leave(await start(args, io.fds, true)); },
+    async exec(io, args) { if (!args.length) return 0; if (/^(.*\/)?bash$/.test(args[0]) && args.length === 1 && sh.typing) { const { stack } = sh; await settle(); sh.stack = stack; return 0; } if (!control()) inner(task).lone = true; throw new Leave(await start(args, io.fds, true)); },
     async command(io, args) {
       if (/^-[vV]$/.test(args[0] || '')) { let any = false; for (const a of args.slice(1)) { const hit = lookUp(a); any ||= !!(alias.has(a) || sh.funcs.has(a) || BUILTINS[a] || KEYWORD.test(a) || hit); if (args[0] === '-V') BUILTINS.type(io, [a]); else if (alias.has(a)) io.line(`alias ${a}=${single(alias.get(a))}`); else if (sh.funcs.has(a) || BUILTINS[a] || KEYWORD.test(a)) io.line(a); else if (hit) io.line(hit.path); } return any ? 0 : 1; }
       if (!args.length) return 0;
@@ -1398,12 +1734,126 @@ ls -lht "$dest_dir" | head -n 6
     },
     builtin(io, [name, ...rest]) { if (!name) return 0; if (!BUILTINS[name]) { io.err(`${name}: not a shell builtin`); return 1; } return call(name, BUILTINS[name], rest, io.fds, `${me()}: `); },
     trap(io, args) {
-      const [what, ...on] = args.filter((a) => a !== '--');
-      if (!what) { if (sh.trap) io.line(`trap -- ${single(sh.trap)} EXIT`); return 0; }
-      if (on.some((s) => /^(EXIT|0)$/.test(s))) sh.trap = what === '-' ? null : what; // the others would be signals, and nobody sends one here
-      return 0;
+      const rest = args.filter((a) => a !== '--' && a !== '-p'), known = (s) => (/^(EXIT|0)$/i.test(s) ? 'EXIT' : /^(ERR|DEBUG|RETURN)$/i.test(s) ? s.toUpperCase() : signal(s));
+      if (args[0] === '-l') { io.out(signalList()); return 0; }
+      if (!rest.length || args.includes('-p')) {
+        const on = rest.map(known);
+        [...sh.traps].filter(([n]) => !on.length || on.includes(n)).sort(([a], [b]) => (SIG[a] || (a === 'EXIT' ? 0 : 99)) - (SIG[b] || (b === 'EXIT' ? 0 : 99))).forEach(([n, does]) => io.line(`trap -- ${single(does)} ${SIG[n] ? 'SIG' : ''}${n}`));
+        return 0;
+      }
+      const [does, ...on] = rest.length > 1 ? rest : ['-', ...rest];
+      for (const s of on) { const n = known(s); if (!n) io.err(`${s}: invalid signal specification`); else if (does === '-') sh.traps.delete(n); else sh.traps.set(n, does); }
+      return io.code;
     },
-    wait() { return 0; },
+    async wait(io, args) {
+      const want = args.filter((a) => a[0] !== '-'), { me: p } = sh, seenBy = (j) => { if (!sh.typing && !j.sig) j.told = true; };
+      const until = async (what) => { // a signal that has a trap ends it
+        await away(Promise.race([what, new Promise((go) => { p.wake = go; })]));
+        p.wake = null;
+        return p.hits.length > 0;
+      };
+      const all = want.length ? want.map((w) => (w[0] === '%' ? jobBy(io, w) : sh.kids.get(+w) || void io.err(/^\d+$/.test(w) ? `pid ${w} is not a child of this shell` : `\`${w}': not a pid or valid job spec`))) : sh.jobs.filter((j) => isRunning(j));
+      if (args.includes('-n')) {
+        const left1 = all.filter(isRunning), next = left1.length ? null : sh.jobs.find((j) => !isRunning(j) && !isStopped(j));
+        if (next) { seenBy(next); tell(io.fds); return next.code; }
+        if (!left1.length) return 127;
+        let first;
+        if (await until(Promise.race(left1.map((j) => j.over.then(() => { first ||= j; }))))) return 128 + SIG[p.hits[0]];
+        seenBy(first);
+        tell(io.fds);
+        return first.code;
+      }
+      let code = 0;
+      for (const j of all) {
+        if (!j) { code = 127; continue; }
+        if (!want.length && sh.typing && !isRunning(j)) continue; // it was over before the one with a lower number
+        if (isRunning(j) && await until(j.over)) return 128 + SIG[p.hits[0]];
+        seenBy(j);
+        code = want.length ? (isStopped(j) ? 148 : j.code) : 0;
+        if (!sh.typing) tell(io.fds); else if (!sh.copy && !isStopped(j)) { if (!j.told) say(io.fds, j); dropJob(j); }
+      }
+      if (sh.typing) { if (!want.length) sh.jobs.forEach((j) => { if (!isRunning(j) && !isStopped(j)) j.told = true; }); tell(io.fds); }
+      return code;
+    },
+    jobs(io, args) {
+      const o = args.filter((a) => /^-\w/.test(a)).join('').replace(/-/g, ''), want = args.filter((a) => !/^-\w/.test(a)), odd = o.match(/[^lnprs]/);
+      if (odd) throw new Usage(`${me()}: jobs: -${odd[0]}: invalid option\njobs: usage: jobs [-lnprs] [jobspec ...] or jobs -x command [args]\n`, 2);
+      for (const j of want.length ? want.map((w) => jobBy(io, w)) : [...sh.jobs]) {
+        if (!j || j.front || (o.includes('r') && !isRunning(j)) || (o.includes('s') && !isStopped(j))) continue;
+        if (o.includes('p')) io.line(j.procs[0].pid);
+        else if (o.includes('l')) { const { cmds } = j.list[0], bits = j.list.length === 1 && cmds.length > 1 ? cmds.map((c) => written([{ cmds: [c] }])) : [j.text], end = isRunning(j) ? ' &' : ''; io.out(`${row(j, j.procs[0].pid, bits[0])}${bits.slice(1).map((b, i) => `     ${j.procs[i + 1].pid}${' '.repeat(26)}| ${b}${i === bits.length - 2 ? end : ''}\n`).join('')}`); } else io.out(row(j));
+        if (!sh.copy) j.told = true;
+      }
+      if (!sh.copy) tell(io.fds);
+      return io.code;
+    },
+    async fg(io, args) {
+      if (!control()) { io.err('no job control'); return 1; }
+      const job = jobBy(io, args.find((a) => a !== '--'));
+      if (!job) return 1;
+      if (!isRunning(job) && !isStopped(job)) { io.err('job has terminated'); return 1; }
+      choose(sh, job);
+      io.line(`${job.text}${job.cwd === sh.cwd ? '' : `\t(wd: ${where(job.cwd)})`}`);
+      job.did.push('fg');
+      return front(job, io.fds, () => continueJob(job));
+    },
+    bg(io, args) {
+      if (!control()) { io.err('no job control'); return 1; }
+      for (const w of args.length ? args : [undefined]) {
+        const job = jobBy(io, w);
+        if (!job) continue;
+        if (isRunning(job)) { io.err(`job ${job.n} already in background`); io.code = 0; continue; }
+        if (!isStopped(job)) { io.err('job has terminated'); continue; }
+        io.line(`[${job.n}]${sh.plus === job ? '+' : sh.minus === job ? '-' : ''} ${job.text} &${job.cwd === sh.cwd ? '' : `\t(wd: ${where(job.cwd)})`}`);
+        job.did.push('bg');
+        continueJob(job);
+        chooseAgain(sh);
+      }
+      return io.code;
+    },
+    kill(io, args) {
+      const how = 'kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\n', rest = [...args];
+      let sig = 'TERM', any = false;
+      if (/^-[lL]$/.test(rest[0] || '')) {
+        if (rest.length === 1) { io.out(signalList()); return 0; }
+        for (const a of rest.slice(1)) { const n = signal(/^\d+$/.test(a) && a > 128 ? a - 128 : a); if (!n) io.err(`${a}: invalid signal specification`); else io.line(/^\d+$/.test(a) ? n : SIG[n]); }
+        return io.code;
+      }
+      if (/^-[sn]$/.test(rest[0] || '') || (/^-./.test(rest[0] || '') && rest[0] !== '--')) {
+        const flag = rest.shift(), name = /^-[sn]$/.test(flag) ? rest.shift() : flag.slice(1);
+        if (name == null) { io.err(`${flag}: option requires an argument`); return 1; }
+        sig = signal(name);
+        if (sig == null) { io.err(`${name}: invalid signal specification`); return 1; }
+      }
+      if (rest[0] === '--') rest.shift();
+      if (!rest.length) throw new Usage(how, 2);
+      for (const a of rest) {
+        const p = procs.get(Math.abs(a));
+        if (a[0] === '%') {
+          const job = jobBy(io, a);
+          if (!job) continue;
+          if (!isRunning(job) && !isStopped(job)) { io.err(`(${job.procs[0].pid}) - No such process`); continue; }
+          if (!job.procs.some(ours)) { io.err(`(${job.procs[0].pid}) - Operation not permitted`); continue; }
+          if (sig && isStopped(job) && /^(TERM|HUP)$/.test(sig)) job.told = false;
+          if (sig) { job.did.push(sig); later(() => hitAll(job, sig)); } // it gets there when this one is done
+        } else if (!/^-?\d+$/.test(a)) { io.err(`\`${a}': not a pid or valid job spec`); continue; } else if (!p) { io.err(`(${a}) - No such process`); continue; } else if (!ours(p)) { io.err(`(${a}) - Operation not permitted`); continue; } else if (sig) {
+          const job = p.task?.job, now = () => (a[0] === '-' && job ? hitAll(job, sig) : hit(p, sig));
+          job?.did.push(sig);
+          if (p.task === task) now(); else later(now);
+        }
+        any = true;
+      }
+      return any ? 0 : 1;
+    },
+    disown(io, args) {
+      const o = args.filter((a) => /^-[ahr]+$/.test(a)).join(''), want = args.filter((a) => !/^-[ahr]+$/.test(a));
+      for (const j of want.length ? want.map((w) => (/^\d+$/.test(w) ? sh.jobs.find((x) => x.procs[0].pid === +w || x.pid === +w) || void io.err(`${w}: no such job`) : jobBy(io, w))) : /[ar]/.test(o) ? sh.jobs.filter((j) => !o.includes('r') || isRunning(j)) : [jobBy(io)]) {
+        if (!j || o.includes('h')) continue;
+        if (isStopped(j)) io.fds.err.write(`${me()}: warning: deleting stopped job ${j.n} with process group ${j.procs[0].pid}\n`);
+        dropJob(j);
+      }
+      return io.code;
+    },
     alias(io, args) {
       if (!args.length) return io.out([...alias].sort().map(([k, v]) => `alias ${k}=${single(v)}\n`).join(''));
       for (const a of args) { const at = a.indexOf('='); if (at > 0) alias.set(a.slice(0, at), a.slice(at + 1)); else if (alias.has(a)) io.line(`alias ${a}=${single(alias.get(a))}`); else io.err(`${a}: not found`); }
@@ -1476,7 +1926,7 @@ ls -lht "$dest_dir" | head -n 6
       let line = '', code = 0;
       for (;;) { // a \ at its end goes on with the next one
         let bit;
-        if (from.tty) { const l = await host.read?.({ hidden: !!o.s }); if (l == null) { code = 1; bit = ''; } else bit = l; } else {
+        if (from.tty) { const l = await typed({ hidden: !!o.s }); if (l == null) { code = 1; bit = ''; } else bit = l; } else {
           const { text } = from, end = text.indexOf(stop), to = Math.min(end < 0 ? text.length : end, most - line.length);
           bit = text.slice(0, to);
           from.text = text.slice(to === end ? to + 1 : to);
@@ -1494,7 +1944,11 @@ ls -lht "$dest_dir" | head -n 6
       names.forEach((n, i) => assign(n, show(list[i] || '')));
       return code;
     },
-    exit(io, [n]) { if (n != null && !/^[-+]?\d+$/.test(n)) { io.err(`${n}: numeric argument required`); throw new Leave(2, true); } throw new Leave(n == null ? sh.code : +n & 255, true); },
+    exit(io, [n]) {
+      if (control() && sh.jobs.some(isStopped) && !/^(exit|logout|jobs)$/.test(sh.own)) { io.fds.err.write('exit\nThere are stopped jobs.\n'); return 1; } // the second time it does
+      if (n != null && !/^[-+]?\d+$/.test(n)) { io.err(`${n}: numeric argument required`); throw new Leave(2, true); }
+      throw new Leave(n == null ? sh.code : +n & 255, true);
+    },
     true() {}, false: () => 1, ':': () => {},
     help(io) {
       const names = [...Object.keys(BUILTINS).filter((n) => /^\w+$/.test(n)), ...Object.keys(PROGRAMS).filter((n) => !PROGRAMS[n][4])];
@@ -1504,12 +1958,24 @@ ls -lht "$dest_dir" | head -n 6
     test(io, args) { return test(args) ? 0 : 1; },
     '['(io, args) { if (args[args.length - 1] !== ']') { io.err("missing `]'"); return 2; } return test(args.slice(0, -1), '[') ? 0 : 1; },
   };
+  // %1, %+, %-, %sleep or %?ee
+  function jobBy(io, w) {
+    const k = (w || '').replace(/^%/, ''), named = () => { const l = sh.jobs.filter((j) => (k[0] === '?' ? j.text.includes(k.slice(1)) : j.text.startsWith(k))); return l.length > 1 ? 'many' : l[0]; };
+    if (w && w[0] !== '%') io.fds.err.write(`${me()}: ${io.name}: warning: ${w}: job specification requires leading \`%'\n`);
+    const j = /^\d+$/.test(k) ? sh.jobs.find((x) => x.n === +k) : /^[%+]?$/.test(k) ? sh.plus : k === '-' ? sh.minus : named();
+    if (j === 'many') { io.err(`${k}: ambiguous job spec`); return null; }
+    if (!j) io.err(`${w || 'current'}: no such job`);
+    return j || null;
+  }
+  const signal = (s) => { const n = String(s).toUpperCase().replace(/^SIG/, ''); return n === '0' ? '' : /^\d+$/.test(n) ? SIGNALS[n - 1] : SIG[n] ? n : undefined; }; // its name, however it was written. '' for 0, which only asks
+  const signalList = () => { const l = [...SIGNALS.map((n, i) => [i + 1, `SIG${n}`]), ...Array.from({ length: 31 }, (_, i) => [34 + i, i < 16 ? `SIGRTMIN${i ? `+${i}` : ''}` : `SIGRTMAX${i < 30 ? `-${30 - i}` : ''}`])]; return l.map(([n, t], i) => `${String(n).padStart(2)}) ${t}${i % 5 === 4 || i === l.length - 1 ? (i === l.length - 1 ? '\t\n' : '\n') : '\t'}`).join(''); };
+  const ours = (p) => !sh.uid || p.uid === sh.uid; // whether you may send it a signal
   BUILTINS['.'] = BUILTINS.source;
   BUILTINS.logout = BUILTINS.exit;
   BUILTINS.typeset = BUILTINS.declare;
   Object.setPrototypeOf(BUILTINS, null); // or else "constructor" would be one
-  // a function the way bash writes it down, for type and declare -f
-  function told(name) {
+  // commands the way bash writes them down. flat: for jobs, where those in a row stay on their line
+  function writer(flat) {
     const w = (parts) => parts.raw ?? parts.map((p) => p.v).join(''), words = (l) => l.map(w).filter(Boolean).join(' '), pad = (n) => ' '.repeat(n * 4);
     const io = (l) => l.map((r) => ` ${r.fd ?? ''}${r.op}${/^(<<-?|[<>]&)$/.test(r.op) ? '' : ' '}${w(r.word)}`).join(''), docs = (l) => l.filter((r) => r.body).map((r) => `\n${r.body.raw}`).join('');
     const test = (t) => (t.and ? `${test(t.and[0])} && ${test(t.and[1])}` : t.or ? `${test(t.or[0])} || ${test(t.or[1])}` : t.group ? `( ${test(t.group)} )` : t.not ? `! ${test(t.not)}` : t.one ? (t.bare ? w(t.x) : `${t.one} ${w(t.x)}`) : `${w(t.x)} ${t.two} ${w(t.y)}`);
@@ -1517,7 +1983,7 @@ ls -lht "$dest_dir" | head -n 6
     const pipe1 = (p, n) => (p.not ? '! ' : '') + p.cmds.map((c) => one(c, n)).join(' | ');
     function list(l, n) { // one below the other, but && and || stay on their line
       let out = '';
-      l.forEach((p, i) => { out += (i ? (p.op === ';' ? `${l[i - 1].bg ? ' &' : out.endsWith('\n') ? '' : ';'}\n${pad(n)}` : ` ${p.op} `) : pad(n)) + pipe1(p, n); });
+      l.forEach((p, i) => { out += (i ? (p.op === ';' ? `${l[i - 1].bg ? ' &' : out.endsWith('\n') ? '' : ';'}${flat ? ' ' : `\n${pad(n)}`}` : ` ${p.op} `) : pad(n)) + pipe1(p, n); });
       return out + (l.length && l[l.length - 1].bg ? ' &' : '');
     }
     const line = (l, n) => list(l, n).trimStart(), close = (l) => (l.length && l[l.length - 1].bg ? '' : ';');
@@ -1528,7 +1994,7 @@ ls -lht "$dest_dir" | head -n 6
           case 'sum': return `((${c.text}))`;
           case 'cond': return `[[ ${test(c.test)} ]]`;
           case 'sub': return `( ${line(c.list, n)} )`;
-          case 'group': return `{ \n${list(c.list, n + 1)}\n${pad(n)}}`;
+          case 'group': return flat ? `{ ${line(c.list, n)}${close(c.list)} }` : `{ \n${list(c.list, n + 1)}\n${pad(n)}}`;
           case 'if': { // an elif is an if in the else
             const arm = (k) => { const [a, b] = c.arms[k], deep = n + k, more = c.arms[k + 1]; return `if ${line(a, deep)}; then\n${list(b, deep + 1)}${close(b)}\n${more ? `${pad(deep)}else\n${pad(deep + 1)}${arm(k + 1)};\n` : c.other ? `${pad(deep)}else\n${list(c.other, deep + 1)}${close(c.other)}\n` : ''}${pad(deep)}fi`; };
             return arm(0);
@@ -1542,9 +2008,10 @@ ls -lht "$dest_dir" | head -n 6
       };
       return body() + (c.kind || c.words.length || c.env.length ? io(c.io) : io(c.io).trimStart()) + docs(c.io);
     }
-    const b = sh.funcs.get(name);
-    return `${name} () \n${b.kind === 'group' ? '' : '{ \n    '}${one(b, b.kind === 'group' ? 0 : 1)}${b.kind === 'group' ? '' : '\n}'}\n`;
+    return { list, one };
   }
+  const told = (name) => { const b = sh.funcs.get(name), group = b.kind === 'group'; return `${name} () \n${group ? '' : '{ \n    '}${writer().one(b, group ? 0 : 1)}${group ? '' : '\n}'}\n`; };
+  const written = (list) => writer(true).list(list.map((p, i) => ({ ...p, bg: p.bg && i < list.length - 1, not: p.not && i > 0 })), 0);
   function test(a, name = 'test') {
     const no = (what) => { throw new Usage(`${me()}: ${name}: ${what}\n`, 2); };
     if (a.length > 3 && !(a.length === 4 && a[0] === '!')) { // several, with -a, -o and ( )
@@ -2161,7 +2628,7 @@ ls -lht "$dest_dir" | head -n 6
   async function cat(io) {
     const [o, rest] = io.opts('nbeEAsT', { number: 'n', 'number-nonblank': 'b', 'show-ends': 'E', 'show-all': 'A' });
     let n = 0, start = true;
-    for await (const [f, text] of io.texts(rest)) {
+    for await (const [f, text] of io.texts(rest, undefined, true)) {
       if (!Object.keys(o).length) { if (text || f !== '-') io.out(text); continue; }
       for (const l of text.match(/[^\n]*\n|[^\n]+$/g) || []) {
         const end = l.endsWith('\n'), body = end ? l.slice(0, -1) : l, count = start && (o.b ? body : o.n);
@@ -2184,7 +2651,22 @@ ls -lht "$dest_dir" | head -n 6
       const all = o.c ? [...text] : text.match(/[^\n]*\n|[^\n]+$/g) || [];
       io.out((tail ? sign === '+' ? all.slice(Math.max(0, k - 1)) : +k ? all.slice(-k) : [] : sign === '-' ? all.slice(0, Math.max(0, all.length - k)) : all.slice(0, k)).join(''));
     }
-    if (o.f || o.F) while (io.fds.in.tty && (await host.read?.()) != null); // until Ctrl+C
+    if (!o.f && !o.F) return;
+    // it goes on with what is added to them, until Ctrl+C. In a pipe it would never get to the other end
+    const on = io.fds.out.text == null ? rest.filter((f) => f !== '-').flatMap((f) => { try { const n = get(f); return [{ f, n, had: (n.data || '').length }]; } catch { return []; } }) : [];
+    for (let last = on[on.length - 1]; on.length;) {
+      stirred();
+      await nap(200);
+      for (const w of on) {
+        const { data = '' } = w.n;
+        if (data.length < w.had) { io.fds.err.write(`tail: ${w.f}: file truncated\n`); w.had = 0; }
+        if (data.length === w.had) continue;
+        if (many && last !== w) io.line(`\n==> ${w.f} <==`);
+        io.out(data.slice(w.had));
+        w.had = data.length;
+        last = w;
+      }
+    }
   }
   async function wc(io) {
     const [o, rest] = io.opts('lwcm', { lines: 'l', words: 'w', bytes: 'c', chars: 'm' }), all = !o.l && !o.w && !o.c && !o.m, rows = [];
@@ -2684,20 +3166,37 @@ ls -lht "$dest_dir" | head -n 6
     io.line(o.u ? say(uid, owner) : o.g ? say(all[0], group) : o.G ? all.map((g) => say(g, group)).join(' ') : `uid=${uid}(${owner(uid)}) gid=${all[0]}(${group(all[0])}) groups=${all.map((g) => `${g}(${group(g)})`).join(',')}`);
   }
   async function sudo(io) {
-    let args = [...io.args], as = 0, login = false;
-    for (; /^-/.test(args[0] || ''); args.shift()) { if (args[0] === '-u') { as = idOf('passwd', args[1] || ''); if (Number.isNaN(as)) throw new Usage(`sudo: unknown user ${args[1]}\nsudo: error initializing audit plugin sudoers_audit\n`); args.shift(); } else if (/^-[is]$/.test(args[0])) login = true; else throw new Usage(`sudo: ${args[0]}: not one this practice shell knows\n`); }
+    let args = [...io.args], uid = 0, login = false;
+    for (; /^-/.test(args[0] || ''); args.shift()) { if (args[0] === '-u') { uid = idOf('passwd', args[1] || ''); if (Number.isNaN(uid)) throw new Usage(`sudo: unknown user ${args[1]}\nsudo: error initializing audit plugin sudoers_audit\n`); args.shift(); } else if (/^-[is]$/.test(args[0])) login = true; else throw new Usage(`sudo: ${args[0]}: not one this practice shell knows\n`); }
     if (!login && !args.length) throw new Usage('usage: sudo [-u user] command [arg ...]\nusage: sudo -i\n');
     if (sh.uid && !groupsOf(sh.uid).includes(998)) throw new Usage(`${owner(sh.uid)} is not in the sudoers file.\n`);
-    const was = sh.uid, { umask } = sh, home = homeOf(owner(as)) || '/', me1 = ['USER', 'LOGNAME', 'HOME'].map((k) => [k, sh.vars.get(k)]);
-    if (login && !args.length) { inner('logout\n'); sh.uid = as; sh.vars.set('USER', owner(as)); sh.vars.set('LOGNAME', owner(as)); sh.vars.set('HOME', home); if (io.args.includes('-i')) { sh.cwd = home; setVar('PWD', home); } return 0; }
-    sh.uid = as;
-    sh.vars.set('USER', owner(as)); sh.vars.set('LOGNAME', owner(as)); sh.vars.set('HOME', home);
+    const { pid } = inner(task), by = owner(sh.uid), noted = (text, pri) => logged('sudo', pid, text, { pri }), session = (what) => noted(`pam_unix(sudo:session): session ${what} for user ${owner(uid)}${what === 'opened' ? `(uid=${uid}) by ${by}(uid=${sh.uid})` : ''}`);
+    noted(`${by.padStart(8)} : TTY=${inner(task).tty} ; PWD=${sh.cwd} ; USER=${owner(uid)} ; COMMAND=${args.length ? [lookUp(args[0])?.path || args[0], ...args.slice(1)].join(' ') : '/bin/bash'}`, 5);
+    session('opened');
+    const was = sh.uid, { umask } = sh, home = homeOf(owner(uid)) || '/', me1 = ['USER', 'LOGNAME', 'HOME'].map((k) => [k, sh.vars.get(k)]);
+    if ((login && !args.length) || (args.length === 1 && /^(ba)?sh$/.test(args[0]) && io.fds.in.tty)) {
+      return opens(io, () => {
+        nested(login ? 'logout\n' : 'exit\n');
+        sh.uid = uid;
+        sh.vars.set('USER', owner(uid)); sh.vars.set('LOGNAME', owner(uid)); sh.vars.set('HOME', home);
+        if (io.args.includes('-i')) { sh.cwd = home; setVar('PWD', home); }
+        ourShell([login ? '-bash' : 'bash']);
+        return 0;
+      });
+    }
+    sh.uid = uid;
+    sh.vars.set('USER', owner(uid)); sh.vars.set('LOGNAME', owner(uid)); sh.vars.set('HOME', home);
     sh.umask = 0o022;
     try {
       if (args[0].includes('/') || lookUp(args[0]) || LATE.has(args[0])) return await start(args, io.fds, true);
       io.err(`${args[0]}: command not found`);
       return 1;
-    } finally { sh.uid = was; sh.umask = umask; me1.forEach(([k, v]) => sh.vars.set(k, v)); }
+    } finally { session('closed'); sh.uid = was; sh.umask = umask; me1.forEach(([k, v]) => sh.vars.set(k, v)); }
+  }
+  // another shell to type in, and the one you are in waits until you leave it
+  function opens(io, open) {
+    if (task.frames.length > 1 || !isFront(task)) { io.err('a shell to type in opens at the prompt only'); return 1; }
+    throw new Into(open);
   }
   // bash itself: with a script, with -c and a line, or another shell to type in
   async function bash(io) {
@@ -2713,13 +3212,16 @@ ls -lht "$dest_dir" | head -n 6
     if (how.one) { text = args.shift(); if (text == null) { io.err('-c: option requires an argument'); return 2; } return script(text, args.length ? args : [io.name], io.fds, opts, how); }
     if (!args.length && io.fds.in.tty) {
       if (sh.stack.length > 20) { io.err('that is enough of them. exit leaves this one'); return 1; }
-      inner('exit\n');
-      Object.assign(sh, fresh1(), { vars: new Map([...sh.vars].filter(([k]) => exported.has(k))), args: ['bash'], old: sh.old });
-      sh.vars.set('PS1', '\\u@\\h:\\w\\$ ');
-      const { stack } = sh;
-      await settle();
-      sh.stack = stack;
-      return 0;
+      return opens(io, async () => {
+        nested('exit\n');
+        Object.assign(sh, fresh1(), { vars: new Map([...sh.vars].filter(([k]) => exported.has(k))), args: ['bash'], old: sh.old });
+        sh.vars.set('PS1', '\\u@\\h:\\w\\$ ');
+        ourShell(['bash']);
+        const { stack } = sh;
+        await settle();
+        sh.stack = stack;
+        return 0;
+      });
     }
     if (!args.length) return script(await io.stdin(), [io.name], io.fds, opts, how);
     let n;
@@ -2747,10 +3249,663 @@ ls -lht "$dest_dir" | head -n 6
     if (!host.edit || !io.fds.in.tty || !io.fds.out.tty) throw new Usage(`${io.name}: it needs the terminal to itself, not a pipe or a file\n`);
     if (o.v) { io.line(`mste ${await host.edit()}`); return; }
     const files = { read(path) { try { get(path); } catch { return null; } return says(path, () => read(path)); }, write: (path, text) => says(path, () => sink(open(path)).write(text)) };
-    await new Promise((done, stop) => { sh.stop = () => stop(new Stop()); host.edit(name, files).then(done, (e) => stop(e instanceof Stop ? e : new Usage(`${io.name}: it didn’t load. Are you offline?\n`))); });
+    while (!isFront(task)) { stopJob(task.job); await away(); }
+    try { await away(() => host.edit(name, files)); } catch (e) {
+      host.close?.();
+      throw e instanceof Killed ? e : new Usage(`${io.name}: it didn’t load. Are you offline?\n`);
+    }
   }
-  const wait = (ms) => new Promise((done, stop) => { const t = setTimeout(done, ms); sh.stop = () => { clearTimeout(t); stop(new Stop()); }; });
+  function seconds(io, a) { // 5, 0.5, 2m or 1h, in milliseconds
+    const [, n, unit = 's'] = a.match(/^(\d+\.?\d*|\.\d+|inf(?:inity)?)([smhd])?$/i) || [];
+    if (n == null) throw new Usage(`${io.name}: invalid time interval ${curly(a)}\nTry '${io.name} --help' for more information.\n`);
+    return (/^i/i.test(n) ? Infinity : +n) * { s: 1, m: 60, h: 3600, d: 86400 }[unit] * 1000;
+  }
   const absolute = (path) => { const w = walk(path); return `/${[...w.way.map((x) => x[0]), ...(w.node ? [] : [w.name])].join('/')}`; };
+
+  /* ------------------------------------------------------------------
+     The machine: what runs on it besides your shell, how much memory that takes, its services and their
+     journal. It was turned on two and a half hours ago
+     ------------------------------------------------------------------ */
+  const BOOT = born - 0.1 * DAY, RAM = 8178892, SWAP = 2097148; // in K
+  const SIZES = { bash: [5312, 8404], sh: [3512, 6930], sleep: [1916, 5612], yes: [1884, 5612], ps: [4220, 9916], top: [5508, 10964], mste: [14208, 22140], firefox: [861444, 3128772] }; // memory: what is in use, and what was asked for
+  const comm = (p) => p.comm || base(/^\/\S*sh$/.test(p.args[0]) && p.args[1]?.includes('/') ? p.args[1] : p.args[0].replace(/^-/, '')).slice(0, 15); // the short name, as pgrep has it
+  const weigh = (p) => { const n = comm(p), h = [...n].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7); return p.size || SIZES[n] || [1800 + h, 5200 + h * 3]; };
+  const lived = (p) => (p.halt || clock()) - p.at - (p.lost || 0); // without the time it was stopped
+  const spent = (p) => p.used + (p.share ? Math.max(0, p.share * (lived(p) + 1200 * Math.sin(lived(p) / 2400 + p.pid))) : 0); // of the processor's time, in milliseconds
+  const kin = (pid) => [...procs.values()].filter((p) => p.ppid === pid);
+  const native = (pid, ppid, uid, args, at, more) => { const p = { pid, ppid, uid, args: [].concat(args), at, nice: 0, tty: '?', used: 0, hits: [], deaf: new Set(), ...more }; procs.set(pid, p); return p; }; // a process that is only there to be seen
+  const asRoot = (what) => { const { uid } = sh; sh.uid = 0; try { return what(); } finally { sh.uid = uid; } }, seen = (path, follow) => asRoot(() => { try { return get(path, follow); } catch { return null; } });
+
+  /* the journal, and the two files that have it as text */
+  const journal = [], stamp = (at) => { const d = new Date(at); return `${MONTHS[d.getMonth()]} ${p2(d.getDate())} ${hms(at)}`; }, hms = (at) => { const d = new Date(at); return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
+  const [syslog, authlog] = ['syslog', 'auth.log'].map((n) => disk.kids.get('var').kids.get('log').kids.get(n));
+  const entry = (e) => `${stamp(e.at)} ${HOST} ${e.who}${e.pid ? `[${e.pid}]` : ''}: `;
+  function logged(who, pid, text, { pri = 6, unit = '', at = clock(), job = '' } = {}) { // pri: 3 is an error, 6 is only for information. job: what -x has more to say about
+    const e = { at, who, pid, text, pri, unit, job };
+    journal.push(e);
+    [syslog, /^(sshd|sudo)$/.test(who) && authlog].forEach((n) => { if (n) { n.data += `${entry(e)}${text}\n`; n.at = at; } });
+  }
+  let stir = 0; // while someone follows the journal something happens now and then: strangers try passwords on every machine that ssh can reach
+  function stirred() {
+    if (clock() < stir) return;
+    if (stir) {
+      const pid = ++pids, user = ['root', 'admin', 'test', 'ubuntu', 'oracle', 'pi'][pid % 6], from = `203.0.113.${pid % 2 ? 9 : 77} port ${40000 + ((pid * 7919) % 20000)}`, known = user === 'root';
+      if (units.get('sshd.service')?.state !== 'active') logged('crond', ++pids, '(root) CMD (run-parts /etc/cron.hourly)', { unit: 'crond.service' });
+      else { logged('sshd', pid, `Failed password for ${known ? '' : 'invalid user '}${user} from ${from} ssh2`, { unit: 'sshd.service' }); logged('sshd', pid, `Connection closed by ${known ? 'authenticating' : 'invalid'} user ${user} ${from} [preauth]`, { unit: 'sshd.service' }); }
+    }
+    stir = clock() + 4000 + Math.random() * 11000;
+  }
+
+  const anew = (what) => later(() => { task = top; dress(OURS); what(); }); // with a turn of its own, as the shell itself
+
+  /* services. Each is a file that says what to run, and that really runs */
+  const UNITS = '/usr/lib/systemd/system', MINE = '/etc/systemd/system', units = new Map();
+  // what the daemons look like in ps, their memory, and what they say when they start, when they stop and when they get a HUP
+  const DAEMONS = {
+    'systemd-journald': [null, [31240, 50516], ['Journal started'], ['Received SIGTERM from PID 1 (systemd).']],
+    'systemd-udevd': [null, [9820, 35308], [], []],
+    crond: [null, [3316, 8032], ['(CRON) STARTUP (1.7.2)'], ['(CRON) INFO (Shutting down)']],
+    sshd: ['sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups', [7408, 9336], ['Server listening on 0.0.0.0 port 22.', 'Server listening on :: port 22.'], ['Received signal 15; terminating.'], 'Received SIGHUP; restarting.'],
+    cupsd: [null, [9212, 18400], [], []],
+  };
+  const parsed = (text) => { const o = {}; let part = ''; for (const l of text.split('\n')) { const s = l.match(/^\[(\w+)\]/), kv = l.match(/^(\w+)\s*=\s*(.*?)\s*$/); if (s) [, part] = s; else if (kv) o[`${part}.${kv[1]}`] = kv[2]; } return o; };
+  function unitOf(name) { // by its name, with or without .service, or by another name it has
+    const full = /\.(service|target|socket|timer|mount)$/.test(name) ? name : `${name}.service`, path = [MINE, UNITS].map((d) => `${d}/${full}`).find((p) => seen(p, false)), n = path && seen(path, false);
+    if (n?.type === 'l') return unitOf(base(n.to));
+    if (!path || !seen(path)) return units.get(full) || null;
+    if (!units.has(full)) units.set(full, { name: full, path, text: seen(path).data, state: 'inactive', sub: 'dead', at: 0, pid: 0, result: '' });
+    return units.get(full);
+  }
+  const of = (u, key) => parsed(u.text)[key] || '', about = (u) => of(u, 'Unit.Description') || u.name, wants = (u) => of(u, 'Install.WantedBy'), wanted1 = (u) => `${MINE}/${wants(u)}.wants/${u.name}`;
+  const enabled = (u) => (!wants(u) ? 'static' : seen(wanted1(u), false) ? 'enabled' : 'disabled');
+  const systemd = (u, text, more) => logged('systemd', 1, text, { unit: u.name, ...more });
+  function up(u, how = {}) { // starts it. A promise of whether that worked
+    const at = how.at ?? clock(), [path = '', ...args] = of(u, 'Service.ExecStart').split(/\s+/), once = of(u, 'Service.Type') === 'oneshot', name = base(path), n = path && [path, ...(path.includes('/') ? [] : ['/usr/local/bin', '/usr/bin'].map((b) => `${b}/${path}`))].map((q) => seen(q)).find(Boolean), d = n?.daemon && DAEMONS[n.daemon], uid = idOf('passwd', of(u, 'Service.User') || 'root');
+    const pid = how.pid || ++pids, say = (e, text, pri) => logged(e, pid, text, { unit: u.name, at, pri });
+    if (/^(oneshot|forking|dbus|notify)/.test(of(u, 'Service.Type'))) systemd(u, `Starting ${about(u)}...`, { at, job: 'start' });
+    Object.assign(u, { at, pid, state: once ? 'activating' : 'active', sub: once ? 'start' : 'running', result: '', code: '', argv: [path, ...args].join(' '), p: null });
+    if (!n || n.type !== '-' || Number.isNaN(uid) || !(n.mode & 0o111)) {
+      const why = !n ? SAY.ENOENT : SAY.EACCES;
+      if (!once) systemd(u, `Started ${about(u)}.`, { at, job: 'started' });
+      if (!n) say(`(${name.slice(0, 15)})`, `${u.name}: Unable to locate executable '${path}': ${why}`, 3);
+      say(`(${name.slice(0, 15)})`, `${u.name}: Failed at step EXEC spawning ${path}: ${why}`, 3);
+      over(u, 'exited', 203, at);
+      return Promise.resolve(!once);
+    }
+    if (d) {
+      u.p = native(pid, 1, uid, d[0] || [path, ...args], at, { comm: name.slice(0, 15), size: d[1], used: 12 + (pid % 40), lead: true, reload: () => { if (d[4]) { logged(name, pid, d[4], { unit: u.name }); d[2].forEach((t) => logged(name, pid, t, { unit: u.name })); } }, fallen: (sig) => { d[3].forEach((t) => { if (sig === 'TERM') logged(name, pid, t, { unit: u.name }); }); if (sig === 'TERM') over(u, 'exited', 0); else over(u, 'killed', SIG[sig]); } });
+      d[2].forEach((t) => say(name, t));
+      systemd(u, `Started ${about(u)}.`, { at, job: 'started' });
+      host.changed?.();
+      return Promise.resolve(true);
+    }
+    // anything else is a program or a script, and runs beside the shell. What it prints is for the journal
+    const job = newJob([], [[[path, ...args], true]], false), [p] = job.procs, [own] = job.dress;
+    dropJob(job);
+    procs.delete(p.pid);
+    procs.set(pid, Object.assign(p, { pid, ppid: 1, uid, tty: '?', lead: true }));
+    const cwd = of(u, 'Service.WorkingDirectory').replace(/^~$/, homeOf(owner(uid))) || '/', env1 = [...of(u, 'Service.Environment').matchAll(/"(\w+)=([^"]*)"|(\w+)=(\S*)/g)].map((m) => [m[1] || m[3], m[2] ?? m[4]]);
+    Object.assign(own, { uid, cwd, old: null, typing: false, umask: 0o022, funcs: new Map(), lists: new Map(), traps: new Map(), vars: new Map(Object.entries({ ...FIRST, HOME: homeOf(owner(uid)) || '/', USER: owner(uid), LOGNAME: owner(uid), PWD: cwd, TERM: 'dumb', ...Object.fromEntries(env1) })) });
+    let half = '';
+    const to = { write(s) { const l = (half + s).replace(/\x1b\[[\d;]*m/g, '').split('\n'); half = l.pop(); l.forEach((t) => logged(name.slice(0, 15), pid, t, { unit: u.name })); } };
+    u.p = p;
+    if (!once) systemd(u, `Started ${about(u)}.`, { job: 'started' });
+    later(() => { launch(job, null, ([q]) => as(q, () => start([path, ...args], { in: { text: '' }, out: to, err: to }, true))); });
+    return new Promise((yes) => { job.over.then(() => anew(() => { if (half) to.write('\n'); yes(over(u, job.sig ? 'killed' : 'exited', job.sig ? SIG[job.sig] : job.code)); })); if (!once) yes(true); });
+  }
+  function over(u, how, code, at = clock()) { // its process has ended. Gives back whether that was in order
+    const once = u.sub === 'start', { stopping } = u, well = how === 'exited' ? !code : stopping || (!once && /^(1|2|13|15)$/.test(code)), as1 = how === 'exited' ? { 0: 'SUCCESS', 1: 'FAILURE', 2: 'INVALIDARGUMENT', 203: 'EXEC' }[code] || 'n/a' : SIGNALS[code - 1], what = `code=${how}, status=${code}/${as1}`;
+    Object.assign(u, { state: well ? 'inactive' : 'failed', sub: well ? 'dead' : 'failed', at, code: how === 'exited' ? what : `code=killed, signal=${as1}`, ended: u.pid, pid: 0, p: null, stopping: false, result: well ? 'success' : how === 'exited' ? 'exit-code' : 'signal' });
+    if (!well) systemd(u, `${u.name}: Main process exited, ${what}`, { at, pri: 5 });
+    systemd(u, `${u.name}: ${well ? 'Deactivated successfully.' : `Failed with result '${u.result}'.`}`, { at, pri: well ? 6 : 4 });
+    if (once) systemd(u, well ? `Finished ${about(u)}.` : `Failed to start ${about(u)}.`, { at, pri: well ? 6 : 3, job: well ? 'started' : 'failed' });
+    if (stopping) systemd(u, `Stopped ${about(u)}.`, { at });
+    else if (/^(always|on-failure)$/.test(of(u, 'Service.Restart')) && !(well && of(u, 'Service.Restart') === 'on-failure') && !once) { // systemd starts it again by itself
+      u.tries = [...(u.tries || []).filter((t) => at - t < 1e4), at];
+      u.again = (u.again || 0) + 1;
+      if (u.tries.length > 5) { u.state = u.sub = 'failed'; systemd(u, `${u.name}: Start request repeated too quickly.`, { pri: 4 }); } else anew(() => { systemd(u, `${u.name}: Scheduled restart job, restart counter is at ${u.again}.`); up(u); });
+    }
+    host.changed?.();
+    return well;
+  }
+  async function down(u) {
+    if (u.state !== 'active') { if (u.state === 'failed') Object.assign(u, { state: 'inactive', sub: 'dead' }); return; }
+    systemd(u, `Stopping ${about(u)}...`);
+    u.stopping = true;
+    if (u.p) hit(u.p, 'TERM');
+    for (let i = 0; u.stopping && i < 40; i++) await nap(50);
+    if (u.stopping && u.p) hit(u.p, 'KILL');
+  }
+
+  /* how it came up */
+  const boot = (secs, text, more) => logged(more?.who || 'systemd', more?.who ? more.pid : 1, text, { at: BOOT + secs * 1000, ...more });
+  function wake() {
+    const kernel = { who: 'kernel' };
+    native(1, 0, 0, '/usr/lib/systemd/systemd', BOOT, { comm: 'systemd', size: [13212, 22796], used: 1460, lead: true });
+    for (const [pid, name, state] of [[2, 'kthreadd'], [16, 'ksoftirqd/0'], [48, 'kworker/0:1-events', 'I']]) native(pid, pid === 2 ? 0 : 2, 0, `[${name}]`, BOOT, { comm: name.slice(0, 15), size: [0, 0], state, used: pid % 5, kernel: true });
+    boot(0, `Linux version ${KERNEL} (practice)`, { ...kernel, pri: 5 });
+    boot(0, 'Command line: root=/dev/practice ro quiet', kernel);
+    boot(0.1, `Memory: ${RAM - 175360}K/${RAM}K available`, kernel);
+    boot(0.4, 'usb 1-1: new keyboard found', kernel);
+    boot(0.7, 'usb 1-2: device descriptor read/64, error -71', { ...kernel, pri: 3 });
+    boot(0.9, 'practice: mounted filesystem with ordered data mode', kernel);
+    boot(1.2, 'systemd 257 running in system mode');
+    for (const [name, secs, pid] of [['systemd-journald', 1.4, 231], ['systemd-udevd', 1.7, 262], ['crond', 2.2, 418], ['sshd', 2.4, 427], ['backup', 2.6, 439]]) {
+      if (name === 'crond') { boot(1.9, 'Mounted /home.'); boot(2, 'Reached target Basic System.'); }
+      up(unitOf(name), { at: BOOT + secs * 1000, pid });
+    }
+    boot(2.8, 'Reached target Multi-User System.');
+    boot(3.1, 'Reached target Graphical Interface.');
+    boot(3.1, 'Startup finished in 1.203s (kernel) + 1.941s (userspace) = 3.144s.');
+    signedIn(BOOT + 41e3);
+    native(1194, 566, ME, '/usr/lib/firefox/firefox', BOOT + 96e3, { share: 0.021, many: true });
+    native(2903, 503, ME, ['python3', '-m', 'http.server', '8000'], BOOT + 49e5, { size: [19844, 28512], used: 210 });
+    // and since then
+    for (const [mins, who, pid, text, unit, pri] of [
+      [27, 'crond', 1630, '(root) CMD (run-parts /etc/cron.hourly)', 'crond'],
+      [49, 'sshd', 2071, 'error: kex_exchange_identification: Connection closed by remote host', 'sshd', 3],
+      [71, 'sshd', 2688, 'Failed password for invalid user admin from 203.0.113.9 port 51122 ssh2', 'sshd'],
+      [71.05, 'sshd', 2688, 'Failed password for invalid user admin from 203.0.113.9 port 51122 ssh2', 'sshd'],
+      [71.1, 'sshd', 2688, 'Connection closed by invalid user admin 203.0.113.9 port 51122 [preauth]', 'sshd'],
+      [87, 'crond', 3015, '(root) CMD (run-parts /etc/cron.hourly)', 'crond'],
+      [104, 'sshd', 3402, 'Failed password for root from 203.0.113.77 port 40218 ssh2', 'sshd'],
+      [104.1, 'sshd', 3402, 'Connection closed by authenticating user root 203.0.113.77 port 40218 [preauth]', 'sshd'],
+      [139, 'sudo', 4120, '    mark : TTY=pts/0 ; PWD=/home/mark ; USER=root ; COMMAND=/usr/bin/id'],
+      [139, 'sudo', 4120, 'pam_unix(sudo:session): session opened for user root(uid=0) by mark(uid=1000)'],
+      [139, 'sudo', 4120, 'pam_unix(sudo:session): session closed for user root'],
+    ]) logged(who, pid, text, { at: BOOT + mins * 6e4, unit: unit ? `${unit}.service` : '', pri });
+  }
+  // the desktop, and the window your shell is in. When that is gone, so is the shell
+  function signedIn(at) {
+    if (!units.has('user@1000.service')) units.set('user@1000.service', { name: 'user@1000.service', path: `${UNITS}/user@.service`, text: '[Unit]\nDescription=User Manager for UID 1000\n[Service]\nType=notify\n', state: 'active', sub: 'running', at, result: '' });
+    const late = at > BOOT + 6e4, a = late ? ++pids : 503, b = late ? ++pids : 566, u = units.get('user@1000.service');
+    u.p = native(a, 1, ME, ['/usr/lib/systemd/systemd', '--user'], at, { comm: 'systemd', size: [11960, 21540], used: late ? 20 : 310, lead: true, reaps: true, fallen: () => { [...procs.values()].filter((p) => p.uid === ME && !p.kernel && p !== main.me).forEach((p) => hit(p, 'HUP')); } });
+    Object.assign(u, { at, pid: a });
+    systemd(u, 'Started User Manager for UID 1000.', { at });
+    native(b, a, ME, '/usr/bin/gnome-shell', at + 1000, { size: [412180, 4180364], share: 0.008, many: true, tty: 'tty1', lead: true, fallen: () => { [...procs.values()].filter((p) => p.window || comm(p) === 'firefox').forEach((p) => hit(p, 'HUP')); } });
+  }
+  function terminal() { // what the shell is in
+    const desk = () => [...procs.values()].find((p) => comm(p) === 'gnome-shell');
+    if (!desk()) { procs.delete(units.get('user@1000.service')?.p?.pid); signedIn(clock()); }
+    const old = procs.get(main.me?.ppid);
+    if (old?.window) return old;
+    const t = native(second ? ++pids : 4203, desk().ppid, ME, '/usr/lib/gnome-terminal-server', clock() - 3400, { comm: 'gnome-terminal-', size: [52804, 623140], share: 0.002, many: true, window: true, fallen: () => anew(closed) });
+    second = true;
+    return t;
+  }
+  let second = false; // whether there has been a shell before this one
+  function closed() { // the window is gone, and the shell with it. Its jobs get the same signal
+    sh.jobs.forEach((j) => hitAll(j, 'HUP'));
+    sh.stack.length = 0;
+    if (working) { die(main.me, 'HUP'); return; }
+    host.exit?.();
+    begin().then(() => host.changed?.());
+  }
+
+  /* ps, and what else shows the processes */
+  const perCent = (p) => (100 * spent(p)) / Math.max(1, clock() - p.at), ram = (p) => (100 * weigh(p)[0]) / RAM, mainOf = (p) => p.task?.job?.procs[0] || p;
+  const doing = (p) => (p.halt || p.task?.gate ? 'T' : !p.task ? p.state || 'S' : inner(p.task) === p && !p.task.idle ? 'R' : 'S'), flags = (p) => doing(p) + (p.nice < 0 ? '<' : p.nice > 0 ? 'N' : '') + (p.lead ? 's' : '') + (p.many ? 'l' : '') + (p.task?.job?.front ? '+' : '');
+  const clocked = (ms, wide) => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60); return wide ? `${p2(Math.floor(m / 60))}:${p2(m % 60)}:${p2(s % 60)}` : `${m}:${p2(s % 60)}`; };
+  const began = (p) => { const d = new Date(p.at), now = new Date(clock()); return d.getFullYear() !== now.getFullYear() ? String(d.getFullYear()) : d.toDateString() !== now.toDateString() ? `${MONTHS[d.getMonth()]}${p2(d.getDate())}` : `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+  const long = (at) => { const d = new Date(at); return `${WEEK[d.getDay()]} ${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2)} ${hms(at)} ${d.getFullYear()}`; };
+  const elapsed = (ms) => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), t = `${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}`; return h >= 24 ? `${Math.floor(h / 24)}-${p2(h % 24)}:${t}` : h ? `${p2(h)}:${t}` : t; };
+  // name: [what it says above it, how wide, below 0 when it stands to the left, what it shows, what it's sorted by]
+  const COLS = {
+    pid: ['PID', 7, (p) => p.pid], ppid: ['PPID', 7, (p) => p.ppid], pgid: ['PGID', 7, (p) => mainOf(p).pid], sid: ['SID', 7, (p) => (p.lead || !procs.get(main.me.ppid) ? p.pid : p.tty === '?' ? mainOf(p).pid : main.me.pid)], tpgid: ['TPGID', 7, (p) => (p.tty === '?' ? -1 : ahead()?.procs[0].pid ?? main.me.pid)],
+    user: ['USER', -8, (p) => { const n = owner(p.uid); return n.length > 8 ? `${n.slice(0, 7)}+` : n; }], uid: ['UID', 5, (p) => p.uid], group: ['GROUP', -8, (p) => group(p.uid)], gid: ['GID', 5, (p) => p.uid],
+    pcpu: ['%CPU', 4, (p) => perCent(p).toFixed(1), perCent], pmem: ['%MEM', 4, (p) => ram(p).toFixed(1), ram], c: ['C', 2, (p) => Math.floor(perCent(p)), perCent], rss: ['RSS', 5, (p) => weigh(p)[0]], vsz: ['VSZ', 6, (p) => weigh(p)[1]], sz: ['SZ', 5, (p) => Math.round(weigh(p)[1] / 4)],
+    tty: ['TT', -8, (p) => p.tty], tname: ['TTY', -8, (p) => p.tty], stat: ['STAT', -4, flags], s: ['S', -1, doing], start_time: ['START', 5, began, (p) => p.at], start: ['STARTED', 8, (p) => (clock() - p.at < DAY ? hms(p.at) : `${MONTHS[new Date(p.at).getMonth()]} ${p2(new Date(p.at).getDate())}`), (p) => p.at], lstart: ['STARTED', 24, (p) => long(p.at), (p) => p.at],
+    time: ['TIME', 8, (p) => clocked(spent(p), true), spent], bsdtime: ['TIME', 6, (p) => clocked(spent(p)), spent], times: ['TIME', 8, (p) => Math.floor(spent(p) / 1000)], etime: ['ELAPSED', 11, (p) => elapsed(clock() - p.at), (p) => clock() - p.at], etimes: ['ELAPSED', 7, (p) => Math.floor((clock() - p.at) / 1000)],
+    ni: ['NI', 3, (p) => (p.state === 'I' ? 0 : p.nice)], pri: ['PRI', 3, (p) => 19 - p.nice], nlwp: ['NLWP', 4, (p) => (p.many ? 27 : 1)], psr: ['PSR', 3, () => 0], wchan: ['WCHAN', -6, (p) => ({ T: 'do_sig', R: '-' }[doing(p)] || 'do_sys')], comm: ['COMMAND', -15, comm], args: ['COMMAND', -27, (p) => p.args.join(' ')],
+  };
+  const ALSO = { '%cpu': 'pcpu', '%mem': 'pmem', cp: 'c', pgrp: 'pgid', sess: 'sid', session: 'sid', euser: 'user', ruser: 'user', uname: 'user', euid: 'uid', ruid: 'uid', egroup: 'group', rgroup: 'group', egid: 'gid', rsz: 'rss', rssize: 'rss', vsize: 'vsz', tt: 'tty', state: 's', stime: 'start_time', bsdstart: 'start_time', cputime: 'time', nice: 'ni', thcount: 'nlwp', ucmd: 'comm', ucomm: 'comm', cmd: 'args', command: 'args' };
+  const HEADS = { euser: 'EUSER', ruser: 'RUSER', euid: 'EUID', ruid: 'RUID', stime: 'STIME', cmd: 'CMD', ucmd: 'CMD', sess: 'SESS', cp: 'CP' };
+  function column(what) { // pid, or pid=, or pid=Number
+    const [, name, own] = what.match(/^([^=]*)(?:=([\s\S]*))?$/), key = COLS[name] ? name : ALSO[name], c = COLS[key];
+    if (!c) return null;
+    const head = own ?? HEADS[name] ?? c[0];
+    return { key, head, wide: Math.sign(c[1]) * Math.max(Math.abs(c[1]), head.length), show: c[2], by: c[3] || c[2] };
+  }
+  function table(cols, rows, bare) { // the last one is as long as it is
+    const line = (cells) => cells.map((s, i) => { const { wide } = cols[i]; return wide > 0 ? String(s).padStart(wide) : i === cols.length - 1 ? s : String(s).padEnd(-wide); }).join(' ');
+    return [...(bare || cols.every((c) => !c.head) ? [] : [line(cols.map((c) => c.head))]), ...rows.map(line)];
+  }
+  const sorting = (keys) => { // -rss,pid: the largest first
+    const by = keys.split(',').filter(Boolean).map((k) => { const c = column(k.replace(/^[-+]/, '')); return c && [c.by, k[0] === '-' ? -1 : 1]; });
+    return by.includes(null) ? null : (a, b) => { for (const [f, way] of by) { const [x, y] = [f(a), f(b)], d = typeof x === 'number' ? x - y : x < y ? -1 : +(x > y); if (d) return d * way; } return a.pid - b.pid; };
+  };
+  function kindred(list, plain) { // the children below their parents, with what to draw before each
+    const out = [], go = (p, before, last, deep) => {
+      out.push([p, !deep ? '' : plain ? '  '.repeat(deep) : `${before} \\_ `]);
+      const kids = list.filter((q) => q.ppid === p.pid && q !== p);
+      kids.forEach((q, i) => go(q, deep ? `${before}${last ? '    ' : ' |  '}` : '', i === kids.length - 1, deep + 1));
+    };
+    list.filter((p) => !list.some((q) => q.pid === p.ppid && q !== p)).sort((a, b) => !!b.kernel - !!a.kernel).forEach((p) => go(p, '', true, 0));
+    return out;
+  }
+  function ps(io) {
+    const HOW = "\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n", no = (what) => { throw new Usage(`error: ${what}\n${HOW}`); };
+    const args = [...io.args], picks = [], o = {}, me1 = inner(task), list = (s) => s.split(/[ ,]+/).filter(Boolean);
+    const next = (rest) => rest || args.shift() || no('list of process IDs must follow -p'), users = (s) => list(s).map((u) => { const id = idOf('passwd', u); if (Number.isNaN(id)) no('user name does not exist'); return id; }), pick = (test) => picks.push(test);
+    const pids1 = (s) => { const l = list(s); if (/^,|,,|,$/.test(s)) no('improper list'); if (l.some((x) => !/^\d+$/.test(x))) no('process ID list syntax error'); pick((p) => l.includes(String(p.pid))); }, form = (s) => { for (const w of /=[^,]*$/.test(s) && !/=,|=$/.test(s) ? [s] : s.split(/[\s,]+/).filter(Boolean)) { const c = column(w); if (!c) no(`unknown user-defined format specifier "${w}"`); (o.cols ||= []).push(c); } };
+    if (/^-aux\w*$/.test(args[0] || '')) args[0] = args[0].slice(1);
+    while (args.length) {
+      const a = args.shift();
+      if (a === '--help') throw new Usage(manual('ps'), 0);
+      if (a.startsWith('--')) {
+        const [, w, v] = a.match(/^--([^=]*)(?:=([\s\S]*))?$/), val = () => v ?? args.shift() ?? '';
+        if (w === 'sort') o.sort = val(); else if (w === 'forest') o.tree = 'f'; else if (/^no-?head/.test(w)) o.bare = true; else if (w === 'pid') pids1(val()); else if (w === 'ppid') { const l = list(val()); pick((p) => l.includes(String(p.ppid))); } else if (w === 'format') form(val()); else if (/^user$/i.test(w)) { const l = users(val()); pick((p) => l.includes(p.uid)); } else if (/^(cols|columns|width)$/.test(w)) o.wide = +val(); else if (w === 'headers') continue; else no('unknown gnu long option');
+        continue;
+      }
+      if (/^-?\d+(,\d+)*$/.test(a)) { pids1(a.replace(/^-/, '')); continue; }
+      const dash = a[0] === '-';
+      for (let i = +dash; i < a.length; i++) {
+        const c = a[i], rest = a.slice(i + 1), done = () => { i = a.length; };
+        if (c === 'o') { form(next(rest)); done(); } else if (c === 'p' || (dash && c === 'q')) { pids1(next(rest)); done(); } else if ((dash && c === 'u') || c === 'U') { const l = users(next(rest)); pick((p) => l.includes(p.uid)); done(); } else if (dash && c === 'C') { const l = list(next(rest)); pick((p) => l.some((n) => n.slice(0, 15) === comm(p))); done(); } else if (c === 't') { const l = list(next(rest)).map((t) => t.replace(/^\/dev\//, '')); pick((p) => l.includes(p.tty)); done(); } else if (!dash && c === 'k') { o.sort = next(rest); done(); } else if (dash) {
+          if (/[Ae]/.test(c)) o.all = true; else if (c === 'a') pick((p) => p.tty !== '?' && !p.lead); else if (c === 'd') pick((p) => !p.lead); else if (/[flj]/.test(c)) o.how = `-${c}`; else if (c === 'F') o.how = '-f'; else if (c === 'H') o.tree = 'H'; else if (c === 'N') o.not = true; else if (c === 'w') o.wide = o.wide ? Infinity : 132; else if (!/[yMcLT]/.test(c)) no('unsupported SysV option');
+        } else if (c === 'a' || c === 'x') o[c] = true; else if (/[ulj]/.test(c)) o.how = c; else if (c === 'f') o.tree = 'f'; else if (c === 'r') o.runs = true; else if (c === 'h') o.bare = true; else if (c === 'w') o.wide = o.wide ? Infinity : 132; else if (!/[cegnST]/.test(c)) no('unsupported option (BSD syntax)');
+      }
+    }
+    tick();
+    if (o.all || (o.a && o.x)) picks.push(() => true); else if (o.a) pick((p) => p.tty !== '?'); else if (o.x) pick((p) => p.uid === me1.uid);
+    if (!picks.length) pick((p) => p.uid === me1.uid && p.tty === me1.tty);
+    let rows = [...procs.values()].filter((p) => picks.some((t) => t(p)) !== !!o.not && (!o.runs || doing(p) === 'R')).sort((a, b) => a.pid - b.pid);
+    const by = o.sort && (sorting(o.sort) || no('unknown sort specifier'));
+    if (by) rows.sort(by);
+    const FORMS = { u: 'user pid pcpu pmem vsz rss tname stat start_time bsdtime command', '-f': 'user=UID pid ppid c stime tname time cmd', l: 'uid pid ppid pri ni vsz rss wchan stat tname bsdtime command', j: 'ppid pid pgid sid tname tpgid stat uid bsdtime command', '-j': 'pid pgid sid tname time ucmd' }, plain = o.a || o.x || o.tree === 'f' ? 'pid tname stat bsdtime command' : 'pid tname time ucmd';
+    let cols = o.cols, before = null;
+    if (!cols && o.how === '-l') cols = ['s=S', 'uid', 'pid', 'ppid', 'c', 'pri', 'ni', 'sz=ADDR SZ', 'wchan', 'tname', 'time', 'ucmd'].map(column); else if (!cols) cols = (FORMS[o.how] || plain).split(' ').map(column);
+    if (o.how === '-l' && !o.cols) { cols[7] = { ...cols[7], wide: 7, show: (p) => `- ${String(Math.round(weigh(p)[1] / 4)).padStart(5)}` }; cols[5] = { ...cols[5], show: (p) => 80 + p.nice }; }
+    if (o.how === 'l' && !o.cols) cols[3] = { ...cols[3], show: (p) => 20 + p.nice };
+    if (o.tree) { const l = kindred(rows, o.tree === 'H'); rows = l.map(([p]) => p); before = new Map(l); }
+    const front1 = !o.cols && /^-?l$/.test(o.how || '') ? ['F ', (p) => (p.uid ? '0 ' : '4 ')] : null;
+    const cells = rows.map((p) => cols.map((c) => (before && /^(args|comm)$/.test(c.key) ? before.get(p) : '') + c.show(p))), out = table(cols, cells, o.bare), most = o.wide || (io.tty ? width() : Infinity);
+    const head = out.length - rows.length;
+    out.forEach((l, i) => io.line(`${front1 ? (i < head ? front1[0] : front1[1](rows[i - head])) : ''}${l}`.slice(0, most)));
+    return rows.length ? 0 : 1;
+  }
+  function pstree(io) {
+    const [o, [who]] = io.opts('pnaAu', { 'show-pids': 'p', 'numeric-sort': 'n' }), root1 = who == null ? procs.get(1) : /^\d+$/.test(who) ? procs.get(+who) : null, uid = who != null && !/^\d+$/.test(who) ? idOf('passwd', who) : null;
+    if (Number.isNaN(uid)) throw new Usage(`No such user name: ${who}\n`);
+    const draw = (p) => {
+      const name = comm(p) + (o.p ? `(${p.pid})` : '');
+      let kids = kin(p.pid).sort((a, b) => (o.n ? a.pid - b.pid : comm(a) < comm(b) ? -1 : +(comm(a) > comm(b)) || a.pid - b.pid)).map(draw);
+      if (!o.p) kids = kids.filter((k, i) => kids.findIndex((x) => x.join('\n') === k.join('\n')) === i).map((k) => { const n = kids.filter((x) => x.join('\n') === k.join('\n')).length; if (n < 2) return k; const b = `${n}*[`; return k.map((l, i) => (i ? ' '.repeat(b.length) : b) + l + (i ? '' : ']')); });
+      const pad = ' '.repeat(name.length);
+      return kids.length ? kids.flatMap((k, i) => k.map((l, j) => { const last = i === kids.length - 1; return (i || j ? pad : name) + (j ? (last ? '   ' : ' │ ') : !i ? (last ? '───' : '─┬─') : last ? ' └─' : ' ├─') + l; })) : [name];
+    };
+    const tops = uid == null ? [root1].filter(Boolean) : [...procs.values()].filter((p) => p.uid === uid && procs.get(p.ppid)?.uid !== uid);
+    tops.forEach((p, i) => { if (i) io.line(); draw(p).forEach((l) => io.line(io.tty && l.length > width() ? `${l.slice(0, width() - 1)}+` : l)); });
+    return tops.length ? 0 : 1;
+  }
+
+  /* finding them by their name, and sending them signals */
+  function sender(io, args) { // takes the signal out of what was given: -9, -KILL, -SIGKILL or --signal KILL
+    const i = args.findIndex((a) => /^-(\d+|(SIG)?[A-Z][A-Z\d]+)$/.test(a) || /^--signal(=|$)/.test(a));
+    if (i < 0) return 'TERM';
+    const [a] = args.splice(i, 1), name = a.startsWith('--') ? a.split('=')[1] ?? args.splice(i, 1)[0] : a.slice(1), sig = signal(name);
+    if (sig == null) throw new Usage(`${io.name}: invalid signal: ${name}\n`, 2);
+    return sig;
+  }
+  const delivered = () => away(new Promise((go) => { setTimeout(go, 12); })); // the program that sent it is done when it has arrived
+  const send = (p, sig) => { const job = p.task?.job; if (!sig) return; job?.did.push(sig); if (p.task === task && p !== inner(task)) hit(p, sig); else later(() => hit(p, sig)); };
+  async function pgrep(io, args) { // and pkill
+    const kills = io.name === 'pkill', help = `Try \`${io.name} --help' for more information.\n`, sig = kills ? sender(io, args) : '';
+    const [o, rest] = io.opts('alfixnocveP:u:U:d:t:g:s:r:', { list: 'l', 'list-full': 'a', full: 'f', exact: 'x', newest: 'n', oldest: 'o', count: 'c', inverse: 'v', echo: 'e', 'ignore-case': 'i', parent: 'P', euid: 'u', uid: 'U', delimiter: 'd', terminal: 't' });
+    const by = o.P || o.u || o.U || o.t || o.r;
+    if (rest.length > 1) throw new Usage(`${io.name}: only one pattern can be provided\n${help}`, 2);
+    if (!rest.length && !by) throw new Usage(`${io.name}: no matching criteria specified\n${help}`, 2);
+    const [pattern = ''] = rest, uids = [o.u, o.U].filter((x) => x != null).flatMap((x) => x.split(',')).map((u) => { const id = idOf('passwd', u); if (Number.isNaN(id)) throw new Usage(`${io.name}: invalid user name: ${u}\n`, 2); return id; });
+    if (pattern.length > 15 && !o.f) io.fds.err.write(`${io.name}: pattern that searches for process name longer than 15 characters will result in zero matches\nTry \`${io.name} -f' option to match against the complete command line.\n`);
+    let re;
+    try { re = new RegExp(o.x ? `^(?:${pattern})$` : pattern, o.i ? 'i' : ''); } catch { throw new Usage(`${io.name}: ${pattern}: not a pattern\n`, 2); }
+    const me1 = inner(task);
+    let hits = [...procs.values()].filter((p) => p !== me1 && (re.test(o.f ? p.args.join(' ') : comm(p)) && (!uids.length || uids.includes(p.uid)) && (!o.P || o.P.split(',').includes(String(p.ppid))) && (!o.t || o.t.split(',').includes(p.tty)) && (!o.r || o.r.includes(doing(p)))) !== !!o.v).sort((a, b) => a.pid - b.pid);
+    if ((o.n || o.o) && hits.length) hits = [hits.reduce((a, b) => ((b.at - a.at || b.pid - a.pid) > 0 === !!o.n ? b : a))];
+    if (kills) {
+      let any = false;
+      for (const p of hits) { if (!ours(p)) { io.fds.err.write(`pkill: killing pid ${p.pid} failed: ${SAY.EPERM}\n`); continue; } any = true; if (o.e) io.line(`${comm(p)} killed (pid ${p.pid})`); send(p, sig); }
+      await delivered();
+      return any ? 0 : 1;
+    }
+    if (o.c) io.line(hits.length); else if (hits.length) io.line(hits.map((p) => p.pid + (o.a ? ` ${p.args.join(' ')}` : o.l ? ` ${comm(p)}` : '')).join(o.d ?? '\n'));
+    return hits.length ? 0 : 1;
+  }
+  async function killall(io, args) {
+    const sig = sender(io, args), [o, rest] = io.opts('eiqvwIu:s:r', { exact: 'e', interactive: 'i', quiet: 'q', verbose: 'v', wait: 'w', user: 'u' }), as1 = o.s ? signal(o.s) : sig, uid = o.u ? idOf('passwd', o.u) : null;
+    if (as1 == null) throw new Usage(`${o.s}: unknown signal; killall -l lists signals.\n`);
+    if (!rest.length && uid == null) throw new Usage(manual('killall'));
+    for (const name of rest.length ? rest : [null]) {
+      let any = false;
+      for (const p of [...procs.values()].filter((x) => (name == null || (o.r ? new RegExp(name).test(comm(x)) : o.I ? comm(x).toLowerCase() === name.toLowerCase() : comm(x) === name.slice(0, 15))) && (uid == null || x.uid === uid) && x !== inner(task))) {
+        if (!ours(p)) { io.fds.err.write(`${comm(p)}(${p.pid}): ${SAY.EPERM}\n`); continue; }
+        if (o.i && !/^y/i.test(await io.ask(`Kill ${comm(p)}(${p.pid}) ? (y/N) `))) { any = true; continue; }
+        any = true;
+        send(p, as1);
+        if (o.v) io.fds.err.write(`Killed ${comm(p)}(${p.pid}) with signal ${SIG[as1] || 0}\n`);
+      }
+      if (!any) { if (!o.q) io.fds.err.write(`${name}: no process found\n`); io.code = 1; }
+    }
+    await delivered();
+    return io.code;
+  }
+  async function killer(io) { // /usr/bin/kill, for sudo and xargs. The shell has one of its own
+    const args = [...io.args];
+    let sig = 'TERM', any = true;
+    if (/^(-l|--list|-L|--table)$/.test(args[0] || '')) { io.out(args[1] ? `${/^\d+$/.test(args[1]) ? signal(args[1]) : SIG[signal(args[1])]}\n` : `${SIGNALS.join(' ')}\n`); return 0; }
+    if (/^(-s|--signal|-n)$/.test(args[0] || '')) sig = signal(args.splice(0, 2)[1] || ''); else if (/^-./.test(args[0] || '') && args[0] !== '--') { const w = args.shift().slice(1); sig = signal(w); if (sig == null) throw new Usage(`kill: invalid argument ${w}\n`); }
+    if (args[0] === '--') args.shift();
+    if (sig == null) throw new Usage('kill: unknown signal\n');
+    if (!args.length) throw new Usage("kill: not enough arguments\nTry 'kill --help' for more information.\n");
+    for (const a of args) {
+      const p = procs.get(Math.abs(a));
+      if (/^-?\d+$/.test(a) && p && ours(p)) send(p, sig); else { any = false; io.fds.err.write(/^-?\d+$/.test(a) ? `kill: sending signal to ${a} failed: ${p ? SAY.EPERM : 'No such process'}\n` : `kill: cannot find process "${a}"\n`); }
+    }
+    await delivered();
+    return any ? 0 : 1;
+  }
+
+  /* how nice they are, and living on without the terminal. These become the command they start */
+  const become = (io, args, fds) => { inner(task).lone = true; return start(args, { ...io.fds, ...fds }, true); };
+  const there = (name) => (name.includes('/') ? seen(name) : lookUp(name)), missing = (io, name, say = '') => { io.fds.err.write(LATE.has(name) ? notYet(name) : `${io.name}: ${say}${{ setsid: name, nohup: q(name) }[io.name] || curly(name)}: ${SAY.ENOENT}\n`); return 127; };
+  function nice(io) {
+    const args = [...io.args], p = inner(task);
+    let by = 10, given = false;
+    for (let m; (m = (args[0] || '').match(/^(?:-n|--adjustment)(?:=)?(.*)$|^-([-+]?\d+)$/)); given = true) { args.shift(); by = m[2] ?? (m[1] || args.shift()); }
+    if (args[0] === '--help') throw new Usage(manual('nice'), 0);
+    if (!/^[-+]?\d+$/.test(by)) throw new Usage(`nice: invalid adjustment ${curly(by ?? '')}\n`, 125);
+    if (!args.length) { if (given) throw new Usage("nice: a command must be given with an adjustment\nTry 'nice --help' for more information.\n", 125); io.line(p.nice); return 0; }
+    if (by < 0 && sh.uid) io.fds.err.write('nice: cannot set niceness: Permission denied\n'); else p.nice = Math.max(-20, Math.min(19, p.nice + +by));
+    return there(args[0]) ? become(io, args) : missing(io, args[0]);
+  }
+  function renice(io) {
+    const args = [...io.args], help = "Try 'renice --help' for more information.\n", want = [];
+    let to = null, kind = 'p';
+    while (args.length) { const a = args.shift(); if (/^(-n|--priority)$/.test(a)) to = args.shift(); else if (/^-[pgu]$|^--(pid|pgrp|user)$/.test(a)) kind = a.replace(/-/g, '')[0]; else if (to == null) to = a; else want.push([a, kind]); }
+    if (to == null || !want.length) throw new Usage(`renice: not enough arguments\n${help}`);
+    if (!/^[-+]?\d+$/.test(to)) throw new Usage(`renice: invalid priority '${to}'\n${help}`);
+    for (const [a, k] of want) {
+      const as1 = k === 'u' ? idOf('passwd', a) : +a, list = k === 'u' ? [...procs.values()].filter((p) => p.uid === as1) : [procs.get(as1)].filter(Boolean), what = `${as1} (${{ p: 'process', g: 'process group', u: 'user' }[k]} ID)`, now = Math.max(-20, Math.min(19, +to));
+      if (Number.isNaN(as1)) { io.fds.err.write(`renice: bad ${k === 'u' ? 'user' : 'process ID'} value: ${a}\n`); io.code = 1; continue; }
+      if (!list.length) { io.fds.err.write(`renice: failed to get priority for ${what}: No such process\n`); io.code = 1; continue; }
+      const was = Math.min(...list.map((p) => p.nice));
+      if (sh.uid && (!list.every(ours) || now < was)) { io.fds.err.write(`renice: failed to set priority for ${what}: ${list.every(ours) ? 'Permission denied' : SAY.EPERM}\n`); io.code = 1; continue; }
+      tick();
+      list.forEach((p) => { p.nice = now; p.task?.job?.did.push('renice'); });
+      io.line(`${what} old priority ${was}, new priority ${now}`);
+    }
+    return io.code;
+  }
+  function nohup(io) {
+    const { args, fds: { in: from, out, err } } = io, p = inner(task), help = "Try 'nohup --help' for more information.\n";
+    if (args[0] === '--help') throw new Usage(manual('nohup'), 0);
+    if (!args.length) throw new Usage(`nohup: missing operand\n${help}`, 125);
+    let to = out;
+    if (out.tty) { try { to = sink(open('nohup.out', true)); } catch (e) { io.err(`failed to open 'nohup.out': ${e.message}`); return 125; } }
+    const says = [from.tty && 'ignoring input', out.tty ? "appending output to 'nohup.out'" : err.tty && 'redirecting standard error to standard output'].filter(Boolean).join(' and ');
+    if (says) io.fds.err.write(`nohup: ${says}\n`);
+    p.deaf.add('HUP');
+    return there(args[0]) ? become(io, args, { in: from.tty ? { text: '' } : from, out: to, err: err.tty ? to : err }) : missing(io, args[0], 'failed to run command ');
+  }
+  function setsid(io) {
+    const args = [...io.args], o = {};
+    while (/^-/.test(args[0] || '')) { const a = args.shift(); if (a === '--help') throw new Usage(manual('setsid'), 0); if (/^(-\w*w\w*|--wait)$/.test(a)) o.w = true; }
+    if (!args.length) throw new Usage("setsid: no command specified\nTry 'setsid --help' for more information.\n");
+    if (!there(args[0])) return missing(io, args[0], 'failed to execute ');
+    const job = newJob([], [[args, true]], false);
+    dropJob(job);
+    Object.assign(job.procs[0], { ppid: reaper(job.procs[0]), tty: '?', lead: true });
+    later(() => { launch(job, null, ([p]) => as(p, () => start(args, { ...io.fds, in: { text: '' } }, true))); });
+    return o.w ? away(job.over).then(() => job.code) : 0;
+  }
+
+  /* memory and load */
+  const inUse = () => 511300 + [...procs.values()].reduce((n, p) => n + weigh(p)[0], 0), CACHE = [83412, 2647828, 41216], memory = () => { const used = inUse(), cache = CACHE[0] + CACHE[1]; return { used, free: RAM - used - cache, cache, there: RAM - used - 130000 }; };
+  function free(io) {
+    const [o] = io.opts('bkmghtws:c:', { human: 'h', mebi: 'm', gibi: 'g', kibi: 'k', bytes: 'b', total: 't', wide: 'w' }), m = memory();
+    const say = (k) => { // 7.3Gi, 512Mi: the first that is short enough
+      if (!o.h) return Math.trunc(o.b ? k * 1024 : o.m ? k / 1024 : o.g ? k / 1048576 : k);
+      if (!k) return '0B';
+      for (const [i, u] of ['Ki', 'Mi', 'Gi'].entries()) { const v = k / 1024 ** i; for (const s of [v.toFixed(1), String(Math.trunc(v))]) if (s.length < 4) return s + u; }
+      return `${Math.trunc(k / 1048576)}Gi`;
+    };
+    const row1 = (name, list) => io.line(name.padEnd(8) + list.map((k) => String(say(k)).padStart(12)).join(''));
+    io.line(`               total        used        free      shared  ${o.w ? '   buffers       cache' : 'buff/cache'}   available`);
+    row1('Mem:', [RAM, m.used, m.free, CACHE[2], ...(o.w ? CACHE.slice(0, 2) : [m.cache]), m.there]);
+    row1('Swap:', [SWAP, 0, SWAP]);
+    if (o.t) row1('Total:', [RAM + SWAP, m.used, m.free + SWAP]);
+  }
+  const loads = () => { tick(); return load.map((n) => (n + 0.02).toFixed(2)).join(', '); };
+  const since1 = () => { const m = Math.floor((clock() - BOOT) / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24); return `${d ? `${d} day${d > 1 ? 's' : ''}, ` : ''}${h % 24 || d ? `${String(h % 24).padStart(2)}:${p2(m % 60)}` : `${m % 60} min`}`; };
+  const uptimes = () => `${hms(clock())} up ${since1()},  1 user,  load average: ${loads()}`;
+  function uptime(io) {
+    const [o] = io.opts('ps', { pretty: 'p', since: 's' }), s = Math.floor((clock() - BOOT) / 1000), d = new Date(BOOT);
+    if (o.s) io.line(`${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${hms(BOOT)}`);
+    else if (o.p) io.line(`up ${[[604800, 'week'], [86400, 'day', 7], [3600, 'hour', 24], [60, 'minute', 60]].map(([n, w, of1]) => [Math.floor(s / n) % (of1 || Infinity), w]).filter(([n]) => n).map(([n, w]) => `${n} ${w}${n > 1 ? 's' : ''}`).join(', ')}`);
+    else io.line(` ${uptimes()}`);
+  }
+  async function vmstat(io) { // a row now, and with a number another one every so many seconds
+    const [every, count = every == null ? 1 : Infinity] = io.args.filter((a) => a[0] !== '-').map(Number), n = (v, w) => String(Math.round(v)).padStart(w);
+    if (Number.isNaN(every)) throw new Usage(manual('vmstat'));
+    let was = busy(), at = clock();
+    for (let i = 0; i < count; i++) {
+      if (i) await nap(every * 1000);
+      if (!(i % 20)) io.line('procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu');
+      const m = memory(), now = busy(), took = Math.max(1, clock() - at), part = i ? Math.min(98, (100 * (now - was)) / took) : 2, sy = i ? 1 : 0, r = [...tasks].filter((t) => !t.idle && !t.gate && t.frames.length).length;
+      [was, at] = [now, clock()];
+      io.line([n(r, 2), n(0, 2), n(0, 6), n(m.free, 6), n(CACHE[0], 6), n(CACHE[1], 6), n(0, 4), n(0, 4), n(i ? 0 : 41, 5), n(i ? (i % 5 === 3 ? 24 : 0) : 17, 5), n(212 + part * 7 + (i * 37) % 90, 4), n(340 + part * 3 + (i * 53) % 120, 4), n(part, 2), n(sy, 2), n(100 - Math.round(part) - sy, 2), n(0, 2), n(0, 2), n(0, 2)].join(' '));
+    }
+  }
+  const busy = () => { tick(); return [...procs.values()].reduce((sum, p) => sum + spent(p), 0); };
+
+  // top has the screen to itself until q. The page draws it: host.screen() gives { size(), draw(text), key(ms), close() }
+  async function top1(io) {
+    const [o] = io.opts('bcn:d:u:p:o:iHSs1w:', {}), KEY = { cpu: (p) => p.now, mem: (p) => weigh(p)[0], time: spent, pid: (p) => p.pid }, page = !o.b && io.fds.out.tty && io.fds.in.tty ? host.screen?.() : null;
+    let every = Math.max(0.1, +(o.d ?? 3) || 3) * 1000, by = /mem|res/i.test(o.o || '') ? 'mem' : /time/i.test(o.o || '') ? 'time' : /pid/i.test(o.o || '') ? 'pid' : 'cpu', back = 1, full = !!o.c, who = o.u ? idOf('passwd', o.u) : null, left1 = +(o.n ?? Infinity), was = new Map(), at = clock(), list = [], says = '';
+    if (Number.isNaN(who)) throw new Usage('top: Invalid user\n');
+    if (!o.b && !page) throw new Usage('top: failed tty get\n');
+    const count = () => { tick(); const now = clock(), took = Math.max(1, now - at); procs.forEach((p) => { p.now = Math.max(0, Math.min(100, (100 * (spent(p) - (was.get(p) ?? spent(p)))) / took)); }); was = new Map([...procs.values()].map((p) => [p, spent(p)])); at = now; };
+    const look = (w, h) => {
+      const all = [...procs.values()], in1 = (s) => all.filter((p) => s.includes(doing(p))).length, m = memory(), mib = (k) => (k / 1024).toFixed(1).padStart(8), part = (f) => Math.min(100, all.filter(f).reduce((n, p) => n + p.now, 0)), us = part((p) => p.nice <= 0), ni = part((p) => p.nice > 0), sy = us + ni > 97 ? 0 : 0.7, pc = (n) => `${n.toFixed(1).padStart(5)} `;
+      const [all1, wide, name, size] = [84, 66, 50, 44].map((n) => w >= n); // the columns there is room for
+      list = all.filter((p) => (who == null || p.uid === who) && (!o.p || o.p.split(',').includes(String(p.pid)))).sort((a, b) => back * (KEY[by](b) - KEY[by](a)) || a.pid - b.pid);
+      const spentAs = (p) => { const t = spent(p); return `${Math.floor(t / 6e4)}:${p2(Math.floor(t / 1000) % 60)}.${p2(Math.floor(t / 10) % 100)}`; };
+      const head = `    PID ${name ? 'USER      ' : ''}${wide ? 'PR  NI ' : ''}${all1 ? '   VIRT    RES    SHR' : size ? '   RES' : ''} S  %CPU  %MEM ${wide ? '    TIME+ ' : ''}COMMAND`;
+      const row1 = (p) => `${String(p.pid).padStart(7)} ${name ? `${owner(p.uid).padEnd(8)} ` : ''}${wide ? `${String(20 + p.nice).padStart(3)} ${String(p.nice).padStart(3)} ` : ''}${all1 ? `${String(weigh(p)[1]).padStart(7)} ` : ''}${size ? String(weigh(p)[0]).padStart(6) : ''}${all1 ? ` ${String(Math.round(weigh(p)[0] * 0.62)).padStart(6)}` : ''} ${doing(p)} ${p.now.toFixed(1).padStart(5)} ${ram(p).toFixed(1).padStart(5)} ${wide ? `${spentAs(p).padStart(9)} ` : ''}${full ? p.args.join(' ') : comm(p)}`;
+      const lines = [`top - ${uptimes()}`, `Tasks: ${String(all.length).padStart(3)} total, ${String(in1('R')).padStart(3)} running, ${String(in1('SI')).padStart(3)} sleeping, ${String(in1('T')).padStart(3)} stopped,   0 zombie`, `%Cpu(s):${pc(us)}us,${pc(sy)}sy,${pc(ni)}ni,${pc(Math.max(0, 100 - us - ni - sy))}id,${pc(0)}wa,${pc(0)}hi,${pc(0)}si,${pc(0)}st`, `MiB Mem :${mib(RAM)} total,${mib(m.free)} free,${mib(m.used)} used,${mib(m.cache)} buff/cache`, `MiB Swap:${mib(SWAP)} total,${mib(SWAP)} free,${mib(0)} used.${mib(m.there)} avail Mem`, says];
+      return [...lines.map((l) => l.slice(0, w)), o.b ? head : `\x1b[7m${head.slice(0, w).padEnd(w)}\x1b[m`, ...list.slice(0, Math.max(1, h - 7)).map((p) => { const l = row1(p).slice(0, w); return doing(p) === 'R' && !o.b ? `\x1b[1m${l}\x1b[m` : l; })].join('\n');
+    };
+    const drawn = () => { const [w, h] = page.size(); page.draw(look(w, h)); };
+    async function asked(q) { // a question on the line above the list. null: never mind
+      let text = '';
+      for (;;) {
+        says = q + text;
+        drawn();
+        const k = await away(() => page.key(0));
+        if (k === 'enter') { says = ''; return text.trim(); }
+        if (k === 'esc') { says = ''; return null; }
+        if (k === 'backspace') text = text.slice(0, -1); else if (k?.length === 1) text += k;
+      }
+    }
+    count();
+    await nap(o.b ? 200 : 120);
+    count();
+    if (o.b) { for (let i = 0; i < (o.n ? left1 : Infinity); i++) { if (i) { await nap(every); count(); } io.out(`${i ? '\n' : ''}${look(+(o.w || 512), Infinity).replace(/ +$/gm, '')}\n`); } return 0; }
+    try {
+      for (let fresh = true; left1 > 0; left1 -= +fresh) {
+        while (!isFront(task)) { stopJob(task.job); await away(); }
+        drawn();
+        if (left1 === 1) break;
+        const key = await away(() => page.key(Math.max(50, at + every - clock())));
+        fresh = key == null || /^( |enter)$/.test(key);
+        if (key != null) says = '';
+        if (fresh) count();
+        else if (/^(q|Q)$/.test(key)) { if (list[0]) io.fds.note?.({ by: back > 0 ? by : '', first: comm(list[0]), ram: ram(list[0]).toFixed(1) }); break; }
+        else if (/^[MPTN]$/.test(key)) [by, back] = [{ M: 'mem', P: 'cpu', T: 'time', N: 'pid' }[key], 1];
+        else if (key === 'R') back = -back;
+        else if (key === 'c') full = !full;
+        else if (key === 'k' || key === 'r') {
+          const first = list[0]?.pid, a = await asked(`PID to ${key === 'k' ? 'signal/kill' : 'renice'} [default pid = ${first}] `), pid = a === '' ? first : +a, p = procs.get(pid);
+          if (a == null) continue;
+          if (Number.isNaN(pid)) { says = 'Unacceptable integer'; continue; }
+          const b = await asked(key === 'k' ? `Send pid ${pid} signal [15/sigterm] ` : `Renice PID ${pid} to value `), sig = signal(b || 15);
+          if (b == null || (key === 'r' && !/^-?\d+$/.test(b))) continue;
+          if (key === 'k' && sig == null) { says = 'Invalid signal'; continue; }
+          if (!p) says = `Failed ${key === 'k' ? 'signal' : 'renice of'} pid ${pid}${key === 'k' ? ` with '${SIG[sig]}'` : ' to ' + b}: No such process`; else if (!ours(p) || (key === 'r' && sh.uid && b < p.nice)) says = `Failed ${key === 'k' ? `signal pid ${pid} with '${SIG[sig]}'` : `renice of PID ${pid} to ${b}`}: ${ours(p) ? 'Permission denied' : SAY.EPERM}`; else if (key === 'r') p.nice = Math.max(-20, Math.min(19, +b)); else { send(p, sig); await nap(60); count(); }
+        } else if (key === 'd' || key === 's') { const a = await asked(`Change delay from ${(every / 1000).toFixed(1)} to `); if (+a > 0) every = Math.max(100, a * 1000); } else if (key === 'u') { const a = await asked('Which user (blank for all) '), id = a ? idOf('passwd', a) : null; if (a != null && !Number.isNaN(id)) who = id; else if (a) says = 'Invalid user'; } else if (/^[h?]$/.test(key)) says = 'M memory  P processor  T time  N pid  R other way round  k kill  r renice  c whole command  u user  d delay  q quit'; else if (key.length === 1) says = "Unknown command - try 'h' for help";
+      }
+    } catch (e) { if (!(e instanceof Killed && e.sig === 'INT')) throw e; } finally { says = ''; page.close(); }
+    return 0;
+  }
+
+  /* systemctl and journalctl */
+  const ago = (ms) => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60); return `${h > 47 ? `${Math.floor(h / 24)} days` : h >= 5 ? `${h}h` : h ? `${h}h ${m % 60}min` : m >= 5 ? `${m}min` : m ? `${m}min ${s % 60}s` : s ? `${s}s` : `${Math.max(1, Math.floor(ms))}ms`} ago`; };
+  const zoned = (at) => { const d = new Date(at), z = (new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' }).formatToParts(d).find((p) => p.type === 'timeZoneName') || {}).value || 'UTC'; return `${WEEK[d.getDay()]} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${hms(at)} ${z}`; };
+  const ink = (io, code, s) => (io.tty ? `\x1b[${code}m${s}\x1b[m` : s), says1 = (io, e) => `${entry(e)}${e.pri <= 3 ? ink(io, '1;31', e.text) : e.pri === 4 ? ink(io, '1;33', e.text) : e.text}`;
+  const stale = (u) => { const n = seen(u.path); return n && n.data !== u.text; };
+  const unfit = (u) => { const [path] = of(u, 'Service.ExecStart').split(/\s/); return !path ? `${u.name}: Service has no ExecStart=, ExecStop=, or SuccessAction=. Refusing.` : /^[^/].*\//.test(path) ? `${u.path}:${u.text.split('\n').findIndex((l) => /^\s*ExecStart\s*=/.test(l)) + 1}: Neither a valid executable name nor an absolute path: ${path}` : ''; };
+  function status(io, u, rows = 10) {
+    const { p } = u, on = u.state === 'active', bad = u.state === 'failed', m = (k) => (k / 1024).toFixed(1), it = (name, text) => io.line(`${name.padStart(11)}: ${text}`), kids = p ? [p, ...kin(p.pid)] : [], full = (q) => { const l = q.args.join(' '); return /^\w+: /.test(l) ? `"${l}"` : l; };
+    io.line(`${on ? ink(io, '1;32', '●') : bad ? ink(io, '1;31', '×') : '○'} ${u.name} - ${about(u)}`);
+    it('Loaded', unfit(u) && !u.name.includes('@') ? `${ink(io, '1;31', 'bad-setting')} (Reason: Unit ${u.name} has a bad unit file setting.)` : `loaded (${u.path}; ${enabled(u)}${wants(u) ? `; preset: ${/sshd|crond|backup/.test(u.name) ? 'enabled' : 'disabled'}` : ''})`);
+    it('Active', `${on ? ink(io, '1;32', `active (${u.sub})`) : bad ? `${ink(io, '1;31', 'failed')} (Result: ${u.result})` : 'inactive (dead)'}${u.at ? ` since ${zoned(u.at)}; ${ago(clock() - u.at)}` : ''}`);
+    if (!on && u.ended) { it('Process', `${u.ended} ExecStart=${u.argv} (${u.code})`); it('Main PID', `${u.ended} (${u.code})`); }
+    if (p) {
+      it('Main PID', `${p.pid} (${comm(p)})`);
+      it('Tasks', `${kids.length} (limit: 9370)`);
+      it('Memory', `${m(kids.reduce((n, q) => n + weigh(q)[0], 0))}M (peak: ${m(kids.reduce((n, q) => n + weigh(q)[0], 0) * 1.09)}M)`);
+      it('CPU', spent(p) < 1000 ? `${Math.max(1, Math.round(spent(p)))}ms` : `${(spent(p) / 1000).toFixed(3)}s`);
+      it('CGroup', `/${u.name.startsWith('user@') ? 'user.slice/user-1000.slice' : 'system.slice'}/${u.name}`);
+      kids.forEach((q, i) => io.line(`${' '.repeat(13)}${i === kids.length - 1 ? '└─' : '├─'}${q.pid} ${full(q)}`));
+    }
+    const l = rows ? journal.filter((e) => e.unit === u.name).slice(-rows) : [];
+    if (l.length) { io.line(); l.forEach((e) => io.line(says1(io, e))); }
+    if (stale(u)) io.fds.err.write(`Warning: The unit file, source configuration file or drop-ins of ${u.name} changed on disk. Run 'systemctl daemon-reload' to reload units.\n`);
+    return on ? 0 : 3;
+  }
+  const everyUnit = () => { for (const d of [UNITS, MINE]) seen(d)?.kids.forEach((n, name) => { if (/\.service$/.test(name)) unitOf(name); }); return [...units.values()].sort((a, b) => (a.name < b.name ? -1 : 1)); };
+  async function systemctl(io) {
+    const [o, [verb = 'list-units', ...names]] = io.opts('t:n:aqfoH:l', { type: 't', state: 'H', failed: 'f', all: 'a', now: 'o', quiet: 'q', lines: 'n', full: 'l', 'no-pager': 'l', system: 'l' });
+    const need = () => { if (!names.length) throw new Usage('Too few arguments.\n'); }, not = (what, n) => { io.fds.err.write(`Failed to ${what} ${n}: Unit ${n} not found.\n`); io.code = 5; }, may = (what) => { if (!sh.uid) return true; io.fds.err.write(`Failed to ${what}: Interactive authentication required.\n`); io.code = 1; return false; }, named = (n) => (/\.\w+$/.test(n) ? n : `${n}.service`);
+    if (/^list-units$/.test(verb)) {
+      const all = everyUnit().filter((u) => (o.f || o.H ? (o.f ? ['failed'] : o.H.split(',')).some((s) => s === u.state || s === u.sub) : o.a || u.state !== 'inactive') && (!o.t || o.t.split(',').includes('service')) && names.every((n) => (/[*?[]/.test(n) ? globRe(n).test(u.name) : named(n) === u.name)));
+      const w = Math.max(4, ...all.map((u) => u.name.length)), s = Math.max(3, ...all.map((u) => u.sub.length)), a = Math.max(6, ...all.map((u) => u.state.length)), most = io.tty ? width() : Infinity, cut = (l) => (l.length > most ? `${l.slice(0, most - 1)}…` : l);
+      if (all.length) {
+        io.line(cut(`  ${'UNIT'.padEnd(w)} LOAD   ${'ACTIVE'.padEnd(a)} ${'SUB'.padEnd(s)} DESCRIPTION`));
+        for (const u of all) { const bad = u.state === 'failed', l = cut(`${bad ? '●' : ' '} ${u.name.padEnd(w)} loaded ${u.state.padEnd(a)} ${u.sub.padEnd(s)} ${about(u)}`); io.line(bad ? ink(io, '1;31', l) : l); }
+        io.line('\nLegend: LOAD   → Reflects whether the unit definition was properly loaded.\n        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.\n        SUB    → The low-level unit activation state, values depend on unit type.\n');
+      }
+      io.line(`${all.length} loaded units listed.${o.a || o.f || o.H ? '' : ' Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use \'systemctl list-unit-files\'.'}`);
+      return 0;
+    }
+    if (verb === 'list-unit-files') {
+      const all = everyUnit(), w = Math.max(...all.map((u) => u.name.length));
+      io.line(`${'UNIT FILE'.padEnd(w)} STATE    PRESET`);
+      all.forEach((u) => { const s = enabled(u); io.line(`${u.name.padEnd(w)} ${s.padEnd(8)} ${s === 'static' ? '-' : s}`); });
+      io.line(`\n${all.length} unit files listed.`);
+      return 0;
+    }
+    if (verb === 'daemon-reload') { if (!may('reload daemon')) return 1; units.forEach((u) => { const n = seen(u.path); if (n) u.text = n.data; else if (!u.p) units.delete(u.name); }); return 0; }
+    if (verb === 'get-default') { io.line('graphical.target'); return 0; }
+    if (verb === 'reset-failed') { if (!may('reset failed units')) return 1; units.forEach((u) => { if (u.state === 'failed' && (!names.length || names.map(named).includes(u.name))) Object.assign(u, { state: 'inactive', sub: 'dead', again: 0 }); }); return 0; }
+    if (verb === 'status') {
+      if (!names.length) { const bad = everyUnit().filter((u) => u.state === 'failed').length; io.line(`${ink(io, bad ? '1;31' : '1;32', '●')} ${HOST}\n    State: ${bad ? ink(io, '1;31', 'degraded') : ink(io, '1;32', 'running')}\n    Units: ${units.size} loaded\n     Jobs: 0 queued\n   Failed: ${bad} units\n    Since: ${zoned(BOOT)}; ${ago(clock() - BOOT)}`); return 0; }
+      names.forEach((n, i) => { const u = unitOf(n); if (!u) { io.fds.err.write(`Unit ${named(n)} could not be found.\n`); io.code = 4; return; } if (i) io.line(); io.code = status(io, u, +(o.n ?? 10)) || io.code; });
+      return io.code;
+    }
+    if (/^is-(active|enabled|failed)$/.test(verb)) {
+      need();
+      let well = false;
+      for (const n of names) {
+        const u = unitOf(n), alias1 = seen(`${MINE}/${named(n)}`, false)?.type === 'l', s = verb === 'is-enabled' ? (u ? (alias1 ? 'alias' : enabled(u)) : 'not-found') : u?.state || 'inactive';
+        if (!o.q) io.line(s);
+        well ||= verb === 'is-enabled' ? /^(enabled|static|alias)$/.test(s) : s === verb.slice(3);
+      }
+      return well ? 0 : verb === 'is-active' ? 3 : 1;
+    }
+    if (verb === 'cat') { need(); names.forEach((n, i) => { const u = unitOf(n); if (!u) { io.fds.err.write(`No files found for ${named(n)}.\n`); io.code = 1; } else io.out(`${i ? '\n' : ''}# ${u.path}\n${seen(u.path)?.data ?? u.text}`); }); return io.code; }
+    if (/^(enable|disable)$/.test(verb)) {
+      need();
+      for (const n of names) {
+        const u = unitOf(n), on = verb === 'enable';
+        if (!u) { io.fds.err.write(`Failed to ${verb} unit: Unit ${named(n)} does not exist\n`); io.code = 1; continue; }
+        if (!may(`${verb} unit`)) continue;
+        if (!wants(u)) { io.fds.err.write('The unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,\nAlso=, or Alias= settings in the [Install] section, and DefaultInstance= for\ntemplate units). This means they are not meant to be enabled or disabled using systemctl.\n'); continue; }
+        const to = wanted1(u), dir1 = seen(`${MINE}/${wants(u)}.wants`) || (() => { const d = dir({}, { uid: 0, days: 0 }); seen(MINE).kids.set(`${wants(u)}.wants`, d); return d; })(), has = dir1.kids.has(u.name);
+        if (on && !has) { dir1.kids.set(u.name, link(u.path, { uid: 0, days: 0 })); io.fds.err.write(`Created symlink '${to}' → '${u.path}'.\n`); }
+        if (!on && has) { dir1.kids.delete(u.name); io.fds.err.write(`Removed '${to}'.\n`); }
+        if (o.o) { if (on) await up1(u); else await down(u); }
+      }
+      return io.code;
+    }
+    async function up1(u) { // and says so when it doesn't work
+      if (u.state === 'active') return;
+      const odd = unfit(u);
+      if (odd) { systemd(u, odd, { pri: 3 }); io.fds.err.write(`Failed to start ${u.name}: Unit ${u.name} has a bad unit file setting.\nSee system logs and 'systemctl status ${u.name}' for details.\n`); io.code = 1; return; }
+      u.again = 0;
+      const well = await away(up(u));
+      if (!well) { io.fds.err.write(`Job for ${u.name} failed because the control process exited with error code.\nSee "systemctl status ${u.name}" and "journalctl -xeu ${u.name}" for details.\n`); io.code = 1; }
+    }
+    if (/^((try-|reload-or-)?restart|start|stop|reload|kill)$/.test(verb)) {
+      need();
+      for (const n of names) {
+        const u = unitOf(n);
+        if (!u) { not(verb, named(n)); continue; }
+        if (!may(`${verb} ${u.name}`)) { io.fds.err.write(`See system logs and 'systemctl status ${u.name}' for details.\n`); continue; }
+        if (stale(u)) io.fds.err.write(`Warning: The unit file, source configuration file or drop-ins of ${u.name} changed on disk. Run 'systemctl daemon-reload' to reload units.\n`);
+        if (verb === 'start') await up1(u); else if (verb === 'stop') await down(u); else if (verb === 'kill') { if (u.p) hit(u.p, 'TERM'); } else if (verb === 'reload') {
+          if (!of(u, 'Service.ExecReload')) { io.fds.err.write(`Failed to reload ${u.name}: Job type reload is not applicable for unit ${u.name}.\n`); io.code = 1; continue; }
+          if (u.state !== 'active') { io.fds.err.write(`${u.name} is not active, cannot reload.\n`); io.code = 1; continue; }
+          systemd(u, `Reloading ${about(u)}...`);
+          logged('sshd', u.pid, 'Received SIGHUP; restarting.', { unit: u.name });
+          DAEMONS.sshd[2].forEach((t) => logged('sshd', u.pid, t, { unit: u.name }));
+          systemd(u, `Reloaded ${about(u)}.`);
+        } else { await down(u); await up1(u); }
+      }
+      return io.code;
+    }
+    if (/^(reboot|poweroff|halt|suspend|hibernate)$/.test(verb)) throw new Usage(`systemctl: there is no real machine to ${verb} here\n`);
+    throw new Usage(`Unknown command verb '${verb}', or not one this practice shell knows.\n`);
+  }
+  const LEVELS = ['emerg', 'alert', 'crit', 'err', 'warning', 'notice', 'info', 'debug'];
+  const MORE = { // what -x adds
+    start: (u) => [`A start job for unit ${u} has begun execution`, `A start job for unit ${u} has begun execution.`], started: (u) => [`A start job for unit ${u} has finished successfully`, `A start job for unit ${u} has finished successfully.`], failed: (u) => [`A start job for unit ${u} has failed`, `A start job for unit ${u} has finished with a failure.`],
+  };
+  async function journalctl(io, args) {
+    const list = [];
+    for (let i = 0; i < io.args.length; i++) { // -n and -b can have a number after them, or not
+      const a = io.args[i], more = io.args[i + 1];
+      if (/^(-\w*[nb]|--lines|--boot)$/.test(a) && /^[-+]?\d+$/.test(more || '')) { list.push(a.startsWith('--') ? `${a}=${more}` : a + more); i++; } else if (/^(-\w*)n$/.test(a) || a === '--lines') list.push(a === '--lines' ? '--lines=10' : `${a}10`); else list.push(a);
+    }
+    args.splice(0, args.length, ...list.flatMap((a) => { const m = a.match(/^-(\w*)b([-+]?\d+)?$/); return m ? [...(m[1] ? [`-${m[1]}`] : []), `--boot=${m[2] || 0}`] : [a === '--boot' ? '--boot=0' : a]; }));
+    const [o, rest] = io.opts('u:p:n:t:g:o:S:U:B:frkxeaqlDL', { unit: 'u', priority: 'p', lines: 'n', identifier: 't', grep: 'g', output: 'o', since: 'S', until: 'U', boot: 'B', follow: 'f', reverse: 'r', dmesg: 'k', catalog: 'x', 'pager-end': 'e', all: 'a', quiet: 'q', full: 'l', 'no-pager': 'l', 'disk-usage': 'D', 'list-boots': 'L' });
+    const level = (s) => (/^\d$/.test(s) ? +s : LEVELS.indexOf({ error: 'err', warn: 'warning', panic: 'emerg' }[s] || s)), time = (s) => {
+      const d = new Date(clock()), day = (n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - n).getTime(), m = s.trim().match(/^-(\d+) *(s|sec|m|min|h|hour|hr|d|day)\w*$/), at = s === 'today' ? day(0) : s === 'yesterday' ? day(1) : s === 'now' ? clock() : m ? clock() - m[1] * { s: 1e3, m: 6e4, h: 36e5, d: DAY }[m[2][0]] : dated(s.replace(/\bmins?\b/, 'minutes'));
+      if (Number.isNaN(at)) throw new Usage(`Failed to parse timestamp: ${s}\n`);
+      return at;
+    };
+    if (o.D) { io.line('Archived and active journals take up 8M in the file system.'); return 0; }
+    if (o.L) { io.line(`IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n  0 ${'5e1fc0de'.repeat(4)} ${zoned(BOOT)} ${zoned(journal[journal.length - 1].at)}`); return 0; }
+    if (+(o.B || 0) && +o.B !== 1) throw new Usage(`Data from the specified boot (${o.B}) is not available: No such boot ID in journal\n`);
+    const [lo, hi] = o.p == null ? [0, 7] : o.p.includes('..') ? o.p.split('..').map(level) : [0, level(o.p)];
+    if (lo < 0 || hi < 0) throw new Usage(`Unknown log level ${o.p}\n`);
+    const us = (o.all || []).filter(([k]) => k === 'u').map(([, n]) => unitOf(n)?.name || (/\.\w+$/.test(n) ? n : `${n}.service`)), from = o.S ? time(o.S) : 0, to = o.U ? time(o.U) : Infinity, pid = rest.map((r) => r.match(/^_PID=(\d+)$/)?.[1]).find(Boolean);
+    const odd = rest.find((r) => !/^\w+=/.test(r));
+    if (odd) throw new Usage(`Failed to add match '${odd}': Invalid argument\n`);
+    const fits = (e) => (!us.length || us.includes(e.unit)) && e.pri >= lo && e.pri <= hi && e.at >= from && e.at <= to && (!o.k || e.who === 'kernel') && (!o.t || e.who === o.t) && (!pid || +pid === e.pid) && (!o.g || new RegExp(o.g, /[A-Z]/.test(o.g) ? '' : 'i').test(e.text));
+    const show = (e) => {
+      io.line(o.o === 'cat' ? e.text : says1(io, e));
+      if (o.x && e.job) { const [a, b] = MORE[e.job](e.unit); [`Subject: ${a}`, 'Defined-By: systemd', '', b].forEach((l) => io.line(`░░ ${l}`)); }
+    };
+    let l = journal.filter(fits);
+    const last = o.n != null ? +o.n : o.f ? 10 : o.e ? 1000 : Infinity;
+    l = last ? l.slice(-last) : [];
+    if (o.r) l.reverse();
+    l.forEach(show);
+    if (!l.length && !o.f && !o.q) io.line('-- No entries --');
+    if (!o.f || !io.tty) return 0;
+    for (let n = journal.length; ;) { stirred(); await nap(250); for (; n < journal.length; n++) if (fits(journal[n])) show(journal[n]); }
+  }
 
   // name: [what it does, one line of the manual, how it is called, its options, left out of help]
   const PROGRAMS = {
@@ -2771,11 +3926,12 @@ ls -lht "$dest_dir" | head -n 6
     du: [du, 'estimate file space usage', '[OPTION]... [FILE]...', 'h:print sizes in human readable format (e.g., 1K 234M 2G)|s:display only a total for each argument|a:write counts for all files, not just directories|c:produce a grand total|d:print the total for a directory only if it is N or fewer levels below: --max-depth=N does the same'],
     echo: [(io, a) => BUILTINS.echo(io, a), 'display a line of text', '[-ne] [STRING]...', 'n:do not output the trailing newline|e:enable interpretation of backslash escapes'],
     egrep: [grep, 'grep -E, by its old name', 'PATTERNS [FILE]...', '', true],
-    env: [async (io) => { const args = [...io.args], was = new Map(sh.vars); for (; /^\w+=/.test(args[0] || ''); args.shift()) setVar(args[0].split('=')[0], args[0].slice(args[0].indexOf('=') + 1), true); try { if (args.length) return await io.run(args); io.out(env()); } finally { sh.vars.clear(); was.forEach((v, k) => sh.vars.set(k, v)); } return 0; }, 'run a program in a modified environment', '[NAME=VALUE]... [COMMAND [ARG]...]'],
+    env: [async (io) => { const args = [...io.args], was = new Map(sh.vars); for (; /^\w+=/.test(args[0] || ''); args.shift()) setVar(args[0].split('=')[0], args[0].slice(args[0].indexOf('=') + 1), true); try { if (args.length) return await (there(args[0]) ? become(io, args) : missing(io, args[0])); io.out(env()); } finally { sh.vars.clear(); was.forEach((v, k) => sh.vars.set(k, v)); } return 0; }, 'run a program in a modified environment', '[NAME=VALUE]... [COMMAND [ARG]...]'],
     false: [() => 1, 'do nothing, unsuccessfully', ''],
     fgrep: [grep, 'grep -F, by its old name', 'PATTERNS [FILE]...', '', true],
     file: [(io) => { const [o, rest] = io.opts('bL', { brief: 'b' }); io.need(rest, 1, 'which file?'); const w = Math.max(...rest.map((f) => f.length)); for (const f of rest) { let k; try { const n = get(f, !!o.L); k = kindOf(n); if (n.type === 'l') try { get(f); } catch { k = `broken ${k}`; } } catch (e) { k = `cannot open \`${f}' (${e.message})`; } io.line(o.b ? k : `${`${f}:`.padEnd(w + 1)} ${k}`); } }, 'determine file type', '[OPTION]... FILE...', 'b:do not prepend filenames to output lines|L:follow symlinks'],
     find: [find, 'search for files in a directory hierarchy', '[starting-point...] [expression]', 'name:the name fits this pattern, in quotes: -name "*.txt"|iname:the same, but capitals don\'t matter|type:f for files, d for directories, l for symlinks|size:+10M is larger than that, -1k smaller|mtime:-7 is changed in the last 7 days|empty:an empty file or directory|maxdepth:go down this far at most|exec:run a command on each: -exec grep -l main {} \\;|delete:delete what it finds. Look first'],
+    free: [free, 'display amount of free and used memory in the system', '[options]', 'h:human-readable|m:in mebibytes|g:in gibibytes|w:buffers and cache apart|t:show total for RAM + swap'],
     grep: [grep, 'print lines that match patterns', '[OPTION]... PATTERNS [FILE]...', 'i:ignore case distinctions|v:select non-matching lines|c:print a count of matching lines|n:prefix each line with its line number|w:select only whole words|o:print only the matching part|r:read all files under each directory, recursively|l:print only the names of files that match|E:patterns are extended regular expressions|F:patterns are plain strings'],
     groups: [(io, [name]) => { io.line((name ? `${name} : ` : '') + groupsOf(name ? idOf('passwd', name) : sh.uid).map(group).join(' ')); }, 'print the groups a user is in', '[USERNAME]...'],
     gunzip: [gzip, 'expand files', '[OPTION]... FILE...', 'k:keep the compressed file'],
@@ -2783,6 +3939,9 @@ ls -lht "$dest_dir" | head -n 6
     head: [headTail, 'output the first part of files', '[OPTION]... [FILE]...', 'n:print the first N lines instead of the first 10|c:print the first N bytes of each file'],
     hostname: [(io) => io.line(HOST), "show or set the system's host name", ''],
     id: [id, 'print real and effective user and group IDs', '[OPTION]... [USER]', 'u:print only the user ID|g:print only the primary group ID|G:print all group IDs|n:print a name instead of a number'],
+    journalctl: [journalctl, 'print log entries from the systemd journal', '[OPTIONS...]', 'b:show the current boot|u:show logs from the specified unit|p:show entries within the specified priority: err, warning, info and so on|f:follow the journal: Ctrl+C stops it|n:number of journal entries to show|r:show the newest entries first|e:the most recent ones|x:add explanations|k:show the messages of the kernel|g:show entries that match this pattern|S:show entries not older than this: --since today, --since "1 hour ago"|U:and not newer: --until'],
+    kill: [killer, 'terminate a process', '[-signal | -s signal] pid...', 's:the signal to send, by its name or number. Without it that is TERM|l:list the signals'],
+    killall: [killall, 'kill processes by name', '[OPTION]... [-SIGNAL] NAME...', "i:ask for confirmation before killing|u:kill only processes of this user|v:report if the signal was successfully sent|r:interpret NAME as an extended regular expression|q:don't print complaints"],
     less: [cat, 'display the contents of a file in a terminal', '[FILE]...'],
     ln: [ln, 'make links between files', '[OPTION]... TARGET LINK_NAME', 's:make symbolic links instead of hard links|f:remove existing destination files|v:print name of each linked file'],
     locate: [locate, 'find files by name, from an index', '[OPTION]... PATTERN...', 'i:ignore case distinctions|c:only print how many there are'],
@@ -2800,23 +3959,34 @@ ls -lht "$dest_dir" | head -n 6
     mste: [edit, 'simple terminal text editor', '[file]'],
     mv: [mv, 'move (rename) files', '[OPTION]... SOURCE... DEST', 'i:prompt before overwrite|n:do not overwrite an existing file|v:explain what is being done|b:move a file that would be overwritten aside, to its name and ~'],
     nl: [async (io) => { const [o, rest] = io.opts('b:', {}); let n = 0; for await (const [, text] of io.texts(rest)) for (const l of split(text)) io.line(l || o.b === 'a' ? `${String(++n).padStart(6)}\t${l}` : '       '); }, 'number lines of files', '[OPTION]... [FILE]...', 'b:a numbers the empty lines too'],
+    nice: [nice, 'run a program with modified scheduling priority', '[-n N] [COMMAND [ARG]...]', 'n:add N to the niceness, 10 without this. From -20, most favorable to the process, to 19, least favorable'],
+    nohup: [nohup, 'run a command immune to hangups, with output to a non-tty', 'COMMAND [ARG]...'],
+    pgrep: [pgrep, 'look up processes based on name', '[options] pattern', 'a:list PID and full command line|l:list PID and process name|f:use full process name to match|u:match by effective user|x:match exactly with the command name|n:select most recently started|o:select least recently started|c:count of matching processes|P:match only child processes of the given parent|v:negates the matching'],
+    pidof: [(io) => { const [o, rest] = io.opts('sx'), hits = [...procs.values()].filter((p) => rest.some((n) => comm(p) === base(n).slice(0, 15))).map((p) => p.pid).sort((a, b) => b - a); if (hits.length) io.line((o.s ? hits.slice(0, 1) : hits).join(' ')); return hits.length ? 0 : 1; }, 'find the process ID of a running program', '[-s] program...', 's:only one PID'],
+    pkill: [pgrep, 'signal processes based on name', '[-signal] [options] pattern', 'e:display what is killed|f:use full process name to match|u:match by effective user|x:match exactly with the command name|n:select most recently started|P:match only child processes of the given parent'],
     printenv: [(io, list) => { if (!list.length) io.out(env()); for (const name of list) if (exported.has(name) && sh.vars.has(name)) io.line(sh.vars.get(name)); else io.code = 1; }, 'print all or part of environment', '[VARIABLE]...'],
     apropos: [(io, args) => { io.need(args, 1, 'apropos what?'); const words = args.join(' ').toLowerCase().split(/\s+/), hits = Object.entries(PROGRAMS).filter(([n, p]) => !p[4] && words.some((w) => n.includes(w) || p[1].toLowerCase().includes(w))); if (!hits.length) { io.fds.err.write(`${args.join(' ')}: nothing appropriate.\n`); return 16; } hits.sort((a, b) => words.filter((w) => b[1][1].includes(w)).length - words.filter((w) => a[1][1].includes(w)).length).forEach(([n, p]) => io.line(`${`${n} (1)`.padEnd(20)} - ${p[1]}`)); return 0; }, 'search the manual page names and descriptions', 'keyword...'],
+    ps: [ps, 'report a snapshot of the current processes', '[options]', 'e:all processes. Without options, only yours in this terminal|f:full-format listing|l:long format|p:select by process ID|C:select by command name|u:select by effective user|o:choose the columns: pid,ppid,user,ni,stat,%cpu,%mem,rss,etime,time,comm,args|a:without the dash, a u x are options of their own: ps aux shows every process, with its owner, memory and state. ps auxf draws the tree, and --sort=-%mem sorts them'],
+    pstree: [pstree, 'display a tree of processes', '[-np] [pid | user]', 'p:show PIDs|n:sort output by PID'],
     readlink: [(io) => { const [o, rest] = io.opts('f', {}); io.need(rest); for (const f of rest) { try { const n = o.f ? null : get(f, false); if (n && n.type !== 'l') { io.code = 1; continue; } io.line(o.f ? absolute(f) : n.to); } catch { io.code = 1; } } }, 'print resolved symbolic links or canonical file names', '[OPTION]... FILE...', 'f:follow every symlink in every component of the name'],
     realpath: [(io) => { io.need(io.args); for (const f of io.args) attempt(io, ifOdd(f), () => { walk(f.replace(/(.)\/+$/, '$1')); io.line(absolute(f)); }); }, 'print the resolved path', 'FILE...'],
+    renice: [renice, 'alter priority of running processes', '[-n] priority [-p] pid...', 'n:the new priority, from -20 to 19. Below what it was takes sudo|p:these are process IDs, as without it|u:these are users'],
     rm: [rm, 'remove files or directories', '[OPTION]... [FILE]...', 'r:remove directories and their contents recursively|f:ignore nonexistent files and arguments, never prompt|i:prompt before every removal|v:explain what is being done'],
     rmdir: [rmdir, 'remove empty directories', '[OPTION]... DIRECTORY...', 'v:output a diagnostic for every directory processed'],
     sed: [sed, 'stream editor for filtering and transforming text', "[OPTION]... 'script' [file]...", 'n:suppress automatic printing of pattern space|i:edit files in place: -i.bak keeps a copy|E:use extended regular expressions in the script|e:add the script to the commands to be executed'],
     sh: [bash, 'command interpreter (shell)', '[OPTION]... [-c COMMAND | FILE] [ARGUMENT]...', 'c:run this line instead of a file|n:only check that the file can be read, run nothing|x:print each command before it runs|e:exit when a command fails|u:a variable that was never set is an error'],
     seq: [(io) => { const n = io.args.map(Number), [a, by, b] = n.length === 1 ? [1, 1, n[0]] : n.length === 2 ? [n[0], 1, n[1]] : n; if (!n.length || n.some(Number.isNaN)) throw new Usage(n.length ? `seq: invalid floating point argument: ${curly(io.args[n.findIndex(Number.isNaN)])}\nTry 'seq --help' for more information.\n` : "seq: missing operand\nTry 'seq --help' for more information.\n"); for (let k = 0; k < 1e4 && (by > 0 ? a + k * by <= b : a + k * by >= b) && by; k++) io.line(String(+(a + k * by).toFixed(10))); }, 'print a sequence of numbers', '[FIRST [INCREMENT]] LAST'],
-    sleep: [async (io) => { io.need(io.args); if (!io.bg) await wait((parseFloat(io.args[0]) || 0) * { m: 60, h: 3600, d: 86400 }[(io.args[0].match(/[mhd]$/) || [''])[0]] * 1000 || (parseFloat(io.args[0]) || 0) * 1000); }, 'delay for a specified amount of time', 'NUMBER[SUFFIX]'],
+    setsid: [setsid, 'run a program in a new session', '[options] program [arguments]', 'w:wait program to exit, and use the same return'],
+    sleep: [async (io) => { io.need(io.args); await nap(io.args.reduce((ms, a) => ms + seconds(io, a), 0)); }, 'delay for a specified amount of time', 'NUMBER[SUFFIX]'],
     sort: [sort, 'sort lines of text files', '[OPTION]... [FILE]...', 'r:reverse the result of comparisons|n:compare according to string numerical value|h:compare human readable numbers (e.g., 2K 1G)|u:output only the first of lines with equal keys|k:sort via a key: the number of the field|t:use this instead of blanks between the fields'],
     stat: [stat, 'display file or file system status', 'FILE...'],
     sudo: [sudo, 'execute a command as another user', '[-u user] command [arg ...]', 'u:run the command as this user instead of root|i:start a shell as root. exit leaves it'],
+    systemctl: [systemctl, 'control the systemd system and service manager', 'COMMAND [UNIT...]', 'status:is it running? With its last lines in the journal|start:start it now. stop, restart and reload too, all of them with sudo|enable:start it at every boot from now on. disable takes that back, and with --now it starts or stops too|is-enabled:whether it starts at boot. is-active, whether it runs|cat:show the file that describes it|daemon-reload:read these files again, after you changed one|list-units:all that runs. --type=service, --state=failed|list-unit-files:all there are'],
     tac: [async (io) => { for await (const [, text] of io.texts(io.args)) io.out((text.match(/[^\n]*\n|[^\n]+$/g) || []).reverse().join('')); }, 'concatenate and print files in reverse', '[FILE]...'],
     tail: [headTail, 'output the last part of files', '[OPTION]... [FILE]...', 'n:output the last N lines, instead of the last 10|f:output appended data as the file grows: Ctrl+C stops it|c:output the last N bytes'],
     tar: [tar, 'an archiving utility', '[OPTION]... -f ARCHIVE [FILE]...', 'c:create a new archive|x:extract files from an archive|t:list the contents of an archive|f:use this archive file|v:verbosely list files processed|z:filter the archive through gzip|C:change to this directory first'],
     tee: [async (io) => { const [o, rest] = io.opts('a', { append: 'a' }), text = await io.stdin(); io.out(text); for (const f of rest) attempt(io, f, () => { sink(open(f, o.a)).write(text); }); }, 'read from standard input and write to standard output and files', '[OPTION]... [FILE]...', 'a:append to the given files, do not overwrite'],
+    top: [top1, 'display Linux processes', '[-b] [-d seconds] [-n number] [-u user] [-p pids]', 'b:batch mode, for a pipe or a file|d:seconds between two updates|n:stop after so many|u:only those of this user|p:only these PIDs'],
     touch: [touch, 'change file timestamps', '[OPTION]... FILE...', "c:do not create any files|d:use this time instead of now: -d '10 days ago'|r:use this file's time instead of now|t:the same as -d, written [[CC]YY]MMDDhhmm[.ss]"],
     tr: [tr, 'translate or delete characters', '[OPTION]... STRING1 [STRING2]', 'd:delete characters in STRING1, do not translate|s:replace each sequence of a repeated character with a single one'],
     tree: [tree, 'list contents of directories in a tree-like format', '[-adf] [-L level] [directory ...]', 'L:descend only level directories deep|d:list directories only|a:all files are listed, hidden ones too'],
@@ -2825,12 +3995,13 @@ ls -lht "$dest_dir" | head -n 6
     uniq: [uniq, 'report or omit repeated lines', '[OPTION]... [INPUT [OUTPUT]]', 'c:prefix lines by the number of occurrences|d:only print duplicate lines, one for each group|u:only print unique lines'],
     unzip: [unzip, 'list or extract files in a ZIP archive', '[-l] [-d dir] file[.zip]', 'l:list the files, without extracting|d:where to extract them to'],
     updatedb: [(io) => { if (sh.uid) { io.err("can not open a temporary file for `/var/lib/plocate/plocate.db'"); return 1; } updatedb(); return 0; }, 'update the index locate looks in', ''],
-    uptime: [(io) => { const m = Math.floor((clock() - born) / 6e4), d = new Date(clock()); io.line(` ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} up ${m < 60 ? `${m} min` : `${Math.floor(m / 60)}:${p2(m % 60)}`},  1 user,  load average: 0.00, 0.01, 0.00`); }, 'tell how long the system has been running', ''],
+    uptime: [uptime, 'tell how long the system has been running', '[-p] [-s]', 'p:show uptime in pretty format|s:system up since'],
+    vmstat: [vmstat, 'report virtual memory statistics', '[delay [count]]'],
     wc: [wc, 'print newline, word, and byte counts for each file', '[OPTION]... [FILE]...', 'l:print the newline counts|w:print the word counts|c:print the byte counts|m:print the character counts'],
     whatis: [(io, args) => { io.need(args, 1, 'whatis what?'); for (const a of args) if (PROGRAMS[a]) io.line(`${`${a} (1)`.padEnd(20)} - ${PROGRAMS[a][1]}`); else { io.fds.err.write(`${a}: nothing appropriate.\n`); io.code = 16; } }, 'display one-line manual page descriptions', 'name...'],
     whereis: [(io, args) => args.forEach((a) => { const hit = lookUp(a); io.line(`${a}:${hit ? ` /usr/bin/${a} /usr/share/man/man1/${a}.1.gz` : ''}`); }), 'locate the binary, source, and manual page files for a command', 'name...'],
     which: [(io, args) => { for (const a of args) { const hit = lookUp(a); if (hit) io.line(hit.path); else { io.fds.err.write(`which: no ${a} in (${sh.vars.get('PATH')})\n`); io.code = 1; } } }, 'shows the full path of commands', 'programname...'],
-    who: [(io) => { const d = new Date(born); io.line(`mark     tty1         ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`); }, 'show who is logged on', ''],
+    who: [(io) => { const d = new Date(BOOT + 41e3); io.line(`mark     tty1         ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`); }, 'show who is logged on', ''],
     whoami: [(io) => io.line(owner(sh.uid)), 'print effective user name', ''],
     xargs: [xargs, 'build and execute command lines from standard input', '[OPTION]... COMMAND [INITIAL-ARGS]...', '0:items end with a null, not with a blank|n:use at most this many arguments per command line|I:replace this in the command with what is read'],
     yes: [async (io) => { const l = `${io.args.join(' ') || 'y'}\n`.repeat(100); for (;;) { io.out(l); await breathe(); } }, 'output a string repeatedly until killed', '[STRING]...'],
@@ -2839,9 +4010,15 @@ ls -lht "$dest_dir" | head -n 6
   };
   // nano's keys work in mste, so that opens too
   PROGRAMS.nano = [...PROGRAMS.mste, '', true];
+  PROGRAMS.firefox = [async (io) => { // there to be found, stopped and killed
+    const p = inner(task), had = [...procs.values()].some((q) => q !== p && comm(q) === 'firefox');
+    io.fds.err.write(had ? 'firefox: it is running already, only without a window you could see\n' : 'firefox: it runs, only without a window you could see\n');
+    if (!had) for (Object.assign(p, { share: 0.02, many: true }); ;) await nap(36e5);
+  }, 'a web browser', '[URL]', '', true];
   for (const name of ['vim', 'vi', 'nvim', 'emacs', 'micro']) PROGRAMS[name] = [(io) => { io.fds.err.write(`${name}: not in this practice shell. mste opens a file here, and so does nano: mste ${io.args.find((a) => !/^[-+]/.test(a)) || 'notes.txt'}\n`); return 1; }, 'a text editor', '[FILE]', '', true];
-  // from chapters 07 to 09, and what else a real computer would have
-  const LATE = new Set('ps top htop kill pkill pgrep killall jobs fg bg nohup nice systemctl journalctl service apt apt-get dpkg dnf rpm pacman yay flatpak snap ip ping ss dig host nslookup curl wget ssh scp sftp rsync ssh-keygen ssh-copy-id ufw firewall-cmd traceroute git make python python3 perl node npm gcc firefox shellcheck zsh crontab mount umount passwd su adduser useradd usermod visudo locale tldr info watch reboot shutdown poweroff getopts mapfile readarray shopt times ulimit disown complete bind dirs pushd popd'.split(' '));
+  // from chapters 08 and 09, and what else a real computer would have
+  const LATE = new Set('htop service apt apt-get dpkg dnf rpm pacman yay flatpak snap ip ping ss dig host nslookup curl wget ssh scp sftp rsync ssh-keygen ssh-copy-id ufw firewall-cmd traceroute git make python python3 perl node npm gcc shellcheck zsh crontab mount umount passwd su adduser useradd usermod visudo locale tldr info watch reboot shutdown poweroff getopts mapfile readarray shopt times ulimit complete bind dirs pushd popd tmux screen lsof strace'.split(' '));
+  const notYet = (name) => (name === 'htop' ? 'htop: not installed. top is, and shows the same\n' : `${name}: not in this practice shell, which has chapters 01 to 07 and 10\n`);
   function manual(name, page) {
     const p = PROGRAMS[name], how = p ? p[2] : '', opts = (p?.[3] || '').split('|').filter(Boolean).map((l) => { const at = l.indexOf(':'); return [`-${l.slice(0, at)}`, l.slice(at + 1)]; }), w = Math.max(6, ...opts.map(([k]) => k.length + 2));
     if (!p) return `${name} is a builtin of the shell${page ? '. In a real one, help says more about it' : ''}\n`;
@@ -2852,6 +4029,7 @@ ls -lht "$dest_dir" | head -n 6
   const HOLD = disk.kids.get('usr').kids.get('bin').kids;
   Object.keys(PROGRAMS).sort().forEach((name) => { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 99991; HOLD.set(name, node('-', { data: ELF, prog: name, size: name === 'ls' ? 142312 : 30000 + h }, { ...root, mode: name === 'sudo' ? 0o4755 : 0o755 })); });
   updatedb();
+  wake();
 
   /* ------------------------------------------------------------------
      Typing a line
@@ -2872,31 +4050,44 @@ ls -lht "$dest_dir" | head -n 6
     }
     return [out, used];
   }
+  let working = false; // whether a line is running
   async function run(text, again) { // again: with more lines since it said More
+    task = top;
+    dress(OURS);
+    since = performance.now();
     if (!again) { let used; try { [text, used] = recall(text); } catch (e) { wrong.write(`bash: ${e.message}\n`); return sh.code = 1; } if (used) wrong.write(`${text}\n`); }
-    if (!text.trim()) return sh.code;
+    const { read } = sh, all = read + text.split('\n').length;
+    if (!text.trim()) { sh.read = all; tell({ err: wrong }); return sh.code; }
     let list;
-    halted = false;
-    try { list = parse(text); } catch (e) {
+    try { list = parse(text, read + 1); } catch (e) {
       if (e instanceof More) throw e;
       if (!(e instanceof Wrong)) throw e;
+      sh.read = all;
       keep(text);
       (e.says || [e.message]).forEach((s) => wrong.write(`bash: ${s}\n`));
       return sh.code = e instanceof Bad ? 1 : 2;
     }
     keep(flat(text));
-    Object.assign(sh, { typed: text, count: 0, loops: 0, calls: [], locals: [], deep: 0, name: '', sourced: false });
-    try { await runList(list, { in: keys, out: screen, err: wrong }); } catch (e) {
-      if (e instanceof Leave) {
-        const was = sh.stack.pop();
-        if (was) { const { exported: out, bye, ...rest } = was; Object.assign(sh, rest); exported.clear(); out.forEach((n) => exported.add(n)); screen.write(e.says ? bye : ''); sh.code = e.exit; } else { screen.write(e.says ? 'exit\n' : ''); host.exit?.(); await begin(); }
-      } else if (e instanceof Stop) sh.code = 130; else if (e instanceof Drop) sh.code = 1; else if (!(e instanceof Jump || e instanceof Return)) throw e;
-    }
+    Object.assign(sh, { typed: text, read: all, from: 0, count: 0, loops: 0, calls: [], locals: [], deep: 0, name: '', sourced: false });
+    tick();
+    Object.assign(top, { hit: null, idle: false });
+    working = true;
+    try {
+      await runList(list, { in: keys, out: screen, err: wrong });
+      if (top.hit) throw top.hit;
+    } catch (e) {
+      if (e instanceof Leave || (e instanceof Killed && e.sig !== 'INT')) {
+        const was = sh.stack.pop(), code = e.exit;
+        sh.jobs.filter(isStopped).forEach((j) => hitAll(j, 'HUP'));
+        if (was) { const { exported: out, bye, ...rest } = was; Object.assign(sh, rest); while (inner(top) !== sh.me) gone(top.frames.pop()); exported.clear(); out.forEach((n) => exported.add(n)); screen.write(e.says ? bye : ''); sh.code = code; } else { screen.write(e.says ? 'exit\n' : ''); host.exit?.(); await begin(); }
+      } else if (e instanceof Killed) sh.code = 130; else if (e instanceof Drop) sh.code = 1; else if (!(e instanceof Jump || e instanceof Return)) throw e;
+    } finally { tick(); working = false; Object.assign(top, { hit: null, idle: true }); }
+    tell({ err: wrong });
     return sh.code;
   }
   const keep = (line) => { if (history[history.length - 1] !== line) history.push(line); };
   // the shell you are in waits while you are in another one: sudo -i, or bash typed in bash
-  const inner = (bye) => { const { stack, ...now } = sh; stack.push({ ...now, vars: new Map(sh.vars), exported: new Set(exported), bye }); };
+  const nested = (bye) => { const { stack, ...now } = sh; stack.push({ ...now, vars: new Map(sh.vars), exported: new Set(exported), bye }); };
   const place = () => { const home = sh.vars.get('HOME'); return sh.cwd === home ? '~' : sh.cwd.startsWith(`${home}/`) ? `~${sh.cwd.slice(home.length)}` : sh.cwd; };
   const prompt = () => (sh.vars.get('PS1') || '').replace(/\\([uhHwW$nt\\]|\[|\]|e|033)/g, (all, c) => ({ u: owner(sh.uid), h: HOST, H: HOST, w: place(), W: place() === '~' ? '~' : base(sh.cwd), $: sh.uid ? '$' : '#', n: '\n', t: '', '\\': '\\', '[': '', ']': '', e: '\x1b', '033': '\x1b' })[c]);
 
@@ -2912,13 +4103,18 @@ ls -lht "$dest_dir" | head -n 6
     return { from: head.length, list: kids.filter(([k, n]) => k.startsWith(start1) && (start1[0] === '.' || k[0] !== '.') && (!only || dirs(n, k))).map(([k, n]) => (where[0] === '~' ? where : odd(where)) + odd(k) + (dirs(n, k) ? '/' : ' ')) };
   }
 
+  const ahead = () => main.jobs.find((j) => j.front);
   return {
-    run, log, history, complete, prompt, disk, More,
-    get cwd() { return sh.cwd; }, get code() { return sh.code; }, get uid() { return sh.uid; },
-    get vars() { return sh.vars; }, alias, HOME,
-    streams: { out: screen, err: wrong }, become(uid) { sh.uid = uid; sh.vars.set('USER', owner(uid)); sh.vars.set('LOGNAME', owner(uid)); sh.vars.set('HOME', homeOf(owner(uid))); }, // for the check
-    look(path) { const was = sh.uid; sh.uid = 0; try { return walk(path, false).node || null; } catch { return null; } finally { sh.uid = was; } }, // as root, for the exercises
-    stop() { halted = true; sh.stop?.(); }, Stop,
+    run, log, history, complete: asTop(complete), prompt: asTop(prompt), disk, More,
+    get cwd() { return main.cwd; }, get code() { return main.code; }, get uid() { return main.uid; },
+    get vars() { return main.vars; }, alias: OURS[2], HOME,
+    streams: { out: screen, err: wrong }, become(uid) { main.uid = uid; main.vars.set('USER', owner(uid)); main.vars.set('LOGNAME', owner(uid)); main.vars.set('HOME', homeOf(owner(uid))); }, // for the check
+    look: asTop((path) => { const was = sh.uid; sh.uid = 0; try { return walk(path, false).node || null; } catch { return null; } finally { sh.uid = was; } }), // as root, for the exercises
+    procs, comm, doing, get jobs() { return main.jobs; }, made,
+    stop() { const job = ahead(); if (job) { job.did.push('INT'); hitAll(job, 'INT'); } else if (working) { top.hit = new Killed(main.me, 'INT'); later(() => { if (top.hit) top.no?.(top.hit); }); } }, // Ctrl+C
+    pause() { const job = ahead(); if (job) { job.did.push('TSTP'); hitAll(job, 'TSTP'); } return isStopped(job); }, // Ctrl+Z, and whether that stopped something
+    rest(on) { if (!on) { resting?.go(); resting = null; } else if (!resting) { let go; resting = Object.assign(new Promise((yes) => { go = yes; }), { go }); } }, // while the page is away nothing keeps the processor busy
+    end() { host = {}; tasks.forEach((t) => [...t.frames].forEach((p) => die(p, 'KILL'))); }, // for good
     ready: begin(),
   };
 };
