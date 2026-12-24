@@ -42,7 +42,6 @@
     },
     coinflip: () => `${ME} mate you flipped a **${randint(1, 2) === 1 ? 'head' : 'tail'}** nice one`,
     job: () => `${ME} you can find jobs here: https://www.seek.com.au/ or here: https://www.linkedin.com/jobs/ `,
-    mark: () => '@mark mark is cool, creator of this amazing bot, mtn',
   };
   const NEEDS_ARG = new Set(['dicesides', 'dicemm']);
 

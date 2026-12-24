@@ -50,8 +50,6 @@ Supported commands
                    max.
   !coinflip        Heads or tails. That’s it.
   !job             Posts two job-board links. For when someone needs a hint.
-  !mark            Pings me, says the bot’s creator is cool. I wrote the
-                   bot.
 
 Where it runs
 -------------
@@ -70,7 +68,7 @@ Where it runs
 Facts
 -----
   1       Python file
-  7       commands to try
+  6       commands to try
   0       databases
   months  uptime between reboots
 
@@ -88,8 +86,8 @@ Notes
   to discord.log for debugging and that’s it.
 
   Discord’s message content and server members intents are privileged: they
-  have to be enabled in the developer portal before the bot can see commands
-  or look up the member ID that !mark pings. Easy to miss the first time.
+  have to be enabled in the developer portal before the bot can see
+  commands. Easy to miss the first time.
 
   Small, silly, boring enough to just keep running. If you want to pick it
   apart or run your own — view it on GitHub [2].
