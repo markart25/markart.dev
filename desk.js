@@ -16,7 +16,7 @@
   const root = document.documentElement, body = document.body;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   // the page has to work without the dust too, should its file not arrive
-  const Dust = window.Dust ||= (() => { root.classList.add('no-dust'); const nothing = () => {}; return { ok: false, has: nothing, show: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }; })();
+  const Dust = window.Dust ||= (() => { root.classList.add('no-dust'); const nothing = () => {}; return { ok: false, has: nothing, show: nothing, visit: nothing, room: nothing, dim: nothing, settle: nothing, warm: nothing, swipe: nothing }; })();
   const Desk = (window.Desk = window.Desk || {});
   const roomy = () => root.classList.contains('desk'); // the big-screen layout, see theme.js
 
@@ -317,7 +317,6 @@
     if (!page) return;
     const { el, stop } = page;
     document.querySelector('.lightbox.visible .lb-close')?.click(); // its picture goes with it
-    restingOn = '';
     stop.abort();
     el.querySelectorAll('script').forEach((s) => nowhere.adoptNode(s)); // one still on its way must not run on the next page
     page = null;
@@ -410,18 +409,6 @@
     if (!path || path === '/') return;
     fetchPage(path).catch(() => {});
     if (page) Dust.warm(path);
-  }, { passive: true });
-  // rest on a link to another page and the dust becomes that page, as in the list under Elsewhere.
-  // It takes a move to begin: pointerover also comes when a page opens or scrolls under a pointer at rest
-  let resting = 0, restingOn = '';
-  for (const ev of ['pointerover', 'pointermove']) document.addEventListener(ev, (e) => {
-    if (!page || !roomy() || e.pointerType !== 'mouse') return;
-    const path = pageOf(e.target.closest?.('article a[href], .prev-next a[href]')), at = page;
-    const to = ev === 'pointermove' && Dust.has(path) ? path : '';
-    if (to === restingOn) return;
-    restingOn = to;
-    clearTimeout(resting);
-    resting = setTimeout(() => { if (page === at) Dust.show(to || shapeOf(at)); }, to ? 260 : 420);
   }, { passive: true });
   // Going back to a page, Chrome refills its sliders and boxes after the demos have
   // read them. Tell the demos, so what they show matches what the controls say.
@@ -795,6 +782,31 @@
     n.addEventListener('pointerleave', () => { n.classList.remove('is-held'); t = setTimeout(dismiss, link ? 9000 : 1600); });
     return dismiss;
   }
+
+  /* ------------------------------------------------------------------
+     A small label beside the pointer: which day, which part. Desk.tip(text, event) puts it there and it goes
+     along until Desk.tip(). It is only for the eye: what matters has to be on the page as well
+     ------------------------------------------------------------------ */
+  let label = null, labelled = false;
+  function tip(text = '', e) {
+    if (!text && !labelled) return;
+    if (!label) { label = Object.assign(document.createElement('div'), { className: 'tip-label' }); label.setAttribute('aria-hidden', 'true'); body.append(label); }
+    if (text && text !== label.textContent) label.textContent = text;
+    labelled = !!text;
+    label.classList.toggle('on', labelled);
+    if (labelled && e) beside(e);
+  }
+  function beside({ clientX: x, clientY: y, pointerType }) {
+    const z = zoom(), wide = label.offsetWidth * z, high = label.offsetHeight * z, free = room(), finger = pointerType === 'touch';
+    const edge = free && x < free.right ? free.right : innerWidth - 8; // over the dust it keeps off the words beside it
+    const left = finger ? x - wide / 2 : x + 14 + wide > edge ? x - 14 - wide : x + 14, top = y - high - (finger ? 36 : 10); // a finger covers what is right above it
+    label.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - wide - 8, left))) / z}px, ${Math.round(top < barEl.offsetHeight * z ? y + 24 : top) / z}px)`;
+  }
+  addEventListener('pointermove', (e) => { if (labelled && e.pointerType !== 'touch') beside(e); }, { passive: true });
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') tip(); }, { passive: true, capture: true });
+  addEventListener('scroll', () => { if (!roomy()) tip(); }, { passive: true });
+  root.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') tip(); }); // a finger leaves after every tap
+  for (const [on, by] of [[document, 'page'], [window, 'home'], [window, 'ws:switch']]) on.addEventListener(by, () => tip()); // what it was about has gone
 
   // a page's own script that never arrives leaves a list empty or buttons that do nothing: say so, once a page
   let missing = null;
@@ -1431,7 +1443,7 @@
     get sinceData() { const built = ukTime(new Date(seenBuild)); return isTime(built) && built < since ? built : since; },
     reduceMotion, roomy, zoom, wide, keyOf, notify, bare, openLauncher, openKeys, openWallpapers, copyWallLink,
     SECTIONS, SITE: { PROJECTS, RESEARCH, PAGES }, fetchPage,
-    visit, markSection, sectionIn, stay, slips, copy, copyAddress, noPointer,
+    visit, markSection, sectionIn, stay, slips, copy, copyAddress, noPointer, tip,
     overlayOpen: () => !!(openOverlayEl() || document.querySelector('dialog[open], .lightbox.visible')),
     get reading() { return !!page; },
   }));

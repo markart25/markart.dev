@@ -7,6 +7,9 @@
 // to work out a new shape now and then.
 //
 //   Dust.show('/mste/')     form this shape (see shapes.js)
+//   Dust.visit(name)        another one, only for now: visit() brings back the one that belongs
+//                           here, which is what show() was last asked for. Pointing at something
+//                           with data-shape="name", or at a link to a page, does this by itself
 //   Dust.room(fn)           fn gives the free part of the window, in px:
 //                           { left, top, right, bottom }, or null for none
 //   Dust.dim(fn)            fn gives the elements the dust should fade behind
@@ -55,7 +58,7 @@
   if (!gl || !readable()) {
     plain();
     window.Dust = { ok: false, has, names };
-    for (const k of ['show', 'light', 'hold', 'peek', 'remake', 'bodies', 'more', 'roll', 'drop', 'room', 'dim', 'settle', 'warm', 'swipe', 'near', 'under']) window.Dust[k] = () => {};
+    for (const k of ['show', 'visit', 'light', 'hold', 'peek', 'remake', 'bodies', 'more', 'roll', 'drop', 'room', 'dim', 'settle', 'warm', 'swipe', 'near', 'under']) window.Dust[k] = () => {};
     return;
   }
   document.body.prepend(canvas);
@@ -374,7 +377,7 @@
     s.made = Date.now();
     if (!s.room) Object.assign(s, reachOf(name, s.place));
     shapes.set(name, s);
-    if (shapes.size > 9) shapes.delete([...shapes.keys()].find((k) => k !== name && k !== scene));
+    if (shapes.size > 9) shapes.delete([...shapes.keys()].find((k) => k !== name && k !== scene && k !== base));
     return s;
   }
   // makes one a few milliseconds at a time: 160,000 dots at once would hold up two or three
@@ -467,11 +470,25 @@
   };
 
   let asked = null, wanted = null, startedAt = 0, loop = 0; // asked: the shape it is on its way to; null if that one can't be made, so that asking again tries again
+  let base = null, guest = null; // the shape that belongs here, and one that takes its place for as long as something is pointed at
+  function belong(name) { // what Dust.show does
+    clearTimeout(waiting);
+    pointed = false;
+    if (!subject?.isConnected || subject.closest('[inert]')) subject = null; // else it doesn't start again before you have left it: a button that showed something of its own
+    if (name !== base) { held = swarm = null; if (tapped && !pointedAt?.href) pointedAt = null; } // what went with the old one
+    base = name;
+    guest = null;
+    if (name !== asked) bring();
+    return show(name);
+  }
+  function visit(name) {
+    guest = has(name) ? name : null;
+    if (guest || base) return show(guest || base);
+  }
   const lacking = new Set(); // shapes made without what they are made from
   async function show(name, anew) { // anew: even if that is what it was asked for last
     if (name === asked && !anew) return;
     asked = wanted = name;
-    bring();
     const all = needs(name);
     try {
       await Promise.race([all, new Promise((_, no) => setTimeout(no, 3000, 'slow'))]);
@@ -492,14 +509,13 @@
     }
     if (to !== scene) { // what went with the old one
       if (peeked) { peeked = null; shapes.delete(PICTURE); }
-      if (held?.on !== to) held = null;
-      if (tapped && !pointedAt?.href) pointedAt = null;
       glowTo = 0;
       die.throws = [];
       die.rest = 0;
       drop = null;
     }
     scene = to;
+    if (swarm && to === base) ride(...swarm); // the visitor had its own things there
     listen(!!loop); // the die is gone
     stood = null;
     if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
@@ -666,7 +682,7 @@
     fill(toLit, bright);
     return true;
   }
-  let pointedAt = null, pointedSince = 0, leaving = 0, held = null; // held: { on: the shape it is for, names, rest }
+  let pointedAt = null, pointedSince = 0, leaving = 0, held = null; // held: { names, rest }, for the shape that belongs here
   const namesOf = (el) => el.dataset.dust?.split(' ') || [el.querySelector('.sh-title, h2')?.textContent.trim()]; // things on the shelf and on /now/ go by their title
   const LINES = '[data-dust], .shelf > li, .now-item';
   const dusty = (e) => e?.target.closest?.(LINES) || null;
@@ -709,7 +725,7 @@
   // a finger can't point, so it taps, as long as the shape is on screen to answer. The same tap again, or one anywhere else, lets go
   let finger = null, tapped = false;
   const inView = () => seen && offsetTo[1] < 0.88; // more than half of it is below the bar
-  addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch' && e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+  addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch' && e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now(), on: e.target } : null; }, true);
   addEventListener('pointerup', (e) => { // a finger that scrolls ends in pointercancel
     if (!finger || e.pointerType !== 'touch' || Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 10) return;
     const el = dusty(e);
@@ -718,7 +734,7 @@
     const away = tapped && (!!strip || !inView());
     if (away && e.target.closest('a, button, input, select, textarea, label, summary, canvas, img, [tabindex="0"], .js-copy')) tapped = false; // that does something of its own
     pointAt(tapped ? e : null);
-    bring(away && tapped && glowTo ? e.clientY : 0);
+    bring(away && tapped && (glowTo || (guest && namesOf(el).some(inBase))) ? e.clientY : 0); // the click that comes now sends the guest away
   });
   // Further down a page on a phone the shape has scrolled away: then a strip of it comes to the line you tapped,
   // under the bar or, for a line near the top, along the bottom. The next tap or a scroll sends it back.
@@ -742,12 +758,80 @@
   }
 
   /* ------------------------------------------------------------------
+     Point at something and the dust turns into it, until you point elsewhere: into what its data-shape
+     names (several take turns, and each word in a line can have its own), or into the page a link goes
+     to. Tab does the same and a finger taps. It waits a moment first, so crossing a list changes nothing.
+     data-shape="" keeps a link out of this, and so does data-dust with a part of the shape that is there
+     ------------------------------------------------------------------ */
+  let subject = null, waiting = 0, pointed = false, tappedAt = 0; // subject: what is pointed at. pointed: the guest is here because of that, not because a script asked for it
+  const SHAPED = '[data-shape]:not(main), a[href]:not(.prow)'; // <main> names its page's own, and pointing at a row of projects chooses it (home.js)
+  const roomy = () => root.classList.contains('desk'), inBase = (part) => shapes.get(base)?.names.has(part), tidy = (path) => path.replace(/index\.html$/, '');
+  function shapedAt(t) { // the element that says so, and the shapes it names
+    for (let el = t?.closest?.(SHAPED); el; el = el.parentElement?.closest(SHAPED)) {
+      const { shape } = el.dataset, lights = shape === undefined && t.closest('[data-dust]');
+      if (shape === '' || (lights && el.contains(lights) && lights.dataset.dust.split(' ').some(inBase))) return null;
+      const page = el.origin === location.origin && tidy(el.pathname) !== tidy(location.pathname) ? tidy(el.pathname) : '', names = (shape ?? page).split(' ').filter(has);
+      if (names.length) return { el, names };
+    }
+    return null;
+  }
+  function become({ el, names }, wait) {
+    clearTimeout(waiting);
+    subject = el;
+    let i = Math.max(0, names.indexOf(guest)); // from a word on to the rest of its line: it goes on from there
+    const next = () => {
+      if (!el.isConnected) { goBack(0); return; }
+      pointed = true;
+      visit(names[i]);
+      if (names.length < 2 || calm.matches) return;
+      i = (i + 1) % names.length;
+      warm(names[i]);
+      waiting = setTimeout(next, 3600);
+    };
+    if (!wait) { next(); return; }
+    needs(names[i]).catch(() => {}); // what it is made from is fetched while you wait
+    waiting = setTimeout(() => { warm(names[i]); waiting = setTimeout(next, wait - 60); }, 60);
+  }
+  function goBack(wait) {
+    clearTimeout(waiting);
+    subject = null;
+    if (guest && pointed) waiting = setTimeout(visit, wait);
+  }
+  // It takes a move to begin: pointerover also comes when a page opens, or a list scrolls, under a pointer at rest
+  for (const ev of ['pointerover', 'pointermove']) document.addEventListener(ev, (e) => {
+    if (e.pointerType === 'touch' || !roomy()) return;
+    const at = shapedAt(e.target);
+    if ((at?.el || null) === subject) return;
+    if (subject) goBack(subject.matches('[data-shape]') ? 240 : 420);
+    if (at && ev === 'pointermove' && !e.buttons) become(at, guest || at.el.matches('[data-shape], .ew a') ? 110 : 260); // a link among the words has to be meant
+  }, { passive: true });
+  root.addEventListener('pointerleave', (e) => { if (subject && e.pointerType !== 'touch') goBack(240); });
+  document.addEventListener('keyup', (e) => { // not focusin: the row you come back to from its page would bring that page's shape along
+    const at = e.key === 'Tab' && roomy() && e.target.matches?.(':focus-visible') && shapedAt(e.target);
+    if (at && at.el !== subject) become(at, 110);
+  });
+  document.addEventListener('focusout', (e) => { if (subject?.contains(e.target)) goBack(500); });
+  // A finger taps the line, and so does a mouse where everything is in one column. The same tap again, one anywhere else
+  // or a scroll lets go. What does something of its own when it is pressed only does that
+  addEventListener('click', (e) => {
+    if (roomy() && (e.pointerType ? e.pointerType !== 'touch' : !matchMedia('(hover: none)').matches)) return;
+    const on = finger?.on || e.target; // the line under a strip of dust gets the click of a tap on that
+    const at = on.closest?.('a, button, input, select, textarea, label, summary, [role="button"], .js-copy') ? null : shapedAt(on);
+    if (finger && at && at.el === subject && tapped && glowTo && subject.contains(pointedAt)) return; // another part of the same shape
+    if (!finger) { tapped = false; bring(); }
+    if (!at || at.el === subject) { goBack(0); return; }
+    tappedAt = scrollY;
+    become(at, 0);
+    near(at.el); // the shape may be far up the page
+  });
+
+  /* ------------------------------------------------------------------
      A shape is a map of its page as well: point at a part of it and the lines
      about that part are marked, click it and the page goes to the first of them.
      On the pages in elsewhere, stats included, it goes there by itself once the
      pointer stays. In projects and research it marks the numbers beside it
      ------------------------------------------------------------------ */
-  let told = [], aim = null, aiming = 0, going = 0, pressed = [0, 0];
+  let told = [], aim, aiming = 0, going = 0, pressed = [0, 0];
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
     const desk = root.classList.contains('desk'), on = (desk || inView()) && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk && document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)')));
@@ -833,8 +917,10 @@
     }
   }
   // a simulation on the page, in dust: x, y and z of every body, `scale` dust units to one of its own
+  let swarm = null; // the last of them, for when their shape comes back
   function bodies(x, y, z, scale) {
-    ride(x, y, z, scale, x.length);
+    swarm = [x, y, z, scale, x.length];
+    if (scene === base) ride(...swarm);
     if (!stopped) stir();
   }
   function ride(x, y, z, scale, many) { // the same from within a frame, see things.js
@@ -986,7 +1072,7 @@
   // takes in the shapes of things.js and the like: each says how to make it and, where it isn't the usual, how it turns and moves.
   // `reach` is how far it goes to the sides, up and down, or a function that says so for the room it gets, and how big it is there
   function more(get) {
-    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => held?.on === scene && !!held.names, pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
+    const kit = { ...window.DustShapes.kit, mul, rx, ry, rz, sway, STILL, TURN, needs, ride, X, Y, Z, at, send, ahead, outline, outlines, held: () => !!held?.names.some((n) => shape?.names.has(n)), pointer: () => mouse && [(mouse[0] - offset[0]) / size, (mouse[1] - offset[1]) / size] };
     for (const [name, { make: put, ...how }] of Object.entries(get(kit))) {
       window.DustShapes.more({ [name]: put });
       if (Array.isArray(how.reach)) { const { reach } = how; how.reach = () => reach; }
@@ -1134,19 +1220,20 @@
     if (++painted === 2) root.classList.add('dusted');
   }
   let painted = 0;
-  addEventListener('scroll', () => { if (root.classList.contains('desk')) return; settle(); if (tapped && (strip ? Math.abs(scrollY - strip.y) > 30 : !inView())) { tapped = false; pointAt(); bring(); } }, { passive: true });
+  addEventListener('scroll', () => { if (root.classList.contains('desk')) return; settle(); if (subject && Math.abs(scrollY - tappedAt) > 30) goBack(0); if (tapped && (strip ? Math.abs(scrollY - strip.y) > 30 : !inView())) { tapped = false; pointAt(); bring(); } }, { passive: true });
 
   window.Dust = {
     ok: true,
-    has, names, show, warm, settle, light, peek, near, under,
+    has, names, show: belong, warm, settle, light, peek, near, under,
+    visit: (name) => { clearTimeout(waiting); pointed = false; return visit(name); },
     bodies, more,
     remake,
-    hold: (names, rest) => { held = names && { on: asked, names, rest }; if (!names || !pointedAt?.isConnected) relight(); }, // stays lit while nothing is pointed at
+    hold: (names, rest) => { held = names && { names, rest }; if (!names || !pointedAt?.isConnected) relight(); }, // stays lit while nothing is pointed at
     roll: (list) => { die.throws = [...list]; die.rest = Math.min(die.rest, 0); stir(); },
     drop: (blocked) => { if (calm.matches) return; drop = { blocked, t: performance.now() }; jump = 1; },
     room: (fn) => { askRoom = fn; },
     dim: (fn) => { askQuiet = fn; },
     swipe: (fn) => { onSwipe = fn; },
-    info: () => ({ scene, asked, count: shown, idle: performance.now() - awake > 30000 }),
+    info: () => ({ scene, asked, base, lit: glowTo ? lit : [], count: shown, idle: performance.now() - awake > 30000 }),
   };
 })();

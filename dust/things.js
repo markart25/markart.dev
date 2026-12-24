@@ -1,5 +1,5 @@
 // dust/things.js — what the lines of the first section turn the dust into: point at "studying Rust"
-// and it is Rust's logo (that one is in marks.js), at the flag and it is the flag. home.js says when,
+// and it is Rust's logo (that one is in marks.js), at the flag and it is the flag. dust.js says when,
 // this file says how.
 //
 // It is loaded the first time one of them is asked for. They are written like those in shapes.js, and

@@ -882,7 +882,7 @@
       const D = window.Dust;
       if (!D?.ok || location.pathname !== '/') return;
       Desk.homeShape = felt ? 'table' : ''; // and still there when you come back to this section
-      if (!felt) { if (D.info().scene === 'table') D.show('hello'); return; }
+      if (!felt) { if (D.info().base === 'table') D.show('hello'); return; }
       const laid = D.remake('table', { hand: felt });
       await D.show('table');
       await laid;

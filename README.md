@@ -170,9 +170,9 @@ The same idea, under `research/<slug>/`:
 
 `/start/`, a start page for your browser, is the exception. It is linked from that list and nowhere else, so it is not in `PAGES` or `sitemap.xml`, and `noindex` keeps it out of `search.json`. `data-alone` on its `<body>` makes it open as a page of its own instead of beside the dust.
 
-### A line on the first screen
+### Something to point at
 
-`data-shape="rust"` on anything in the first section turns the dust into that shape while it is pointed at. Several names (`data-shape="arch gentoo"`) take turns, and each word in the line can have its own. The shapes are in `dust/things.js`, logos in `dust/marks.js`. Each name has to be in `MORE` in `dust/shapes.js` too, under its file, so that the file is only loaded when it's needed. Any page's shape works too (`data-shape="/mste/"`).
+`data-shape="rust"` on anything, on any page, turns the dust into that shape while it is pointed at, or tapped on a phone. Several names (`data-shape="arch gentoo"`) take turns, and each word in a line can have its own. The shapes are in `dust/things.js`, logos in `dust/marks.js`. Each name has to be in `MORE` in `dust/shapes.js` too, under its file, so that the file is only loaded when it's needed; a name that isn't there does nothing. Any page's shape works too (`data-shape="/mste/"`), but a link to that page needs nothing (and `data-shape=""` keeps it from turning into it).
 
 A logo is one line in `dust/marks.js`, `logo('rust')`, and is cut out of `icons/rust.svg` (one path, 24×24). Where its parts should be told apart, `parts` says which of the path's closed loops belong together, and for each group its colour, how bright it is and how far it stands out. `badge([1])` is short for a sign (loop 1) on a plate. For anything that isn't free to use, like a character from a game or a book's cover, draw something of your own instead.
 

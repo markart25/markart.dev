@@ -25,17 +25,20 @@ Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js
 - **On a phone it has weight** (`feel` in `dust/dust.js`). Turn the phone and the shape stays behind for a moment, move or tip it and the dots lag, shake it and the shape comes apart until you hold still (and on `/dice-bot/` the die rolls). Android hands a page these numbers without a question, but only over https or on localhost. An iPhone asks first, and this site never makes it ask, so there the dust just doesn't feel anything. Nothing is kept or sent, the sensors are only on while the dust is in view, and reduced motion leaves them off.
 - **A hint that says "click" or "point at"** has the word for a finger in `data-tap`.
 - **What only makes sense with the dust** has the class `for-dust`, a sentence about it or a thing to try with it: without WebGL or JavaScript it is left out.
-- **A line on the first screen turns into what it says** (`data-shape`, see `become` in `home.js`): the logo, the books, the time on a clock. It waits 110 ms, so crossing the list changes nothing, and what was there comes back when the pointer leaves. What moves there moves by itself, and holds still with reduced motion.
-- **A link shows where it goes.** Rest the pointer on one to another page and the dust becomes that page; leave it and the old shape comes back (big layout only). `data-dust` on the link lights a part of that shape, like the MacBook on `/uses/`.
+- **What you point at, the dust turns into**, on every page (`become` in `dust/dust.js`). `data-shape` on anything names the shape: a logo, the books, the time on a clock; several take turns. A link to another page needs nothing, it shows that page. It waits 110 ms, or 260 on a link among words, so crossing a list changes nothing, and when the pointer leaves, what belongs there comes back, also a plot or a hand of cards. Tab does the same, and on a phone a tap, unless what you tap does something of its own. What moves there moves by itself, and holds still with reduced motion.
+- **A part comes before a page.** Pointing at a link with `data-dust` lights that part if it is in the shape that is there, and otherwise in the shape of the page it goes to, like the MacBook on `/uses/`. `data-shape=""` keeps a link from turning into its page.
 
 What a script can ask for:
 
 | Call | What it does |
 |---|---|
+| `Dust.show(name)` | the shape that belongs here from now on |
+| `Dust.visit(name)` | another one, only for now. `Dust.visit()` brings back the one that belongs here, with what was lit in it |
 | `Dust.under(x, y)` | what is at that point of the window: the name of a part, `''` for the rest of the shape, `null` for none of it. Pointing at one of the small shapes in projects, research or elsewhere marks its row, and a click opens its page |
-| `Dust.hold(names)` | keeps parts lit while something is open (a day's popup) or switched on (the GPS fix), until the shape changes |
+| `Dust.hold(names)` | keeps parts lit while something is open (a day's popup) or switched on (the GPS fix), until another shape belongs there |
 | `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
 | `Dust.roll()` `Dust.drop()` `Dust.peek()` | the die, the ad blocker's board and the wallpapers page |
+| `Desk.tip(text, event)` | a small label beside the pointer that goes along with it, until `Desk.tip()`: which day, which part. Screen readers don't hear it, so it only says what the page says as well |
 
 ### Shapes built from something real
 

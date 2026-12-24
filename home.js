@@ -23,8 +23,6 @@
   const plain = (e) => !(e.ctrlKey || e.metaKey || e.shiftKey); // a click that doesn't ask for a new tab or window
 
   let steps = [], cur = -1;
-  let hover = 0, over = null, back = ''; // what is pointed at that the dust has turned into, and what it was before (see become)
-  const forget = () => { clearTimeout(hover); over = null; back = ''; };
   // The first section's words can be up before this file (home.css): they stay, instead of fading out and in again.
   // Not asked of the browser: it says that it has painted some frames after it did
   let early = !Desk.arriveAt;
@@ -84,7 +82,6 @@
 
   function show(i, { push, focus, quiet } = {}) {
     i = Math.max(0, Math.min(steps.length - 1, i));
-    forget();
     const step = steps[i], before = steps[cur], { section } = step, moved = before?.section !== section;
     const leaving = Desk.roomy() && moved && before?.section.contains(document.activeElement); // what has the keys is about to go
     if (i === cur && !quiet) { Dust.show(step.shape); return; }
@@ -309,58 +306,12 @@
   addEventListener('scroll', () => { waiting ||= requestAnimationFrame(() => { waiting = 0; spy(); }); }, { passive: true });
 
   /* ------------------------------------------------------------------
-     Point at something and the dust becomes it: a page under Elsewhere, or
-     what a line of the first section is about, until you point elsewhere
-     ------------------------------------------------------------------ */
-  // data-shape names what a line turns the dust into (dust/things.js, dust/marks.js). If there are several it goes
-  // through them one after the other, and each word in the line can have its own
-  const ew = main.querySelector('.ew'), POINTED = '.ew a, .ws-home [data-shape]', shapesOf = (el) => (el.dataset.shape || new URL(el.href).pathname).split(' ');
-  function become(el, wait, tapped) { // null: what was there before
-    if (el) back ||= Dust.info?.().asked || steps[cur].shape; // that may be something the terminal drew
-    over = el;
-    clearTimeout(hover);
-    const list = el ? shapesOf(el) : [back || steps[cur].shape], { section } = steps[cur];
-    let i = 0;
-    const next = () => {
-      if (Desk.reading || steps[cur].section !== section) return;
-      Dust.show(list[i++ % list.length]);
-      if (tapped) Dust.near(el); // on a phone the shape may be far up the page
-      if (!el) back = '';
-      else if (list.length > 1 && !calm.matches) { Dust.warm(list[i % list.length]); hover = setTimeout(next, 3600); }
-    };
-    if (wait) hover = setTimeout(next, wait); else next();
-  }
-  main.addEventListener('pointermove', (e) => { // not pointerover: that also comes when a list arrives under a pointer at rest
-    if (e.pointerType !== 'mouse' || !Desk.roomy()) return;
-    const el = e.target.closest(POINTED);
-    if (el === over) return;
-    if (el) become(el, 110);
-    else if (!ew.contains(e.target)) become(null, 240); // in that list the gaps between the rows change nothing
-  });
-  for (const [on, wait] of [[main, 240], [ew, 500]]) on.addEventListener('pointerleave', (e) => { if (over && e.pointerType === 'mouse') become(null, wait); }); // a finger leaves after every tap
-  main.addEventListener('keyup', (e) => { // the same with Tab; keyup, so the row you come back to from its page doesn't bring that page's shape along
-    const el = e.key === 'Tab' && e.target.closest(POINTED);
-    if (el && Desk.roomy()) become(el, 0);
-  });
-  main.addEventListener('focusout', (e) => { if (over?.contains(e.target)) become(null, 500); });
-  // A finger taps the line. The same tap again, one anywhere else or a scroll lets go
-  let tappedAt = 0;
-  main.addEventListener('click', (e) => {
-    if (Desk.roomy() && (e.pointerType ? e.pointerType !== 'touch' : !matchMedia('(hover: none)').matches)) return;
-    const el = e.target.closest('.ws-home [data-shape]');
-    if (!el || el === over || e.target.closest('a')) { if (over) become(null, 0); return; }
-    tappedAt = scrollY;
-    become(el, 0, true);
-  });
-  addEventListener('scroll', () => { if (over && !Desk.roomy() && Math.abs(scrollY - tappedAt) > 30) become(null, 0); }, { passive: true });
-  main.querySelector('.ws-home .side-r')?.addEventListener('pointerover', () => ['rust', 'sine'].forEach(Dust.warm), { once: true }); // their files are loaded by the time you are on a line
-  /* ------------------------------------------------------------------
      Pointing at the dust itself, and clicking it
      ------------------------------------------------------------------ */
   // Each thing in it stands for something on the page: elsewhere's nine small shapes for the rows of their pages, the
   // small ones on the wheel of projects and research for theirs, a big one there for the row that is chosen, a tower in
   // activity for that day's square. That answers when you point at it, and gets the click
-  const rows = [...ew.children], all = () => steps[cur]?.row && !steps[cur].row.href; // all: the wheel is on
+  const rows = [...main.querySelector('.ew').children], all = () => steps[cur]?.row && !steps[cur].row.href; // all: the wheel is on
   const onDust = (e) => (Desk.roomy() || all()) && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
   function standsFor(e) {
     if (!onDust(e)) return null;
@@ -371,9 +322,7 @@
     return row ? name != null && row : rows.find((a, i) => name === `row-${i}`);
   }
   let there = null, press = [0, 0];
-  const label = Object.assign(document.createElement('div'), { className: 'cl-tip cl-hover day-tip' }); // which day it is, or which project
-  document.body.append(label);
-  const what = main.querySelector('.pv-what'); // and in projects, under the numbers, what that one is
+  const what = main.querySelector('.pv-what'); // in projects, under the numbers, what the one you point at is
   function point(e) {
     const a = (e && standsFor(e)) || null, day = a?.dataset.date, one = a && all();
     main.classList.toggle('on-shape', !!a);
@@ -383,15 +332,11 @@
       there = a;
       const open = main.querySelector('.is-picked')?.dataset.date; // the day whose popup is open
       Dust.hold(day || open ? [day || open] : one ? [a.getAttribute('href')] : a && !a.matches('.prow') ? [`row-${rows.indexOf(a)}`] : null);
-      label.textContent = day ? a.title : one ? a.querySelector('.pr-name, .r-title').textContent : label.textContent;
-      label.classList.toggle('on', !!(day || one));
+      Desk.tip(day ? a.title : one && a.querySelector('.pr-name, .r-title').textContent, e); // which day it is, or which project
       if (one) what.textContent = a.querySelector('.pr-desc')?.textContent || '';
       what.classList.toggle('on', !!one);
       if (a?.href) Desk.fetchPage(new URL(a.href).pathname).catch(() => {}); // usually there by the click, as with a link
     }
-    if (!day && !one) return;
-    const z = Desk.zoom(), wide = label.offsetWidth * z, right = e.clientX + 14 + wide > Desk.homeRoom().right; // no room there: to the left
-    label.style.transform = `translate(${(right ? e.clientX - 14 - wide : e.clientX + 14) / z}px, ${(e.clientY - label.offsetHeight * z - 10) / z}px)`;
   }
   const moved = (e) => Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (!e.buttons || moved(e))) point(e.buttons ? null : e); });

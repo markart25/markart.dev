@@ -101,6 +101,9 @@ html.desk, html.desk body { height: 100%; overflow: hidden; }
 .dusted #dust { opacity: 1; } /* until something is drawn it would be a black window */
 #dust:active { cursor: grabbing; }
 #dust.answers:not(:active) { cursor: pointer; }
+/* what the thing under the pointer is (Desk.tip) */
+.tip-label { position: fixed; z-index: 330; left: 0; top: 0; width: max-content; max-width: min(24rem, calc(100vw - 1rem)); padding: 5px 10px; border-radius: 6px; background: var(--bg-elev); color: var(--text); font-size: 0.84375rem; line-height: 1.35; opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+.tip-label.on { opacity: 1; }
 /* what is about the part of the dust you point at: a little wider than its words */
 .is-told { --t: color-mix(in oklab, var(--accent) 15%, transparent); box-shadow: inset 0 0 0 100vmax var(--t), -0.5rem 0 var(--t), 0.5rem 0 var(--t); } /* over a background of its own as well */
 html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
@@ -899,7 +902,7 @@ html.desk body:has(> .win-doc) .notify-stack { top: calc(var(--bar-h) + 50px); }
   :is(.prow, .doc-toc a, .ls-states li)::before, .cal-days [data-level] { forced-color-adjust: none; }
   .ent-heat span { color: CanvasText; }
   .ck-k { position: relative; } /* above the black box that Windows puts behind the big clock */
-  :is(.btn-primary, .btn-ghost, .demo-btn, .win-btn, .to-top, .lb-close, .overlay .win, .wg-dialog, .notify, .day-pop) { border: 1px solid; } /* their fill is gone */
+  :is(.btn-primary, .btn-ghost, .demo-btn, .win-btn, .to-top, .lb-close, .overlay .win, .wg-dialog, .notify, .day-pop, .tip-label) { border: 1px solid; } /* their fill is gone */
   :is(.wp-item.is-current .wp-name, .wg-item.is-current .wg-name, .tool[aria-pressed="true"] .tool-name, .demo-btn[aria-pressed="true"]) { text-decoration: underline; } /* and so is the ring or line that marked these */
 }
 /* =====================================================================
@@ -913,7 +916,7 @@ html.desk body:has(> .win-doc) .notify-stack { top: calc(var(--bar-h) + 50px); }
 @media (min-width: 58.75em) and (min-height: 100em) { html:not(.desk) { font-size: 110%; } }
 @media (min-width: 73.75em) and (min-height: 125em) { html:not(.desk) { font-size: 125%; } }
 @media (min-width: 109.375em) and (min-height: 175em) { html:not(.desk) { font-size: 160%; } }
-html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .day-tip, .to-top, .lb-close, .lb-foot, .wg-dialog, .skip-link) { zoom: var(--z, 1); }
+html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .tip-label, .to-top, .lb-close, .lb-foot, .wg-dialog, .skip-link) { zoom: var(--z, 1); }
 html.desk :is(.now-tag, .fetch-list dt, .facts dt, .tl-list time, .cr-label, .mf-k) { min-width: 5.125rem; } /* Safari doesn't make the columns of a grid larger with it: these labels hold theirs open */
 html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) - 2 * var(--m))); }
 @media (min-aspect-ratio: 11/5) and (min-width: 112.5em) {
@@ -942,7 +945,7 @@ html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) 
   }
   html, body, html.desk, html.desk body, html.desk .win-doc, html.desk .win-scroll { display: block; position: static; width: auto; height: auto; min-height: 0; overflow: visible; }
   .win-doc { padding: 0 !important; }
-  #dust, .bar, .skip-link, .doc-toc, .win-progress, .win-head .wh-right, .prev-next, .to-top, .notify-stack, .overlay, .lightbox, .year, .copy-btn, .win-doc::before, .ws::before, .no-dust body::before, .seg, .clog-more, .doc-foot > span:last-child, .reading main.home { display: none !important; }
+  #dust, .bar, .skip-link, .doc-toc, .win-progress, .win-head .wh-right, .prev-next, .to-top, .notify-stack, .tip-label, .overlay, .lightbox, .year, .copy-btn, .win-doc::before, .ws::before, .no-dust body::before, .seg, .clog-more, .doc-foot > span:last-child, .reading main.home { display: none !important; }
   .term-line, .tools-hint, .cr-act, .ck, #mail-form, #badges, .plist, .rlist, :is(.cta-row, .go) a:not([href^="http"]) { display: none !important; } /* only good on a screen */
   .cta-row, .go { gap: 0 1.6rem; } :is(.cta-row, .go) a[href^="http"] { padding: 0; box-shadow: none; }
   :is(.cta-row, .go) a[href^="http"]::after { content: "\a0" attr(href) !important; }
