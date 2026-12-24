@@ -808,7 +808,7 @@ html:is(:not(.desk), .no-dust) .k-dust { display: none; } /* f needs the big lay
 @media (min-width: 58.75em) and (min-height: 100em) { html:not(.desk) { font-size: 110%; } }
 @media (min-width: 73.75em) and (min-height: 125em) { html:not(.desk) { font-size: 125%; } }
 @media (min-width: 109.375em) and (min-height: 175em) { html:not(.desk) { font-size: 160%; } }
-html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .to-top, .lb-close, .lb-foot, .wg-dialog, .skip-link) { zoom: var(--z, 1); }
+html.desk :is(.bar, .side, .year, .win-doc, .err-win, .st-page, .overlay .win, .notify-stack, .day-pop, .day-tip, .to-top, .lb-close, .lb-foot, .wg-dialog, .skip-link) { zoom: var(--z, 1); }
 html.desk :is(.now-tag, .fetch-list dt, .facts dt, .tl-list time, .cr-label, .mf-k) { min-width: 5.125rem; } /* Safari doesn't make the columns of a grid larger with it: these labels hold theirs open */
 html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) - 2 * var(--m))); }
 @media (min-aspect-ratio: 11/5) and (min-width: 112.5em) {

@@ -583,6 +583,8 @@ function dayPopup(wrapper, days) {
   wrapper.after(say);
 
   const squares = () => [...wrapper.querySelectorAll(SQUARE)];
+  // the dust shows the same year: the square of the day whose tower is at this point of the window (home.js)
+  if (window.Desk) Desk.dayAt = (x, y) => { const date = Dust.under(x, y, (d) => byDate.get(d)?.count); return date && squares().find((c) => c.dataset.date === date); };
   const toggle = (c) => { if (!pop.hidden && cell === c) close(); else open(c); };
   wrapper.addEventListener('click', (e) => {
     const c = e.target.closest(SQUARE);
@@ -617,8 +619,8 @@ function dayPopup(wrapper, days) {
     e.preventDefault(); e.stopPropagation();
     close(true);
   }, true);
-  // a press anywhere else closes it (the squares handle their own clicks)
-  addEventListener('pointerdown', (e) => { if (!pop.contains(e.target) && !e.target.closest?.(SQUARE)) close(); }, true);
+  // a press anywhere else closes it (the squares, and their towers in the dust, handle their own clicks)
+  addEventListener('pointerdown', (e) => { if (!pop.contains(e.target) && !e.target.closest?.(SQUARE) && !document.querySelector('.on-shape')) close(); }, true);
   addEventListener('wheel', (e) => { if (!pop.contains(e.target)) close(); }, { passive: true });
   addEventListener('resize', () => close());
   addEventListener('ws:switch', () => close());

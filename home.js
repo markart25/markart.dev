@@ -320,33 +320,50 @@
     if (a && Desk.roomy()) become(a, 0);
   });
   for (const gone of ['pointerleave', 'focusout']) ew.addEventListener(gone, () => become(null, 500));
-  // its nine small shapes are the pages too: point at one and its row answers, click it and the page opens
+  /* ------------------------------------------------------------------
+     Pointing at the dust itself, and clicking it
+     ------------------------------------------------------------------ */
+  // Each thing in it stands for something on the page: elsewhere's nine small shapes for the rows of their pages, the
+  // shape in projects and research for the row that is chosen, a tower in activity for that day's square. That answers when
+  // you point at it, and gets the click
   const rows = [...ew.children];
-  let small = null, press = [0, 0];
   const onDust = (e) => Desk.roomy() && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
-  const rowAt = (e) => { const name = steps[cur]?.section.id === 'elsewhere' && onDust(e) && Dust.under(e.clientX, e.clientY); return rows.find((a, i) => name === `row-${i}`) || null; };
-  const point = (a) => {
-    if (a === small) return;
-    small?.classList.remove('is-on');
-    a?.classList.add('is-on');
-    small = a;
-    Dust.hold(a && [`row-${rows.indexOf(a)}`]);
-  };
-  // and in projects and research the shape on screen opens its page, like the picture of it would
-  const shownAt = (e) => (steps[cur]?.row && onDust(e) && Dust.under(e.clientX, e.clientY) != null ? steps[cur].row : null);
-  addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || e.buttons) return;
-    point(rowAt(e));
-    main.classList.toggle('on-shape', !!shownAt(e));
-  });
-  addEventListener('ws:switch', () => point(null));
+  function standsFor(e) {
+    if (!onDust(e)) return null;
+    const { section, row } = steps[cur];
+    if (section.id === 'activity') return Desk.dayAt?.(e.clientX, e.clientY);
+    const name = row || section.id === 'elsewhere' ? Dust.under(e.clientX, e.clientY) : null;
+    return row ? name != null && row : rows.find((a, i) => name === `row-${i}`);
+  }
+  let there = null, press = [0, 0];
+  const label = Object.assign(document.createElement('div'), { className: 'cl-tip cl-hover day-tip' }); // which day it is
+  document.body.append(label);
+  function point(e) {
+    const a = (e && standsFor(e)) || null, day = a?.dataset.date;
+    main.classList.toggle('on-shape', !!a);
+    if (a !== there) {
+      there?.classList.remove('is-on');
+      a?.classList.add('is-on');
+      there = a;
+      const open = main.querySelector('.is-picked')?.dataset.date; // the day whose popup is open
+      Dust.hold(day || open ? [day || open] : a && !a.matches('.prow') ? [`row-${rows.indexOf(a)}`] : null);
+      label.textContent = day ? a.title : label.textContent;
+      label.classList.toggle('on', !!day);
+    }
+    if (!day) return;
+    const z = Desk.zoom(), wide = label.offsetWidth * z, right = e.clientX + 14 + wide > Desk.homeRoom().right; // no room there: to the left
+    label.style.transform = `translate(${(right ? e.clientX - 14 - wide : e.clientX + 14) / z}px, ${(e.clientY - label.offsetHeight * z - 10) / z}px)`;
+  }
+  const moved = (e) => Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5;
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (!e.buttons || moved(e))) point(e.buttons ? null : e); });
+  for (const [what, by] of [[window, 'ws:switch'], [document, 'page'], [root, 'pointerleave']]) what.addEventListener(by, () => point(null));
   addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY]; });
   addEventListener('click', (e) => {
-    if (!onDust(e) || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return; // the end of a drag
+    if (!onDust(e) || moved(e)) return; // the end of a drag
     if (root.classList.contains('bare')) { Desk.bare(false); return; }
-    const a = rowAt(e) || shownAt(e);
-    point(null);
-    a?.click();
+    const a = standsFor(e);
+    if (!a?.matches('.contrib-cell')) point(null);
+    a?.click?.();
   });
 
   /* ------------------------------------------------------------------

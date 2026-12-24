@@ -296,7 +296,7 @@
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
   const SIZE = { '/pico-adblocker/': 1.2, '/facial-sentiment/': 0.81, '/now/': 0.95, '/vibe/': 0.93, '/shellfish/': 0.84, '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, '/resources/prompt-expander/': 0.85, activity: 0.94, '/stats/': 0.94, '/handheld-gps/': 0.92, elsewhere: 0.9, '/unixporn-dots/': 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95, '/resources/agent-debate/': 0.95 };
-  const PUSH = { '/glare/': 0, elsewhere: 0.05 }; // how hard the pointer pushes the dots, where it isn't 1: the small shapes came apart under it
+  const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
@@ -639,14 +639,15 @@
     light(held?.names, held?.rest);
   }
   // the other way round: what is at a point of the window. The name of the part (of those that stand still), '' for
-  // the rest of the shape, null for none of it. One dot in forty is enough to tell
+  // the rest of the shape, null for none of it. `which` says what names count. One dot in forty is enough to tell
   let seenFrom = null; // how the shape is turned
-  function under(x, y) {
+  function under(x, y, which) {
     if (!seenFrom || !shape?.pieces) return null;
     const [mx, my] = toDust(x, y), view = seenFrom, { place, pieces, names: known } = shape;
+    const out = which && new Set([...known].filter(([name]) => !which(name)).map(([, n]) => n));
     let near = 0.09 ** 2, hit = 0, any = false;
     for (let i = 0; i < N; i += 40) {
-      if (!pieces[i] && (any || place[i * 4 + 3] % 10 > 7)) continue; // 9 is loose dust, 8 is wherever the simulation has it
+      if (pieces[i] ? out?.has(pieces[i]) : any || place[i * 4 + 3] % 10 > 7) continue; // 9 is loose dust, 8 is wherever the simulation has it
       const q = (k) => (view[k] * place[i * 4] + view[k + 3] * place[i * 4 + 1] + view[k + 6] * place[i * 4 + 2]) * size + offset[k], z = 3.2 / (3.2 - q(2));
       const far = (q(0) * z - mx) ** 2 + (q(1) * z - my) ** 2;
       if (far >= near) continue;

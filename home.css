@@ -359,7 +359,7 @@ html:not(.desk) .contrib-cell { scroll-margin-top: calc(var(--bar-h) + 1.5rem); 
 :is(.contrib-cell, .cell, .dp-sq)[data-level="2"] { background: color-mix(in oklab, var(--accent) 56%, var(--bg)); }
 :is(.contrib-cell, .cell, .dp-sq)[data-level="3"] { background: color-mix(in oklab, var(--accent) 78%, var(--bg)); }
 :is(.contrib-cell, .cell, .dp-sq)[data-level="4"] { background: var(--accent); }
-.contrib-cell:is(:hover, :focus-visible, .is-picked)[data-date] { outline: 2px solid var(--text); outline-offset: 1px; }
+.contrib-cell:is(:hover, :focus-visible, .is-picked, .is-on)[data-date] { outline: 2px solid var(--text); outline-offset: 1px; }
 .ws.is-entering .contrib-cell, .play[data-view="heat"] .contrib-cell { animation: cell-in 0.45s var(--ease-out) both; animation-delay: calc(var(--ci, 0) * 1.4ms + 120ms); }
 @keyframes cell-in { from { opacity: 0; transform: translateY(-14px); } }
 .contrib-line { display: flex; flex-direction: column; gap: 0.35rem; }
@@ -380,6 +380,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .cl-tip { position: absolute; left: 0; top: 0; padding: 5px 10px; border-radius: 6px; background: var(--bg-elev); font-size: 0.84375rem; line-height: 1.35; white-space: nowrap; }
 .cl-tip b { display: block; }
 .cl-tip span { color: var(--muted); }
+.day-tip { position: fixed; z-index: 60; } /* the day whose tower you point at in the dust */
 .ws.is-entering .cl-reveal, .play[data-view="line"] .cl-reveal { animation: cl-draw 0.95s 0.1s var(--ease-out) both; }
 @keyframes cl-draw { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px); } }
 .play[data-view="line"] .cl-axis, .cl-axis.is-new { animation: cl-fade 0.45s var(--ease-out) both; }
@@ -428,7 +429,7 @@ html:not(.desk) [data-view="line"] .contrib-wrapper { height: 0; overflow: hidde
 .ew .r-title { grid-area: 1 / 1; color: var(--c); font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.025em; transition: transform 0.3s var(--ease-out); }
 .ew .rrow:is(:hover, .is-on) { border-top-color: var(--c, var(--accent)); } /* is-on: its small shape in the dust is pointed at */
 .ew .rrow:is(:hover, .is-on) .r-title { transform: translateX(5px); }
-html:has(.rrow.is-on, .on-shape) #dust:not(:active) { cursor: pointer; }
+html:has(.on-shape) #dust:not(:active) { cursor: pointer; }
 .ew .r-new { grid-area: 2 / 1; margin: 0; } /* under the name: a line of its own pushed the last pages off the screen */
 .ew .r-q { grid-column: 2; }
 .ew .r-more { grid-column: 2; display: grid; color: var(--muted); font-size: 0.84375rem; line-height: 1.4; }
