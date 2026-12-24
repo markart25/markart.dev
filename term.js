@@ -153,7 +153,7 @@
   const letters = (args) => args.filter((a) => /^-\w/.test(a)).join('');
 
   // the shell on the learn-linux page, and the commands it has that you might try here
-  const PRACTICE = { href: '/resources/learn-linux/#practice' }, IN_PRACTICE = /^(sh|rmdir|ln|chmod|chown|find|sort|uniq|cut|tr|sed|awk|tar|zip|unzip|gzip|less|more|nano|id|groups|env|export|alias|which|type|file|stat|du|df|uname|hostname|diff|tee|xargs|sleep|seq|apropos|printf|read|source|ps|pstree|top|htop|kill|killall|pkill|pgrep|jobs|fg|bg|nice|renice|nohup|disown|free|vmstat|systemctl|journalctl)$/;
+  const PRACTICE = { href: '/resources/learn-linux/#practice' }, IN_PRACTICE = /^(sh|rmdir|ln|chmod|chown|find|sort|uniq|cut|tr|sed|awk|tar|zip|unzip|gzip|less|more|nano|id|groups|env|export|alias|which|type|file|stat|du|df|uname|hostname|diff|tee|xargs|sleep|seq|apropos|printf|read|source|ps|pstree|top|htop|kill|killall|pkill|pgrep|jobs|fg|bg|nice|renice|nohup|disown|free|vmstat|systemctl|journalctl|apt|apt-get|apt-cache|apt-mark|dpkg)$/;
   const overThere = () => line('it works in the shell on ', 'dim tip').append(link(PRACTICE.href, 'learn-linux'));
   let before = null; // where cd went last: you are back at ~ by the time you can type cd -
   const COMMANDS = {
@@ -333,13 +333,13 @@
       Desk.notify({ app: 'terminal', title: 'incident reported', body: 'someone tried sudo on a static website.', timeout: 3500 });
     },
     rm() { line('rm: it’s a static site. there’s nothing in here to delete.', 'err'); },
-    pacman() { line('error: you cannot perform this operation unless you are root.', 'err'); },
+    yay() { line('error: you cannot perform this operation unless you are root.', 'err'); },
+    pacman() { COMMANDS.yay(); overThere(); },
     vim() { line('you’d never get back out. try `open mste`, the editor I wrote instead.', 'dim'); },
     exit() { line('there is no exit. try another section: 2–7', 'dim'); },
     bash() { openPage(PRACTICE); },
   };
   COMMANDS.nvim = COMMANDS.vi = COMMANDS.nano = COMMANDS.vim;
-  COMMANDS.yay = COMMANDS.pacman;
   COMMANDS.logout = COMMANDS.exit;
   COMMANDS['xdg-open'] = COMMANDS.open;
   COMMANDS.wallpaper = COMMANDS.wal;

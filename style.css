@@ -13,7 +13,7 @@
 @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("/fonts/jetbrains-mono-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 /* arrows, and the lines cards and tables are drawn with: only the ones used on the site. Left to the visitor's own fonts they come out tiny, or don't line up */
 @font-face { font-family: Onest; font-weight: 100 900; font-display: swap; src: url("/fonts/onest-signs.woff2") format("woff2"); unicode-range: U+2190, U+2192, U+2197, U+2248, U+2260, U+2265, U+2713; }
-@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("/fonts/jetbrains-mono-signs.woff2") format("woff2"); unicode-range: U+2190, U+2192, U+2197, U+221E, U+2248, U+2260, U+2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+25C6, U+25CF, U+276F; }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("/fonts/jetbrains-mono-signs.woff2") format("woff2"); unicode-range: U+2190, U+2192, U+2197, U+221E, U+2248, U+2260, U+2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+252C, U+2534, U+253C, U+256D-2570, U+2588, U+2591, U+25B3, U+25BD, U+25C6, U+25CF, U+276F; }
 
 /* ---------- Tokens ---------- */
 :root, .terminal-mock, .tp-screen, .demo.glare {
@@ -520,6 +520,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .pr-pick { gap: 0.5rem 1.6rem; }
 .pr-set { gap: 2px; color: var(--muted); font-size: 0.875rem; }
 .pr-set span { margin-right: 0.4rem; }
+.pr-chapters::after { content: attr(data-name); margin-left: 0.7rem; color: var(--muted-soft); }
 .pr-set button, .pr-keys button { position: relative; border: 0; border-radius: 6px; background: none; color: inherit; font: 500 0.84375rem/1.2 var(--font-mono); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .pr-set button { min-width: 2.1rem; padding: 0.4rem 0.5rem 0.55rem; }
 .pr-set button[aria-pressed="true"] { background: var(--surface-strong); color: var(--text); }
@@ -559,6 +560,9 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
 .pr-dev { color: var(--warn); }
 .pr-hit, .pr-bad { color: var(--bad); }
 .pr-open { background: var(--good); color: var(--bg); }
+.pr-at { background: var(--c3); color: var(--bg); }
+.pr-dim { color: var(--muted-soft); }
+.pr-blue { color: var(--accent); }
 .pr-keys { display: none; }
 @media (pointer: coarse) {
   .demo .demo-body > .pr-keys { display: flex; gap: 4px; margin-top: 6px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
@@ -566,7 +570,12 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
   .pr-set button::before { content: ""; position: absolute; inset: -5px 0; }
   .practice .pr-term.is-editing { height: 19rem; }
 }
-@media (max-width: 35em) { .pr-who { display: none; } .practice .pr-term { padding-inline: 0.8rem; } .pr-set { width: 100%; } .pr-set span { min-width: 3.7rem; } .pr-set button { min-width: 0; width: clamp(1.6rem, (100% - 4.1rem) / 8 - 2.3px, 2.1rem); padding-inline: 0; } } /* the room is for what you type */
+@media (max-width: 35em) { .pr-who { display: none; } .practice .pr-term { padding-inline: 0.8rem; } .pr-set { width: 100%; } } /* the room is for what you type */
+@media (max-width: 35em) { /* the chapter's name goes above the numbers, and they get all of the width */
+  .pr-chapters span { order: -2; margin-right: 0.25rem; }
+  .pr-chapters::after { content: attr(data-chapter) ", " attr(data-name); order: -1; flex: 1 0 calc(100% - 4.4rem); margin: 0; color: inherit; }
+  .pr-chapters button { flex: 1 1 1.3rem; min-width: 0; max-width: 2.6rem; padding-inline: 0; }
+}
 
 /* entropy: every character tinted by how many bits it cost */
 .ent-heat { margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--well); font: 0.875rem/1.75 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }

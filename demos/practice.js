@@ -22,8 +22,8 @@
   //   busy     something runs
   //   waiting  a command that reads what you type next: { yes, text, hidden }
   //   open     the file that is open in mste: { name, files, yes, no, ed }
-  //   full     a program that has the screen to itself, as top does: { el, keys: those it hasn't read, yes }
-  const state = window.__practice ||= { done: new Set(), at: '1.1', sh: null, out: null, have: '', draft: '', slots: null, ahead: [], busy: null, waiting: null, open: null, full: null };
+  //   full     a program that has the screen to itself, as top does: { el, keys: those it hasn't read, yes, more: whether it wants clicks and F keys too }
+  const state = window.__practice ||= { done: new Set(), files: {}, at: '1.1', sh: null, out: null, have: '', draft: '', slots: null, ahead: [], busy: null, waiting: null, open: null, full: null };
   state.flush?.();
   if (state.out) $('.pr-out').replaceWith(state.out); else state.out = $('.pr-out');
   const { out } = state;
@@ -49,6 +49,21 @@
     return n?.type === '-' && !n.prog ? { node: n, text: n.data || '', args: rest.slice(i + 1) } : null;
   };
   const dated = (name) => { const d = new Date(), y = String(d.getFullYear()), [m, day] = [d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')), n = name.replace(/\D/g, ''); return [y, y.slice(2)].some((x) => [x + m + day, day + m + x, m + day + x].some((s) => n.includes(s))); };
+  // chapter 08: what became of packages, one after the other: fetched, +htop, >htop when it ran, -htop
+  const moves = () => state.sh.log.filter((e) => !e.code).flatMap((e) => e.did || [`>${e.argv[0]}`]), tried = () => moves().filter((m) => m[0] === '+').map((m) => m.slice(1)).find((n) => { let k = 0; for (const m of moves()) if (m === ['fetched', `+${n}`, `>${n}`, `-${n}`][k]) k++; return k === 4; });
+  const came = (name) => (state.sh.log.find((e) => e.did?.includes(`+${name}`))?.did || []).filter((d) => d[0] === '+' && d !== `+${name}`).map((d) => d.slice(1)), and = (l) => l.join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const arch = () => (state.sh.log.filter((e) => /^(pacman|apt|apt-get|dpkg)$/.test(e.argv[0])).pop()?.argv[0] === 'pacman'); // which of the two you use
+  const filed = () => state.sh.log.filter((e) => !e.code && ((e.argv[0] === 'dpkg' && e.argv.some((a) => /^(-L|--listfiles)$/.test(a))) || (e.argv[0] === 'pacman' && /^-[QF]\w*l/.test(e.argv[1])))).map((e) => lines(e.out).map((l) => l.replace(/^\S+ (?=\/|usr)/, ''))).find((l) => l.length > 3);
+  const looked = () => { // an editor that a search found, and that was looked up after it
+    const found = new Map(); // and whether it was editors that were searched for
+    for (const e of state.sh.log) {
+      const [name, how = '', ...rest] = e.argv, apt = /^apt/.test(name), pac = name === 'pacman';
+      if (e.code) continue;
+      if ((apt && how === 'search') || (pac && /^-Ss/.test(how))) lines(e.out).forEach((l) => { const m = l.match(/^(?:core\/|extra\/)?([\w.+-]+)(?:\/| - | \S+-\d)/); if (m) found.set(m[1], found.get(m[1]) || /edit/i.test(rest.join(' '))); });
+      else if ((apt && how === 'show') || (pac && /^-[SQ]i/.test(how))) { const hit = rest.find((n) => found.get(n) || (found.has(n) && /edit/i.test(state.sh.packages.list.get(n)?.about))); if (hit) return hit; }
+    }
+    return null;
+  };
   const topped = () => state.sh.log.find((e) => e.argv[0] === 'top' && e.by === 'mem' && !e.code);
   const old = (e) => e.argv[0] === 'find' && e.argv[e.argv.indexOf('-mtime') + 1] === '+7', text = (...rows) => rows.flatMap((r, i) => (i ? ['enter', r] : [r])); // as keys for mste
   const inTurn = (did, ...want) => did.reduce((k, d) => k + (k < want.length && want[k].test(d)), 0) === want.length; // whether they came one after the other, whatever was between them
@@ -96,6 +111,15 @@
     7.3: { test: () => topped(), note: () => `It’s ${topped().first}, with ${topped().ram}% of it.`, show: () => [{ line: 'top', keys: ['M', 'q'] }] },
     7.4: { test: () => state.sh.log.some((e) => e.argv[0] === 'systemctl' && e.argv.some((a) => /^sshd?(\.service)?$/.test(a)) && /Active: /.test(e.out)), note: 'Active says whether it runs now, and enabled that it starts at every boot.', show: () => ['systemctl status sshd'] },
     7.5: { test: () => ran('journalctl', (e, o) => /Linux version/.test(o)) && ran('journalctl', (e, o) => /(^| )(-\w*p ?|--priority[= ])(0\.\.)?(err|3)\b/.test(e.argv.join(' ')) && o.trim()), note: 'The backup didn’t run: backup.service looks for its script in ~/bin, and it isn’t there. That one you could mend.', show: () => ['journalctl -b', 'journalctl -b -p err'] },
+    8.1: { test: () => gave((l) => l.some((x) => /^ID(_LIKE)?=/.test(x))), note: 'ID_LIKE says which families it’s from. This one is made up and has both apt and pacman. A real one has one of them.', show: () => ['cat /etc/os-release'] },
+    8.2: {
+      test: () => !!tried(),
+      note: () => { const name = tried(), l = came(name), still = l.filter((d) => state.sh.packages.have.has(d)); return !l.length ? `${name} needed nothing that wasn’t there already.` : still.length ? `${and(l)} came along with it, and ${still.length > 1 ? 'are' : 'is'} still here. sudo apt autoremove takes away what nothing needs any more.` : `${and(l)} came along with it, and went with it too.`; },
+      show: () => (arch() ? ['sudo pacman -Syu htop', 'sudo pacman -Rns htop'] : ['sudo apt update', 'sudo apt install htop', 'sudo apt remove htop']).flatMap((line) => (/update/.test(line) ? [line] : /-Syu|install/.test(line) ? [{ line, says: ['y'] }, { line: 'htop', keys: ['t', 'q'] }] : [{ line, says: ['y'] }])),
+    },
+    8.3: { test: () => !!filed(), note: () => { const l = filed(), bin = l.find((f) => /^\/?usr\/s?bin\/./.test(f)); return bin ? `The program itself is ${bin.replace(/^(?=usr)/, '/')}, and the rest is what goes with it.` : 'There is no program in it: it’s for others to use.'; }, show: () => [arch() ? 'pacman -Ql tree' : 'dpkg -L tree'] },
+    8.4: { test: () => !!looked(), note: () => `${looked()}: ${state.sh.packages.list.get(looked()).about}.`, show: () => (arch() ? ['pacman -Ss "text editor"', 'pacman -Si micro'] : ['apt search "text editor"', 'apt show micro']) },
+    8.5: { test: () => ran('apt-mark', (e) => e.argv[1] === 'showmanual') || ran('apt', (e) => e.argv.includes('--manual-installed')) || ran('pacman', (e) => /^-Q\w*e/.test(e.argv[1]) || (/^-Q/.test(e.argv[1]) && e.argv.includes('-e')) || e.argv.includes('--explicit')), note: () => { const all = [...state.sh.packages.have.values()], n = all.filter((h) => !h.auto).length; return `${n} of the ${all.length} packages here. The other ${all.length - n} came because something needed them.`; }, show: () => [arch() ? 'pacman -Qe' : 'apt-mark showmanual'] },
     10.1: {
       test() { // one script that says something else to each of the three
         const said = new Map();
@@ -156,6 +180,7 @@
       b.setAttribute('aria-label', `Chapter ${CH[i]}, ${lists[i].dataset.name}: ${got} of ${all.length} done`);
       b.title = lists[i].dataset.name;
       b.style.setProperty('--got', got / all.length);
+      if (CH[i] === c) Object.assign($('.pr-chapters').dataset, lists[i].dataset); // its number and its name, for the style sheet
     });
     numbers.forEach((b, i) => {
       const got = state.done.has(`${c}.${i + 1}`);
@@ -180,7 +205,7 @@
     got.forEach((id) => state.done.add(id));
     draw();
     said.textContent = got.map((id) => `Exercise ${id.split('.')[1]} of chapter ${id.split('.')[0]} is done.${id === state.at ? note.textContent.slice(1) : ''}`).join(' ');
-    if (state.done.size === ids.length) print('That was the last of them. Chapters 08 and 09 need a real terminal.\n', 'tm-dim');
+    if (state.done.size === ids.length) print('That was the last of them. Chapter 09 needs a real terminal.\n', 'tm-dim');
   }
   next.addEventListener('click', () => {
     const from = ids.indexOf(state.at);
@@ -189,7 +214,7 @@
   });
 
   /* ---------- the screen ---------- */
-  const INK = { '1;34': 'dir', '1;36': 'link', '1;32': 'run', '1;31': 'hit', '1;35': 'pic', '1;33': 'dev', '30;42': 'open', 1: 'bold', 7: 'rev', 35: 'name', 36: 'link', 32: 'run', 31: 'hit' };
+  const INK = { '1;34': 'dir', '1;36': 'link', '1;32': 'run', '1;31': 'hit', '1;35': 'pic', '1;33': 'dev', '30;42': 'open', '30;46': 'at', '30;47': 'rev', 1: 'bold', 7: 'rev', 31: 'hit', 32: 'run', 33: 'dev', 34: 'blue', 35: 'name', 36: 'link', 30: 'dim', 90: 'dim', 91: 'hit', 92: 'run', 93: 'dev', 94: 'blue', 95: 'name', 96: 'link' };
   function inked(text) { // the colours of a terminal, \x1b[…m, as spans
     const bits = document.createDocumentFragment();
     let cls = '';
@@ -202,10 +227,10 @@
   let last = null, tail = '', end = make('span'), fresh = '', soon = 0; // last: the piece that is being added to, tail: the text of that line and end: its place, fresh: what isn't on the screen yet
   function settle(text) { // as a terminal shows it: \r goes back to the start of the line and \b one letter
     if (!/[\r\b\x07]|\x1b\[[\d;?]*[A-Zac-ln-z]/.test(text)) return text;
-    return text.replace(/\x07|\x1b\[[\d;?]*[A-Zac-ln-z]/g, '').split('\n').map((l) => {
+    return text.replace(/\x07|\x1b\[[\d;?]*[A-JL-Zac-ln-z]/g, '').split('\n').map((l) => {
       const cells = [];
       let i = 0, pen = '';
-      for (const c of l.match(/\x1b\[[\d;]*m|[^]/gu) || []) if (c === '\r') i = 0; else if (c === '\b') i = Math.max(0, i - 1); else if (c.length > 2) pen += c; else { cells[i++] = pen + c; pen = ''; }
+      for (const c of l.match(/\x1b\[\d*K|\x1b\[[\d;]*m|[^]/gu) || []) if (c === '\r') i = 0; else if (c === '\b') i = Math.max(0, i - 1); else if (c.endsWith('K') && c.length > 1) cells.length = Math.min(cells.length, i); else if (c.length > 2) pen += c; else { cells[i++] = pen + c; pen = ''; }
       return cells.join('') + pen;
     }).join('\n');
   }
@@ -247,26 +272,27 @@
   }
   const prompt = () => (state.have ? '> ' : state.sh?.prompt() ?? 'mark@practice:~$ ');
   const ask = (text = state.waiting ? state.waiting.text : state.busy ? '' : prompt()) => { label.replaceChildren(...parts(text)); input.classList.toggle('pr-secret', !!state.waiting?.hidden); };
+  const letter = () => { const ruler = term.appendChild(make('span', 'pr-ruler', '0'.repeat(20))), { width: w, height: h } = ruler.getBoundingClientRect(); ruler.remove(); return [w / 20, h]; }; // how big one is
   function room() { // in letters, across and down
-    const ruler = term.appendChild(make('span', 'pr-ruler', '0'.repeat(20))), { width: w, height: h } = ruler.getBoundingClientRect(), { paddingTop, paddingBottom } = getComputedStyle(term);
-    ruler.remove();
-    return [Math.floor((out.clientWidth * 20) / w) || 80, Math.floor((term.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)) / h) || 24];
+    const [w, h] = letter(), { paddingTop, paddingBottom } = getComputedStyle(term);
+    return [Math.floor(out.clientWidth / w) || 80, Math.floor((term.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)) / h) || 24];
   }
   const width = () => room()[0];
 
   /* ---------- the shell ---------- */
   let loading = null;
-  const fetched = (src) => new Promise((yes, no) => { const s = make('script'); s.src = src; s.onload = yes; s.onerror = () => { s.remove(); no(new Error('offline')); }; document.head.append(s); });
+  const fetched = (src) => new Promise((yes, no) => { const s = make('script'); s.src = src; s.async = false; s.onload = yes; s.onerror = () => { s.remove(); no(new Error('offline')); }; document.head.append(s); }), once = (src) => (state.files[src] ||= fetched(src).catch((e) => { delete state.files[src]; throw e; }));
   function load() {
     return loading ||= (async () => {
-      if (!window.practiceShell) await fetched(box.dataset.shell);
+      await Promise.all(box.dataset.shell.split(' ').map(once)); // the shell and its parts, in this order
       if (!state.sh) await start();
     })().catch((e) => { loading = null; throw e; });
   }
   async function start() { // the shell may be older than this page: what it calls is looked up in state each time
-    const sh = window.practiceShell({ tty: (s) => state.print(s), clear: () => state.clear(), read: (how) => state.read(how), edit: (...a) => state.edit(...a), screen: () => state.screen(), width: () => state.width(), changed: () => state.changed(), exit: () => state.print('That closed the shell. This is a new one.\n', 'tm-dim') });
+    const sh = window.practiceShell({ tty: (s) => state.print(s), clear: () => state.clear(), read: (how) => state.read(how), edit: (...a) => state.edit(...a), screen: (more) => state.screen(more), width: () => state.width(), changed: () => state.changed(), exit: () => state.print('That closed the shell. This is a new one.\n', 'tm-dim') });
     await sh.ready;
     state.sh = sh;
+    state.since = Date.now();
   }
   Object.assign(state, {
     print, flush, width, room, one, show, paint,
@@ -285,9 +311,10 @@
       if (!files) return window.mste.VERSION;
       return new Promise((yes, no) => { state.open = { name, files, yes, no, ed: null }; state.show(); });
     },
-    screen() { // for a program that draws all of it
-      const me = { el: null, keys: [], yes: null };
+    screen(more) { // for a program that draws all of it
+      const me = { el: null, keys: [], yes: null, more };
       return {
+        type: () => { if (touch.matches) state.type(); }, // it wants to be typed to: on a phone the keyboard comes up
         size: () => state.room(), draw: (text) => state.paint(me, text),
         key: (ms) => new Promise((yes) => { // the next one you press, or null when that takes too long
           if (me.keys.length) { yes(me.keys.shift()); return; }
@@ -303,13 +330,14 @@
     },
     settled() { finish(); hist = null; ask(prompt()); check(); grow(); down(); },
   });
-  function paint(me, text) { // what top shows. The last of it stays, and the shell goes on below. me: null when it's over
+  function paint(me, text) { // what top shows. The last of it stays, and the shell goes on below. htop leaves the screen as it was. me: null when it's over
     const now = me && state.full !== me;
     if (now) { finish(); out.append(me.el = make('div', 'pr-full is-on')); me.el.setAttribute('aria-live', 'off'); }
-    if (!me) state.full?.el.classList.remove('is-on');
+    if (!me && state.full) { if (state.full.more) state.full.el.remove(); else state.full.el.classList.remove('is-on'); }
     if (now || !me) { state.full = me; term.classList.toggle('is-full', !!me); }
     if (me) { ask(''); me.el.replaceChildren(inked(text)); down(); }
   }
+  state.type = () => input.focus({ preventScroll: true });
   const feed = (key) => { const { full } = state; if (full.yes) full.yes(key); else full.keys.push(key); };
   function answer() {
     const { waiting: w, ahead } = state;
@@ -384,7 +412,7 @@
     return l?.type === 'l' && n < 9 ? real(l.to[0] === '/' ? l.to : `${way}/${l.to}`, n + 1) : to;
   }, '');
   let grown = 'null';
-  const grow = () => { if (window.Dust?.ok && state.sh) (state.at[0] === '7' ? processes : directories)(); };
+  const grow = () => { if (window.Dust?.ok && state.sh) ({ 7: processes, 8: packages }[state.at.split('.')[0]] || directories)(); };
   function directories() {
     const here = real(state.sh.cwd), want = new Set(Object.keys(SHORT)), mine = [], files = new Map();
     const add = (path) => { const way = []; for (let p = path; !want.has(p); p = over(p)) way.push(p); if (want.size + way.length < 16) way.forEach((p) => want.add(p)); }; // more than that would be too small to read
@@ -419,6 +447,15 @@
     for (const p of [...all.filter((q) => q.share || q.task), ...['sshd', 'crond', 'python3'].flatMap((n) => all.filter((q) => comm(q) === n)), ...all].filter((q) => !q.kernel)) if (!want.has(p.pid)) { const was = new Set(want); add(p); if (wide(1) > 33 || want.size > 15) { want.clear(); was.forEach((x) => want.add(x)); } }
     const slots = placed(want, [1]), folders = slots.map((pid) => { const p = procs.get(pid); return p ? { name: name(p), text: text(p), up: pid === 1 ? null : slots.indexOf(p.ppid), files: 0 } : null; });
     plant(folders, mine.filter((p) => doing(p) !== 'T').map(name)); // what is stopped goes dark
+  }
+  // In chapter 08 it's what was installed by name, and below it what only came for that. What you put there yourself is lit
+  function packages() {
+    const { have, neededBy, list } = state.sh.packages, kids = (n) => list.get(n).deps.filter((d) => have.get(d)?.auto && neededBy(d).length === 1), mine = [...have].filter(([, h]) => h.at > state.since).sort((a, b) => b[1].at - a[1].at).map(([n]) => n);
+    const up = new Map([['', null]]), asked = [...have].filter(([, h]) => !h.auto).map(([n]) => n), wide = (n) => Math.max([...short(n)].length + 1.8, [...up].filter(([, p]) => p === n).reduce((sum, [k]) => sum + wide(k), 0));
+    const add = (n, under) => { up.set(n, under); if (wide('') > 33 || up.size > 15) { up.delete(n); return; } kids(n).forEach((d) => { if (!up.has(d)) add(d, n); }); };
+    [...mine.filter((n) => asked.includes(n)), 'mste', 'man-db', 'tree', 'sudo', 'nano', ...asked].forEach((n) => { if (asked.includes(n) && !up.has(n)) add(n, ''); });
+    const slots = placed(new Set(up.keys()), ['']), folders = slots.map((n) => (n == null ? null : { name: `pack-${n}`, text: n ? short(n) : 'packages', up: n ? slots.indexOf(up.get(n)) : null, files: 0 }));
+    plant(folders, ['pack-', ...mine.map((n) => `pack-${n}`)]);
   }
   function shrink() { if (grown !== 'null') window.Dust?.remake?.(PAGE, { folders: null }); grown = 'null'; window.Dust?.hold?.(null); }
 
@@ -522,7 +559,7 @@
   input.addEventListener('keydown', (e) => {
     if (e.isComposing || e.metaKey) return;
     if (state.full && !e.ctrlKey && !e.altKey) { // top reads one key at a time
-      const k = { Enter: 'enter', Escape: 'esc', Backspace: 'backspace' }[e.key] || (e.key.length === 1 && (window.Desk?.keyOf(e) ?? e.key));
+      const k = /^(Enter|Escape|Backspace|Arrow(Up|Down)|Page(Up|Down)|Home|End|F([1-9]|10))$/.test(e.key) ? (state.full.more || !/^F\d/.test(e.key)) && e.key.replace('Escape', 'esc').replace('Arrow', '').toLowerCase() : e.key.length === 1 && (window.Desk?.keyOf(e) ?? e.key);
       if (!k) return;
       e.preventDefault();
       e.stopPropagation();
@@ -559,7 +596,14 @@
     l.forEach((line) => { enter(line); });
     input.value = rest;
   });
-  term.addEventListener('mouseup', () => { if (!state.open && !getSelection()?.toString()) input.focus({ preventScroll: true }); });
+  term.addEventListener('mouseup', () => { if (!state.open && !getSelection()?.toString() && !(state.full?.more && touch.matches)) input.focus({ preventScroll: true }); });
+  term.addEventListener('click', (e) => { // htop has things to click on, and is told which letter that was
+    const { full } = state;
+    if (!full?.more || getSelection()?.toString()) return;
+    const { left, top } = full.el.getBoundingClientRect(), [w, h] = letter();
+    stopTyping();
+    feed(`@${Math.floor((e.clientX - left) / w)},${Math.floor((e.clientY - top) / h)}`);
+  });
   addEventListener('resize', down, { signal });
 
   /* ---------- on a phone: the keys its keyboard hides, or hasn't got ---------- */
@@ -612,6 +656,16 @@
       if (off() || find) break;
       input.value = '';
       const ran = enter(line);
+      for (const word of step.says || []) { // the answer to what it asks
+        while (state.busy && !state.waiting && !off()) await new Promise((yes) => { setTimeout(yes, 20); });
+        await pause(900);
+        if (off() || !state.waiting) break;
+        input.value = word;
+        await pause(420);
+        if (off()) break;
+        input.value = '';
+        enter(word);
+      }
       if (step.mste) {
         while (!editor && state.busy && !off()) await new Promise((yes) => { setTimeout(yes, 20); });
         for (const c of [...step.keys, 'ctrl-s', 'ctrl-x'].flatMap((k) => (NAMED.test(k) ? [k] : [...k]))) {

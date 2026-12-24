@@ -279,8 +279,9 @@ window.DustShapes = (() => {
     const measure = (i, d) => { deep[i] = d; return (room[i] = Math.max([...list[i].text].length + 1.8, kids[i].reduce((sum, k) => sum + measure(k, d + 1), 0))); }; // in letters
     // the / is taller than a word, so in a deep tree there is more room under it than between the others
     const across = measure(0, 0), down = deep.reduce((a, b) => Math.max(a, b), 1), first = down > 3 && list[0].text === '/' ? 1.36 : 1, step = Math.min(0.62, 1.78 / (down - 1 + first)), size = Math.min(0.083, 2.1 / across, step * 0.2), high = step * (down - 1 + first), top = 0.1 - (high - 1.24) / 4 + high / 2, pace = size * Math.min(1.35, 2.1 / (across * size)); // pace: a letter's room across, more of it when there is enough
+    const flat = Math.max(0.15, Math.min(1, (pace / size - 1) / 0.35)); // names that stand close get little depth, or they'd cover each other when it sways
     (function place(i, x, z) {
-      Object.assign(out[i], { x, y: deep[i] ? top - (deep[i] - 1 + first) * step : top, z, size, far: Math.min(size * 2.05, step * 0.29), w: size * (list[i].text === '/' ? 3.28 : ([...list[i].text].length - 0.2) * (i ? 1 : 1.2)) });
+      Object.assign(out[i], { x, y: deep[i] ? top - (deep[i] - 1 + first) * step : top, z: z * flat, size, far: Math.min(size * 2.05, step * 0.29), w: size * (list[i].text === '/' ? 3.28 : ([...list[i].text].length - 0.2) * (i ? 1 : 1.2)) });
       let left = x - kids[i].reduce((sum, k) => sum + room[k], 0) * pace / 2;
       kids[i].forEach((k) => { place(k, left + room[k] * pace / 2, [0, 0.2, -0.25, 0.25, -0.15, 0.42, -0.1][k] ?? z * 0.7 + (k % 2 ? 0.14 : -0.14)); left += room[k] * pace; });
     })(0, 0, 0);

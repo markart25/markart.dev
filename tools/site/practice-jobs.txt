@@ -727,3 +727,16 @@ f() { echo $LINENO
 echo $LINENO; }
 f
 echo $LINENO
+
+= programs that end themselves by a signal
+bash -c 'kill -9 $$'
+echo $?
+bash -c 'kill $$'
+bash -c 'kill -SEGV $$'; echo $?
+bash -c 'kill -INT $$'; echo $?
+bash -c 'kill -HUP $$' && echo no
+bash -c 'kill -9 $$' | cat
+bash -c 'kill -9 $$' &
+
+( kill -9 $BASHPID )
+echo $(bash -c 'kill -9 $$'; echo $?)

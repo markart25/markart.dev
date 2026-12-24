@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 globalThis.window = globalThis;
-await import('../../demos/practice-shell.js');
+for (const part of ['shell', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 /* ---------- a script ---------- */
 let seed = Number(process.argv[3]) || 1;
@@ -47,7 +47,7 @@ function simple() {
     () => `[ ${pick([() => `"$${pick(V)}" = ${pick(['x', '""', '3'])}`, () => `-n "$${pick(V)}"`, () => `"$${pick(V)}" -gt ${n(5)}`])()} ]`,
     () => `[[ ${test()} ]]`, () => pick(['true', 'false', ':', 'set -u', 'set +u', 'set -e', 'set +e', 'set -o pipefail']),
     () => `f ${words(n(3))}`, () => `g ${words(n(2))}`, () => `local ${pick(V)}=${str()}`, () => `return ${n(3)}`,
-    () => pick(['break', 'continue', 'break 2', 'continue 2']), () => `l=(${words(n(4))})`, () => `l+=(${str()})`, () => `l[${n(4)}]=${str()}`,
+    () => pick(['break', 'continue', 'break 2', 'continue 2']), () => `l=(${words(n(4))})`, () => `${pick(['local', 'declare', 'declare -a'])} l${pick(['', '+'])}=(${words(n(4))})`, () => `l=([${n(5)}]=${str()} ${str()})`, () => `l+=(${str()})`, () => `l[${n(4)}]=${str()}`,
     () => 'shift', () => `set -- ${words(n(4))}`, () => `let ${pick(V)}=${n(9)}`, () => `read ${pick(V)} ${pick(V)} <<< ${str()}`,
     () => `IFS=${pick([',', "' '", ':', "''"])} read -r ${pick(V)} ${pick(V)} <<< ${pick(['"a,b c:d"', '" x  y "', '"$a"'])}`,
     () => `unset ${pick(V)}`, () => `exit ${n(4)}`, () => `echo $${pick(V)} | { read ${pick(V)}; echo "got $${pick(V)}"; }`,

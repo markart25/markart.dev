@@ -2009,3 +2009,10 @@ tar tzf d.tar.gz Documents/essay.pdf nosuch
 echo $?
 tar xzf d.tar.gz -C /tmp nosuch
 echo $?
+
+l=(1 2); f() { local l=("${l[@]}" 3); echo "${l[@]}"; }; f; echo "${l[@]}"
+declare -a m=(1 "a b" $(echo c d)); declare -p m
+m=([2]=x y [0]=z); declare -p m; echo "${!m[@]}" ${#m[@]}
+f() { local a=(1) b=("${a[@]}" 2); echo "${b[@]}"; }; f; type f
+b='pbq pbq 10paq'; echo $((b))
+b='x y 2 z'; echo $((b))

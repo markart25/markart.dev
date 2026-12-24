@@ -109,12 +109,12 @@
 
           <h2 id="practise">Practise here</h2>
           <p>
-            The exercises of chapters 01 to 07 and 10, in a shell that runs on this page. It has a
+            The exercises of chapters 01 to 08 and 10, in a shell that runs on this page. It has a
             small filesystem and processes of its own, so nothing you type touches a real computer,
             and each exercise ticks itself off when you’ve done it.
-            <span class="for-dust">On a big screen the tree in the dust shows where you are, and grows when you make a directory. In chapter 07 it’s the tree of processes.</span>
+            <span class="for-dust">On a big screen the tree in the dust shows where you are, and grows when you make a directory. In chapter 07 it’s the tree of processes, and in chapter 08 the packages, each with what it brought along.</span>
           </p>
-          <figure class="demo practice" id="practice" data-shell="/demos/practice-shell.js?v=1" data-editor="/demos/mste.js?v=1">
+          <figure class="demo practice" id="practice" data-shell="/demos/practice-shell.js?v=1 /demos/practice-packages.js?v=1" data-editor="/demos/mste.js?v=1">
             <figcaption class="demo-head"><span><b>live</b> · a shell to practise in</span><span class="pr-count"></span></figcaption>
             <div class="demo-body">
               <div class="pr-pick">
@@ -170,6 +170,13 @@
                   <li>Open <code>top</code> (or <code>htop</code>), sort by memory usage, and identify which program is using the most RAM. Quit without killing anything.</li>
                   <li>Check whether the SSH service is enabled and running on your machine with <code>systemctl status sshd</code> (or <code>ssh</code>).</li>
                   <li>Use <code>journalctl</code> to view the boot log of the current session, then filter it to only error-level messages.</li>
+                </ol>
+                <ol class="pr-list" data-chapter="08" data-name="Package Management">
+                  <li>Identify your distro and package manager with <code>cat /etc/os-release</code>.</li>
+                  <li>Refresh your package list and install <code>htop</code> (or, if you have it, search for and install <code>neofetch</code>/<code>fastfetch</code>). Run it, then remove it again.</li>
+                  <li>Find out which files a package installed on your system (<code>dpkg -L</code>, <code>pacman -Ql</code>, or <code>dnf repoquery -l</code>).</li>
+                  <li>Search your repositories for a text editor and read the description of one result with the <code>show</code>/<code>info</code>/<code>-Si</code> command for your package manager.</li>
+                  <li>List the packages you’ve <em>explicitly</em> installed (as opposed to dependencies), for example <code>pacman -Qe</code>, <code>apt-mark showmanual</code>, or <code>dnf history userinstalled</code>.</li>
                 </ol>
                 <ol class="pr-list" data-chapter="10" data-name="Shell Scripting">
                   <li>Write a script that takes a filename as <code>$1</code> and prints whether it exists, and if so whether it’s a file or a directory. <span class="pr-hint"><code>mste check.sh</code> opens <a href="/mste/">my own editor</a>, and <code>nano</code> opens it too. Try your script on a file, a directory and something that isn’t there.</span></li>

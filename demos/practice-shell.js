@@ -1,6 +1,6 @@
 // demos/practice-shell.js — a small Linux to practise on, for the exercises on
 // /resources/learn-linux/: a shell that runs scripts too, a filesystem of its own, and the
-// commands the guide uses in chapters 01 to 07 and 10. The files are objects in this tab and
+// commands the guide uses in chapters 01 to 08 and 10. The files are objects in this tab and
 // nothing more, so nothing you type in it reaches a real computer. The same goes for its processes: jobs
 // really run side by side, and the rest is a machine that was made up, with its services and their journal.
 //
@@ -12,16 +12,18 @@
 //     read({ hidden })   a promise of the next line you type, null for Ctrl+D. hidden: it isn't shown
 //     edit(name, files)  opens mste on that file, and is done when it's closed. files: { read(path), write(path, text) }.
 //                        Without anything it gives mste's version
-//     screen()           for top: { size() → [across, down], draw(text), key(ms) → the next one, or null, close() }
+//     screen(more)       for top: { size() → [across, down], draw(text), key(ms) → the next one, or null, close() }.
+//                        more: for htop, which reads F keys too, and clicks as @column,row
 //     width()            how many letters fit on a line
 //     changed()          a process came or went
 //     exit()             the shell was closed, and there will be a new one
 //   await sh.run(text)   runs it, and gives back its exit code. A line that isn't
 //                        finished, such as one with an open quote, throws sh.More
 //   sh.log               the commands that ran, at most 400 for a line: { argv, out, err, code, cwd, line }.
-//                        script: the script it was in, and node: the script it was
+//                        script: the script it was in, node: the script it was, and did: what happened to packages
 //   sh.stop(), pause()   Ctrl+C and Ctrl+Z. sh.rest(true) while the page is away, sh.end() for good
 //   sh.procs, jobs, made the processes by their number, the jobs there are, and the last ones there were
+//   practiceShell.parts  what is in a file of its own: practice-packages.js, for chapter 08
 
 window.practiceShell = (host = {}) => {
   const clock = host.now || Date.now, born = clock(), DAY = 864e5;
@@ -134,7 +136,7 @@ ls -lht "$dest_dir" | head -n 6
       hosts: file(`127.0.0.1  localhost\n127.0.1.1  ${HOST}\n`, root),
       'ld.so.conf': file('include /etc/ld.so.conf.d/*.conf\n', root),
       'nsswitch.conf': file('passwd: files\ngroup: files\nhosts: files dns\n', root),
-      'os-release': file('NAME="Practice Linux"\nPRETTY_NAME="Practice Linux"\nID=practice\n', root),
+      'os-release': file('NAME="Practice Linux"\nPRETTY_NAME="Practice Linux"\nID=practice\nID_LIKE="debian arch"\n', root),
       passwd: file('root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/bin/nologin\nnobody:x:65534:65534:nobody:/:/usr/bin/nologin\nmark:x:1000:1000:Mark:/home/mark:/bin/bash\n', root),
       'resolv.conf': file('nameserver 192.0.2.53\n', root),
       shadow: file('root:!::0:99999:7:::\nmark:!::0:99999:7:::\n', { ...root, mode: 0o600 }),
@@ -260,7 +262,7 @@ ls -lht "$dest_dir" | head -n 6
     if (!n) return put(where, name, fresh('-', { data: '' }, 0o666));
     if (n.type === 'd') fail('EISDIR');
     if (!can(n, 2)) fail('EACCES');
-    if (!add && n.type === '-') { n.data = ''; delete n.size; delete n.gz; delete n.tar; delete n.prog; touchNode(n); }
+    if (!add && n.type === '-') { n.data = ''; delete n.size; delete n.gz; delete n.tar; delete n.prog; delete n.pack; touchNode(n); }
     return n;
   }
   const inside = (n) => { if (!can(n, 4)) fail('EACCES'); return [...n.kids].sort((a, b) => byName(a[0], b[0])); };
@@ -279,6 +281,7 @@ ls -lht "$dest_dir" | head -n 6
   class Syntax extends Wrong { constructor(line, ...says) { super(says[0]); this.line = line; this.says = says; } }
   const OPS = ['&>>', '<<<', '<<-', ';;&', '&&', '||', '&>', '>>', '<<', '>&', '<&', '>|', ';;', ';&', '|&', '&', '|', ';', '(', ')', '<', '>', '\n'];
   const REDIRECT = new Set(['&>>', '<<<', '<<-', '&>', '>>', '<<', '>&', '<&', '>|', '<', '>']);
+  const DECLARES = /^(declare|typeset|local|export|readonly)$/; // these take name=( … ) as a word
   const ESC = { n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', f: '\f', v: '\v', e: '\x1b', '\\': '\\', 0: '\0' };
   const escapes = (s) => s.replace(/\\(0[0-7]{0,3}|x[\da-f]{1,2}|[\s\S])/gi, (all, c) => (/^0\d/.test(c) ? String.fromCharCode(parseInt(c, 8)) : /^x./i.test(c) ? String.fromCharCode(parseInt(c.slice(1), 16)) : ESC[c] ?? all));
   function closing(src, i) { // where the ) is that belongs to a (
@@ -604,6 +607,7 @@ ls -lht "$dest_dir" | head -n 6
       if (w && t[i + 1]?.op === '(' && t[i + 2]?.op === ')' && !/^[A-Za-z_]\w*\+?=$/.test(w)) { i += 3; return define(w); }
       return null;
     }
+    function inside1(k) { const l = []; i++; for (;;) { blank(); if (!t[i]) throw new More(')', k.line); if (is(')')) break; if (t[i].op) oops(); const { parts, line } = t[i++], { raw } = parts; if (/^\[[^\]]+\]=.*\{/.test(raw)) { while (t[i]?.parts?.raw === '') i++; l.push(Object.assign(again1(raw, line), { raw })); } else l.push(parts); } i++; return l; } // the words of name=( … ). No braces after [3]=
     function simple(line) {
       const cmd = { env: [], words: [], io: [], line }, done = new Set();
       let again = true; // whether the next word may be an alias
@@ -614,7 +618,7 @@ ls -lht "$dest_dir" | head -n 6
         i++;
         if (set) {
           const v = { name: set[1], index: set[2]?.slice(1, -1), more: !!set[3], parts: again1(k.raw.slice(set[0].length), k.line), raw: k.raw };
-          if (is('(') && t[i].at === k.to && k.raw === set[0]) { i++; v.list = []; for (;;) { blank(); if (!t[i]) throw new More(')', k.line); if (is(')')) break; if (t[i].op) oops(); v.list.push(t[i++].parts); } i++; }
+          if (is('(') && t[i].at === k.to && k.raw === set[0]) v.list = inside1(k);
           cmd.env.push(v);
           continue;
         }
@@ -625,6 +629,8 @@ ls -lht "$dest_dir" | head -n 6
           again = /\s$/.test(text) ? 3 : 2; // a second one only if this ends in a space
           continue;
         }
+        // declare -a l=(1 2), and the same after local, export and readonly
+        if (DECLARES.test(cmd.words[0]?.raw) && /^[A-Za-z_]\w*\+?=$/.test(k.raw) && is('(') && t[i].at === k.to) { const l = inside1(k); cmd.words.push(Object.assign([...k.parts], { list: l, raw: `${k.raw}(${l.map((w) => w.raw).join(' ')})` })); continue; }
         cmd.words.push(k.parts);
         again = again === 3;
       }
@@ -677,7 +683,7 @@ ls -lht "$dest_dir" | head -n 6
     if (n < 0) throw new Wrong(`${name}[${at}]: bad array subscript`);
     l[n] = v;
   }
-  const full = (l) => l.filter(() => true); // without the holes
+  const full = (l) => l.filter(() => true), hollow = new WeakSet(); // without the holes. hollow: lists that were only declared
   const unset = (name, fatal = true) => { if (sh.on.u) throw new Bad(`${/^\d/.test(name) ? `$${name}` : name}: unbound variable`, fatal); };
   async function valueOf(p, s, io) {
     if (p.k === '(') return (await output(p.list, s, io)).replace(/\n+$/, '').replace(/\0/g, '');
@@ -687,7 +693,7 @@ ls -lht "$dest_dir" | head -n 6
     if (!name) throw new Bad(`\${${p.v}}: bad substitution`);
     if (name === '@' || name === '*' || index === '@' || index === '*') { // all the arguments, or a whole list: one after the other, or in one piece
       let l = name === '@' || name === '*' ? sh.args.slice(1) : sh.lists.get(name) || (sh.vars.has(name) ? [sh.vars.get(name)] : []);
-      if (count === '#') { if (index && !sh.lists.has(name) && !sh.vars.has(name)) unset(name, false); return String(full(l).length); }
+      if (count === '#') { if (index && (sh.lists.has(name) ? !l.length && hollow.has(l) : !sh.vars.has(name))) unset(name, false); return String(full(l).length); }
       if (count === '!' && index) return p.q && index === '*' ? Object.keys(l).join(' ') : { all: Object.keys(l) };
       const [, from, , many] = rest.match(/^:([^:]*)(:([\s\S]*))?$/) || [];
       if (from != null) { const a = Number(sum(from)), whole = /[@*]/.test(name) ? [sh.args[0], ...l] : l, b = a < 0 ? whole.length + a : a; l = Object.entries(whole).filter(([i]) => +i >= b).map(([, v]) => v).slice(0, many == null ? undefined : Number(sum(many))); } else if (rest) l = await Promise.all(full(l).map((v) => changed(v, rest, s, io)));
@@ -698,7 +704,7 @@ ls -lht "$dest_dir" | head -n 6
     }
     let v = index != null ? (sh.lists.get(name) || [sh.vars.get(name)]).at(Number(sum((await expand(document(index), s, io, true)).join('')))) : valued(name);
     if (count === '!') v = /^\w+$/.test(v || '') ? valued(v) : undefined;
-    if (count === '#') { if (v == null) unset(name); return String([...(v || '')].length); }
+    if (count === '#') { if (v == null && (index == null || !(sh.lists.has(name) || sh.vars.has(name)))) unset(index == null ? name : `${name}[${index}]`); return String([...(v || '')].length); }
     const op = rest.match(/^:?[-+=?]/)?.[0], other = rest.slice(op?.length);
     if (op) {
       const none = v == null || (op[0] === ':' && v === '');
@@ -824,7 +830,10 @@ ls -lht "$dest_dir" | head -n 6
       if ((m = rest.match(/^[A-Za-z_]\w*(\[[^\]]*\])?/))) {
         tok = 'name'; [name] = m; i += m[0].length;
         const ahead = i + text.slice(i).match(/^(\s*[A-Za-z_]\w*(\[[^\]]*\])?)*\s*/)[0].length; // bash looks at the next one already, and past a name at the one after it
-        if (ahead < text.length && !/\d/.test(text[ahead]) && !OPER.test(text.slice(ahead))) { from = ahead; odd(': invalid arithmetic operator'); }
+        const digits = text.slice(ahead).match(/^\d[\w#@]*/)?.[0], here = from;
+        from = ahead;
+        if (digits) number(digits, text.slice(0, ahead + digits.length)); else if (ahead < text.length && !OPER.test(text.slice(ahead))) odd(': invalid arithmetic operator');
+        from = here;
         return;
       }
       if ((m = rest.match(/^\d[\w#@]*/))) { tok = 'number'; i += m[0].length; num = number(m[0], text.slice(0, i)); return; }
@@ -990,6 +999,7 @@ ls -lht "$dest_dir" | head -n 6
      ------------------------------------------------------------------ */
   const SIGNALS = 'HUP INT QUIT ILL TRAP ABRT BUS FPE KILL USR1 SEGV USR2 PIPE ALRM TERM STKFLT CHLD CONT STOP TSTP TTIN TTOU URG XCPU XFSZ VTALRM PROF WINCH IO PWR SYS'.split(' '), SIG = Object.fromEntries(SIGNALS.map((n, i) => [n, i + 1]));
   const FELL = { HUP: 'Hangup', INT: 'Interrupt', QUIT: 'Quit', ILL: 'Illegal instruction', TRAP: 'Trace/breakpoint trap', ABRT: 'Aborted', BUS: 'Bus error', FPE: 'Floating point exception', KILL: 'Killed', USR1: 'User defined signal 1', SEGV: 'Segmentation fault', USR2: 'User defined signal 2', PIPE: 'Broken pipe', ALRM: 'Alarm clock', TERM: 'Terminated', STKFLT: 'Stack fault', XCPU: 'CPU time limit exceeded', XFSZ: 'File size limit exceeded', VTALRM: 'Virtual timer expired', PROF: 'Profiling timer expired', IO: 'I/O possible', PWR: 'Power failure', SYS: 'Bad system call' };
+  const core = (sig) => (/^(QUIT|ILL|TRAP|ABRT|BUS|FPE|SEGV)$/.test(sig) ? '(core dumped) ' : ''); // these leave a picture of the memory behind
   class Killed extends Error { constructor(who, sig) { super(); this.who = who; this.sig = sig; this.exit = 128 + SIG[sig]; } } // a signal ended this process
   class Into extends Error { constructor(open) { super(); this.open = open; } } // a program that is another shell to type in
   const procs = new Map(), tasks = new Set(), later = (what) => { setTimeout(what); }; // procs: what ps lists, by number
@@ -1043,14 +1053,16 @@ ls -lht "$dest_dir" | head -n 6
     const by = inner(task);
     if (by.lone || last) { Object.assign(by, { args, lone: false }); return what(by); }
     const p = begun(args);
-    let code;
+    let code, on = null;
     task.frames.push(p);
     try { code = await what(p); } catch (e) {
       if (!(e instanceof Killed) || e.who !== p) throw e;
-      if (err && !/^(INT|PIPE)$/.test(e.sig)) err.write(`${e.sig === 'TERM' ? '' : `${me()}: ${p.pid} `}${FELL[e.sig].padEnd(27)}${sh.now ? written([{ cmds: [sh.now] }]) : args.join(' ')}\n`);
+      if (by.passes) on = e.sig; // sudo ends by the same signal
+      else if (err && !sh.hush && !/^(INT|PIPE)$/.test(e.sig)) err.write(`${e.sig === 'TERM' ? '' : `${me()}: ${p.pid} `}${FELL[e.sig].padEnd(27)}${core(e.sig)}${sh.now ? written([{ cmds: [sh.now] }]) : args.join(' ')}\n`);
       code = e.exit;
     } finally { left1(p); }
     fallen();
+    if (on) throw new Killed(by, on);
     return code;
   }
 
@@ -1213,7 +1225,7 @@ ls -lht "$dest_dir" | head -n 6
     dropJob(job);
     if (job.into) return job.into(io);
     if (job.sig === 'INT') throw new Killed(sh.me, 'INT'); // then the rest of the line is off too
-    if (job.sig && job.sig !== 'PIPE') io.err.write(`${job.state.padEnd(27)}${job.text}\n`);
+    if (job.sig && job.sig !== 'PIPE') io.err.write(`${job.state.padEnd(27)}${core(job.sig)}${job.text}\n`);
     tell(io);
     return job.code;
   }
@@ -1232,11 +1244,11 @@ ls -lht "$dest_dir" | head -n 6
   function dropJob(job) { sh.jobs = sh.jobs.filter((j) => j !== job); if (sh.plus === job || sh.minus === job) chooseAgain(sh); }
   const control = () => sh.typing && !sh.copy; // whether this is the shell you type in, itself
   const where = (path) => { const home = sh.vars.get('HOME'); return path === home || path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path; };
-  const row = (job, pid = '', text = job.text) => `[${job.n}]${sh.plus === job ? '+' : sh.minus === job ? '-' : ' '} ${pid} ${job.state.padEnd(27)}${text}${isRunning(job) && text === job.text ? ' &' : ''}${job.cwd === sh.cwd ? '' : `  (wd: ${where(job.cwd)})`}\n`;
+  const row = (job, pid = '', text = job.text) => `[${job.n}]${sh.plus === job ? '+' : sh.minus === job ? '-' : ' '} ${pid} ${job.state.padEnd(27)}${core(job.sig)}${text}${isRunning(job) && text === job.text ? ' &' : ''}${job.cwd === sh.cwd ? '' : `  (wd: ${where(job.cwd)})`}\n`;
   function say(io, job, first = '') { io.err.write(`${first}${row(job)}${job.cwd === sh.cwd ? '' : `(wd now: ${where(sh.cwd)})\n`}`); job.told = true; }
   function tell(io) { // before the next prompt: what became of the jobs
     if (sh.copy) return;
-    for (const j of sh.jobs) if (!j.told && !isRunning(j)) { if (sh.typing) say(io, j, isStopped(j) ? '\n' : ''); else if (j.sig && !/^(INT|PIPE|TERM)$/.test(j.sig)) io.err.write(`${me()}: ${j.procs[0].pid} ${j.state.padEnd(27)}${j.text}\n`); else if (!j.sig && !sh.on.c) continue; j.told = true; } // in a script they stay on the list until jobs or wait has seen them
+    for (const j of sh.jobs) if (!j.told && !isRunning(j)) { if (sh.typing) say(io, j, isStopped(j) ? '\n' : ''); else if (j.sig && !/^(INT|PIPE|TERM)$/.test(j.sig)) io.err.write(`${me()}: ${j.procs[0].pid} ${j.state.padEnd(27)}${core(j.sig)}${j.text}\n`); else if (!j.sig && !sh.on.c) continue; j.told = true; } // in a script they stay on the list until jobs or wait has seen them
     const over = sh.jobs.filter((j) => j.told && !isRunning(j) && !isStopped(j));
     if (over.length) { sh.jobs = sh.jobs.filter((j) => !over.includes(j)); if (over.includes(sh.plus) || over.includes(sh.minus)) chooseAgain(sh); }
   }
@@ -1248,7 +1260,7 @@ ls -lht "$dest_dir" | head -n 6
 
   async function output(list, s, io) {
     const to = pipe(), line = sh.line;
-    sh.sub = await inCopy(() => as(begun(sh.me.args), () => { sh.deep++; delete sh.on.e; return runList(list, { in: io.in, out: to, err: io.err, last: 1 }).catch(left); }));
+    sh.sub = await inCopy(() => as(begun(sh.me.args), () => { sh.deep++; sh.hush = true; delete sh.on.e; return runList(list, { in: io.in, out: to, err: io.err, last: 1 }).catch(left); })); // hush: it doesn't say what was killed in it
     Object.assign(sh, { line, code: sh.sub });
     return to.text;
   }
@@ -1321,6 +1333,14 @@ ls -lht "$dest_dir" | head -n 6
     }
     return fd;
   }
+  async function listed(words, v, io) { // the words of name=( … ), after what is in it already. [3]=x has a place of its own
+    let to = v.length;
+    for (const w of words) {
+      const at = w[0]?.k === 't' && !w[0].q && w[0].v.match(/^\[([^\]]+)\]=/);
+      if (at) { to = Number(sum((await expand(document(at[1]), sh, io, true)).join(''))); v[to++] = (await expand([{ ...w[0], v: w[0].v.slice(at[0].length) }, ...w.slice(1)], sh, io, true)).join(''); } else for (const x of await expand(w, sh, io)) v[to++] = x;
+    }
+    return v;
+  }
   async function runOne(cmd, io) {
     if (cmd.line) sh.line = cmd.line;
     await breathe();
@@ -1332,6 +1352,14 @@ ls -lht "$dest_dir" | head -n 6
       sh.sub = 0;
       // export a=$b is like a=$b: the value stays in one piece
       for (const w of cmd.words) {
+        if (w.list) { // before the command itself, and one after the other: the next one may use it
+          const [, name, more] = w[0].v.match(/^(\w+)(\+?)=$/), mine = !/^(export|readonly)$/.test(argv[0]) && !argv.some((a) => /^-\w*g/.test(a)) && sh.locals[sh.locals.length - 1], v = await listed(w.list, [], io);
+          argv.push(name);
+          if (mine && !mine.has(name)) { mine.set(name, back(name)); sh.vars.delete(name); sh.lists.delete(name); }
+          trace(io, `${name}${more}=(${v.map((x) => `'${x.replace(/'/g, "'\\''")}'`).join(' ')})`);
+          assign(name, more ? (sh.lists.get(name) || (sh.vars.has(name) ? [sh.vars.get(name)] : [])).concat(v) : v);
+          continue;
+        }
         const [set] = (/^(export|alias|local|declare|typeset|readonly)$/.test(argv[0] || '') && !w[0].q && w[0].v.match(/^\w+\+?=/)) || [];
         if (set) argv.push(set + (await expand([{ ...w[0], v: w[0].v.slice(set.length) }, ...w.slice(1)], sh, io, true)).join('')); else argv.push(...await expand(w, sh, io));
       }
@@ -1340,7 +1368,8 @@ ls -lht "$dest_dir" | head -n 6
         const at = e.index == null ? undefined : Number(sum((await expand(document(e.index), sh, io, true)).join('')));
         const now = e.list ? '' : (await expand(e.parts, sh, io, true)).join('');
         let v;
-        if (e.list) { v = e.more ? (sh.lists.get(e.name) || (sh.vars.has(e.name) ? [sh.vars.get(e.name)] : [])).slice() : []; for (const w of e.list) v.push(...await expand(w, sh, io)); } else v = (e.more ? (at == null ? valued(e.name) : sh.lists.get(e.name)?.at(at)) ?? '' : '') + now;
+        if (e.list && !sh.lists.has(e.name) && !sh.fixed.has(e.name)) assign(e.name, sh.vars.has(e.name) ? [sh.vars.get(e.name)] : []); // it's a list already while its own words are worked out
+        if (e.list) v = await listed(e.list, e.more ? sh.lists.get(e.name).slice() : [], io); else v = (e.more ? (at == null ? valued(e.name) : sh.lists.get(e.name)?.at(at)) ?? '' : '') + now;
         env.push([e.name, v, at]);
         if (!argv.length) { trace(io, e.list ? `${e.raw}(${e.list.map((w) => w.raw).filter(Boolean).join(' ')})` : `${e.name}${e.index == null ? '' : `[${e.index}]`}${e.more ? '+' : ''}=${now === '' ? '' : quoted(now)}`); assign(e.name, v, at); }
       }
@@ -1382,7 +1411,7 @@ ls -lht "$dest_dir" | head -n 6
     }
     switch (cmd.kind) {
       case 'sub': {
-        const go = () => { Object.assign(sh, { loops: 0, jobs: [], plus: null, minus: null, lent: false }); return runList(cmd.list, { ...io, last: 2 }).catch(left); };
+        const go = () => { Object.assign(sh, { loops: 0, jobs: [], plus: null, minus: null, lent: false, hush: false }); return runList(cmd.list, { ...io, last: 2 }).catch(left); };
         if (io.last) return inCopy(() => { sh.me.sh = sh; return go(); });
         return control() ? inFront([{ cmds: [cmd] }], [[sh.me.args, false]], io, ([p]) => as(p, go)) : inCopy(() => as(begun(sh.me.args), go));
       }
@@ -1484,7 +1513,7 @@ ls -lht "$dest_dir" | head -n 6
       } else {
         const hit = lookUp(name);
         if (!hit) {
-          own.err.write(LATE.has(name) ? notYet(name) : `${me()}: ${name}: command not found\n`);
+          own.err.write(hint(name, args) || `${me()}: ${name}: command not found\n`);
           return 127;
         }
         ({ path, node: n } = hit);
@@ -1527,7 +1556,7 @@ ls -lht "$dest_dir" | head -n 6
   async function script(text, args, io, opts = '', how = {}) {
     return inCopy(async () => {
       const p = inner(task);
-      Object.assign(sh, fresh1(), { args, name: args[0], typing: false, copy: false, lent: false, me: p, pid: p.pid });
+      Object.assign(sh, fresh1(), { args, name: args[0], typing: false, copy: false, lent: false, hush: false, me: p, pid: p.pid });
       p.sh = sh;
       for (const n of [...sh.vars.keys()]) if (!exported.has(n)) sh.vars.delete(n);
       for (const c of opts.replace(/^-/, '')) sh.on[c] = true;
@@ -1690,7 +1719,7 @@ ls -lht "$dest_dir" | head -n 6
       for (; /^[-+]\w/.test(rest[0] || ''); rest.shift()) for (const c of rest[0].slice(1)) if (rest[0][0] === '-') o.add(c); else if (c === 'x') o.add('X');
       if (o.has('A')) { io.err('-A: lists with names are not in this practice shell'); return 2; }
       if (o.has('f') || o.has('F')) { for (const n of rest.length ? rest : [...sh.funcs.keys()].sort()) if (!sh.funcs.has(n)) io.code = 1; else io.out(o.has('F') ? (rest.length ? `${n}\n` : `declare -f ${n}\n`) : told(n)); return io.code; }
-      const tell = (n) => { const l = sh.lists.get(n), flags = (l ? 'a' : '') + (sh.fixed.has(n) ? 'r' : '') + (exported.has(n) ? 'x' : ''), double = (v) => `"${v.replace(/["\\$`]/g, '\\$&')}"`; io.line(`declare -${flags || '-'} ${n}${l ? `=(${l.map((v, i) => `[${i}]=${double(v)}`).filter(() => true).join(' ')})` : sh.vars.has(n) ? `=${double(sh.vars.get(n))}` : ''}`); };
+      const tell = (n) => { const l = sh.lists.get(n), flags = (l ? 'a' : '') + (sh.fixed.has(n) ? 'r' : '') + (exported.has(n) ? 'x' : ''), double = (v) => `"${v.replace(/["\\$`]/g, '\\$&')}"`; io.line(`declare -${flags || '-'} ${n}${l && !l.length && hollow.has(l) ? '' : l ? `=(${l.map((v, i) => `[${i}]=${double(v)}`).filter(() => true).join(' ')})` : sh.vars.has(n) ? `=${double(sh.vars.get(n))}` : ''}`); };
       if (!rest.length) { [...new Set([...sh.vars.keys(), ...sh.lists.keys(), ...exported])].filter((n) => (!o.has('x') || exported.has(n)) && (!o.has('r') || sh.fixed.has(n))).sort().forEach(tell); return 0; }
       for (const a of rest) {
         const [, name, more, , v] = a.match(/^([A-Za-z_]\w*)(\+?)(=([\s\S]*))?$/) || [];
@@ -1699,7 +1728,7 @@ ls -lht "$dest_dir" | head -n 6
         const mine = !o.has('g') && sh.locals[sh.locals.length - 1];
         if (mine && !/^(export|readonly)$/.test(io.name) && !mine.has(name)) { mine.set(name, back(name)); sh.vars.delete(name); sh.lists.delete(name); }
         if (sh.fixed.has(name) && v != null) { io.fds.err.write(`${me()}: ${/^(local|declare|typeset)$/.test(io.name) ? `${io.name}: ` : ''}${name}: readonly variable\n`); io.code = 1; continue; }
-        if (v != null) assign(name, o.has('i') ? String(sum(v)) : (more ? valued(name) ?? '' : '') + v); else if (o.has('a')) assign(name, sh.lists.get(name) || []);
+        if (v != null) assign(name, o.has('i') ? String(sum(v)) : (more ? valued(name) ?? '' : '') + v); else if (o.has('a') && !sh.lists.has(name)) { const l = sh.vars.has(name) ? [sh.vars.get(name)] : []; hollow.add(l); assign(name, l); }
         if (o.has('x')) exported.add(name);
         if (o.has('X') || o.has('n')) exported.delete(name);
         if (o.has('r')) sh.fixed.add(name);
@@ -2234,6 +2263,7 @@ ls -lht "$dest_dir" | head -n 6
     const d = n.data || '';
     if (!can(n, 4)) return 'regular file, no read permission';
     if (n.prog) return 'ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 4.4.0, stripped';
+    if (n.pack) return n.pack.kind === 'deb' ? 'Debian binary package (format 2.0), with control.tar.xz, data compression xz' : 'Zstandard compressed data (v0.8+), Dictionary ID: None';
     if (n.zip) return 'Zip archive data, made by v3.0 UNIX, extract using at least v1.0, compression method=store';
     if (n.gz) return `gzip compressed data, was "${n.gz.was}", last modified: ${new Date(n.gz.at).toUTCString().replace(/^(\w+), 0?(\d+) (\w+) (\d+) (\S+).*/, (all, w, d, m, y, t) => `${w} ${m} ${d.padStart(2)} ${t} ${y}`)}, from Unix, original size modulo 2^32 ${sizeOf(n.gz)}`;
     if (n.tar && n.xz) return 'XZ compressed data, checksum CRC64';
@@ -2305,7 +2335,7 @@ ls -lht "$dest_dir" | head -n 6
     for (const f of rest) attempt(io, `failed to remove ${q(f)}`, () => { if (/(^|\/)\.$/.test(f)) { get(f); fail('EINVAL'); } const w = walk(f, false); if (!w.node) fail('ENOENT'); if (w.node.type !== 'd') fail('ENOTDIR'); if (w.node.kids.size) fail('ENOTEMPTY'); if (o.v) io.line(`rmdir: removing directory, ${q(f)}`); drop(w.dir, w.name); });
   }
   const within = (a, b) => a === b || (a.type === 'd' && [...a.kids.values()].some((k) => within(k, b)));
-  const CONTENT = ['data', 'size', 'prog', 'gz', 'tar', 'zip', 'plain'];
+  const CONTENT = ['data', 'size', 'prog', 'gz', 'tar', 'zip', 'plain', 'pack'];
   const fill = (to, from) => { CONTENT.forEach((k) => { delete to[k]; if (from[k] !== undefined) to[k] = from[k]; }); touchNode(to); };
   // -b and --backup: what would be overwritten moves aside, to name~ or, numbered, to name.~1~
   function backups(io, o) {
@@ -3188,7 +3218,8 @@ ls -lht "$dest_dir" | head -n 6
     sh.vars.set('USER', owner(uid)); sh.vars.set('LOGNAME', owner(uid)); sh.vars.set('HOME', home);
     sh.umask = 0o022;
     try {
-      if (args[0].includes('/') || lookUp(args[0]) || LATE.has(args[0])) return await start(args, io.fds, true);
+      inner(task).passes = true;
+      if (args[0].includes('/') || lookUp(args[0]) || hint(args[0])) return await start(args, io.fds, true);
       io.err(`${args[0]}: command not found`);
       return 1;
     } finally { session('closed'); sh.uid = was; sh.umask = umask; me1.forEach(([k, v]) => sh.vars.set(k, v)); }
@@ -3607,7 +3638,7 @@ ls -lht "$dest_dir" | head -n 6
 
   /* how nice they are, and living on without the terminal. These become the command they start */
   const become = (io, args, fds) => { inner(task).lone = true; return start(args, { ...io.fds, ...fds }, true); };
-  const there = (name) => (name.includes('/') ? seen(name) : lookUp(name)), missing = (io, name, say = '') => { io.fds.err.write(LATE.has(name) ? notYet(name) : `${io.name}: ${say}${{ setsid: name, nohup: q(name) }[io.name] || curly(name)}: ${SAY.ENOENT}\n`); return 127; };
+  const there = (name) => (name.includes('/') ? seen(name) : lookUp(name)), missing = (io, name, say = '') => { io.fds.err.write(hint(name) || `${io.name}: ${say}${{ setsid: name, nohup: q(name) }[io.name] || curly(name)}: ${SAY.ENOENT}\n`); return 127; };
   function nice(io) {
     const args = [...io.args], p = inner(task);
     let by = 10, given = false;
@@ -3950,8 +3981,9 @@ ls -lht "$dest_dir" | head -n 6
       if (args[0] === '-k') return PROGRAMS.apropos[0](io, args.slice(1));
       const name = args.filter((a) => !/^\d$/.test(a))[0];
       if (!name) { io.line('What manual page do you want?\nFor example, try \'man man\'.'); return 1; }
-      if (!PROGRAMS[name] && !BUILTINS[name]) { io.fds.err.write(`No manual entry for ${name}\n`); return 16; }
-      io.out(manual(name, true));
+      const page = BUILTINS[name] ? null : seen(`/usr/share/man/man1/${name}.1.gz`);
+      if (!page && !BUILTINS[name]) { io.fds.err.write(`No manual entry for ${name}\n`); return 16; }
+      io.out(page?.gz?.data || manual(name, true));
       return 0;
     }, 'an interface to the system reference manuals', '[-k] [section] page', 'k:search the short descriptions, as apropos does'],
     mkdir: [mkdir, 'make directories', '[OPTION]... DIRECTORY...', 'p:no error if existing, make parent directories as needed|v:print a message for each created directory|m:set file mode (as in chmod)'],
@@ -3965,7 +3997,7 @@ ls -lht "$dest_dir" | head -n 6
     pidof: [(io) => { const [o, rest] = io.opts('sx'), hits = [...procs.values()].filter((p) => rest.some((n) => comm(p) === base(n).slice(0, 15))).map((p) => p.pid).sort((a, b) => b - a); if (hits.length) io.line((o.s ? hits.slice(0, 1) : hits).join(' ')); return hits.length ? 0 : 1; }, 'find the process ID of a running program', '[-s] program...', 's:only one PID'],
     pkill: [pgrep, 'signal processes based on name', '[-signal] [options] pattern', 'e:display what is killed|f:use full process name to match|u:match by effective user|x:match exactly with the command name|n:select most recently started|P:match only child processes of the given parent'],
     printenv: [(io, list) => { if (!list.length) io.out(env()); for (const name of list) if (exported.has(name) && sh.vars.has(name)) io.line(sh.vars.get(name)); else io.code = 1; }, 'print all or part of environment', '[VARIABLE]...'],
-    apropos: [(io, args) => { io.need(args, 1, 'apropos what?'); const words = args.join(' ').toLowerCase().split(/\s+/), hits = Object.entries(PROGRAMS).filter(([n, p]) => !p[4] && words.some((w) => n.includes(w) || p[1].toLowerCase().includes(w))); if (!hits.length) { io.fds.err.write(`${args.join(' ')}: nothing appropriate.\n`); return 16; } hits.sort((a, b) => words.filter((w) => b[1][1].includes(w)).length - words.filter((w) => a[1][1].includes(w)).length).forEach(([n, p]) => io.line(`${`${n} (1)`.padEnd(20)} - ${p[1]}`)); return 0; }, 'search the manual page names and descriptions', 'keyword...'],
+    apropos: [(io, args) => { io.need(args, 1, 'apropos what?'); const words = args.join(' ').toLowerCase().split(/\s+/), hits = Object.entries(PROGRAMS).filter(([n, p]) => !p[4] && lookUp(n) && words.some((w) => n.includes(w) || p[1].toLowerCase().includes(w))); if (!hits.length) { io.fds.err.write(`${args.join(' ')}: nothing appropriate.\n`); return 16; } hits.sort((a, b) => words.filter((w) => b[1][1].includes(w)).length - words.filter((w) => a[1][1].includes(w)).length).forEach(([n, p]) => io.line(`${`${n} (1)`.padEnd(20)} - ${p[1]}`)); return 0; }, 'search the manual page names and descriptions', 'keyword...'],
     ps: [ps, 'report a snapshot of the current processes', '[options]', 'e:all processes. Without options, only yours in this terminal|f:full-format listing|l:long format|p:select by process ID|C:select by command name|u:select by effective user|o:choose the columns: pid,ppid,user,ni,stat,%cpu,%mem,rss,etime,time,comm,args|a:without the dash, a u x are options of their own: ps aux shows every process, with its owner, memory and state. ps auxf draws the tree, and --sort=-%mem sorts them'],
     pstree: [pstree, 'display a tree of processes', '[-np] [pid | user]', 'p:show PIDs|n:sort output by PID'],
     readlink: [(io) => { const [o, rest] = io.opts('f', {}); io.need(rest); for (const f of rest) { try { const n = o.f ? null : get(f, false); if (n && n.type !== 'l') { io.code = 1; continue; } io.line(o.f ? absolute(f) : n.to); } catch { io.code = 1; } } }, 'print resolved symbolic links or canonical file names', '[OPTION]... FILE...', 'f:follow every symlink in every component of the name'],
@@ -3981,7 +4013,7 @@ ls -lht "$dest_dir" | head -n 6
     sort: [sort, 'sort lines of text files', '[OPTION]... [FILE]...', 'r:reverse the result of comparisons|n:compare according to string numerical value|h:compare human readable numbers (e.g., 2K 1G)|u:output only the first of lines with equal keys|k:sort via a key: the number of the field|t:use this instead of blanks between the fields'],
     stat: [stat, 'display file or file system status', 'FILE...'],
     sudo: [sudo, 'execute a command as another user', '[-u user] command [arg ...]', 'u:run the command as this user instead of root|i:start a shell as root. exit leaves it'],
-    systemctl: [systemctl, 'control the systemd system and service manager', 'COMMAND [UNIT...]', 'status:is it running? With its last lines in the journal|start:start it now. stop, restart and reload too, all of them with sudo|enable:start it at every boot from now on. disable takes that back, and with --now it starts or stops too|is-enabled:whether it starts at boot. is-active, whether it runs|cat:show the file that describes it|daemon-reload:read these files again, after you changed one|list-units:all that runs. --type=service, --state=failed|list-unit-files:all there are'],
+    systemctl: [systemctl, 'control the systemd system and service manager', 'COMMAND [UNIT...]', ' status:is it running? With its last lines in the journal| start:start it now. stop, restart and reload too, all of them with sudo| enable:start it at every boot from now on. disable takes that back, and with --now it starts or stops too| is-enabled:whether it starts at boot. is-active, whether it runs| cat:show the file that describes it| daemon-reload:read these files again, after you changed one| list-units:all that runs. --type=service, --state=failed| list-unit-files:all there are'],
     tac: [async (io) => { for await (const [, text] of io.texts(io.args)) io.out((text.match(/[^\n]*\n|[^\n]+$/g) || []).reverse().join('')); }, 'concatenate and print files in reverse', '[FILE]...'],
     tail: [headTail, 'output the last part of files', '[OPTION]... [FILE]...', 'n:output the last N lines, instead of the last 10|f:output appended data as the file grows: Ctrl+C stops it|c:output the last N bytes'],
     tar: [tar, 'an archiving utility', '[OPTION]... -f ARCHIVE [FILE]...', 'c:create a new archive|x:extract files from an archive|t:list the contents of an archive|f:use this archive file|v:verbosely list files processed|z:filter the archive through gzip|C:change to this directory first'],
@@ -3998,7 +4030,7 @@ ls -lht "$dest_dir" | head -n 6
     uptime: [uptime, 'tell how long the system has been running', '[-p] [-s]', 'p:show uptime in pretty format|s:system up since'],
     vmstat: [vmstat, 'report virtual memory statistics', '[delay [count]]'],
     wc: [wc, 'print newline, word, and byte counts for each file', '[OPTION]... [FILE]...', 'l:print the newline counts|w:print the word counts|c:print the byte counts|m:print the character counts'],
-    whatis: [(io, args) => { io.need(args, 1, 'whatis what?'); for (const a of args) if (PROGRAMS[a]) io.line(`${`${a} (1)`.padEnd(20)} - ${PROGRAMS[a][1]}`); else { io.fds.err.write(`${a}: nothing appropriate.\n`); io.code = 16; } }, 'display one-line manual page descriptions', 'name...'],
+    whatis: [(io, args) => { io.need(args, 1, 'whatis what?'); for (const a of args) if (PROGRAMS[a] && lookUp(a)) io.line(`${`${a} (1)`.padEnd(20)} - ${PROGRAMS[a][1]}`); else { io.fds.err.write(`${a}: nothing appropriate.\n`); io.code = 16; } }, 'display one-line manual page descriptions', 'name...'],
     whereis: [(io, args) => args.forEach((a) => { const hit = lookUp(a); io.line(`${a}:${hit ? ` /usr/bin/${a} /usr/share/man/man1/${a}.1.gz` : ''}`); }), 'locate the binary, source, and manual page files for a command', 'name...'],
     which: [(io, args) => { for (const a of args) { const hit = lookUp(a); if (hit) io.line(hit.path); else { io.fds.err.write(`which: no ${a} in (${sh.vars.get('PATH')})\n`); io.code = 1; } } }, 'shows the full path of commands', 'programname...'],
     who: [(io) => { const d = new Date(BOOT + 41e3); io.line(`mark     tty1         ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`); }, 'show who is logged on', ''],
@@ -4015,19 +4047,25 @@ ls -lht "$dest_dir" | head -n 6
     io.fds.err.write(had ? 'firefox: it is running already, only without a window you could see\n' : 'firefox: it runs, only without a window you could see\n');
     if (!had) for (Object.assign(p, { share: 0.02, many: true }); ;) await nap(36e5);
   }, 'a web browser', '[URL]', '', true];
-  for (const name of ['vim', 'vi', 'nvim', 'emacs', 'micro']) PROGRAMS[name] = [(io) => { io.fds.err.write(`${name}: not in this practice shell. mste opens a file here, and so does nano: mste ${io.args.find((a) => !/^[-+]/.test(a)) || 'notes.txt'}\n`); return 1; }, 'a text editor', '[FILE]', '', true];
-  // from chapters 08 and 09, and what else a real computer would have
-  const LATE = new Set('htop service apt apt-get dpkg dnf rpm pacman yay flatpak snap ip ping ss dig host nslookup curl wget ssh scp sftp rsync ssh-keygen ssh-copy-id ufw firewall-cmd traceroute git make python python3 perl node npm gcc shellcheck zsh crontab mount umount passwd su adduser useradd usermod visudo locale tldr info watch reboot shutdown poweroff getopts mapfile readarray shopt times ulimit complete bind dirs pushd popd tmux screen lsof strace'.split(' '));
-  const notYet = (name) => (name === 'htop' ? 'htop: not installed. top is, and shows the same\n' : `${name}: not in this practice shell, which has chapters 01 to 07 and 10\n`);
+  // what else a real computer may have. The parts put in front of this what they know better
+  const LATE = new Set('service dnf rpm zypper yay paru flatpak snap ip ping ss dig host nslookup curl wget ssh scp sftp rsync ssh-keygen ssh-copy-id ufw firewall-cmd traceroute mtr python python3 pip npm crontab mount umount passwd su adduser useradd usermod visudo locale tldr info watch reboot shutdown poweroff getopts mapfile readarray shopt times ulimit complete bind dirs pushd popd screen'.split(' '));
+  const HINTS = [(name) => (/^(dnf|rpm|zypper|yay|paru|flatpak|snap)$/.test(name) ? `${name}: not on this machine. It has apt and pacman\n` : LATE.has(name) && `${name}: not in this practice shell, which has chapters 01 to 08 and 10\n`)], hint = (name, args) => HINTS.map((h) => h(name, args)).find(Boolean);
   function manual(name, page) {
-    const p = PROGRAMS[name], how = p ? p[2] : '', opts = (p?.[3] || '').split('|').filter(Boolean).map((l) => { const at = l.indexOf(':'); return [`-${l.slice(0, at)}`, l.slice(at + 1)]; }), w = Math.max(6, ...opts.map(([k]) => k.length + 2));
+    const p = PROGRAMS[name], how = p ? p[2] : '', opts = (p?.[3] || '').split('|').filter(Boolean).map((l) => { const at = l.indexOf(':'); return [l[0] === ' ' ? l.slice(1, at) : `-${l.slice(0, at)}`, l.slice(at + 1)]; }), w = Math.max(6, ...opts.map(([k]) => k.length + 2));
     if (!p) return `${name} is a builtin of the shell${page ? '. In a real one, help says more about it' : ''}\n`;
     const list = opts.map(([k, v]) => `       ${k.padEnd(w)} ${v}\n`).join('');
     return page ? `${`${name.toUpperCase()}(1)`.padEnd(20)}User Commands\n\nNAME\n       ${name} - ${p[1]}\n\nSYNOPSIS\n       ${name} ${how}\n${list ? `\nOPTIONS (the ones this practice shell knows)\n${list}` : ''}` : `Usage: ${name} ${how}\n${p[1][0].toUpperCase()}${p[1].slice(1)}.\n${list ? `\n${list}` : ''}`;
   }
   // each is a file in /usr/bin, as in a real one: take away its x and it won't run
-  const HOLD = disk.kids.get('usr').kids.get('bin').kids;
-  Object.keys(PROGRAMS).sort().forEach((name) => { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 99991; HOLD.set(name, node('-', { data: ELF, prog: name, size: name === 'ls' ? 142312 : 30000 + h }, { ...root, mode: name === 'sudo' ? 0o4755 : 0o755 })); });
+  const program = (name, size) => { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 99991; return node('-', { data: ELF, prog: name, size: size || (name === 'ls' ? 142312 : 30000 + h) }, { ...root, mode: name === 'sudo' ? 0o4755 : 0o755 }); };
+  Object.keys(PROGRAMS).sort().forEach((name) => disk.kids.get('usr').kids.get('bin').kids.set(name, program(name)));
+
+  // chapters 08 and 09 are in files of their own. They get what they need of all this, and may add to it
+  const parts = (window.practiceShell.parts || []).map((part) => part({
+    get host() { return host; }, get sh() { return sh; }, get task() { return task; }, pid: () => inner(task).pid,
+    at: (path) => { try { return get(path); } catch (e) { if (!(e instanceof Fail)) throw e; return null; } }, absolute, real: (path) => { try { return walk(path).node && absolute(path); } catch { return null; } }, save: (name, more) => { const w = walk(name); return put(w.dir, w.name, fresh('-', more, 0o666)); },
+    clock, born, DAY, BOOT, HOST, KERNEL, RAM, SWAP, node, file, link, root, ELF, disk, seen, PROGRAMS, HINTS, program, manual, owner, idOf, procs, comm, doing, weigh, spent, ram, memory, loads, since1, ours, send, signal, SIGNALS, kin, tick, away, nap, typed, isFront, stopJob, lookUp, logged, Usage, Fail, Killed, p2, MONTHS, WEEK,
+  }));
   updatedb();
   wake();
 
@@ -4105,6 +4143,7 @@ ls -lht "$dest_dir" | head -n 6
 
   const ahead = () => main.jobs.find((j) => j.front);
   return {
+    ...Object.assign({}, ...parts),
     run, log, history, complete: asTop(complete), prompt: asTop(prompt), disk, More,
     get cwd() { return main.cwd; }, get code() { return main.code; }, get uid() { return main.uid; },
     get vars() { return main.vars; }, alias: OURS[2], HOME,

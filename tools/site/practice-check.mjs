@@ -18,7 +18,7 @@ import { join } from 'node:path';
 
 process.env.TZ = 'Europe/London';
 globalThis.window = globalThis;
-await import('../../demos/practice-shell.js');
+for (const part of ['shell', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 const only = process.argv.slice(2), from = readFileSync(only[0] === '--from' ? only.splice(0, 2)[1] : new URL('practice-cases.txt', import.meta.url), 'utf8'), cases = from.trim().split(/\n\s*\n/).map((c) => c.trim().replace(/^\.$/gm, '')).filter((c) => only.every((w) => c.includes(w)));
 const now = Date.now();
