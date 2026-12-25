@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://markart.dev/og/research-tiny-lm.jpg">
-  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "What do tiny language models actually learn?", "image": "https://markart.dev/og/research-tiny-lm.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-23", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
+  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "What do tiny language models actually learn?", "image": "https://markart.dev/og/research-tiny-lm.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-25", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -94,9 +94,9 @@
             blocks, width 128, 636,288 parameters), probed in December 2026.
             The model read 1,200 random 128-character windows of the
             project’s text corpus; each probe is one linear layer, trained on 80% of the
-            windows and scored on the rest. The net made of dust is this table: a column for
-            each layer and a ball for each question, bigger the further its probe got from
-            always guessing.
+            windows and scored on the rest. <span class="for-dust">The dust is the text of the demo below, with
+            the three blocks over the letter the model is reading. <span data-tap="Tap">Point at</span> a number,
+            and the letters rise by what that probe says of them.</span>
           </p>
           <div class="compare-table pb-table">
             <table>
@@ -113,16 +113,16 @@
           </div>
           <ul>
             <li data-dust="question-1 question-2">
-              <strong>What the current character is costs nothing.</strong> “Is this a space?”
-              and “is this a vowel?” are 100% from the embedding onwards. That only says the
+              <strong>What the current character is costs nothing.</strong> <span data-dust="question-1">“Is this a space?”</span>
+              and <span data-dust="question-2">“is this a vowel?”</span> are 100% from the embedding onwards. That only says the
               model knows which character it is looking at, so it is not evidence of anything
               learned.
             </li>
             <li data-dust="question-3 question-4">
-              <strong>What comes next is built up layer by layer.</strong> Whether the word is
+              <strong>What comes next is built up layer by layer.</strong> <span data-dust="question-3">Whether the word is
               about to end goes from 82.4% at the embedding (barely above the 81.7% you get by
-              always answering “no”) to 90.6% after the last block. Whether the next letter is
-              a vowel goes from 75.3% to 82.5%.
+              always answering “no”) to 90.6% after the last block.</span> <span data-dust="question-4">Whether the next letter is
+              a vowel goes from 75.3% to 82.5%.</span>
             </li>
             <li data-dust="question-5">
               <strong>It counts letters within a word.</strong> A straight line fitted to the
@@ -180,14 +180,14 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=36"></script>
-  <script src="/dust/dust.js?v=41"></script>
+  <script src="/dust/shapes.js?v=37"></script>
+  <script src="/dust/dust.js?v=42"></script>
   <script src="/desk.js?v=49"></script>
   <script src="/effects.js?v=22"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
-  <script src="/demos/entropy.js?v=7"></script>
-  <script src="/demos/shannon-model.js?v=6"></script>
-  <script src="/demos/probe.js?v=4"></script>
+  <script src="/demos/entropy.js?v=8"></script>
+  <script src="/demos/shannon-model.js?v=7"></script>
+  <script src="/demos/probe.js?v=5"></script>
 </body>
 </html>

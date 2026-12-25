@@ -56,7 +56,7 @@
     // One position through all blocks, given the keys and values of the
     // positions before it. cache[l] = { k, v } hold B rows of E each.
     const h = new Float32Array(E), q = new Float32Array(E), a = new Float32Array(E), o = new Float32Array(E), mid = new Float32Array(4 * E), att = new Float32Array(B), logits = new Float32Array(V);
-    function step(id, pos, cache, last = true, seen) { // last = false: only the positions after it need this one; seen: gets what is inside after the embedding and each block
+    function step(id, pos, cache, last = true, seen) { // last = false: only the positions after it need this one; seen: gets what is inside after the embedding and each block, and what the block's heads took from each position so far, one head after the other
       const x = new Float32Array(E);
       for (let i = 0; i < E; i++) x[i] = W['tok.weight'][id * E + i] + W['pos.weight'][pos * E + i];
       seen?.(x, 0);
@@ -68,6 +68,7 @@
         lin(h, iw, ib, E, E, k.subarray(pos * E, pos * E + E), E);
         lin(h, iw, ib, E, E, v.subarray(pos * E, pos * E + E), 2 * E);
         if (!last && l === L - 1) return; // they have its keys and values now
+        const heads = seen && new Float32Array(H * (pos + 1));
         for (let hd = 0; hd < H; hd++) {
           const d0 = hd * D; let mx = -Infinity;
           for (let t = 0; t <= pos; t++) {
@@ -76,6 +77,7 @@
             att[t] = s * scale; if (att[t] > mx) mx = att[t];
           }
           let z = 0; for (let t = 0; t <= pos; t++) { att[t] = Math.exp(att[t] - mx); z += att[t]; }
+          if (heads) for (let t = 0; t <= pos; t++) heads[hd * (pos + 1) + t] = att[t] / z;
           for (let i = 0; i < D; i++) {
             let s = 0; for (let t = 0; t <= pos; t++) s += att[t] * v[t * E + d0 + i];
             a[d0 + i] = s / z;
@@ -88,7 +90,7 @@
         for (let i = 0; i < 4 * E; i++) mid[i] = 0.5 * mid[i] * (1 + erf(mid[i] * Math.SQRT1_2)); // GELU
         lin(mid, W[p + 'mlp.2.weight'], W[p + 'mlp.2.bias'], E, 4 * E, o);
         for (let i = 0; i < E; i++) x[i] += o[i];
-        seen?.(x, l + 1);
+        seen?.(x, l + 1, heads);
       }
       return x;
     }

@@ -126,6 +126,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/drift.js         # the 404, made of sand
 ├── dust/devices.js       # the machines on /devices/, and what is on their screens
 ├── dust/scaling.js       # the plot of the four models, and what their weights add to it
+├── dust/letters.js       # the text on the two pages about the small language model: going down the funnel, and being read
 ├── dust/print.js         # a fingerprint with the breaks your browser gives it, and a crowd of them
 ├── dust/search.js        # the tree on P vs NP, and the light that goes through it
 ├── dust/gravity.js       # the galaxy on n-body, the bodies it turns into, and the stages of the prototype
@@ -307,6 +308,7 @@ What each commit added and removed is remembered in `tools/stats/lines-cache.jso
 | `demos/casts/*.json` | `tools/record/`: records a real terminal session |
 | `model.bin`, `model.json` in `research/shannon-entropy/` | `tools/research/export.py`, from the Shannon project's model |
 | `research/tiny-lm/probe.json` | `tools/research/probe.py` |
+| `research/tiny-lm/read.json`, and the numbers in `dust/letters.js` | `tools/research/read.mjs`: that model and those probes, on the text in the demos |
 
 `tools/research/scaling.py` trained the models for the scaling-laws page. The numbers from both experiments are in `tools/research/results/`.
 

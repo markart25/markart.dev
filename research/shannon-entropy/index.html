@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://markart.dev/og/research-shannon-entropy.jpg">
-  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "How compressible is English?", "image": "https://markart.dev/og/research-shannon-entropy.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-23", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
+  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "How compressible is English?", "image": "https://markart.dev/og/research-shannon-entropy.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-25", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -94,8 +94,8 @@
             measured three ways: as stored, by how often each byte appears, and by a
             model that predicts each byte from the few before it and learns as it reads.
             My real model was a neural network; this one is a counting table, so its
-            predictions are far weaker. The mechanism is the same: a character the model
-            expected costs almost nothing, and a surprising one costs a lot. <span class="for-dust">On a big
+            predictions are far weaker. The mechanism is the same: <span data-dust="cheap">a character the model
+            expected costs almost nothing</span>, and <span data-dust="dear">a surprising one costs a lot</span>. <span class="for-dust">On a big
             screen the funnel beside the page then narrows by as much as your text did.</span>
           </p>
           <figure class="demo" id="entropy-demo">
@@ -135,7 +135,7 @@
                 <li data-dust="stored"><b data-raw>–</b><span>as plain text, 8 bits a character</span></li>
                 <li data-dust="coded"><b data-out>–</b><span data-bpc></span></li>
                 <li data-dust="coded"><b data-saved>–</b><span data-than></span></li>
-                <li><b data-gzip>–</b><span>gzip, for comparison</span></li>
+                <li data-dust="gzip"><b data-gzip>–</b><span>gzip, for comparison</span></li>
               </ul>
               <p class="demo-note" data-hex hidden></p>
               <div class="demo-row" data-back hidden>
@@ -166,15 +166,15 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=36"></script>
-  <script src="/dust/dust.js?v=41"></script>
+  <script src="/dust/shapes.js?v=37"></script>
+  <script src="/dust/dust.js?v=42"></script>
   <script src="/desk.js?v=49"></script>
   <script src="/effects.js?v=22"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
-  <script src="/demos/entropy.js?v=7"></script>
+  <script src="/demos/entropy.js?v=8"></script>
   <script src="/demos/share.js?v=6"></script>
-  <script src="/demos/shannon-model.js?v=6"></script>
-  <script src="/demos/shannon-run.js?v=9"></script>
+  <script src="/demos/shannon-model.js?v=7"></script>
+  <script src="/demos/shannon-run.js?v=10"></script>
 </body>
 </html>

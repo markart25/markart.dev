@@ -327,7 +327,7 @@
   const SOLID = { surface: 1, '/dice-bot/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/', 'month']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/research/shannon-entropy/': 0.9, elsewhere: 0.9, '/resources/learn-linux/': 0.95 };
+  const SIZE = { elsewhere: 0.9, '/resources/learn-linux/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
   const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
@@ -1093,8 +1093,6 @@
     curve: sway(0.05, -0.1, 0.3, 0.24),
     surface: (t) => mul(rx(0.55), ry(0.6 + Math.sin(t * 0.17) * 0.55)),
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
-    '/research/shannon-entropy/': () => rx(0.3),
-    '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
     '/resources/': sway(0.38, 0, 0.35, 0.2),
   };

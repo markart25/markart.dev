@@ -208,7 +208,7 @@ window.DustShapes = (() => {
   }
 
   /* ---------- the wallpaper behind the words, bright parts nearer than dark ones. As a picture it is in picture.js ---------- */
-  let wall = null, land = null, days = [], shelf = [], doing = [], tree = null, masses = null, bits = null, hand = null, debate = [], prompt = { idea: '', text: '' }, graph = null, folders = null, picture = null, said = null, screen = null;
+  let wall = null, land = null, days = [], shelf = [], doing = [], tree = null, masses = null, hand = null, debate = [], prompt = { idea: '', text: '' }, graph = null, folders = null, picture = null, said = null, screen = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // It fills the window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim, z, clear) {
@@ -425,49 +425,6 @@ window.DustShapes = (() => {
         [axes && 6, () => { const v = rnd() < 0.5, line = zero * 2 - 1, k = between(-1.12, 1.12); dot(v ? line : k, -H - 0.16, v ? k : -line, 0.7, 1.2, 0.1); }],
       ]);
     },
-    '/research/shannon-entropy/'() {
-      // wide at the top for the text as it is stored, 8 bits a character. Once you have typed in
-      // the demo, the end is as much narrower as your text got, and the block grows with it
-      const end = bits === null ? 0.1 : 0.96 * Math.min(1, Math.max(0.04, bits / 8)), cube = bits === null ? 0.16 : Math.max(0.1, end * 1.15);
-      return build([
-        [88, () => {
-          const y = rnd(),
-            r = end + (0.96 - end) * Math.pow(y, 2.4),
-            a = upTo(7) / 7 * TAU + y * 7 + fuzz() * 0.16;
-          if (y > 0.86) piece = named('stored'); else if (y < 0.3) piece = named('coded');
-          dot(Math.cos(a) * r, y * 1.7 - 0.85, Math.sin(a) * r, y, 0.6 + (1 - y) * 0.9, 0.15, 3);
-        }],
-        [9, () => {
-          const p = box(cube, 0.16, cube, 0.6);
-          piece = named('coded');
-          dot(p[0], p[1] - 0.93, p[2], 1, 1.6, 0.2);
-        }],
-      ]);
-    },
-    '/research/tiny-lm/'() {
-      // the table on the page: a column for each layer and a ball for each question, bigger the
-      // further its probe got from always guessing (0) to always right (1)
-      const LAYERS = ['embedding', 'block-1', 'block-2', 'block-3'], READ = [[1, 1, 1, 1], [1, 1, 1, 1], [0.04, 0.22, 0.39, 0.49], [0.38, 0.51, 0.53, 0.56], [0.12, 0.43, 0.73, 0.74], [0.01, 0.02, 0.09, 0.1]],
-        Q = READ.length, at = (l, q) => [(l - 1.5) * 0.62, (2.5 - q) * 0.27, Math.sin(l * 2 + q * 1.3) * 0.24];
-      const shape = build([
-        [46, () => {
-          const l = upTo(4);
-          let q, r;
-          do { q = upTo(Q); r = 0.03 + 0.06 * READ[q][l]; } while (rnd() > (r / 0.09) ** 2); // a small ball gets less dust, not brighter dust
-          piece = named(`${LAYERS[l]}-${q + 1}`);
-          dot(...add(ball(r, 0.3), at(l, q)), l / 3, 1.35, 0.15);
-        }],
-        [50, () => {
-          const l = upTo(3), a = upTo(Q), b = upTo(Q);
-          piece = named(`${LAYERS[l + 1]}-${b + 1}`); // what goes into a ball lights up with it
-          dot(...strand(at(l, a), at(l + 1, b), 0.002), (l + 0.5) / 3, a === b ? 1.4 : 0.42);
-        }],
-      ]);
-      // and by the column or the row
-      LAYERS.forEach((l) => group(shape, l, READ.map((_, q) => `${l}-${q + 1}`)));
-      READ.forEach((_, q) => group(shape, `question-${q + 1}`, LAYERS.map((l) => `${l}-${q + 1}`)));
-      return shape;
-    },
     /* ---------- the pages under elsewhere/ ---------- */
     // an open book, and over it the three things on the page: each a small copy of the shape on its own page, in the colour it has in the list
     '/resources/'() {
@@ -564,6 +521,7 @@ window.DustShapes = (() => {
     signals: ['/handheld-gps/', '/pico-adblocker/'],
     scaling: ['/research/scaling-laws/'],
     print: ['/research/anti-fingerprinting/', 'crowd'],
+    letters: ['/research/shannon-entropy/', '/research/tiny-lm/'],
     server: ['/homeserver/'],
     uses: ['/uses/', 'bspwm', 'waybar', 'polybar', 'launcher', 'notification', 'picom', 'pywal16', 'package', 'cloud'],
     precise: ['/glare/', '/tennis/', 'sigs'],
@@ -606,7 +564,7 @@ window.DustShapes = (() => {
     kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, asOne, onShelf: () => shelf, rnd: () => rnd(), tree: () => tree, masses: () => masses, sun, land: () => land, doing: () => doing, debate: () => debate, prompt: () => prompt, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },
+    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, hand = hand, debate = debate, prompt = prompt, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];

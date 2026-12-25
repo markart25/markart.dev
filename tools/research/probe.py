@@ -6,7 +6,7 @@ question per layer. Prints JSON: accuracy (or R^2) on windows the probes never
 saw, next to the score of always guessing the most common answer.
 
   python probe.py ~/coding/progwaa/shannon        # dir with loopback_demo.py, model.pt, book.txt
-  python probe.py ~/coding/progwaa/shannon probe.json      # and save the "letters into the word" probes, for demos/probe.js
+  python probe.py ~/coding/progwaa/shannon probe.json      # and save the probes: "letters into the word" for demos/probe.js, the others for the dust beside it
 """
 import json, sys, importlib.util, os
 import numpy as np, torch
@@ -54,6 +54,10 @@ idx = np.concatenate(idxs)
 win = np.repeat(np.arange(N_WIN), B - SKIP)
 train, test = win < int(N_WIN * 0.8), win >= int(N_WIN * 0.8)
 
+kept = []  # every line fitted, as weights on the raw activations, then the constant
+def keep(w, b, mu, sd, digits):
+    kept.append([float(f"{v:.{digits}g}") for v in [*w / sd, b - (mu / sd) @ w]])
+
 def fit_clf(X, y, mask):
     X = torch.tensor(X[mask]); y = torch.tensor(y[mask].astype(np.float32))
     tr, te = torch.tensor(train[mask]), torch.tensor(test[mask])
@@ -68,6 +72,7 @@ def fit_clf(X, y, mask):
     opt.step(closure)
     with torch.no_grad():
         acc = ((lin(X[te])[:, 0] > 0).float() == y[te]).float().mean().item()
+        keep(*[v.double().numpy() for v in (lin.weight[0], lin.bias[0], mu, sd)], 4)
     base = max(y[te].mean().item(), 1 - y[te].mean().item())
     return round(acc, 4), round(base, 4), int(te.sum())
 
@@ -78,11 +83,10 @@ def fit_reg(X, y, mask):
     X = np.c_[(X - mu) / sd, np.ones(len(X))]
     wgt = np.linalg.solve(X[tr].T @ X[tr] + 1.0 * np.eye(X.shape[1]), X[tr].T @ y[tr])
     pred = X[te] @ wgt
-    kept.append([float(f"{v:.5g}") for v in [*wgt[:-1] / sd, wgt[-1] - (mu / sd) @ wgt[:-1]]])  # as weights on the raw activations, then the constant
+    keep(wgt[:-1], wgt[-1], mu, sd, 5)
     r2 = 1 - ((y[te] - pred) ** 2).sum() / ((y[te] - y[tr].mean()) ** 2).sum()
     return round(float(r2), 4), 0.0, int(te.sum())
 
-kept = []  # every line fit_reg has fitted
 every = np.ones(len(idx), bool)
 QUESTIONS = [
     ("is this character a space?",            "accuracy", fit_clf, is_space[idx], every),
@@ -101,5 +105,6 @@ for name, metric, fit, y, mask in QUESTIONS:
         row["scores"].append(score); row["baseline"] = base; row["test_positions"] = n
     out["probes"].append(row); print(json.dumps(row), file=sys.stderr, flush=True)
 if len(sys.argv) > 2:
-    json.dump({"skip": SKIP, "most": 12, "layers": kept[:dims["layer"] + 1]}, open(sys.argv[2], "w"), separators=(",", ":"))
+    per = dims["layer"] + 1; lines = [kept[i:i + per] for i in range(0, len(kept), per)]  # for each question, one a layer
+    json.dump({"skip": SKIP, "most": 12, "layers": lines[4], "others": [*lines[:4], None, lines[5]]}, open(sys.argv[2], "w"), separators=(",", ":"))
 print(json.dumps(out, indent=1))

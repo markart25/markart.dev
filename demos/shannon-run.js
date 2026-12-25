@@ -8,7 +8,7 @@
   if (!host || !window.ShannonModel) return;
   const $ = (k) => host.querySelector(`[data-${k}]`);
   const text = host.querySelector('textarea'), btn = $('run'), status = $('status'), heat = $('heat');
-  let model = null, run = 0, sent = null, poured = false; // sent: what the last text became, for the way back; poured: the funnel ends where it got to
+  let model = null, run = 0, sent = null; // sent: what the last text became, for the way back
   const show = (ch) => ch === '\n' ? '\\n' : ch === '\t' ? '\\t' : ch === ' ' ? 'space' : ch;
 
   async function gzipSize(s) {
@@ -17,7 +17,19 @@
     return (await new Response(stream).arrayBuffer()).byteLength;
   }
 
-  window.Desk?.page?.signal?.addEventListener('abort', () => { run++; if (poured) window.Dust?.remake?.('/research/shannon-entropy/', { bits: null }); }); // the page was closed: stop working
+  window.Desk?.page?.signal?.addEventListener('abort', () => { run++; }); // the page was closed: stop working
+
+  // The dust beside the page does it as well (dust/letters.js): every character goes down the funnel as it is compressed,
+  // and when the bytes are turned back into text it comes up out of the block again
+  const D = window.Dust;
+  function follow(letters, by) {
+    heat.letters = letters;
+    if (!D) return;
+    D.letters = letters;
+    D.settle();
+    const { top, bottom } = by.getBoundingClientRect();
+    if (bottom > 0 && top < innerHeight) D.near?.(by); // on a phone it has scrolled away: a strip of it comes back
+  }
 
   // one character for the box, tinted by what it cost
   function add(ch, p) {
@@ -59,10 +71,13 @@
 
     status.setAttribute('aria-busy', 'true'); // the counting is for the eye: a screen reader gets the result
     const reader = model.reader(), enc = model.encoder();
+    const dust = { box: heat, text: chars, cost: [8], mean: 8, upto: 1, pours: true };
+    follow(dust, btn);
     let p = reader.push(ids[0]), ideal = 0, last = performance.now();
     for (let i = 1; i < ids.length; i++) {
       const cum = model.freqs(p); enc.encode(cum[ids[i]], cum[ids[i] + 1]);
-      ideal += add(chars[i], p);
+      ideal += dust.cost[i] = add(chars[i], p);
+      dust.upto = i + 1; dust.mean = (8 + ideal) / dust.upto;
       if (i < ids.length - 1) p = reader.push(ids[i]);
       // let the page breathe: past 128 characters each step is a full pass
       if (performance.now() - last > 30) {
@@ -81,15 +96,16 @@
     $('bpc').textContent += `, ${each.toFixed(2)} bits a character`;
     $('saved').textContent = `${Math.abs(saved)}%`;
     $('than').textContent = `${saved < 0 ? 'more' : 'fewer'} bits. Shannon put English at about 1 a character, 88% fewer`;
-    poured = true;
-    window.Dust?.remake?.('/research/shannon-entropy/', { bits: each }); // the funnel now ends where this model got to
     const gz = await gzipSize(chars.join(''));
     if (mine !== run) return;
+    delete dust.pours;
+    Object.assign(dust, { mean: each, gzip: gz * 8 / ids.length }); // the funnel ends where this model got to
+    D?.settle();
     $('gzip').textContent = gz == null ? 'n/a' : `${gz} B`;
     $('hex').textContent = `the ${bytes} byte${bytes > 1 ? 's' : ''}: ${packed.join(' ')}`;
     status.removeAttribute('aria-busy');
     status.textContent = `${ids.length} characters · ${bits.length} bits out`;
-    sent = { packed, first: ids[0], length: ids.length, was: chars.join('') };
+    sent = { packed, first: ids[0], length: ids.length, was: chars.join(''), dust };
     $('match').textContent = ''; $('back').hidden = false;
     $('note').textContent = `The coder wrote ${bits.length} bits; the model’s own surprise added up to ${ideal.toFixed(1)}, ${bits.length < ideal ? 'which is more: the coder adds a 1 in 65,536 chance to every character, so very unlikely ones cost it less' : 'so the coder wastes almost nothing'}. `
       + 'The receiver needs the same model to turn the bytes back into text (plus the first character and the length, which the project’s script sends in a 12-byte header). '
@@ -102,19 +118,22 @@
 
   // the receiver's half: all it has is the bytes, the first character and the length
   $('decode').addEventListener('click', async () => {
-    const { packed, first, length, was } = sent, mine = ++run, said = $('match');
+    const { packed, first, length, was, dust } = sent, mine = ++run, said = $('match');
     const reader = model.reader(), dec = model.decoder(packed.flatMap((h) => [...parseInt(h, 16).toString(2).padStart(8, '0')].map(Number)));
     let id = first, out = model.meta.chars[id];
     heat.style.minHeight = `${heat.offsetHeight}px`; // the button stays under the pointer
     said.textContent = heat.textContent = ''; add(out);
+    dust.back = 1; follow(dust, $('decode'));
     while (out.length < length) {
       const p = reader.push(id);
       id = dec.decode(model.freqs(p));
-      out += model.meta.chars[id]; add(model.meta.chars[id], p);
+      out += model.meta.chars[id]; add(model.meta.chars[id], p); dust.back++;
       await new Promise((r) => setTimeout(r, 12)); // slow enough to watch
       if (mine !== run) return;
     }
     heat.style.minHeight = '';
+    D?.settle();
+    setTimeout(() => { if (mine === run) { delete dust.back; D?.settle(); } }, 4000); // time to read it, and the text goes down again
     said.textContent = out === was ? `${packed.length} byte${packed.length > 1 ? 's' : ''} in, the same ${length} characters out` : 'that is not the same text';
   });
   // a shared link carries the text (it is in the link itself, not stored anywhere)

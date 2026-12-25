@@ -55,6 +55,7 @@ What a script can ask for:
 | `Dust.peek(url, sorted)` | another wallpaper than this tab's in its picture, until `Dust.peek()` or another page. `sorted`: with its colours fallen out of it, into heaps |
 | `Dust.thrown` | what the coin and the other dice land on: `{ shape: 'coin', came: 'head' }` |
 | `Dust.print` `Dust.paid` | what two demos hand to their shapes: a number for each answer of the browser, and over how long a text the weights are spread |
+| `Dust.letters` | the text in a demo about the small language model, and what the model made of each letter. What is in it stands at the top of `dust/letters.js`. `Dust.letterAt(x, y)` is the letter at that point of the window |
 | `Desk.tip(text, event)` | a small label beside the pointer that goes along with it, until `Desk.tip()`: which day, which part. Screen readers don't hear it, so it only says what the page says as well |
 
 ### Shapes built from something real
@@ -79,7 +80,8 @@ From a demo:
 
 - P vs NP: the tree is a search the solver made, and the light goes through it in the order it went (`dust/search.js`). Point at a branch and it says what was tried there and what came of it; a click stops the light there, and the slider in the demo walks it on
 - n-body: the galaxy turns into its bodies (`dust/gravity.js`). Take the heavy one above them and throw it in, and its path is drawn, or that of any you click. Each stage of the prototype has a shape with its own numbers
-- Shannon: the funnel ends as narrow as the text you typed got
+- Shannon: every letter goes down the funnel and shrinks from the 8 bits it is stored in to the bits it cost, so the funnel ends as narrow as the text you typed got. Point at a letter, there or on the page, and you see what it cost (`dust/letters.js`)
+- tiny-lm: the demo's text, with the model's three blocks over the letter it is reading, and on top the one it expects next. The dust comes from the letters each block looks at, by its real weights. A number in the table lifts the letters by what that probe says of them (the same file)
 - anti-fingerprinting: two ridges for each of your browser's answers, with breaks that come from it. An answer that everyone gives closes its two (`dust/print.js`)
 - scaling laws: point at the demo and every model goes up by its weights, with a ring round the smallest. Click one and the slider goes to where it is the smallest (`dust/scaling.js`)
 - mste: the editor on the page as it is at this moment: what you type, select or find, its prompts and its help, in the colours you set. Click in its text and the cursor goes there, click a key in its help bar and it is pressed. A key you point at in the text is pressed on a copy, in the dust only (`data-keys`, `dust/curses.js`)
