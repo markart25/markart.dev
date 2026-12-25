@@ -454,7 +454,7 @@ window.Dust.more(({ N, build, asOne, dot, group, add, between, fuzz, side, upTo,
   const POSES = {
     front: (r) => [Math.min(r.w / (desk() ? 124 : 104), Math.max(9.8 / innerHeight, r.w / 262), r.h / 78), 0.27, -0.06, 0.13],
     whole: (r) => [r.w / 266, 0.2, -0.08, 0.1],
-    apart: (r) => (r.h > r.w * 0.9 ? [Math.min(r.w / 140, r.h / 224), 0.74, 0.26, 0.08] : [Math.min(r.w / 225, r.h / 150), 0.62, 0.6, 0.08]),
+    apart: (r) => (r.h > r.w * 0.9 ? [Math.min(r.w / 140, r.h / 224), 0.74, 0.26, 0.08] : [Math.min(r.w / 225, r.h / 225), 0.62, 0.6, 0.08]),
   };
   const PI = ['pi', 'usb', 'network', 'power', 'card'], INNER = new Set([...PI, 'board', 'bezel', 'carrier', 'posts', 'screws']);
   const ON = ['title', 'badge', 'time', 'stacks', 'running', 'meters', 'disk', 'list-ok', 'list-warn', 'list-down', 'list-off', 'your-stack', 'address', 'updated', 'error'], TESTS = ['test-A', 'test-B', 'test-C', 'test-D'];

@@ -87,7 +87,7 @@
   if (!D?.ok || !signal) return;
 
   const on = (what, fn, who = document) => who.addEventListener(what, fn, { signal });
-  const onDust = (e) => document.documentElement.classList.contains('desk') && e.target.matches?.('#dust, html, body, main');
+  const onDust = (e) => e.target.matches?.('#dust, html, body, main');
   const later = (ms, on) => { clearTimeout(soon); soon = setTimeout(join, ms, on); };
   const leave = () => { clearTimeout(soon); if (live && !host.querySelector(':focus-visible')) later(500, false); }; // the slider keeps the focus after a drag as well
   const look = (e) => {

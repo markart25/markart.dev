@@ -362,6 +362,7 @@
       const more = phone ? Math.max(1, Math.min(1.25, 0.82 / Math.max(up, down))) : 1; // on phones a low one may be wider
       sizeTo = given?.[3] || Math.min(Math.min(0.86, r.w / 2.25, r.h / 2.05) * (given ? 1 / half : SIZE[scene] || 1) * more, (r.w - (more > 1 ? 0.11 : 0.16)) / 2 / reach);
       offsetTo = [r.x, r.y + (given ? (given[2] - given[1]) / 2 * sizeTo : 0) + (phone ? Math.max(0, Math.min(down * sizeTo - end, end - up * sizeTo)) : 0), 0]; // and one with a wide foot stands higher, clear of the buttons
+      if (strip) { const [, high, deep, own] = given || [0, up, down]; sizeTo = own || Math.min(0.86, r.h * 0.9 / (high + deep), (r.w - 0.11) / 2 / reach); offsetTo = [r.x, r.y + (deep - high) / 2 * sizeTo, 0]; } // all of it, as big as fits
     }
     if (jump) { offset = [...offsetTo]; size = sizeTo; }
     const boxes = askQuiet(scene).map((e) => e?.getBoundingClientRect()).filter((b) => b?.width && b.height);
@@ -821,40 +822,57 @@
   document.addEventListener('focusout', (e) => { if (!tapped || pointedAt?.contains(e.target)) pointAt(); });
   root.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') pointAt(); }); // out of the window: Firefox tells <html>, but not the document
   // a finger can't point, so it taps, as long as the shape is on screen to answer. The same tap again, or one anywhere else, lets go
-  let finger = null, tapped = false;
+  let finger = null, tapped = false, marked = null; // marked: the line that was tapped, for as long as the dust shows it
+  const mark = (el = null) => { marked?.classList.remove('is-told'); (marked = el)?.classList.add('is-told'); };
   const inView = () => seen && offsetTo[1] < 0.88; // more than half of it is below the bar
   addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch' && e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now(), on: e.target } : null; }, true);
   addEventListener('pointerup', (e) => { // a finger that scrolls ends in pointercancel
     if (!finger || e.pointerType !== 'touch' || Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 10) return;
-    const el = dusty(e);
-    if (linesAt(e)[0]?.matches('.tr-item')) return; // see the click below
+    const el = dusty(e), about = linesAt(e);
+    if (about[0]?.matches('.tr-item') || (strip && about.length)) return; // see the click below: it goes to the line about that, and a strip stays
     if (strip && e.target === canvas) hush = performance.now();
     if (told.length) tell();
     tapped = !!el && el !== pointedAt && !e.target.closest('.contrib-cell, .day-pop'); // a day opens its popup, which lights it
-    const away = tapped && (!!strip || !inView()), was = strip, own = e.target.closest('a, button, input, select, textarea, label, summary, canvas, img, [tabindex="0"], .js-copy'); // own: that does something of its own
+    const away = tapped && (!!strip || !inView()), own = e.target.closest('a, button, input, select, textarea, label, summary, canvas, img, [tabindex="0"], .js-copy'); // own: that does something of its own
     if (away && own) tapped = false;
     pointAt(tapped ? e : null);
-    if (was && own) setTimeout(() => { if (strip === was) bring(); }, 120); // unless its click wants the strip there again (near): it would blink
-    else bring(away && tapped && (glowTo || (guest && namesOf(el).some(inBase))) ? e.clientY : 0); // the click that comes now sends the guest away
+    const shows = tapped && (glowTo || (guest && namesOf(el).some(inBase))); // the click that comes now sends the guest away
+    bring(away && shows ? e.clientY : 0, 120); // or it wants the strip there again (near): that would blink
+    if (shows) mark(el);
   });
   let hush = 0; // a tap on the strip sends it away, and its click would press what was under it
   addEventListener('click', (e) => { if (e.detail && performance.now() - hush < 400) { hush = 0; e.preventDefault(); e.stopPropagation(); goBack(0); } }, true);
   // Further down a page on a phone the shape has scrolled away: then a strip of it comes to the line you tapped,
   // under the bar or, for a line near the top, along the bottom. The next tap or a scroll sends it back.
   // near() does the same for a button that gave the dust something to show
-  let strip = null;
-  function bring(y) {
-    if (!y && !strip) return;
+  let strip = null, fading = 0;
+  function bring(y, wait = 0) {
+    clearTimeout(fading);
+    if (!y) {
+      mark();
+      if (strip) fading = setTimeout(leave, wait); // not at once: one shape after another in the same strip would make it blink
+      return;
+    }
     const bar = document.getElementById('bar')?.offsetHeight || 0, tall = bar + Math.max(150, innerHeight * 0.3), low = y < tall + 60;
-    strip = y ? { left: 0, right: innerWidth, top: low ? innerHeight - tall + bar : bar, bottom: (low ? innerHeight : tall) - 16, y: scrollY } : null;
-    root.classList.toggle('brought', !!strip);
-    if (strip) { root.style.setProperty('--from', `${low ? strip.top - 16 : 0}px`); root.style.setProperty('--to', `${low ? innerHeight + 32 : tall}px`); }
+    strip = { left: 0, right: innerWidth, top: low ? innerHeight - tall + bar : bar, bottom: (low ? innerHeight : tall) - 16, y: scrollY, low };
+    root.style.setProperty('--from', `${low ? strip.top - 16 : 0}px`);
+    root.style.setProperty('--to', `${low ? innerHeight + 32 : tall}px`);
+    root.classList.remove('leaves');
+    root.classList.add('brought');
     settle(true);
-    if (!seen) offset = [0, 1.6, 0]; // back above the window, to come in from there
   }
-
+  function leave() { // it fades first, then the shape goes back to where it belongs
+    root.classList.add('leaves');
+    fading = setTimeout(() => {
+      strip = null;
+      root.classList.remove('brought', 'leaves');
+      settle(true);
+      if (!seen) offset = [0, 1.6, 0]; // above the window, to come in from there
+    }, 160);
+  }
   function near(el) {
     if (root.classList.contains('desk') || (!strip && seen && Math.abs(offsetTo[1]) < 0.64)) return; // it is there to be seen
+    if (asked === 'none') { bring(); return; } // there is nothing to see
     const r = el.getBoundingClientRect();
     tapped = true;
     bring((r.top + r.bottom) / 2);
@@ -911,6 +929,7 @@
   }
   function goBack(wait) {
     clearTimeout(waiting);
+    if (marked === subject) mark();
     subject = null;
     if (guest && pointed) waiting = setTimeout(visit, wait);
   }
@@ -940,6 +959,7 @@
     tappedAt = scrollY;
     become(at, 0);
     near(at.el); // the shape may be far up the page
+    mark(at.el);
   });
 
   /* ------------------------------------------------------------------
@@ -961,13 +981,15 @@
   function goTo(lines, always) { // to the middle of the page, unless they are in plain view already
     const behavior = calm.matches ? 'instant' : 'smooth', page = lines[0].closest('.win-scroll');
     if (!page) { lines[0].scrollIntoView({ block: 'center', behavior }); return; }
-    const own = root.classList.contains('desk'), z = (own && window.Desk?.zoom?.()) || 1, top = own ? page.getBoundingClientRect().top : document.getElementById('bar')?.offsetHeight || 0, height = own ? page.clientHeight * z : innerHeight - top, edge = height * 0.08; // z: a very big window is zoomed in, and the page counts in its own pixels
+    const own = root.classList.contains('desk'), z = (own && window.Desk?.zoom?.()) || 1, top = own ? page.getBoundingClientRect().top : strip && !strip.low ? strip.bottom + 16 : document.getElementById('bar')?.offsetHeight || 0, height = own ? page.clientHeight * z : (strip?.low ? strip.top - 16 : innerHeight) - top, edge = height * 0.08; // z: a very big window is zoomed in, and the page counts in its own pixels
+    if (strip) strip.until = performance.now() + 900; // this scroll is ours
     const spots = lines.map((el) => el.getBoundingClientRect()), from = spots[0].top - top, all = Math.max(...spots.map((r) => r.bottom)) - spots[0].top, tall = all > height * 0.8 ? spots[0].height : all;
     if (!always && from >= edge && from + tall <= height - edge) return;
     (own ? page : document.scrollingElement).scrollBy({ top: (from - Math.max(edge, (height - tall) / 2)) / z, behavior });
   }
   const typing = () => document.activeElement?.matches('input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select');
   function tell(lines = []) {
+    mark();
     clearTimeout(aiming);
     clearTimeout(going);
     aim = lines[0];
@@ -987,6 +1009,7 @@
     aiming = setTimeout(tell, 60, lines); // not every part the pointer runs over
   }, { passive: true });
   for (const [on, by] of [[root, 'pointerleave'], [document, 'page']]) on.addEventListener(by, (e) => { if (e.pointerType !== 'touch' && (aim || told.length)) tell(); }); // a finger leaves after every tap
+  document.addEventListener('page', () => mark());
   addEventListener('wheel', () => clearTimeout(going), { passive: true });
   addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
   addEventListener('click', (e) => {
@@ -1274,7 +1297,7 @@
     if (++painted === 2) root.classList.add('dusted');
   }
   let painted = 0;
-  addEventListener('scroll', () => { if (root.classList.contains('desk')) return; settle(); if (subject && Math.abs(scrollY - tappedAt) > 30) goBack(0); if (tapped && (strip ? Math.abs(scrollY - strip.y) > 30 : !inView())) { tapped = false; pointAt(); bring(); } }, { passive: true });
+  addEventListener('scroll', () => { if (root.classList.contains('desk')) return; settle(); if (strip?.until > performance.now()) strip.y = tappedAt = scrollY; if (subject && Math.abs(scrollY - tappedAt) > 30) goBack(0); if (tapped && (strip ? Math.abs(scrollY - strip.y) > 30 : !inView())) { tapped = false; pointAt(); bring(); } }, { passive: true });
 
   window.Dust = {
     ok: true,

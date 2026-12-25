@@ -123,7 +123,20 @@ html:not(.desk) .hello-hint { display: none; }
 .term-link.term-dir { color: var(--accent); font-weight: 700; }
 .term-link:hover { text-decoration: underline; }
 button.term-link { padding: 0; }
-@media (pointer: coarse) { html:not(.desk) .tool { padding-block: 8px; } button.term-pick { padding: 0.35rem 1rem 0.35rem 0; } } /* tools and blackjack's choices, for a thumb */
+@media (pointer: coarse) { /* what you tap, for a thumb */
+  button.term-pick { padding: 0.35rem 1rem 0.35rem 0; } /* blackjack's choices */
+  html:not(.desk) .tool { padding-block: 8px; }
+  html:not(.desk) .now-list li { padding-block: 10px; }
+  html:not(.desk) .facts > div { padding-block: 8px; }
+  html:not(.desk) .fetch-list > div { padding-block: 5px; }
+  /* and a name in a line, or a flag: they look as they did and are easier to hit */
+  :is(.now-what, .fetch-list dd, .facts dd, .hello-lede, .about-body p) :is(span, strong, em):is([data-shape], [data-dust]) { position: relative; }
+  :is(.now-what, .fetch-list dd, .facts dd, .hello-lede, .about-body p) :is(span, strong, em):is([data-shape], [data-dust])::after { content: ""; position: absolute; inset: var(--room, -3px) -4px; }
+  .now-what { --room: -10px; } .facts dd { --room: -8px; } .fetch-list dd { --room: -5px; }
+  .fetch-flags { gap: 0.55em; vertical-align: calc(-0.08em - 14px); }
+  .fetch-flags .flag { box-sizing: content-box; padding: 1px; border: solid transparent; border-width: 13px 5px; margin: -14px -6px; background: var(--border) padding-box; box-shadow: none; }
+  .js:not(.no-dust) .fetch-body > .fetch-cmd:first-child::after { content: " # tap a line"; content: " # tap a line" / ""; color: var(--muted-soft); }
+}
 .term-table { display: grid; grid-template-columns: max-content 1fr; gap: 0.1rem 1.4rem; }
 .term-table dt { color: var(--accent); }
 .term-table dd { color: var(--muted); }
@@ -273,6 +286,7 @@ html:not(.desk) :is(.plist, .rlist) { display: flex; gap: 20px; overflow-x: auto
 html:not(.desk) :is(.plist, .rlist) li { flex: none; }
 html:not(.desk) :is(.plist, .rlist) .prow { display: block; padding: 7px 0; font-weight: 500; white-space: nowrap; border-bottom: 3px solid transparent; }
 html:not(.desk) .prow[aria-current] { color: var(--text); font-weight: 700; border-color: var(--accent); }
+html:not(.desk) .prow { position: relative; } html:not(.desk) .prow::after { content: ""; position: absolute; inset: 0 -10px; } /* some of the names are short */
 html:not(.desk) :is(.plist-group, .plist-tools, .pr-spark) { display: none; }
 @media (min-width: 45em) { html:not(.desk) :is(.plist, .rlist) { flex-wrap: wrap; gap: 0 20px; overflow: visible; } } /* a tablet has room for them all */
 html:not(.desk) :is(.ws-projects, .ws-research) .side-l { padding-bottom: 1.2rem; }

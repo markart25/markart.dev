@@ -1468,6 +1468,7 @@
   // clicking anywhere in the terminal focuses the prompt (unless selecting text)
   win.addEventListener('mouseup', (e) => {
     if (e.target.closest('a, button, input') || window.getSelection()?.toString()) return;
+    if (matchMedia('(pointer: coarse)').matches && e.target.closest('[data-shape]')) return; // that tap is for the dust, and the keyboard would come up over it
     input.focus({ preventScroll: true });
   });
 

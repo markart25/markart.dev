@@ -136,7 +136,8 @@
     if (ok && (e || !mine)) show(mine = session(mode.value === 'pid' ? `--pid ${target}` : target.trim(), line, $('headless').checked && shown('headless'))); // not every ten seconds: it is running
   }
   host.addEventListener('input', build);
-  host.addEventListener('change', (e) => { build(e); Dust?.near?.(host); }); // on a phone the clock is further up
+  // on a phone the clock is further up: a strip of it comes, but not over the command, nor over what was just changed
+  host.addEventListener('change', (e) => { build(e); if (e.target.getBoundingClientRect().bottom < innerHeight * 0.68) Dust?.near?.(out); });
   $('copy').addEventListener('click', async () => {
     if (!await Desk.copy(out.textContent, $('copy'))) getSelection()?.selectAllChildren(out); // ready to copy by hand
   });

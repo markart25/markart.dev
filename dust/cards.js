@@ -216,8 +216,8 @@ window.Dust.more(({ build, dot, ink, tint, rrect, strand, circle, between, fuzz,
   document.addEventListener('pointermove', (e) => { across = e.clientX / innerWidth * 2 - 1; if (e.pointerType !== 'touch' && (aim || hand()?.can)) point(e.buttons ? null : e); }, { passive: true });
   for (const [on, by] of [[document.documentElement, 'pointerleave'], [window, 'ws:switch'], [document, 'page']]) on.addEventListener(by, () => point(null));
   document.addEventListener('mousedown', (e) => { if (able(e)?.go) e.preventDefault(); }, true); // the prompt keeps the focus
-  document.addEventListener('pointerup', (e) => { // on a phone the strip of dust goes away with the next tap (dust.js), but not with one that plays
-    if (e.pointerType !== 'touch' || moved(e) || !able(e)?.go) return;
+  document.addEventListener('pointerup', (e) => { // on a phone the strip of dust goes away with the next tap (dust.js), but not with one on the table while you play
+    if (e.pointerType !== 'touch' || moved(e) || !(able(e)?.go || (hand()?.can && e.target === canvas && window.Dust.info().scene === 'table'))) return;
     e.stopPropagation();
     dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'touch' })); // it has let go all the same
   }, true);

@@ -106,12 +106,14 @@ html.desk, html.desk body { height: 100%; overflow: hidden; }
 .tip-label { position: fixed; z-index: 330; left: 0; top: 0; width: max-content; max-width: min(24rem, calc(100vw - 1rem)); padding: 5px 10px; border-radius: 6px; background: var(--bg-elev); color: var(--text); font-size: 0.84375rem; line-height: 1.35; white-space: pre-line; opacity: 0; transition: opacity 0.12s; pointer-events: none; }
 .tip-label.on { opacity: 1; }
 /* what is about the part of the dust you point at: a little wider than its words */
-.is-told { --t: color-mix(in oklab, var(--accent) 15%, transparent); box-shadow: inset 0 0 0 100vmax var(--t), -0.5rem 0 var(--t), 0.5rem 0 var(--t); } /* over a background of its own as well */
+html:not(.desk) :is(p, dd, .now-what) .is-told, html:not(.desk) :is(span, strong, em, code).is-told { --by: 0.2em; } /* a word keeps off the ones next to it */
+.is-told { --t: color-mix(in oklab, var(--accent) 15%, transparent); box-shadow: inset 0 0 0 100vmax var(--t), calc(-1 * var(--by, 0.5rem)) 0 var(--t), var(--by, 0.5rem) 0 var(--t); } /* over a background of its own as well */
 [data-theme="light"] .is-told { --t: color-mix(in oklab, var(--accent) 11%, transparent); } /* or the coloured words on it get hard to read */
 html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
 /* a strip of it over the page, for a line you tapped further down (bring in dust.js) */
-.brought #dust { --strip: linear-gradient(transparent var(--from), #000 calc(var(--from) + 2rem) calc(var(--to) - 2rem), transparent var(--to)); z-index: 50; clip-path: inset(var(--from) 0 max(0px, 100% - var(--to))); -webkit-mask: var(--strip); mask: var(--strip); animation: brought 0.22s ease-out; }
+.brought #dust { --strip: linear-gradient(transparent var(--from), #000 calc(var(--from) + 1.2rem) calc(var(--to) - 1.2rem), transparent var(--to)); z-index: 50; clip-path: inset(var(--from) 0 max(0px, 100% - var(--to))); -webkit-mask: var(--strip); mask: var(--strip); animation: brought 0.22s ease-out; }
 @keyframes brought { from { opacity: 0; } }
+.leaves #dust { opacity: 0; transition-duration: 0.15s; }
 /* on phones the dust lies under the page, so the page hands sideways swipes on to it; not once you have zoomed in, when they move the view */
 html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
 /* no WebGL: the wallpaper as a picture, faded so words can stand on it. Big screens fade it most at the sides, where the words are, and beside a page they don't */
@@ -153,6 +155,8 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.08em 0.42em; border-ra
 .js-copy { cursor: pointer; }
 /* whatever you can press gives way while it is pressed, and a tap on a phone lights up in the wallpaper's colour */
 html { -webkit-tap-highlight-color: var(--accent-soft); }
+/* a line the dust answers to can be pressed as well. Without this Chrome on a phone gives the tap to a link close by */
+:is([data-shape], [data-dust]):active, :is([data-shape], [data-dust]) :is(strong, span, em, code):active { --pressed: 1; }
 :is(a[href], button, summary, [role="button"], [role="option"], .notify, .year, .contrib-cell[data-date], .hello-hint [data-key]):active:not(:disabled, .gps-btn) { opacity: 0.65; }
 :is(.sol-title, .db-full > summary, .chart-table summary, .dp-x, .lb-step, .mc-chips button) { transition: color 0.2s, background-color 0.2s; }
 
@@ -891,7 +895,7 @@ html.desk body:has(> .win-doc) .notify-stack { top: calc(var(--bar-h) + 50px); }
 @media (pointer: coarse) {
   input:not([type="range"], [type="checkbox"], [type="radio"]), select, textarea { font-size: max(16px, 1rem) !important; }
   .doc-foot > span:last-child, .hello-hint, .launch-foot, .for-keys, :is(.btn-ghost, .demo-btn:not([data-act="narrower"], [data-act="wider"])) kbd { display: none; } /* keyboard hints mean nothing here */
-  html.desk .tl-list li { line-height: 1.5rem; } html:not(.desk) .tl-list li { line-height: 1.8; } .sol-link, .repo-page { padding-block: 4px; } /* room for a thumb */
+  html.desk .tl-list li { line-height: 1.5rem; } html:not(.desk) .tl-list li { line-height: 2; } .tl-list a { padding-block: 5px; } .sol-link, .repo-page { padding-block: 4px; } /* room for a thumb */
   :is(.site-foot, .doc-foot, .clog li) a, .os-switch button { padding-block: 8px; margin-block: -8px; }
   .copy-btn::after { content: ""; position: absolute; inset: -7px -7px -9px -12px; }
   .demo input[type="range"] { height: 2.25rem; }

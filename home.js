@@ -332,7 +332,7 @@
   // row that is chosen, a tower in activity for that day's square, in contact the words for your message and the envelope for
   // the button. That answers when you point at it, and gets the click
   const rows = [...main.querySelector('.ew').children], all = () => (steps[cur]?.row ? !steps[cur].row.href : steps[cur]?.section.id === 'about' && !!Desk.aboutShape); // all: the small ones are there
-  const onDust = (e) => (Desk.roomy() || all() || steps[cur]?.section.id === 'activity') && !Desk.reading && e.target.matches?.('#dust, html, body, main, .ws');
+  const onDust = (e) => !Desk.reading && (Desk.roomy() || steps[cur]?.section.id !== 'contact') && e.target.matches?.('#dust, html, body, main, .ws'); // on a phone only the form itself brings up the keys
   function standsFor(e) {
     if (!onDust(e)) return null;
     const { section, row } = steps[cur];
@@ -366,13 +366,18 @@
   }
   const moved = (e) => Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (!e.buttons || moved(e))) point(e.buttons ? null : e); });
-  for (const [what, by] of [[window, 'ws:switch'], [document, 'page'], [root, 'pointerleave']]) what.addEventListener(by, () => point(null));
+  for (const [what, by] of [[window, 'ws:switch'], [document, 'page'], [root, 'pointerleave']]) what.addEventListener(by, (e) => { if (e.pointerType !== 'touch') point(null); }); // a finger leaves after every tap
   addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY, e.pointerType]; });
+  let tappedAt = 0;
+  addEventListener('scroll', () => { if (there && press[2] === 'touch' && Math.abs(scrollY - tappedAt) > 30) point(null); }, { passive: true });
   addEventListener('click', (e) => {
+    const finger = press[2] === 'touch';
+    if (finger && !onDust(e)) point(null);
     if (!onDust(e) || moved(e)) return; // the end of a drag
     if (root.classList.contains('bare')) { Desk.bare(false); return; }
-    const a = press[2] === 'mouse' && there?.dataset.date ? there : standsFor(e); // of a tower the commit it says, however little it still turned
-    if (press[2] === 'touch' && a?.matches('.tr-item')) return; // a finger's first tap says which it is (dust.js)
+    const a = (press[2] === 'mouse' && there?.dataset.date ? there : standsFor(e)) || null; // of a tower the commit it says, however little it still turned
+    if (finger && a?.matches('.tr-item')) return; // a finger's first tap says which it is (dust.js)
+    if (finger && a !== there && a?.matches('.ew a')) { point({ target: e.target, clientX: e.clientX, clientY: e.clientY, pointerType: 'touch' }); tappedAt = scrollY; return; } // so it does here
     point(null);
     if (a?.control) a.control.focus(); else a?.click?.(); // a line to write in, or what can be pressed
     if (a?.dataset?.date && press[2] === 'mouse') point(e); // still over it, whether its popup came or went
