@@ -235,12 +235,12 @@
   const push = (state, to) => { saveScroll(); history.pushState(state, '', to); window.__wall?.keep(); };
   // held there for a moment, since a page is still growing while its pictures and demos start
   let held = 0;
-  function scrollBack(y) {
+  function scrollBack(y, to) { // or to something on the page
     const id = ++held, on = page, box = (roomy() && on.el.querySelector('.win-scroll')) || window, until = performance.now() + 2500;
     const hold = () => {
       if (id !== held || page !== on) return;
-      box.scrollTo({ top: y || 0, behavior: 'instant' });
-      if (y !== undefined && performance.now() < until) requestAnimationFrame(hold); // at the very top as well: a #part in the address would pull it down
+      if (to) to.scrollIntoView({ behavior: 'instant' }); else box.scrollTo({ top: y || 0, behavior: 'instant' });
+      if ((to || y !== undefined) && performance.now() < until) requestAnimationFrame(hold); // at the very top as well: a #part in the address would pull it down
     };
     hold();
   }
@@ -317,6 +317,7 @@
     if (!page) return;
     const { el, stop } = page;
     document.querySelector('.lightbox.visible .lb-close')?.click(); // its picture goes with it
+    if (el.contains(document.activeElement)) document.activeElement.blur(); // a field you have changed tells its demo now, and not once the page has gone
     stop.abort();
     el.querySelectorAll('script').forEach((s) => nowhere.adoptNode(s)); // one still on its way must not run on the next page
     page = null;
@@ -350,6 +351,7 @@
   function goHome(section, doc) {
     const from = page?.path, y = history.state?.y;
     leave(true);
+    Dust.hold?.(null); // its row in the list has the same shape: what the page kept lit there goes with it
     if (doc) {
       home = doc.querySelector('main');
       homeHead = headOf(doc);
@@ -512,13 +514,12 @@
 
     let heads = article ? [...article.querySelectorAll('h2')] : [];
     // Every section can be linked to. Ids made here come too late for the
-    // browser's own jump to a #section, so the page finishes that itself.
-    const idsBefore = new Set(heads.filter((h) => h.id).map((h) => h.id));
+    // browser's own jump to a #section, so the page goes there itself.
     heads.forEach((h, i) => {
       // a heading that opens an id'd section takes that id (moved, so the
       // page never has two elements with one id and /page/#id still lands here)
       const sec = h.closest('section[id]');
-      if (!h.id && sec && sec.querySelector('h2') === h) { h.id = sec.id; sec.removeAttribute('id'); idsBefore.add(h.id); }
+      if (!h.id && sec && sec.querySelector('h2') === h) { h.id = sec.id; sec.removeAttribute('id'); }
       if (!h.id) {
         const base = (h.matches('span:first-child + h2') ? h.previousElementSibling : h).textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `s${i}`;
         let id = base, n = 2;
@@ -537,7 +538,7 @@
       clearTimeout(lit);
       lit = setTimeout(() => h.classList.remove('is-landed'), 1400);
     };
-    const find = (id) => (id ? el.querySelector(`#${CSS.escape(id)}`) : null);
+    const find = (id) => { const t = id ? el.querySelector(`#${CSS.escape(id)}`) : null; return (t?.matches('section') && t.querySelector('h2')) || t; };
     p.land = (hash, y) => { // y: where you had read on to from there, when you come back
       held++;
       const t = find(plain(hash));
@@ -557,18 +558,15 @@
       hopped = now;
       if (to) p.land(to.id); else if (d < 0) { scroller?.focus({ preventScroll: true }); scrollPage(-Infinity); }
     };
-    const here = plain(location.hash.slice(1));
-    if (here && (!first || performance.getEntriesByType('navigation')[0]?.type === 'navigate')) {
-      const late = (!first || !idsBefore.has(here)) && find(here);
-      if (late) {
-        unfold(late);
-        late.scrollIntoView();
-        keysInto(late);
-        // again once fonts and pictures have settled, unless the reader has moved on
-        const then = held, again = () => document.fonts.ready.then(() => { if (then !== held || signal.aborted) return; late.scrollIntoView(); if (document.activeElement === document.body) keysInto(late); });
-        if (document.readyState === 'complete') setTimeout(again, 250); else addEventListener('load', again, { once: true, signal });
-      }
-      light(here);
+    const here = plain(location.hash.slice(1)), to = here && (!first || performance.getEntriesByType('navigation')[0]?.type === 'navigate') && find(here);
+    if (to) {
+      unfold(to);
+      scrollBack(0, to); // held there while fonts, pictures and charts come, unless the reader moves on
+      keysInto(to);
+      const then = held;
+      if (document.readyState !== 'complete') addEventListener('load', () => { if (then === held && document.activeElement === document.body) keysInto(to); }, { once: true, signal });
+      p.went = to.id;
+      light(to.id);
     }
     if (words) showWords(words, part);
 
@@ -613,6 +611,13 @@
       steady(el);
 
       const links = [...toc.querySelectorAll('a')];
+      // point at a name and the dust lights what that section is about: what its heading says, or else all its lines together
+      for (const by of ['pointerover', 'focusin']) toc.addEventListener(by, (e) => {
+        const i = links.indexOf(e.target.closest('.doc-toc a')), h = heads[i], next = heads[i + 1], own = h?.closest('article [data-dust]');
+        if (!h || (h.dataset.shape && !own)) return; // it shows a shape of its own
+        const lines = own ? [own] : [...article.querySelectorAll('[data-dust]')].filter((l) => h.compareDocumentPosition(l) & 4 && (!next || next.compareDocumentPosition(l) === 2)); // 2: before it, and not around it
+        if (lines.length) links[i].dataset.dust = [...new Set(lines.flatMap((l) => l.dataset.dust.split(' ')))].join(' ');
+      });
       // the one you went to stays marked until you move, even if it can't reach the top
       toc.addEventListener('click', (e) => { p.went = e.target.closest('a')?.hash.slice(1); mark(); });
       for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown', 'popstate']) addEventListener(ev, (e) => { if (!e.target.closest?.('.doc-toc')) p.went = ''; }, { passive: true, capture: true, signal });

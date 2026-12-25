@@ -593,6 +593,8 @@ window.DustShapes = (() => {
     names.get = (part) => (part === name && !shape.more ? [] : get(part));
     return shape;
   }
+  // one thing that moves, all of it by this name: without one under() finds nothing that rides on a body
+  const asOne = (name, parts, ...how) => whole(build(parts.map(([many, put]) => [many, () => { piece = named(name); put(); }]), ...how), name);
 
   return {
     N,
@@ -601,7 +603,7 @@ window.DustShapes = (() => {
     names: [...Object.keys(SHAPES), ...fileOf.keys()],
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
-    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, onShelf: () => shelf, rnd: () => rnd(), tree: () => tree, masses: () => masses, sun, land: () => land, doing: () => doing, debate: () => debate, prompt: () => prompt, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
+    kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, asOne, onShelf: () => shelf, rnd: () => rnd(), tree: () => tree, masses: () => masses, sun, land: () => land, doing: () => doing, debate: () => debate, prompt: () => prompt, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
     // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
     // what stands on a page or came out of its demo. What isn't given stays as it was
     use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, bits = bits, hand = hand, debate = debate, prompt = prompt, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },

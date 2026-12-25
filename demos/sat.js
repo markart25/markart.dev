@@ -280,10 +280,9 @@
     window.Dust?.remake?.(HERE, { tree: null });
   });
   document.addEventListener('colours', draw, { signal });
-  const meaning = note.textContent;
   async function run(kept) { // kept: the light was sent to a branch, and that tree stays
     const my = ++token;
-    running = true; btn.textContent = 'stop'; results = []; most = solved = null; point(null); note.textContent = meaning;
+    running = true; btn.textContent = 'stop'; results = []; most = solved = null; point(null); note.textContent = '';
     if ((busy = !kept)) { way = ''; before = pin = null; guide(); }
     const n = Number(selN.value);
     let done = 0;
@@ -318,7 +317,7 @@
     }
     sPeak.textContent = peak.ratio;
     sHalf.textContent = half ? half.toFixed(1) : '–'; // from 30 instances a ratio it moves by about 0.1 from run to run
-    note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one. With so few variables the peak sits a little off 4.26 and moves from run to run; it sharpens as the instances get bigger.`;
+    note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one.`;
     btn.textContent = 'run it again';
   }
   btn.addEventListener('click', () => { if (running) { token++; running = busy = false; btn.textContent = 'run it'; guide(); } else run(); });

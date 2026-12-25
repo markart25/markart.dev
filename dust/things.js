@@ -8,7 +8,7 @@
 //
 // The two figures, the cat and everything else were made up here, out of numbers. The two books are in shelf.js.
 
-window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part, whole, rnd, mul, rx, ry, rz, sway, STILL, TURN, needs, X, Y, Z, at, send, ahead, outline, outlines, held, pointer }) => {
+window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part, whole, asOne, rnd, mul, rx, ry, rz, sway, STILL, TURN, needs, X, Y, Z, at, send, ahead, outline, outlines, held, pointer }) => {
   const TAU = Math.PI * 2, DEG = Math.PI / 180;
   const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   const mix = (a, b, k) => a + (b - a) * k;
@@ -103,7 +103,6 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
       ]);
     },
     turn: (t) => mul(rx(0.12), mul(rz(-0.3), ry(t * 0.5))),
-    size: 0.88,
     solid: 1,
   };
 
@@ -167,7 +166,7 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
         ...TAILS.flatMap((c) => [-1, 1].flatMap((s) => [0, THICK].map((x) => line([x, -TOP, c + s * tail(x)], [x, TOP, c + s * tail(x)])))),
         ...[-0.5, 0.5].flatMap((z) => [-TOP, UP].map((y) => line([0, y, z], [THICK, y, z]))),
       ];
-      return build([
+      return asOne('dovetail', [
         [24, () => { const [x, z] = flat(L, THICK, lying), y = rnd() < 0.75 ? TOP : -TOP; dot(x, y, z, 0.3 + grain(x, z) * 0.12, grain(x, z) * 0.8, 0.06, 8); }],
         [5, () => { const y = between(-TOP, TOP), x = between(L, 0); dot(x, y, 0.5, 0.3, grain(x, y) * 0.7, 0.05, 8); }],
         [18, () => { const p = oneOf(lie)(); dot(...p, 0.6, 1.45, 0.14, 8); }],
@@ -184,7 +183,6 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
     },
     reach: [1.05, 1.14, 0.78],
     turn: sway(0.42, -0.62, 0.3, 0.3),
-    size: 1.02,
   };
 
   /* ------------------------------------------------------------------
@@ -460,7 +458,7 @@ window.Dust.more(({ build, dot, mini, ball, circle, strand, box, shown, add, til
       const tall = (x) => { const k = (NOSE - x) / (NOSE + 0.56); return k > 1 ? 0.045 : 0.045 * k + 0.3 * Math.sin(Math.PI * Math.min(1, k) ** 0.72) ** 0.85; };
       const slice = (x) => Math.max(0, Math.min(SLICES - 1, Math.floor((x - TAIL) / (NOSE - TAIL) * SLICES)));
       const sit = (x, y, z, ...look) => dot((rnd() - 0.5) * (NOSE - TAIL) / SLICES, y, z, look[0], look[1], look[2], 8 + 10 * slice(x));
-      return build([
+      return asOne('fish', [
         [52, () => { // scales, row over row
           const x = between(-0.58, NOSE), h = tall(x), a = rnd() * TAU, y = Math.sin(a) * h, z = Math.cos(a) * h * 0.42, head = x > 0.5, r = Math.round(y / 0.055), dx = ((x / 0.075 + (r & 1) * 0.5) % 1 + 1) % 1 - 0.5, dy = y / 0.055 - r, rim = Math.abs(Math.hypot(dx - 0.35, dy * 0.95) - 0.72) < 0.13;
           sit(x, y * (1 + 0), z, head ? 0.85 : 0.35 + (y / 0.3) * 0.25 + (rim ? 0.25 : 0), head ? 0.85 : rim ? 1.5 : 0.55, 0.08);

@@ -93,16 +93,16 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 │
 ├── theme.js              # in <head>: wallpaper, colours, light/dark, big or small layout
 ├── dust/dust.js          # the canvas: moving the dots, turning shapes, lighting up parts
-├── dust/shapes.js        # what the dust turns into, one function per page or section
-├── dust/things.js        # and for the lines of the first section, loaded when one is asked for
+├── dust/shapes.js        # what the dust turns into. MORE in it says what is in the files below, loaded when one is asked for
+├── dust/things.js        # the rings of projects and research, and the lines of the first section
 ├── dust/school.js        # three more of my subjects, for the about section
-├── dust/marks.js         # the same for logos
-├── dust/year.js          # and for my contributions: a tower a day, a block for each commit
-├── dust/logo.js          # and for the M in the bar
-├── dust/beads.js         # and for /markart-dev/: a bead for every shape there is
-├── dust/terminal.js      # and for the terminal: snake, and the words of figlet
+├── dust/marks.js         # logos
+├── dust/year.js          # my contributions: a tower a day, a block for each commit
+├── dust/logo.js          # the M in the bar
+├── dust/beads.js         # /markart-dev/: a bead for every shape there is
+├── dust/terminal.js      # the terminal: snake, and the words of figlet
 ├── dust/cards.js         # the blackjack table, and playing on it
-├── dust/uses.js          # for /uses/: the desktop, with a workspace for each section, and the things on that page that have no logo
+├── dust/uses.js          # /uses/: the desktop, with a workspace for each section, and the things there that have no logo
 ├── dust/tools.js         # what was made with a tool, going round its logo
 ├── dust/gear.js          # a drone, an ESP32 board, and labscreen's panel with what is behind it, measured in mm
 ├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides
@@ -179,7 +179,7 @@ After any of these, raise the [version numbers](#version-numbers) of the scripts
    ```
    `data-repo` is its GitHub repo, for the sparkline and the sort menu. Leave it out if there is no public one.
 3. Beside the list, add its `<div class="pv" data-slug="<slug>">`: the title, a few facts and the links. This is what shows when the row is chosen. A fact with a logo can show it while you point at it (`<span data-shape="rust">Rust</span>`), and so does the GitHub button (`data-shape="github"`).
-4. Give it a shape in `dust/shapes.js`: `SHAPES['/<slug>/'] = () => build([...])`, next to the line for `/stats/`. The top of that file explains how. A page without one gets loose dust, but its link preview can't be drawn.
+4. Give it a shape: `'/<slug>/': () => build([...])` in `SHAPES` in `dust/shapes.js`, whose top explains how, or a file of its own in `dust/`, named in `MORE` there. A page without one gets loose dust, but its link preview can't be drawn.
 5. Add it to `PROJECTS` in `desk.js`, for search, the terminal and previous / next.
 6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`, and make its tag on the page a link: `/?tool=python#about`. It joins the tool's ring in the dust by itself. (A new tool also needs its name in `MORE` in `dust/shapes.js`, under `tools`, and its logo in `dust/marks.js`.)
 7. If it has a public repo, put its name on the page too, `<article data-repo="<repo>">`, for the commit log and the size over time. Add a line to the timeline in the about section.

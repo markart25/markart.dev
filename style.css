@@ -52,7 +52,7 @@
   --text: #14161d;
   --muted: #4d5361;
   --muted-soft: #565c6a;
-  --good: #14714a;
+  --good: #126b45;
   --warn: #7a5300;
   --bad: #b3261e;
   --well: rgba(20, 24, 40, 0.055);
@@ -107,6 +107,7 @@ html.desk, html.desk body { height: 100%; overflow: hidden; }
 .tip-label.on { opacity: 1; }
 /* what is about the part of the dust you point at: a little wider than its words */
 .is-told { --t: color-mix(in oklab, var(--accent) 15%, transparent); box-shadow: inset 0 0 0 100vmax var(--t), -0.5rem 0 var(--t), 0.5rem 0 var(--t); } /* over a background of its own as well */
+[data-theme="light"] .is-told { --t: color-mix(in oklab, var(--accent) 11%, transparent); } /* or the coloured words on it get hard to read */
 html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
 /* a strip of it over the page, for a line you tapped further down (bring in dust.js) */
 .brought #dust { --strip: linear-gradient(transparent var(--from), #000 calc(var(--from) + 2rem) calc(var(--to) - 2rem), transparent var(--to)); z-index: 50; clip-path: inset(var(--from) 0 max(0px, 100% - var(--to))); -webkit-mask: var(--strip); mask: var(--strip); animation: brought 0.22s ease-out; }
@@ -159,6 +160,8 @@ html { -webkit-tap-highlight-color: var(--accent-soft); }
    ===================================================================== */
 .bar { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: var(--bar-h); display: flex; align-items: center; gap: 4px; padding: 0 var(--m); font-size: 0.90625rem; font-weight: 500; transition: opacity 0.25s; }
 .bar-logo { display: inline-flex; align-items: center; gap: 9px; margin-right: 8px; padding: 6px 4px 6px 0; border-radius: var(--radius-sm); color: var(--text); font-size: 1rem; font-weight: 700; letter-spacing: -0.03em; text-decoration: none; }
+.bar-logo span { transition: color 0.2s; }
+.bar-logo:hover span { color: var(--accent); }
 .bar-logo svg { width: 21px; height: 21px; }
 /* the pixel M, the same three layers as the tab icon (ICON in theme.js) */
 .m-logo path:nth-child(1) { fill: color-mix(in srgb, var(--accent) 35%, var(--bg)); }
@@ -170,6 +173,7 @@ html { -webkit-tap-highlight-color: var(--accent-soft); }
 .bar-nav a, .bar-mod { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 11px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); text-decoration: none; white-space: nowrap; cursor: pointer; transition: color 0.2s, background-color 0.25s; }
 .bar-nav a:hover, .bar-mod:hover { color: var(--text); }
 .bar-nav a[aria-current] { color: var(--on-accent); background: var(--accent); }
+@media (hover: hover) { .bar-nav a[aria-current]:hover { background: var(--text); } }
 .bar-right { display: flex; margin-left: auto; }
 .bar-mod svg { width: 1rem; height: 1rem; flex: none; }
 .bar .bar-clock { padding-right: 0; color: var(--text); cursor: default; font-variant-numeric: tabular-nums; }
@@ -287,7 +291,7 @@ article :not(pre) > code { overflow-wrap: anywhere; }
 .research-q { margin: 1rem 0 2rem; padding: 0; background: none; font-size: clamp(1.5rem, 2.4vw, 2.05rem); font-weight: 600; line-height: 1.18; letter-spacing: -0.035em; text-wrap: balance; }
 
 /* ---------- Buttons ---------- */
-.btn-primary, .btn-ghost, .demo-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 42px; padding: 0.5rem 1rem; border: 0; border-radius: 8px; font: 600 0.96875rem/1.2 var(--font-body); letter-spacing: -0.012em; text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.btn-primary, .btn-ghost, .demo-btn, .repo-link > a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 42px; padding: 0.5rem 1rem; border: 0; border-radius: 8px; font: 600 0.96875rem/1.2 var(--font-body); letter-spacing: -0.012em; text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .btn-primary, .demo-btn.is-primary, .demo-btn.primary { background: var(--accent); color: var(--on-accent); }
 .btn-ghost, .demo-btn, .repo-link > a { background: var(--surface-strong); color: var(--text); }
 @media (hover: hover) { :is(.btn-primary, .btn-ghost, .demo-btn):hover, .repo-link > a:hover { background: var(--text); color: var(--bg); } } /* a tap would leave it like that */
@@ -297,7 +301,6 @@ article :not(pre) > code { overflow-wrap: anywhere; }
 .cta-row, .go { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.4rem 0 1.8rem; }
 /* "View on GitHub" at the end of a project page */
 article .repo-link { margin-top: 2rem; }
-article .repo-link > a { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.96875rem; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
 
 /* ---------- Numbers, lists of tags, meters ---------- */
 .pill-row { list-style: none; padding: 0; margin: 0 0 1.8rem -0.85rem; color: var(--muted); font-size: 0.9375rem; text-wrap: balance; } /* lines of about the same length, and no last tag on its own */
@@ -367,7 +370,8 @@ pre { overflow-x: auto; margin: 1.25rem 0; padding: 0.95rem 1.1rem; border-radiu
 .pre-wrap > pre::before { content: ""; float: right; width: 2.7rem; height: 1rem; } /* the first line goes round the copy button */
 .copy-btn:hover, .copy-btn:focus-visible { color: var(--text); }
 .pre-wrap:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.copied { opacity: 1; }
-@media (hover: none) { .copy-btn { opacity: 1; } .pre-wrap > pre.src { padding-top: 2.3rem; } }
+@media (hover: none) { .copy-btn { opacity: 1; } }
+@media (hover: none), (max-width: 51.25em) { .pre-wrap > pre.src { padding-top: 2.3rem; } } /* lines that don't wrap would go under it */
 .copy-btn.copied { color: var(--accent); }
 .terminal-mock { margin: 1.5rem 0; border-radius: var(--radius); overflow: hidden; font: 0.84375rem/1.5 var(--font-mono); letter-spacing: 0; font-variant-ligatures: none; }
 .tm-bar { display: flex; padding: 0.6rem 1.1rem 0; color: var(--muted-soft); font-size: 0.78125rem; }
@@ -468,13 +472,15 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 }
 .demo-body > .compare-table { margin: 0; }
 .demo-input, .demo-text { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--well); color: var(--text); font: 0.875rem/1.5 var(--font-mono); letter-spacing: 0; }
-.demo-text { min-height: 7.5rem; max-height: 30rem; resize: vertical; field-sizing: content; }
+.demo-text { display: block; min-height: 7.5rem; max-height: 30rem; resize: vertical; field-sizing: content; }
 :is(.demo-input, .demo-text):focus-visible { outline-offset: 1px; }
 .demo-input[aria-invalid="true"] { border-color: var(--bad); outline-color: var(--bad); }
 .demo-stats { margin: 0; gap: 0.8rem 1.2rem; }
 .demo-stats b { font-size: 1.4rem; }
 .demo canvas { display: block; width: 100%; border-radius: var(--radius-sm); background: #000; }
 [data-theme="light"] #sat-demo canvas { background: var(--well); } /* a chart, not a screen */
+#sat-demo [data-note] { min-height: 3em; } /* the two lines that come when a run is done */
+@media (max-width: 30em) { #sat-demo [data-note] { min-height: 4.5em; } }
 .demo select.demo-input { width: auto; padding: 0.35rem 1.9em 0.35rem 0.6rem; -webkit-appearance: none; appearance: none; background: var(--well) var(--select-arrow) right 0.6em center / 0.68em auto no-repeat; }
 .demo-bars { display: grid; gap: 0.5rem; }
 .demo-bars:empty { display: none; } /* before the button is pressed */
@@ -667,7 +673,8 @@ html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal
 .os-pick p { margin: 0; }
 .os-pick p + p { margin-top: 0.35rem; }
 .os-pick .os-switch { margin-top: 0.6rem; color: var(--muted); font-size: 0.875rem; }
-.os-switch button { padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.os-switch button { padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 2px; transition: text-decoration-color 0.15s; }
+.os-switch button:hover { text-decoration-color: currentColor; }
 .vb-row { align-items: flex-end; }
 .vb-row .demo-field { display: grid; gap: 0.25rem; }
 .vb-row .demo-input { height: 2.625rem; min-width: 0; }
@@ -911,7 +918,7 @@ html.desk body:has(> .win-doc) .notify-stack { top: calc(var(--bar-h) + 50px); }
   :is(.prow, .doc-toc a, .ls-states li)::before, .cal-days [data-level] { forced-color-adjust: none; }
   .ent-heat span { color: CanvasText; }
   .ck-k { position: relative; } /* above the black box that Windows puts behind the big clock */
-  :is(.btn-primary, .btn-ghost, .demo-btn, .win-btn, .to-top, .lb-close, .overlay .win, .wg-dialog, .notify, .day-pop, .tip-label) { border: 1px solid; } /* their fill is gone */
+  :is(.btn-primary, .btn-ghost, .demo-btn, .repo-link > a, .win-btn, .to-top, .lb-close, .overlay .win, .wg-dialog, .notify, .day-pop, .tip-label) { border: 1px solid; } /* their fill is gone */
   :is(.wp-item.is-current .wp-name, .wg-item.is-current .wg-name, .tool[aria-pressed="true"] .tool-name, .demo-btn[aria-pressed="true"]) { text-decoration: underline; } /* and so is the ring or line that marked these */
 }
 /* =====================================================================

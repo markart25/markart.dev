@@ -11,19 +11,19 @@ How the parts work and how to add a page is in [README.md](README.md). This file
 - **A logo takes the wallpaper's colours too**, not its own (`dust/marks.js`). Parts with different colours in the real one get different ones here, and a white sign on a coloured plate becomes a bright one on a dim plate.
 - **The one picture is the wallpaper itself** (`dust/picture.js`, on `/wallpapers/` and in the picker): a dot for every pixel of its small copy, in the picture's own colours, on paper as well. How big and how bright its dots have to be for that is worked out backwards from what should be seen in the end.
 - **Words are never set on top of a bright shape.** `Dust.room()` gives the dust the free part of the window to stand in, and it fades behind anything in `Dust.dim()`.
-- **A shape sways a little, and turns when dragged.** Give it a way to move in `TURN` (`dust/dust.js`) only if the default sway doesn't suit it.
+- **A shape sways a little, and turns when dragged.** The next one stands as it was drawn. Give it a `turn` of its own (`TURN` in `dust/dust.js` for those in `dust/shapes.js`) only if the default sway doesn't suit it.
 - **Words are written in, not turned.** Drag through the greeting (or "say hi", or `/start/`) and it's a finger in the dust on a window: the dots go out of its way and lie along the line, and a few seconds after the last one they drift back (`write` in `dust/dust.js`). A click blows a few away. On a phone the finger sets out sideways; up and down it scrolls.
 - **The site has to be complete without the dust.** Then `<html>` has the class `no-dust`, and the wallpaper itself is shown, faded into the ground colour.
 
 ### The dust answers the page
 
-Parts of a shape can have names: `piece = named('gaming-pc')` in `dust/shapes.js`. Anything on the page with `data-dust="gaming-pc"` lights that part up and dims the rest, while it is pointed at or has the keyboard focus. Several names go in with spaces between them. Contributions are named by their day (`2026-12-10`) or month, and by what they are: `hour-8`, `repo-mste` (the list is at the top of `dust/year.js`).
+Parts of a shape can have names: `part('gaming-pc')` before their dots, or `piece = named('gaming-pc')` in `dust/shapes.js` itself. Anything on the page with `data-dust="gaming-pc"` lights that part up and dims the rest, while it is pointed at or has the keyboard focus. Several names go in with spaces between them. A name in the outline lights all that its section is about. Contributions are named by their day (`2026-12-10`) or month, and by what they are: `hour-8`, `repo-mste` (the list is at the top of `dust/year.js`).
 
 - **It has to show something true:** the number that was rolled, the days a bar counts.
 - **Pointing is choosing** in the lists of projects and write-ups: a row is chosen once a moving mouse has been on it for 70 ms, and one click opens its page. The wheel and the arrow keys go on from there, also when they take the rows along under a mouse at rest.
-- **Projects and research begin with all of them**, the small ones going round (`wheel` in `dust/things.js`), as big as the room lets them be. Point at one and they wait, its row is marked and it says its name; a click opens its page, a tap on a phone chooses it. Asking for the section while you are in it (the bar, its number, the first row) brings them back. The numbers beside them are counted from the page.
+- **Projects and research begin with all of them**, the small ones going round (`wheel` in `dust/things.js`), as big as the room lets them be. Point at one and they wait, its row is marked and it says its name; a click opens its page, a tap on a phone chooses it. Asking for the section while you are in it (the bar, its number, the first row) brings them back. The numbers beside them are counted from the page. The small ones in elsewhere answer like that too.
 - **An open tool in the about section is a ring too** (`dust/tools.js`): exactly what is in its list, going round the tool's logo. Pointing at a tool shows just the logo, but while a list is open the dust stays with that. Point at a row and its small one comes forward, point at that and the row is marked; a click opens the page. On a phone a strip of it comes to the tool you tapped. There the first tap on a small one says its name and the second opens it.
-- **It works the other way round too** (`linesAt` in `dust/dust.js`). Point at a part of the shape and the lines with its name in `data-dust` are marked (`.is-told`), those that name the fewest things; click it (or tap it, on a phone) and the page goes to the first of them. On the pages in elsewhere it goes there by itself once the pointer stays on the part (`goTo`), unless they are in plain view or you are typing. So a part gets a name when something on the page is about it, and the text says which. In projects and research it marks the numbers beside the shape of the one you chose, and a click opens its page. In activity and on `/stats/` a block of a tower says which commit it is and gets a ring, and what counts it is marked: the day's square, its hour, its repo. A click opens the day at that commit, or goes to the repo.
+- **It works the other way round too** (`linesAt` in `dust/dust.js`). Point at a part of the shape and the lines with its name in `data-dust` are marked (`.is-told`), those that name the fewest things; click it (or tap it, on a phone) and the page goes to the first of them. On the pages in elsewhere it goes there by itself once the pointer stays on the part (`goTo`), unless they are in plain view or you are typing. So a part gets a name when something on the page is about it, and the text says which. In projects and research it marks the numbers beside the shape of the one you chose, and a click opens its page. In activity and on `/stats/` a block of a tower says which commit it is and gets a ring, and what counts it is marked: the day's square, its hour, its repo. A click opens the day at that commit, or goes to the repo. In contact the words of the letter stand for the line you write them on, the envelope for the button.
 - **The globe in the about section can be turned** (`dust/globe.js`). The place you take hold of stays under the pointer, it runs on when you let go and comes back after a while; a click brings a place to the middle. Point at it and it holds still and says what time it is there: in the UK, at both ends of Russia (it has eleven time zones, and the page doesn't say where in it), and anywhere else by the sun, as that is all the globe itself knows.
 - **The terminal's answers are in the dust** (`showNow` in `term.js`). The first of these that is there: what the line at the prompt will show, what the last answer is about, what `dust`, `plot`, `figlet` or a game made of it. A name in the answer shows its thing while you point at it, and a thing in the dust marks its name and opens it. Snake has the whole window: the words step back until it is over.
 - **A name for the whole of a shape** (`whole` in `dust/shapes.js`), like a book from the shelf, marks its line but lights nothing up, as there is nothing to tell it from.
@@ -48,8 +48,8 @@ What a script can ask for:
 |---|---|
 | `Dust.show(name)` | the shape that belongs here from now on |
 | `Dust.visit(name)` | another one, only for now. `Dust.visit()` brings back the one that belongs here, with what was lit in it |
-| `Dust.under(x, y)` | what is at that point of the window: the name of a part, `''` for the rest of the shape, `null` for none of it. Pointing at one of the small shapes in projects, research or elsewhere marks its row, and a click opens its page. In contact the words stand for the line you write them on, the envelope for the button |
-| `Dust.hold(names)` | keeps parts lit while something is open (a day's popup), until another shape belongs there |
+| `Dust.under(x, y)` | what is at that point of the window: the name of a part, `''` for the rest of the shape, `null` for none of it |
+| `Dust.hold(names)` | keeps parts lit while something is open (a day's popup), until another shape belongs there or the page closes |
 | `Dust.remake(name, what)` | makes a shape again from something new, like what a demo worked out |
 | `Dust.roll()` `Dust.drop()` | the die and the ad blocker's board |
 | `Dust.peek(url, sorted)` | another wallpaper than this tab's in its picture, until `Dust.peek()` or another page. `sorted`: with its colours fallen out of it, into heaps |
@@ -69,7 +69,7 @@ From the page:
 - facial-sentiment: the network is drawn from its table of layers, and is there while you read that (`demos/layers.js`). The face pulls the faces a line names, like `data-dust="surprised"` (`dust/faces.js`)
 - agent-debate: two heads full of what they said, a bead for every word of it. A line about a round, a paragraph or a rule tells that part again, and with every concession the heads come nearer (`dust/skills.js`, `demos/skills.js`)
 - prompt-expander: a dash for every word of the prompt, in the order it is written. A line about a part of it has that part written again, and a single line stands clear of the others (the same two files)
-- uses: a workspace for each section (`SCREENS` in `dust/uses.js`, in the same order). The editor on the second, and the note and its graph on the fourth, are the page itself. Every line shows its logo. What has none (the bars, picom, the AUR) is the desktop with that very thing large in front of it (`CLOSE` in the same file): never something that looks like an official logo
+- uses: the desktop from `/markdots/`, on the wallpaper you have, with the time in the UK and the last half year of contributions, and a workspace for each section (`SCREENS` in `dust/uses.js`, in the same order). The editor on the second, and the note and its graph on the fourth, are the page itself. Every line shows its logo. What has none (the bars, picom, the AUR) is the desktop with that very thing large in front of it (`CLOSE` in the same file): never something that looks like an official logo
 
 From a screenshot:
 
@@ -102,8 +102,7 @@ From the project or the world:
 - activity and stats: a tower for each day in `/contributions.json`, and in it a block for each contribution, with the commits from `/stats.json`. With the line graph it has the days you picked, or a tower for every month
 - handheld-gps: how high each system's satellites fly, how far their orbits are tilted and how fast they go round, next to each other. The wires are the ones in the table
 - pico-adblocker: every drop is a domain, from the board's list or from the examples on the page
-- labscreen, mste: their real screens
-- labscreen in a ring: a simpler drawing of it (`tiny` in `dust/gear.js`), as nobody could read the real screen at 90 px
+- labscreen, mste: their real screens. In a ring labscreen is a simpler drawing (`tiny` in `dust/gear.js`), as nobody could read it at 90 px
 - markdots: the desktop of its screenshots, on this site's wallpaper and in its colours. `data-wal="torii"` on a line of its page puts that picture and the colours pywal made from it on everything while you point at it, `any` takes another one each time (`dust/markdots.js`)
 - glare, pico-adblocker: the eye and the LED keep the timings from their source
 - unixporn-dots: the picture I submitted, in its own colours. Point at it, on the page or in the dust, and you see it up close; pointing at the merge hangs it in its place. What runs in its windows has a shape as well: `cmatrix`, `asciiquarium` and `pipes` (`dust/rice.js`)
@@ -111,7 +110,6 @@ From the project or the world:
 - wallpapers: which pixels gave each colour of the palette
 - tennis: a patch as big as my pull request is in it
 - markart-dev: a bead for every shape. It says which one when you point at it, and a click turns the dust into that for a while (`dust/beads.js`, `demos/beads.js`)
-- uses: the desktop from `/markdots/`, on the wallpaper you have on, with the time in the UK and the last half year of contributions
 
 ## Colour
 

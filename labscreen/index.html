@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=53">
-  <script src="/theme.js?v=27"></script>
+  <link rel="stylesheet" href="/style.css?v=54">
+  <script src="/theme.js?v=28"></script>
   <style>
     /* the screen is 480x320: show its pixels as they are, never wider than 3x */
     .ls-screen { max-width: 720px; margin-left: auto; margin-right: auto; }
@@ -54,6 +54,7 @@
     .ls-pick select.demo-input { width: 100%; }
     @media (max-width: 35em) { .ls-pick { grid-template-columns: 1fr; } .ls-pick .demo-field { grid-template-columns: 6rem 1fr; align-items: center; } }
     .ls-row { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); background: #000; color: #fff; font-weight: 700; }
+    .ls-row, .ls-states { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* it is about these colours, on paper as well */
     .ls-row i { flex: none; width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--dot); }
     .ls-row span { margin-left: auto; color: rgb(175, 185, 195); }
     .ls-row:is(.ls-warn, .ls-bad) span { color: var(--dot); }
@@ -99,10 +100,10 @@
           <p class="meta"><span data-shape="python">Python</span> · <span data-shape="raspberrypi">Raspberry Pi</span> · <span data-shape="portainer">Portainer</span> · <span data-dust="mount">3D print</span></p>
 
           <p>
-            A status screen for a home lab. A <span data-dust="board">Raspberry Pi</span> with a <span data-dust="display">3.5-inch SPI
+            A status screen for a home lab. A <span data-dust="board">Raspberry Pi</span> with a <span data-dust="display"><span class="nw">3.5-inch</span> SPI
             touchscreen</span> shows the health of your <span data-shape="docker">Docker</span> stacks, read from <span data-shape="portainer">Portainer</span>,
             plus the host’s uptime, CPU, RAM and disk, read from Glances. It sits in a
-            <span data-dust="mount">3D-printed 1U panel</span> for a 10-inch rack. There is no desktop, browser or X
+            <span data-dust="mount"><span class="nw">3D-printed</span> 1U panel</span> for a <span class="nw">10-inch</span> rack. There is no desktop, browser or X
             server on the Pi: one <span data-shape="python">Python</span> file draws the page and writes it straight to
             the screen’s framebuffer, every 10 seconds.
           </p>
@@ -275,7 +276,7 @@
             </div>
             <p>
               The display is turned on with one <code>fbtft</code> overlay line in
-              <code>/boot/firmware/config.txt</code>. The vendor’s <code>LCD-show</code>
+              <code class="nw">/boot/firmware/config.txt</code>. The vendor’s <code>LCD-show</code>
               scripts and the old <code>waveshare35a</code> overlay break current
               Raspberry Pi OS, so the README says to leave them alone.
             </p>
@@ -283,7 +284,7 @@
 dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,<wbr>height=480,<wbr>regwidth=16,<wbr>reset_pin=25,<wbr>dc_pin=24,<wbr>led_pin=18,<wbr>speed=32000000,<wbr>rotate=90,<wbr>bgr=1</code></pre>
             <div class="callout warn">
               <p>
-                Avoid “HDMI” 3.5-inch screens and ones with an ST7796S or ILI9488 chip.
+                Avoid “HDMI” <span class="nw">3.5-inch</span> screens and ones with an ST7796S or ILI9488 chip.
                 They need different settings, and some mount underneath the Pi, so they
                 won’t fit the case either.
               </p>
@@ -293,7 +294,7 @@ dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,
           <section class="anchor" id="rack">
             <h2>Rack mount</h2>
             <p data-dust="mount">
-              The repo’s <code>case/</code> folder has a 1U panel for 10-inch racks. The
+              The repo’s <code>case/</code> folder has a 1U panel for <span class="nw">10-inch</span> racks. The
               ears and mounting slots are standard 1U, and the screen sits in a tab that
               sticks up about 28&nbsp;mm above the 1U. It is designed for the top slot of a
               rack, where there is nothing above it.
@@ -314,7 +315,7 @@ dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,
               </table>
             </div>
             <ul>
-              <li><strong>Printing:</strong> both files are already oriented. The panel prints front face down for a clean front, with no supports. It is 254&nbsp;mm long, so the bed has to be at least that size. PLA or PETG, 0.2&nbsp;mm layers, 3–4 walls, 20–30% infill.</li>
+              <li><strong>Printing:</strong> both files are already oriented. The panel prints front face down for a clean front, with no supports. It is 254&nbsp;mm long, so the bed has to be at least that size. PLA or PETG, 0.2&nbsp;mm layers, 3–4 walls, <span class="nw">20–30%</span> infill.</li>
               <li data-dust="screws"><strong>Screws:</strong> four M2.5&nbsp;×&nbsp;6&nbsp;mm hold the Pi to the carrier, and four M3&nbsp;×&nbsp;10&nbsp;mm hold the carrier to the panel. Both kinds cut their own thread in the plastic.</li>
               <li data-dust="carrier posts screws network power"><strong>Assembly:</strong> screw the Pi to the carrier before plugging the screen on, then hold the stack against the back of the panel and screw the carrier to the four posts from behind. Ethernet exits to the right and power exits downwards.</li>
             </ul>
@@ -340,15 +341,15 @@ dtoverlay=fbtft,<wbr><span class="nw">spi0-0</span>,<wbr>ili9486,<wbr>width=320,
 git clone https://github.com/<wbr>markart25/labscreen.git
 cd labscreen
 
-sudo mkdir -p /opt/labscreen
-sudo cp labscreen.py /opt/labscreen/
-sudo cp labscreen.service /etc/systemd/system/
-sudo cp labscreen.env.example /etc/labscreen.env
+sudo mkdir -p <span class="nw">/opt/labscreen</span>
+sudo cp labscreen.py <span class="nw">/opt/labscreen/</span>
+sudo cp labscreen.service <span class="nw">/etc/systemd/system/</span>
+sudo cp labscreen.env.example <span class="nw">/etc/labscreen.env</span>
 
 # set PORTAINER_URL and PORTAINER_TOKEN
-sudo nano /etc/labscreen.env
+sudo nano <span class="nw">/etc/labscreen.env</span>
 # only root can read the token
-sudo chmod 600 /etc/labscreen.env
+sudo chmod 600 <span class="nw">/etc/labscreen.env</span>
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now labscreen</code></pre>
@@ -397,11 +398,11 @@ sudo systemctl enable --now labscreen</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=35"></script>
-  <script src="/dust/dust.js?v=40"></script>
-  <script src="/desk.js?v=48"></script>
+  <script src="/dust/shapes.js?v=36"></script>
+  <script src="/dust/dust.js?v=41"></script>
+  <script src="/desk.js?v=49"></script>
   <script src="/copy.js?v=9"></script>
-  <script src="/effects.js?v=21"></script>
+  <script src="/effects.js?v=22"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/labtest.js?v=5"></script>

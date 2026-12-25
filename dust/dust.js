@@ -324,14 +324,14 @@
      The shape: where it goes in the window, and how big
      ------------------------------------------------------------------ */
   const WORDS = new Set(['hello', 'contact', '/start/']); // drawn to fit the room, with the wallpaper across the whole window
-  const SOLID = { surface: 1, '/tennis/': 2, '/dice-bot/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
+  const SOLID = { surface: 1, '/dice-bot/': 3 }; // 1: what is further back is fainter. A ball (2) and a cube (3) hide the sides that face away
   const GLOBES = new Set(['about', '/handheld-gps/', '/now/', 'month']); // drawn as things are now: day and night, and how much of today is left
   const PICTURE = '/wallpapers/', FROM_WALL = [...WORDS, PICTURE]; // drawn from the wallpaper itself
-  const SIZE = { '/research/p-vs-np/': 0.9, '/research/shannon-entropy/': 0.9, activity: 0.94, '/stats/': 0.94, elsewhere: 0.9, '/shelf/': 0.95, '/devices/': 0.9, '/resources/learn-linux/': 0.95 };
+  const SIZE = { '/research/shannon-entropy/': 0.9, elsewhere: 0.9, '/resources/learn-linux/': 0.95 };
   const REACH = {}, NEEDS = {}; // for things.js: how far a shape goes to the sides, up and down, where that can't be measured (it may depend on the room it gets), and what it is made from
   // and how its dots are drawn at a size, for picture.js: { grain: how big, haze: how much they glow, lit, rest: how bright a lit part is, and the others then, least: a lit dot is never darker than this, ink: how strong a colour of its own is on paper }
   const LOOK = {}, looks = (name) => LOOK[name]?.(size) || {};
-  const PUSH = { '/glare/': 0, elsewhere: 0.05, activity: 0.15, '/stats/': 0.15, '/resources/learn-linux/': 0.05 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
+  const PUSH = { elsewhere: 0.05, '/resources/learn-linux/': 0.05 }; // how hard the pointer pushes the dots, where it isn't 1: what you point at has to stay where it is
   const tall = () => canvas.clientHeight || innerHeight; // on phones more than innerHeight while the address bar shows (100lvh)
   const aspect = () => innerWidth / tall();
   const toDust = (x, y) => [(x / innerWidth * 2 - 1) * aspect(), 1 - y / tall() * 2];
@@ -536,14 +536,15 @@
       die.throws = [];
       die.rest = 0;
       drop = null;
+      yaw = pitch = spin = 0;
       if (drag?.path) drag = null; // it isn't a word any more
+      else if (drag) drag.yaw = 0;
     }
     scene = to;
     canvas.classList.toggle('words', WORDS.has(to));
     if (swarm && to === base) ride(...swarm); // the visitor had its own things there
     listen(!!loop); // the die is gone
     stood = null;
-    if (calm.matches) yaw = pitch = spin = 0; // it doesn't turn back by itself there
     if (!there) { again(); upload(false); }
     relight(); // it may have been pointed at while the shape was on its way
     settle(first);
@@ -650,7 +651,6 @@
     if (e.pointerType === 'touch' && !drag) return;
     if (drag && !e.buttons) drag = null; // let go where the page couldn't see it
     mouse = toDust(e.clientX, e.clientY);
-    eye.moved = performance.now();
     if (!drag || e.pointerId !== drag.id) return;
     if (drag.path) { trace(e); return; }
     yaw += (e.clientX - drag.x) * 0.0075;
@@ -952,7 +952,7 @@
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
     const desk = root.classList.contains('desk'), on = (desk || inView()) && !canvas.classList.contains('throws') && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk ? document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)') : scene === window.Desk?.aboutShape && document.getElementById('tool-results')));
-    const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length && !folded(el)).map((el) => ({ el, names: namesOf(el) }));
+    const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length && !folded(el) && !el.closest('.doc-toc')).map((el) => ({ el, names: namesOf(el) }));
     const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
     const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
     if (/^\d{4}-/.test(name) && least > 1) return []; // a day is in a month, a weekday, a streak: only what is about that very day
@@ -1089,51 +1089,19 @@
   const rz = (a) => [Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 1];
   const STILL = [1, 0, 0, 0, 1, 0, 0, 0, 1], sway = (tip, mid, by, speed) => (t) => mul(rx(tip), ry(mid + Math.sin(t * speed) * by));
   const SWAY = sway(0, 0, 0.36, 0.3); // how a shape turns that isn't in TURN
-  const terrain = sway(0.55, 0, 0.45, 0.13);
-  const PATCH = [Math.PI / 4, Math.PI / 2], tumbled = [...PATCH]; // the tennis ball, turned so that the pull request's patch is in front
   const TURN = {
-    activity: terrain,
-    '/stats/': terrain,
     curve: sway(0.05, -0.1, 0.3, 0.24),
     surface: (t) => mul(rx(0.55), ry(0.6 + Math.sin(t * 0.17) * 0.55)),
     '/dice-bot/': () => mul(mul(rx(0.3 * die.square), ry(-0.3 * die.square)), mul(rx(die.at[0]), mul(ry(die.at[1]), rz(die.at[2])))),
-    '/tennis/': () => mul(rx(tumbled[0]), ry(tumbled[1])),
-    '/glare/': () => STILL,
     '/research/shannon-entropy/': () => rx(0.3),
     '/research/tiny-lm/': sway(0, 0, 0.7, 0.25),
     '/shelf/': sway(0.16, -0.28, 0.34, 0.2),
     '/resources/': sway(0.38, 0, 0.35, 0.2),
   };
-  // the eye behaves as the real one does (Brain in glare's main.rs): it follows the pointer, looks
-  // around once that has been still for three seconds, and blinks, now and then twice
-  const eye = { at: [0, 0], moved: -9e9, to: [0, 0], next: 0, blink: 2, since: null, open: 1 };
-  function watch(dt, still) {
-    const chance = (a, b) => a + Math.random() * (b - a);
-    let to = eye.to;
-    if (mouse && (still || performance.now() - eye.moved < 3000)) to = [(mouse[0] - offset[0]) / 1.2, mouse[1] - offset[1]];
-    else if (!still && T >= eye.next) { to = eye.to = Math.random() < 0.3 ? [0, 0] : [chance(-0.89, 0.89), chance(-0.6, 0.6)]; eye.next = T + chance(0.5, 2.4); }
-    for (let i = 0; i < 2; i++) eye.at[i] += (Math.max(-1, Math.min(1, to[i])) - eye.at[i]) * eased(dt, 16);
-    eye.open = 1;
-    if (still) return;
-    if (eye.since === null && T >= eye.blink && age > 2) eye.since = T; // once it has come together
-    if (eye.since === null) return;
-    const k = (T - eye.since) / 0.24, up = (k - 0.35) / 0.65;
-    if (k >= 1) { eye.since = null; eye.blink = T + (Math.random() < 0.15 ? 0.12 : chance(2.5, 6.5)); }
-    else eye.open = Math.max(0.09, k < 0.35 ? 1 - k / 0.35 : up * up * (3 - 2 * up));
-    jump = 1; // too quick for the dust to drift after it
-  }
-  // what goes on from frame to frame. What you point at comes round to the front, the shortest way
   const eased = (dt, speed) => 1 - Math.exp(-dt * speed);
   const shortest = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
-  const STEP = {
-    '/dice-bot/': tumble,
-    '/glare/': watch,
-    '/tennis/'(dt, still) {
-      if (!still) for (let i = 0; i < 2; i++) tumbled[i] += lit.includes('flag') ? shortest(tumbled[i], PATCH[i]) * eased(dt, 2.5) : dt * [0.35, 0.5][i];
-    },
-  };
+  const STEP = { '/dice-bot/': tumble }; // what goes on from frame to frame
   const PART = {
-    '/glare/': () => { const lid = [1, 0, 0, 0, eye.open, 0, 0, 0, 1]; return [mul(lid, mul(ry(eye.at[0] * 0.62), rx(-eye.at[1] * 0.5))), lid]; }, // it watches the pointer, and blinks
     '/pico-adblocker/': () => [falling(true), falling(false), ledOn() ? [0.044, 0, 0, 0, 0.044, 0, 0.109, 0.16, 0.425] : [0, 0, 0, 0, 0, 0, 0, 0, 60]], // a light that is off waits behind you
   };
 

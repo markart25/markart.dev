@@ -21,8 +21,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=53">
-  <script src="/theme.js?v=27"></script>
+  <link rel="stylesheet" href="/style.css?v=54">
+  <script src="/theme.js?v=28"></script>
 
   <style>
     /* only this page: the pipeline, and the network with its weights (--w is a layer's share of them, left out where it is too small to see) */
@@ -104,10 +104,10 @@
           <h2>Pipeline</h2>
           <p>
             One frame in, one annotated frame out. Every stage is a few lines of
-            OpenCV or PyTorch — no pre-trained emotion backbones, no bells.
+            OpenCV or PyTorch&nbsp;— no pre-trained emotion backbones, no bells.
           </p>
           <ol class="fs-pipeline" aria-label="Processing pipeline">
-            <li data-dust="skin edge eyes brows mouth">capture<span class="fs-pl-note"><code>cv2.<wbr>VideoCapture(0)</code> reads a BGR frame from the webcam</span></li>
+            <li data-dust="skin edge eyes brows mouth">capture<span class="fs-pl-note"><code>cv2.<wbr>VideoCapture(0)</code> reads a BGR frame from the&nbsp;webcam</span></li>
             <li data-dust="box">detect<span class="fs-pl-note">Haar cascade on a greyscale copy returns face bounding boxes</span></li>
             <li data-shape="cnn" data-dust="input intro">preprocess<span class="fs-pl-note">crop → BGR→RGB → resize 128×128 → normalise (mean 0.5, std 0.5)</span></li>
             <li data-shape="cnn">classify<span class="fs-pl-note">CNN forward pass → softmax over 2 classes (happy&nbsp;/&nbsp;sad)</span></li>
@@ -145,7 +145,7 @@
             per class (<code data-dust="happy">data/happy/</code>, <code data-dust="sad">data/sad/</code>). The
             training loop runs for <strong>15 epochs</strong> with
             <strong>Adam</strong> at <code>lr=1e-3</code>, cross-entropy loss, a
-            batch size of 32, and no augmentation — just resize-to-128 and normalise.
+            batch size of 32, and no augmentation&nbsp;— just resize-to-128 and normalise.
             Weights are saved out to <code>emotion_model.pth</code> at the end.
             It trains on a GPU through CUDA when there is one, and on the CPU otherwise.
           </p>
@@ -205,11 +205,11 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=35"></script>
-  <script src="/dust/dust.js?v=40"></script>
-  <script src="/desk.js?v=48"></script>
+  <script src="/dust/shapes.js?v=36"></script>
+  <script src="/dust/dust.js?v=41"></script>
+  <script src="/desk.js?v=49"></script>
   <script src="/copy.js?v=9"></script>
-  <script src="/effects.js?v=21"></script>
+  <script src="/effects.js?v=22"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/layers.js?v=1"></script>

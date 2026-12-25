@@ -8,7 +8,7 @@
 //                 gravity lines; a big ball stands between them and the bodies if there is a path
 //   sight, letGo  are put on it here, for the page to know what is pointed at and to take over a drag
 
-window.Dust.more(({ build, dot, ball, box, strand, fuzz, rnd, upTo, mul, rx, ry, at, send, ahead, sight, letGo, masses }) => {
+window.Dust.more(({ build, asOne, dot, ball, box, strand, fuzz, rnd, upTo, mul, rx, ry, at, send, ahead, sight, letGo, masses }) => {
   const TAU = Math.PI * 2, K = 0.039, GONE = 30; // K: from the simulation's units to the dust's. GONE: too far away to be seen
   const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
@@ -51,10 +51,10 @@ window.Dust.more(({ build, dot, ball, box, strand, fuzz, rnd, upTo, mul, rx, ry,
   const screen = [34, () => { const [x, y] = box(40 * K, 30 * K, 0, 1); dot(x, y, fuzz() * 0.004, 0.3 + x * 0.2, 0.8, 0.05); }];
   const one = [30, () => dot(...ball(0.05, 0.5), 0.95, 1.3, 0.2, 8)];
 
-  const swarm = (step, since = clock()) => ({
+  const swarm = (name, step, since = clock()) => ({
     make() {
       start();
-      return build([[1, () => { const i = upTo(MANY); dot(...ball(0.0055, 0), 0.55 + from[i * 3 + 1] * 0.022, 1.15, 0.05, 8 + 10 * i); }]], 0.05, true);
+      return asOne(name, [[1, () => { const i = upTo(MANY); dot(...ball(0.0055, 0), 0.55 + from[i * 3 + 1] * 0.022, 1.15, 0.05, 8 + 10 * i); }]], 0.05, true);
     },
     step(dt, still, t) { const s = since(dt, t); step(still ? 5 : s); },
     turn: (t) => mul(rx(0.28), ry(0.5 + Math.sin(t * 0.2) * 0.4)),
@@ -100,12 +100,12 @@ window.Dust.more(({ build, dot, ball, box, strand, fuzz, rnd, upTo, mul, rx, ry,
       },
       reach: [0.9, 0.7, 0.7],
     },
-    'n-static': swarm(() => put(MANY, from)),
-    'n-moving': swarm((s) => { for (let i = 0; i < MANY * 3; i += 3) at(i / 3, (from[i] + speed[i] * s) * K, (from[i + 1] + speed[i + 1] * s) * K, (from[i + 2] + speed[i + 2] * s) * K); send(MANY); }),
+    'n-static': swarm('n-static', () => put(MANY, from)),
+    'n-moving': swarm('n-moving', (s) => { for (let i = 0; i < MANY * 3; i += 3) at(i / 3, (from[i] + speed[i] * s) * K, (from[i + 1] + speed[i + 1] * s) * K, (from[i + 2] + speed[i + 2] * s) * K); send(MANY); }),
     nbody: {
       make() {
         kg ||= Float64Array.from({ length: FEW }, () => 0.5 + Math.random());
-        return build([[1, () => { const i = upTo(FEW); body(i, kg[i]); }]], 0.08, true);
+        return asOne('nbody', [[1, () => { const i = upTo(FEW); body(i, kg[i]); }]], 0.08, true);
       },
       step(dt, still, t) {
         if (!falling(dt, t)) { start(); pos = from.slice(0, FEW * 3); vel = speed.slice(0, FEW * 3); acc = new Float64Array(FEW * 3); pull(); }
@@ -121,7 +121,7 @@ window.Dust.more(({ build, dot, ball, box, strand, fuzz, rnd, upTo, mul, rx, ry,
       reach: [1.05, 1.02, 1.02],
     },
     pairs: {
-      make: () => build([
+      make: () => asOne('pairs', [
         [24, () => { const i = upTo(MOST); dot(...ball(0.04, 0.4), 0.95, 1.3, 0.2, 5 + 10 * i); }],
         [76, () => {
           const j = 1 + upTo(MOST - 1), i = upTo(j), b = upTo(BEADS), k = (rnd() - 0.5) / (BEADS - 1);

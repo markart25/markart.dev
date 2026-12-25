@@ -139,10 +139,11 @@ function initBackToTop(doc, signal) {
   const words = doc.querySelector('.doc').lastElementChild;
   const over = () => btn.getBoundingClientRect().left < words.getBoundingClientRect().right;
 
-  let ticking = false, was = 0, up = false;
+  let ticking = false, was = 0, up = false, begun = false; // begun: you have done something. After a reload the page moves by itself, while its fonts and pictures come
+  for (const ev of ['wheel', 'touchmove', 'pointerdown', 'keydown']) window.addEventListener(ev, () => { begun = true; }, { once: true, passive: true, capture: true, signal });
   const update = () => {
     const y = view().scrollTop;
-    if (Math.abs(y - was) > 6) { up = y < was; was = y; }
+    if (Math.abs(y - was) > 6) { up = begun && y < was; was = y; }
     btn.classList.toggle('visible', y > 600 && (up || !over()));
     ticking = false;
   };

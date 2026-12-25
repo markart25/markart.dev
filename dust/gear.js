@@ -3,7 +3,7 @@
 //
 // The first two were made up here, in millimetres: no maker's model, only what every one of them has.
 
-window.Dust.more(({ N, build, dot, group, add, between, fuzz, side, upTo, oneOf, rnd, part, ink, mono, rrect, disc, tint, small: copying, screen, measure, stir, circle, mul, rx, ry, rz, sway, X, Y, Z, at, send, seen, sight, lit, pointer }) => {
+window.Dust.more(({ N, build, asOne, dot, group, add, between, fuzz, side, upTo, oneOf, rnd, part, ink, mono, rrect, disc, tint, small: copying, screen, measure, stir, circle, mul, rx, ry, rz, sway, X, Y, Z, at, send, seen, sight, lit, pointer }) => {
   const TAU = Math.PI * 2, DEG = Math.PI / 180, clamp = (v, k) => Math.max(-k, Math.min(k, v));
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), pointed = () => (calm.matches ? null : pointer());
   const on = (m, p) => [m[0] * p[0] + m[3] * p[1] + m[6] * p[2], m[1] * p[0] + m[4] * p[1] + m[7] * p[2], m[2] * p[0] + m[5] * p[1] + m[8] * p[2]]; // turned by m
@@ -196,7 +196,7 @@ window.Dust.more(({ N, build, dot, group, add, between, fuzz, side, upTo, oneOf,
       }];
       const wires = (s, colour) => [900, () => [put(s, [(upTo(3) - 1) * 3.6 + fuzz() * 0.35, 3.2, between(-46, 34)]), colour, 1.1, 0.05]];
       const disc = (much, bright, size, r) => [much, () => { const [x, z] = oneOf(MOTORS), a = rnd() * TAU, q = r(); return [[x + Math.cos(a) * q, 27, z + Math.sin(a) * q], 0.85, bright, size]; }];
-      return build([
+      return asOne('drone', [
         [86, all([
           ...arms.flatMap((s) => [sides(s, 0.5, 1.3, weave), edges(s, 0.5), wires(s, 1)]), ...pads.flatMap((s) => [skin(s, 0.5, 1), rings(s, 0.5)]),
           ...motors.flatMap((s) => [skin(s, 0.85, 1.5, ribs), rings(s, 0.9, 1, [[1, 1], [1, 0.62], [1, -0.7], [0.62, 1]])]), ...hubs.flatMap((s) => [skin(s, 1, 1), rings(s, 1)]),

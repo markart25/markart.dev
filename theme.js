@@ -84,12 +84,13 @@
   // 480×300, about 20 KB, enough for the dust to draw with
   const fileOf = (u) => u.split('/').pop().replace(/\.[a-z]+$/i, '');
   const slugOf = (u) => fileOf(u).toLowerCase().replace(/[\s_]+/g, '-');
-  const nameOf = (u) => fileOf(u).replace(/[-_]/g, ' ');
+  const nameOf = (u) => (u === '/wallpaper.jpg' ? 'snowy mountain' : fileOf(u).replace(/[-_]/g, ' ')); // the first one's file has no name of its own
   const thumbOf = (u) => `/wallpapers/thumbs/${fileOf(u)}.webp`;
   function findWall(q) {
     const n = slugOf((q || '').trim());
     if (!n) return null;
-    return WALLPAPERS.find((u) => slugOf(u) === n) || WALLPAPERS.find((u) => slugOf(u).includes(n));
+    const by = (fits) => WALLPAPERS.find((u) => fits(slugOf(u))) || WALLPAPERS.find((u) => fits(slugOf(nameOf(u))));
+    return by((s) => s === n) || by((s) => s.includes(n));
   }
 
   /* ---------- dark or light ---------- */
