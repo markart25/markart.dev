@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=55">
+  <link rel="stylesheet" href="/style.css?v=56">
   <script src="/theme.js?v=28"></script>
   <style>
     /* only this page: the charts */
@@ -58,6 +58,7 @@
     .chart-table table { margin-top: 0.5rem; border-collapse: collapse; }
     .chart-table :is(th, td) { padding: 0.1rem 1.4rem 0.1rem 0; text-align: left; font-weight: 400; }
     .chart-table td { color: var(--text); }
+    .stats-repos { width: auto; margin-inline: -5px; padding-inline: 5px; } /* room for a focus ring, which a box that scrolls cuts off */
     .stats-repos .num { text-align: right; white-space: nowrap; }
     :is(.stats-repos td, .up-head) > :not(:last-child) { margin-right: 0.2rem; } /* not a left margin: on a phone the last one can start a line */
     .stats-repos .repo-tag, .repo-page { color: var(--muted-soft); font-size: 0.8125rem; white-space: nowrap; }
@@ -182,8 +183,8 @@
   </main>
 
   <script src="/dust/shapes.js?v=37"></script>
-  <script src="/dust/dust.js?v=42"></script>
-  <script src="/desk.js?v=49"></script>
+  <script src="/dust/dust.js?v=43"></script>
+  <script src="/desk.js?v=50"></script>
   <script src="/effects.js?v=22"></script>
   <script src="/stats/stats.js?v=21"></script>
 </body>

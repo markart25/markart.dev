@@ -483,9 +483,28 @@
       scroller.scrollTo({ top: goal, behavior: Math.abs(dy) < 60 || reduceMotion.matches ? 'instant' : 'smooth' });
     }, { passive: true, signal });
     // the demos put in their first results now: a screen reader would read those out over the page, on shellfish “DANGER, rm -rf”
-    const says = el.querySelectorAll('[aria-live="polite"], [role="status"], output'), live = (how) => says.forEach((s) => s.setAttribute('aria-live', how));
+    const says = [...el.querySelectorAll('[aria-live="polite"], [role="status"]')], live = (how) => says.forEach((s) => s.setAttribute('aria-live', how));
     live('off');
     setTimeout(live, 2500, 'polite');
+    el.querySelectorAll('output').forEach((o) => o.setAttribute('aria-live', 'off')); // the slider beside it says its value already
+    // What they say to your typing, or to a slider you move, comes once the hand rests, not at every step. A shell's lines (a log) come as they are
+    const answers = says.filter((s) => s.getAttribute('role') !== 'log');
+    let were = null, resting = 0;
+    const rested = () => {
+      const news = answers.filter((s, i) => s.innerText !== were[i]);
+      were = null;
+      if (signal.aborted) return;
+      answers.forEach((s) => news.includes(s) || s.setAttribute('aria-live', 'polite'));
+      setTimeout(() => were || news.forEach((s) => s.setAttribute('aria-live', 'polite')), 400); // a browser passes a change on a little later: it would be read twice
+      if (news.length) aloud(news.map((s) => s.innerText).join(' '));
+    };
+    const pause = (ms) => { clearTimeout(resting); resting = setTimeout(rested, ms); };
+    el.addEventListener('input', (e) => {
+      if (!e.target.matches('textarea, input:not([type="checkbox"], [type="radio"])')) return;
+      if (!were) { were = answers.map((s) => s.innerText); answers.forEach((s) => s.setAttribute('aria-live', 'off')); }
+      pause(1000);
+    }, { capture: true, signal });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && were) pause(50); }, { capture: true, signal });
 
     const prog = el.querySelector('.win-progress');
     const fill = prog && onScroll(() => {
@@ -728,6 +747,11 @@
   notifyStack.setAttribute('aria-atomic', 'false');
   notifyStack.addEventListener('mousedown', (e) => { if (!e.target.matches('.nt-link')) e.preventDefault(); }); // clicked away, a message leaves the keys where they are: in the terminal, the search
   body.appendChild(notifyStack);
+  function aloud(text) { // heard, not seen
+    const p = Object.assign(document.createElement('p'), { className: 'visually-hidden', textContent: text });
+    notifyStack.append(p);
+    setTimeout(() => p.remove(), 4000);
+  }
   // one comes or goes: the others move over to their new places instead of jumping there
   function shuffle(change) {
     const was = [...notifyStack.children].map((n) => [n, n.getBoundingClientRect().top]);
@@ -1175,7 +1199,8 @@
     const q = (path ?? typed).replace(/["«»]|\^(?=\d)/g, '').replace(/^[\s']+|[\s'?!.,/]+$/g, '');
     let words = wordsOf(q);
     shown = [...worked(input.value), ...found(q, words)];
-    list.textContent = nothing.textContent = '';
+    list.textContent = '';
+    let none = '';
     if (!shown.length) {
       const waiting = !pageText && !textFailed; // search.json is still on its way
       if (!waiting) [shown, words] = nearly(words);
@@ -1183,8 +1208,9 @@
       li.className = 'launch-empty';
       li.textContent = waiting ? `looking for “${input.value}” inside the pages…` : `nothing matches “${input.value}”${textFailed ? ' in the names (the text of the pages didn’t load)' : ''}${shown.length ? '. close to it:' : ''}`;
       list.appendChild(li);
-      nothing.textContent = li.textContent;
+      none = li.textContent.replace(`“${input.value}”`, 'it'); // with what you typed in it, it would be read out again at every letter
     }
+    if (nothing.textContent !== none) nothing.textContent = none;
     shown.forEach((it, i) => {
       const row = document.createElement('li');
       row.className = it.kind === 'in page' ? 'launch-item launch-text' : 'launch-item';

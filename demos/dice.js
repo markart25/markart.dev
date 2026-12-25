@@ -128,7 +128,8 @@
   }
 
   const near = (el) => window.Dust?.near?.(el); // on a phone the shape may be far up the page: then a strip of it comes here
-  form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); input.value = ''; near(input); });
+  const stay = (el) => { el.scrollIntoView({ block: 'nearest' }); near(el); }; // the answer pushes down what you pressed, in a low window out of sight
+  form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); input.value = ''; stay(input); });
   // shake the phone and what is there is thrown again: dust/dust.js says when. The box mentions it once the phone has said how it moves, which an iPhone never does
   document.addEventListener('shaken', () => { send(again[last]); near(host); }, { signal });
   addEventListener('devicemotion', (e) => { if (typeof e.accelerationIncludingGravity?.x === 'number' && matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches && window.Dust?.ok) input.placeholder = 'Message #dice, or shake your phone'; }, { once: true, signal });
@@ -140,7 +141,7 @@
   host.querySelectorAll('.mc-chips button').forEach((b) => b.addEventListener('click', () => {
     send(b.textContent);
     if (b.dataset.fill) fill(b.dataset.fill);
-    near(b);
+    stay(document.activeElement === input ? input : b);
   }));
   // the names in the list can be pressed too. They are buttons only here: without this script they would do nothing
   document.querySelectorAll('.db-cmd-grid [data-say]').forEach((s) => {

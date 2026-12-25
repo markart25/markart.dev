@@ -967,7 +967,7 @@
   const QUIT = Symbol('quit');
   function answer(v) { // a click instead of Enter
     input.value = '';
-    line(`> ${v}`, 'dim');
+    line(`> ${v}`, 'dim').setAttribute('aria-live', 'off');
     session(v);
     if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true });
   }
@@ -1437,7 +1437,7 @@
     if (edits(e)) { e.preventDefault(); return e.stopPropagation(); }
     if (session) {
       // a program (blackjack) is reading the prompt: Enter answers it, Ctrl+C / Esc ends it
-      if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; line(`> ${v}`, 'dim'); scrollDown(); session(v.trim()); }
+      if (e.key === 'Enter') { e.preventDefault(); const v = input.value; input.value = ''; line(`> ${v}`, 'dim').setAttribute('aria-live', 'off'); scrollDown(); session(v.trim()); }
       else if (e.key === 'Escape' || (/^[cd]$/.test(e.key) && e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); input.value = ''; session(null); }
       else if (e.key === 'l' && e.ctrlKey) e.preventDefault(); // the browser's address bar
       return;

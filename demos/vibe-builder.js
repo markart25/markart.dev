@@ -128,8 +128,10 @@
       out.append(i ? ' ' : '', w);
     });
     $('copy').disabled = !ok;
-    note.setAttribute('aria-live', e ? 'polite' : 'off'); // the clock moving on isn't news
-    if (said !== note.textContent) note.textContent = said;
+    if (said !== note.textContent) {
+      if (!e) { const how = note.getAttribute('aria-live'); note.setAttribute('aria-live', 'off'); setTimeout(() => note.setAttribute('aria-live', how), 400); } // the clock moving on isn't news
+      note.textContent = said;
+    }
     note.classList.toggle('is-bad', !ok);
     if (ok && (e || !mine)) show(mine = session(mode.value === 'pid' ? `--pid ${target}` : target.trim(), line, $('headless').checked && shown('headless'))); // not every ten seconds: it is running
   }
@@ -141,7 +143,7 @@
   // the rim of the clock was turned to a time of day, or, without one, let go
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   Desk.vibe = { until(time) {
-    if (time) { mode.value = 'clock'; $('time').value = time; build(true); return; }
+    if (time) { mode.value = 'clock'; $('time').value = time; $('time').dispatchEvent(new Event('input', { bubbles: true })); return; }
     const { top, bottom } = host.getBoundingClientRect();
     if (top < 60 || bottom > innerHeight) host.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
   } };

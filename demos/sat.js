@@ -248,7 +248,10 @@
     else if (!document.documentElement.classList.contains('bare')) step.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
   });
 
-  step.addEventListener('input', () => { pin = +step.value; guide(); window.Dust?.near?.(step); });
+  let waits = false; // the light waits while the slider has the keys, or a screen reader would read out every branch it comes past
+  step.addEventListener('focus', () => { if (pin === null && step.matches(':focus-visible')) { waits = true; pin = there.at; guide(); } });
+  step.addEventListener('blur', () => { if (waits) { waits = false; pin = null; guide(); } });
+  step.addEventListener('input', () => { waits = false; pin = +step.value; guide(); window.Dust?.near?.(step); });
   stop.addEventListener('click', () => { pin = pin === null ? there.at : null; guide(); window.Dust?.near?.(step); });
 
   // checking an answer is one way down, finding it is all of the tree; and of two problems of the same size one can take a hundred times as long
@@ -280,7 +283,7 @@
     window.Dust?.remake?.(HERE, { tree: null });
   });
   document.addEventListener('colours', draw, { signal });
-  async function run(kept) { // kept: the light was sent to a branch, and that tree stays
+  async function run(kept, alone) { // kept: the light was sent to a branch, and that tree stays. alone: nobody asked for it, so a screen reader doesn't tell what came out
     const my = ++token;
     running = true; btn.textContent = 'stop'; results = []; most = solved = null; point(null); note.textContent = '';
     if ((busy = !kept)) { way = ''; before = pin = null; guide(); }
@@ -317,6 +320,7 @@
     }
     sPeak.textContent = peak.ratio;
     sHalf.textContent = half ? half.toFixed(1) : '–'; // from 30 instances a ratio it moves by about 0.1 from run to run
+    if (!alone) note.setAttribute('aria-live', 'polite');
     note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one.`;
     btn.textContent = 'run it again';
   }
@@ -332,6 +336,6 @@
   draw();
   grow(search(FIRST));
   // start when it scrolls into view, once
-  const io = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { io.disconnect(); run(pin !== null); } }, { threshold: 0.3 });
+  const io = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { io.disconnect(); run(pin !== null, true); } }, { threshold: 0.3 });
   io.observe(host);
 })();

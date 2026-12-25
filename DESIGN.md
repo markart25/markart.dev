@@ -38,7 +38,7 @@ Parts of a shape can have names: `part('gaming-pc')` before their dots, or `piec
 - **What only makes sense with the dust** has the class `for-dust`, a sentence about it or a thing to try with it: without WebGL or JavaScript it is left out.
 - **What you point at, the dust turns into**, on every page (`become` in `dust/dust.js`). `data-shape` on anything names the shape: a logo, the books, the time on a clock; several take turns. A link to another page needs nothing, it shows that page, and one to a tool's list shows its ring. It waits 110 ms, or 260 on something among words, and until the pointer slows down, so what it only crosses changes nothing. When the pointer leaves, what belongs there comes back, also a plot or a hand of cards. Tab does the same, and on a phone a tap, unless what you tap does something of its own. What moves there moves by itself, and holds still with reduced motion.
 - **On `/tennis/` numbers are rounded in the dust** (`dust/precise.js`). Point at one, in the demo, the tables or the text (`data-round="9.996 10.0"`), and first all of it is there, then what is rounded away drops off. The decimal point is a ball too. Click the big one and it bounces as high as a real one would.
-- **On `/shelf/` you can take things down** (`dust/shelf.js`). What a line shows stays while the pointer is on the line or in the dust, and a click on a spine takes that one off the shelf. A click on a book turns its page, Chainsaw Man from right to left, and one beside it puts it back. On a phone it is a tap, or a swipe. The Rust in the book is real code.
+- **On `/shelf/` you can take things down** (`dust/shelf.js`). What a line shows stays while the pointer is on the line or in the dust, and a click on a spine takes that one off the shelf. A click on a book turns its page, Chainsaw Man from right to left, and one beside it puts it back. On a phone it is a tap, or a swipe, and with the keyboard Enter on its title in the list, or ← and →. The Rust in the book is real code.
 - **A part comes before a page.** Pointing at a link with `data-dust` lights that part if it is in the shape that is there, and otherwise in the shape of the page it goes to, like the MacBook on `/uses/`. `data-shape=""` keeps a link from turning into its page.
 - **A name can say more than which part.** On `/devices/` (`dust/devices.js`) `data-dust="main-laptop arch"` brings the main laptop to the front with Arch's logo on its screen. A shape finds out what is pointed at with `lit()`; a name it knows nothing about changes nothing.
 
@@ -57,6 +57,8 @@ What a script can ask for:
 | `Dust.print` `Dust.paid` | what two demos hand to their shapes: a number for each answer of the browser, and over how long a text the weights are spread |
 | `Dust.letters` | the text in a demo about the small language model, and what the model made of each letter. What is in it stands at the top of `dust/letters.js`. `Dust.letterAt(x, y)` is the letter at that point of the window |
 | `Desk.tip(text, event)` | a small label beside the pointer that goes along with it, until `Desk.tip()`: which day, which part. Screen readers don't hear it, so it only says what the page says as well |
+
+What a demo answers stands in something with `aria-live="polite"`. A screen reader then reads it out once your typing or the slider rests, and not while the page opens (`start` in `desk.js`). What prints line after line, like a shell, has `role="log"` as well and is read out as it comes.
 
 ### Shapes built from something real
 

@@ -341,7 +341,8 @@
         }));
         status.replaceChildren(...letters(line, asking ? x : undefined));
       }
-      says.textContent = closed ? 'mste is closed. Enter opens it again' : page ? page.join('\n') : aloud;
+      const news = closed ? 'mste is closed. Enter opens it again' : page ? page.join('\n') : aloud;
+      if (news !== says.textContent) says.textContent = news; // or Firefox has it read out again at every letter
       tell();
       mirror();
       drawn?.(ed, closed);

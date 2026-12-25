@@ -131,6 +131,7 @@ html:not(.js) .demo-head::after { content: "needs JavaScript"; color: var(--warn
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 article [tabindex="-1"]:focus { outline: none; } /* a heading you jumped to: it lights up instead */
 :focus-visible:not([tabindex="-1"]) { scroll-margin-block: calc(var(--bar-h) + 10px); } /* Tab never stops under the bar, or in the fade at the end of a side */
+.brought :focus-visible:not([tabindex="-1"]) { scroll-margin-block: calc(var(--bar-h) + max(150px, 30vh) + 10px); } /* nor under a strip of dust */
 a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--accent-line); text-underline-offset: 0.2em; transition: color 0.15s, text-decoration-color 0.15s; }
 a:hover { text-decoration-color: currentColor; }
 h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -0.035em; line-height: 1.12; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
@@ -690,6 +691,7 @@ html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal
 .shelf li { display: grid; grid-template-columns: 5rem 1fr auto; gap: 0.1rem 0.9rem; align-items: baseline; margin: 0; padding: 1rem 0; border-top: 1px solid var(--border); }
 .sh-kind { grid-row: 1 / span 3; color: var(--accent); font-size: 0.875rem; }
 .sh-title { grid-column: 2; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em; line-height: 1.2; }
+.sh-title[role="button"] { justify-self: start; cursor: pointer; }
 .sh-by, .sh-when { color: var(--muted-soft); font-size: 0.875rem; }
 .sh-by { grid-column: 2; }
 .sh-when { grid-column: 3; grid-row: 1; }
@@ -919,7 +921,9 @@ html.desk body:has(> .win-doc) .notify-stack { top: calc(var(--bar-h) + 50px); }
   .ent-heat span { color: CanvasText; }
   .ck-k { position: relative; } /* above the black box that Windows puts behind the big clock */
   :is(.btn-primary, .btn-ghost, .demo-btn, .repo-link > a, .win-btn, .to-top, .lb-close, .overlay .win, .wg-dialog, .notify, .day-pop, .tip-label) { border: 1px solid; } /* their fill is gone */
-  :is(.wp-item.is-current .wp-name, .wg-item.is-current .wg-name, .tool[aria-pressed="true"] .tool-name, .demo-btn[aria-pressed="true"]) { text-decoration: underline; } /* and so is the ring or line that marked these */
+  :is(.wp-item.is-current .wp-name, .wg-item.is-current .wg-name, .tool[aria-pressed="true"] .tool-name, .demo-btn[aria-pressed="true"], .pr-set button[aria-pressed="true"]) { text-decoration: underline; } /* and so is the ring or line that marked these */
+  .is-told:not(:focus-visible) { outline: 1px solid Highlight; }
+  .mste-on, .mste-cursor { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 /* =====================================================================
    Big screens: everything a little larger, and on very wide ones the words

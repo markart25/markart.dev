@@ -51,7 +51,7 @@
     const reset = () => { at = 0; next = 0; lines.forEach((d) => { d.textContent = ' '; }); };
     const tick = (now) => {
       if (!host.isConnected) return; // the page was closed
-      at += Math.min(0.1, (now - last) / 1000); last = now;
+      at = Math.max(0, at + Math.min(0.1, (now - last) / 1000)); last = now; // the frame that comes first may have begun before play()
       paint();
       if (at >= total) { playing = false; btn.textContent = 'play again'; return; }
       raf = requestAnimationFrame(tick);

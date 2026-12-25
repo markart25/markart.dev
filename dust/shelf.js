@@ -550,5 +550,28 @@ window.Dust.more(({ build, dot, shown, add, roll, turn, tint, ink, rrect, disc, 
     }
   });
 
+  // From the list: Tab to a title and its book is there (dust.js), Enter or a click opens it and turns its page, and an arrow turns
+  // it that way. Not where there are only fingers: there a tap on the title shows the book, like one anywhere on its line
+  function titles() {
+    for (const li of rows()) {
+      const t = li.querySelector('.sh-title'), name = li.dataset.shape.split(' ').find((s) => leaves[s]), book = leaves[name];
+      if (!t || !book || t.tabIndex === 0) continue;
+      t.tabIndex = 0;
+      t.setAttribute('role', 'button');
+      t.setAttribute('aria-description', 'turns its pages in the dust');
+      const press = (by) => { if (out()?.name === name) book.leaf(by); else { dust.visit(name); dust.near(t); } };
+      t.addEventListener('click', (e) => { e.stopPropagation(); press(1); });
+      t.addEventListener('keydown', (e) => {
+        const by = { Enter: 1, ' ': 1, ArrowRight: book.way, ArrowLeft: -book.way }[e.key];
+        if (!by || e.ctrlKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        press(by);
+      });
+      // what Enter brought goes back with the focus. dust.js does it only for what Tab brought
+      li.addEventListener('focusout', (e) => { if (e.relatedTarget && !li.contains(e.relatedTarget)) setTimeout(() => { if (out()?.row === li && !li.matches(':hover, :focus-within')) dust.visit(); }, 500); });
+    }
+  }
+  if (matchMedia('(any-hover: hover)').matches) { titles(); document.addEventListener('page', titles); }
+
   return { '/shelf/': shelf, books, 'rust-book': rustBook, 'chainsaw-man': manga };
 });

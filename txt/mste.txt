@@ -98,9 +98,7 @@ How the theming works
     selection_bg = 6
     selection_fg = 0
 
-  [picture: The end of that file open in mste, drawn with these numbers: a
-  title bar, 14 numbered lines and a status line. While you are at the
-  selection's numbers, all of it is selected.]
+  [picture: ]
 
   Swap any number, save the file, re-open mste — new look. Change your
   terminal palette with pywal, open mste — new look again, with the same
