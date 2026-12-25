@@ -20,7 +20,7 @@ window.Dust.more(({ build, dot, ball, ink, tint, tilt, between, fuzz, side, upTo
     get('/stats.json').then((s) => { stats = s; repos = s.repos.filter((r) => !r.fork).map((r) => [...new Date(r.created).toLocaleString('sv-SE', { timeZone: 'Europe/London' }).split(' '), r.name]); }).catch(() => {}),
   ]);
   const LOW = -0.5, HIGH = 1.35, WIDE = 2.3, LAMPS = 24, AWAY = [60, 0, 0];
-  const say = (day, how) => new Date(day).toLocaleDateString('en-GB', { timeZone: 'UTC', ...how }).replace(',', '');
+  const ways = {}, say = (day, how) => (ways[Object.keys(how)] ||= new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...how })).format(new Date(day)).replace(',', ''); // one for each way to say it: toLocaleDateString makes a new one for every day
 
   // the blocks of a day, the first at the bottom. What GitHub counts besides commits and new repos (a pull request, say)
   // lies on top, without more to tell

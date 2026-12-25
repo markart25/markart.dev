@@ -46,13 +46,18 @@ window.Dust.more(({ N, build, asOne, dot, group, add, between, fuzz, side, upTo,
       for (const x of [-a, a]) for (const y of [-b, b]) for (const z of [-c, c]) { const q = spot(put(s, [x, y, z])); u.push(q[0]); v.push(q[1]); }
       return { ...s, left: Math.min(...u), right: Math.max(...u), low: Math.min(...v), high: Math.max(...v), eye: from(s) };
     });
+    // the picture in 40 by 40 fields, each with those of them that reach into it: a dot asks only these
+    const FIELDS = 40, end = (side, most) => most(...things.map((s) => s[side])), left = end('left', Math.min), low = end('low', Math.min), wide = (end('right', Math.max) - left) * 1.0001, tall = (end('high', Math.max) - low) * 1.0001;
+    const col = (u) => Math.floor((u - left) / wide * FIELDS), row = (v) => Math.floor((v - low) / tall * FIELDS), fields = Array.from({ length: FIELDS * FIELDS }, () => []);
+    for (const s of things) for (let j = row(s.low); j <= row(s.high); j++) for (let i = col(s.left); i <= col(s.right); i++) fields[j * FIELDS + i].push(s);
     function hidden(p, u, v) { // is one of them between this point, seen at u, v, and the eye?
-      for (let t = 0; t < things.length; t++) {
-        const s = things[t], { half, eye } = s;
+      const i = col(u), j = row(v), near = i >= 0 && i < FIELDS && j >= 0 && j < FIELDS ? fields[j * FIELDS + i] : [];
+      for (let t = 0; t < near.length; t++) {
+        const s = near[t], { half, eye } = s;
         if (u < s.left || u > s.right || v < s.low || v > s.high) continue;
         const o = off(s.m, [p[0] - s.at[0], p[1] - s.at[1], p[2] - s.at[2]]), x = eye[0] - o[0], z = eye[2] - o[2];
         let from = 0.0016, to = 1;
-        for (let i = s.round ? 1 : 0; i < 3; i += s.round ? 9 : 1) {
+        for (let i = s.round ? 1 : 0; i < 3 && from < to; i += s.round ? 9 : 1) {
           const k = 1 / (eye[i] - o[i] || 1e-9), a = (-half[i] - o[i]) * k, b = (half[i] - o[i]) * k;
           from = Math.max(from, Math.min(a, b)); to = Math.min(to, Math.max(a, b));
         }

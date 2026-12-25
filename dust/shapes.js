@@ -208,7 +208,7 @@ window.DustShapes = (() => {
   }
 
   /* ---------- the wallpaper behind the words, bright parts nearer than dark ones. As a picture it is in picture.js ---------- */
-  let wall = null, land = null, days = [], shelf = [], doing = [], tree = null, masses = null, hand = null, debate = [], prompt = { idea: '', text: '' }, graph = null, folders = null, picture = null, said = null, screen = null;
+  let wall = null, land = null, shelf = [], doing = [], tree = null, masses = null, hand = null, debate = [], prompt = { idea: '', text: '' }, graph = null, folders = null, picture = null, said = null, screen = null;
   const light = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; // of the pixel at i, 0 to 255
   // It fills the window, and thins out round `clear` ({x, y, w, h}) so a word can stand there
   function relief(dim, z, clear) {
@@ -562,9 +562,9 @@ window.DustShapes = (() => {
     fileOf: (name) => fileOf.get(name),
     more: (things) => Object.assign(SHAPES, things),
     kit: { N, build, small: () => only, dot, mini, ball, circle, globe, strand, box, shown, add, tilt, roll, turn, tint, ink, rrect, disc, mono, word, between, fuzz, side, upTo, oneOf, part: (name) => { piece = named(name); }, group, whole, asOne, onShelf: () => shelf, rnd: () => rnd(), tree: () => tree, masses: () => masses, sun, land: () => land, doing: () => doing, debate: () => debate, prompt: () => prompt, wall: () => picture || wall, hand: () => hand, screen: () => screen }, // for those files
-    // what some of the shapes are made from: pixels as { d, w, h }, the days of /contributions.json,
-    // what stands on a page or came out of its demo. What isn't given stays as it was
-    use: (what) => { ({ wall = wall, land = land, days = days, shelf = shelf, doing = doing, tree = tree, masses = masses, hand = hand, debate = debate, prompt = prompt, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },
+    // what some of the shapes are made from: pixels as { d, w, h }, what stands on a page or
+    // came out of its demo. What isn't given stays as it was
+    use: (what) => { ({ wall = wall, land = land, shelf = shelf, doing = doing, tree = tree, masses = masses, hand = hand, debate = debate, prompt = prompt, graph = graph, folders = folders, picture = picture, said = said, screen = screen } = what); },
     ready: (name) => {
       const from = { about: land, '/handheld-gps/': land, hello: wall, contact: wall, '/start/': wall, '/wallpapers/': wall, '/shelf/': shelf.length, '/resources/agent-debate/': debate.length, '/resources/prompt-expander/': prompt.text, curve: graph, surface: graph };
       return !(name in from) || !!from[name];

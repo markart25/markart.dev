@@ -65,24 +65,25 @@ window.Dust.more(({ build, dot, ball, between, rnd, upTo, part, mul, rx, ry, lan
   function survey() {
     if (map) return map;
     const { d } = land(), any = new Uint8Array(W * H), russia = new Uint8Array(W * H), both = new Uint8Array(W * H), far = [], east = [];
-    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0, wide = Math.cos(latOf(y)); x < W; x++, i++) {
       const v = d[i * 4];
       if (!v) continue;
       any[i] = 1;
       russia[i] = v === 255 && !(x > 424 && x < 433 && y > 87 && y < 92) ? 1 : 0; // land.png has Crimea with Russia; here it is land like the rest
       both[i] = russia[i] || v === 200 ? 1 : 0;
-      if (v !== 200 && Math.random() < Math.cos(latOf(y))) (russia[i] ? east : far).push(i);
+      if (v !== 200 && Math.random() < wide) (russia[i] ? east : far).push(i);
     }
-    const whole = soft(any), part = soft(russia);
+    const once = (get) => { let it; return () => (it ||= get()); }, first = (get) => { const pick = once(get); return () => pick()(); }; // got ready for its first dot: all of them at once would hold up a frame or two
+    const whole = once(() => soft(any)), part = once(() => soft(russia));
     const on = (list, f) => () => { // somewhere on its pixels, on this side of its edge
       let i, a, b;
       do { i = list[upTo(list.length)]; a = lonOf(i % W + rnd() - 0.5); b = latOf(Math.floor(i / W) + rnd() - 0.5); } while (f[i] < 0.99 && value(f, a, b) < 0.5);
       return [a, b];
     };
     return (map = {
-      is: russia, far: on(far, whole), coast: along(edge(whole, both)), russia: on(east, part), border: along(edge(part)),
+      is: russia, far: first(() => on(far, whole())), coast: first(() => along(edge(whole(), both))), russia: first(() => on(east, part())), border: first(() => along(edge(part()))),
       uk: () => { let a, b; do { a = between(-8.2, 1.8) * RAD; b = between(49.9, 60.8) * RAD; } while (rnd() > Math.cos(b) * 1.55 || !inUK(a, b)); return [a, b]; },
-      shore: along(UK.flatMap((p) => p.flatMap(([a, b], i) => [...p.at(i - 1), a, b]))),
+      shore: first(() => along(UK.flatMap((p) => p.flatMap(([a, b], i) => [...p.at(i - 1), a, b])))),
     });
   }
 

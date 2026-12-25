@@ -86,10 +86,10 @@
      ------------------------------------------------------------------ */
   const MOVE = `#version 300 es
   layout(location=0) in vec3 aPlace; layout(location=1) in vec3 aSpeed; layout(location=2) in vec3 aColour;
-  layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=7) in vec3 aAside;
-  uniform float dt, T, age, size, calm, jump, loose, mend;
+  layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toLook; layout(location=5) in vec4 seed; layout(location=7) in vec3 aAside;
+  uniform float dt, T, age, size, calm, jump, loose, mend, begun, paper, ink;
   uniform mat3 view, part1, part2, part3;
-  uniform vec3 offset, pointer, weight, pen, puff;
+  uniform vec3 offset, pointer, weight, pen, puff, palette[5];
   uniform vec4 line[8];
   uniform vec2 wind;
   uniform highp sampler2D bodies;
@@ -97,7 +97,16 @@
   vec3 curl(vec3 p) {
     return vec3(sin(p.y * 1.7 + T * .31) + cos(p.z * 2.3 + p.x), sin(p.z * 1.9 - T * .27) + cos(p.x * 2.1), sin(p.x * 1.5 + T * .23) + cos(p.y * 2.6 + p.z));
   }
+  vec3 tint(vec4 look) { // from shapes.js: how far along the wallpaper's colours, how bright, how big, and a colour of its own as 0xrrggbb (below 0: none)
+    float along = clamp(look.x, 0., .9999) * 4., own = look.w, k = min(look.y, 1.);
+    int i = int(along);
+    vec3 c = own < 0. ? mix(palette[i], palette[i + 1], fract(along)) : floor(mod(own / vec3(65536., 256., 1.), 256.)) / 255.;
+    if (paper < .5) return c * look.y;
+    k = own < -1. ? -1. - own : own < 0. ? .45 + k * .55 : k; // on paper, brighter means darker ink
+    return max(vec3(0.), 1. - (1. - c * (own < 0. ? 1. : ink)) * k);
+  }
   void main() {
+    vec3 here = begun > .5 ? aPlace : (fract(seed.yzx * 57.) * 2. - 1.) * vec3(3., 2., 1.7); // before the first frame they are anywhere
     vec3 q = toPlace.xyz;
     int code = int(toPlace.w + .5), group = code % 10;
     if (group == 1) q = part1 * q;
@@ -137,23 +146,23 @@
 
     // a spring to where it belongs. Just after a change (age) it is weak and the air is rough
     float wait = seed.z * .4, k = smoothstep(wait, wait + .5, age), rough = exp(-age * 2.2);
-    vec3 pull = (q - aPlace) * (4. + 30. * k) - aSpeed * (3.2 + 7. * k) + curl(aPlace * 1.25 + seed.xyz * .6) * (5.5 * rough + .05);
+    vec3 pull = (q - here) * (4. + 30. * k) - aSpeed * (3.2 + 7. * k) + curl(here * 1.25 + seed.xyz * .6) * (5.5 * rough + .05);
     // the pointer pushes it aside, and drags it along
-    float z = 3.2 / (3.2 - aPlace.z);
-    vec2 d = aPlace.xy * z - pointer.xy;
+    float z = 3.2 / (3.2 - here.z);
+    vec2 d = here.xy * z - pointer.xy;
     float near = exp(-dot(d, d) * 22.) * pointer.z;
     pull.xy += (normalize(d + 1e-4) * 13. + wind * 5.) * near;
     pull.z += near * 6. * (seed.y - .3);
     pull += weight * (.7 + .6 * seed.x); // a phone that is moved leaves it behind
     vSpeed = aSpeed + pull * dt + gust;
-    vPlace = aPlace + vSpeed * dt + vec3(shove, 0.);
-    if (calm > .5 || (jump > .5 && (group == 1 || group == 2 || group == 7)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, aPlace) > .7 * size) || (group == 5 && age > .7 && distance(q, aPlace) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
-    vColour = calm > .5 ? toColour.rgb : mix(aColour, toColour.rgb, 1. - exp(-dt * (2. + seed.w * 3.)));
+    vPlace = here + vSpeed * dt + vec3(shove, 0.);
+    if (calm > .5 || (jump > .5 && (group == 1 || group == 2 || group == 7)) || ((group == 4 || group == 6) && age > 1.5 && distance(q, here) > .7 * size) || (group == 5 && age > .7 && distance(q, here) > .7 * size)) { vPlace = q; vSpeed = vec3(0); } // a drop starts again at the top, it doesn't fly back up
+    vColour = calm > .5 ? tint(toLook) : mix(aColour, tint(toLook), 1. - exp(-dt * (2. + seed.w * 3.)));
   }`;
   const NOTHING = `#version 300 es
   precision lowp float; out vec4 c; void main() { c = vec4(0); }`;
   const DOTS = `#version 300 es
-  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toColour; layout(location=5) in vec4 seed; layout(location=6) in vec2 parts;
+  layout(location=0) in vec3 aPlace; layout(location=2) in vec3 aColour; layout(location=3) in vec4 toPlace; layout(location=4) in vec4 toLook; layout(location=5) in vec4 seed; layout(location=6) in vec2 parts;
   uniform float aspect, px, T, depth, solid, firm, glow, rest, most, least, over, grain;
   uniform mat3 view, part1;
   uniform vec4 quiet[5];
@@ -163,8 +172,8 @@
     vec2 p = aPlace.xy * z;
     p.x /= aspect;
     gl_Position = vec4(p, 0., 1.);
-    float big = step(1.9, toColour.a), lit = mix(parts.x, parts.y, over);
-    gl_PointSize = px * z * (.95 + toColour.a * 1.5 + big * 3.) * (1. + lit * glow * .3) * (toPlace.w < 8.5 ? grain : 1.);
+    float big = step(1.9, toLook.z), lit = mix(parts.x, parts.y, over);
+    gl_PointSize = px * z * (.95 + toLook.z * 1.5 + big * 3.) * (1. + lit * glow * .3) * (toPlace.w < 8.5 ? grain : 1.);
     float a = mix(.8, .1, big) * (.82 + .18 * sin(T * (1. + seed.x * 2.) + seed.y * 6.3)) * clamp(.35 + z * .6, 0., 1.35);
     if (solid == 1.) a *= mix(.22, 1.12, smoothstep(-.3, .3, aPlace.z / depth));
     else if (solid > 1. && toPlace.w < 8.5) { // n: which way its side faces. If that is away from you it is hidden, unless it is lit up
@@ -237,30 +246,30 @@
         const v = values[name], l = (at[name] ??= gl.getUniformLocation(p, name));
         if (typeof v === 'number') gl.uniform1f(l, v);
         else if (v.length === 2) gl.uniform2fv(l, v);
-        else if (v.length === 3) gl.uniform3fv(l, v);
+        else if (v.length === 3 || v.length === 15) gl.uniform3fv(l, v); // one, or the five of the palette
         else if (v.length === 9) gl.uniformMatrix3fv(l, false, v);
         else gl.uniform4fv(l, v);
       }
     };
   }
-  let move, dots, blur, finish, state, arrays, read, toPlace, toColour, toLit, wide; // read: which of the two states is the latest
+  let move, dots, blur, finish, state, arrays, read, begun, toPlace, toLook, toLit, wide; // read: which of the two states is the latest
   const where = new Float32Array(256 * 64 * 4); // the places of up to 16,384 bodies of a simulation, or of a figure that moves
   function equip() { // everything that lives on the graphics card
     frames = [];
-    read = 0;
+    read = begun = 0;
     wide = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float'); // first of all: the answer waits for everything asked before it, compilers too
     move = program(MOVE, NOTHING, ['vPlace', 'vSpeed', 'vColour', 'vAside']); dots = program(DOTS, DOT); blur = program(SCREEN, BLUR); finish = program(SCREEN, FINISH);
-    state = [buffer(begin, gl.DYNAMIC_COPY), buffer(begin.byteLength, gl.DYNAMIC_COPY)]; // the first frame fills the second
-    const chance = new Float32Array(N * 4);
-    for (let i = 0; i < N * 4; i++) chance[i] = Math.random();
+    state = [0, 1].map(() => buffer(N * 48, gl.DYNAMIC_COPY));
+    const chance = new Uint32Array(N * 2); // two of a dot's four numbers in each, 0 to 1 in 65,536 steps
+    for (let i = 0; i < N * 2; i++) chance[i] = Math.random() * 2 ** 32;
     const seeds = buffer(chance, gl.STATIC_DRAW);
-    toPlace = buffer(N * 16); toColour = buffer(N * 16); toLit = buffer(N * 2);
+    toPlace = buffer(N * 16); toLook = buffer(N * 16); toLit = buffer(N * 2);
     arrays = state.map((b) => {
       const v = gl.createVertexArray();
       gl.bindVertexArray(v);
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
       [0, 1, 2, 7].forEach((at, i) => { gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 48, i * 12); });
-      [toPlace, toColour, seeds].forEach((x, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 0, 0); });
+      [toPlace, toLook, seeds].forEach((x, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, x === seeds ? gl.UNSIGNED_SHORT : gl.FLOAT, true, 0, 0); });
       gl.bindBuffer(gl.ARRAY_BUFFER, toLit); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 2, gl.UNSIGNED_BYTE, true, 0, 0);
       return v;
     });
@@ -281,8 +290,6 @@
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     return t;
   };
-  const spread = (k) => (Math.random() * 2 - 1) * k, begin = new Float32Array(N * 12);
-  for (let i = 0; i < N; i++) { begin[i * 12] = spread(3); begin[i * 12 + 1] = spread(2); begin[i * 12 + 2] = spread(1.7); }
   let frames = [], less = 1; // less: how many of the pixels pace() leaves
   equip();
   const target = (w, h) => {
@@ -291,6 +298,7 @@
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT); // on paper nothing is drawn in the blurred ones, and Firefox warns about reading an empty one
     return { t, f, w, h };
   };
   function fit() {
@@ -313,12 +321,7 @@
   const isLight = () => root.dataset.theme === 'light';
   const readColours = () => { const c = window.__wall.colours(); if (c) { palette = c.pal.map(unit); groundTo = unit(c.bg); } };
   readColours();
-  let ground = [...groundTo];
-  function ramp(t, out) {
-    t = Math.max(0, Math.min(0.9999, t)) * 4;
-    const i = Math.floor(t), f = t - i, a = palette[i], b = palette[i + 1];
-    for (let j = 0; j < 3; j++) out[j] = a[j] + (b[j] - a[j]) * f;
-  }
+  let ground = [...groundTo], inks = {}; // inks: what the shader makes the dots' colours from
 
   /* ------------------------------------------------------------------
      The shape: where it goes in the window, and how big
@@ -430,20 +433,9 @@
   calm.addEventListener('change', stir);
   function upload(soft) {
     shape = made(scene) || keep(scene, start(scene));
-    const { place, look } = shape, colours = new Float32Array(N * 4), paper = isLight(), c = [0, 0, 0], { ink = 0.8 } = looks(scene);
-    for (let i = 0; i < N * 4; i += 4) {
-      let bright = look[i + 1];
-      const own = look[i + 3];
-      if (own >= 0) { c[0] = (own >> 16) / 255; c[1] = ((own >> 8) & 255) / 255; c[2] = (own & 255) / 255; } else ramp(look[i], c);
-      if (paper) { // on paper, brighter means darker ink
-        const k = own < -1 ? -1 - own : own >= 0 ? Math.min(1, bright) : 0.45 + Math.min(1, bright) * 0.55, dark = own >= 0 ? ink : 1;
-        for (let j = 0; j < 3; j++) c[j] = Math.max(0, 1 - (1 - c[j] * dark) * k);
-        bright = 1;
-      }
-      colours[i] = c[0] * bright; colours[i + 1] = c[1] * bright; colours[i + 2] = c[2] * bright; colours[i + 3] = look[i + 2];
-    }
-    fill(toPlace, place);
-    fill(toColour, colours);
+    fill(toPlace, shape.place);
+    fill(toLook, shape.look);
+    inks = { palette: palette.flat(), paper: +isLight(), ink: looks(scene).ink ?? 0.8 };
     age = !soft ? 0 : shape.steady ? age : Math.min(age, 0.55); // in a steady one most dots are where they belong: no need to stir up all of them
     if (glowTo) light(lit, othersTo); // the dots may have been dealt out again
   }
@@ -486,7 +478,6 @@
     const list = [WORDS.has(name) ? document.fonts.load('800 100px Onest').catch(() => {}) : fonts()]; // the first thing you see waits for nothing it doesn't use
     if (FROM_WALL.includes(name)) list.push(getWall());
     if (name === 'about' || name === '/handheld-gps/') list.push(load('land', () => pixels('/dust/land.png').then((land) => use({ land }))));
-    if (name === 'activity' || name === '/stats/') list.push(load('days', () => (window.Desk?.file?.('/contributions.json') ?? fetch('/contributions.json').then((r) => r.json())).then((d) => use({ days: d.contributions }))));
     if (fileOf(name)) list.push(moreOf(fileOf(name)).then(() => NEEDS[name]?.()));
     // the page that is open is read as it stands; another one is fetched
     if (READS[name]) list.push(load(name, () => (document.querySelector('link[rel="canonical"]')?.href.endsWith(name) ? Promise.resolve(document) : fetch(name).then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status)))).then((html) => new DOMParser().parseFromString(html, 'text/html'))).then((doc) => use(READS[name](doc)))));
@@ -798,21 +789,32 @@
   // the other way round: what is at a point of the window. The name of the part (of those that stand still), '' for
   // the rest of the shape, null for none of it. `which` says what names count. One dot in forty is enough to tell
   let seenFrom = null; // how the shape is turned
-  function under(x, y, which) {
-    if (!seenFrom || !shape?.pieces) return null;
-    const [mx, my] = toDust(x, y), view = seenFrom, { place, pieces, names: known } = shape;
-    const out = which && new Set([...known].filter(([name]) => !which(name)).map(([, n]) => n));
-    let near = 0.09 ** 2, hit = 0, any = false;
+  let looked = {}; // the last answer of around(): several ask about the same move of the pointer
+  function around(x, y) { // the parts near that point, by number (0 is the rest of the shape), each with how far it is
+    if (looked.x === x && looked.y === y && looked.shape === shape && looked.seenFrom === seenFrom) return looked.parts;
+    const parts = new Map();
+    looked = { x, y, shape, seenFrom, parts };
+    if (!seenFrom || !shape?.pieces) return parts;
+    const [mx, my] = toDust(x, y), [a, b, c, d, e, f, g, h, k] = seenFrom, [right, up, back] = offset, { place, pieces } = shape;
     for (let i = 0; i < N; i += 40) {
-      const code = place[i * 4 + 3], rides = code % 10 === 8 || code % 10 === 5, on = Math.floor(code / 10) * 4; // on body n of a simulation: it is wherever that is
-      if (pieces[i] ? out?.has(pieces[i]) : any || rides || code % 10 === 9) continue; // 9 is loose dust
-      const [x, y, z] = [0, 1, 2].map((j) => place[i * 4 + j] + (rides ? where[on + j] : 0));
-      const q = (k) => (view[k] * x + view[k + 3] * y + view[k + 6] * z) * size + offset[k], close = 3.2 / (3.2 - q(2));
-      const far = (q(0) * close - mx) ** 2 + (q(1) * close - my) ** 2;
-      if (far >= near) continue;
-      if (pieces[i]) { near = far; hit = pieces[i]; } else any = true;
+      const j = i * 4, code = place[j + 3] | 0, group = code % 10, rides = group === 8 || group === 5, part = pieces[i];
+      if (!part && (rides || group === 9)) continue; // 9 is loose dust
+      let px = place[j], py = place[j + 1], pz = place[j + 2];
+      if (rides) { const on = (code / 10 | 0) * 4; px += where[on]; py += where[on + 1]; pz += where[on + 2]; } // on body n of a simulation: it is wherever that is
+      const close = 3.2 / (3.2 - (c * px + f * py + k * pz) * size - back);
+      const far = (((a * px + d * py + g * pz) * size + right) * close - mx) ** 2 + (((b * px + e * py + h * pz) * size + up) * close - my) ** 2;
+      if (far < 0.0081 && !(far >= parts.get(part))) parts.set(part, far);
     }
-    return hit ? [...known].find(([, n]) => n === hit)?.[0] : any ? '' : null;
+    return parts;
+  }
+  function under(x, y, which) {
+    const parts = around(x, y), called = new Map(), out = new Set([0]);
+    if (parts.size) for (const [name, n] of shape.names) if (parts.has(n)) {
+      if (!called.has(n)) called.set(n, name);
+      if (which && !which(name)) out.add(n);
+    }
+    const [hit] = [...parts].filter(([n]) => !out.has(n)).sort((p, q) => p[1] - q[1]);
+    return hit ? called.get(hit[0]) : parts.has(0) ? '' : null;
   }
   // the line of sight through a point of the window, for a shape that knows what it looks like: two points of it, in the shape's own measure
   const sight = (x, y) => seenFrom && [[0, 0, 3.2], [...toDust(x, y), 0]].map((p) => { const [a, b, c] = p.map((v, i) => (v - offset[i]) / size), m = seenFrom; return [0, 3, 6].map((i) => m[i] * a + m[i + 1] * b + m[i + 2] * c); });
@@ -972,9 +974,10 @@
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
     const desk = root.classList.contains('desk'), on = (desk || inView()) && !canvas.classList.contains('throws') && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk ? document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)') : scene === window.Desk?.aboutShape && document.getElementById('tool-results')));
-    const lines = [...(on ? on.querySelectorAll(LINES) : [])].filter((el) => el.getClientRects().length && !folded(el) && !el.closest('.doc-toc')).map((el) => ({ el, names: namesOf(el) }));
-    const known = new Set(lines.flatMap((l) => l.names)), name = known.size ? under(e.clientX, e.clientY, (n) => known.has(n)) : null;
-    const about = lines.filter((l) => l.names.includes(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
+    if (!on || !around(e.clientX, e.clientY).size) return [];
+    const lines = [...on.querySelectorAll(LINES)].map((el) => ({ el, names: namesOf(el) })), says = (n) => (l) => l.names.includes(n) && (l.shown ??= !!l.el.getClientRects().length && !folded(l.el) && !l.el.closest('.doc-toc'));
+    const name = under(e.clientX, e.clientY, (n) => lines.some(says(n)));
+    const about = lines.filter(says(name)), least = Math.min(...about.map((l) => l.names.length)); // not the line about all of them
     if (/^\d{4}-/.test(name) && least > 1) return []; // a day is in a month, a weekday, a streak: only what is about that very day
     return about.filter((l) => l.names.length === least).map((l) => l.el);
   }
@@ -1247,8 +1250,9 @@
 
     // every dot a step further, from one buffer into the other
     write(dt, now);
-    move({ dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, weight, loose, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push], line, pen, puff, mend: now - wrote < (still ? 4500 : 2500) ? 0 : still ? 1e3 : 0.7 });
+    move({ ...inks, begun, dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, weight, loose, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push], line, pen, puff, mend: now - wrote < (still ? 4500 : 2500) ? 0 : still ? 1e3 : 0.7 });
     jump = puff[2] = 0;
+    begun = 1;
     gl.bindVertexArray(arrays[read]);
     gl.enable(gl.RASTERIZER_DISCARD);
     gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, state[1 - read]);
