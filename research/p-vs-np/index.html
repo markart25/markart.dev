@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>P vs NP through SAT solvers · markart.dev</title>
-  <meta name="description" content="Understanding P vs NP by writing a SAT solver and measuring how solve time blows up on hard random 3-SAT instances.">
+  <meta name="description" content="Understanding P vs NP through SAT solvers: how solve time blows up on hard random 3-SAT instances, measured live in your browser.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="markart.dev">
   <meta property="og:url" content="https://markart.dev/research/p-vs-np/">
   <link rel="canonical" href="https://markart.dev/research/p-vs-np/">
   <meta property="og:title" content="P vs NP through SAT solvers · markart.dev">
-  <meta property="og:description" content="Understanding P vs NP by writing a SAT solver and measuring how solve time blows up on hard random 3-SAT instances.">
+  <meta property="og:description" content="Understanding P vs NP through SAT solvers: how solve time blows up on hard random 3-SAT instances, measured live in your browser.">
   <meta property="og:image" content="https://markart.dev/og/research-p-vs-np.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -84,7 +84,7 @@
           <ul>
             <li>Studied how SAT solvers work (DPLL and modern CDCL) and wrote my own simple solver to feel the shape of the search.</li>
             <li>Generated random 3-SAT instances across a range of clause-to-variable ratios.</li>
-            <li>Measured solve time as the ratio changed; <span data-dust="tree" data-way="hard">hard instances</span> are known to cluster around a ratio of about <strong>4.26</strong>.</li>
+            <li>Looked at how solve time changes with the ratio; <span data-dust="tree" data-way="hard">hard instances</span> are known to cluster around a ratio of about <strong>4.26</strong>. The demo below measures it live.</li>
           </ul>
 
           <h2>Run it</h2>
@@ -93,7 +93,7 @@
             my own experiments), running in your browser now. It makes 30 random 3-SAT
             instances at each ratio of clauses to variables (a clause is something like “a or
             not b or c”, and a solution makes every clause true), solves all of them, and counts
-            how many times it had to guess.
+            how many times it had to guess and how long that took.
           </p>
           <p class="for-dust">
             The tree made of dust is one of those searches, where
@@ -105,14 +105,16 @@
           <figure class="demo" id="sat-demo">
             <figcaption class="demo-head"><span><b>live</b> · random 3-SAT, DPLL</span><span>solved in your browser, not recorded</span></figcaption>
             <div class="demo-body">
-              <canvas tabindex="0" role="slider" aria-valuemin="2" aria-valuemax="7" aria-valuenow="2" aria-valuetext="none" aria-label="Bar chart: solver decisions against clause-to-variable ratio, with a line showing the share of satisfiable instances. Arrow keys go through the ratios"></canvas>
-              <p class="demo-note">Bars: average number of guesses the solver made (left scale). Solid line: share of instances that had a solution (right scale). Dashed line: the known threshold, about 4.26. <span data-tap="Tap">Point at</span> a bar for its numbers.</p>
+              <canvas tabindex="0" role="slider" aria-valuemin="2" aria-valuemax="7" aria-valuenow="2" aria-valuetext="none" aria-label="Bar chart: guesses or solve time against clause-to-variable ratio, with a line showing the share of satisfiable instances. Arrow keys go through the ratios"></canvas>
+              <p class="demo-note">Bars: what one instance took on average, in guesses or in time (left scale). Solid line: share of instances that had a solution (right scale). Dashed line: the known threshold, about 4.26. <span data-tap="Tap">Point at</span> a bar for its numbers.</p>
               <div class="demo-row">
                 <label class="demo-field">variables <select class="demo-input" data-n aria-label="Number of variables"><option>30</option><option selected>50</option><option>75</option></select></label>
+                <label class="demo-field">bars <select class="demo-input" data-bars aria-label="What the bars show"><option value="guesses" selected>guesses</option><option value="time">solve time</option></select></label>
                 <button class="demo-btn is-primary" type="button" data-run>run it</button>
               </div>
               <ul class="demo-stats">
                 <li><b data-peak>–</b><span>ratio that needed the most guesses</span></li>
+                <li><b data-took>–</b><span>to solve one there, on average</span></li>
                 <li><b data-half>–</b><span>ratio where half were solvable</span></li>
                 <li><b data-count>0</b><span>instances solved</span></li>
               </ul>
@@ -128,7 +130,9 @@
 
           <h2>What it taught me</h2>
           <p>
-            Hardness isn’t a property of the problem class, it’s a property of the instance.
+            <span class="nw">NP-complete</span> is about the worst case. Many instances of an <span class="nw">NP-complete</span> problem are easy, and with
+            random 3-SAT the hard ones sit close to one ratio. So a solver that is fast on most instances doesn’t settle
+            P&nbsp;vs&nbsp;NP: that takes one that is fast on all of them, or a proof that there is none.
             The phase transition near 4.26 is visible with a solver small enough that I
             wrote it — which makes P&nbsp;vs&nbsp;NP feel much less abstract.
           </p>
@@ -151,6 +155,6 @@
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/share.js?v=6"></script>
-  <script src="/demos/sat.js?v=16"></script>
+  <script src="/demos/sat.js?v=17"></script>
 </body>
 </html>

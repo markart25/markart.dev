@@ -3,7 +3,8 @@
 // A small DPLL solver (unit propagation, then branch on a variable from the
 // shortest open clause) written for this page. It makes random 3-SAT
 // instances at each clause-to-variable ratio, solves every one, and plots
-// how many branching decisions it needed and how many were satisfiable.
+// how many branching decisions it needed, or how long it took, and how many
+// were satisfiable.
 // Nothing is recorded: every run is new random instances in the visitor's
 // browser.
 
@@ -12,7 +13,9 @@
   if (!host) return;
   const $ = (k) => host.querySelector(`[data-${k}]`);
   const canvas = host.querySelector('canvas'), ctx = canvas.getContext('2d');
-  const selN = $('n'), btn = $('run'), sPeak = $('peak'), sHalf = $('half'), sCount = $('count'), note = $('note');
+  const selN = $('n'), btn = $('run'), sPeak = $('peak'), sHalf = $('half'), sCount = $('count'), sTook = $('took'), selBars = $('bars'), note = $('note');
+  const timed = () => selBars.value === 'time', height = (r) => (timed() ? r.ms : r.mean); // what the bars show
+  const ms = (v) => `${v < 0.01 ? '< 0.01' : v.toFixed(v < 1 ? 2 : v < 10 ? 1 : 0)} ms`;
 
   const RATIOS = []; for (let r = 2; r <= 7; r += 0.25) RATIOS.push(r);
   const PER = 30; // instances per ratio
@@ -81,7 +84,7 @@
 
   const signal = window.Desk?.page?.signal;
   let running = false, busy = false, token = 0; // busy: the dust shows the searches as they are made
-  let results = []; // per ratio: { ratio, mean, satFrac, tree of the hardest one }
+  let results = []; // per ratio: { ratio, mean and ms: guesses and time for one of them, satFrac, tree of the hardest one }
   let at = null; // the ratio being pointed at
   const L = 38, R = 38;
   function draw() {
@@ -95,7 +98,7 @@
     const T = 28, B = 38;
     const pw = W - L - R, ph = H - T - B;
     const x = (i) => L + (i + 0.5) * (pw / RATIOS.length);
-    const max = Math.max(1, ...results.map((r) => r.mean));
+    const max = Math.max(timed() ? 0.01 : 1, ...results.map(height));
     ctx.font = '11px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillStyle = muted; ctx.strokeStyle = ink(0.1); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(L, T + ph + 0.5); ctx.lineTo(W - R, T + ph + 0.5); ctx.stroke();
@@ -105,7 +108,7 @@
     // bars: mean decisions
     const bw = Math.max(3, (pw / RATIOS.length) * 0.62);
     ctx.fillStyle = accent;
-    results.forEach((r, i) => { const h = (r.mean / max) * (ph - 14); ctx.globalAlpha = at === null || at === i ? 1 : 0.45; ctx.fillRect(x(i) - bw / 2, T + ph - h, bw, h); });
+    results.forEach((r, i) => { const h = (height(r) / max) * (ph - 14); ctx.globalAlpha = at === null || at === i ? 1 : 0.45; ctx.fillRect(x(i) - bw / 2, T + ph - h, bw, h); });
     ctx.globalAlpha = 1;
     // the known threshold
     const tx = L + ((4.26 - (RATIOS[0] - 0.125)) / (RATIOS[RATIOS.length - 1] - RATIOS[0] + 0.25)) * pw;
@@ -122,11 +125,11 @@
       ctx.fillStyle = ink(1);
       results.forEach((r, i) => { ctx.beginPath(); ctx.arc(x(i), T + ph - r.satFrac * (ph - 14), 2, 0, 7); ctx.fill(); });
     }
-    ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(results.length ? String(Math.round(max)) : '', 4, T + 22);
+    ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(!results.length ? '' : timed() ? ms(max).slice(0, -3) : String(Math.round(max)), 4, T + 22);
     ctx.textAlign = 'right'; ctx.fillText('100%', W - 4, T + 22); ctx.fillText('0%', W - 4, T + ph);
     if (results.length && at === null) { // what each scale counts, in the colour of what it belongs to
       ctx.fillStyle = ink(1); ctx.fillText('solvable', W - 4, 15);
-      ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.fillText('guesses', 4, 15);
+      ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.fillText(timed() ? 'ms each' : 'guesses', 4, 15);
     }
     if (results[at]) {
       const said = say(at), half = ctx.measureText(said).width / 2;
@@ -136,7 +139,7 @@
 
   // point at a ratio, or step through them with the arrow keys: its numbers, and on a
   // big screen the hardest search it had
-  const say = (i) => `${results[i].ratio.toFixed(2)}: ${Math.round(results[i].mean)} guesses, ${Math.round(results[i].satFrac * 100)}% solvable`;
+  const say = (i) => `${results[i].ratio.toFixed(2)}: ${Math.round(results[i].mean)} guesses, ${ms(results[i].ms)}, ${Math.round(results[i].satFrac * 100)}% solvable`;
   let resting = 0, most = null, solved = null; // most: the biggest search of the whole run; solved: the biggest that ended in an answer
   function point(i) {
     if (!results[i]) i = null;
@@ -290,10 +293,13 @@
     const n = Number(selN.value);
     let done = 0;
     let last = performance.now(), shown = last - 500, work = 0; // work: time spent solving, without the pauses and the drawing
-    sPeak.textContent = sHalf.textContent = '–';
+    sPeak.textContent = sTook.textContent = sHalf.textContent = '–';
+    for (const t0 = performance.now(); performance.now() - t0 < 8;) dpll(n, instance(n, Math.round(4.25 * n))); // a browser gets faster at what it does often: that isn't the ratio's doing
+    last = performance.now();
     for (const ratio of RATIOS) {
       const m = Math.round(ratio * n);
       let sum = 0, sat = 0, big = null; // big: the hardest one at this ratio
+      const before = work;
       for (let k = 0; k < PER; k++) {
         const r = dpll(n, instance(n, m));
         if (!big || r.decisions > big.decisions) big = r;
@@ -302,7 +308,7 @@
         if (performance.now() - last > 12) { work += performance.now() - last; await new Promise((res) => setTimeout(res)); if (my !== token) return; last = performance.now(); } // let the page breathe
       }
       work += performance.now() - last;
-      results.push({ ratio, mean: sum / PER, satFrac: sat / PER, tree: big.tree });
+      results.push({ ratio, mean: sum / PER, satFrac: sat / PER, ms: (work - before) / PER, tree: big.tree });
       draw();
       sCount.textContent = done.toLocaleString('en-GB');
       if (!most || big.decisions > most.decisions) most = big;
@@ -319,18 +325,22 @@
       if (a.satFrac >= 0.5 && b.satFrac < 0.5) { half = a.ratio + ((a.satFrac - 0.5) / (a.satFrac - b.satFrac)) * (b.ratio - a.ratio); break; }
     }
     sPeak.textContent = peak.ratio;
+    sTook.textContent = ms(peak.ms);
     sHalf.textContent = half ? half.toFixed(1) : '–'; // from 30 instances a ratio it moves by about 0.1 from run to run
     if (!alone) note.setAttribute('aria-live', 'polite');
-    note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one.`;
+    const quick = Math.min(...results.map((r) => r.ms)); // 0 with a clock that is too coarse for it
+    note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one${quick ? `, and about ${Math.round(Math.max(...results.map((r) => r.ms)) / quick)}× the time` : ''}.`;
     btn.textContent = 'run it again';
   }
   btn.addEventListener('click', () => { if (running) { token++; running = busy = false; btn.textContent = 'run it'; guide(); } else run(); });
   selN.addEventListener('change', () => run()); // a run in progress stops and starts again at the new size
+  selBars.addEventListener('change', draw);
   // a shared link carries the instance size (the instances themselves are random every run)
   {
     const n = window.Share?.get('variables');
     if (n && [...selN.options].some((o) => o.value === n)) selN.value = n;
-    window.Share?.button(btn.parentElement, () => ({ variables: selN.value }), '#sat-demo');
+    if (window.Share?.get('bars') === 'time') selBars.value = 'time';
+    window.Share?.button(btn.parentElement, () => ({ variables: selN.value, bars: timed() ? 'time' : '' }), '#sat-demo');
   }
   new ResizeObserver(draw).observe(canvas);
   draw();

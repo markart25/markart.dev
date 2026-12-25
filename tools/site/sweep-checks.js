@@ -340,6 +340,7 @@
           options: [...sel.options].map((o) => o.value).join(','),
           drawn: inked($('canvas', host)) > 0.001,
           count: digits(q('count').textContent), _peak: q('peak').textContent, _half: q('half').textContent,
+          timed: /\d ms/.test(q('took').textContent), _took: q('took').textContent,
           _seconds: ((performance.now() - t0) / 1000).toFixed(1), share: !!$('.demo-share', host),
         };
       },
