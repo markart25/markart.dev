@@ -329,7 +329,7 @@
     sHalf.textContent = half ? half.toFixed(1) : '–'; // from 30 instances a ratio it moves by about 0.1 from run to run
     if (!alone) note.setAttribute('aria-live', 'polite');
     const quick = Math.min(...results.map((r) => r.ms)); // 0 with a clock that is too coarse for it
-    note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one${quick ? `, and about ${Math.round(Math.max(...results.map((r) => r.ms)) / quick)}× the time` : ''}.`;
+    note.textContent = `${done} random instances with ${n} variables, solved in ${(work / 1000).toFixed(1)} s. The hardest ratio took ${(peak.mean / Math.max(1, Math.min(...results.map((r) => r.mean)))).toFixed(1)}× the guesses of the easiest one${quick ? `, and about ${Math.round(peak.ms / quick)}× the time of the quickest, because more follows from every guess there` : ''}.`;
     btn.textContent = 'run it again';
   }
   btn.addEventListener('click', () => { if (running) { token++; running = busy = false; btn.textContent = 'run it'; guide(); } else run(); });

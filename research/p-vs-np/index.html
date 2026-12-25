@@ -82,18 +82,18 @@
 
           <h2>What I did</h2>
           <ul>
-            <li>Studied how SAT solvers work (DPLL and modern CDCL) and wrote my own simple solver to feel the shape of the search.</li>
+            <li>Studied how SAT solvers work (DPLL and modern CDCL).</li>
             <li>Generated random 3-SAT instances across a range of clause-to-variable ratios.</li>
             <li>Looked at how solve time changes with the ratio; <span data-dust="tree" data-way="hard">hard instances</span> are known to cluster around a ratio of about <strong>4.26</strong>. The demo below measures it live.</li>
           </ul>
 
           <h2>Run it</h2>
           <p>
-            This is a small DPLL solver written in JavaScript for this page (not the one from
-            my own experiments), running in your browser now. It makes 30 random 3-SAT
-            instances at each ratio of clauses to variables (a clause is something like “a or
-            not b or c”, and a solution makes every clause true), solves all of them, and counts
-            how many times it had to guess and how long that took.
+            This is a small DPLL solver written in JavaScript for this page, running in your
+            browser now. It makes 30 random 3-SAT instances at each ratio of clauses to
+            variables (a clause is something like “a or not b or c”, and a solution makes every
+            clause true), solves all of them, and counts how many times it had to guess and how
+            long that took.
           </p>
           <p class="for-dust">
             The tree made of dust is one of those searches, where
@@ -133,8 +133,8 @@
             <span class="nw">NP-complete</span> is about the worst case. Many instances of an <span class="nw">NP-complete</span> problem are easy, and with
             random 3-SAT the hard ones sit close to one ratio. So a solver that is fast on most instances doesn’t settle
             P&nbsp;vs&nbsp;NP: that takes one that is fast on all of them, or a proof that there is none.
-            The phase transition near 4.26 is visible with a solver small enough that I
-            wrote it — which makes P&nbsp;vs&nbsp;NP feel much less abstract.
+            The phase transition near 4.26 shows up even with the small solver above, which
+            makes P&nbsp;vs&nbsp;NP feel much less abstract.
           </p>
         </article>
 
@@ -155,6 +155,6 @@
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/share.js?v=6"></script>
-  <script src="/demos/sat.js?v=17"></script>
+  <script src="/demos/sat.js?v=18"></script>
 </body>
 </html>
