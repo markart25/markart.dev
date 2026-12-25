@@ -382,7 +382,7 @@
   const moved = (e) => Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5;
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (!e.buttons || moved(e))) point(e.buttons ? null : e); });
   for (const [what, by] of [[window, 'ws:switch'], [document, 'page'], [root, 'pointerleave']]) what.addEventListener(by, (e) => { if (e.pointerType !== 'touch') point(null); }); // a finger leaves after every tap
-  addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY, e.pointerType]; });
+  addEventListener('pointerdown', (e) => { clearTimeout(rest); press = [e.clientX, e.clientY, e.pointerType]; }); // from here on it is what the label says
   let tappedAt = 0, tapped = [0, 0]; // where the page was when a tap said which one it is, and where on it that was
   addEventListener('scroll', () => { if (there && press[2] === 'touch' && Math.abs(scrollY - tappedAt) > 30) point(null); }, { passive: true });
   addEventListener('click', (e) => {

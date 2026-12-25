@@ -292,7 +292,7 @@
   if (window.Dust?.ok && window.Desk) {
     document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') point(e, Desk.roomy() && !e.buttons); }, { signal });
     document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') point(e); }, { signal });
-    document.addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY, e.pointerType]; }, { signal });
+    document.addEventListener('pointerdown', (e) => { clearTimeout(rest); press = [e.clientX, e.clientY, e.pointerType]; }, { signal }); // from here on it is what the label says
     document.addEventListener('click', (e) => {
       if (Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return; // the end of a drag
       if (press[2] === 'touch') { point(e, true, true); return; } // a finger can't point: its tap does
