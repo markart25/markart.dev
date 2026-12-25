@@ -668,7 +668,7 @@
     on('pointerdown', (e) => { press = [e.clientX, e.clientY, document.activeElement]; });
     on('click', (e) => { // before the dust itself hears of it, or it would go to the page's lines
       if (!onDust(e)) return;
-      const turned = Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5, name = turned ? '' : partAt(e);
+      const turned = Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5, name = turned ? '' : (e.pointerType !== 'touch' && told && aim === `${told} ` && told) || partAt(e); // with a mouse the one the label says, though the tree may have turned a little since
       if (turned && roomy() && term.contains(press[2])) press[2].focus({ preventScroll: true }); // you turn the tree and type on
       if (!name || (state.sh && !listens())) return;
       take(true);

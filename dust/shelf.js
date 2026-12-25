@@ -539,7 +539,7 @@ window.Dust.more(({ build, dot, shown, add, roll, turn, tint, ink, rrect, disc, 
     if (!from.on.matches(BARE)) { if (from.touch && name && !from.on.closest('[data-shape]')) dust.visit(); return; }
     const on = dust.under(e.clientX, e.clientY);
     if (!name) {
-      const row = scene === base && rows().find((li) => li.querySelector('.sh-title')?.textContent.trim() === on);
+      const row = scene === base && ((!from.touch && rows().find((li) => li.matches('.is-told'))) || rows().find((li) => li.querySelector('.sh-title')?.textContent.trim() === on)); // with a mouse the one that is marked: they may have turned a little since
       if (row) dust.visit(row.dataset.shape.split(' ')[0]);
       if (row && !desk()) e.stopPropagation(); // or the page would go to its line, and the dust out of sight
     } else if (on === null) dust.visit();

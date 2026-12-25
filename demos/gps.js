@@ -94,9 +94,10 @@
   // the board in the dust: what is pointed at says its name, and the button there can be pressed
   const PARTS = { day: '', gps: 'GPS', glonass: 'GLONASS', beidou: 'BeiDou', galileo: 'Galileo', summit: 'Mount Everest', lcd: 'LCD1602 RGB', xiao: 'XIAO ESP32-C3', air530: 'Air530', protoboard: 'ProtoMate', button: 'press or hold', tx: 'GPS TX → D3', sda: 'LCD SDA → D4', scl: 'LCD SCL → D5', '3v3': 'GPS VCC → 3V3', '5v': 'LCD VCC → 5V', d1: 'button → D1', gnd: 'GND' };
   const signal = window.Desk?.page?.signal;
-  const partAt = (e, which = (name) => name in PARTS) => (e.target.matches?.('#dust, html, body, main') && window.Dust?.info?.().scene === '/handheld-gps/' && Dust.under(e.clientX, e.clientY, which)) || '';
-  const onButton = (e) => partAt(e, e.pointerType === 'touch' ? (name) => name === 'button' : undefined) === 'button'; // a finger only has to come near it
+  const onBoard = (e) => e.target.matches?.('#dust, html, body, main') && window.Dust?.info?.().scene === '/handheld-gps/';
+  const partAt = (e, which = (name) => name in PARTS) => (onBoard(e) && Dust.under(e.clientX, e.clientY, which)) || '';
   let named = '', inDust = false;
+  const onButton = (e) => (e.pointerType === 'touch' ? partAt(e, (name) => name === 'button') : (onBoard(e) && named) || partAt(e)) === 'button'; // a finger only has to come near it, and with a mouse it is what the label says: the board sways on
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || e.buttons) return;
     const name = partAt(e);

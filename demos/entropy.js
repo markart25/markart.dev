@@ -186,9 +186,10 @@
   }
   if (!D) return;
 
-  let told = null, telling = 0, press = [0, 0];
+  let told = null, aimed = null, telling = 0, press = [0, 0];
   const on = (what, fn, who = document) => who.addEventListener(what, fn, { signal });
-  const letterAt = (e) => (document.documentElement.classList.contains('desk') && e.pointerType !== 'touch' && !e.buttons && e.target.matches?.('#dust, html, body, main') && D.letterAt?.(e.clientX, e.clientY)) || null;
+  const onDust = (e) => document.documentElement.classList.contains('desk') && e.pointerType !== 'touch' && !e.buttons && e.target.matches?.('#dust, html, body, main');
+  const letterAt = (e) => (onDust(e) && D.letterAt?.(e.clientX, e.clientY)) || null;
   function tell(it, e) {
     const box = (it && D.letters?.box) || null, span = box?.children[it.i];
     if (told?.box !== box) told?.box?.say(null, true);
@@ -198,15 +199,15 @@
     D.hold(it && ['here'], 0.4);
   }
   on('pointermove', (e) => {
-    const it = letterAt(e);
+    const it = aimed = letterAt(e);
     clearTimeout(telling);
     if (it?.i !== told?.i) telling = setTimeout(tell, 60, it, e);
   });
-  on('pointerleave', () => { clearTimeout(telling); if (told) tell(null); }, document.documentElement);
+  on('pointerleave', () => { clearTimeout(telling); aimed = null; if (told) tell(null); }, document.documentElement);
   // a click on one goes to it in its box, or to the demo the dust has its text from
   on('pointerdown', (e) => { press = [e.clientX, e.clientY]; });
   on('click', (e) => {
-    const it = Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5 || document.documentElement.classList.contains('bare') ? null : letterAt(e);
+    const it = Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5 || document.documentElement.classList.contains('bare') || !onDust(e) ? null : aimed || letterAt(e); // the one the label says, though it may have gone on a little since
     if (!it) return;
     e.stopPropagation();
     (D.letters?.box.children[it.i] || boxes[boxes.length - 1].closest('.demo')).scrollIntoView({ block: 'center', behavior: Desk.reduceMotion.matches ? 'instant' : 'smooth' });

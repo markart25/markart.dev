@@ -190,10 +190,10 @@ window.Dust.more(({ build, dot, ink, tint, rrect, strand, circle, between, fuzz,
   }
 
   /* ---------- playing on it (see `can`, at the top) ---------- */
-  const canvas = document.getElementById('dust'), able = (e) => {
+  const canvas = document.getElementById('dust'), able = (e, says) => { // says: what the label is about. With a mouse that counts, though the table may have turned a little since
     const { can } = hand() || {};
     if (!can || !e?.target.matches?.('#dust, html, body, main, .ws') || window.Dust.info().scene !== 'table') return null;
-    const name = window.Dust.under(e.clientX, e.clientY, (n) => !!can(n));
+    const name = (says && can(says) && says) || window.Dust.under(e.clientX, e.clientY, (n) => !!can(n));
     return name ? { name, ...can(name) } : null;
   };
   let mouse = null, aim = null, press = [0, 0], across = 0, leant = 0; // across: where the pointer is in the window, from -1 to 1. leant: how far the table has turned towards it
@@ -215,14 +215,14 @@ window.Dust.more(({ build, dot, ink, tint, rrect, strand, circle, between, fuzz,
   document.addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY]; }, { passive: true, capture: true });
   document.addEventListener('pointermove', (e) => { across = e.clientX / innerWidth * 2 - 1; if (e.pointerType !== 'touch' && (aim || hand()?.can)) point(e.buttons ? null : e); }, { passive: true });
   for (const [on, by] of [[document.documentElement, 'pointerleave'], [window, 'ws:switch'], [document, 'page']]) on.addEventListener(by, () => point(null));
-  document.addEventListener('mousedown', (e) => { if (able(e)?.go) e.preventDefault(); }, true); // the prompt keeps the focus
+  document.addEventListener('mousedown', (e) => { if (able(e, aim?.name)?.go) e.preventDefault(); }, true); // the prompt keeps the focus
   document.addEventListener('pointerup', (e) => { // on a phone the strip of dust goes away with the next tap (dust.js), but not with one on the table while you play
     if (e.pointerType !== 'touch' || moved(e) || !(able(e)?.go || (hand()?.can && e.target === canvas && window.Dust.info().scene === 'table'))) return;
     e.stopPropagation();
     dispatchEvent(new PointerEvent('pointercancel', { pointerType: 'touch' })); // it has let go all the same
   }, true);
   document.addEventListener('click', (e) => {
-    const a = !moved(e) && able(e);
+    const a = !moved(e) && able(e, e.pointerType !== 'touch' && aim?.name);
     if (!a?.go) return;
     e.stopPropagation(); // it doesn't leave "just the dust" as well, or go to what the page says about that part
     a.go();

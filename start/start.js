@@ -259,8 +259,9 @@
   view.addEventListener('focusout', () => { rest(null); window.Dust?.visit(); });
 
   // pointing at the dust, and clicking it
-  const onIt = (e) => {
+  const onIt = (e, says) => { // says: the label is there. With a mouse that counts for a click, though the word may have turned a little since
     if (typed === NONE || !e.target.matches?.('#dust, html, body, main') || Dust.info().scene !== typed.shape) return false;
+    if (says) return true;
     const part = Dust.under(e.clientX, e.clientY);
     return typed.words ? part === 'word' : part != null;
   };
@@ -275,7 +276,7 @@
   document.documentElement.addEventListener('pointerleave', () => { if (over) point(); });
   addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
   addEventListener('click', async (e) => {
-    if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || !onIt(e)) return;
+    if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || !onIt(e, over && e.pointerType !== 'touch')) return;
     const { copies } = typed;
     if (!copies) { go(); return; }
     if (!finger) q.focus({ preventScroll: true });
