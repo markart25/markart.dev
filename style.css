@@ -285,6 +285,8 @@ html.desk .doc-toc { display: block; position: fixed; z-index: 21; left: var(--m
 /* ---------- The words ---------- */
 article { font-size: 1.03125rem; line-height: 1.62; }
 article h1 { font-size: clamp(2.4rem, 4.6vw, 4.1rem); line-height: 1; letter-spacing: -0.05em; }
+@media (max-width: 24.4375em) { article h1 { font-size: 2.25rem; } } /* "An n-body simulation" in one line on a phone */
+@media (max-width: 22.5em) { article h1 { font-size: 2.125rem; } }
 .h1-sep { display: none; } /* only in the plain text: the second half has a line of its own */
 .h1-sub { display: block; margin-top: 0.3em; color: var(--muted-soft); font-size: 0.5em; font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; }
 .meta { margin: 0.8rem 0 2rem; color: var(--muted); font-size: 0.9375rem; }
