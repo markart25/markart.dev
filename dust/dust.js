@@ -830,7 +830,7 @@
   addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch' && e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now(), on: e.target } : null; }, true);
   addEventListener('pointerup', (e) => { // a finger that scrolls ends in pointercancel
     if (!finger || e.pointerType !== 'touch' || Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 10) return;
-    const el = dusty(e), about = linesAt(e);
+    const el = dusty(e), about = onto || linesAt(e);
     if (about[0]?.matches('.tr-item') || (strip && about.length)) return; // see the click below: it goes to the line about that, and a strip stays
     if (strip && e.target === canvas) hush = performance.now();
     if (told.length) tell();
@@ -973,7 +973,7 @@
      On the pages in elsewhere, stats included, it goes there by itself once the
      pointer stays. In projects and research it marks the numbers beside it
      ------------------------------------------------------------------ */
-  let told = [], toldIn = '', aim, aiming = 0, going = 0, pressed = [0, 0], onto = null; // onto: with a mouse, what was marked when the button went down
+  let told = [], toldIn = '', aim, aiming = 0, going = 0, pressed = [0, 0], toldAt = [0, 0], onto = null; // onto: what was marked when the button went down, or a finger for the second time where it was told (toldAt, on the page)
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
     const desk = root.classList.contains('desk'), on = (desk || inView()) && !canvas.classList.contains('throws') && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk ? document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)') : scene === window.Desk?.aboutShape && document.getElementById('tool-results')));
@@ -1017,13 +1017,16 @@
   for (const [on, by] of [[root, 'pointerleave'], [document, 'page']]) on.addEventListener(by, (e) => { if (e.pointerType !== 'touch' && (aim || told.length)) tell(); }); // a finger leaves after every tap
   document.addEventListener('page', () => mark());
   addEventListener('wheel', () => clearTimeout(going), { passive: true });
-  addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; onto = !finger && aim && aim === told[0] && toldIn === scene ? told : null; });
+  addEventListener('pointerdown', (e) => {
+    pressed = [e.clientX, e.clientY];
+    onto = aim && aim === told[0] && toldIn === scene && (!finger || (aim.matches('.tr-item') && Math.hypot(e.pageX - toldAt[0], e.pageY - toldAt[1]) < 16)) ? told : null;
+  });
   addEventListener('click', (e) => {
     if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || root.classList.contains('bare')) return; // the end of a drag
     const lines = onto && e.target.matches?.(BARE) ? onto : linesAt(e); // what is marked counts: the shape may have turned a little since, or be another one from this very click
     if (!lines.length || lines[0].closest('.pv')) return; // a click on a project's shape opens its page (home.js)
     if (lines[0].matches('.tr-item')) { // and so does one on something made with a tool, but a finger's first tap only says which it is
-      if (finger && lines[0] !== told[0]) tell(lines); else if (finger) lines[0].click();
+      if (finger && lines[0] !== told[0]) { toldAt = [e.pageX, e.pageY]; tell(lines); } else if (finger) lines[0].click();
       return;
     }
     tell(lines);

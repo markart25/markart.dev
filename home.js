@@ -368,16 +368,17 @@
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (!e.buttons || moved(e))) point(e.buttons ? null : e); });
   for (const [what, by] of [[window, 'ws:switch'], [document, 'page'], [root, 'pointerleave']]) what.addEventListener(by, (e) => { if (e.pointerType !== 'touch') point(null); }); // a finger leaves after every tap
   addEventListener('pointerdown', (e) => { press = [e.clientX, e.clientY, e.pointerType]; });
-  let tappedAt = 0;
+  let tappedAt = 0, tapped = [0, 0]; // where the page was when a tap said which one it is, and where on it that was
   addEventListener('scroll', () => { if (there && press[2] === 'touch' && Math.abs(scrollY - tappedAt) > 30) point(null); }, { passive: true });
   addEventListener('click', (e) => {
     const finger = press[2] === 'touch';
     if (finger && !onDust(e)) point(null);
     if (!onDust(e) || moved(e)) return; // the end of a drag
     if (root.classList.contains('bare')) { Desk.bare(false); return; }
-    const { section } = steps[cur], a = (press[2] === 'mouse' && section.id !== 'contact' && section.contains(there) ? there : standsFor(e)) || null; // with a mouse it is what the label says, however little a ring or a tower still turned
+    const { section } = steps[cur], says = finger ? Math.hypot(e.pageX - tapped[0], e.pageY - tapped[1]) < 16 : press[2] === 'mouse' && section.id !== 'contact'; // it is what the label says, however little a ring or a tower still turned: with a mouse, and for a finger's second tap on the same spot
+    const a = (says && section.contains(there) ? there : standsFor(e)) || null;
     if (finger && a?.matches('.tr-item')) return; // a finger's first tap says which it is (dust.js)
-    if (finger && a !== there && a?.matches('.ew a')) { point({ target: e.target, clientX: e.clientX, clientY: e.clientY, pointerType: 'touch' }); tappedAt = scrollY; return; } // so it does here
+    if (finger && a !== there && a?.matches('.ew a')) { point({ target: e.target, clientX: e.clientX, clientY: e.clientY, pointerType: 'touch' }); tappedAt = scrollY; tapped = [e.pageX, e.pageY]; return; } // so it does here
     point(null);
     if (a?.control) a.control.focus(); else a?.click?.(); // a line to write in, or what can be pressed
     if (a?.dataset?.date && press[2] === 'mouse') point(e); // still over it, whether its popup came or went
