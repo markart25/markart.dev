@@ -315,7 +315,7 @@ What each commit added and removed is remembered in `tools/stats/lines-cache.jso
 
 **Copies to keep in step yourself:**
 
-- The hello text on the home page is there twice, in English and in Russian (`.hello-lede-ru` in `index.html`).
+- The hello text on the home page is there twice, in English and in Russian (`.hello-lede` in `index.html`). One is shown at a time: Russian if the browser speaks it, and the button in the text changes over.
 - `demos/vibe-builder.js` knows vibe's options from `build_parser` in `vibe.py`, and what it says once it runs. Its digits, badge and spinner are in `dust/curses.js`.
 - `demos/danger.js` is shellfish's `src/danger.rs` in JavaScript. When the rules change there, change them here and run `node tools/site/danger-check.mjs`. It puts the commands from shellfish's own tests through the port. It looks for shellfish in `~/coding`; otherwise give it the path to `danger.rs`.
 - `demos/mste.js` is the editor in `mste.py` in JavaScript. You type into it on `/mste/`, and it is the editor of the practice shell on `/resources/learn-linux/`. When mste changes, change it here and run `node tools/site/mste-check.mjs`. It plays the same random keys to both and compares every screen (`~/coding/mste/mste.py`, or give it the path).

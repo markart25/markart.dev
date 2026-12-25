@@ -150,11 +150,12 @@
       name: 'home-hello-ru', path: '/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1400);
-        const en = must('.hello-lede:not([lang])'), ru = must('.hello-lede[lang=ru]');
-        const a = en.getBoundingClientRect(), b = ru.getBoundingClientRect();
+        const en = must('.hello-lede:not([lang])'), ru = must('.hello-lede[lang=ru]'), title = getComputedStyle(must('.hello-title')), seen = () => [en, ru].map((el) => !!el.getClientRects().length);
+        const first = seen(); must('.bio-to[data-bio=ru]').click(); await sleep(300);
+        const then = seen(), focus = document.activeElement.dataset.bio, starts = flat(ru.textContent).slice(0, 30); must('.bio-to[data-bio=en]').click(); await sleep(300);
         return {
-          under: b.top > a.bottom, dimmer: getComputedStyle(ru).color !== getComputedStyle(en).color,
-          starts: flat(ru.textContent).slice(0, 30), aboutInEnglish: text('#about-heading'),
+          first, then, focus, back: seen(), starts, aboutInEnglish: text('#about-heading'),
+          letters: /data:image/.test(title.maskImage || title.webkitMaskImage), plain: title.opacity === (document.documentElement.classList.contains('dusted') ? '0' : '1'), // the heading, until the dust has written it
         };
       },
     },

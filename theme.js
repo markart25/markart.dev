@@ -124,6 +124,12 @@
   }
   addEventListener('storage', (e) => { if (e.key === 'theme') follow(); });
 
+  // The hello text on the home page is there in two languages (home.css shows one): the one picked with the button in it
+  // (home.js), else Russian for a browser that speaks it
+  let bio = null;
+  try { bio = localStorage.getItem('bio'); } catch {}
+  root.dataset.bio = bio === 'ru' || (bio !== 'en' && /^ru\b/i.test(navigator.language)) ? 'ru' : 'en';
+
   /* ---------- which wallpaper ----------
      The one in the link (?wall=<name>), else this tab's, else the one the
      server put in this page's link preview today (data-wall, see

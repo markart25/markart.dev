@@ -12,8 +12,8 @@
 .t-more { color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; letter-spacing: 0; text-decoration: none; }
 a.t-more:hover { color: var(--accent); }
 /* buttons that look like words */
-.tool, .seg button, .mf-note button, .dp-more button, .dp-x, button.term-link, button.prow { border: 0; background: none; cursor: pointer; }
-@media (pointer: coarse) { a:is(.t-more, .fetch-link) { position: relative; } a:is(.t-more, .fetch-link)::after { content: ""; position: absolute; inset: -12px -6px -6px; } } /* easier to hit than they look */
+.tool, .seg button, .mf-note button, .dp-more button, .dp-x, .bio-to, button.term-link, button.prow { border: 0; background: none; cursor: pointer; }
+@media (pointer: coarse) { :is(a.t-more, a.fetch-link, .bio-to) { position: relative; } :is(a.t-more, a.fetch-link, .bio-to)::after { content: ""; position: absolute; inset: -12px -6px -6px; } } /* easier to hit than they look */
 /* The dust writes this one itself. Until it has, the same letters stand there plain, and then they turn into it. Their outlines
    are made by tools/site/greeting.py; the box is the room the dust gets (homeRoom in home.js), and the scale is how much nearer
    to you than its middle they stand (3.2 / 3.08 in dust.js, from the middle of the window) */
@@ -92,7 +92,10 @@ html:not(.desk).reading :where(main).home { display: none; }
 .hello-lede { max-width: 42rem; font-size: 1.09375rem; line-height: 1.5; text-wrap: pretty; }
 .hello-lede strong { font-weight: 650; }
 .hello-lede a { color: inherit; }
-.hello-lede-ru { color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
+.js[data-bio="en"] .hello-lede[lang], .js[data-bio="ru"] .hello-lede:not([lang]) { display: none; } /* one language at a time. Without JavaScript there are both */
+.bio-to { padding: 0; color: var(--muted-soft); font-size: 0.875rem; white-space: nowrap; transition: color 0.2s; }
+.bio-to:hover { color: var(--text); }
+.bio-to .flag { margin-right: 0.45em; }
 :where(main).home .in > .go { margin: 20px 0 0; }
 .desk .go-hi { display: none; } /* on a phone "contact" is ten screens down, and out of sight in the bar */
 @media (max-width: 24em) { .ws-home .go > a { padding-inline: 0.7rem; } } /* the three on one line */
@@ -117,7 +120,7 @@ html:not(.desk) .hello-hint { display: none; }
 .sys-user { color: var(--accent); }
 .sys-host { color: var(--accent-2); }
 .fetch-flags { display: inline-flex; gap: 0.35em; margin-left: 0.7em; vertical-align: -0.08em; }
-.fetch-flags .flag { height: 0.78em; border-radius: 1.5px; box-shadow: 0 0 0 1px var(--border); }
+.flag { height: 0.78em; border-radius: 1.5px; box-shadow: 0 0 0 1px var(--border); }
 .fetch-list > div { display: grid; grid-template-columns: minmax(5.125rem, max-content) 1fr; }
 :is(.now-tag, .facts dt, .cr-label, .mf-k) { padding-right: 10px; } /* with bigger text too */
 .fetch-list dt { padding-right: 1ch; color: var(--accent); font-weight: 600; }
@@ -533,7 +536,7 @@ html:has(.on-shape) #dust:not(:active) { cursor: pointer; }
   .desk .side > .in > * + * { margin-top: 15px; }
   .desk .ws-activity :is(.side-l, .side-r) { bottom: calc(var(--graph-h, 200px) - 8px); }
   .desk .cl-plot { min-height: 84px; }
-  .desk :is(.hello-lede:not([lang]), .about-body p:not(.currently), .pv-desc) { font-size: 1rem; line-height: 1.45; }
+  .desk :is(.hello-lede, .about-body p:not(.currently), .pv-desc) { font-size: 1rem; line-height: 1.45; }
   .desk .tl-list li { line-height: 1.34; }
   .desk :is(.now-list li, .facts > div) { padding: 2px 0; }
   .desk .fetch-list { line-height: 1.42; }
@@ -579,7 +582,6 @@ html:has(.on-shape) #dust:not(:active) { cursor: pointer; }
   .desk .ws-elsewhere .in > .ew { margin-top: 12px; }
 }
 @media (max-height: 43.75em) { /* the prompt under the list has to be on the screen */
-  .desk .ws-home:has(.term-on) .hello-lede-ru { display: none; }
   .desk .fetch { padding: 4px 0; }
   .desk .fetch-top { margin-bottom: 4px; }
 }

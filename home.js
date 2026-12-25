@@ -165,9 +165,9 @@
     if (section.id === 'home' || section.id === 'contact') return { left: l?.left ?? 28, top: top + 6, right: (r?.left ?? innerWidth) - 26, bottom: (l?.top ?? floor) - 6 };
     return { left: (l ? l.right : Desk.wide()) + 22, top, right: r ? r.left - 22 : innerWidth - Desk.wide(), bottom: floor };
   };
-  // the terminal takes more room once you use it, and the message box grows as you write: the dust keeps clear
+  // the terminal takes more room once you use it, the message box grows as you write, and the other language of the hello text may be longer: the dust keeps clear
   const growing = new ResizeObserver(() => Dust.settle());
-  main.querySelectorAll('.ws-home .side-r, #mail-form').forEach((el) => growing.observe(el));
+  main.querySelectorAll('.ws-home .side-r, .hello-ledes, #mail-form').forEach((el) => growing.observe(el));
   Desk.homeQuiet = () => {
     if (root.classList.contains('bare')) return [];
     const { section } = steps[cur] || steps[0];
@@ -287,6 +287,13 @@
   // rest on a name in the timeline and it says what it is
   main.querySelectorAll('.tl-list a').forEach((a) => { a.title = main.querySelector(`.plist .prow[href="${a.getAttribute('href')}"] .pr-desc`)?.textContent || ''; });
   // the keys named under the buttons work with the mouse too
+  main.querySelector('.hello-ledes').addEventListener('click', (e) => {
+    const to = e.target.closest('.bio-to')?.dataset.bio;
+    if (!to) return;
+    root.dataset.bio = to;
+    try { localStorage.setItem('bio', to); } catch {}
+    main.querySelector(`.bio-to:not([data-bio="${to}"])`).focus({ preventScroll: true }); // the button in the text that is there now
+  });
   main.querySelector('.hello-hint').addEventListener('click', (e) => {
     const key = e.target.closest('[data-key]')?.dataset.key;
     ({ scroll: () => step(1), t: Desk.focusTerminal, '/': Desk.openLauncher, f: () => Desk.bare(true), '?': Desk.openKeys })[key]?.();
