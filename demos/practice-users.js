@@ -1301,7 +1301,7 @@ For security reasons, the password you type will not be visible.
     let o, rest;
     try { [o, rest] = io.opts('Ais:vuV?', { 'no-addrconfig': 'A', 'no-idn': 'i', service: 's', verbose: 'v', usage: 'u', version: 'V' }); } catch (e) { if (e instanceof Usage && e.exit) Object.assign(e, { message: `${e.message.split('\n')[0]}\n${also}`, exit: 64 }); throw e; }
     if (o.u) { io.out(USE); return 0; }
-    if (o['?']) throw new Usage(manual(io.name), 0);
+    if (o['?']) throw new Usage(core.manual(io.name), 0);
     const [db, ...keys] = rest;
     if (db == null) throw new Usage(`getent: wrong number of arguments\n${also}`);
     if (!/^(ahosts(v[46])?|aliases|ethers|group|gshadow|hosts|initgroups|netgroup|networks|passwd|protocols|rpc|services|shadow)$/.test(db)) throw new Usage(`Unknown database: ${db}\n${also}`);
