@@ -513,7 +513,7 @@ window.Dust.more(({ build, dot, shown, add, roll, turn, tint, ink, rrect, disc, 
   const leaves = { 'rust-book': rustBook, 'chainsaw-man': manga }, BARE = '#dust, html, body, main', dust = window.Dust, root = document.documentElement;
   const rows = () => [...document.querySelectorAll('.win-doc .shelf > li[data-shape]')];
   const out = () => { const { base, asked } = dust.info(), row = base === '/shelf/' && rows().find((li) => li.dataset.shape.split(' ').includes(asked)); return row ? { name: asked, row } : null; }; // what is off the shelf, and its line
-  let back = 0, from = null; // from: where the button or the finger went down, and on what. A strip of dust may have come under it by the click
+  let back = 0, from = null; // from: where the button or the finger went down, and on what. A strip of dust may have come under it by the click. told: with a mouse, the line that was marked for it: they may have turned a little since, and the runner runs
   document.addEventListener('pointermove', (e) => {
     const it = e.pointerType !== 'touch' && out();
     if (!it) return;
@@ -521,7 +521,7 @@ window.Dust.more(({ build, dot, shown, add, roll, turn, tint, ink, rrect, disc, 
     if (here || e.target.closest('[data-shape]')) { clearTimeout(back); back = 0; if (here) dust.visit(it.name); } else back ||= setTimeout(() => { back = 0; if (out()) dust.visit(); }, 240);
   }, { passive: true });
   document.addEventListener('pointerdown', (e) => {
-    from = { x: e.clientX, y: e.clientY, on: e.target, touch: e.pointerType === 'touch' };
+    from = { x: e.clientX, y: e.clientY, on: e.target, touch: e.pointerType === 'touch', told: e.pointerType !== 'touch' && rows().find((li) => li === dust.info().told) };
     const book = from.touch && from.on.matches(BARE) && leaves[out()?.name];
     if (book && dust.under(e.clientX, e.clientY) !== null) from.book = book;
     if (from.book) e.stopPropagation(); // a finger turns its pages, not the whole book
@@ -539,10 +539,10 @@ window.Dust.more(({ build, dot, shown, add, roll, turn, tint, ink, rrect, disc, 
     if (!from.on.matches(BARE)) { if (from.touch && name && !from.on.closest('[data-shape]')) dust.visit(); return; }
     const on = dust.under(e.clientX, e.clientY);
     if (!name) {
-      const row = scene === base && ((!from.touch && rows().find((li) => li.matches('.is-told'))) || rows().find((li) => li.querySelector('.sh-title')?.textContent.trim() === on)); // with a mouse the one that is marked: they may have turned a little since
+      const row = scene === base && (from.told || rows().find((li) => li.querySelector('.sh-title')?.textContent.trim() === on));
       if (row) dust.visit(row.dataset.shape.split(' ')[0]);
       if (row && !desk()) e.stopPropagation(); // or the page would go to its line, and the dust out of sight
-    } else if (on === null) dust.visit();
+    } else if (on === null && !from.told) dust.visit();
     else if (leaves[name]) {
       const { by, off } = leaves[name].where(e.clientX, e.clientY);
       if (off && from.touch) dust.visit(); else leaves[name].leaf(by); // on a phone there is so little room beside a book that under() calls all of it the book

@@ -973,7 +973,7 @@
      On the pages in elsewhere, stats included, it goes there by itself once the
      pointer stays. In projects and research it marks the numbers beside it
      ------------------------------------------------------------------ */
-  let told = [], toldIn = '', aim, aiming = 0, going = 0, pressed = [0, 0];
+  let told = [], toldIn = '', aim, aiming = 0, going = 0, pressed = [0, 0], onto = null; // onto: with a mouse, what was marked when the button went down
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
     const desk = root.classList.contains('desk'), on = (desk || inView()) && !canvas.classList.contains('throws') && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk ? document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)') : scene === window.Desk?.aboutShape && document.getElementById('tool-results')));
@@ -1017,10 +1017,10 @@
   for (const [on, by] of [[root, 'pointerleave'], [document, 'page']]) on.addEventListener(by, (e) => { if (e.pointerType !== 'touch' && (aim || told.length)) tell(); }); // a finger leaves after every tap
   document.addEventListener('page', () => mark());
   addEventListener('wheel', () => clearTimeout(going), { passive: true });
-  addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
+  addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; onto = !finger && aim && aim === told[0] && toldIn === scene ? told : null; });
   addEventListener('click', (e) => {
     if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || root.classList.contains('bare')) return; // the end of a drag
-    const lines = !finger && aim && aim === told[0] && toldIn === scene && e.target.matches?.(BARE) ? told : linesAt(e); // with a mouse it is what is marked: the shape may have turned a little since
+    const lines = onto && e.target.matches?.(BARE) ? onto : linesAt(e); // what is marked counts: the shape may have turned a little since, or be another one from this very click
     if (!lines.length || lines[0].closest('.pv')) return; // a click on a project's shape opens its page (home.js)
     if (lines[0].matches('.tr-item')) { // and so does one on something made with a tool, but a finger's first tap only says which it is
       if (finger && lines[0] !== told[0]) tell(lines); else if (finger) lines[0].click();
@@ -1318,6 +1318,6 @@
     room: (fn) => { askRoom = fn; },
     dim: (fn) => { askQuiet = fn; },
     swipe: (fn) => { onSwipe = fn; },
-    info: () => ({ scene, asked, base, lit: glowTo ? lit : [], count: shown, idle: performance.now() - awake > 30000 }),
+    info: () => ({ scene, asked, base, lit: glowTo ? lit : [], told: (aim === told[0] && aim) || null, count: shown, idle: performance.now() - awake > 30000 }), // told: the line that is marked, unless the pointer has gone on from what it is about
   };
 })();
