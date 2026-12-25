@@ -11,6 +11,7 @@
 // The real side runs in a sandbox: namespaces of its own, a root folder that
 // holds nothing but that copy, and /usr read-only. It needs Linux with bash,
 // GNU's tools, tree and file, and subordinate user ids (/etc/subuid).
+// On a nearly full disk a big file can take 4 KB more, and ls -s and du say so.
 
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
