@@ -375,7 +375,7 @@
     if (finger && !onDust(e)) point(null);
     if (!onDust(e) || moved(e)) return; // the end of a drag
     if (root.classList.contains('bare')) { Desk.bare(false); return; }
-    const a = (press[2] === 'mouse' && there?.dataset.date ? there : standsFor(e)) || null; // of a tower the commit it says, however little it still turned
+    const { section } = steps[cur], a = (press[2] === 'mouse' && section.id !== 'contact' && section.contains(there) ? there : standsFor(e)) || null; // with a mouse it is what the label says, however little a ring or a tower still turned
     if (finger && a?.matches('.tr-item')) return; // a finger's first tap says which it is (dust.js)
     if (finger && a !== there && a?.matches('.ew a')) { point({ target: e.target, clientX: e.clientX, clientY: e.clientY, pointerType: 'touch' }); tappedAt = scrollY; return; } // so it does here
     point(null);

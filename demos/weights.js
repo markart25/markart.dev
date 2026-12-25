@@ -129,23 +129,23 @@
     };
   });
   const partAt = (e) => (onDust(e) && D.under(e.clientX, e.clientY, (n) => n in SAYS)) || '';
-  let told = false, press = [0, 0];
+  let told = '', press = [0, 0]; // told: the one the label is about
   on('pointermove', (e) => {
     const part = e.pointerType !== 'touch' && !e.buttons && partAt(e);
     if (part || told) Desk.tip(part ? SAYS[part]() : '', e);
-    told = !!part;
+    told = part || '';
   });
   // a click on a ball: the slider goes to the middle of the lengths where that model is the smallest
   on('pointerdown', (e) => { press = [e.clientX, e.clientY]; });
   on('click', (e) => {
     look(e); // a finger's tap
     if (!live || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return; // the end of a drag
-    const part = partAt(e).replace('weights-', ''), won = winners().find(({ w }) => w.part === part);
+    const part = ((e.pointerType !== 'touch' && onDust(e) && told) || partAt(e)).replace('weights-', ''), won = winners().find(({ w }) => w.part === part);
     if (!won) return;
     const [a, b] = [won.from, won.to].map((n) => Math.max(0, Math.min(60, 20 * Math.log10(n / 1e5)))), from = Number(slider.value), to = Math.round((a + b) / 2), start = performance.now();
     if (b <= a) return;
     e.stopPropagation(); // not on to its line in the table
-    Desk.tip(); // it won't be under the pointer for long
+    Desk.tip(told = ''); // it won't be under the pointer for long
     cancelAnimationFrame(going);
     const move = (now) => {
       const k = Desk.reduceMotion.matches ? 1 : Math.min(1, (now - start) / 700);

@@ -71,7 +71,7 @@
   root.addEventListener('pointerleave', (e) => point(e, ''), { signal });
   addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', told: el.querySelector('.is-told') }; }, { passive: true, signal });
   addEventListener('click', (e) => { // before dust.js goes to that line: it has to be there
-    const line = !e.defaultPrevented && Math.hypot(e.clientX - press.x, e.clientY - press.y) <= 5 && lines.get(at(e));
+    const line = !e.defaultPrevented && Math.hypot(e.clientX - press.x, e.clientY - press.y) <= 5 && lines.get((!press.touch && onDust(e) && on) || at(e)); // with a mouse the one it says
     if (!line) return;
     const link = line.querySelector('.btn-primary'), fold = line.closest('details');
     if (link && (!press.touch || press.told === line)) { e.stopPropagation(); link.click(); } // a finger's first tap only says which it is

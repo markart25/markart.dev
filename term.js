@@ -1506,14 +1506,15 @@
     return all;
   }
   const inList = (part) => (/^row-\d$/.test(part) ? document.querySelectorAll('.ew a')[part.slice(4)]?.getAttribute('href') : part); // the small ones in `elsewhere` are its pages
+  const canPoint = (e) => (said || made) && !(typed || game || session || Desk.reading) && Desk.roomy() && Desk.home?.section === 'home' && e.target.matches?.('#dust, html, body, main, .ws');
   function namesAt(e) {
     const now = said || made;
-    if (!now || typed || game || session || Desk.reading || !Desk.roomy() || Desk.home?.section !== 'home' || !e.target.matches?.('#dust, html, body, main, .ws')) return [];
+    if (!canPoint(e)) return [];
     names ||= listNames();
     const part = Dust.under(e.clientX, e.clientY, (name) => names.has(inList(name)));
     if (part == null) return [];
     const { els = [] } = names.get(part ? inList(part) : now.shape) || {};
-    return Object.assign(part ? [...els] : els.filter((el) => el.matches('a, button')), { part });
+    return Object.assign(part ? [...els] : els.filter((el) => el.matches('a, button')), { part, of: names });
   }
   function mark(els = [], e) {
     if (els[0] !== marked[0]) {
@@ -1532,7 +1533,7 @@
     const turned = Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5;
     if (turned && typing && Desk.roomy() && e.target.matches?.('#dust, html, body, main, .ws')) input.focus({ preventScroll: true }); // you turn what you made and type on
     if (turned || document.documentElement.classList.contains('bare')) return;
-    const [el] = namesAt(e), to = el?.closest('a, button') || el?.querySelector('a, button');
+    const [el] = marked.part && marked.of === names && canPoint(e) ? marked : namesAt(e), to = el?.closest('a, button') || el?.querySelector('a, button');
     if (!to) return;
     e.stopPropagation(); // or home.js looks for what is there in the section it goes to, and presses that day as well
     to.focus({ preventScroll: true }); // where the keys are again when its page closes

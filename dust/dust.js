@@ -973,7 +973,7 @@
      On the pages in elsewhere, stats included, it goes there by itself once the
      pointer stays. In projects and research it marks the numbers beside it
      ------------------------------------------------------------------ */
-  let told = [], aim, aiming = 0, going = 0, pressed = [0, 0];
+  let told = [], toldIn = '', aim, aiming = 0, going = 0, pressed = [0, 0];
   const folded = (el) => !el.closest('summary') && el.parentElement.closest('details:not([open])');
   function linesAt(e) {
     const desk = root.classList.contains('desk'), on = (desk || inView()) && !canvas.classList.contains('throws') && e.target.matches?.(BARE) && (document.querySelector('.win-doc') || (desk ? document.querySelector('.ws-about.is-active, .ws:is(.ws-projects, .ws-research).is-active .pv.is-shown:not(.pv-all)') : scene === window.Desk?.aboutShape && document.getElementById('tool-results')));
@@ -1002,7 +1002,7 @@
     const { ws } = document.body.dataset; // stats is in elsewhere as well, but there is a tower for every day there, so it waits longer
     if (aim?.closest('.win-scroll') && /^(elsewhere|activity)$/.test(ws)) going = setTimeout(() => { if (!typing()) goTo(lines); }, ws === 'activity' ? 500 : 140);
     for (const [els, on] of [[told, false], [lines, true]]) els.forEach((el) => el.classList.toggle('is-told', on));
-    told = lines;
+    [told, toldIn] = [lines, scene];
     canvas.classList.toggle('answers', !!aim);
     if (aim) pointAt({ target: aim }); else if (!pointedAt?.matches(':hover')) pointAt(); // the pointer may have reached a line of the page by now: that one stays lit
   }
@@ -1020,7 +1020,7 @@
   addEventListener('pointerdown', (e) => { pressed = [e.clientX, e.clientY]; });
   addEventListener('click', (e) => {
     if (Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 5 || root.classList.contains('bare')) return; // the end of a drag
-    const lines = linesAt(e);
+    const lines = !finger && aim && aim === told[0] && toldIn === scene && e.target.matches?.(BARE) ? told : linesAt(e); // with a mouse it is what is marked: the shape may have turned a little since
     if (!lines.length || lines[0].closest('.pv')) return; // a click on a project's shape opens its page (home.js)
     if (lines[0].matches('.tr-item')) { // and so does one on something made with a tool, but a finger's first tap only says which it is
       if (finger && lines[0] !== told[0]) tell(lines); else if (finger) lines[0].click();

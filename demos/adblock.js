@@ -83,8 +83,9 @@
   document.querySelectorAll('.ab-list li').forEach((li) => { li.dataset.dust = li.textContent; });
   host.querySelectorAll('[data-try]').forEach((btn) => { btn.dataset.dust = isBlocked(btn.dataset.try) || btn.dataset.try; });
   const line = input.closest('.demo-field'), domain = (name) => name.split('#')[0]; // there are several drops of one that isn't on the list
+  const onDust = (e) => e.target.matches?.('#dust, html, body, main') && window.Dust?.info?.().scene === '/pico-adblocker/';
   const dropAt = (e) => {
-    const name = e.target.matches?.('#dust, html, body, main') && window.Dust?.info?.().scene === '/pico-adblocker/' && Dust.under(e.clientX, e.clientY);
+    const name = onDust(e) && Dust.under(e.clientX, e.clientY);
     return name?.includes?.('.') ? name : '';
   };
   let named = '', from = [0, 0];
@@ -98,7 +99,8 @@
   document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') point(''); }, { signal });
   addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }, { signal, passive: true });
   addEventListener('click', (e) => {
-    const name = Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6 && dropAt(e);
+    // with a mouse it is the one the label names: that fell on a little before the rain stood still
+    const name = Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6 && onDust(e) && ((e.pointerType !== 'touch' && named) || dropAt(e));
     if (!name) return;
     input.value = domain(name);
     check();
