@@ -181,7 +181,7 @@ After any of these, raise the [version numbers](#version-numbers) of the scripts
    `data-repo` is its GitHub repo, for the sparkline and the sort menu. Leave it out if there is no public one.
 3. Beside the list, add its `<div class="pv" data-slug="<slug>">`: the title, a few facts and the links. This is what shows when the row is chosen. A fact with a logo can show it while you point at it (`<span data-shape="rust">Rust</span>`), and so does the GitHub button (`data-shape="github"`).
 4. Give it a shape: `'/<slug>/': () => build([...])` in `SHAPES` in `dust/shapes.js`, whose top explains how, or a file of its own in `dust/`, named in `MORE` there. A page without one gets loose dust, but its link preview can't be drawn.
-5. Add it to `PROJECTS` in `desk.js`, with a few words on what it is, for search, the terminal, previous / next and beside its name in the list. A narrow list leaves out what follows a comma, or "for", "in", "on" and the like.
+5. Add it to `PROJECTS` in `desk.js`, with a few words on what it is, for search, the terminal, previous / next and beside its name in the list. Where there is no room, what follows a comma or "for", "in", "on" and the like is left out there.
 6. If it uses a tool from the about section, add it to `#stack-map` in `index.html`, and make its tag on the page a link: `/?tool=python#about`. It joins the tool's ring in the dust by itself. (A new tool also needs its name in `MORE` in `dust/shapes.js`, under `tools`, and its logo in `dust/marks.js`.)
 7. If it has a public repo, put its name on the page too, `<article data-repo="<repo>">`, for the commit log and the size over time. Add a line to the timeline in the about section.
 8. Add it to `sitemap.xml` and make its [link preview](#link-previews).

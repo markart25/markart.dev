@@ -264,7 +264,9 @@ button.term-link { padding: 0; }
 .desk .prow[aria-current]:focus-visible { outline: none; } /* the bar and the bold text say it already */
 .desk .prow[aria-current]:focus-visible::before { width: 34px; } /* and longer while it has the keys, or Tab seems to do nothing */
 .desk .plist .pr-name { flex: none; }
-.desk .pr-short { min-width: 0; margin-left: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-soft); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+.desk .plist :is(.pr-name, .pr-short) { align-self: baseline; }
+.desk .pr-short { display: flex; flex-wrap: wrap; flex: 1; min-width: 0; height: 1.2em; margin-left: 9px; overflow: hidden; color: var(--muted-soft); font-size: 0.8125rem; font-weight: 400; line-height: 1.2; letter-spacing: 0; white-space: pre; } /* one line high: its second half drops out of it if there is no room beside the first */
+.pr-short span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 :is(.prow[aria-current], .is-sorted) .pr-short, html:not(.desk) .prow .pr-short { display: none; } /* the chosen one is described beside the shape */
 .pr-spark { display: none; margin-left: auto; padding-left: 12px; line-height: 0; }
 .desk :is(.prow[aria-current], .is-sorted) .pr-spark { display: block; }
@@ -565,7 +567,6 @@ html:has(.on-shape) #dust:not(:active) { cursor: pointer; }
   .desk .ws-about { --lw: 32vw; } /* room for the globe */
   .desk .ws-projects { --lw: 16rem; }
   .desk .pr-short { font-size: 0.78125rem; }
-  .desk .pr-short span { display: none; }
   .desk .plist-group { font-size: 0.78125rem; white-space: nowrap; }
   .desk .is-sorted .prow[aria-current] { font-size: 0.9375rem; } /* the date beside a long name in full */
   .desk .ws-research { --lw: 19rem; }

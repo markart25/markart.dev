@@ -472,13 +472,13 @@
     const every = document.createElement('ul');
     every.className = 'pv-every';
     for (const [href, name, desc] of Desk.SITE.PROJECTS) {
-      const li = document.createElement('li'), a = document.createElement('a'), [first] = desc.split(/(?:,| (?:beside|for|in|on)) /); // a narrow list leaves the rest out
+      const li = document.createElement('li'), a = document.createElement('a'), [first] = desc.split(/(?:,| (?:beside|for|in|on)) /); // where there is no room for all of it, the rest goes (home.css)
       a.href = href;
       a.append(Object.assign(document.createElement('b'), { textContent: name }), ' ', Object.assign(document.createElement('span'), { textContent: desc }));
       li.append(a);
       every.append(li);
-      const short = Object.assign(document.createElement('span'), { className: 'pr-short', textContent: first });
-      short.append(Object.assign(document.createElement('span'), { textContent: desc.slice(first.length) }));
+      const short = Object.assign(document.createElement('span'), { className: 'pr-short' });
+      short.append(...[first, desc.slice(first.length)].map((words) => Object.assign(document.createElement('span'), { textContent: words })));
       main.querySelector(`.plist .prow[href="${href}"] .pr-name`)?.after(' ', short);
     }
     main.querySelector('.ws-projects .pv-all .st').after(every);

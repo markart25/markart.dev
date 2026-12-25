@@ -110,7 +110,7 @@
         const root = document.documentElement, cs = getComputedStyle(root);
         const order = () => $$('a.prow .pr-name').slice(0, 4).map((n) => flat(n.textContent));
         const sort = must('#plist-sort'), before = order();
-        const short = $$('.pr-short').filter((s) => s.offsetWidth), cut = short.filter((s) => s.scrollWidth > s.clientWidth).length; // what each one is, beside its name
+        const short = $$('.pr-short').filter((s) => s.offsetWidth), cut = short.filter((s) => s.firstChild.scrollWidth > s.firstChild.clientWidth).length; // what each one is, beside its name
         pick(sort, 'commits'); await sleep(1000);
         const sparkWidth = Math.round(must('.pr-spark').getBoundingClientRect().width); // a list sorted by a number shows them, and so does the chosen row
         return {
