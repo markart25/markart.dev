@@ -624,6 +624,16 @@
   const BARE = '#dust, html, body, main, .ws'; // what the pointer is on when it is on the dust
   const wake = () => { awake = performance.now(); };
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll']) addEventListener(ev, wake, { passive: true, capture: true });
+  // A hand trembles, most of all when it presses. By then the shape has often turned a little further under the pointer, so to look
+  // again what is there would tell something else. Once it rests or presses, nobody hears of a move of up to 3 px
+  let rests = null;
+  addEventListener('pointerdown', (e) => { if (e.isTrusted) rests = e.pointerType !== 'touch' && e.target.matches?.(BARE) ? { x: e.clientX, y: e.clientY, still: true } : null; }, { passive: true, capture: true });
+  addEventListener('pointermove', (e) => {
+    if (!e.isTrusted || e.pointerType === 'touch') return;
+    if (!e.target.matches?.(BARE)) { rests = null; return; }
+    if (rests && Math.hypot(e.clientX - rests.x, e.clientY - rests.y) <= 3 && (rests.still ||= !e.buttons && e.timeStamp - rests.t > 150)) { e.stopImmediatePropagation(); return; }
+    rests = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+  }, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
     wake();
     if (!document.hidden && !stopped && stale(scene)) { shapes.delete(scene); upload(true); stir(); } // a tab that was left open
