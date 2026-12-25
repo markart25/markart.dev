@@ -268,16 +268,23 @@
     choose(steps.findIndex((s) => s.row === row));
   });
   // Point at a name and it is chosen. The mouse itself has to move there: the wheel and the arrow keys take
-  // the names along under one at rest. And it stays a moment, so that one on its way to the links on the right doesn't
+  // the names along under one at rest. And it stays a moment, a longer one while it is on its way to what stands on the
+  // right: the names it crosses there are not meant
   let mouse = null, still = [0, 0], aim = 0, aimed = null; // mouse: where it is, null after a finger. still: where it was at the last wheel or key
+  let way = [0, 0], cameAt = 0, movedAt = 0; // way: where the mouse is heading. cameAt: when it came to this name
   main.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    mouse = [e.clientX, e.clientY];
+    const at = [e.clientX, e.clientY], from = mouse || at, now = performance.now();
+    way = now - movedAt < 120 ? way.map((v, i) => v * 0.8 + at[i] - from[i]) : [0, 0];
+    mouse = at;
+    movedAt = now;
     const row = Desk.roomy() && !e.buttons && Math.hypot(mouse[0] - still[0], mouse[1] - still[1]) > 6 ? e.target.closest('.prow') : null;
-    if (row === aimed) return;
+    const across = way[0] > Math.abs(way[1]) * 0.6;
+    if (row === aimed && !(row && across && !row.hasAttribute('aria-current'))) return;
+    if (row !== aimed) cameAt = now;
     aimed = row;
     clearTimeout(aim);
-    if (row) aim = setTimeout(() => { if (!busy()) show(steps.findIndex((s) => s.row === row)); }, 70);
+    if (row) aim = setTimeout(() => { if (!busy()) show(steps.findIndex((s) => s.row === row)); }, across ? Math.max(0, Math.min(160, cameAt + 600 - now)) : 70);
   }, { passive: true });
   main.addEventListener('pointerleave', () => { clearTimeout(aim); aimed = null; });
   addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; }, { passive: true, capture: true });
