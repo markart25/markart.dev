@@ -731,16 +731,17 @@
      question answered first, which this site doesn't ask, so there nothing comes
      ------------------------------------------------------------------ */
   const NONE = [0, 0, 0], touched = matchMedia('(pointer: coarse)');
-  let felt = null, usual = null, turning = NONE, moving = NONE, behind = NONE, feltAt = 0, jolt = 0, loose = 0, hits = 0, hitAt = 0, listening = false, sideways = 0; // felt: gravity, seen from the screen; usual: the same, over the last second; behind: how far the shape has stayed back, round x, y and z
+  let felt = null, usual = null, turning = NONE, moving = NONE, behind = NONE, feltAt = 0, feltFirst = 0, jolt = 0, loose = 0, hits = 0, hitAt = 0, listening = false, sideways = 0; // felt: gravity, seen from the screen; usual: the same, over the last second; behind: how far the shape has stayed back, round x, y and z; feltFirst: when the sensors began to speak
   const upright = (x, y, z, c = Math.cos(sideways), s = Math.sin(sideways)) => [x * c - y * s, x * s + y * c, z]; // from the phone's own axes to the screen's
   function feel({ accelerationIncludingGravity: all, acceleration: own, rotationRate: turn, interval }) {
     if (typeof all?.x !== 'number') return; // no sensors: it says so once
     const angle = (screen.orientation?.angle || 0) * Math.PI / 180, now = upright(all.x, all.y, all.z), was = felt;
     if (angle !== sideways) { sideways = angle; felt = usual = null; behind = NONE; return; }
     felt = typeof own?.x === 'number' ? upright(all.x - own.x, all.y - own.y, all.z - own.z) : was ? was.map((v, i) => v + (now[i] - v) * 0.12) : now;
-    usual ||= felt;
-    moving = now.map((v, i) => v - felt[i]);
-    const hard = Math.hypot(...moving), t = (feltAt = performance.now());
+    const t = (feltAt = performance.now()), sure = Math.max(0, Math.min(1, (t - (feltFirst ||= t)) / 1000 - 0.7)); // a phone that has to work out its own movement from gravity gets it wrong for the first second
+    if (!usual || !sure) usual = felt;
+    moving = now.map((v, i) => (v - felt[i]) * sure);
+    const hard = Math.hypot(...moving);
     jolt = Math.max(jolt, hard);
     if (typeof turn?.alpha === 'number') turning = upright(turn.alpha, turn.beta, turn.gamma).map((v) => v * Math.PI / 180);
     else if (was) turning = [0, 1, 2].map((i) => { const j = (i + 1) % 3, k = (i + 2) % 3; return (was[k] * felt[j] - was[j] * felt[k]) / 96 * 1000 / (interval || 16); }); // no gyroscope: from how gravity has turned
@@ -753,6 +754,7 @@
     listening = on;
     window[on ? 'addEventListener' : 'removeEventListener']('devicemotion', feel);
     felt = usual = null;
+    feltFirst = 0;
     turning = moving = NONE;
   }
   Object.assign(window.DustShapes.kit, { turned: () => [yaw, pitch], felt: () => felt }); // for a shape that has weight in it (now.js): how far you have turned it, and which way is down for a phone
