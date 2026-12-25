@@ -1,0 +1,115 @@
+The sessions for practice-pager.mjs: a command, and behind the bar the keys, with a space between them. In front there can be the size of the terminal
+
+less long.txt | j j k space b G g j k k d u 5 0 % = enter / f o r t y enter n enter N ? 3 enter n n N q
+less short.txt | j k = enter q
+less short.txt | j j G g space b space space q
+less -N long.txt | space space space j j G k g 2 0 g q
+less -S wide.txt | j right right left left G g q
+less wide.txt | / N E E D L E enter n n enter N ? s h o r t enter g right right left left q
+less -S far.txt | / t h e enter n n n n n n n n n N N N N N N N N N q
+less -SN far.txt | / t h e enter n n n n n n n n n N N N N N N N N N q
+less -S mix.txt | / t h e enter n n n n n n n n q
+20x5 less far.txt | / t h e enter n n n n n n n n N N N N N q
+20x5 less -a far.txt | / t h e enter n n n n n n n n n q
+20x7 less -j.5 far.txt | / t h e enter n n n n 5 0 % 3 g q
+20x4 less -j9 far.txt | / t h e enter n n 4 g q
+40x5 less -M mix.txt | esc } j esc } k esc { right esc } q
+60x24 less -sM mix.txt | space k g G ' ' q
+40x6 less -c short.txt | space space space esc space b k q
+less -c far.txt | G esc space esc space b q
+less -g mix.txt | / T w o enter R n - u enter n q
+less -g long.txt | enter / a enter n N q
+less nonl.txt | 3 g ' ' k G q
+less long.txt short.txt | / z z enter enter j esc n enter j q
+less mix.txt | - U enter j - U enter q
+less -SW mix.txt | 6 8 % space right j q
+less +G long.txt | k k b q
+less long.txt | & 5 enter j j G g & enter q
+cat long.txt | less | = enter - M enter enter j G g v enter q
+less -M long.txt | space space 5 0 p G q
+less mix.txt | / T w o enter - i enter - I enter - g enter n - g enter q
+less -I +/Two mix.txt | - I enter n q
+less empty.txt | = enter G j / x enter enter q
+less nonl.txt | = enter - M enter enter k q
+less long.txt | m a G ' a ' ' ' b enter q
+less +/fifty long.txt | enter q
+less -p "line 30" long.txt | n n N b q
+less -i -M long.txt | / L I N E space 4 enter n n n n n N N q
+less long.txt short.txt | : n : p : n : n enter : p : x : d : d q
+less -f odd.txt | j j space G g k
+less -fR odd.txt | j j space G g
+less -fN odd.txt | j right left / e enter n n
+less -fRS odd.txt | j right left / e enter n n
+less -fu odd.txt | j space G
+less -fUN odd.txt | j space G
+less -f -S -U -#1 odd.txt | right right space right right right
+less -F short.txt | j
+less -F long.txt | j q
+less -FX short.txt | j
+less long.txt | / f o r t t y left backspace left left right enter n
+less long.txt | / f o r x backspace t y home t delete f end enter n / enter / up enter n
+less long.txt | / f i f t y enter / t h i r t y enter ? up up enter ? up up down enter
+less long.txt | / f i f t y space x backspace s i x enter ? a b ^u t w o enter
+less long.txt | / backspace j / a backspace backspace j j
+less long.txt | : e s h o r t . t x t enter j : n : p
+less long.txt | : e n o s u c h enter enter j
+less long.txt | 5 g : e enter j
+less long.txt | E s h o r t . t x t enter : p : x : d j
+less long.txt short.txt | : e % enter j : n : e # enter j
+less long.txt short.txt | : n : n enter 2 : p enter : p : p enter
+less long.txt short.txt nonl.txt | 2 : n = enter 2 : p = enter 3 : x = enter 1 : x : d = enter
+less long.txt | - - c h o p - l o n g - l i n e s enter enter j right
+less long.txt | - - n o s u c h enter enter j
+less long.txt | - - q u enter enter j
+less long.txt | _ x enter _ - t a b s enter enter _ Z enter - Z enter
+less long.txt | - x 4 enter enter - x enter enter - x a enter enter - j 5 enter enter _ j enter
+less long.txt | - P H e l l o enter j k _ P enter
+less long.txt | - + N enter - ! N enter - + N enter
+less long.txt | t enter T enter - o x enter enter - o
+less long.txt nosuch short.txt | : n enter j : n : p
+less -M long.txt short.txt | j G : n G = enter
+less -m long.txt short.txt | j G : n G
+60x6 less long.txt short.txt | G : n ' ' ' '
+60x6 less empty.txt long.txt | : n G : p ' ' : p m a ' '
+60x6 less long.txt short.txt nonl.txt | 5 g m a : n j : d ' ' ' a
+60x6 less long.txt short.txt nonl.txt | 5 g m a : d ' a
+60x6 less long.txt short.txt | 5 g / z z enter enter ' '
+
+more long.txt | space enter b b = : f space d z 3 z space enter 2 enter enter q
+more long.txt | s 3 s f 2 f ' ' = q
+more long.txt | / l i n e space 3 0 enter space ' b q
+more long.txt | / l i n e space 9 enter enter = q
+more long.txt | / o t h e r s enter n n space = q
+more long.txt short.txt nonl.txt | : n : n space
+more short.txt long.txt nonl.txt | enter space : p space
+more short.txt long.txt nonl.txt | space space : f 2 : n
+more short.txt |
+more nonl.txt |
+more empty.txt |
+cat long.txt | more | space b = : f enter ' q
+cat short.txt | more |
+more -s wide.txt | space space space q
+more +20 long.txt | space b b q
+more +/line.30 long.txt | space space q
+more -3 long.txt | space d enter q
+more -n 4 long.txt | space d enter q
+more nosuch long.txt | space q
+more nosuch |
+more . short.txt | space
+more . |
+more bin.dat |
+more odd.txt |
+more long.txt | ! e c h o space h i enter x space . q
+more -d long.txt | x enter q
+more wide.txt | space space q
+more wide.txt | space space space 5 enter space
+more long.txt | 9 9 enter
+more long.txt | 1 0 space 2 b 2 d d
+more |
+more -x long.txt |
+more long.txt | ^d ^f ^b = ^f ^f 2 ^f
+more long.txt | / s i x enter = ' = / enter =
+more short.txt nosuch | space
+more short.txt nosuch nonl.txt | space
+more long.txt | : x space q
+more long.txt | : ! e c h o space y o enter q

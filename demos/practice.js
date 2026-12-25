@@ -22,7 +22,7 @@
   //   busy     something runs
   //   waiting  a command that reads what you type next: { yes, text, hidden, shell: the other machine's, when it's at its prompt }
   //   open     the file that is open in mste: { name, files, yes, no, ed }
-  //   full     a program that has the screen to itself, as top does: { el, keys: those it hasn't read, yes, more: whether it wants clicks and F keys too, has: which of its keys a phone gets a button for }
+  //   full     a program that has the screen to itself, as top does: { el, keys: those it hasn't read, yes, more: whether it wants clicks and F keys too, or 'all' or 'line' for less and more, which read nearly every key, has: which of its keys a phone gets a button for }
   const state = window.__practice ||= { done: new Set(), files: {}, at: '1.1', sh: null, out: null, have: '', draft: '', slots: null, ahead: [], busy: null, waiting: null, open: null, full: null };
   state.flush?.();
   if (state.out) $('.pr-out').replaceWith(state.out); else state.out = $('.pr-out');
@@ -76,7 +76,7 @@
   };
   const X = {
     1.1: { test: () => ran(['whoami', 'id', 'who', 'echo', 'printenv'], (e, o) => /(^|\()mark\b/m.test(o)) && ran(['hostname', 'uname', 'cat', 'echo'], (e, o) => /\bpractice\b/.test(o)) && ran(['echo', 'printenv', 'cat', 'grep'], (e, o) => /\bbash\b/.test(o)), note: 'You’re mark, on a machine called practice, and the shell is bash.', show: () => ['whoami', 'hostname', 'echo $SHELL'] },
-    1.2: { test: () => ran('man', (e) => e.argv.includes('ls')) && ran('ls', (e, o) => has(e, 'lh') && lines(o).length > 1), note: 'With -h a size is 4.6K, and without it 4630.', show: () => ['man ls', 'ls -lh'] },
+    1.2: { test: () => ran('man', (e) => e.argv.includes('ls')) && ran('ls', (e, o) => has(e, 'lh') && lines(o).length > 1), note: 'With -h a size is 4.6K, and without it 4630.', show: () => [{ line: 'man ls', keys: ['/human', 'enter', 'q'] }, 'ls -lh'] },
     1.3: { test: () => ran(['apropos', 'man'], (e, o) => /^d[uf] /m.test(o)), note: 'du is for files and directories, df for whole disks.', show: () => ['apropos usage'] },
     1.4: { test: () => state.sought, note: 'Enter runs it again, and another Ctrl+R looks further back.', show: () => ['whoami', '^rwho'] },
     1.5: { test: () => ran('uname', (e, o) => VERSION.test(o)) && ran('uname', (e, o) => /x86_64/.test(o)), note: () => `Kernel ${ran('uname', (e, o) => VERSION.test(o)).out.match(VERSION)[0]}, on x86_64.`, show: () => ['uname -a'] },
@@ -226,11 +226,16 @@
   });
 
   /* ---------- the screen ---------- */
-  const INK = { '1;34': 'dir', '1;36': 'link', '1;32': 'run', '1;31': 'hit', '1;35': 'pic', '1;33': 'dev', '30;42': 'open', '30;46': 'at', '30;47': 'rev', 1: 'bold', 7: 'rev', 31: 'hit', 32: 'run', 33: 'dev', 34: 'blue', 35: 'name', 36: 'link', 30: 'dim', 90: 'dim', 91: 'hit', 92: 'run', 93: 'dev', 94: 'blue', 95: 'name', 96: 'link' };
+  const INK = { '1;34': 'dir', '1;36': 'link', '1;32': 'run', '1;31': 'hit', '1;35': 'pic', '1;33': 'dev', '30;42': 'open', '30;46': 'at', '30;47': 'rev', 1: 'bold', 7: 'rev', 31: 'hit', 32: 'run', 33: 'dev', 34: 'blue', 35: 'name', 36: 'link', 30: 'dim', 90: 'dim', 91: 'hit', 92: 'run', 93: 'dev', 94: 'blue', 95: 'name', 96: 'link', 4: 'under', '5;7': 'cursor' };
+  function looks(codes) { // the classes for them. What isn't in the list is put together from what is
+    if (INK[codes]) return `pr-${INK[codes]}`;
+    const l = codes.split(';').map(Number), rest = l.filter((n) => n !== 4 && n !== 7), all = rest.join(';');
+    return l.some((n) => n === 38 || n === 48) ? '' : [...l.filter((n) => n === 4 || n === 7), ...(INK[all] ? [all] : rest)].filter((n) => INK[n]).map((n) => `pr-${INK[n]}`).join(' ');
+  }
   function inked(text) { // the colours of a terminal, \x1b[…m, as spans
     const bits = document.createDocumentFragment();
     let cls = '';
-    text.split(/\x1b\[([\d;]*)m/).forEach((s, i) => { if (i % 2) cls = INK[s] || ''; else if (s) bits.append(cls ? make('span', `pr-${cls}`, s) : s); });
+    text.split(/\x1b\[([\d;]*)m/).forEach((s, i) => { if (i % 2) cls = looks(s); else if (s) bits.append(cls ? make('span', cls, s) : s); });
     return bits;
   }
   // What is printed goes on the screen once a frame, since a loop can print a lot. The line that isn't
@@ -290,9 +295,11 @@
   const prompt = () => (there() ? state.waiting.text : state.have ? '> ' : state.sh?.prompt() ?? 'mark@practice:~$ ');
   const ask = (text = state.waiting ? state.waiting.text : state.busy ? '' : prompt()) => { label.replaceChildren(...parts(text)); input.classList.toggle('pr-secret', !!state.waiting?.hidden); };
   const letter = () => { const ruler = term.appendChild(make('span', 'pr-ruler', '0'.repeat(20))), { width: w, height: h } = ruler.getBoundingClientRect(); ruler.remove(); return [w / 20, h]; }; // how big one is
-  function room() { // in letters, across and down
-    const [w, h] = letter(), { paddingTop, paddingBottom } = getComputedStyle(term);
-    return [Math.floor(out.clientWidth / w) || 80, Math.floor((term.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)) / h) || 24];
+  function room(long) { // in letters, across and down. long: there will be a bar at the side
+    if (long) term.style.overflowY = 'scroll';
+    const [w, h] = letter(), { paddingTop, paddingBottom } = getComputedStyle(term), across = out.clientWidth;
+    term.style.overflowY = '';
+    return [Math.floor(across / w) || 80, Math.floor((term.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)) / h) || 24];
   }
   const width = () => room()[0];
 
@@ -331,33 +338,68 @@
       return new Promise((yes, no) => { state.open = { name, files, yes, no, ed: null }; state.show(); });
     },
     screen(more, has = 'qMPh', back = more) { // for a program that draws all of it. back: what was there comes back after it
-      const me = { el: null, keys: [], yes: null, more, has, back };
+      const me = { el: null, keys: [], yes: null, more, has, back, typing: false, beyond: null, rows: [] };
+      if (more === 'all') state.paint(me, ''); // there is no bar at the side any more then, so the size is right
       return {
-        type: () => { if (touch.matches) state.type(); }, // it wants to be typed to: on a phone the keyboard comes up
-        size: () => state.room(), draw: (text) => state.paint(me, text),
+        type: (on) => state.type(me, on),
+        size: () => state.room(more === 'line'), draw: (text, beyond, now) => { Object.assign(me, { beyond, has: now || me.has }); state.paint(me, text); }, // beyond: whether there is more text above and below, now: the keys that make sense now
         key: (ms) => new Promise((yes) => { // the next one you press, or null when that takes too long
           if (me.keys.length) { yes(me.keys.shift()); return; }
           const t = ms && setTimeout(() => me.yes?.(null), ms);
           me.yes = (k) => { clearTimeout(t); me.yes = null; yes(k); };
         }),
-        close: () => { if (state.full === me) state.paint(null); },
+        close: (keep) => { if (keep) me.back = false; if (state.full === me) state.paint(null); }, // keep: what it shows stays
       };
     },
     changed() { // a process came or went, maybe by itself
       clearTimeout(state.soon);
       state.soon = setTimeout(() => { if (!state.busy && !state.have && !seek) ask(); grow(); }, 160);
     },
-    settled() { finish(); hist = null; ask(prompt()); check(); grow(); down(); },
+    settled() { finish(); hist = null; ask(prompt()); if (state.held) said.textContent = 'Back at the prompt'; state.held = false; check(); grow(); down(); },
   });
   function paint(me, text) { // what top shows. The last of it stays, and the shell goes on below. htop and watch leave the screen as it was. me: null when it's over
     const now = me && state.full !== me;
-    if (now) { finish(); out.append(me.el = make('div', 'pr-full is-on')); me.el.setAttribute('aria-live', 'off'); }
-    if (!me && state.full) { if (state.full.back) state.full.el.remove(); else state.full.el.classList.remove('is-on'); }
-    if (now || !me) { state.full = me; filled(); }
-    if (me) { ask(''); me.el.replaceChildren(inked(text)); down(); }
+    if (now) { finish(); out.append(me.el = make('div', 'pr-full is-on')); }
+    if (!me && state.full) { if (state.full.typing) input.value = ''; if (state.full.back) state.full.el.remove(); else state.full.el.classList.remove('is-on'); }
+    if (now || !me) state.full = me;
+    if (text) state.held = true;
+    filled();
+    if (!me) return;
+    ask('');
+    me.el.setAttribute('aria-live', me.more === 'line' && !me.typing ? 'polite' : 'off');
+    me.el.replaceChildren(inked(text));
+    if (me.more === 'all' && !me.typing) { // a screen reader hears the rows that are new
+      const rows = plain(text).split('\n').map((l) => l.trim()).filter(Boolean), more = rows.filter((l) => !me.rows.includes(l));
+      if (more.length) said.textContent = more.join('\n');
+      me.rows = rows;
+    }
+    down();
   }
-  function filled() { term.classList.toggle('is-full', !!state.full); keys.querySelectorAll('.pr-top').forEach((b) => { b.hidden = !state.full?.has.includes(b.textContent); }); }
-  state.type = () => input.focus({ preventScroll: true });
+  const pager = () => typeof state.full?.more === 'string'; // less, man or more
+  let own = ''; // the keys that have a button because it wants them
+  const PLAIN = input.getAttribute('aria-label');
+  function filled() {
+    const { full } = state, list = pager() ? Object.entries(full.has) : [], name = !full ? PLAIN : full.typing ? 'A line for the program. Enter sends it, Escape drops it' : 'Keys for the program. q quits';
+    if (input.getAttribute('aria-label') !== name) input.setAttribute('aria-label', name);
+    term.classList.toggle('is-full', !!full);
+    term.classList.toggle('is-line', full?.more === 'line');
+    keys.classList.toggle('is-typing', !!full?.typing);
+    if (list.length && own !== String(list)) {
+      own = String(list);
+      keys.querySelectorAll('.pr-own').forEach((b) => b.remove());
+      keys.prepend(...list.map(([key, what]) => knob([key.replace(/^\^./, (s) => s.toUpperCase()), '', `${key}: ${what}`, key])));
+      keys.scrollLeft = 0;
+    }
+    keys.querySelectorAll('.pr-top').forEach((b) => { b.hidden = b.matches('.pr-own') ? !pager() : pager() || !full?.has.includes(b.textContent); });
+  }
+  // A program wants to be typed to, or doesn't any more: on a phone the keyboard comes up, and goes again when it wasn't there before.
+  // GAP is in front of what it writes, for a backspace to have something to take away
+  const GAP = '\u200b';
+  state.type = (me, on = true) => {
+    if (typeof me.more === 'string') { me.typing = on; sofar = input.value = on && touch.matches ? GAP : ''; filled(); }
+    if (!touch.matches) return;
+    if (on) { me.up ??= document.activeElement === input; input.focus({ preventScroll: true }); } else { if (!me.up) input.blur(); me.up = null; }
+  };
   const feed = (key) => { const { full } = state; if (full.yes) full.yes(key); else full.keys.push(key); };
   function answer() {
     const { waiting: w, ahead } = state;
@@ -735,9 +777,18 @@
     } else return false;
     return true;
   }
+  // a key as less and more read it: esc, left or ^f, and esc and then v for Alt+V. Nothing for those that are the browser's, and for Ctrl+C and Ctrl+Z
+  function taken(e) {
+    const alt = e.altKey && !e.ctrlKey && !e.getModifierState('AltGraph'), k = window.Desk?.keyOf(e) ?? e.key;
+    if (e.key.length > 1) return !e.ctrlKey && !e.altKey && /^(Enter|Escape|Backspace|Delete|Home|End|Arrow\w+|Page\w+)$/.test(e.key) && [e.key.replace('Escape', 'esc').replace('Arrow', '').toLowerCase()];
+    if (e.ctrlKey && !e.altKey) return !e.shiftKey && /^[a-z]$/i.test(k) && !/[cvz]/i.test(k) && [`^${k.toLowerCase()}`];
+    return alt ? ['esc', k] : [state.full.typing ? e.key : k];
+  }
   input.addEventListener('keydown', (e) => {
     if (e.isComposing || e.metaKey) return;
-    if (state.full && !e.ctrlKey && !e.altKey) { // top reads one key at a time
+    const all = pager() && taken(e);
+    if (all) { e.preventDefault(); e.stopPropagation(); stopTyping(); all.forEach(feed); return; }
+    if (state.full && !pager() && !e.ctrlKey && !e.altKey) { // top reads one key at a time
       const k = /^(Enter|Escape|Backspace|Arrow(Up|Down)|Page(Up|Down)|Home|End|F([1-9]|10))$/.test(e.key) ? (state.full.more || !/^F\d/.test(e.key)) && e.key.replace('Escape', 'esc').replace('Arrow', '').toLowerCase() : e.key.length === 1 && (window.Desk?.keyOf(e) ?? e.key);
       if (!k) return;
       e.preventDefault();
@@ -749,10 +800,19 @@
     const letter = (window.Desk?.keyOf(e) ?? e.key).toLowerCase(), key = e.key.length > 1 ? (e.altKey ? 'M-' : '') + e.key : e.ctrlKey && !e.altKey ? `^${letter}` : e.altKey && !e.ctrlKey ? `M-${letter}` : '';
     arm(e.ctrlKey);
     if (!/^(Control|Shift|Alt|AltGraph|Meta|CapsLock)$/.test(e.key)) stopTyping();
-    if (!key || (e.shiftKey && (key[0] === '^' || key === 'Tab'))) return;
+    if (!key || (e.shiftKey && (key[0] === '^' || key === 'Tab')) || (pager() && !/^\^[cz]$/.test(key))) return;
     if (key === '^c' && (getSelection()?.toString() || input.selectionStart !== input.selectionEnd)) return; // that copies
     if (key === 'Tab' && !input.value.trim() && !seek) return; // with nothing typed it goes on to the next thing on the page
     if (press(key)) { e.preventDefault(); e.stopPropagation(); hold(); }
+  });
+  box.addEventListener('keydown', (e) => { // after Show me a button has the keys. q and Escape would close the page then, and are meant for what has the screen
+    const key = window.Desk?.keyOf(e) ?? e.key;
+    if (!state.full || e.target === input || !(key === 'q' || (key === 'Escape' && pager())) || e.ctrlKey || e.altKey || e.metaKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    stopTyping();
+    input.focus({ preventScroll: true });
+    feed(key === 'q' ? key : 'esc');
   });
   // A browser keeps Ctrl+W for itself and closes the tab. While Ctrl is down and there is something at the
   // prompt it asks first, and if you stay the word is gone, as you wanted
@@ -760,7 +820,17 @@
   const arm = (on) => window[on && input.value ? 'addEventListener' : 'removeEventListener']('beforeunload', stay);
   input.addEventListener('keyup', (e) => { if (e.key === 'Control') arm(false); });
   input.addEventListener('blur', () => arm(false));
+  let sofar = ''; // what a phone's keyboard wrote while less is typed to. It may change a whole word later, so what is different now counts
   input.addEventListener('input', () => {
+    if (state.full?.typing && sofar) {
+      const now = input.value;
+      let same = 0;
+      while (same < sofar.length && sofar[same] === now[same]) same++;
+      for (let i = same; i < sofar.length; i++) feed('backspace');
+      [...now.slice(same)].forEach(feed);
+      sofar = now || (input.value = GAP);
+      return;
+    }
     if (state.full) { [...input.value].forEach(feed); input.value = ''; return; } // on a phone
     const v = input.value, right = v.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '--'); // phones make them curly
     if (right !== v) { const end = v.length - input.selectionEnd; input.value = right; input.setSelectionRange(right.length - end, right.length - end); }
@@ -769,7 +839,7 @@
   });
   input.addEventListener('paste', (e) => { // several lines run one after the other. What comes after the last one waits for you
     const text = (e.clipboardData?.getData('text/plain') || '').replace(/\r/g, '');
-    if (!text.includes('\n') || seek) return;
+    if (!text.includes('\n') || seek || state.full) return;
     e.preventDefault();
     const l = (input.value.slice(0, input.selectionStart) + text).split('\n'), rest = l.pop() + input.value.slice(input.selectionEnd);
     input.value = '';
@@ -779,24 +849,58 @@
   term.addEventListener('mouseup', () => { if (!state.open && !getSelection()?.toString() && !(state.full?.more && touch.matches)) input.focus({ preventScroll: true }); });
   term.addEventListener('click', (e) => { // htop has things to click on, and is told which letter that was
     const { full } = state;
-    if (!full?.more || getSelection()?.toString()) return;
+    if (full?.more !== true || getSelection()?.toString()) return;
     const { left, top } = full.el.getBoundingClientRect(), [w, h] = letter();
     stopTyping();
     feed(`@${Math.floor((e.clientX - left) / w)},${Math.floor((e.clientY - top) / h)}`);
   });
   addEventListener('resize', down, { signal });
+  const sizes = new ResizeObserver(() => { if (pager()) state.full.yes?.('resize'); });
+  sizes.observe(term);
+  // The wheel, or a finger, moves the text in less by lines. When there is none that way the page moves, as it does anywhere else
+  const reads = (d) => state.full?.more === 'all' && !state.full.typing && !!state.full.beyond?.[d > 0 ? 1 : 0];
+  let pull = null; // { mine: whether it's for less, px: how far since the last line, at }
+  function pulled(px) {
+    const h = letter()[1], n = Math.trunc((pull.px += px) / h);
+    pull.px -= n * h;
+    if (state.full) for (let i = Math.min(30, Math.abs(n)); i--;) feed(n > 0 ? 'down' : 'up');
+  }
+  term.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (!pull || e.timeStamp - pull.at > 250) pull = { mine: reads(e.deltaY), px: 0 };
+    pull.at = e.timeStamp;
+    if (!pull.mine || !e.cancelable) return;
+    e.preventDefault();
+    stopTyping();
+    pulled(e.deltaY * (e.deltaMode ? letter()[1] : 1));
+  }, { passive: false });
+  let finger = null;
+  term.addEventListener('touchstart', (e) => { const [t] = e.touches; pull = null; finger = e.touches.length === 1 ? [t.clientX, t.clientY] : null; }, { passive: true });
+  term.addEventListener('touchmove', (e) => {
+    if (!finger) return;
+    const [t] = e.touches, dy = finger[1] - t.clientY;
+    pull ||= { mine: Math.abs(dy) > Math.abs(finger[0] - t.clientX) && reads(dy), px: 0 };
+    if (!pull.mine || !e.cancelable) return;
+    e.preventDefault();
+    stopTyping();
+    finger[1] = t.clientY;
+    pulled(dy);
+  }, { passive: false });
 
   /* ---------- on a phone: the keys its keyboard hides, or hasn't got ---------- */
-  for (const [text, key, name] of [['q', '', 'q: quit'], ['M', '', 'M: sort by memory'], ['P', '', 'P: sort by processor'], ['p', '', 'p: pause'], ['n', '', 'n: names or numbers'], ['r', '', 'r: start again'], ['h', '', 'h: help'], ['tab', 'Tab', 'Tab'], ['up', 'ArrowUp', 'The line before'], ['~'], ['/'], ['-'], ['|'], ['>'], ['$'], ['*'], ["'"], ['"'], ['^R', '^r', 'Ctrl+R: search'], ['^C', '^c', 'Ctrl+C: stop'], ['^Z', '^z', 'Ctrl+Z: pause'], ['^D', '^d', 'Ctrl+D: end'], ...[...'&%[]{}();=#!'].map((c) => [c])]) {
+  const knob = ([text, key, name, its]) => { // its: the key that less and more get for it
     const b = button(text, name || text, () => {
       stopTyping();
-      if (editor) editor.press([{ Tab: 'tab', ArrowUp: 'up' }[key] || text]); else if (key) press(key); else if (state.full) feed(text); else { input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end'); if (seek) search(); }
+      if (its && !state.full) return;
+      if (/^[/&]$/.test(its)) { state.full.up ??= document.activeElement === input; input.focus({ preventScroll: true }); } // a phone only brings its keyboard while your finger asks for it
+      if (its === 'h') keys.scrollLeft = 0; // out of the help is q, and that's at the start
+      if (its) feed(its); else if (editor) editor.press([{ Tab: 'tab', ArrowUp: 'up' }[key] || text]); else if (key) press(key); else if (state.full) feed(text); else { input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end'); if (seek) search(); }
     });
     b.addEventListener('mousedown', (e) => e.preventDefault()); // the keyboard stays where it is
-    if (text[0] === '^') b.className = 'pr-ctrl'; // mste has its own
-    if (key === '') b.className = 'pr-top'; // for top and mtr
-    keys.append(b);
-  }
+    b.className = its ? 'pr-top pr-own' : key === '' ? 'pr-top' : text[0] === '^' ? 'pr-ctrl' : key ? '' : 'pr-sign'; // top: for top and mtr. ctrl: mste has its own
+    return b;
+  };
+  keys.append(...[['q', '', 'q: quit'], ['M', '', 'M: sort by memory'], ['P', '', 'P: sort by processor'], ['p', '', 'p: pause'], ['n', '', 'n: names or numbers'], ['r', '', 'r: start again'], ['h', '', 'h: help'], ['tab', 'Tab', 'Tab'], ['up', 'ArrowUp', 'The line before'], ['~'], ['/'], ['-'], ['|'], ['>'], ['$'], ['*'], ["'"], ['"'], ['^R', '^r', 'Ctrl+R: search'], ['^C', '^c', 'Ctrl+C: stop'], ['^Z', '^z', 'Ctrl+Z: pause'], ['^D', '^d', 'Ctrl+D: end'], ...[...'&%[]{}();=#!'].map((c) => [c])].map(knob));
   function lift() { // so that they are just above the keyboard
     const v = window.visualViewport;
     if (!v || !touch.matches || (document.activeElement !== input && (!editor || document.activeElement !== editor.field))) return;
@@ -819,12 +923,14 @@
   }
   const NAMED = /^(enter|end|home|up|down|ctrl-\w)$/;
   showMe.addEventListener('click', async () => {
-    if (typing) { const { name } = typing; stopTyping(); if (name == null) return; } // else it was a click in the dust that typed
+    if (typing) { const { name } = typing; stopTyping(); if (name == null) { if (state.full && !touch.matches) input.focus({ preventScroll: true }); return; } } // else it was a click in the dust that typed
     const me = typing = { off: false }, off = () => me.off || gone();
     showMe.textContent = 'Stop';
     try { await load(); } catch { print('The shell didn’t load. Are you offline?\n', 'pr-bad'); stopTyping(); return; }
     if (seek) stopSearch(false);
-    if ((state.busy && !there()) || state.have) { interrupt(); await pause(60); }
+    const leave = async () => { for (let i = 0; i < 6 && pager() && !off(); i++) { feed(i % 3 === 1 ? 'esc' : 'q'); await nap(60); } }; // Ctrl+C isn't enough for less
+    await leave();
+    if ((state.busy && !there()) || state.have) { interrupt(); await pause(60); await leave(); }
     for (let i = 0; i < 3 && there() && !off(); i++) { enter('exit'); await pause(300); } // home from pi first
     const show = X[state.at].show();
     if (state.sh.cwd !== HOME && !/^(cd|mkdir (-p )?~)/.test(show[0]) && state.at[0] !== '7') show.unshift('cd');
@@ -861,7 +967,7 @@
         while (state.busy && !off() && !(key[0] === '^' ? state.sh.jobs.some((j) => j.front) : state.full)) await new Promise((yes) => { setTimeout(yes, 20); });
         await pause(1200);
         if (off() || !state.busy) break;
-        if (key[0] === '^') press(key); else feed(key);
+        if (key[0] === '^') press(key); else for (const c of NAMED.test(key) ? [key] : key) { if (off()) break; feed(c); await pause(70); }
       }
       await ran;
       await pause(450);
@@ -892,6 +998,7 @@
 
   /* ---------- coming and going ---------- */
   input.value = state.draft;
+  if (state.full?.typing) sofar = input.value;
   draw();
   ask();
   state.sh?.rest(false);
@@ -904,6 +1011,7 @@
   input.addEventListener('focus', () => { early(); setTimeout(lift, 350); });
   signal?.addEventListener('abort', () => {
     near.disconnect();
+    sizes.disconnect();
     stopTyping();
     arm(false);
     clearTimeout(sure);

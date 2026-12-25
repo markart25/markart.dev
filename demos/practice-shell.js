@@ -13,7 +13,8 @@
 //     edit(name, files)  opens mste on that file, and is done when it's closed. files: { read(path), write(path, text) }.
 //                        Without anything it gives mste's version
 //     screen(more)       for top: { size() → [across, down], draw(text), key(ms) → the next one, or null, close() }.
-//                        more: for htop, which reads F keys too, and clicks as @column,row. And then its other keys, for a phone
+//                        more: for htop, which reads F keys too, and clicks as @column,row. And then its other keys, for a phone.
+//                        practice-pager.js says 'all', or 'line' for the last line only, and gives the keys as { key: what it does }
 //     width()            how many letters fit on a line
 //     changed()          a process came or went
 //     exit()             the shell was closed, and there will be a new one
@@ -24,8 +25,8 @@
 //   sh.stop(), pause()   Ctrl+C and Ctrl+Z. sh.rest(true) while the page is away, sh.end() for good
 //   sh.procs, jobs, made the processes by their number, the jobs there are, and the last ones there were
 //   practiceShell.parts  what is in files of their own, in this order: practice-text.js, the tools for text, practice-users.js,
-//                        for chapter 04, practice-network.js, for chapter 09, and practice-packages.js, for chapter 08. The
-//                        network makes another machine, which is this function too, with a { name, net } of its own:
+//                        for chapter 04, practice-pager.js, less, more and man, practice-network.js, for chapter 09, and
+//                        practice-packages.js, for chapter 08. The network makes another machine, which is this function too, with a { name, net } of its own:
 //                        login(…) opens a shell in that one, and serve(…) runs one command
 
 window.practiceShell = (host = {}) => {
@@ -163,7 +164,7 @@ ls -lht "$dest_dir" | head -n 6
     }, root),
     home: dir({
       mark: dir({
-        '.bashrc': file("# ~/.bashrc\nexport EDITOR=nano\n\nalias ls='ls --color=auto'\nalias grep='grep --color=auto'\n\n# the prompt\nPS1='\\u@\\h:\\w\\$ '\n", { days: 30 }),
+        '.bashrc': file("# ~/.bashrc\nexport EDITOR=nano\nexport LESS=-M\n\nalias ls='ls --color=auto'\nalias grep='grep --color=auto'\n\n# the prompt\nPS1='\\u@\\h:\\w\\$ '\n", { days: 30 }),
         '.cache': dir({ 'thumbnails.db': binary('\x00\x01', 9100, { days: 2 }) }, { mode: 0o700, days: 2 }),
         '.config': dir({ 'user-dirs.dirs': file('XDG_DOWNLOAD_DIR="$HOME/Downloads"\nXDG_PICTURES_DIR="$HOME/Pictures"\n', { days: 60 }) }, { days: 30 }),
         '.profile': file('# read once, when you log in\n[ -f ~/.bashrc ] && . ~/.bashrc\n', { days: 60 }),
@@ -4053,15 +4054,6 @@ ls -lht "$dest_dir" | head -n 6
     ln: [ln, 'make links between files', '[OPTION]... TARGET LINK_NAME', 's:make symbolic links instead of hard links|f:remove existing destination files|v:print name of each linked file'],
     locate: [locate, 'find files by name, from an index', '[OPTION]... PATTERN...', 'i:ignore case distinctions|c:only print how many there are'],
     ls: [ls, 'list directory contents', '[OPTION]... [FILE]...', 'a:do not ignore entries starting with .|A:the same, without . and ..|l:use a long listing format|h:with -l, print sizes like 1K 234M 2G: human-readable|t:sort by time, newest first|S:sort by file size, largest first|r:reverse order while sorting|R:list subdirectories recursively|d:list directories themselves, not their contents|F:append indicator (one of */@) to entries|i:print the index number of each file|1:list one file per line'],
-    man: [(io, args) => {
-      if (args[0] === '-k') { args.shift(); return apropos(io); }
-      const part = args.find((a) => /^\d$/.test(a)), name = args.find((a) => a !== part);
-      if (!name) { io.line('What manual page do you want?\nFor example, try \'man man\'.'); return 1; }
-      const own = BUILTINS[name] && !(part > 1), page = own ? null : (part ? [part] : [1, 5]).map((n) => seen(`/usr/share/man/man${n}/${name}.${n}.gz`)).find(Boolean);
-      if (!page && !own) { io.fds.err.write(`No manual entry for ${name}${part ? ` in section ${part}` : ''}\n`); return 16; }
-      io.out(page?.gz?.data || manual(name, true));
-      return 0;
-    }, 'an interface to the system reference manuals', '[-k] [section] page', 'k:search the short descriptions, as apropos does'],
     mkdir: [mkdir, 'make directories', '[OPTION]... DIRECTORY...', 'p:no error if existing, make parent directories as needed|v:print a message for each created directory|m:set file mode (as in chmod)'],
     mste: [edit, 'simple terminal text editor', '[file]'],
     mv: [mv, 'move (rename) files', '[OPTION]... SOURCE... DEST', 'i:prompt before overwrite|n:do not overwrite an existing file|v:explain what is being done|b:move a file that would be overwritten aside, to its name and ~'],
@@ -4162,7 +4154,7 @@ ls -lht "$dest_dir" | head -n 6
     get host() { return host; }, get sh() { return sh; }, get task() { return task; }, pid: () => inner(task).pid,
     at: (path) => { try { return get(path); } catch (e) { if (!(e instanceof Fail)) throw e; return null; } }, absolute, real: (path) => { try { return walk(path).node && absolute(path); } catch { return null; } }, save: (name, more) => { const w = walk(name); return put(w.dir, w.name, fresh('-', more, 0o666)); },
     Pattern, escapes, whole8, UTF, utf, bytes, figure, outline, fraction, strftime, zoneAt, dated, inC, ifOdd, byName, SAY, ESC, read, joined, base, listed: inside, versions, stirred, breathe, attempt, pipe, start, hit, touchNode, environ: () => Object.fromEntries([...sh.vars].filter(([k]) => exported.has(k))),
-    clock, born, DAY, BOOT, HOST, KERNEL, MACHINE, RAM, SWAP, node, file, link, root, ELF, disk, seen, PROGRAMS, HINTS, program, manual, owner, idOf, procs, comm, doing, weigh, spent, ram, memory, loads, since1, ours, send, signal, SIGNALS, kin, tick, away, nap, typed, isFront, stopJob, lookUp, refused, logged, Usage, Fail, Killed, More, p2, MONTHS, WEEK,
+    clock, born, DAY, BOOT, HOST, KERNEL, MACHINE, RAM, SWAP, node, file, link, root, ELF, disk, seen, PROGRAMS, BUILTINS, HINTS, program, manual, owner, idOf, procs, comm, doing, weigh, spent, ram, memory, loads, since1, ours, send, signal, SIGNALS, kin, tick, away, nap, typed, isFront, stopJob, lookUp, refused, logged, Usage, Fail, Killed, More, p2, MONTHS, WEEK,
     main, get, walk, put, fresh, can, sizeOf, sink, open, homeOf, inner, native, units, DAEMONS, asTop, later, quoted: q, curly, serve, newPid: () => ++pids,
     group, groupsOf, credOf, linesOf, ofUser, opens, hint, Into, get exported() { return exported; },
   }, parts = (window.practiceShell.parts || []).map((part) => part(common));

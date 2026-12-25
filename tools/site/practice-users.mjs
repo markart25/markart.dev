@@ -22,7 +22,7 @@ let heard = null; // what goes to the log here: a list for the shell that is bei
 const ears = (core) => { const { logged } = core, mine = heard; core.logged = (who, pid, text, how = {}) => { mine?.push(`${how.pri ?? 6} ${who}: ${text}`); return logged(who, pid, text, how); }; };
 await import('../../demos/practice-shell.js');
 practiceShell.parts = [ears];
-for (const part of ['text', 'users', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['text', 'users', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 const only = process.argv.slice(2), from = readFileSync(only[0] === '--from' ? only.splice(0, 2)[1] : new URL('practice-users.txt', import.meta.url), 'utf8');
 const sessions = from.split(/^= ?/m).slice(1).map((s) => { const [name, ...steps] = s.replace(/\n+$/, '').split('\n'); return { name, steps }; }).filter((s) => !only.length || only.some((w) => `${s.name}\n${s.steps.join('\n')}`.includes(w)));
@@ -112,7 +112,7 @@ async function here({ name, steps }) {
   heard = null;
   await sh.ready;
   const root = /#root/.test(name);
-  await sh.run('unalias -a; PATH=/usr/local/bin:/usr/bin:/bin; unset EDITOR; export LANG=C.UTF-8 TERM=dumb TZ=UTC HISTFILE=/dev/null');
+  await sh.run('unalias -a; PATH=/usr/local/bin:/usr/bin:/bin; unset EDITOR LESS; export LANG=C.UTF-8 TERM=dumb TZ=UTC HISTFILE=/dev/null');
   if (!NANO) sh.disk.kids.get('usr').kids.get('bin').kids.delete('nano');
   sh.vars.set('PS1', '\\$ ');
   if (root) sh.become(0);
