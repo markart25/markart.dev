@@ -837,7 +837,7 @@
   addEventListener('scroll', () => { if (!roomy()) tip(); }, { passive: true });
   // the upper row of a phone's bar goes while you scroll down and is back as soon as you turn round (style.css)
   let wasAt = scrollY;
-  addEventListener('scroll', () => {
+  if (CSS.supports('selector(:has(a))')) addEventListener('scroll', () => { // in an older browser both rows stay
     const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight)), by = y - wasAt; // an iPhone bounces at both ends
     if (Math.abs(by) < 8) return;
     wasAt = y;
