@@ -1,4 +1,4 @@
-// dust/folio.js — /markfolio/: my first portfolio as projects/markfolio-2025.png shows it, only its column, and behind
+// dust/folio.js — /markfolio/: my first portfolio as projects/markfolio-2025.webp shows it, only its column, and behind
 // it the builds before. A workflow built it again every day, with nobody touching it: point at that and the days go
 // by, the page steps back and the new one comes in from the top. Point at its theming and each new one has the
 // colours of another wallpaper, as after `npm run build` with another picture. Loaded when this shape is asked for

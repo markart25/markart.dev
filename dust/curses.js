@@ -3,7 +3,7 @@
 //
 // On its own page each shows what goes on there. Desk.mste is the editor you type in (demos/mste.js), Desk.vibe is
 // what vibe does with the command you put together (demos/vibe-builder.js). Anywhere else mste has a piece of
-// blackjack-rust open, as in projects/mste.png, and vibe has just been told 2h.
+// blackjack-rust open, as in projects/thumbs/mste.webp, and vibe has just been told 2h.
 
 window.Dust.more(({ N, build, dot, box, add, tint, circle, between, fuzz, upTo, rnd, part, group, rz, sway, at, send, seen, spot, sight, letGo }) => {
   const TAU = Math.PI * 2, { Desk = {} } = window;
