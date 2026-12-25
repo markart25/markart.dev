@@ -487,6 +487,7 @@ article pre .cm { display: inline-block; color: var(--muted); } /* a comment wit
 .demo-body > .compare-table { margin: 0; }
 .demo-input, .demo-text { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--well); color: var(--text); font: 0.875rem/1.5 var(--font-mono); letter-spacing: 0; }
 .demo-text { display: block; min-height: 7.5rem; max-height: 30rem; resize: vertical; field-sizing: content; }
+@media (max-width: 35em) { .demo-text { max-height: 11rem; } } /* what it says stays on the same screen as what came out of it */
 :is(.demo-input, .demo-text):focus-visible { outline-offset: 1px; }
 .demo-input[aria-invalid="true"] { border-color: var(--bad); outline-color: var(--bad); }
 .demo-stats { margin: 0; gap: 0.8rem 1.2rem; }
@@ -610,7 +611,7 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
 }
 
 /* entropy: every character tinted by how many bits it cost */
-.ent-heat { margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--well); font: 0.875rem/1.75 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
+.ent-heat { margin: 0; padding: 0.75rem; border-radius: var(--radius-sm); background: var(--well); font: 0.875rem/1.75 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18.5rem; overflow: auto; }
 .ent-heat span { background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), calc(var(--a, 0) * 0.5)); border-radius: 2px; }
 .ent-heat span.on { box-shadow: 0 0 0 1.5px var(--text); }
 /* tiny-lm: over each letter a bar as high as the probe's answer (--p) and a line at the right one (--t) */
@@ -683,7 +684,7 @@ html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal
 }
 .pb-table td, .demo-stats b, .demo-bar > span:last-child, .demo-field output { font-variant-numeric: tabular-nums; }
 .pb-u { color: var(--muted-soft); font-size: 0.8125rem; }
-.sc-table th:first-child { text-align: right; }
+.sc-table th:first-child { text-align: right; } .se-table th:first-child { text-align: left; }
 .sc-table thead th { vertical-align: bottom; } /* on a phone the others take two lines */
 .sc-bar { width: 30%; min-width: 4rem; }
 .sc-bar span { display: block; height: 0.6rem; margin-top: 0.45rem; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--w) 100% no-repeat var(--surface-strong); } /* the whole track is the text as it is stored */

@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=60">
+  <link rel="stylesheet" href="/style.css?v=61">
   <script src="/theme.js?v=28"></script>
 </head>
 <body data-ws="research">
@@ -65,8 +65,10 @@
           <p class="meta">Information theory · Neural networks · <a href="/?tool=python#about" title="Everything here made with Python">Python</a></p>
 
           <p>
-            Shannon’s 1948 paper <em>A Mathematical Theory of Communication</em> puts a limit
-            on how far English text can be compressed. I wanted to test that limit in
+            Shannon’s 1948 paper <em>A Mathematical Theory of Communication</em> says there is a limit
+            on how far a text can be compressed. In 1951 he estimated it for English, in
+            <a href="https://doi.org/10.1002/j.1538-7305.1951.tb01366.x" target="_blank" rel="noopener"><em>Prediction and Entropy of Printed English</em></a>:
+            about one bit a letter. I wanted to test that limit in
             practice instead of just reading about it.
           </p>
 
@@ -101,7 +103,7 @@
           <figure class="demo" id="entropy-demo">
             <figcaption class="demo-head"><span><b>live</b> · bits per byte</span><span>computed in your browser</span></figcaption>
             <div class="demo-body">
-              <textarea class="demo-text" dir="auto" aria-label="Text to measure" spellcheck="false">The more of a sentence you have already read, the easier the next letter is to guess. That is all compression is: guess well, and only write down the surprises. English is easy to guess, which is why it squashes so far.</textarea>
+              <textarea class="demo-text" dir="auto" aria-label="Text to measure" spellcheck="false">The more of a sentence you have already read, the easier the next letter is to guess. That is all compression is: guess well, and only write down the surprises. English is easy to guess, which is why it squashes so far. The model below starts out knowing nothing. It has never seen a word of English, so the first letters cost it as much as storing them would. But it counts what it has read, and in English the same letters keep coming back in the same order: the next letter, the next word, the end of the sentence. By the time it is here it has read enough to guess the end of the word it is in, and a letter it has guessed well costs it less than one bit.</textarea>
               <div class="demo-row">
                 <button class="demo-btn" type="button" data-sample="repeat">repetitive</button>
                 <button class="demo-btn" type="button" data-sample="random">random</button>
@@ -145,6 +147,37 @@
               <p class="demo-note" data-note></p>
             </div>
           </figure>
+
+          <h2>The numbers</h2>
+          <p>
+            As plain text every character takes 8&nbsp;bits. This is what is left of the 100,000 characters from the
+            <a href="/research/scaling-laws/">scaling laws</a> page, which my model had never seen.
+          </p>
+          <div class="compare-table pb-table sc-table se-table">
+            <table>
+              <thead><tr><th scope="col"><span class="visually-hidden">Compressed with</span></th><th scope="col">Bits per character</th><th scope="col">What is left</th><th scope="col">Smaller by</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">counting each character on its own</th><td>4.51</td><td>56%</td><td>44%</td></tr>
+                <tr><th scope="row">my best model</th><td>3.15</td><td>39%</td><td>61%</td></tr>
+                <tr><th scope="row">gzip</th><td>2.95</td><td>37%</td><td>63%</td></tr>
+                <tr><th scope="row">Shannon’s estimate</th><td>about 1</td><td>about 12%</td><td class="ct-highlight">about 88%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>So the limit is nearer 90%.</strong> 40% is roughly what you get when each character is counted on its own.
+            All the rest is in the order they come in. Shannon measured how much of that people can use, by letting them
+            guess a text letter by letter. He only counted letters and spaces, so capitals and punctuation would add a little.
+          </p>
+          <p>
+            <strong>gzip beats my model here</strong>, by 2,400 bytes. It has no idea of English, but in a text this long it finds enough that it
+            has already seen. On a short one, like the two sentences under “The real model”, it is the other way round.
+          </p>
+          <p>
+            <strong>Counting the decoder’s own knowledge does change the answer.</strong> The model’s weights are 1.3&nbsp;MB, about
+            13&nbsp;times the text it squeezed. If they have to be sent too, it saves nothing before about
+            2&nbsp;million characters. <a href="/research/scaling-laws/#weights-demo">You can try other lengths here.</a>
+          </p>
 
           <h2>What it taught me</h2>
           <p>

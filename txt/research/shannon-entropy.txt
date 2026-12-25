@@ -5,9 +5,11 @@ How compressible is English?
 
   Information theory · Neural networks · Python
 
-  Shannon’s 1948 paper A Mathematical Theory of Communication puts a limit
-  on how far English text can be compressed. I wanted to test that limit in
-  practice instead of just reading about it.
+  Shannon’s 1948 paper A Mathematical Theory of Communication says there is
+  a limit on how far a text can be compressed. In 1951 he estimated it for
+  English, in Prediction and Entropy of Printed English [1]: about one bit a
+  letter. I wanted to test that limit in practice instead of just reading
+  about it.
 
 Key question
 ------------
@@ -50,17 +52,49 @@ The real model
 
   [live, on the page: my trained model]
 
+The numbers
+-----------
+  As plain text every character takes 8 bits. This is what is left of the
+  100,000 characters from the scaling laws [2] page, which my model had
+  never seen.
+
+  Compressed with               Bits per character  What is left  Smaller by
+  ----------------------------  ------------------  ------------  ----------
+  counting each character on    4.51                56%           44%
+  its own
+  my best model                 3.15                39%           61%
+  gzip                          2.95                37%           63%
+  Shannon’s estimate            about 1             about 12%     about 88%
+
+  So the limit is nearer 90%. 40% is roughly what you get when each
+  character is counted on its own. All the rest is in the order they come
+  in. Shannon measured how much of that people can use, by letting them
+  guess a text letter by letter. He only counted letters and spaces, so
+  capitals and punctuation would add a little.
+
+  gzip beats my model here, by 2,400 bytes. It has no idea of English, but
+  in a text this long it finds enough that it has already seen. On a short
+  one, like the two sentences under “The real model”, it is the other way
+  round.
+
+  Counting the decoder’s own knowledge does change the answer. The model’s
+  weights are 1.3 MB, about 13 times the text it squeezed. If they have to
+  be sent too, it saves nothing before about 2 million characters. You can
+  try other lengths here. [3]
+
 What it taught me
 -----------------
   The compressed size you measure depends entirely on what the decoder is
   allowed to know for free. A tiny shared model lets you get much closer to
   Shannon’s theoretical limit — but only if you don’t count the model
   itself. Once you do, there’s a trade-off between model size and
-  compression gain that looks a lot like the scaling laws [1] I played with
+  compression gain that looks a lot like the scaling laws [2] I played with
   later.
 
 links
 -----
-  [1]  https://markart.dev/research/scaling-laws/
+  [1]  https://doi.org/10.1002/j.1538-7305.1951.tb01366.x
+  [2]  https://markart.dev/research/scaling-laws/
+  [3]  https://markart.dev/research/scaling-laws/#weights-demo
 
   the front page:  curl markart.dev
