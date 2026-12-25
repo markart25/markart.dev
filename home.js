@@ -14,7 +14,7 @@
   const { Desk, Dust } = window, root = document.documentElement;
   const main = document.querySelector('main.home');
   if (!main) return;
-  const calm = Desk.reduceMotion, bar = document.getElementById('bar');
+  const calm = Desk.reduceMotion, bar = document.getElementById('bar'), names = bar.querySelector('.bar-nav'); // names: what is left of the bar while you scroll down on a phone
   const sections = [...main.querySelectorAll('.ws')], ids = sections.map((s) => s.id);
   const EASE = 'cubic-bezier(.2, .8, .2, 1)';
   const num = (n) => n.toLocaleString('en-GB'), plural = (n, one) => `${num(n)} ${one}${n === 1 ? '' : 's'}`;
@@ -156,7 +156,7 @@
       // the gap above the words, measured: innerHeight grows when a phone's address bar slides away, the gap doesn't
       const y = section.getBoundingClientRect().top, tall = section.firstElementChild.getBoundingClientRect().top - y;
       // drawn a little longer than you see it, or the last piece of it stays behind
-      return y + tall < -innerHeight * 0.6 || y > innerHeight ? null : { left: 14, top: y + top + 8, right: innerWidth - 14, bottom: y + tall };
+      return y + tall < -innerHeight * 0.6 || y > innerHeight ? null : { left: 14, top: y + (root.classList.contains('scrolls-on') ? names.offsetHeight : top) + 8, right: innerWidth - 14, bottom: y + tall };
     }
     const floor = (section.id === 'activity' ? side(section, 'b') : year.offsetHeight ? year : null)?.getBoundingClientRect().top ?? innerHeight;
     if (root.classList.contains('bare')) return { left: 40, top, right: innerWidth - 40, bottom: innerHeight - 20 };

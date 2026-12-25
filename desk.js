@@ -835,6 +835,17 @@
   addEventListener('pointermove', (e) => { if (labelled && e.pointerType !== 'touch') beside(e); }, { passive: true });
   addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') tip(); }, { passive: true, capture: true });
   addEventListener('scroll', () => { if (!roomy()) tip(); }, { passive: true });
+  // the upper row of a phone's bar goes while you scroll down and is back as soon as you turn round (style.css)
+  let wasAt = scrollY;
+  addEventListener('scroll', () => {
+    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight)), by = y - wasAt; // an iPhone bounces at both ends
+    if (Math.abs(by) < 8) return;
+    wasAt = y;
+    const on = by > 0 && y > barEl.offsetHeight;
+    if (on === root.classList.contains('scrolls-on')) return;
+    root.classList.toggle('scrolls-on', on);
+    Dust.settle(); // a little more room for the shape, or less
+  }, { passive: true });
   root.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') tip(); }); // a finger leaves after every tap
   for (const [on, by] of [[document, 'page'], [window, 'home'], [window, 'ws:switch']]) on.addEventListener(by, () => tip()); // what it was about has gone
 

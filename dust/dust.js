@@ -871,7 +871,7 @@
       if (strip) fading = setTimeout(leave, wait); // not at once: one shape after another in the same strip would make it blink
       return;
     }
-    const bar = document.getElementById('bar')?.offsetHeight || 0, tall = bar + Math.max(150, innerHeight * 0.3), low = y < tall + 60;
+    const bar = document.getElementById('bar')?.getBoundingClientRect().bottom || 0, tall = bar + Math.max(150, innerHeight * 0.3), low = y < tall + 60;
     strip = { left: 0, right: innerWidth, top: low ? innerHeight - tall + bar : bar, bottom: (low ? innerHeight : tall) - 16, y: scrollY, low };
     root.style.setProperty('--from', `${low ? strip.top - 16 : 0}px`);
     root.style.setProperty('--to', `${low ? innerHeight + 32 : tall}px`);
@@ -888,8 +888,12 @@
       if (!seen) offset = [0, 1.6, 0]; // above the window, to come in from there
     }, 160);
   }
+  function inSight() { // nearly all of the shape is
+    const r = askRoom(asked), under = document.getElementById('bar')?.getBoundingClientRect().bottom || 0;
+    return !!r && Math.min(r.bottom, innerHeight) - Math.max(r.top, under) > (r.bottom - r.top) * 0.85;
+  }
   function near(el) {
-    if (root.classList.contains('desk') || (!strip && seen && Math.abs(offsetTo[1]) < 0.64)) return; // it is there to be seen
+    if (root.classList.contains('desk') || (!strip && seen && inSight())) return;
     if (asked === 'none') { bring(); return; } // there is nothing to see
     const r = el.getBoundingClientRect();
     tapped = true;
@@ -1000,7 +1004,7 @@
   function goTo(lines, always) { // to the middle of the page, unless they are in plain view already
     const behavior = calm.matches ? 'instant' : 'smooth', page = lines[0].closest('.win-scroll');
     if (!page) { lines[0].scrollIntoView({ block: 'center', behavior }); return; }
-    const own = root.classList.contains('desk'), z = (own && window.Desk?.zoom?.()) || 1, top = own ? page.getBoundingClientRect().top : strip && !strip.low ? strip.bottom + 16 : document.getElementById('bar')?.offsetHeight || 0, height = own ? page.clientHeight * z : (strip?.low ? strip.top - 16 : innerHeight) - top, edge = height * 0.08; // z: a very big window is zoomed in, and the page counts in its own pixels
+    const own = root.classList.contains('desk'), z = (own && window.Desk?.zoom?.()) || 1, top = own ? page.getBoundingClientRect().top : strip && !strip.low ? strip.bottom + 16 : document.getElementById('bar')?.getBoundingClientRect().bottom || 0, height = own ? page.clientHeight * z : (strip?.low ? strip.top - 16 : innerHeight) - top, edge = height * 0.08; // z: a very big window is zoomed in, and the page counts in its own pixels
     if (strip) strip.until = performance.now() + 900; // this scroll is ours
     const spots = lines.map((el) => el.getBoundingClientRect()), from = spots[0].top - top, all = Math.max(...spots.map((r) => r.bottom)) - spots[0].top, tall = all > height * 0.8 ? spots[0].height : all;
     if (!always && from >= edge && from + tall <= height - edge) return;
