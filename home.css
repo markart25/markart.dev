@@ -248,7 +248,7 @@ button.term-link { padding: 0; }
 /* =====================================================================
    3 · projects and 4 · research: names on the left, the chosen one on the right
    ===================================================================== */
-.desk .ws-projects { --lw: 18.125rem; --tallest: 28.5rem; }
+.desk .ws-projects { --lw: 22.25rem; --tallest: 28.5rem; }
 .desk .ws-research { --lw: 20.625rem; --tallest: 23.25rem; }
 .desk :is(.ws-projects, .ws-research) .side-r > .in { position: relative; top: 3%; min-height: min(100%, var(--tallest)); } /* the title stays where it is as you go down the list. 3%: most are shorter than the tallest */
 .prow { color: var(--muted); text-decoration: none; }
@@ -263,13 +263,18 @@ button.term-link { padding: 0; }
 @media (hover: hover) and (pointer: fine) { .desk :is(.ws-projects, .ws-research) .side-l > .in { overflow: hidden; } } /* the wheel changes the row, which moves a long list along: scrolling it as well made it jump */
 .desk .prow[aria-current]:focus-visible { outline: none; } /* the bar and the bold text say it already */
 .desk .prow[aria-current]:focus-visible::before { width: 34px; } /* and longer while it has the keys, or Tab seems to do nothing */
-.pr-spark { margin-left: auto; padding-left: 12px; line-height: 0; }
+.desk .plist .pr-name { flex: none; }
+.desk .pr-short { min-width: 0; margin-left: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-soft); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+:is(.prow[aria-current], .is-sorted) .pr-short, html:not(.desk) .prow .pr-short { display: none; } /* the chosen one is described beside the shape */
+.pr-spark { display: none; margin-left: auto; padding-left: 12px; line-height: 0; }
+.desk :is(.prow[aria-current], .is-sorted) .pr-spark { display: block; }
 .pr-spark svg { width: 78px; height: 17px; fill: color-mix(in oklab, var(--accent) 75%, var(--bg)); }
 .pr-spark line { stroke: var(--border); }
 .prow[aria-current] .pr-spark svg { fill: var(--accent); }
-.plist.is-sorted .pr-spark { display: none; }
-.desk .plist.is-sorted .pr-name { flex: none; }
 .desk .plist.is-sorted .pr-tag { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 12px; color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
+@media (min-width: 77.5625em) { .desk .plist.is-sorted .pr-spark ~ .pr-tag { flex: 0 0 7rem; margin-left: 0; text-align: right; } } /* the graphs under each other */
+.desk .is-sorted .prow[aria-current]::before { width: 11px; margin-right: 5px; } /* so a long name leaves room for them */
+.desk .is-sorted .prow[aria-current]:focus-visible::before { width: 20px; }
 .pr-new { display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--accent); vertical-align: 0.12em; }
 .pr-new.is-page { background: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .pv-new { color: var(--accent); }
@@ -290,7 +295,7 @@ button.term-link { padding: 0; }
 .pv-desc code { white-space: nowrap; }
 .pv-what { opacity: 0; transition: opacity 0.15s; }
 .pv-what.on { opacity: 1; }
-html:not(.desk) .pv-what { display: none; }
+html:not(.desk) .pv-what, .desk .pv-every { display: none; }
 .pv-tags { margin-top: 16px; color: var(--muted); font-size: 0.875rem; text-wrap: balance; }
 .pv-when:empty::before { content: "\a0 · updated\a0 22\a0 Dec"; visibility: hidden; } /* room for the date, or a new line pushes everything under it down */
 .pv .go { margin: 20px 0 0; }
@@ -318,6 +323,10 @@ html:not(.desk) .rreadme-body > .r-note { margin-top: 0.6rem; }
 html:not(.desk) .pv-title { font-size: 2.5rem; }
 html:not(.desk) .pv.is-shown { display: flex; flex-direction: column; } /* the buttons before the numbers, so most projects have them on the first screen */
 html:not(.desk) .pv .st { order: 1; margin-top: 1.6rem; }
+.pv-every { order: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 22px; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+.pv-every li { margin: 0; }
+.pv-every a { display: flex; align-items: baseline; gap: 9px; height: 100%; padding: 8px 0 9px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.84375rem; line-height: 1.35; text-decoration: none; text-wrap: balance; }
+.pv-every b { flex: none; color: var(--text); font-size: 1rem; font-weight: 500; }
 
 /* =====================================================================
    5 · activity
@@ -555,13 +564,13 @@ html:has(.on-shape) #dust:not(:active) { cursor: pointer; }
   .desk :is(.ws-home, .ws-about, .ws-projects) { --rw: 33vw; }
   .desk .ws-about { --lw: 32vw; } /* room for the globe */
   .desk .ws-projects { --lw: 16rem; }
+  .desk .pr-short { font-size: 0.78125rem; }
+  .desk .pr-short span { display: none; }
   .desk .plist-group { font-size: 0.78125rem; white-space: nowrap; }
   .desk .is-sorted .prow[aria-current] { font-size: 0.9375rem; } /* the date beside a long name in full */
-  .desk .is-sorted .prow[aria-current]::before { width: 12px; margin-right: 6px; }
-  .desk .is-sorted .prow[aria-current]:focus-visible::before { width: 20px; }
   .desk .ws-research { --lw: 19rem; }
   .desk .ws-research .prow[aria-current] { font-size: 1.03125rem; } /* bold is enough: any bigger and it needs a second line */
-  .desk .pr-spark { display: none; }
+  .desk .plist .prow .pr-spark { display: none; }
 }
 @media (max-width: 35em) {
   .big { font-size: 2.375rem; }

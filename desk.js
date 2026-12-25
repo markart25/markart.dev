@@ -47,8 +47,8 @@
     ['/pico-adblocker/', 'pico-adblocker', 'DNS ad blocker on a Pico 2 W'],
     ['/markart-dev/', 'markart.dev', 'this site'],
     ['/markfolio/', 'markfolio', 'earlier portfolio'],
-    ['/tennis/', 'tennis', 'upstream PR #95'],
-    ['/unixporn-dots/', 'unixporn-dots', 'upstream PR #62'],
+    ['/tennis/', 'tennis', 'stylish CSV tables in Rust, PR #95'],
+    ['/unixporn-dots/', 'unixporn-dots', 'r/unixporn gallery, PR #62'],
   ];
   const RESEARCH = [
     ['/research/shannon-entropy/', 'How compressible is English?', 'information theory'],

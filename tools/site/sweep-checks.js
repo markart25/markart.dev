@@ -110,13 +110,15 @@
         const root = document.documentElement, cs = getComputedStyle(root);
         const order = () => $$('a.prow .pr-name').slice(0, 4).map((n) => flat(n.textContent));
         const sort = must('#plist-sort'), before = order();
-        const sparkWidth = Math.round(must('.pr-spark').getBoundingClientRect().width); // a sorted list doesn't show them
+        const short = $$('.pr-short').filter((s) => s.offsetWidth), cut = short.filter((s) => s.scrollWidth > s.clientWidth).length; // what each one is, beside its name
         pick(sort, 'commits'); await sleep(1000);
+        const sparkWidth = Math.round(must('.pr-spark').getBoundingClientRect().width); // a list sorted by a number shows them, and so does the chosen row
         return {
           bigScreen: root.classList.contains('desk'),
           dust: root.classList.contains('dusted') || root.classList.contains('no-dust'),
           overflow: root.scrollWidth - innerWidth,
           rows: $$('a.prow').length,
+          short: short.length, cut,
           sparks: $$('.pr-spark').length,
           sparkWidth,
           wallpaper: window.__wall.current(),

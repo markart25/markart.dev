@@ -113,6 +113,7 @@
     show.t = setTimeout(() => { if (Desk.roomy() && !Desk.reading) [i + 1, i - 1].forEach((n) => steps[n] && Dust.warm(steps[n].shape)); Dust.settle(); }, 700);
   }
 
+  const inEvery = (href) => { const a = main.querySelector(`.pv-every a[href="${href}"]`); return a?.offsetWidth ? a : null; }; // its row in a phone's list of all projects, if that shows
   // to a section, by name. `from` is the page you came from, `item` the project
   // or write-up you were on
   function showSection(id, how = {}) {
@@ -120,7 +121,7 @@
     const a = document.activeElement;
     if (!how.from || (a && a !== document.body && !a.closest('[inert]'))) return;
     // a page was closed: the keys go on from the link that opened it
-    (document.querySelector(`#${id} a[href="${how.from}"]`) || document.getElementById(id)).focus({ preventScroll: true });
+    (inEvery(how.from) || document.querySelector(`#${id} a[href="${how.from}"]`) || document.getElementById(id)).focus({ preventScroll: true });
   }
   // Stacked, what stands above a section can still grow once you are there (the
   // activity numbers come late), and Safari doesn't make up for that by itself:
@@ -132,18 +133,18 @@
   }).observe(main);
   function toSection(id, { from, item, y, push, focus, now } = {}) {
     if (push) Desk.stay();
-    const i = push && !from && !item ? askedFor(id) : stepIn(id, from || item), step = steps[i], { section, row } = step;
+    const back = typeof y === 'number', all = back && !Desk.roomy() && history.state?.item === id; // all: back to the list of them you left, not to the one you had opened from it
+    const i = push && !from && !item ? askedFor(id) : stepIn(id, all ? id : from || item), step = steps[i], { section, row } = step;
     if (Desk.roomy()) { show(i, { push, focus, quiet: true }); return; }
     pick(step);
     last[id] = step.shape;
-    const back = typeof y === 'number'; // to where you were: that moves too if this page has only just come in
     held = (back ? cur >= 0 : id === ids[0]) ? null : { y, el: section, until: performance.now() + 6000 };
     scrollTo({ top: back ? y : id === ids[0] ? 0 : section.offsetTop, behavior: now || from || back || calm.matches ? 'instant' : 'smooth' });
     if (push) address(id, step, true);
     if (from || back || steps[cur]?.section === section) cur = -1; // a page had the dust and the bar, or another row of this list had: take them back
     spy();
     if (focus) section.focus({ preventScroll: true }); // or the next Tab scrolls back to where you were
-    if (from && row) { row.classList.add('is-returned'); setTimeout(() => row.classList.remove('is-returned'), 1600); }
+    if (from && row) { const to = inEvery(from) || row; to.classList.add('is-returned'); setTimeout(() => to.classList.remove('is-returned'), 1600); }
   }
 
   /* ------------------------------------------------------------------
@@ -465,9 +466,29 @@
     });
   }
 
+  /* Projects: what each one is, in the few words it has in the search box: beside its name in the list, and on a phone,
+     where the names are only a row to swipe along, in a list of its own under the numbers */
+  {
+    const every = document.createElement('ul');
+    every.className = 'pv-every';
+    for (const [href, name, desc] of Desk.SITE.PROJECTS) {
+      const li = document.createElement('li'), a = document.createElement('a'), [first] = desc.split(/(?:,| (?:beside|for|in|on)) /); // a narrow list leaves the rest out
+      a.href = href;
+      a.append(Object.assign(document.createElement('b'), { textContent: name }), ' ', Object.assign(document.createElement('span'), { textContent: desc }));
+      li.append(a);
+      every.append(li);
+      const short = Object.assign(document.createElement('span'), { className: 'pr-short', textContent: first });
+      short.append(Object.assign(document.createElement('span'), { textContent: desc.slice(first.length) }));
+      main.querySelector(`.plist .prow[href="${href}"] .pr-name`)?.after(' ', short);
+    }
+    main.querySelector('.ws-projects .pv-all .st').after(every);
+    every.addEventListener('click', () => history.replaceState({ ...history.state, item: 'projects' }, '')); // for Back (toSection)
+  }
+
   /* Projects: a sparkline on every row with a repo. One bar per week for the
      last 52 weeks, all rows on the same axis and the same scale, so a glance
-     shows which projects are alive. From /stats.json. */
+     shows which projects are alive. From /stats.json. The chosen row has it, and
+     all of them while they are sorted by such a number (home.css). */
   Desk.stats().then((d) => {
     if (!d) return;
     const WEEKS = 52, DAY = 86400000, now = Date.now();
@@ -516,7 +537,7 @@
       const key = sortSel.value, stats = SHOW[key] && await Desk.stats();
       if (key !== sortSel.value) return; // chosen again while the numbers were on their way
       if (SHOW[key] && !stats) { sortSel.value = ''; Desk.notify({ app: 'projects', title: 'couldn’t sort them', body: 'the numbers didn’t load, try again in a moment' }); }
-      const say = stats && SHOW[key]; // the number it is sorted by takes the graph's place
+      const say = stats && SHOW[key]; // the number it is sorted by, and the graph, take the place of the words
       const repos = new Map(stats?.repos.map((r) => [r.name, r])), repo = (li) => repos.get(row(li).dataset.repo);
       const val = (li) => { const r = repo(li); return !r ? null : key === 'created' || key === 'pushed' ? Date.parse(r[key]) : r[key] ?? 0; };
       let order = mine;
