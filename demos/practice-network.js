@@ -1001,7 +1001,7 @@
   }
   const PASSWORD = 'raspberry'; // mark's, on pi. What /etc/shadow has there is really made from it
   if (HOST === 'pi') { const n = seen('/etc/shadow'); n.data = n.data.replace('mark:!:', 'mark:$6$practice$oieVkoYAojrwzFzZ8AL4L1.Vw5lAIPV9zpbnrJ2WGCljQohWUOY1wpagJ6GVZAKc.BmVD.GOpK71aUzAmjy41/:'); }
-  const rightWord = (m, user, word) => word === PASSWORD && /^\$6\$practice\$oieV/.test((m.inside.seen('/etc/shadow')?.data.split('\n').find((l) => l.startsWith(`${user}:`)) || '').split(':')[1]);
+  const rightWord = (m, user, word) => m.inside.fits(word, m.inside.linesOf('shadow').find(([name]) => name === user)?.[1]);
 
   /* ------------------------------------------------------------------
      ssh, and what goes over it

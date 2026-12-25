@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 globalThis.window = globalThis;
-for (const part of ['shell', 'text', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['shell', 'text', 'users', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 /* ---------- a script ---------- */
 let seed = Number(process.argv[3]) || 1;

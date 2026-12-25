@@ -583,7 +583,7 @@ article .pr-note { margin: 0.3rem 0 0; color: var(--good); }
   .pr-set button::before { content: ""; position: absolute; inset: -5px 0; }
   .practice .pr-term.is-editing { height: 19rem; }
 }
-@media (max-width: 35em) { .pr-who { display: none; } .practice .pr-term { padding-inline: 0.8rem; } .pr-set { width: 100%; } } /* the room is for what you type */
+@media (max-width: 35em) { .pr-who:not(.is-else) { display: none; } .practice .pr-term { padding-inline: 0.8rem; } .pr-set { width: 100%; } } /* the room is for what you type */
 @media (max-width: 35em) { /* the chapter's name goes above the numbers, and they get all of the width */
   .pr-chapters span { order: -2; margin-right: 0.25rem; }
   .pr-chapters::after { content: attr(data-chapter) ", " attr(data-name); order: -1; flex: 1 0 calc(100% - 4.4rem); margin: 0; color: inherit; }

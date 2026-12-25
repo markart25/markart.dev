@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 globalThis.window = globalThis;
-for (const part of ['shell', 'text', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['shell', 'text', 'users', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 const only = process.argv.slice(2), all = readFileSync(new URL('practice-jobs.txt', import.meta.url), 'utf8').split(/^=.*\n/m).slice(1).map((s) => s.replace(/\n$/, '').split('\n')), names = [...readFileSync(new URL('practice-jobs.txt', import.meta.url), 'utf8').matchAll(/^= ?(.*)$/gm)].map((m) => m[1]);
 const GAP = 260, sleep = (ms) => new Promise((go) => { setTimeout(go, ms); });
@@ -42,7 +42,7 @@ async function real(steps) {
 async function here(steps) {
   let out = '', busy = false, waiting = null;
   const ahead = [], tty = (s) => { out += s.replace(/\x1b\[[\d;]*m/g, ''); };
-  const sh = practiceShell({ tty, read: () => (ahead.length ? Promise.resolve(ahead.shift()) : new Promise((go) => { waiting = go; })), width: () => 100, exit: () => tty('') });
+  const sh = practiceShell({ tty, read: ({ until }) => (ahead.length ? Promise.resolve(ahead.shift()) : new Promise((go) => { waiting = go; until.then(() => { if (waiting === go) waiting = null; }); })), width: () => 100, exit: () => tty('') });
   await sh.ready;
   await sh.run(`mkdir /tmp/x; echo "unalias -a; cd /tmp/x; HOME=/tmp/x; PS1='\\$ '" > ~/.bashrc; exit`); // a new shell, which has read no lines yet
   sh.log.length = sh.history.length = 0;
@@ -61,7 +61,7 @@ async function here(steps) {
   for (const s of steps) {
     if (/^\+[\d.]+$/.test(s)) { await sleep(s.slice(1) * 1000); continue; }
     if (/^\^[A-Z]$/.test(s)) {
-      if (s === '^C') { tty(busy ? '^C\n' : `^C\n${sh.prompt()}`); have = ''; waiting = null; sh.stop(); } else if (s === '^Z') { tty('^Z'); if (sh.pause()) { waiting?.(undefined); waiting = null; } } else if (waiting) { const w = waiting; waiting = null; w(null); }
+      if (s === '^C') { tty(busy ? '^C\n' : `^C\n${sh.prompt()}`); have = ''; sh.stop(); } else if (s === '^Z') { tty('^Z'); if (sh.pause()) { waiting?.(undefined); waiting = null; } } else if (waiting) { const w = waiting; waiting = null; w(null); }
     } else {
       tty(`${s}\n`);
       if (waiting) { const w = waiting; waiting = null; w(s); } else { ahead.push(s); if (!busy) go(); }

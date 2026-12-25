@@ -740,3 +740,37 @@ bash -c 'kill -9 $$' &
 
 ( kill -9 $BASHPID )
 echo $(bash -c 'kill -9 $$'; echo $?)
+= a script that ignores ^C goes on reading
+bash -c 'trap "" INT; read a; echo "got $a $?"'
+^C
+hello
+(trap '' INT; cat)
+^C
+line
+^D
+echo $?
+= a trap for ^C while a script reads
+bash -c 'trap "echo x" INT; read a; echo "got $a $?"'
+^C
+hello
+f() { trap 'echo t' INT; read -p 'q ' a; echo "[$a]"; }
+f
+^C
+word
+trap - INT
+read a
+^C
+echo $?
+= a script in a script that looks after ^C
+bash -c 'bash -c "trap \"echo x\" INT; sleep 1; echo after"; echo outer $?'
+^C
+bash -c 'bash -c "sleep 9; echo after"; echo outer $?'
+^C
+echo $?
+= a question that is over by itself
+timeout 1 cat
++1.4
+echo hi
+timeout 1 bash -c 'read -p "name: " a'
++1.4
+echo hi

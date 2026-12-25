@@ -23,8 +23,9 @@
 //                        script: the script it was in, node: the script it was, and did: what happened to packages
 //   sh.stop(), pause()   Ctrl+C and Ctrl+Z. sh.rest(true) while the page is away, sh.end() for good
 //   sh.procs, jobs, made the processes by their number, the jobs there are, and the last ones there were
-//   practiceShell.parts  what is in files of their own, in this order: practice-text.js, the tools for text, practice-network.js,
-//                        for chapter 09, and practice-packages.js, for chapter 08. The second makes another machine, which is this function too, with a { name, net } of its own:
+//   practiceShell.parts  what is in files of their own, in this order: practice-text.js, the tools for text, practice-users.js,
+//                        for chapter 04, practice-network.js, for chapter 09, and practice-packages.js, for chapter 08. The
+//                        network makes another machine, which is this function too, with a { name, net } of its own:
 //                        login(…) opens a shell in that one, and serve(…) runs one command
 
 window.practiceShell = (host = {}) => {
@@ -132,22 +133,24 @@ ls -lht "$dest_dir" | head -n 6
     etc: dir({
       audit: dir({ 'auditd.conf': conf('the audit daemon') }, { ...root, mode: 0o750 }),
       fonts: dir({ 'fonts.conf': conf('where fonts are found') }, root),
-      group: file('root:x:0:\nwww-data:x:33:\nwheel:x:998:mark\nmark:x:1000:\ndevelopers:x:1001:mark\n', root),
+      group: file('root:x:0:\nwww-data:x:33:\nusers:x:984:\nwheel:x:998:mark\nnobody:x:65534:\nmark:x:1000:\ndevelopers:x:1001:mark\n', root),
+      gshadow: file('root:::\nwww-data:!*::\nusers:!*::\nwheel:!*::mark\nnobody:!*::\nmark:!::\ndevelopers:!::mark\n', { ...root, mode: 0o600 }),
       'host.conf': file('multi on\n', root),
       hostname: file(`${HOST}\n`, root),
       hosts: file(`127.0.0.1  localhost\n127.0.1.1  ${HOST}\n\n${FAR ? '192.168.1.42  practice' : '192.168.1.50  pi'}\n`, root),
       'ld.so.conf': file('include /etc/ld.so.conf.d/*.conf\n', root),
-      'nsswitch.conf': file('passwd: files\ngroup: files\nhosts: files dns\n', root),
+      'nsswitch.conf': file('passwd: files\ngroup: files\nshadow: files\nhosts: files dns\n', root),
       'os-release': file('NAME="Practice Linux"\nPRETTY_NAME="Practice Linux"\nID=practice\nID_LIKE="debian arch"\n', root),
       passwd: file('root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/bin/nologin\nnobody:x:65534:65534:nobody:/:/usr/bin/nologin\nmark:x:1000:1000:Mark:/home/mark:/bin/bash\n', root),
       'resolv.conf': file('# the router looks names up for this machine\nnameserver 192.168.1.1\n', root),
-      shadow: file('root:!::0:99999:7:::\nmark:!::0:99999:7:::\n', { ...root, mode: 0o600 }),
+      shadow: file(['root:!', 'www-data:!*', 'nobody:!*', FAR ? 'mark:!' : 'mark:'].map((l) => `${l}:${Math.floor(born / DAY) - 40}:${/^[rm]/.test(l) ? '0:99999:7' : '::'}:::\n`).join(''), { ...root, mode: 0o600 }), // here mark has no password yet, so passwd asks for a new one right away
       ssh: dir({
         ssh_config: conf('for every user of ssh. Your own is ~/.ssh/config'),
         sshd_config: file('# what sshd goes by. It reads this again after: sudo systemctl reload sshd\nInclude /etc/ssh/sshd_config.d/*.conf\n\n#Port 22\n#PermitRootLogin prohibit-password\n#PasswordAuthentication yes\n', root),
         'sshd_config.d': dir({ [`10-${HOST}.conf`]: file(FAR ? '# two doors, the usual one and another\nPort 22\nPort 2222\n' : '# only with a key\nPasswordAuthentication no\n', root) }, root),
       }, root),
-      sudoers: file('root ALL=(ALL:ALL) ALL\n%wheel ALL=(ALL:ALL) NOPASSWD: ALL\n', { ...root, mode: 0o440 }),
+      sudoers: file('root ALL=(ALL:ALL) ALL\n%wheel ALL=(ALL:ALL) NOPASSWD: ALL\n\n@includedir /etc/sudoers.d\n', { ...root, mode: 0o440 }),
+      'sudoers.d': dir({}, { ...root, mode: 0o750 }),
       systemd: dir({
         'journald.conf': conf('the journal'), 'logind.conf': conf('logins'), 'system.conf': conf('systemd itself'),
         system: dir({
@@ -253,6 +256,7 @@ ls -lht "$dest_dir" | head -n 6
   const touchNode = (n) => { n.at = clock(); };
   function put(where, name, n) { // into a directory
     if (!can(where, 3)) fail('EACCES');
+    if (where.mode & 0o2000 && n === justMade) { n.gid = where.gid; if (n.type === 'd') n.mode |= 0o2000; } // what is made in a setgid directory belongs to its group
     where.kids.set(name, n);
     touchNode(where);
     return n;
@@ -265,7 +269,8 @@ ls -lht "$dest_dir" | head -n 6
     n.links--;
     touchNode(where);
   }
-  const fresh = (type, more, mode) => node(type, more, { mode: mode & ~sh.umask, uid: sh.uid, gid: sh.uid, days: 0, at: clock(), mine: true });
+  let justMade = null;
+  const fresh = (type, more, mode) => (justMade = node(type, more, { mode: mode & ~sh.umask, uid: sh.uid, gid: groupsOf(sh.uid)[0], days: 0, at: clock(), mine: true }));
   function read(path) {
     const n = get(path);
     if (!can(n, 4)) fail('EACCES');
@@ -695,7 +700,12 @@ ls -lht "$dest_dir" | head -n 6
      \0 before a letter: it was in quotes, so it is no wildcard
      ------------------------------------------------------------------ */
   const homeOf = (name) => (read('/etc/passwd').split('\n').find((l) => l.startsWith(`${name}:`)) || '').split(':')[5];
-  const tilde = (s) => s.replace(/^~([\w-]*)(?=\/|$)/, (all, name) => (name ? homeOf(name) ?? all : sh.vars.get('HOME') ?? HOME));
+  const tilde = (s) => s.replace(/^~(\+|[\w.-]*)(?=[/:]|$)/, (all, name) => (name === '+' ? sh.cwd : name === '-' ? sh.old ?? all : name ? homeOf(name) ?? all : sh.vars.get('HOME') ?? HOME));
+  // a ~ counts at the start of a word, and in a=~:~ after the = and each : too. Not when what follows is in quotes or a variable, as in ~$x
+  function tildes(parts, n, one) {
+    const { v, start } = parts[n], [first] = parts, set = !one && first.k === 't' && !first.q && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/.exec(first.v), at = set && !n ? set[0].length : 0, bits = one || set ? v.slice(at).split(':') : [v];
+    return v.slice(0, at) + bits.map((b, i) => ((i || !n || start) && (i < bits.length - 1 || !parts[n + 1] || b.includes('/')) ? tilde(b) : b)).join(':');
+  }
   // what a name stands for. Lists are kept apart from the rest, and a list without a number is its first one
   const SPECIAL = new Map(Object.entries({
     '?': () => String(sh.code), $: () => String(sh.pid), '!': () => (sh.last ? String(sh.last) : undefined), BASHPID: () => String(sh.me.pid), PPID: () => String(procs.has(sh.me.ppid) ? sh.me.ppid : 1), '#': () => String(sh.args.length - 1), '-': () => 'abefhikmnprtuvxBCEHPTsc'.replace(/./g, (c) => (sh.on[c] && c !== 'P' ? c : /[hB]/.test(c) || (sh.typing && /[imHs]/.test(c)) ? c : '')),
@@ -791,7 +801,7 @@ ls -lht "$dest_dir" | head -n 6
     parts = [...parts];
     for (let n = 0; n < parts.length; n++) {
       const p = parts[n];
-      if (p.k === 't') { const text = n || p.q ? p.v : one ? p.v.split(':').map(tilde).join(':') : tilde(p.v); if (p.loose && !one) loose(text); else add(text, p.q); continue; }
+      if (p.k === 't') { const text = p.q ? p.v : tildes(parts, n, one); if (p.loose && !one) loose(text); else add(text, p.q); continue; }
       const v = await valueOf(p, s, io);
       if (v.all) { // "$@": each stays in one piece, and none at all is nothing
         if (one) add(v.all.join(' '), p.q || one === true);
@@ -799,7 +809,7 @@ ls -lht "$dest_dir" | head -n 6
         else v.all.forEach((a, i) => { if (i && f) { fields.push(f); f = null; } if (p.q) add(a, true); else loose(a); });
         continue;
       }
-      if (Array.isArray(v)) { parts.splice(n + 1, 0, ...v.map((x) => ({ ...x, q: x.q || p.q, loose: !x.q && !p.q }))); if (p.q) add('', true); continue; }
+      if (Array.isArray(v)) { parts.splice(n + 1, 0, ...v.map((x, i) => ({ ...x, q: x.q || p.q, loose: !x.q && !p.q, start: !i }))); if (p.q) add('', true); continue; }
       if (p.q || one) add(v, p.q || one === true); else loose(v);
     }
     if (f) fields.push(f);
@@ -974,14 +984,14 @@ ls -lht "$dest_dir" | head -n 6
   class Leave extends Error { constructor(code, says) { super(); this.exit = code; this.says = says; } } // exit, or -e
   class Return extends Error { constructor(code) { super(); this.exit = code; } } // out of a function
   class Jump extends Error { constructor(n, again, code = 0) { super(); this.n = n; this.again = again; this.code = code; } } // break and continue
-  class Drop extends Error { constructor(fatal) { super(); this.fatal = fatal; } } // after a Bad word: the rest of what was read with it is off
+  class Drop extends Error { constructor(fatal, code = 1) { super(); this.fatal = fatal; this.code = code; } } // after a Bad word: the rest of what was read with it is off
   const history = [], log = [], BASH = '5.3.20(1)-release';
   const FIRST = { HOME, USER: 'mark', LOGNAME: 'mark', SHELL: '/bin/bash', PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'en_GB.UTF-8', TERM: 'xterm-256color', PWD: HOME, SHLVL: '1' }, main = {}; // main: the shell you type in
   let sh = main, exported = new Set(), alias = new Map(), ran = new Map(); // of the shell whose turn it is, see Jobs
   // What every shell and every script starts with. on: what set -euo pipefail turned on, by letter (P for pipefail)
-  const fresh1 = () => ({ code: 0, on: {}, name: '', line: 0, funcs: new Map(), lists: new Map(), fixed: new Set(), calls: [], locals: [], loops: 0, deep: 0, traps: new Map(), pipes: 0, last: 0, jobs: [], plus: null, minus: null, kids: new Map(), read: 0, from: 0, lined: false });
+  const fresh1 = () => ({ code: 0, on: {}, name: '', line: 0, funcs: new Map(), lists: new Map(), fixed: new Set(), calls: [], locals: [], loops: 0, deep: 0, traps: new Map(), pipes: 0, last: 0, jobs: [], plus: null, minus: null, kids: new Map(), read: 0, from: 0, lined: false, login: false });
   function blank(env = FIRST, uid = ME) {
-    Object.assign(sh, fresh1(), { cwd: env.HOME, old: null, uid, umask: 0o022, args: ['bash'], typing: true, stack: [], vars: new Map(Object.entries({ ...env, PS1: '\\u@\\h:\\w\\$ ' })) });
+    Object.assign(sh, fresh1(), { cwd: env.HOME, old: null, uid, cred: credOf(uid), umask: 0o022, args: ['bash'], typing: true, stack: [], vars: new Map(Object.entries({ ...env, PS1: '\\u@\\h:\\w\\$ ' })) });
     exported.clear();
     Object.keys(env).forEach((k) => exported.add(k));
   }
@@ -993,15 +1003,19 @@ ls -lht "$dest_dir" | head -n 6
     blank(guest?.env, guest?.uid);
     if (FAR && !guest) return;
     const by = guest?.p || terminal();
-    ourShell([guest ? '-bash' : 'bash']);
+    sh.args = [guest ? '-bash' : 'bash'];
+    sh.login = !!guest;
+    ourShell([...sh.args]);
     Object.assign(sh.me, { ppid: by.pid, lead: true, at: clock() - (guest ? 0 : 3000) });
     await settle(guest);
   }
+  const profile = () => ['.bash_profile', '.bash_login', '.profile'].map((n) => `${sh.vars.get('HOME')}/${n}`).find((path) => seen(path)), farewell = () => (sh.login ? 'logout\n' : 'exit\n');
+  async function parting() { if (sh.login) try { await lines(read(`${sh.vars.get('HOME')}/.bash_logout`), { in: { text: '' }, out: screen, err: wrong }); } catch { /* there is none */ } }
   async function settle(first) { // read ~/.bashrc. first: this shell is the one you log in with, and those read ~/.profile
     alias.clear();
     ran.clear();
-    const was = log.length, home = sh.vars.get('HOME'), name = first ? ['.bash_profile', '.profile'].find((n) => seen(`${home}/${n}`)) : '.bashrc';
-    try { await lines(read(`${home}/${name}`), { in: { text: '' }, out: screen, err: wrong }); } catch { /* it was deleted */ }
+    const was = log.length, path = first ? profile() : `${sh.vars.get('HOME')}/.bashrc`;
+    try { await lines(read(path), { in: { text: '' }, out: screen, err: wrong }); } catch { /* it was deleted */ }
     log.length = Math.min(log.length, was);
     Object.assign(sh, { code: 0, name: '', line: 0 });
   }
@@ -1034,7 +1048,7 @@ ls -lht "$dest_dir" | head -n 6
     const [name, ...w] = (cmd.words || []).map((p) => p.raw), l = w.join(' ');
     return name !== 'head' || !/^((-n ?|-)?\d+|)$/.test(l) ? Infinity : +(l.match(/\d+/) || [10])[0] || 1;
   };
-  const left = (e) => { if (e instanceof Leave || e instanceof Return) return e.exit; if (e instanceof Jump) return 0; if (e instanceof Drop) return 1; throw e; }; // what ends a shell inside this one, and with which code
+  const left = (e) => { if (e instanceof Leave || e instanceof Return) return e.exit; if (e instanceof Jump) return 0; if (e instanceof Drop) return e.code; throw e; }; // what ends a shell inside this one, and with which code
 
   /* ------------------------------------------------------------------
      Jobs. What you type runs in the shell itself, and every job beside it. Only one of them can have its
@@ -1058,7 +1072,7 @@ ls -lht "$dest_dir" | head -n 6
   const inner = (t) => t.frames[t.frames.length - 1];
 
   function begun(args, more) { // a new process
-    const by = inner(task), p = { pid: ++pids, ppid: by?.pid || 1, uid: sh.uid, args, at: clock(), nice: by?.nice || 0, tty: by ? by.tty : 'pts/0', used: 0, task, sh: null, hits: [], deaf: new Set(by && [...by.deaf, ...[...by.sh?.traps || []].filter(([, does]) => !does).map(([n]) => n)]), ...more };
+    const by = inner(task), p = { pid: ++pids, ppid: by?.pid || 1, uid: sh.uid, gid: groupsOf(sh.uid)[0], args, at: clock(), nice: by?.nice || 0, tty: by ? by.tty : 'pts/0', used: 0, task, sh: null, hits: [], deaf: new Set(by && [...by.deaf, ...[...by.sh?.traps || []].filter(([, does]) => !does).map(([n]) => n)]), ...more };
     procs.set(p.pid, p);
     host.changed?.();
     return p;
@@ -1070,7 +1084,7 @@ ls -lht "$dest_dir" | head -n 6
     procs.forEach((q) => { if (q.ppid === p.pid) q.ppid = to; });
     host.changed?.();
   }
-  const ourShell = (args) => { const p = begun(args, { sh, typed: true }); task.frames.push(p); Object.assign(sh, { me: p, pid: p.pid }); };
+  const ourShell = (args, more) => { const p = begun(args, { sh, typed: true, ...more }); task.frames.push(p); Object.assign(sh, { me: p, pid: p.pid }); };
   // a copy of the shell with a process of its own: an end of a pipe, ( … ), or what an & is after. Gives back the exit code
   async function as(p, what) {
     if (p.fell) return 128 + SIG[p.fell]; // before it could start
@@ -1138,11 +1152,20 @@ ls -lht "$dest_dir" | head -n 6
     if (task.hit || task.gate || performance.now() - since > (front ? 24 : 8 * Math.min(1, share(task.frames[0])))) await away(new Promise((go) => { setTimeout(go, front ? 0 : 24); }), false);
   }
   const nap = (ms) => { let t; return away(new Promise((go) => { t = setTimeout(go, Math.min(ms, 2 ** 31 - 1)); })).finally(() => clearTimeout(t)); };
-  async function typed(how) { // the next line from the keyboard. Only what is in front can have it: a job in the background is stopped until fg
+  let asks = null; // the process that waits for a line
+  async function typed(how, wakes) { // the next line from the keyboard. Only what is in front can have it: a job in the background is stopped until fg. wakes: what to do when a signal with a trap comes. After that it still waits
     for (;;) {
       if (!host.read || task.job?.done) return null;
       while (!isFront(task)) { stopJob(task.job); await away(); }
-      const l = await away(() => host.read(how));
+      const p = asks = inner(task);
+      let line, over, l;
+      const until = new Promise((go) => { over = go; how?.until?.then(go); }); // the page asks no longer than this waits
+      try {
+        do {
+          l = await away(() => { line ||= host.read({ ...how, until }); return wakes ? Promise.race([line, new Promise((go) => { p.wake = () => go(p); })]) : line; });
+          if (l === p) { await wakes(); if (asks !== p) { asks = p; line = null; } } // null: the trap asked something too, so this has to be asked again
+        } while (l === p);
+      } finally { asks = p.wake = null; over(); }
       if (l !== undefined) return l; // or else it was stopped meanwhile
     }
   }
@@ -1184,7 +1207,7 @@ ls -lht "$dest_dir" | head -n 6
     if (sig !== 'KILL' && sig !== 'STOP') {
       if (p.deaf.has(sig) || does === '') return;
       const { frames = [] } = p.task || {}, i = frames.indexOf(p);
-      if (i >= 0 && frames.slice(i + 1).some((q) => q.on?.[sig])) return; // what it waits for looks after that itself, and it goes on
+      if (i >= 0 && frames.slice(i + 1).some((q) => q.on?.[sig] || (sig === 'INT' && (q.deaf.has(sig) || q.sh?.traps.has(sig))))) return; // what it waits for looks after that itself, and it goes on
       if (p.on?.[sig]) { p.on[sig](); return; }
       if (p.reload && sig === 'HUP') { p.reload(); return; }
       if (does) { p.hits.push(sig); if (p.wake) later(p.wake); return; }
@@ -1372,7 +1395,8 @@ ls -lht "$dest_dir" | head -n 6
     } finally { ends.forEach(gone); }
     return sh.on.P ? worst : code;
   }
-  const me = () => (sh.lined ? `bash: line ${sh.line}` : sh.typing || !sh.name ? 'bash' : `${sh.name}: line ${sh.line}`);
+  const called = () => (sh.args[0] || 'bash').replace(/^.*\//, ''); // the shell you type in: -bash when you logged in with it
+  const me = () => (sh.lined ? `${called()}: line ${sh.line}` : sh.typing || !sh.name ? called() : `${sh.name}: line ${sh.line}`);
   const quoted = (s) => (!s ? "''" : /[\s'"\\|&;()<>!{}*[?\]^$`]|^~|[=:]~|^#/.test(s) ? single(s) : s);
   const trace = (io, text) => { if (sh.on.x) io.err.write(`${'+'.repeat(sh.deep + 1)} ${text}\n`); };
   function sink(n) { return n.type === 'c' ? (n.dev === '5, 0' ? screen : { write() {} }) : { node: n, write(s) { n.data += s; touchNode(n); } }; }
@@ -1554,7 +1578,7 @@ ls -lht "$dest_dir" | head -n 6
     if (op === '-t') return !host.plain;
     let n;
     try { n = get(x, !/[Lh]/.test(op)); } catch { return false; }
-    return { '-a': true, '-e': true, '-f': n.type === '-', '-d': n.type === 'd', '-c': n.type === 'c', '-L': n.type === 'l', '-h': n.type === 'l', '-s': sizeOf(n) > 0, '-r': can(n, 4), '-w': can(n, 2), '-x': can(n, 1), '-O': n.uid === sh.uid, '-G': n.gid === sh.uid, '-k': !!(n.mode & 0o1000), '-u': !!(n.mode & 0o4000), '-g': !!(n.mode & 0o2000) }[op] ?? false;
+    return { '-a': true, '-e': true, '-f': n.type === '-', '-d': n.type === 'd', '-c': n.type === 'c', '-L': n.type === 'l', '-h': n.type === 'l', '-s': sizeOf(n) > 0, '-r': can(n, 4), '-w': can(n, 2), '-x': can(n, 1), '-O': n.uid === sh.uid, '-G': n.gid === groupsOf(sh.uid)[0], '-k': !!(n.mode & 0o1000), '-u': !!(n.mode & 0o4000), '-g': !!(n.mode & 0o2000) }[op] ?? false;
   }
   // where the program is that a name stands for: the first one in PATH
   function lookUp(name) {
@@ -1587,10 +1611,10 @@ ls -lht "$dest_dir" | head -n 6
       if (n.type === 'd') { own.err.write(`${me()}: ${path}: Is a directory\n`); return 126; }
       if (!can(n, 1)) { own.err.write(`${me()}: ${path}: Permission denied\n`); return 126; }
       if (!n.prog) entry.node = n;
-      const by = n.prog ? argv : [...(n.data?.match(/^#!\s*(?:\S*\/env\s+)?([^\n]+)/)?.[1].trim().split(/\s+/) || ['bash']), path, ...args];
+      const by = n.prog ? [io.zero || name, ...args] : [...(n.data?.match(/^#!\s*(?:\S*\/env\s+)?([^\n]+)/)?.[1].trim().split(/\s+/) || ['bash']), path, ...args];
       const base = name.split('/').pop(), asks = args.find((a) => a[0] !== '-' || /^(--version|--|-V)$/.test(a)), told = n.prog && asks && versionOf(base, asks, args.length);
       if (told) { own.out.write(told); return 0; }
-      const go = () => forked(by, async () => (n.prog ? (await call(base, PROGRAMS[n.prog][0], args, own)) ?? 0 : byShebang(path, args, own)), own.err, io.last);
+      const go = () => forked(by, async (p) => { if (io.alone) Object.assign(p, { tty: '?', lead: true }); return (n.prog ? (await call(base, PROGRAMS[n.prog][0], args, own)) ?? 0 : byShebang(path, args, own)); }, own.err, io.last);
       return control() ? inFront([{ cmds: [sh.now] }], [[by, true]], own, ([p]) => as(p, go)) : go();
     })();
     return entry.code;
@@ -1623,7 +1647,7 @@ ls -lht "$dest_dir" | head -n 6
   async function script(text, args, io, opts = '', how = {}) {
     return inCopy(async () => {
       const p = inner(task);
-      Object.assign(sh, fresh1(), { args, name: args[0], typing: false, copy: false, lent: false, hush: false, me: p, pid: p.pid });
+      Object.assign(sh, fresh1(), { args, name: args[0], typing: false, copy: false, lent: false, hush: false, me: p, pid: p.pid, login: !!how.login });
       p.sh = sh;
       for (const n of [...sh.vars.keys()]) if (!exported.has(n)) sh.vars.delete(n);
       setVar('SHLVL', String((+sh.vars.get('SHLVL') || 0) + 1), true);
@@ -1634,7 +1658,7 @@ ls -lht "$dest_dir" | head -n 6
       if (how.one) sh.on.c = true;
       alias.clear(); // they are for typing
       let code, killed;
-      try { code = await lines(text, io, how); } catch (e) { if (e instanceof Killed && e.who === p && e.sig !== 'KILL') killed = e; else if (!(e instanceof Leave)) throw e; code = e.exit; }
+      try { if (how.login && profile() && !how.bare) await lines(read(profile()), io); code = await lines(text, io, how); } catch (e) { if (e instanceof Killed && e.who === p && e.sig !== 'KILL') killed = e; else if (!(e instanceof Leave)) throw e; code = e.exit; }
       const bye = sh.traps.get('EXIT');
       if (bye) { p.fell = null; sh.traps.delete('EXIT'); sh.code = code; try { await lines(bye, io); } catch (e) { if (!(e instanceof Leave)) throw e; code = e.exit; } }
       if (killed) throw killed;
@@ -1642,7 +1666,7 @@ ls -lht "$dest_dir" | head -n 6
     });
   }
   async function lines(text, io, { check, one } = {}) { // of a script or of ~/.bashrc, one after the other. check: only see whether it can be read, for bash -n. one: it came with bash -c
-    const all = text.replace(/\n$/, '').split('\n'), as = () => `${sh.typing && sh.name ? 'bash: ' : ''}${sh.name || 'bash'}: ${one ? '-c: ' : ''}`;
+    const all = text.replace(/\n$/, '').split('\n'), as = () => `${sh.typing && sh.name ? `${called()}: ` : ''}${sh.name || called()}: ${one ? '-c: ' : ''}`;
     let have = '', from = 0;
     const oops = (e) => {
       if (e instanceof More) { io.err.write(e.what && /^["'`)}]$/.test(e.what) ? `${as()}line ${e.line}: unexpected EOF while looking for matching \`${e.what}'\n` : `${as()}line ${all.length + 1}: syntax error: unexpected end of file${e.what ? ` from \`${e.what}' command on line ${e.line}` : ''}\n`); return sh.code = 2; }
@@ -1662,7 +1686,7 @@ ls -lht "$dest_dir" | head -n 6
       if (!sh.typing && sh.jobs.length) { sh.line = list[0].line; tell(io); }
       try { await runList(list, one && i === all.length - 1 ? { ...io, last: 1 } : io); } catch (e) {
         if (!(e instanceof Drop)) throw e;
-        sh.code = 1;
+        sh.code = e.code;
         if (e.fatal && !sh.typing) throw new Leave(1);
       }
     }
@@ -1715,10 +1739,11 @@ ls -lht "$dest_dir" | head -n 6
           if (a === '--') { rest.push(...args.slice(i + 1)); break; }
           if (a === '--help') throw new Usage(manual(name), 0);
           if (a.startsWith('--')) {
-            const [, w, v] = a.match(/^--([^=]*)(?:=([\s\S]*))?$/), all = w in long ? [w] : Object.keys(long).filter((l) => l.startsWith(w)), k = long[all[0]], kind = known.get(k) || 0;
+            const [, w, v] = a.match(/^--([^=]*)(?:=([\s\S]*))?$/), has = { ...long, help: '\0' }, all = w in has ? [w] : Object.keys(has).filter((l) => l.startsWith(w)), k = has[all[0]], kind = known.get(k) || 0;
             if (k == null) no(`unrecognized option '${a}'`);
-            if (all.some((l) => long[l] !== k)) bad(`option '--${w}' is ambiguous; possibilities:${all.map((l) => ` '--${l}'`).join('')}`);
+            if (all.some((l) => has[l] !== k)) bad(`option '--${w}' is ambiguous; possibilities:${all.map((l) => ` '--${l}'`).join('')}`);
             if (v != null && !kind && k) bad(`option '--${all[0]}' doesn't allow an argument`);
+            if (k === '\0') throw new Usage(manual(name), 0);
             if (kind === 1 && v == null && i + 1 >= args.length) bad(`option '--${all[0]}' requires an argument`);
             if (k) set(k, kind === 1 ? v ?? args[++i] : v ?? true);
           } else if (a[0] === '-' && a.length > 1) {
@@ -1754,7 +1779,7 @@ ls -lht "$dest_dir" | head -n 6
   const SETS = { allexport: 'a', errexit: 'e', noclobber: 'C', noglob: 'f', nounset: 'u', pipefail: 'P', verbose: 'v', xtrace: 'x' };
   function jump(io, [n = '1']) { // break and continue
     if (!sh.loops) { io.err("only meaningful in a `for', `while', or `until' loop"); return 0; }
-    if (!/^[-+]?\d+$/.test(n)) { io.err(`${n}: numeric argument required`); throw sh.typing ? new Jump(99, false, 2) : new Leave(2); }
+    if (!/^[-+]?\d+$/.test(n)) { io.err(`${n}: numeric argument required`); throw sh.typing ? new Drop(false, 2) : new Leave(2); }
     if (+n < 1) { io.err(`${n}: loop count out of range`); throw new Jump(99, false, 1); }
     throw new Jump(+n, io.name === 'continue');
   }
@@ -1836,7 +1861,7 @@ ls -lht "$dest_dir" | head -n 6
     let(io, args) { if (!args.length) { io.err('expression expected'); return 1; } let v = 0n; for (const a of args) try { v = sum(a); } catch (e) { if (!(e instanceof Bad)) throw e; io.err(e.message); return 1; } return v ? 0 : 1; },
     async eval(io, args) {
       if (args[0] === '--') args = args.slice(1); else if (/^-./.test(args[0] || '')) { io.err(`${args[0].slice(0, 2)}: invalid option`); throw new Usage('eval: usage: eval [arg ...]\n', 2); }
-      const text = args.join(' '), all = text.split('\n'), from = sh.typing ? 1 : sh.line || 1, say = (n, what) => io.fds.err.write(`${sh.typing ? 'bash: ' : `${sh.name || 'bash'}: eval: line ${n}: `}${what}\n`);
+      const text = args.join(' '), all = text.split('\n'), from = sh.typing ? 1 : sh.line || 1, say = (n, what) => io.fds.err.write(`${sh.typing ? `${called()}: ` : `${sh.name || 'bash'}: eval: line ${n}: `}${what}\n`);
       let list;
       try { list = parse(text, from, true); } catch (e) {
         if (e instanceof Syntax) [...e.says.filter((w) => w !== 'syntax error'), ...(sh.typing ? [] : [`\`${all[e.line - from]}'`])].forEach((s) => say(e.line, s));
@@ -1846,7 +1871,14 @@ ls -lht "$dest_dir" | head -n 6
       }
       return runList(list, { ...io.fds });
     },
-    async exec(io, args) { if (!args.length) return 0; if (/^(.*\/)?bash$/.test(args[0]) && args.length === 1 && sh.typing) { const { stack } = sh; await settle(); sh.stack = stack; return 0; } if (!control()) inner(task).lone = true; throw new Leave(await start(args, io.fds, true)); },
+    async exec(io, [...args]) {
+      let zero = null, login = false; // -l: as a login shell, -a: with another name
+      for (; /^-./.test(args[0] || ''); args.shift()) { if (args[0] === '--') { args.shift(); break; } for (const c of args[0].slice(1)) if (c === 'l') login = true; else if (c === 'a') { zero = args.splice(1, 1)[0]; if (zero == null) { io.err('-a: option requires an argument'); return 2; } } else if (c !== 'c') { io.err(`-${c}: invalid option`); io.fds.err.write('exec: usage: exec [-cl] [-a name] [command [argument ...]] [redirection ...]\n'); return 2; } }
+      if (!args.length) return 0;
+      if (/^(.*\/)?bash$/.test(args[0]) && args.length === 1 && sh.typing) { const { stack } = sh; Object.assign(sh, { login, args: [(login ? '-' : '') + (zero ?? args[0])] }); await settle(login); sh.stack = stack; return 0; }
+      if (!control()) inner(task).lone = true;
+      throw new Leave(await start(args, io.fds, true));
+    },
     async command(io, args) {
       if (/^-[vV]$/.test(args[0] || '')) { let any = false; for (const a of args.slice(1)) { const hit = lookUp(a); any ||= !!(alias.has(a) || sh.funcs.has(a) || BUILTINS[a] || KEYWORD.test(a) || hit); if (args[0] === '-V') BUILTINS.type(io, [a]); else if (alias.has(a)) io.line(`alias ${a}=${single(alias.get(a))}`); else if (sh.funcs.has(a) || BUILTINS[a] || KEYWORD.test(a)) io.line(a); else if (hit) io.line(hit.path); } return any ? 0 : 1; }
       if (!args.length) return 0;
@@ -2046,7 +2078,7 @@ ls -lht "$dest_dir" | head -n 6
       let line = '', code = 0;
       for (;;) { // a \ at its end goes on with the next one
         let bit;
-        if (from.tty) { const l = await typed({ hidden: !!o.s }); if (l == null) { code = 1; bit = ''; } else bit = l; } else {
+        if (from.tty) { const l = await typed({ hidden: !!o.s }, () => trapped(io.fds)); if (l == null) { code = 1; bit = ''; } else bit = l; } else {
           const { text } = from, end = text.indexOf(stop), to = Math.min(end < 0 ? text.length : end, most - line.length);
           bit = text.slice(0, to);
           from.text = text.slice(to === end ? to + 1 : to);
@@ -2064,10 +2096,17 @@ ls -lht "$dest_dir" | head -n 6
       names.forEach((n, i) => assign(n, show(list[i] || '')));
       return code;
     },
-    exit(io, [n]) {
+    exit(io, args) {
+      const [n, more] = args[0] === '--' ? args.slice(1) : args;
       if (control() && sh.jobs.some(isStopped) && !/^(exit|logout|jobs)$/.test(sh.own)) { io.fds.err.write('exit\nThere are stopped jobs.\n'); return 1; } // the second time it does
-      if (n != null && !/^[-+]?\d+$/.test(n)) { io.err(`${n}: numeric argument required`); throw new Leave(2, true); }
+      const odd = n != null && !(/^\s*[-+]?\d+\s*$/.test(n) && Math.abs(n) < 2 ** 63) ? `${n}: numeric argument required` : more != null ? 'too many arguments' : '';
+      if (odd && control()) io.fds.err.write(farewell());
+      if (odd) { io.err(odd); if (/^too/.test(odd)) throw sh.typing ? new Drop(false, 2) : new Leave(1); return 2; } // then it goes on
       throw new Leave(n == null ? sh.code : +n & 255, true);
+    },
+    logout(io, args) { // only out of a login shell, su - for example, and it has nothing to say
+      if (!sh.login) { io.err("not login shell: use `exit'"); return 1; }
+      try { return BUILTINS.exit(io, args); } catch (e) { if (e instanceof Leave) e.says = false; throw e; }
     },
     true() {}, false: () => 1, ':': () => {},
     help(io) {
@@ -2091,7 +2130,6 @@ ls -lht "$dest_dir" | head -n 6
   const signalList = () => { const l = [...SIGNALS.map((n, i) => [i + 1, `SIG${n}`]), ...Array.from({ length: 31 }, (_, i) => [34 + i, i < 16 ? `SIGRTMIN${i ? `+${i}` : ''}` : `SIGRTMAX${i < 30 ? `-${30 - i}` : ''}`])]; return l.map(([n, t], i) => `${String(n).padStart(2)}) ${t}${i % 5 === 4 || i === l.length - 1 ? (i === l.length - 1 ? '\t\n' : '\n') : '\t'}`).join(''); };
   const ours = (p) => !sh.uid || p.uid === sh.uid; // whether you may send it a signal
   BUILTINS['.'] = BUILTINS.source;
-  BUILTINS.logout = BUILTINS.exit;
   BUILTINS.typeset = BUILTINS.declare;
   Object.setPrototypeOf(BUILTINS, null); // or else "constructor" would be one
   // commands the way bash writes them down. flat: for jobs, where those in a row stay on their line
@@ -2267,10 +2305,12 @@ ls -lht "$dest_dir" | head -n 6
      Looking at files
      ------------------------------------------------------------------ */
   const width = () => Math.max(20, host.width?.() || 80);
-  const names = (file) => Object.fromEntries((disk.kids.get('etc')?.kids?.get(file)?.data || '').split('\n').filter(Boolean).map((l) => l.split(':')).map((l) => [l[2], l[0]]));
-  const owner = (id) => names('passwd')[id] ?? String(id), group = (id) => names('group')[id] ?? String(id);
-  const idOf = (file, name) => (/^\d+$/.test(name) ? +name : +(Object.entries(names(file)).find(([, n]) => n === name) || [NaN])[0]);
-  const groupsOf = (uid) => { const name = owner(uid); return [uid, ...(disk.kids.get('etc')?.kids?.get('group')?.data || '').split('\n').map((l) => l.split(':')).filter((l) => (l[3] || '').split(',').includes(name)).map((l) => +l[2])]; };
+  const linesOf = (file) => (disk.kids.get('etc')?.kids?.get(file)?.data || '').split('\n').filter(Boolean).map((l) => l.split(':')), named = (file, id) => linesOf(file).find((l) => l[2] === String(id))?.[0]; // of /etc/passwd and /etc/group
+  const owner = (id) => named('passwd', id) ?? String(id), group = (id) => named('group', id) ?? String(id);
+  const idOf = (file, name) => (/^\d+$/.test(name) ? +name : +(linesOf(file).find((l) => l[0] === name)?.[2] ?? NaN));
+  // the groups of a user, the one from /etc/passwd first. A shell keeps those it had when it was opened, whatever happens to /etc/group: that is its cred
+  const ofUser = (uid) => { const me1 = linesOf('passwd').find((l) => l[2] === String(uid)), gid = me1 ? +me1[3] : uid; return [gid, ...linesOf('group').filter((l) => me1 && +l[2] !== gid && (l[3] || '').split(',').includes(me1[0])).map((l) => +l[2])]; };
+  const credOf = (uid, gid = ofUser(uid)[0], also = ofUser(uid).sort((a, b) => a - b)) => ({ uid, also, groups: [gid, ...also.filter((g) => g !== gid)] }), groupsOf = (uid) => (sh.cred?.uid === uid ? sh.cred.groups : ofUser(uid));
   const rwx = (n) => n.type + [6, 3, 0].map((k, i) => { const b = n.mode >> k, s = n.mode & [0o4000, 0o2000, 0o1000][i]; return (b & 4 ? 'r' : '-') + (b & 2 ? 'w' : '-') + (s ? (b & 1 ? 'sst' : 'SST')[i] : b & 1 ? 'x' : '-'); }).join('');
   const human = (n) => { // 4.0K, 1.2M, 48M: always rounded up
     if (n < 1024) return String(n);
@@ -2455,9 +2495,9 @@ ls -lht "$dest_dir" | head -n 6
     for (const f of rest) {
       const n = attempt(io, `cannot statx ${q(f)}`, () => get(f, !!o.L));
       if (!n) continue;
-      const kind = { d: 'directory', l: 'symbolic link', c: 'character special file' }[n.type] || (sizeOf(n) ? 'regular file' : 'regular empty file'), k = n.type === 'd' ? 2 + [...n.kids.values()].filter((x) => x.type === 'd').length : n.links;
-      if (o.c != null) { io.line(o.c.replace(/%([a-zA-Z%])/g, (all, c) => ({ a: (n.mode & 0o7777).toString(8), A: rwx(n), n: f, N: `${q(f)}${n.type === 'l' ? ` -> ${q(n.to)}` : ''}`, s: sizeOf(n), U: owner(n.uid), G: group(n.gid), u: n.uid, g: n.gid, h: k, i: n.ino, F: kind, y: at(n.at), Y: Math.floor(n.at / 1000), b: blocks(n) * 2, '%': '%' })[c] ?? all)); continue; }
-      io.line(`  File: ${f}${n.type === 'l' ? ` -> ${n.to}` : ''}\n  Size: ${String(sizeOf(n)).padEnd(10)}\tBlocks: ${String(blocks(n) * 2).padEnd(10)} IO Block: 4096   ${kind}\nDevice: 254,3\tInode: ${String(n.ino).padEnd(11)} Links: ${k}\nAccess: (${(n.mode & 0o7777).toString(8).padStart(4, '0')}/${rwx(n)})  Uid: (${String(n.uid).padStart(5)}/${owner(n.uid).padStart(8)})   Gid: (${String(n.gid).padStart(5)}/${group(n.gid).padStart(8)})\nAccess: ${at(n.at)}\nModify: ${at(n.at)}\nChange: ${at(n.at)}\n Birth: ${at(n.at)}`);
+      const kind = { d: 'directory', l: 'symbolic link', c: 'character special file' }[n.type] || (sizeOf(n) ? 'regular file' : 'regular empty file'), k = n.type === 'd' ? 2 + [...n.kids.values()].filter((x) => x.type === 'd').length : n.links, [user1, group1] = [named('passwd', n.uid) ?? 'UNKNOWN', named('group', n.gid) ?? 'UNKNOWN'];
+      if (o.c != null) { io.line(o.c.replace(/%([a-zA-Z%])/g, (all, c) => ({ a: (n.mode & 0o7777).toString(8), A: rwx(n), n: f, N: `${q(f)}${n.type === 'l' ? ` -> ${q(n.to)}` : ''}`, s: sizeOf(n), U: user1, G: group1, u: n.uid, g: n.gid, h: k, i: n.ino, F: kind, y: at(n.at), Y: Math.floor(n.at / 1000), b: blocks(n) * 2, '%': '%' })[c] ?? all)); continue; }
+      io.line(`  File: ${f}${n.type === 'l' ? ` -> ${n.to}` : ''}\n  Size: ${String(sizeOf(n)).padEnd(10)}\tBlocks: ${String(blocks(n) * 2).padEnd(10)} IO Block: 4096   ${kind}\nDevice: 254,3\tInode: ${String(n.ino).padEnd(11)} Links: ${k}\nAccess: (${(n.mode & 0o7777).toString(8).padStart(4, '0')}/${rwx(n)})  Uid: (${String(n.uid).padStart(5)}/${user1.padStart(8)})   Gid: (${String(n.gid).padStart(5)}/${group1.padStart(8)})\nAccess: ${at(n.at)}\nModify: ${at(n.at)}\nChange: ${at(n.at)}\n Birth: ${at(n.at)}`);
     }
   }
 
@@ -2716,7 +2756,7 @@ ls -lht "$dest_dir" | head -n 6
         const w = walk(to, false);
         if (n.type === 'd') { Object.assign(w.node, { mode: n.mode, at: n.at }); return; }
         if (w.node) drop(w.dir, w.name);
-        put(w.dir, w.name, { ...n, ino: inodes++, links: 1, uid: sh.uid, gid: sh.uid, mine: true });
+        put(w.dir, w.name, { ...n, ino: inodes++, links: 1, uid: sh.uid, gid: groupsOf(sh.uid)[0], mine: true });
       });
     }
     list.filter(([, n]) => n.type === 'd').reverse().forEach(([path, n]) => { try { get(joined(where, path)).at = n.at; } catch { /* it couldn't be made */ } });
@@ -2787,7 +2827,7 @@ ls -lht "$dest_dir" | head -n 6
       if (show && back) { io.out((n.gz || n).data || ''); continue; }
       const name = back ? f.replace(/\.gz$/, '').replace(/\.tgz$/, '.tar') : `${f}.gz`;
       try {
-        const made = put(w.dir, base(name), { ...(back ? n.gz || { ...n, plain: true, size: tarSize(n) } : { ...n, gz: { ...n, was: base(f) }, size: 30 + base(f).length + Math.ceil(sizeOf(n) * ((n.data || '').length < sizeOf(n) ? 0.98 : 0.42)), data: '\x1f\ufffd\b\0' }), ino: inodes++, links: 1, at: n.at, mode: n.mode, uid: sh.uid, gid: sh.uid, mine: true });
+        const made = put(w.dir, base(name), { ...(back ? n.gz || { ...n, plain: true, size: tarSize(n) } : { ...n, gz: { ...n, was: base(f) }, size: 30 + base(f).length + Math.ceil(sizeOf(n) * ((n.data || '').length < sizeOf(n) ? 0.98 : 0.42)), data: '\x1f\ufffd\b\0' }), ino: inodes++, links: 1, at: n.at, mode: n.mode, uid: sh.uid, gid: groupsOf(sh.uid)[0], mine: true });
         if (!back) { delete made.prog; delete made.tar; }
         if (!o.k) drop(w.dir, w.name);
       } catch (e) { no(`${name}: ${e.message}`); }
@@ -3126,72 +3166,44 @@ ls -lht "$dest_dir" | head -n 6
     const [o] = io.opts('asnrvmpio', { all: 'a', 'kernel-name': 's', nodename: 'n', 'kernel-release': 'r', 'kernel-version': 'v', machine: 'm', 'operating-system': 'o' }), all = [['s', 'Linux'], ['n', HOST], ['r', KERNEL], ['v', '#1 SMP PREEMPT_DYNAMIC'], ['m', MACHINE], ['o', 'GNU/Linux']];
     io.line(all.filter(([k]) => o.a || o[k] || (!Object.keys(o).length && k === 's')).map(([, v]) => v).join(' '));
   }
-  function id(io) {
-    const [o, [name]] = io.opts('ugnG', { user: 'u', group: 'g', name: 'n', groups: 'G' }), uid = name == null ? sh.uid : idOf('passwd', name);
-    if (Number.isNaN(uid)) throw new Usage(`id: ${curly(name)}: no such user\n`);
-    const all = groupsOf(uid), say = (n, f) => (o.n ? f(n) : n);
-    io.line(o.u ? say(uid, owner) : o.g ? say(all[0], group) : o.G ? all.map((g) => say(g, group)).join(' ') : `uid=${uid}(${owner(uid)}) gid=${all[0]}(${group(all[0])}) groups=${all.map((g) => `${g}(${group(g)})`).join(',')}`);
-  }
-  async function sudo(io) {
-    let args = [...io.args], uid = 0, login = false;
-    for (; /^-/.test(args[0] || ''); args.shift()) { if (args[0] === '-u') { uid = idOf('passwd', args[1] || ''); if (Number.isNaN(uid)) throw new Usage(`sudo: unknown user ${args[1]}\nsudo: error initializing audit plugin sudoers_audit\n`); args.shift(); } else if (/^-[is]$/.test(args[0])) login = true; else throw new Usage(`sudo: ${args[0]}: not one this practice shell knows\n`); }
-    if (!login && !args.length) throw new Usage('usage: sudo [-u user] command [arg ...]\nusage: sudo -i\n');
-    if (sh.uid && !groupsOf(sh.uid).includes(998)) throw new Usage(`${owner(sh.uid)} is not in the sudoers file.\n`);
-    const { pid } = inner(task), by = owner(sh.uid), noted = (text, pri) => logged('sudo', pid, text, { pri }), session = (what) => noted(`pam_unix(sudo:session): session ${what} for user ${owner(uid)}${what === 'opened' ? `(uid=${uid}) by ${by}(uid=${sh.uid})` : ''}`);
-    noted(`${by.padStart(8)} : TTY=${inner(task).tty} ; PWD=${sh.cwd} ; USER=${owner(uid)} ; COMMAND=${args.length ? [lookUp(args[0])?.path || args[0], ...args.slice(1)].join(' ') : '/bin/bash'}`, 5);
-    session('opened');
-    const was = sh.uid, { umask } = sh, home = homeOf(owner(uid)) || '/', me1 = ['USER', 'LOGNAME', 'HOME'].map((k) => [k, sh.vars.get(k)]);
-    if ((login && !args.length) || (args.length === 1 && /^(ba)?sh$/.test(args[0]) && io.fds.in.tty)) {
-      return opens(io, () => {
-        nested(login ? 'logout\n' : 'exit\n');
-        sh.uid = uid;
-        sh.vars.set('USER', owner(uid)); sh.vars.set('LOGNAME', owner(uid)); sh.vars.set('HOME', home);
-        if (io.args.includes('-i')) { sh.cwd = home; setVar('PWD', home); }
-        ourShell([login ? '-bash' : 'bash']);
-        return 0;
-      });
-    }
-    sh.uid = uid;
-    sh.vars.set('USER', owner(uid)); sh.vars.set('LOGNAME', owner(uid)); sh.vars.set('HOME', home);
-    sh.umask = 0o022;
-    try {
-      inner(task).passes = true;
-      if (args[0].includes('/') || lookUp(args[0]) || hint(args[0])) return await start(args, io.fds, true);
-      io.err(`${args[0]}: command not found`);
-      return 1;
-    } finally { session('closed'); sh.uid = was; sh.umask = umask; me1.forEach(([k, v]) => sh.vars.set(k, v)); }
-  }
-  // another shell to type in, and the one you are in waits until you leave it
-  function opens(io, open) {
-    if (task.frames.length > 1 || !isFront(task)) { io.err('a shell to type in opens at the prompt only'); return 1; }
-    throw new Into(open);
+  // another shell to type in, and the one you are in waits until you leave it. who: what is different in it, for somebody else's: { uid, cred, cwd, vars }.
+  // login: as if they had just logged in. stays: the program that opens it waits too, as su and sudo do, and its over is what it does after that
+  function opens(io, { args = ['bash'], vars, login = false, stays = false, ...who } = {}) {
+    const { frames } = task, env = vars || new Map([...sh.vars].filter(([k]) => exported.has(k))), now = { uid: sh.uid, cred: sh.cred, cwd: sh.cwd, umask: sh.umask, old: login ? null : sh.old };
+    if (frames.slice(0, -1).some((p) => !p.passes) || !isFront(task)) { io.err('a shell to type in opens at the prompt only'); return 1; }
+    if (sh.stack.length > 20) { io.err('that is enough of them. exit leaves this one'); return 1; }
+    const own = [...frames], { pid } = stays ? {} : own.pop();
+    throw new Into(async () => {
+      nested(() => own.reverse().forEach((p) => p.over?.()));
+      Object.assign(sh, fresh1(), now, who, { vars: new Map(env), args, login });
+      exported.clear();
+      env.forEach((v, k) => exported.add(k));
+      setVar('SHLVL', String((+env.get('SHLVL') || 0) + 1), true);
+      setVar('PWD', sh.cwd, true);
+      sh.vars.set('PS1', '\\u@\\h:\\w\\$ ');
+      own.forEach((p) => task.frames.push(begun(p.args, { pid: p.pid, uid: p.uid, gid: p.gid })));
+      ourShell(args, pid && { pid });
+      const { stack } = sh;
+      await settle(login);
+      sh.stack = stack;
+      return 0;
+    });
   }
   // bash itself: with a script, with -c and a line, or another shell to type in
   async function bash(io) {
-    const how = {}, args = [...io.args];
+    const args = [...io.args], zero = inner(task).args[0], how = { login: zero[0] === '-' };
     let opts = '', text = null;
     for (; /^[-+]./.test(args[0] || ''); args.shift()) {
       if (args[0] === '--') { args.shift(); break; }
       if (args[0] === '--version') { io.line(`GNU bash, version ${BASH} (${MACHINE}-${FAR ? 'unknown' : 'pc'}-linux-gnu)`); return 0; }
       if (args[0] === '--help') throw new Usage(manual(io.name), 0);
-      if (/^--(norc|noprofile|login|posix)$/.test(args[0])) continue;
-      for (const c of args[0].slice(1)) if (c === 'n') how.check = true; else if (c === 'c') how.one = true; else if (c === 'o') { if (args[1] === 'pipefail') how.pipefail = true; else opts += SETS[args[1]] || ''; args.splice(1, 1); } else if (/[exufvC]/.test(c)) opts += c; else if (!/[il]/.test(c)) { io.err(`-${c}: invalid option, or not one this practice shell knows`); return 2; }
+      if (args[0] === '--login') { how.login = true; continue; }
+      if (/^--(norc|noprofile|posix)$/.test(args[0])) { how.bare ||= args[0] === '--noprofile'; continue; }
+      for (const c of args[0].slice(1)) if (c === 'n') how.check = true; else if (c === 'c') how.one = true; else if (c === 'o') { if (args[1] === 'pipefail') how.pipefail = true; else opts += SETS[args[1]] || ''; args.splice(1, 1); } else if (/[exufvC]/.test(c)) opts += c; else if (c === 'l') how.login = true; else if (c !== 'i') { io.err(`-${c}: invalid option, or not one this practice shell knows`); return 2; }
     }
-    if (how.one) { text = args.shift(); if (text == null) { io.err('-c: option requires an argument'); return 2; } return script(text, args.length ? args : [io.name], io.fds, opts, how); }
-    if (!args.length && io.fds.in.tty) {
-      if (sh.stack.length > 20) { io.err('that is enough of them. exit leaves this one'); return 1; }
-      return opens(io, async () => {
-        nested('exit\n');
-        Object.assign(sh, fresh1(), { vars: new Map([...sh.vars].filter(([k]) => exported.has(k))), args: ['bash'], old: sh.old });
-        sh.vars.set('PS1', '\\u@\\h:\\w\\$ ');
-        ourShell(['bash']);
-        const { stack } = sh;
-        await settle();
-        sh.stack = stack;
-        return 0;
-      });
-    }
-    if (!args.length) return script(await io.stdin(), [io.name], io.fds, opts, how);
+    if (how.one) { text = args.shift(); if (text == null) { io.err('-c: option requires an argument'); return 2; } return script(text, args.length ? args : [zero], io.fds, opts, how); }
+    if (!args.length && io.fds.in.tty) return opens(io, { args: [zero], login: how.login });
+    if (!args.length) return script(await io.stdin(), [zero], io.fds, opts, how);
     let n;
     try { n = get(args[0]); } catch (e) { const hit = !args[0].includes('/') && lookUp(args[0]); if (!hit) { io.fds.err.write(`bash: ${args[0]}: ${e.message}\n`); return e.code === 'EACCES' ? 126 : 127; } n = hit.node; args[0] = hit.path; }
     if (n.type === 'd') { io.fds.err.write(`${args[0]}: ${args[0]}: Is a directory\n`); return 126; }
@@ -3251,7 +3263,7 @@ ls -lht "$dest_dir" | head -n 6
   function logged(who, pid, text, { pri = 6, unit = '', at = clock(), job = '' } = {}) { // pri: 3 is an error, 6 is only for information. job: what -x has more to say about
     const e = { at, who, pid, text, pri, unit, job };
     journal.push(e);
-    [syslog, /^(sshd(-session)?|sudo)$/.test(who) && authlog].forEach((n) => { if (n) { n.data += `${entry(e)}${text}\n`; n.at = at; } });
+    [syslog, /^(sshd(-session)?|sudo|su|passwd|(user|group)(add|mod|del)|gpasswd|chage|newgrp)$/.test(who) && authlog].forEach((n) => { if (n) { n.data += `${entry(e)}${text}\n`; n.at = at; } });
   }
   let stir = 0; // while someone follows the journal something happens now and then: strangers try passwords on every machine that ssh can reach
   function stirred() {
@@ -3466,7 +3478,7 @@ ls -lht "$dest_dir" | head -n 6
   // name: [what it says above it, how wide, below 0 when it stands to the left, what it shows, what it's sorted by]
   const COLS = {
     pid: ['PID', 7, (p) => p.pid], ppid: ['PPID', 7, (p) => p.ppid], pgid: ['PGID', 7, (p) => mainOf(p).pid], sid: ['SID', 7, (p) => (p.lead || !procs.get(main.me.ppid) ? p.pid : p.tty === '?' ? mainOf(p).pid : main.me.pid)], tpgid: ['TPGID', 7, (p) => (p.tty === '?' ? -1 : ahead()?.procs[0].pid ?? main.me.pid)],
-    user: ['USER', -8, (p) => { const n = owner(p.uid); return n.length > 8 ? `${n.slice(0, 7)}+` : n; }], uid: ['UID', 5, (p) => p.uid], group: ['GROUP', -8, (p) => group(p.uid)], gid: ['GID', 5, (p) => p.uid],
+    user: ['USER', -8, (p) => { const n = owner(p.uid); return n.length > 8 ? `${n.slice(0, 7)}+` : n; }], uid: ['UID', 5, (p) => p.uid], group: ['GROUP', -8, (p) => group(p.gid ?? ofUser(p.uid)[0])], gid: ['GID', 5, (p) => p.gid ?? ofUser(p.uid)[0]],
     pcpu: ['%CPU', 4, (p) => perCent(p).toFixed(1), perCent], pmem: ['%MEM', 4, (p) => ram(p).toFixed(1), ram], c: ['C', 2, (p) => Math.floor(perCent(p)), perCent], rss: ['RSS', 5, (p) => weigh(p)[0]], vsz: ['VSZ', 6, (p) => weigh(p)[1]], sz: ['SZ', 5, (p) => Math.round(weigh(p)[1] / 4)],
     tty: ['TT', -8, (p) => p.tty], tname: ['TTY', -8, (p) => p.tty], stat: ['STAT', -4, flags], s: ['S', -1, doing], start_time: ['START', 5, began, (p) => p.at], start: ['STARTED', 8, (p) => (clock() - p.at < DAY ? hms(p.at) : `${MONTHS[new Date(p.at).getMonth()]} ${p2(new Date(p.at).getDate())}`), (p) => p.at], lstart: ['STARTED', 24, (p) => long(p.at), (p) => p.at],
     time: ['TIME', 8, (p) => clocked(spent(p), true), spent], bsdtime: ['TIME', 6, (p) => clocked(spent(p)), spent], times: ['TIME', 8, (p) => Math.floor(spent(p) / 1000)], etime: ['ELAPSED', 11, (p) => elapsed(clock() - p.at), (p) => clock() - p.at], etimes: ['ELAPSED', 7, (p) => Math.floor((clock() - p.at) / 1000)],
@@ -3753,8 +3765,8 @@ ls -lht "$dest_dir" | head -n 6
     if (no) return no;
     const job = newJob([], [[args, true]], false);
     dropJob(job);
-    Object.assign(job.procs[0], { ppid: reaper(job.procs[0]), tty: '?', lead: true });
-    later(() => { launch(job, null, ([p]) => as(p, () => start(args, { ...io.fds, in: { text: '' } }, true))); });
+    Object.assign(job.procs[0], { ppid: o.w ? me().pid : reaper(job.procs[0]), tty: '?', lead: true });
+    later(() => { launch(job, null, ([p]) => as(p, () => start(args, { ...io.fds, in: io.fds.in.tty ? { text: '' } : io.fds.in }, true))); });
     return o.w ? away(job.over).then(() => job.code) : 0;
   }
 
@@ -4032,11 +4044,9 @@ ls -lht "$dest_dir" | head -n 6
     file: [(io) => { const [o, rest] = io.opts('bL', { brief: 'b' }); io.need(rest, 1, 'which file?'); const w = Math.max(...rest.map((f) => f.length)); for (const f of rest) { let k; try { const n = get(f, !!o.L); k = kindOf(n); if (n.type === 'l') try { get(f); } catch { k = `broken ${k}`; } } catch (e) { k = `cannot open \`${f}' (${e.message})`; } io.line(o.b ? k : `${`${f}:`.padEnd(w + 1)} ${k}`); } }, 'determine file type', '[OPTION]... FILE...', 'b:do not prepend filenames to output lines|L:follow symlinks'],
     find: [find, 'search for files in a directory hierarchy', '[starting-point...] [expression]', 'name:the name fits this pattern, in quotes: -name "*.txt"|iname:the same, but capitals don\'t matter|type:f for files, d for directories, l for symlinks|size:+10M is larger than that, -1k smaller|mtime:-7 is changed in the last 7 days|empty:an empty file or directory|maxdepth:go down this far at most|exec:run a command on each: -exec grep -l main {} \\;|delete:delete what it finds. Look first'],
     free: [free, 'display amount of free and used memory in the system', '[options]', 'h:human-readable|m:in mebibytes|g:in gibibytes|w:buffers and cache apart|t:show total for RAM + swap'],
-    groups: [(io, [name]) => { io.line((name ? `${name} : ` : '') + groupsOf(name ? idOf('passwd', name) : sh.uid).map(group).join(' ')); }, 'print the groups a user is in', '[USERNAME]...'],
     gunzip: [gzip, 'expand files', '[OPTION]... FILE...', 'k:keep the compressed file'],
     gzip: [gzip, 'compress or expand files', '[OPTION]... FILE...', 'd:decompress|k:keep the original|c:write on standard output, keep original files unchanged'],
     hostname: [(io) => io.line(HOST), "show or set the system's host name", ''],
-    id: [id, 'print real and effective user and group IDs', '[OPTION]... [USER]', 'u:print only the user ID|g:print only the primary group ID|G:print all group IDs|n:print a name instead of a number'],
     journalctl: [journalctl, 'print log entries from the systemd journal', '[OPTIONS...]', 'b:show the current boot|u:show logs from the specified unit|p:show entries within the specified priority: err, warning, info and so on|f:follow the journal: Ctrl+C stops it|n:number of journal entries to show|r:show the newest entries first|e:the most recent ones|x:add explanations|k:show the messages of the kernel|g:show entries that match this pattern|S:show entries not older than this: --since today, --since "1 hour ago"|U:and not newer: --until'],
     kill: [killer, 'terminate a process', '[-signal | -s signal] pid...', 's:the signal to send, by its name or number. Without it that is TERM|l:list the signals'],
     killall: [killall, 'kill processes by name', '[OPTION]... [-SIGNAL] NAME...', "i:ask for confirmation before killing|u:kill only processes of this user|v:report if the signal was successfully sent|r:interpret NAME as an extended regular expression|q:don't print complaints"],
@@ -4077,7 +4087,6 @@ ls -lht "$dest_dir" | head -n 6
     setsid: [setsid, 'run a program in a new session', '[options] program [arguments]', 'w:wait program to exit, and use the same return'],
     sleep: [async (io) => { io.need(io.args); await nap(io.args.reduce((ms, a) => ms + seconds(io, a), 0)); }, 'delay for a specified amount of time', 'NUMBER[SUFFIX]'],
     stat: [stat, 'display file or file system status', 'FILE...'],
-    sudo: [sudo, 'execute a command as another user', '[-u user] command [arg ...]', 'u:run the command as this user instead of root|i:start a shell as root. exit leaves it'],
     systemctl: [systemctl, 'control the systemd system and service manager', 'COMMAND [UNIT...]', ' status:is it running? With its last lines in the journal| start:start it now. stop, restart and reload too, all of them with sudo| enable:start it at every boot from now on. disable takes that back, and with --now it starts or stops too| is-enabled:whether it starts at boot. is-active, whether it runs| cat:show the file that describes it| daemon-reload:read these files again, after you changed one| list-units:all that runs. --type=service, --state=failed| list-unit-files:all there are'],
     tar: [tar, 'an archiving utility', '[OPTION]... -f ARCHIVE [FILE]...', 'c:create a new archive|x:extract files from an archive|t:list the contents of an archive|f:use this archive file|v:verbosely list files processed|z:filter the archive through gzip|C:change to this directory first'],
     tee: [async (io) => { const [o, rest] = io.opts('a', { append: 'a' }), text = await io.stdin(); io.out(text); for (const f of rest) attempt(io, f, () => { sink(open(f, o.a)).write(text); }); }, 'read from standard input and write to standard output and files', '[OPTION]... [FILE]...', 'a:append to the given files, do not overwrite'],
@@ -4094,11 +4103,10 @@ ls -lht "$dest_dir" | head -n 6
     whereis: [(io, args) => args.forEach((a) => { const hit = lookUp(a); io.line(`${a}:${hit ? ` /usr/bin/${a} /usr/share/man/man1/${a}.1.gz` : ''}`); }), 'locate the binary, source, and manual page files for a command', 'name...'],
     which: [(io) => { const [o, args] = io.opts('a', { all: 'a' }); for (const a of args) { const hit = lookUp(a), more = o.a ? (sh.vars.get('PATH') || '').split(':').map((d) => `${d}/${a}`).filter((f) => { const n = seen(f); return n?.type === '-' && n.mode & 0o111 && !(f.startsWith('/bin/')); }) : []; if (hit) (more.length ? more : [hit.path]).forEach((f) => io.line(f)); else { io.fds.err.write(`which: no ${a} in (${sh.vars.get('PATH')})\n`); io.code = 1; } } }, 'shows the full path of commands', '[-a] programname...', 'a:print all matches, not only the first'],
     logname: [(io) => { if (io.args.length) throw new Usage(`logname: extra operand ${curly(io.args[0])}\nTry 'logname --help' for more information.\n`); io.line(owner(guest?.uid ?? ME)); }, "print user's login name", ''],
-    tty: [(io) => { const [o, rest] = io.opts('s', { silent: 's', quiet: 's' }); if (rest.length) throw new Usage(`tty: extra operand ${curly(rest[0])}\nTry 'tty --help' for more information.\n`, 2); if (!io.fds.in.tty) { if (!o.s) io.line('not a tty'); return 1; } if (!o.s) io.line(`/dev/${inner(task)?.tty || 'pts/0'}`); }, 'print the file name of the terminal connected to standard input', '[OPTION]...', 's:print nothing, only return an exit status'],
+    tty: [(io) => { const [o, rest] = io.opts('s', { silent: 's', quiet: 's' }); if (rest.length) throw new Usage(`tty: extra operand ${curly(rest[0])}\nTry 'tty --help' for more information.\n`, 2); if (!io.fds.in.tty) { if (!o.s) io.line('not a tty'); return 1; } if (!o.s) io.line(`/dev/${(inner(task)?.tty || '?').replace('?', 'pts/0')}`); }, 'print the file name of the terminal connected to standard input', '[OPTION]...', 's:print nothing, only return an exit status'],
     users: [(io) => { if (!io.args.length && (guest || !FAR)) io.line(owner(guest?.uid ?? ME)); }, 'print the user names of users currently logged in to the current host', ''],
     w: [w1, 'show who is logged on and what they are doing', '[-h] [-s] [USER]', "h:don't print the header|s:use the short format"],
     who: [(io) => { const d = new Date(guest ? guest.at : BOOT + 41e3); if (guest || !FAR) io.line(`${owner(guest?.uid ?? ME).padEnd(8)} ${(guest ? 'pts/0' : 'tty1').padEnd(12)} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}${guest?.from ? ` (${guest.from})` : ''}`); }, 'show who is logged on', ''],
-    whoami: [(io) => io.line(owner(sh.uid)), 'print effective user name', ''],
     yes: [async (io) => { const l = `${io.args.join(' ') || 'y'}\n`.repeat(100); for (;;) { io.out(l); await breathe(); } }, 'output a string repeatedly until killed', '[STRING]...'],
     zcat: [gzip, 'print compressed files', 'FILE...'],
     zip: [zip, 'package and compress files', '[-r] archive.zip FILE...', 'r:travel the directory structure recursively'],
@@ -4111,14 +4119,14 @@ ls -lht "$dest_dir" | head -n 6
     if (!had) for (Object.assign(p, { share: 0.02, many: true }); ;) await nap(36e5);
   }, 'a web browser', '[URL]', '', true];
   // what else a real computer may have. The parts put in front of this what they know better
-  const LATE = new Set('service dnf rpm zypper yay paru flatpak snap sftp pip npm crontab mount umount passwd su adduser useradd usermod visudo locale tldr info reboot shutdown poweroff getopts mapfile readarray shopt times ulimit complete bind dirs pushd popd screen'.split(' '));
+  const LATE = new Set('service dnf rpm zypper yay paru flatpak snap sftp pip npm crontab mount umount locale tldr info reboot shutdown poweroff getopts mapfile readarray shopt times ulimit complete bind dirs pushd popd screen'.split(' '));
   const HINTS = [(name) => (/^(dnf|rpm|zypper|yay|paru|flatpak|snap)$/.test(name) ? `${name}: not on this machine. It has apt and pacman\n` : LATE.has(name) && `${name}: not in this practice shell\n`)], hint = (name, args) => HINTS.map((h) => h(name, args)).find(Boolean);
   const versions = [], versionOf = (name, ...how) => { for (const v of versions) { const text = v(name, ...how); if (text) return text; } return ''; }; // what a program says to --version: practice-packages.js knows
   function manual(name, page) {
     const p = PROGRAMS[name], how = p ? p[2] : '', opts = (p?.[3] || '').split('|').filter(Boolean).map((l) => { const at = l.indexOf(':'); return [l[0] === ' ' ? l.slice(1, at) : `-${l.slice(0, at)}`, l.slice(at + 1)]; }), w = Math.max(6, ...opts.map(([k]) => k.length + 2));
     if (!p) return `${name} is a builtin of the shell${page ? '. In a real one, help says more about it' : ''}\n`;
     const list = opts.map(([k, v]) => `       ${k.padEnd(w)} ${v}\n`).join('');
-    return page ? `${`${name.toUpperCase()}(1)`.padEnd(20)}User Commands\n\nNAME\n       ${name} - ${p[1]}\n\nSYNOPSIS\n       ${name} ${how}\n${list ? `\nOPTIONS (the ones this practice shell knows)\n${list}` : ''}` : `Usage: ${name} ${how}\n${p[1][0].toUpperCase()}${p[1].slice(1)}.\n${list ? `\n${list}` : ''}`;
+    return page ? `${`${name.toUpperCase()}(1)`.padEnd(20)}User Commands\n\nNAME\n       ${name} - ${p[1]}\n\nSYNOPSIS\n       ${name} ${how}\n${list ? `\nOPTIONS (the ones this practice shell knows)\n${list}` : ''}` : p.help || `Usage: ${name} ${how}\n${p[1][0].toUpperCase()}${p[1].slice(1)}.\n${list ? `\n${list}` : ''}`;
   }
   // every page of the manual that is there: its name, its section and what it says the thing is
   function pages() {
@@ -4146,17 +4154,18 @@ ls -lht "$dest_dir" | head -n 6
     return lone.length < ask.length ? 0 : 16;
   }
   // each is a file in /usr/bin, as in a real one: take away its x and it won't run
-  const program = (name, size) => { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 99991; return node('-', { data: ELF, prog: name, size: size || (name === 'ls' ? 142312 : 30000 + h) }, { ...root, mode: name === 'sudo' ? 0o4755 : 0o755 }); };
+  const program = (name, size) => { let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 99991; return node('-', { data: ELF, prog: name, size: size || (name === 'ls' ? 142312 : 30000 + h) }, { ...root, mode: /^(sudo|su|passwd|gpasswd|chage|chsh|chfn|newgrp)$/.test(name) ? 0o4755 : 0o755 }); };
   Object.keys(PROGRAMS).sort().forEach((name) => disk.kids.get('usr').kids.get('bin').kids.set(name, program(name)));
 
   // the tools for text and chapters 09 and 08 are in files of their own. They get what they need of all this, and may add to it
-  const parts = (window.practiceShell.parts || []).map((part) => part({
+  const common = {
     get host() { return host; }, get sh() { return sh; }, get task() { return task; }, pid: () => inner(task).pid,
     at: (path) => { try { return get(path); } catch (e) { if (!(e instanceof Fail)) throw e; return null; } }, absolute, real: (path) => { try { return walk(path).node && absolute(path); } catch { return null; } }, save: (name, more) => { const w = walk(name); return put(w.dir, w.name, fresh('-', more, 0o666)); },
     Pattern, escapes, whole8, UTF, utf, bytes, figure, outline, fraction, strftime, zoneAt, dated, inC, ifOdd, byName, SAY, ESC, read, joined, base, listed: inside, versions, stirred, breathe, attempt, pipe, start, hit, touchNode, environ: () => Object.fromEntries([...sh.vars].filter(([k]) => exported.has(k))),
     clock, born, DAY, BOOT, HOST, KERNEL, MACHINE, RAM, SWAP, node, file, link, root, ELF, disk, seen, PROGRAMS, HINTS, program, manual, owner, idOf, procs, comm, doing, weigh, spent, ram, memory, loads, since1, ours, send, signal, SIGNALS, kin, tick, away, nap, typed, isFront, stopJob, lookUp, refused, logged, Usage, Fail, Killed, More, p2, MONTHS, WEEK,
     main, get, walk, put, fresh, can, sizeOf, sink, open, homeOf, inner, native, units, DAEMONS, asTop, later, quoted: q, curly, serve, newPid: () => ++pids,
-  }));
+    group, groupsOf, credOf, linesOf, ofUser, opens, hint, Into, get exported() { return exported; },
+  }, parts = (window.practiceShell.parts || []).map((part) => part(common));
   updatedb();
   if (FAR) blank();
   wake();
@@ -4188,7 +4197,7 @@ ls -lht "$dest_dir" | head -n 6
     task = top;
     dress(OURS);
     since = performance.now();
-    if (!again) { let used; try { [text, used] = recall(text); } catch (e) { wrong.write(`bash: ${e.message}\n`); return sh.code = 1; } if (used) wrong.write(`${text}\n`); }
+    if (!again) { let used; try { [text, used] = recall(text); } catch (e) { wrong.write(`${called()}: ${e.message}\n`); return sh.code = 1; } if (used) wrong.write(`${text}\n`); }
     const { read } = sh, all = read + text.split('\n').length;
     if (!text.trim()) { sh.read = all; tell({ err: wrong }); return sh.code; }
     let list;
@@ -4197,7 +4206,7 @@ ls -lht "$dest_dir" | head -n 6
       if (!(e instanceof Wrong)) throw e;
       sh.read = all;
       keep(text);
-      (e.says || [e.message]).forEach((s) => wrong.write(`bash: ${s}\n`));
+      (e.says || [e.message]).forEach((s) => wrong.write(`${called()}: ${s}\n`));
       return sh.code = e instanceof Bad ? 1 : 2;
     }
     keep(flat(text));
@@ -4210,19 +4219,23 @@ ls -lht "$dest_dir" | head -n 6
       if (top.hit) throw top.hit;
     } catch (e) {
       if (e instanceof Leave || (e instanceof Killed && e.sig !== 'INT')) {
-        const was = sh.stack.pop(), code = e.exit;
+        const code = e.exit, bye = farewell();
+        if (e.says) screen.write(bye);
+        if (e.says != null) await parting();
+        const was = sh.stack.pop();
         sh.jobs.filter(isStopped).forEach((j) => hitAll(j, 'HUP'));
-        if (was) { const { exported: out, bye, ...rest } = was; Object.assign(sh, rest); while (inner(top) !== sh.me) gone(top.frames.pop()); exported.clear(); out.forEach((n) => exported.add(n)); screen.write(e.says ? bye : ''); sh.code = code; } else if (guest) { screen.write(e.says ? 'logout\n' : ''); await leaves(code); } else { screen.write(e.says ? 'exit\n' : ''); host.exit?.(); await begin(); }
-      } else if (e instanceof Killed) sh.code = 130; else if (e instanceof Drop) sh.code = 1; else if (!(e instanceof Jump || e instanceof Return)) throw e;
+        if (was) { const { exported: out, over, ...rest } = was; Object.assign(sh, rest); while (inner(top) !== sh.me) gone(top.frames.pop()); exported.clear(); out.forEach((n) => exported.add(n)); over?.(); sh.code = code; } else if (guest) await leaves(code); else { host.exit?.(); await begin(); }
+      } else if (e instanceof Killed) sh.code = 130; else if (e instanceof Drop) sh.code = e.code; else if (!(e instanceof Jump || e instanceof Return)) throw e;
     } finally { tick(); working = false; Object.assign(top, { hit: null, idle: true }); }
     tell({ err: wrong });
     return sh.code;
   }
   const keep = (line) => { if (history[history.length - 1] !== line) history.push(line); };
   // the shell you are in waits while you are in another one: sudo -i, or bash typed in bash
-  const nested = (bye) => { const { stack, ...now } = sh; stack.push({ ...now, vars: new Map(sh.vars), exported: new Set(exported), bye }); };
+  const nested = (over) => { const { stack, ...now } = sh; stack.push({ ...now, vars: new Map(sh.vars), exported: new Set(exported), over }); };
   const place = () => { const home = sh.vars.get('HOME'); return sh.cwd === home ? '~' : sh.cwd.startsWith(`${home}/`) ? `~${sh.cwd.slice(home.length)}` : sh.cwd; };
-  const prompt = () => (sh.vars.get('PS1') || '').replace(/\\([uhHwW$nt\\]|\[|\]|e|033)/g, (all, c) => ({ u: owner(sh.uid), h: HOST, H: HOST, w: place(), W: place() === '~' ? '~' : base(sh.cwd), $: sh.uid ? '$' : '#', n: '\n', t: '', '\\': '\\', '[': '', ']': '', e: '\x1b', '033': '\x1b' })[c]);
+  const who1 = ({ me: p, uid }) => { if (p.who?.uid !== uid) p.who = { uid, name: named('passwd', uid) ?? 'I have no name!' }; return p.who.name; }; // a shell asks once what its user is called
+  const prompt = () => (sh.vars.get('PS1') || '').replace(/\\([uhHwW$nt\\]|\[|\]|e|033)/g, (all, c) => ({ u: who1(sh), h: HOST, H: HOST, w: place(), W: place() === '~' ? '~' : base(sh.cwd), $: sh.uid ? '$' : '#', n: '\n', t: '', '\\': '\\', '[': '', ']': '', e: '\x1b', '033': '\x1b' })[c]);
 
   /* Tab: what the word at the end of the line could go on as: { from, list } */
   function complete(line) {
@@ -4245,7 +4258,7 @@ ls -lht "$dest_dir" | head -n 6
     streams: { out: screen, err: wrong }, become(uid) { main.uid = uid; main.vars.set('USER', owner(uid)); main.vars.set('LOGNAME', owner(uid)); main.vars.set('HOME', homeOf(owner(uid))); }, // for the check
     look: asTop((path) => { const was = sh.uid; sh.uid = 0; try { return walk(path, false).node || null; } catch { return null; } finally { sh.uid = was; } }), // as root, for the exercises
     procs, comm, doing, get jobs() { return main.jobs; }, made, login, serve, hangUp: asTop(hangUp), get here() { return !!guest; },
-    stop() { const job = ahead(), { far } = (job && inner(job.task)) || {}; if (far) far.stop(); else if (job) { job.did.push('INT'); hitAll(job, 'INT'); } else if (working) { top.hit = new Killed(main.me, 'INT'); later(() => { if (top.hit) top.no?.(top.hit); }); } }, // Ctrl+C
+    stop() { const job = ahead(), { far } = (job && inner(job.task)) || {}; if (far) far.stop(); else if (job) { job.did.push('INT'); hitAll(job, 'INT'); } else if (asks === main.me && main.traps.has('INT')) hit(asks, 'INT'); else if (working) { top.hit = new Killed(main.me, 'INT'); later(() => { if (top.hit) top.no?.(top.hit); }); } }, // Ctrl+C
     pause() { const job = ahead(), { far } = (job && inner(job.task)) || {}; if (far) return far.pause(); if (job) { job.did.push('TSTP'); hitAll(job, 'TSTP'); } return isStopped(job); }, // Ctrl+Z, and whether that stopped something
     rest(on) { parts.forEach((p) => p?.rest?.(on)); if (!on) { resting?.go(); resting = null; } else if (!resting) { let go; resting = Object.assign(new Promise((yes) => { go = yes; }), { go }); } }, // while the page is away nothing keeps the processor busy
     end() { parts.forEach((p) => p?.end?.()); host = {}; tasks.forEach((t) => [...t.frames].forEach((p) => die(p, 'KILL'))); }, // for good

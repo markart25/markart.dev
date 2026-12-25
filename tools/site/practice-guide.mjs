@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 globalThis.window = globalThis;
 globalThis.fetch = async (url) => { throw new TypeError(`this check asks nobody anything: ${url}`); };
-for (const part of ['shell', 'text', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['shell', 'text', 'users', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 // what the guide takes for granted
 const FIRST = {

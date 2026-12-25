@@ -1490,7 +1490,7 @@
     const filled1 = (n, entries) => { const a = new Map(); for (const [k, v] of entries) putIn(a, String(k), v); cell(n).a = a; return a; };
     filled1('ENVIRON', Object.entries(core.environ()).map(([k, v]) => [k, new Seen(v)]));
     filled1('ARGV', ['awk', ...files].map((f, k) => [k, k ? new Seen(f) : f]));
-    filled1('PROCINFO', [['version', '5.4.1'], ['FS', 'FS'], ['pid', core.inner(core.task).pid], ['ppid', core.inner(core.task).ppid], ['uid', core.sh.uid], ['gid', core.sh.uid], ['platform', 'posix']]);
+    filled1('PROCINFO', [['version', '5.4.1'], ['FS', 'FS'], ['pid', core.inner(core.task).pid], ['ppid', core.inner(core.task).ppid], ['uid', core.sh.uid], ['gid', core.groupsOf(core.sh.uid)[0]], ['platform', 'posix']]);
     filled1('FUNCTAB', []); filled1('SYMTAB', []);
     cell('ARGC').v = files.length + 1;
     let kept = new Set(['FUNCTAB', 'SYMTAB']);
@@ -2212,18 +2212,6 @@
     } catch (e) { if (!(e instanceof core.Killed && e.sig === 'INT')) throw e; } finally { page.close(); }
     return o.e ? code : 0;
   }
-  function getent(io) {
-    const [, [db, ...keys]] = io.opts('s:i', { service: 's', 'no-idn': 'i' }), also = "Try `getent --help' or `getent --usage' for more information.\n";
-    if (!db) throw new Usage(`getent: wrong number of arguments\n${also}`, 1);
-    if (!/^(passwd|group|hosts|shadow|services|protocols|networks)$/.test(db)) throw new Usage(`Unknown database: ${db}\n${also}`, 1);
-    let l;
-    try { l = split(read(`/etc/${db}`)).filter((x) => x && x[0] !== '#'); } catch (e) { if (!(e instanceof Fail)) throw e; return keys.length ? 2 : 0; }
-    if (db === 'hosts') l = l.map((x) => { const [ip, ...n] = x.trim().split(/\s+/); return [ip, n]; }).map(([ip, n]) => ({ ip, n, s: `${ip.padEnd(15)} ${n.join(' ')}` })); else l = l.map((x) => ({ n: [x.split(':')[0], ...(/^(passwd|group)$/.test(db) ? [x.split(':')[2]] : [])], s: x }));
-    if (!keys.length) { l.forEach((x) => io.line(x.s)); return 0; }
-    let code = 0;
-    for (const k of keys) { const x = l.find((y) => y.n.includes(k) || y.ip === k); if (x) io.line(x.s); else code = 2; }
-    return code;
-  }
 
   /* ------------------------------------------------------------------
      cat, and what each of them says of itself
@@ -2269,7 +2257,6 @@
     expr: [expr, 'evaluate expressions', 'EXPRESSION', ' ARG1 + ARG2:the sum. - * / and % are there too| ARG1 = ARG2:1 or 0. <, <=, !=, >= and > are there too| match STRING REGEXP:the same as STRING : REGEXP: how much of STRING fits, from its start, or what is in \\( … \\)| length STRING:length of STRING| substr STRING POS LENGTH:a part of it, POS counted from 1| index STRING CHARS:where one of CHARS is in it, or 0'],
     factor: [factor, 'factor numbers', '[OPTION] [NUMBER]...', 'h:print repeated factors in form p^e unless e is 1'],
     fold: [fold, 'wrap each input line to fit in specified width', FILES, 'b:count bytes rather than columns|c:count characters rather than columns|s:break at spaces|w:use this many columns instead of 80'],
-    getent: [getent, 'get entries from the databases of the system', 'DATABASE [KEY]...', ' passwd, group, hosts:the databases there are. getent passwd mark is the line about mark'],
     grep: [grep, 'print lines that match patterns', '[OPTION]... PATTERNS [FILE]...', 'E:PATTERNS are extended regular expressions|F:PATTERNS are strings|P:PATTERNS are Perl regular expressions|e:use this as a pattern. It can be there more than once|f:take PATTERNS from this file|i:ignore case distinctions|w:match only whole words|x:match only whole lines|v:select non-matching lines|c:print only a count of selected lines per FILE|l:print only names of FILEs with selected lines|L:print only names of FILEs with no selected lines|m:stop after this many selected lines|o:show only nonempty parts of lines that match|q:suppress all normal output|s:suppress error messages|n:print line number with output lines|b:print the byte offset with output lines|H:print file name with output lines|h:suppress the file name prefix on output|r:search directories too, and all that is in them| --include=GLOB:search only files that match GLOB| --exclude=GLOB:skip files that match GLOB| --exclude-dir=GLOB:skip directories that match GLOB|A:print this many lines after each|B:print this many lines before each|C:print this many lines around each| --color=always:the colours in a pipe too'],
     head: [head, 'output the first part of files', FILES, `c:print the first NUM bytes. With a - in front, all but the last NUM|n:print the first NUM lines instead of the first 10. With a - in front, all but the last NUM|q:never print headers giving file names|v:always print headers giving file names|${z}`],
     hexdump: [hexdump, 'display file contents in hexadecimal, decimal, octal, or ascii', FILES, 'C:canonical hex+ASCII display|b:one-byte octal display|c:one-byte character display|d:two-byte decimal display|o:two-byte octal display|x:two-byte hexadecimal display|n:interpret only this many bytes of input|s:skip this many bytes from the beginning|v:show all the data, equal lines too'],

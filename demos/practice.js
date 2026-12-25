@@ -274,7 +274,11 @@
     soon ||= requestAnimationFrame(flush);
   }
   const down = () => { term.scrollTop = term.scrollHeight; };
-  const parts = (prompt) => { const m = prompt.match(/^([\w-]+@)([\w-]+:)(.*?)([$#] ?)$/); return m ? [...(m[2] === 'practice:' ? [make('span', 'pr-who', m[1] + m[2])] : [make('span', 'pr-who', m[1]), make('span', 'pr-far', m[2])]), make('span', 'tm-prompt', m[3]), m[4]] : [inked(settle(prompt))]; }; // on a phone who and where goes, unless it's the other machine
+  const parts = (prompt) => { // on a phone who and where goes, unless it's somebody else or the other machine
+    const [, name, at, dir, end] = prompt.match(/^([\w.-]+)@([\w-]+):(.*?)([$#] ?)$/) || [], who = name === 'mark' ? 'pr-who' : 'pr-who is-else';
+    if (!name) return [inked(settle(prompt))];
+    return [...(at === 'practice' ? [make('span', who, name), make('span', 'pr-who', '@practice'), make('span', who, ':')] : [make('span', who, `${name}@`), make('span', 'pr-far', `${at}:`)]), make('span', 'tm-prompt', dir), end];
+  };
   function echo(before, line) {
     finish();
     const p = make('div');
@@ -318,7 +322,7 @@
       ask();
       if (shell) { hist = null; check(); grow(); }
       down();
-      until?.then(() => { if (state.waiting !== me) return; state.waiting = null; ask(''); yes(null); });
+      until?.then(() => { if (state.waiting !== me) return; state.waiting = null; if (me.text && !shell) echo(me.text, ''); if (hidden) input.value = ''; ask(''); yes(null); });
       answer();
     }),
     async edit(name, files) {
@@ -679,7 +683,8 @@
     const { waiting: w } = state;
     state.ahead.length = 0;
     if (seek) stopSearch(false);
-    if (w) { state.waiting = null; echo(w.text, `${w.hidden ? '' : input.value}^C`); input.value = ''; ask(''); if (w.shell) w.yes('\x03'); else state.sh.stop(); return; }
+    if (w?.shell) { state.waiting = null; echo(w.text, `${input.value}^C`); input.value = ''; ask(''); w.yes('\x03'); return; }
+    if (w) { if (!w.hidden) { echo(w.text, `${input.value}^C`); w.text = ''; ask(); } input.value = ''; state.sh.stop(); return; } // the shell says when it's over: passwd, for example, goes on asking
     if (state.busy) { if (!state.full) print('^C\n'); state.sh?.stop(); return; }
     echo(prompt(), `${input.value}^C`);
     input.value = '';

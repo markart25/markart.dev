@@ -1,0 +1,2310 @@
+# Sessions for practice-users.mjs. = starts one and #root in its title means that root sits there, a line is what is typed,
+# and ^C and ^D are those keys. An empty line in a session is Enter. Every session starts with a fresh /etc
+
+= passwd without one, then with one
+passwd
+secret1
+secret1
+passwd
+wrong
+passwd
+secret1
+short
+short
+passwd
+secret1
+secret1
+secret1
+passwd
+secret1
+hello world 2
+hello world 2
+sudo cat /etc/shadow
+
+= passwd for others
+passwd root
+sudo passwd alice
+sudo useradd -m alice
+sudo passwd alice
+a
+a
+sudo passwd alice
+one
+two
+sudo passwd alice
+^D
+sudo passwd -S alice
+sudo passwd -S mark
+sudo passwd -S root
+passwd -S
+passwd -S mark
+passwd -S alice
+sudo passwd -l alice
+sudo passwd -S alice
+sudo passwd -u alice
+sudo passwd -d alice
+sudo passwd -S alice
+sudo passwd -u alice
+sudo passwd -e alice
+sudo passwd -S alice
+sudo passwd -aS
+sudo passwd -a
+sudo cat /etc/shadow
+
+= passwd options
+passwd -x
+passwd --bad
+passwd -l
+passwd -d
+passwd -e
+passwd a b
+sudo passwd -x 30 -w 5 -i 10 mark
+sudo passwd -S mark
+sudo passwd -x abc mark
+sudo passwd -q mark
+x
+x
+sudo passwd -k mark
+sudo passwd nobodyatall
+echo -e 'new1new1\nnew1new1' | sudo passwd mark
+echo 'new1new1' | sudo passwd --stdin mark
+echo $?
+sudo passwd ''
+
+= chage
+chage -l mark
+chage -l root
+chage mark
+sudo chage -l mark
+sudo chage -M 90 -W 14 -I 30 -E 2027-06-01 mark
+chage -l mark
+sudo chage -l mark -i
+sudo chage -E -1 mark
+sudo chage -d 0 mark
+chage -l mark
+sudo chage -E 20000 mark
+sudo chage -l mark
+sudo chage -E nonsense mark
+sudo chage -M x mark
+sudo chage nosuch
+sudo chage -l nosuch
+sudo chage
+sudo chage mark
+30
+2026-01-02
+5
+-1
+2027-01-01
+sudo cat /etc/shadow
+
+= useradd options
+sudo useradd -D
+sudo useradd -m -c 'Alice Example' -s /bin/bash -G developers,wheel alice; echo $?
+id alice; groups alice; getent passwd alice; getent shadow alice
+sudo getent shadow alice
+sudo useradd -m alice; echo $?
+sudo useradd -G nosuch bob; echo $?
+sudo useradd -g nosuch bob; echo $?
+sudo useradd -g 4242 bob; echo $?
+sudo useradd -u 1001 bob; echo $?
+sudo useradd -u 1001 -o bob; echo $?
+sudo useradd -r -s /usr/bin/nologin svc; getent passwd svc
+sudo useradd -m -d /srv/www -k /nosuch web; ls -A /srv/www
+sudo mkdir /home/dave; sudo useradd -m dave; echo $?
+sudo useradd -s /bin/zoosh carl; echo $?
+sudo useradd -s bash carl2; echo $?
+sudo useradd -d relative carl3; echo $?
+sudo useradd -N -g users erin; id erin
+sudo useradd mail:x; echo $?
+sudo useradd 'a b'; echo $?
+sudo useradd -- -x; echo $?
+sudo useradd aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; echo $?
+sudo useradd -u abc f1; echo $?
+sudo useradd -e 2027-13-01 f1; echo $?
+sudo useradd -e 2027-01-31 -f 5 f1; echo $?; sudo getent shadow f1
+sudo useradd -K UID_MIN=5000 -K UID_MAX=6000 f2; id f2
+sudo useradd -p 'pl:x' f3; echo $?
+sudo useradd -m -M f4; echo $?
+sudo useradd -U -g users f5; echo $?
+sudo useradd -N -U f5; echo $?
+sudo useradd -c 'a:b' f5; echo $?
+sudo groupadd f6; sudo useradd f6; echo $?
+sudo useradd f7 f8; echo $?
+sudo cat /etc/passwd /etc/group /etc/shadow /etc/gshadow
+sudo ls -A /home /home/alice
+
+= usermod
+sudo useradd -m alice
+usermod -aG wheel alice; echo $?
+sudo usermod -aG wheel alice; id alice
+sudo usermod -G developers alice; id alice
+sudo usermod -aG wheel,users alice; id alice
+sudo usermod -rG wheel alice; id alice
+sudo usermod -a alice; echo $?
+sudo usermod -aG docker alice; echo $?
+sudo usermod alice; echo $?
+sudo usermod; echo $?
+sudo usermod nosuch; echo $?
+sudo usermod -s /bin/sh nosuch; echo $?
+sudo usermod -s /bin/sh -c 'Alice Two' alice; getent passwd alice
+sudo usermod -s /bin/sh alice; echo $?
+sudo usermod -l alicia alice; id alicia; groups alicia; stat -c '%A %U %G %n' /home/*
+sudo usermod -d /home/alicia -m alicia; stat -c '%A %U %G %n' /home/*; getent passwd alicia
+sudo groupmod -n alicia alice; stat -c '%A %U %G %n' /home/*
+sudo usermod -L alicia; echo $?; sudo getent shadow alicia
+sudo usermod -U alicia; echo $?
+sudo usermod -p abcd alicia; sudo usermod -L alicia; sudo getent shadow alicia; sudo usermod -U alicia; sudo getent shadow alicia
+sudo usermod -u 2000 alicia; stat -c '%A %U %G %n' /home/*; id alicia
+sudo usermod -g users alicia; id alicia; stat -c '%A %U %G %n' /home/*
+sudo usermod -e 2027-05-05 -f 3 alicia; sudo getent shadow alicia
+sudo usermod -e '' alicia; sudo getent shadow alicia
+sudo usermod -u 1000 alicia; echo $?
+sudo usermod -l mark alicia; echo $?
+sudo usermod -l 'M x' alicia; echo $?
+sudo usermod -m alicia; echo $?
+sudo usermod -L -U alicia; echo $?
+sudo usermod -aG users mark; id; id mark; groups; groups mark
+sudo usermod -l marco mark; echo $?
+sudo usermod -u 1500 mark; echo $?
+sudo usermod -s /usr/bin/sh mark; getent passwd mark
+sudo usermod -G '' alicia; id alicia
+sudo usermod -g nosuch alicia; echo $?
+
+= userdel
+sudo useradd -m alice; sudo userdel alice; echo $?; stat -c '%A %U %G %n' /home/*; tail -n2 /etc/passwd /etc/group
+sudo useradd -m alice; echo $?
+sudo userdel -r alice; echo $?; stat -c '%A %U %G %n' /home/*
+sudo userdel alice; echo $?
+sudo userdel; echo $?
+userdel mark; echo $?
+userdel www-data; echo $?
+sudo userdel www-data; echo $?; stat -c '%A %U %G %n' /var/www; tail -n3 /etc/group
+sudo useradd -m bob; sudo usermod -aG bob mark; sudo userdel bob; echo $?; getent group bob
+sudo useradd -m carl; sudo touch /home/carl/x; sudo chown mark /home/carl; sudo userdel -r carl; echo $?; stat -c '%A %U %G %n' /home/*
+sudo useradd dan; sudo userdel -r dan; echo $?
+sudo useradd -d / eve; sudo userdel -r eve; echo $?
+sudo userdel -rf alice; echo $?
+sudo userdel -f www-data; echo $?
+sudo useradd gus; sudo useradd -g gus hal; sudo userdel gus; echo $?; getent group gus
+
+= groupadd groupmod groupdel
+groupadd team; echo $?
+sudo groupadd team; echo $?; getent group team
+sudo groupadd team; echo $?
+sudo groupadd -f team; echo $?
+sudo groupadd -g 1001 other; echo $?
+sudo groupadd -g 1001 -f other; echo $?; getent group other
+sudo groupadd -g 1001 -o other2; echo $?; getent group other2
+sudo groupadd -r sys1; getent group sys1
+sudo groupadd -U mark,www-data crew; getent group crew
+sudo groupadd -U nosuch crew2; echo $?
+sudo groupadd 'bad name'; echo $?
+sudo groupadd 1abc; echo $?
+sudo groupadd Team; echo $?
+sudo groupadd -g abc z; echo $?
+sudo groupadd; echo $?
+sudo groupadd a1 a2; echo $?
+sudo groupmod -n squad team; echo $?; getent group squad
+sudo groupmod -n wheel squad; echo $?
+sudo groupmod -n squad squad; echo $?
+sudo groupmod nosuch; echo $?
+sudo groupmod -g 1000 squad; echo $?
+sudo groupmod -g 3000 squad; getent group squad
+sudo groupmod -aU mark squad; getent group squad
+sudo groupmod -U www-data squad; getent group squad
+sudo groupmod squad; echo $?
+sudo groupdel squad; echo $?
+sudo groupdel squad; echo $?
+sudo groupdel mark; echo $?
+sudo groupdel -f mark; echo $?; id
+groupdel wheel; echo $?
+sudo groupdel; echo $?
+cat /etc/group; sudo cat /etc/gshadow
+
+= su
+sudo useradd -m alice
+echo 'alice:wonder1' | sudo chpasswd; echo $?
+su alice
+wrong
+echo $?
+su alice
+wonder1
+id; pwd; echo $HOME $USER $LOGNAME $SHELL $PATH $0; stat -c '%A %U %G %n' ~
+exit
+echo $?
+su - alice
+wonder1
+id; pwd; echo $HOME $USER $LOGNAME $SHELL $PATH $0; echo $-; env | grep -v '^\(_\|TERM\)=' | sort
+sudo id
+bad
+bad
+bad
+sudo id
+wonder1
+exit 3
+echo $?
+su -c 'whoami; pwd' alice
+wonder1
+su - -c 'whoami; pwd; echo $0' alice
+wonder1
+su nosuch
+su
+su - nosuch -c id
+
+= su from root
+sudo useradd -m alice
+sudo su
+whoami; pwd; id; echo $HOME $USER $LOGNAME $0
+su alice
+whoami; pwd; id; echo $HOME $USER $LOGNAME $0
+exit
+su - alice
+whoami; pwd; tty
+exit
+su -c id alice
+su -s /bin/sh -c 'echo $0; id -un' www-data
+su www-data
+su - www-data
+echo $?
+su -l alice -c 'pwd'
+su alice -c 'echo $0 $1 $2' x y z
+su alice x y
+su - alice -- -c 'echo hi'
+su --bad
+su -c
+su a b
+exit
+sudo su -
+pwd; echo $0
+logout
+sudo su - alice
+exit
+sudo su -c 'id'
+sudo su alice -c id
+
+= newgrp
+id
+newgrp developers
+id
+touch x; stat -c '%A %U %G' x; echo $SHLVL
+exit
+newgrp users
+newgrp nosuch
+newgrp
+id
+exit
+sudo groupadd team
+sudo usermod -aG team mark
+id
+id mark
+newgrp team
+id
+touch /tmp/t; stat -c '%A %U %G' /tmp/t
+newgrp
+id
+exit
+exit
+newgrp wheel -c 'id -gn'
+newgrp -c 'id -gn' wheel
+newgrp wheel id
+newgrp a b
+sg team -c id
+
+= gpasswd
+gpasswd -a mark users; echo $?
+sudo gpasswd -a mark users; echo $?
+sudo gpasswd -a mark users; echo $?
+sudo gpasswd -d mark users; echo $?
+sudo gpasswd -d mark users; echo $?
+sudo gpasswd -a nosuch users; echo $?
+sudo gpasswd -a mark nosuch; echo $?
+sudo gpasswd -d nosuch users; echo $?
+sudo gpasswd -M mark,www-data users; echo $?; getent group users
+sudo gpasswd -M mark,nosuch users; echo $?
+sudo gpasswd -A mark users; echo $?; sudo cat /etc/gshadow
+gpasswd -a nobody users; getent group users
+sudo gpasswd users
+grp1
+grp1
+sudo grep users /etc/gshadow /etc/group
+sudo gpasswd users
+a
+b
+a
+c
+a
+d
+sudo gpasswd -r users; echo $?; sudo grep users /etc/gshadow
+sudo gpasswd -R users; echo $?; sudo grep users /etc/gshadow
+sudo gpasswd; echo $?
+sudo gpasswd nosuch; echo $?
+sudo gpasswd -a mark; echo $?
+sudo gpasswd -a mark -d nobody users; echo $?
+sudo gpasswd -M '' users; getent group users
+
+= newgrp with a password
+sudo groupadd club
+sudo gpasswd club
+pw1
+pw1
+newgrp club
+bad
+newgrp club
+pw1
+id
+exit
+
+= sudo B
+sudo useradd -m -G wheel alice
+echo 'alice:pw12' | sudo chpasswd
+su - alice
+pw12
+sudo whoami
+sudo -l
+sudo -u mark whoami
+sudo -g wheel id
+sudo -u nosuch id
+sudo -u#1000 id
+sudo -u '#4242' id
+sudo -i
+pwd; id; echo $0
+exit
+sudo -s
+pwd; id; echo $0 $HOME $USER
+exit
+sudo -iu mark
+pwd; id
+exit
+sudo -i whoami
+sudo -s whoami
+sudo
+echo $?
+sudo -V | head -1
+sudo nosuchcmd
+echo $?
+sudo cd /root
+sudo -h | head -5
+sudo -b; echo $?
+exit
+
+= visudo
+sudo EDITOR=/bin/true visudo
+sudo visudo -c
+echo 'foo bar baz' > /tmp/s; visudo -cf /tmp/s; echo $?
+printf 'alice ALL=(ALL) ALL\nbob ALL\n%%dev ALL=(root) /usr/bin/id\nDefaults insults\nUser_Alias X = a, b\nX ALL = NOPASSWD: /bin/ls\n' > /tmp/s; visudo -cf /tmp/s; echo $?
+printf 'alice ALL=(ALL ALL\n' > /tmp/s; visudo -cf /tmp/s; echo $?
+printf 'alice ALL=ALL extra stuff\n' > /tmp/s; visudo -cf /tmp/s; echo $?
+printf 'root ALL=(ALL:ALL) ALL\nalice\n' > /tmp/s; visudo -cf /tmp/s; echo $?
+printf '#!/bin/sh\necho "alice ALL=(ALL" >> "$1"\n' > /tmp/ed; chmod +x /tmp/ed
+sudo EDITOR=/tmp/ed visudo
+?
+x
+sudo EDITOR=/tmp/ed visudo
+Q
+sudo id
+visudo
+visudo -c
+
+= edited sudoers by hand
+sudo chmod u+w /etc/sudoers
+echo 'garbage here' | sudo tee -a /etc/sudoers
+sudo id
+
+= id groups getent
+id root; id www-data nobody; id nosuch; echo $?
+id root nosuch mark; echo $?
+id -u; id -un; id -g; id -gn; id -G; id -Gn; id -nG mark; id -u root mark
+id -r; id -n; id -ru; id -ug; id -z; id -Gz | od -c | head; id -zu | od -c
+id 0; id 1000; id +1000; id 4242; echo $?
+id -Z; echo $?
+id --user --name; id --groups; id --bad; echo $?
+groups; groups mark root; groups nosuch; echo $?; groups root nosuch; echo $?
+groups 1000; groups --bad; echo $?
+whoami; whoami x; echo $?
+getent; echo $?
+getent passwd mark; getent passwd 1000; getent passwd 0 mark; getent passwd nosuch; echo $?
+getent group wheel; getent group 998 mark; getent group nosuch; echo $?
+getent shadow; echo $?; getent shadow mark; echo $?; sudo getent shadow mark; sudo getent gshadow wheel
+getent nosuchdb x; echo $?
+getent passwd | wc -l; getent group | tail -n2
+getent initgroups mark; getent initgroups; echo $?
+getent hosts localhost; getent services ssh; getent protocols tcp; getent networks; echo $?
+getent -s files passwd mark; getent --help | head -3; getent --usage; getent -x; echo $?
+getent passwd ''; echo $?; getent group 1000x; echo $?
+
+= chsh chfn
+chsh; echo $?
+chsh -l
+chsh -s /bin/sh; echo $?; getent passwd mark
+chsh -s /bin/zzz; echo $?
+chsh -s bash; echo $?
+sudo chsh -s /bin/bash mark; echo $?
+sudo chsh -s /bin/bash mark; echo $?
+sudo chsh mark
+/bin/sh
+sudo chsh mark
+
+sudo chsh nosuch; echo $?
+chsh root; echo $?
+echo 'mark:pw12' | sudo chpasswd
+chsh -s /bin/bash
+bad
+chsh -s /bin/bash
+pw12
+sudo chfn -f 'Mark A' mark; getent passwd mark
+chfn
+pw12
+A
+
+1
+2
+getent passwd mark
+
+= names user #root
+for n in é 'a$b' 'x$' . .. a+b a@b a.b a-b a_b _a -a 'a b' 'a,b' 'a"b' "a'b" 'a#b' '#a' 'a%b' 'a&b' 'a*b' 'a=b' 'a~b' 'a!b' 'a/b' 'a\b' 'a|b' 'a(b' 'A' '1' '12a' '0x1' '1a' '+a' '~a' 'a:b' '' $'a\tb'; do useradd -M -N "$n" 2>&1 | sed "s/^/[$n] /"; done; cut -d: -f1 /etc/passwd | tr '\n' ' '
+
+= names group #root
+for n in é 'a$b' 'x$' . .. a+b a@b a.b a-b a_b _a -a 'a b' 'a,b' 'a"b' "a'b" 'a#b' '#a' 'a%b' 'a&b' 'a*b' 'a=b' 'a~b' 'a!b' 'a/b' 'a\b' 'a|b' 'a(b' 'A' '1' '12a' '0x1' '1a' '+a' '~a' 'a:b' '' $'a\tb'; do groupadd "$n" 2>&1 | sed "s/^/[$n] /"; done; cut -d: -f1 /etc/group | tr '\n' ' '
+
+= long names #root
+for k in 31 32 33 255 256 257; do n=$(printf "%${k}s" | tr ' ' a); useradd -M -N $n 2>&1 | cut -c1-60; echo "$k: $?"; done
+for k in 31 32 33 255 256 257; do n=$(printf "%${k}s" | tr ' ' b); groupadd $n 2>&1 | cut -c1-60; echo "$k: $?"; done
+
+= passwd unlock never set #root
+useradd -m al; passwd -u al; echo $?; passwd -S al; grep al: /etc/shadow; passwd -d al; echo $?
+grep al: /etc/shadow; passwd -l al; grep al: /etc/shadow; passwd -u al; echo $?
+grep al: /etc/shadow; passwd -l al; passwd -l al; grep al: /etc/shadow; passwd -u al; grep al: /etc/shadow
+
+= su with expired password #root
+useradd -m al; echo 'al:secret' | chpasswd; chage -d 0 al; su - mark
+su al -c id
+secret
+^C
+exit
+
+= sudo expired own password
+sudo chpasswd <<< 'mark:secret'; sudo chage -d 0 mark; echo $?; sudo id
+secret
+neu12345
+neu12345
+sudo id
+
+= login expired pw #root
+useradd -m al; echo 'al:secret' | chpasswd; passwd -e al; grep al: /etc/shadow; chage -l al; su al -c id
+^C
+echo $?
+
+= su expired as mark change
+sudo useradd -m al; sudo chpasswd <<< 'al:secret'; sudo passwd -e al; su al
+secret
+secret
+neu12345
+neu12345
+id
+exit
+sudo passwd -S al
+
+= su expired account
+sudo useradd -m al; sudo chpasswd <<< 'al:secret'; sudo chage -E 2020-01-01 al; su al
+secret
+echo $?; sudo su al
+echo $?; sudo chage -l al
+
+= names more #root
+for n in a/b 'a<b' 'a>b' 'a;b' '{a}' 'a?b' 'a[b' 'a^b' 'a`b' $'a\tb' ' a' 'a ' '_' '_1' '-' '--' 'a$$' '$' 'A$' '1$' '.a' 'a.' '...'; do useradd -M -N -- "$n" 2>&1 | sed "s,^,[$n] ,"; done; cut -d: -f1 /etc/passwd | tr '\n' ' '
+for n in a/b 'a<b' $'a\tb' '_' '-' '--' 'a$$' '$' '1$' '.a' 'a.' '...'; do groupadd -- "$n" 2>&1 | sed "s,^,[$n] ,"; done; cut -d: -f1 /etc/group | tr '\n' ' '
+n=$(printf "%256s" | tr ' ' a); useradd -M -N $n 2>&1 | tail -c 40; useradd --badname -M -N 'a+b'; useradd --badname -M -N 'a b'; useradd --badname -M -N 'é'; usermod -l 'x y' mark; usermod -l 'x+y' mark; tail -3 /etc/passwd
+
+= chage interactive bad #root
+chage mark
+abc
+echo $?; chage mark
+1
+2
+3
+2026-13-45
+echo $?; chage mark
+
+^D
+echo $?
+
+= chage interactive full #root
+chage mark
+90
+2026-12-20
+14
+30
+2027-06-01
+echo $?; chage -l mark; grep mark /etc/shadow
+chage mark
+0
+2026-12-20
+14
+30
+never
+echo $?
+
+= chage options #root
+chage -m 5 -M 30 -W 3 -I 10 -E 2027-01-01 mark; echo $?
+chage -l mark; chage -i -l mark; grep mark: /etc/shadow
+chage -E -1 -I -1 mark; chage -l mark
+chage -d 2026-01-01 mark; chage -l mark
+chage -l nosuch; echo $?
+chage -d xyz mark; echo $?
+chage -M xyz mark; echo $?
+chage -l; echo $?
+chage -l -M 3 mark; echo $?
+chage mark root; echo $?
+chage -l www-data; echo $?
+chage -E 0 mark; chage -l mark; chage -E '' mark; echo $?
+chage -E 2027-02-31 mark; echo $?; chage -E 'tomorrow' mark; echo $?; chage -E '1 Jan 2027' mark; echo $?; grep mark: /etc/shadow
+
+= useradd defaults #root
+useradd -D -s /usr/bin/sh; echo $?; cat /etc/default/useradd; useradd -D | grep SHELL
+useradd -D -g mark; useradd -D -g nosuch; echo $?; useradd -D -b /srv; useradd -D -e 2027-01-01 -f 10; cat /etc/default/useradd
+useradd -D -b srv; echo $?; useradd -D mark; echo $?
+useradd zed; tail -1 /etc/passwd; tail -1 /etc/shadow; stat -c '%a %U %G %n' /etc/default/*
+
+= su nologin #root
+useradd -s /usr/bin/nologin -M nolo; su nolo; echo $?; su - nolo; echo $?
+nologin; echo $?; echo hello there > /etc/nologin.txt; nologin; useradd -s /bin/false -M fals; su fals; echo $?; su -s /bin/nosuch mark; echo $?
+useradd -s /bin/zoosh zoo; su zoo; echo $?; su - zoo; echo $?
+useradd -s '' -m emp; tail -1 /etc/passwd; su emp
+echo $0 $SHELL
+exit
+
+= visudo bad #root
+printf '#!/bin/bash\necho "$@" >&2\necho "mark ALL=(ALL" >> "${@: -1}"\n' > /tmp/ed; chmod +x /tmp/ed; EDITOR=/tmp/ed visudo
+x
+echo $?; tail -2 /etc/sudoers; EDITOR=/tmp/ed visudo
+?
+e
+Q
+echo $?; tail -3 /etc/sudoers; visudo -c; echo $?; stat -c '%a %U %G %n' /etc/sudoers
+
+= visudo good #root
+printf '#!/bin/bash\necho "mark ALL=(ALL) ALL" >> "${@: -1}"\n' > /tmp/ed; chmod +x /tmp/ed; EDITOR=/tmp/ed visudo; echo $?
+tail -2 /etc/sudoers; visudo -c; stat -c '%a %U %G %n' /etc/sudoers*
+EDITOR=/tmp/ed visudo -f /tmp/new; echo $?; stat -c '%a %U %G %n' /tmp/new; cat /tmp/new
+echo 'mark ALL=(ALL' > /tmp/bad; visudo -cf /tmp/bad; echo $?; visudo -q -cf /tmp/bad; echo $?
+echo 'Foo_Alias X = y' > /tmp/bad; visudo -cf /tmp/bad; echo 'mark ALL = NOPASSWD ALL' > /tmp/bad; visudo -cf /tmp/bad; echo 'mark' > /tmp/bad; visudo -cf /tmp/bad; echo 'mark ALL' > /tmp/bad; visudo -cf /tmp/bad; echo '%wheel ALL=(ALL:ALL) NOPASWD: ALL' > /tmp/bad; visudo -cf /tmp/bad; echo 'mark ALL=ls' > /tmp/bad; visudo -cf /tmp/bad; echo 'mark ALL=(ALL) ALL ALL' > /tmp/bad; visudo -cf /tmp/bad
+echo 'User_Alias ADMINS = mark, root' > /tmp/bad; visudo -cf /tmp/bad; echo 'ADMINS ALL=(ALL) ALL' > /tmp/bad; visudo -cf /tmp/bad; echo 'Defaults nosuch' > /tmp/bad; visudo -cf /tmp/bad; echo 'Defaults timestamp_timeout=abc' > /tmp/bad; visudo -cf /tmp/bad; echo '@include /tmp/nosuch' > /tmp/bad; visudo -cf /tmp/bad; echo 'mark ALL=(ALL) NOPASSWD: /usr/bin/pacman, !/usr/bin/su' > /tmp/bad; visudo -cf /tmp/bad
+
+= sudo rules mark
+sudo useradd -m al; sudo useradd -m bo; echo 'al ALL=(root) NOPASSWD: /usr/bin/ls, /usr/bin/cat /etc/shadow, !/usr/bin/ls /root' | sudo tee -a /etc/sudoers; echo 'bo ALL=(mark) NOPASSWD: ALL' | sudo tee -a /etc/sudoers; sudo su al
+sudo -l
+sudo ls /etc/skel; sudo ls /root; sudo cat /etc/shadow | wc -l; sudo cat /etc/group
+sudo id; echo $?
+exit
+sudo su bo
+sudo id; echo $?
+sudo -u mark id; sudo -l
+exit
+sudo -l -U al; sudo -l -U nobody; sudo -l ls; echo $?
+
+= sudo rules password mark
+echo 'mark:secret' | sudo chpasswd; echo 'mark ALL=(ALL) ALL' | sudo tee -a /etc/sudoers; sudo id
+^C
+echo $?; sudo id
+secret
+
+= su details
+sudo useradd -m al; sudo passwd al
+secret
+secret
+su al -c 'env | grep -Ev "^(_|SHLVL)=" | sort; id; pwd; echo $0 $-'
+secret
+su - al -c 'env | grep -Ev "^(_|SHLVL)=" | sort; id; pwd; echo $0 $-'
+secret
+echo secret | su al -c id
+echo $?; echo wrong | su al -c id
+echo $?
+su www-data -c id
+abc
+echo $?; su nobody
+abc
+echo $?
+
+= su details 2
+sudo useradd -m al; sudo passwd al
+secret
+secret
+su al
+secret
+echo $PWD $OLDPWD $SHLVL $USER $LOGNAME $HOME $SHELL $PATH; stat -c %n .; cd; pwd; exit 7
+echo $?; su - al
+secret
+echo $PWD $SHLVL $USER $HOME $SHELL $PATH $TERM $MAIL; exit 3
+echo $?; su al root
+secret
+su al /etc/hosts
+secret
+su -l al -c 'exit 5'
+secret
+echo $?; su -c id
+abc
+echo $?
+
+= su root with password
+sudo passwd root
+toor
+toor
+su
+toor
+id; env | grep -E 'USER|HOME|SHELL|LOGNAME|PATH' | sort; pwd; exit
+su -
+toor
+id; env | grep -Ev '^(_|SHLVL)=' | sort; pwd; echo $0; exit
+su -m
+toor
+env | grep -E 'USER|HOME|SHELL|LOGNAME' | sort; exit
+
+= su keys
+sudo useradd -m al; sudo passwd al
+secret
+secret
+su al
+^C
+echo $?; su al
+^D
+echo $?; su al
+wrong
+echo $?
+
+= su options #root
+useradd -m al; su -g users al -c id; su -G users -G wheel al -c id; su -g nosuch al; echo $?
+su -s /bin/sh al -c 'echo $0 $SHELL'; su -P al -c id; su -w FOO al -c id; su -l -m al -c id; echo $?
+su al -s /bin/bash -c 'whoami; pwd'; su -c 'whoami' al; su --command whoami - al; su --sess whoami al; su -cwhoami al; su -h | head -3; su -V; su al bo; echo $?
+su al -- -c whoami; su -- al -c whoami; echo $?
+
+= sudo env
+export FOO=bar; sudo env | grep -Ev '^(_|SHLVL)=' | sort; sudo -E env | grep FOO; sudo FOO=baz env | grep FOO; sudo --preserve-env=FOO env | grep FOO; sudo -i env | grep -Ev '^(_|SHLVL)=' | sort; sudo -s env | grep -Ev '^(_|SHLVL)=' | sort; sudo -u nobody env | grep -E 'HOME|USER|SHELL|LOGNAME|SUDO' | sort; cd /tmp; sudo -i pwd; sudo pwd; sudo -H env | grep HOME; sudo umask; sudo sh -c umask; umask 027; sudo sh -c umask; sudo -D /root pwd
+
+= passwd edge
+passwd
+abc
+abc
+passwd
+abc
+abc
+abc
+passwd
+abc
+
+
+passwd
+abc
+^D
+passwd
+abc
+new
+^D
+passwd
+^C
+echo $?
+passwd
+^D
+echo $?
+
+= passwd empty new #root
+passwd mark
+
+echo $?
+passwd mark
+a
+
+echo $?
+passwd mark
+a
+a
+echo $?; passwd -l mark; grep mark: /etc/shadow | cut -c1-9; passwd -S mark; su mark
+passwd
+a
+^C
+exit
+passwd -u mark; passwd -S mark
+
+= passwd by the locked
+sudo passwd -l mark; sudo getent shadow mark; passwd
+x
+echo $?; sudo passwd mark
+y
+y
+sudo getent shadow mark | cut -c1-7
+
+= su to empty password
+sudo useradd -m al; sudo passwd -d al; su al
+id; exit
+sudo passwd -l al; su al
+x
+echo $?; su - mark
+exit
+
+= chpasswd #root
+useradd -m al; chpasswd
+al:one
+nosuch:two
+bad
+^D
+echo $?; echo 'nosuch:x' | chpasswd; echo $?; echo 'bad' | chpasswd; echo $?; echo 'al:abc' | chpasswd -e; echo $?; grep al: /etc/shadow; echo 'al:' | chpasswd; echo $?
+grep al: /etc/shadow; chpasswd x; echo $?
+
+= chpasswd as mark
+echo 'mark:x' | chpasswd; echo $?
+
+= log useradd
+sudo useradd -m -G wheel -c 'Al B' al; sudo useradd -r svc; sudo groupadd team; sudo usermod -aG team,developers al; sudo usermod -rG wheel al; sudo usermod -s /bin/sh -c x -l bo al; sudo usermod -d /home/bo -m bo; sudo usermod -L bo; sudo passwd bo
+a
+a
+sudo usermod -L bo; sudo usermod -U bo; sudo usermod -e 2027-01-01 -f 3 bo; sudo usermod -u 1500 -g team bo; sudo passwd -l bo; sudo passwd -u bo; sudo passwd -d bo; sudo passwd -e bo; sudo passwd -x 5 bo; sudo chage -M 9 bo; sudo gpasswd -a mark team; sudo gpasswd -d mark team; sudo gpasswd team
+x
+x
+sudo gpasswd -r team; sudo gpasswd -R team; sudo gpasswd -A mark team; sudo gpasswd -M mark,bo team; sudo groupmod -n crew -g 3000 team; sudo chsh -s /bin/bash bo; sudo chfn -f New bo; sudo userdel -r bo; sudo groupdel crew; sudo groupadd g2; sudo groupdel g2
+
+= log su
+sudo useradd -m al; sudo passwd al
+pw
+pw
+su al
+pw
+exit
+su - al
+no
+su - al
+pw
+sudo id
+no
+pw
+exit
+su nosuch; su al -c id
+pw
+newgrp developers
+exit
+newgrp users
+zz
+passwd
+new1
+new1
+passwd
+bad
+sudo -u al id; sudo -l; sudo -k; sudo nosuch; useradd x; groupadd x; gpasswd -a mark users; chage -E 0 mark; passwd root
+
+= chsh errors
+sudo passwd mark
+pw
+pw
+chsh -s /bin/zoosh
+pw
+chsh -s bash
+pw
+chsh -s /usr/bin/sh
+pw
+chsh -l; chsh --list-shells; chsh -l mark; sudo chsh -s /bin/zoosh mark; echo $?; sudo chsh -s bash mark; echo $?; sudo chsh -s /etc/passwd mark; echo $?
+sudo chsh -s '' mark; getent passwd mark; chsh a b; echo $?; sudo chsh -s /usr/bin/bash mark; sudo chsh -s /tmp mark; echo $?
+
+= missing names #root
+sed -i /^mark/d /etc/passwd; su - mark; id 1000; echo $?; userdel mark; stat -c '%A %U %G %n' /home/mark
+
+= missing names mark
+sudo cp /etc/passwd /tmp/p; sudo sed -i /^mark:/d /etc/passwd; id; whoami; echo $?; id -un; echo $?; groups; echo $?; stat -c '%A %U %G %n' ~; sudo id; echo $?; su; echo $?
+passwd; echo $?; newgrp; echo $?
+PS1='\u \$ '
+
+= missing group
+sudo sed -i /^mark:/d /etc/group; id; groups; echo $?; id -gn; echo $?; id -Gn; echo $?; groups mark; echo $?; stat -c '%A %U %G %n' ~
+
+= userdel -f
+sudo userdel -f mark; echo $?; getent passwd mark; stat -c '%A %U %G %n' /home/*; id; sudo id
+
+= sudo env order
+sudo -u www-data env | grep -Ev '^(_|SHLVL)=' | sort; sudo -u www-data -i env; echo $?
+
+= days: max 30, no inactive #root
+useradd al; echo al:pw | chpasswd
+for n in 28 29 30 31 45; do chage -d $(($(date +%s) / 86400 - n)) -M 30 -W 5 -I -1 al; echo "-- $n"; su al -c 'echo in' < /dev/null; done
+
+= days: with inactive 10 #root
+useradd al; echo al:pw | chpasswd
+for n in 24 25 26 29 30 31 39 40 41; do chage -d $(($(date +%s) / 86400 - n)) -M 30 -W 5 -I 10 al; echo "-- $n"; su al -c 'echo in' < /dev/null; done
+
+= days: account end #root
+useradd al; echo al:pw | chpasswd
+for n in 1 0 -1; do chage -E $(($(date +%s) / 86400 + n)) al; echo "-- $n"; su al -c 'echo in' < /dev/null; done
+
+= days: future #root
+useradd al; echo al:pw | chpasswd
+chage -d $(($(date +%s) / 86400 + 5)) -M 3 -W 5 al; su al -c 'echo in' < /dev/null
+
+= sudo, own password too old, asked
+sudo sed -i 's/NOPASSWD: //' /etc/sudoers; sudo sh -c 'echo mark:pw | chpasswd; chage -d 0 mark'
+pw
+sudo id
+pw
+pw
+neu123456
+neu123456
+sudo id
+sudo -k
+sudo id
+neu123456
+
+= sudo, own password aged and inactive, asked
+sudo sed -i 's/NOPASSWD: //' /etc/sudoers; sudo sh -c 'echo mark:pw | chpasswd; chage -d 1000 -M 3 -I 3 mark'
+sudo id
+pw
+echo $?
+
+= sudo, own password aged, asked
+sudo sed -i 's/NOPASSWD: //' /etc/sudoers; sudo sh -c 'echo mark:pw | chpasswd; chage -d 1000 -M 3 mark'
+sudo id; echo $?
+
+= sudo, account ended, asked
+sudo sed -i 's/NOPASSWD: //' /etc/sudoers; sudo sh -c 'echo mark:pw | chpasswd; chage -E 3 mark'
+sudo id
+pw
+echo $?
+
+= NOPASSWD and the time stamp
+echo 'mark:pw' | sudo chpasswd; sudo id; sudo sed -i 's/NOPASSWD: //' /etc/sudoers
+sudo id
+pw
+sudo id
+
+= sudo with an empty password
+sudo sed -i 's/NOPASSWD: //' /etc/sudoers
+sudo id
+sudo -k; sudo id
+echo x | sudo -S id
+
+= sudo A
+sudo useradd -m alice; echo 'alice:pw12' | sudo chpasswd
+su - alice
+pw12
+sudo whoami
+no
+pw12
+sudo -k
+sudo whoami
+a
+b
+c
+sudo -n whoami
+sudo -l
+pw12
+sudo -v
+sudo -u mark id
+pw12
+sudo id
+exit
+
+= chfn as mark
+echo 'mark:pw' | sudo chpasswd
+chfn -f New; echo $?
+chfn -o A -p 1 -h 2; echo $?
+pw
+getent passwd mark; chfn -o A; echo $?
+pw
+chfn -o ''; echo $?
+pw
+getent passwd mark
+chfn -o 'a,b'; echo $?
+chfn -o 'a:b' -p 'c=d' -h 'e"f'; echo $?
+chfn -o "$(printf '%300s' x)"; echo $?
+chfn
+pw
+B
+
+none
+getent passwd mark
+chfn
+wrong
+chfn -x; echo $?; chfn -h; echo $?; chfn a b; echo $?; chfn root; echo $?; chfn nosuch; echo $?; chfn -o é; echo $?
+pw
+getent passwd mark
+chfn
+pw
+^D
+echo $?; getent passwd mark
+
+= chfn as root #root
+chfn mark
+New Name
+Room
+1
+2
+getent passwd mark; chfn mark
+
+
+
+none
+getent passwd mark; chfn -f '' mark; getent passwd mark; chfn -f 'a,b' mark; echo $?; chfn 1000 -o X; getent passwd mark; chfn -o X mark; echo $?; chfn; echo $?
+A
+B
+C
+D
+getent passwd root; chfn mark
+a,b
+E
+getent passwd mark; echo $?
+
+= chfn restrict
+sudo sed -i 's/^CHFN_RESTRICT.*/CHFN_RESTRICT fh/' /etc/login.defs; echo 'mark:pw' | sudo chpasswd
+chfn -o X; echo $?; chfn -p 1; echo $?; chfn -f N -h 3; echo $?
+pw
+chfn
+pw
+Me
+4
+getent passwd mark
+sudo sed -i 's/^CHFN_RESTRICT.*/CHFN_RESTRICT yes/' /etc/login.defs; chfn -f A; sudo sed -i 's/^CHFN_RESTRICT.*/CHFN_RESTRICT no/' /etc/login.defs; chfn -f A
+pw
+sudo sed -i 's/^CHFN_RESTRICT.*/CHFN_RESTRICT fz/' /etc/login.defs; chfn -f B
+pw
+sudo sed -i '/^CHFN_RESTRICT/d' /etc/login.defs; chfn -f A; echo $?; sudo chfn -f C mark; echo $?
+
+= chsh
+chsh
+chsh -s /usr/bin/ls
+echo mark:pw | sudo chpasswd
+chsh -s /usr/bin/ls
+pw
+chsh
+pw
+
+chsh
+pw
+/bin/sh
+getent passwd mark; chsh
+pw
+^D
+echo $?; chsh -s /bin/sh
+pw
+echo $?; chsh -s nosuch; echo $?
+pw
+chsh -s /nosuch; echo $?
+pw
+chsh -s /etc/passwd; echo $?
+pw
+chsh -s /etc; echo $?
+pw
+chsh -x; echo $?; chsh -s; echo $?; chsh nosuch; echo $?; chsh a b; echo $?; chsh 1000 -s /bin/bash; echo $?
+pw
+getent passwd mark; chsh root; echo $?; chsh 0; echo $?
+
+= chsh root #root
+chsh -l; chsh mark
+/usr/bin/ls
+getent passwd mark; chsh -s '' mark; echo $?; chsh -s 'a b' mark; echo $?; chsh -s '/bin/a:b' mark; echo $?; chsh -s /bin mark; echo $?; chsh
+/bin/sh
+getent passwd root; chsh mark -s /usr/bin/bash; su mark -c 'echo $0 $SHELL'
+
+= A not in sudoers
+sudo useradd -m alice; echo 'alice:pw12' | sudo chpasswd; : > /tmp/log
+su - alice
+pw12
+sudo -n whoami
+sudo whoami
+a
+^D
+sudo whoami
+^D
+sudo whoami
+a
+^C
+echo $?
+sudo whoami
+^C
+echo $?
+sudo -n -l; sudo -n -v; echo $?
+sudo -k whoami
+pw12
+sudo -l id; echo $?
+pw12
+sudo -U mark -l
+pw12
+exit
+
+= C paths
+printf '#!/bin/sh\necho x $0\n' > x; chmod +x x; sudo ./x; sudo /bin/id -u; sudo ../../usr/bin/id -u; sudo /etc; echo $?; sudo /etc/passwd; echo $?; sudo ''; echo $?
+sudo ' '; sudo ./nosuch; sudo /nosuch/x; sudo A=1; echo $?; sudo -u mark; echo $?; sudo -i -s; echo $?; sudo -l -v; echo $?; sudo -z; echo $?; sudo -u; echo $?
+sudo --nosuch; echo $?; sudo --pre id; sudo --user=mark id -un; sudo --us mark id -un; sudo --us=mark id -un
+sudo -- id -un; sudo -n id -un; sudo -kn id -un; sudo -k; echo $?; sudo -K; echo $?; sudo -K id; echo $?; sudo -k -u mark; echo $?
+sudo -kl; sudo -E id -un; sudo -H env | grep HOME; sudo -P id; sudo -P -u nobody id; sudo -B id -un; sudo -A id -un; sudo -S id -un; sudo -h x id; sudo -C 3 id; sudo -T 5 id; sudo -R / id; sudo -g nosuch id; sudo -g '#998' id; sudo -g '#4242' id; sudo -gwheel -umark id; sudo -g users id
+sudo -D /tmp pwd; sudo -D /nosuch pwd; sudo -i pwd; sudo -i -D /tmp pwd; sudo -s 'echo $0 "$@"' a b; sudo -s echo '$HOME' "a b"; sudo -i echo '$HOME' "a  b"; sudo -u www-data -s id; echo $?
+sudo -u www-data -i id; echo $?; sudo -u www-data id; sudo true; echo $?; sudo false; echo $?; sudo sh -c 'exit 7'; echo $?; sudo nosuch; echo $?
+sudo alias; sudo type ls; sudo echo hi | cat
+
+= D lists
+sudo -l id; echo $?; sudo -l nosuch; echo $?; sudo -ll; sudo -l -U root; sudo -l -U nobody; echo $?; sudo -l -U nosuch; echo $?
+sudo -l -u mark id; sudo -ll id; sudo -v; echo $?; sudo -U root id; echo $?; sudo -l -g wheel id; sudo -l /bin/id -u
+
+= E environment
+export FOO=1 BAR='a b'; sudo env | grep -E 'FOO|BAR'; sudo FOO=2 env | grep FOO; sudo -E env | grep -E 'FOO|BAR'; sudo --preserve-env=FOO env | grep -E 'FOO|BAR'; sudo --preserve-env=FOO,BAR,NO env | grep -E 'FOO|BAR'; sudo env FOO=3 | grep FOO; sudo FOO=1 A=2 -u mark env | grep -E '^(A|FOO)='; sudo -u mark A=2 env | grep ^A=; sudo A='x y' env | grep ^A=
+umask; sudo sh -c umask; umask 077; sudo sh -c umask; umask 0; sudo sh -c umask; sudo -u mark sh -c umask
+
+= F tty and log
+sudo useradd -c 'A B' x1; sudo sh -c 'echo "a'"'"'b"'; sudo echo 'a"b' 'c\d' '$x' '*' ; echo hi | sudo cat; sudo cat < /dev/null; sudo echo "$(printf 'a\nb')"; sudo echo é
+
+= options of sudo
+sudo -i -l; sudo -l -i; sudo -s -l; sudo -E -i; sudo -i -E id; sudo -e; sudo -e A=1 /etc/hosts; sudo -E -e /etc/hosts; sudo -A -S id; sudo -C 2 id; sudo -C x id; sudo -u '' id; sudo -g '' id; sudo -u mark -u root id; sudo -l -u mark; sudo -n -h; sudo -k -n; echo $?
+sudo --h; sudo --host; sudo --help=1; sudo --v; sudo - id; sudo -- A=1 id; sudo 1A=2 env | grep 1A; sudo ./A=1 env | grep A=1; sudo /A=1 env; sudo -kK; echo $?
+sudo -K -l; echo $?; sudo -hx; sudo -h -n id; sudo -l -h x; sudo -l -h practice; sudo -l -h x id; sudo -N id -un; sudo -kk; echo $?
+sudo -u '#0' id; sudo -u '#1000' id -un; sudo -u '#-1' id; sudo -u '#4242' id; sudo -u '#x' id; sudo -u 1000 id; sudo -g 998 id; sudo -g '#998' -u root id; sudo -u nosuch -g nosuch id; sudo -g nosuch -s; sudo -u '#4242' -s; sudo -u '#4242' -i; sudo -l -U '#1000'; sudo -l -U '#4242'
+
+= sudoedit
+sudoedit; echo $?; sudoedit -h; sudoedit -V | head -n1; sudoedit -i; echo $?; sudoedit -l /etc/hosts; echo $?
+export EDITOR='sed -i s/practice/PRACTICE/'
+sudoedit /etc/hosts; cat /etc/hosts; sudoedit /etc/hosts; sudoedit /etc /nosuch/x /etc/hosts; echo $?; sudoedit nosuchfile; echo $?
+ls nosuchfile; EDITOR=nosuchedit sudoedit /etc/hosts; echo $?; EDITOR=false sudoedit /etc/hosts; echo $?
+sudo -e /etc/hostname; cat /etc/hostname; sudoedit -u nobody /etc/hosts; sudoedit -u mark /etc/hosts; echo $?; touch mine; sudoedit mine; echo $?
+ln -s /etc/hosts l; sudoedit l; echo $?
+
+= nested sudo #root
+sudo id; sudo -u mark id; sudo -u mark sudo id -un; SUDO_USER=mark sudo env | grep SUDO_; sudo -l; sudo -v; echo $?; sudo -l -U mark; sudo -l -U nobody; echo $?
+sudo -ll -U mark
+sed -i '/^root/d' /etc/sudoers; sudo id; echo $?; sudo -l; echo $?; sudo -v; echo $?; sudo -l -U mark
+
+= shell in shell
+sudo -s
+echo $0 $SHLVL $HOME $USER; pwd; sudo env | grep SUDO_ | sort; sudo -u mark id -un
+exit
+sudo -i
+echo $0 $SHLVL $HOME $USER; pwd; exit 3
+echo $?
+sudo su
+echo $0 $HOME; id -un
+exit
+sudo -u www-data -s
+id -un; echo $0; exit
+sudo bash
+echo $0; exit
+
+= shells that are odd
+sudo useradd -m -s /bin/zoosh zoo; sudo useradd -m -s '' none; sudo useradd -M nohome
+sudo -i -u zoo; echo $?; sudo -i -u zoo id; echo $?; sudo -i -u none id -un; sudo -i -u nohome pwd; echo $?; sudo -u none -s 'echo $0'; SHELL=/bin/zoosh sudo -s; echo $?
+SHELL= sudo -s 'echo hi'; SHELL=/etc sudo -s id; echo $?; SHELL=/usr/bin/id sudo -s
+
+= sudo and the ^C key
+sudo sh -c 'read x; echo $x'
+hi
+sudo cat
+^C
+echo $?
+sudo sleep 60
+^C
+echo $?
+
+= log quoting
+sudo echo $'a\tb' $'a\n b' '' 'it'"'"'s' "it's a" 'x\y' 'x \y' '"' '" "'; sudo A='a b' B=$'c\nd' true; sudo -s ''; echo $?; sudo -s ' '; echo $?; sudo -s 'exit 5'; echo $?
+sudo -i 'echo $0'; sudo -s echo '*' '~' 'a;b'
+
+= rules for alice
+sudo useradd -m alice; sudo useradd -m bob; sudo passwd -d alice; r() { echo "$1" | sudo tee /etc/sudoers.d/a > /dev/null; }
+r 'alice ALL=(root) NOPASSWD: /usr/bin/id, /usr/bin/ls /root'; sudo su alice
+sudo id -un; sudo ls /root; sudo ls /; sudo ls; sudo nosuch; sudo -u bob id; sudo -l; sudo -l id; echo $?; sudo -l ls /; echo $?; sudo -l nosuch; echo $?; sudo -v; echo $?
+sudo -s; sudo -i; sudo -l -U bob; sudo -l -U alice; sudo -g bob id; sudo /bin/id -un; sudo ./id; sudo FOO=1 id; sudo -E id; sudo --preserve-env=HOME id; sudo -ll; sudo -ll id; sudo -T 3 id; sudo -D / id; sudo -R / id; sudo -h x id
+exit
+r 'alice other=(ALL) NOPASSWD: ALL'; sudo su alice
+sudo id; echo $?; sudo -l; echo $?; sudo -v; echo $?; sudo -l id; echo $?
+exit
+r 'alice ALL=(bob) NOPASSWD: ALL, !/usr/bin/whoami'; sudo su alice
+sudo id; sudo -u bob id -un; sudo -u bob whoami; sudo -u bob -s whoami; sudo -u bob -i whoami; sudo -l; sudo -v; echo $?; sudo -ubob -l id; echo $?
+sudo -ubob -l whoami; echo $?
+exit
+r 'alice ALL=NOPASSWD: /usr/bin/id'; sudo su alice
+sudo id -un; sudo -u bob id -un; sudo -u root id -un; sudo -l; sudo -ll
+exit
+r 'alice ALL=(:bob) NOPASSWD: /usr/bin/id'; sudo su alice
+sudo id; sudo -g bob id; sudo -u alice -g bob id; sudo -u root -g bob id; sudo -u alice id; sudo -l; sudo -ll
+exit
+
+= rules, more of them
+sudo useradd -m alice; sudo useradd -m bob; sudo passwd -d alice; r() { printf "$@" | sudo tee /etc/sudoers.d/a > /dev/null; }
+r 'User_Alias US = alice, bob\nRunas_Alias OP = root, bob\nCmnd_Alias LOOK = /usr/bin/ls, /usr/bin/cat\nHost_Alias HERE = practice\nUS HERE=(OP) NOPASSWD: LOOK, PASSWD: /usr/bin/id : other = ALL\n'; sudo su alice
+sudo -l; sudo -ll; sudo ls -d /root; sudo cat /etc/hostname; sudo -n id; sudo -u bob ls -d /; sudo -l id; echo $?
+exit
+r 'alice ALL=(ALL) NOPASSWD: ALL, !SU, !/usr/bin/passwd root\nCmnd_Alias SU = /usr/bin/su, /usr/bin/bash\nDefaults:alice timestamp_timeout=0, !lecture, env_keep += "FOO BAR"\nDefaults!SU passwd_tries=1\nDefaults>bob insults\n'; sudo su alice
+sudo -l; sudo -ll; sudo su; sudo passwd root; sudo -s; FOO=1 BAR=2 BAZ=3 sudo env | grep '^[FB]' | sort; sudo -u bob id -un; sudo -U bob -l; echo $?
+exit
+r 'alice ALL=(ALL) CWD=/tmp NOPASSWD: ALL\n'; sudo su alice
+sudo pwd; sudo -D /var pwd; sudo -D /tmp pwd; sudo -D . pwd; sudo -i pwd; sudo -s pwd; sudo -l; sudo -ll
+exit
+r 'alice ALL=(ALL) CWD=* NOPASSWD: ALL\n'; sudo su alice
+sudo pwd; sudo -D /var pwd; sudo -D /nosuch pwd; echo $?; sudo -D /etc/passwd pwd; sudo -u bob -D /root pwd; sudo -i -D /var pwd; sudo -l
+exit
+r 'alice ALL=(ALL) NOPASSWD: NOSETENV: ALL\n'; sudo su alice
+sudo A=1 env | grep ^A; sudo -E id; sudo --preserve-env=HOME,A id -un; sudo A=1 B=2 id; sudo -l
+exit
+r 'alice ALL=(ALL) NOPASSWD: SETENV: /usr/bin/env\n'; sudo su alice
+sudo A=1 env | grep ^A; B=3 sudo -E env | grep ^B; sudo -l; sudo -ll
+exit
+
+= Defaults
+echo mark:pw | sudo chpasswd; sudo sed -i 's/NOPASSWD: //' /etc/sudoers; d() { echo "Defaults $1" | sudo tee /etc/sudoers.d/d > /dev/null; sudo -k; }; sudo true
+pw
+d 'passwd_tries=1, lecture=never'
+sudo id
+no
+sudo true
+pw
+d 'passprompt="%u to %U on %h, 100%% %p: ", badpass_message="Nope.", !lecture'
+sudo id
+pw
+sudo -k; sudo -u www-data id
+no
+pw
+d 'targetpw, !lecture'
+sudo id
+pw
+^C
+sudo -u mark id -un
+sudo -s -u mark
+exit
+su -c 'rm /etc/sudoers.d/d'
+^C
+
+= Defaults, two
+echo mark:pw | sudo chpasswd; sudo sed -i 's/NOPASSWD: //' /etc/sudoers; d() { echo "Defaults $1" | sudo tee /etc/sudoers.d/d > /dev/null; sudo -k; }; sudo true
+pw
+d 'timestamp_timeout=0, !lecture'
+sudo id -un
+pw
+sudo id -un
+pw
+sudo -v
+pw
+sudo -n id -un
+sudo -l
+pw
+sudo sh -c 'echo "Defaults timestamp_timeout=-1" > /etc/sudoers.d/d'
+pw
+sudo id -un
+pw
+sudo id -un; sudo -n id -un; sudo -k; sudo -n id -un
+
+= Defaults, three
+d() { echo "Defaults $1" | sudo tee /etc/sudoers.d/d > /dev/null; }; d 'secure_path=/usr/local/sbin:/usr/local/bin'; sudo id; sudo /usr/bin/id -u; sudo /usr/bin/tee /etc/sudoers.d/d <<< 'Defaults secure_path="/tmp:/usr/bin"'; sudo sh -c 'echo $PATH'; d '!env_reset'; A=5 sudo env | grep '^A='; sudo env | grep -c SUDO_; sudo sh -c 'echo $HOME $USER $SHELL'; d 'always_set_home'; sudo sh -c 'echo $HOME'; d 'runas_default=www-data'; sudo id -un; sudo -u root id -un; sudo -s id -un; sudo -i id; sudo -l; sudo -u root rm /etc/sudoers.d/d; d 'authenticate'; sudo id -un; d '!authenticate'; sudo id -un; d 'nosuch'; sudo id -un; sudo id -un 2>/dev/null; d 'passwd_tries'; sudo id -un; d '!passwd_tries'; sudo id -un; d 'passwd_tries=x'; sudo id -un; d 'insults=3'; sudo id -un; d 'lecture=maybe'; sudo id -un; sudo -l
+
+= visudo files #root
+c() { printf "$1" > /tmp/x; visudo -cf /tmp/x; echo "= $?"; }; c 'Defaults nosuch\nmark ALL=(ALL\n'; c 'Defaults nosuch\nX ALL=ALL\nUser_Alias Y=a\n'; c 'Defaults nosuch, insults=2, passwd_tries=x\n'; c '@include /tmp/no\nmark ALL=ALL\n'; c '@includedir /tmp/no\n'; c '#include /tmp/x2\n'; echo 'a b c' > /tmp/x2; c '#include /tmp/x2\nmark ALL=(ALL\n'; echo 'a ALL=ALL' > /tmp/x2; c '#include x2\n#includedir /tmp/dd\n'; mkdir /tmp/dd; echo 'a ALL=' > /tmp/dd/one; echo 'a ALL=ALL' > /tmp/dd/two; echo x y > /tmp/dd/three.x; echo x y > /tmp/dd/four~; c '@includedir /tmp/dd\n'; visudo -cqf /tmp/x; echo $?
+visudo -c /tmp/x; visudo -sc /tmp/x; c 'User_Alias A=mark\nA ALL=ALL\nUser_Alias A=root\n'; visudo -scf /tmp/x; echo $?
+c 'User_Alias A=B\nUser_Alias B=A\nA ALL=ALL\n'; c 'A ALL=ALL\nB ALL=(C) D\n'; visudo -scf /tmp/x; echo $?
+visudo -c nosuch; echo $?; visudo -c -f x y; echo $?; visudo -c x y; echo $?; visudo -z; echo $?
+visudo --help; visudo --version; visudo -V; echo 'mark ALL=ALL' | visudo -cf -; echo $?; echo 'mark ALL=' | visudo -cf -; echo $?; visudo -c /etc; echo $?
+visudo -c /etc/sudoers; echo $?; chmod 644 /etc/sudoers; visudo -c; echo $?; visudo -c /etc/sudoers; echo $?; visudo -cP -f /etc/sudoers; echo $?
+chown mark /etc/sudoers; visudo -c; echo $?; visudo -cf /etc/sudoers; echo $?; visudo -cO /etc/sudoers; echo $?
+chown root:wheel /etc/sudoers; chmod 440 /etc/sudoers; visudo -c; echo $?; mv /etc/sudoers /etc/s; visudo -c; echo $?
+
+= visudo edits #root
+e() { printf '#!/bin/bash\nprintf "$1" >> "${@: -1}"\n' > /tmp/ed; chmod +x /tmp/ed; }; printf '#!/bin/bash\necho "ed $@"\neval "$(cat /tmp/do)"\n' > /tmp/ed; chmod +x /tmp/ed; export EDITOR=/tmp/ed; echo 'echo "a ALL=ALL" >> "${@: -1}"' > /tmp/do; visudo; echo $?
+cat /etc/sudoers; visudo -f new; echo $?; stat -c '%a %U %G' new; cat new; visudo -f /nosuch/x; echo $?; visudo /etc; echo $?
+echo ': > "${@: -1}"' > /tmp/do; visudo; echo $?; echo 'rm "${@: -1}"' > /tmp/do; visudo; echo $?; echo 'exit 3' > /tmp/do; visudo; echo $?
+echo 'echo "# x" >> "${@: -1}"; exit 3' > /tmp/do; visudo; echo $?
+tail -n1 /etc/sudoers; ls /etc/sudoers*; chmod 600 /etc/sudoers; echo 'exit 0' > /tmp/do; visudo; stat -c %a /etc/sudoers
+echo 'Defaults insults' > /etc/sudoers.d/a; echo 'a ALL=ALL' > /etc/more; echo '@include /etc/more' >> /etc/sudoers; visudo
+
+echo $?; visudo -I; echo $?; echo 'echo "b ALL=(" >> "${@: -1}"' > /tmp/do; visudo
+
+x
+echo $?; cat /etc/more; visudo -f /etc/more
+e
+Q
+cat /etc/more; visudo -c; echo 'exit 0' > /tmp/do; visudo
+
+Q
+echo 'b ALL' > /etc/sudoers.d/b; echo 'a ALL=ALL' > /etc/more; visudo
+
+e
+Q
+rm /etc/sudoers.d/b; echo 'echo "@include /etc/even" >> "${@: -1}"' > /tmp/do; visudo -f /etc/more
+
+ls /etc/even; cat /etc/even; visudo -f /etc/more
+^C
+echo $?; ls /etc/*.tmp
+
+= visudo without root
+visudo; echo $?; visudo -c; echo $?; visudo -f mine; echo $?; visudo -c /etc/sudoers; echo 'x ALL=ALL' > /tmp/m; EDITOR='sed -i s/x/y/' visudo -f /tmp/m; echo $?
+cat /tmp/m; sudo env EDITOR=nosuch visudo; echo $?; sudo EDITOR=nosuch visudo; sudo EDITOR=/etc visudo; sudo EDITOR='/usr/bin/true x' visudo; echo $?
+EDITOR=true sudo visudo; sudo VISUAL=true EDITOR=false visudo; sudo SUDO_EDITOR=true visudo
+
+= includes that are missing
+echo '@include /etc/nosuch' | sudo tee -a /etc/sudoers > /dev/null; sudo id -un; echo '@includedir /etc/nosuch.d' | sudo tee -a /etc/sudoers > /dev/null; sudo id -un; sudo -l; sudo sed -i /nosuch/d /etc/sudoers; echo 'x y z' | sudo tee /etc/sudoers.d/q > /dev/null; sudo id -un; sudo -l; sudo mv /etc/sudoers.d/q /etc/sudoers.d/q~; sudo id -un; sudo mv /etc/sudoers.d/q~ /etc/sudoers.d/q.x; sudo id -un; sudo chmod 666 /etc/sudoers.d/q.x; sudo mv /etc/sudoers.d/q.x /etc/sudoers.d/q; sudo id -un; sudo chown mark /etc/sudoers.d/q; sudo id -un; sudo chmod 644 /etc/sudoers.d/q; sudo id -un; sudo chmod 777 /etc/sudoers.d; sudo id -un
+
+= sudoers gone
+sudo rm /etc/sudoers; sudo id; echo $?; sudo -l; sudo -v; sudo -k; echo $?; sudo -V | head -n1; sudo -h | head -n1
+
+= sudoers mode and owner
+sudo chmod 646 /etc/sudoers; sudo id; echo $?
+
+= sudoers owner
+sudo chown mark /etc/sudoers; sudo id; echo $?
+
+= sudoers group
+sudo chmod 660 /etc/sudoers; sudo id; echo $?
+
+= sudoers readable
+sudo chmod 777 /etc/sudoers.d; sudo chmod 644 /etc/sudoers; sudo id -u; echo $?
+sudo chmod 600 /etc/sudoers; sudo id -u; sudo chmod 0 /etc/sudoers; sudo id -u; sudo chown root:mark /etc/sudoers; sudo id -u; sudo chmod 664 /etc/sudoers; sudo id -u
+
+= other's defaults #root
+useradd alice; useradd bob
+printf 'alice ALL=(ALL) NOPASSWD: ALL\nbob ALL=(ALL) ALL\nDefaults:alice !lecture\nDefaults:bob passwd_tries=2\nDefaults!/usr/bin/su passwd_tries=1\nDefaults>bob insults\nDefaults>alice insults\nDefaults@practice timestamp_timeout=1\nDefaults@other timestamp_timeout=2\n' > /etc/sudoers.d/a
+sudo -l -U alice; sudo -l -U bob; sudo -l; su alice
+sudo -l -U bob; sudo -l -U alice; sudo -l; sudo -l -U root; sudo -l -U mark
+exit
+
+= aliases in a circle #root
+useradd bob; passwd -d bob
+printf 'User_Alias A = B\nUser_Alias B = A, bob\nA ALL=(ALL) ALL\nCmnd_Alias C = D, /usr/bin/id\nCmnd_Alias D = C\nbob ALL = C\n' > /etc/sudoers.d/a
+visudo -c; sudo -l -U bob; su bob -c 'sudo id -un; sudo ls'
+
+= su -c and the terminal
+echo root:pw | sudo chpasswd; sudo useradd -m alice; sudo passwd -d alice; echo 'alice ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/a
+su -c 'tty; ps -o tty,stat,args; ps | head -n1; id -un' alice
+
+su alice -c 'sudo id -un; sudo id -un; true'
+
+su --session-command 'tty; ps -o tty,args; sudo id -un' alice
+
+su -P -c 'ps -o args' alice
+
+sudo su alice -c 'su -c id; whoami'
+echo alice:pw | sudo chpasswd; sudo su alice -c 'sudo id'
+sudo su - alice -c 'tty; whoami; echo $0'
+
+= gpasswd ^C at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo gpasswd developers
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= gpasswd ^C at 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo gpasswd developers
+aa
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= gpasswd ^D at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo gpasswd developers
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= gpasswd ^D at 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo gpasswd developers
+aa
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= gpasswd all
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo gpasswd developers
+aa
+aa
+echo "= $?"
+
+= chsh ^C at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chsh
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chsh ^C at 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chsh
+pw
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chsh ^D at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chsh
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chsh ^D at 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chsh
+pw
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chsh all
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chsh
+pw
+/bin/sh
+echo "= $?"
+
+= chfn ^C at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chfn
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chfn ^C at 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chfn
+pw
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chfn ^C at 3
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chfn
+pw
+A
+B
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chfn ^D at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chfn
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chfn ^D at 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chfn
+pw
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chfn ^D at 3
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chfn
+pw
+A
+B
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chfn all
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+chfn
+pw
+A
+B
+C
+D
+echo "= $?"
+
+= newgrp ^C at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+newgrp users
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= newgrp ^D at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+newgrp users
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= newgrp all
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+newgrp users
+x
+echo "= $?"
+
+= su ^C at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+su -c id
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= su ^D at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+su -c id
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= su all
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+su -c id
+pw
+echo "= $?"
+
+= chage ^C at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^C at 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^C at 2
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+2026-01-02
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^C at 3
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+2026-01-02
+3
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^C at 4
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+2026-01-02
+3
+4
+^C
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^D at 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^D at 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^D at 2
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+2026-01-02
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^D at 3
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+2026-01-02
+3
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage ^D at 4
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+2026-01-02
+3
+4
+^D
+echo "= $?"
+grep mark /etc/passwd; sudo tail -n1 /etc/gshadow; sudo grep mark: /etc/shadow | cut -c1-5,112-
+
+= chage all
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+sudo chage mark
+5
+2026-01-02
+3
+4
+2027-01-01
+echo "= $?"
+
+= passwd ^D 0
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+passwd
+^D
+echo "= $?"
+
+= passwd ^D 1
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+passwd
+pw
+^D
+echo "= $?"
+
+= passwd ^D 2
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+passwd
+pw
+Newpass-81x
+^D
+echo "= $?"
+
+= passwd wrong
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+passwd
+nope
+echo "= $?"
+
+= passwd ^C
+echo mark:pw | sudo chpasswd; echo root:pw | sudo chpasswd
+passwd
+^C
+pw
+^C
+Newpass-81x
+^C
+Newpass-81x
+echo "= $?"
+
+= passwd empty
+passwd
+
+
+echo "= $?"
+
+= sudo passwd ^D 0
+sudo passwd mark
+^D
+echo "= $?"
+
+= sudo passwd ^D 1
+sudo passwd mark
+aa
+^D
+echo "= $?"
+
+= sudo passwd ^C
+sudo passwd mark
+^C
+aa
+^C
+aa
+echo "= $?"
+
+= gpasswd three
+sudo gpasswd developers
+aa
+bb
+cc
+dd
+ee
+ff
+echo "= $?"
+
+= renames #root
+useradd a1; useradd a2; useradd -G a1,wheel a3; groupadd g1; groupadd g2
+usermod -l b1 a1; cut -d: -f1 /etc/passwd | tr '\n' ' '; cut -d: -f1 /etc/shadow | tr '\n' ' '
+groupmod -n h1 a1; cut -d: -f1 /etc/group | tr '\n' ' '; cut -d: -f1 /etc/gshadow | tr '\n' ' '
+groupmod -g 2222 a2; cut -d: -f1 /etc/group | tr '\n' ' '
+usermod -u 3000 a2; cut -d: -f1 /etc/passwd | tr '\n' ' '
+gpasswd -a a2 wheel; gpasswd -A a2 wheel; usermod -l c2 -c x a2; tail -n4 /etc/passwd /etc/gshadow; groupmod -n crew -U a3 g1; groupmod -n users2 users; cat /etc/group
+
+= renames, gshadow without the group #root
+sed -i /^wheel/d /etc/gshadow; gpasswd -a www-data wheel; cat /etc/gshadow; sed -i /^wheel/d /etc/gshadow; groupmod -n w2 wheel; cat /etc/gshadow; groupdel w2; echo $?
+gpasswd -a mark users; echo $?
+
+= useradd, odd options #root
+useradd -k /etc/skel a1; echo $?; useradd -o a2; echo $?; useradd -f abc a3; echo $?; useradd -f -2 a3; echo $?; useradd -f -1 a3; echo $?
+useradd -K X a4; echo $?; useradd -K X=1 a4; echo $?; useradd -K UID_MIN=5000 a5; echo $?; useradd -K UID_MIN=6000 -K GID_MIN=7000 a6; echo $?
+tail -n5 /etc/passwd
+useradd -u -5 b1; echo $?; useradd -u 70000 b2; echo $?; useradd -u 100 b3; echo $?; useradd -u abc b4; echo $?; useradd -u '' b4; echo $?
+useradd -u 1000 b5; echo $?; useradd -o -u 1000 b6; echo $?; useradd -r -u 1500 b7; echo $?; useradd -r b8; echo $?; useradd -u 4294967295 b9; echo $?
+useradd -u 4294967294 b9; echo $?; tail -n6 /etc/passwd
+useradd -G wheel,nosuch c1; echo $?; useradd -G '' c2; echo $?; useradd -G wheel,wheel c3; echo $?; useradd -G 998,users c4; echo $?
+useradd -G nosuch1,nosuch2 c5; echo $?; useradd -G 'wheel users' c6; echo $?; useradd -g nosuch c7; echo $?; useradd -g 998 c8; echo $?
+useradd -g 5555 c9; echo $?; cat /etc/group
+
+= useradd, dates and shells #root
+useradd -e 2027-01-01 d1; useradd -e 0 d2; useradd -e -1 d3; echo $?; useradd -e '' d4; echo $?; useradd -e 2027-13-01 d5; echo $?
+useradd -e 2027-1-2 d6; echo $?; useradd -e 20000 d7; useradd -e tomorrow d8; echo $?; useradd -e 01/02/2027 d9; echo $?
+useradd -f 5 -e 2027-02-02 d10; useradd -f 0 d11; tail -n9 /etc/shadow
+useradd -s /tmp e1; echo $?; useradd -s bash e2; echo $?; useradd -s '' e3; echo $?; useradd -s /etc/passwd e4; echo $?
+useradd -s '/bin/ba:sh' e5; echo $?; useradd -c 'a:b' e6; echo $?; useradd -c 'A, B (c)' e7; useradd -d rel e8; echo $?; useradd -d '' e9; echo $?
+useradd -d '/a:b' e9; echo $?; useradd -m -b /nosuch e10; echo $?; useradd -b rel e11; echo $?; tail -n6 /etc/passwd
+useradd -N f1; useradd -U f2; useradd -U -g users f3; echo $?; useradd -N -U f3; echo $?; useradd -N -g wheel f4; echo $?; useradd -M -m f5; echo $?
+useradd -p x f6; echo $?; useradd -p 'a:b' f7; echo $?; useradd -l f8; echo $?; useradd -F f9; echo $?; useradd f1; echo $?; useradd wheel; echo $?
+useradd -g wheel wheel; echo $?; useradd f10 f11; echo $?; tail -n8 /etc/passwd /etc/group
+
+= useradd -D #root
+useradd -D; useradd -D -s /bin/sh; echo $?
+useradd -D -b /srv -g wheel -f 5 -e 2027-01-01; useradd -D; useradd -m g1; tail -n1 /etc/passwd /etc/shadow; useradd -D x; echo $?
+useradd -D -m; echo $?; useradd -D -u 5; echo $?; useradd -D -s nosuch; echo $?; useradd -D -s ''; echo $?; useradd -D -e abc; echo $?
+useradd -D -g nosuch; echo $?; useradd -D -b rel; echo $?; useradd -D -f x; echo $?; useradd -D -e '' -f -1; useradd -D; cat /etc/default/useradd
+
+= useradd as mark
+useradd x; echo $?; useradd -D; echo $?; useradd -D -s /bin/sh; echo $?; useradd mark; echo $?; useradd -u abc x; echo $?; useradd 'a b'; echo $?
+useradd -G nosuch x; echo $?; useradd; echo $?; userdel mark; echo $?; userdel nosuch; echo $?; usermod -c x mark; echo $?; usermod -c x nosuch; echo $?
+usermod mark; echo $?; usermod -aG wheel mark; echo $?; usermod -s nosuch mark; echo $?; groupadd x; echo $?; groupadd wheel; echo $?
+groupadd 'a b'; echo $?; groupmod -n x wheel; echo $?; groupmod -n x nosuch; echo $?; groupdel wheel; echo $?; groupdel nosuch; echo $?
+groupdel mark; echo $?; chage -d 0 mark; echo $?; chage -l mark; echo $?; chage -l root; echo $?; chage -l nosuch; echo $?; chage mark; echo $?
+chpasswd <<< mark:x; echo $?; gpasswd wheel; echo $?; gpasswd -a mark wheel; echo $?; gpasswd -a nosuch wheel; echo $?; gpasswd -a mark nosuch; echo $?
+gpasswd -d mark wheel; echo $?; gpasswd -r wheel; echo $?; gpasswd -M mark wheel; echo $?; passwd -l mark; echo $?; passwd -S; echo $?
+passwd -S mark; echo $?; passwd -S root; echo $?; passwd -aS; echo $?; passwd root; echo $?; passwd nosuch; echo $?; passwd -d; echo $?
+
+= usermod, odd options #root
+useradd -m a; useradd b; usermod -a -r -G wheel a; echo $?; usermod -a a; echo $?; usermod -r a; echo $?; usermod -rG wheel a; echo $?
+usermod -m a; echo $?; usermod -m -d /home/a a; echo $?; usermod -d /home/z a; echo $?; usermod -m -d /home/z2 a; echo $?
+usermod -d /home/a a; usermod -m -d /srv/deep/a a; echo $?; stat -c '%a %U %G %n' /srv/deep /srv/deep/a; usermod -d rel a; echo $?
+usermod -d '' a; echo $?; usermod -o a; echo $?; usermod -u 1002 -o a; echo $?; usermod -u 1001 a; echo $?; usermod -u abc a; echo $?
+usermod -u -1 a; echo $?; usermod -g 5555 a; echo $?; usermod -g wheel a; echo $?; usermod -G wheel,nosuch a; echo $?; usermod -G wheel,users a; echo $?
+usermod -G 998 a; echo $?; tail -n3 /etc/passwd /etc/group
+usermod -e 2026-13-01 a; echo $?; usermod -e 0 a; echo $?; usermod -e -1 a; echo $?; usermod -f -5 a; echo $?; usermod -f 0 a; echo $?
+usermod -f -1 a; echo $?; usermod -f x a; echo $?; usermod -p 'x:y' a; echo $?; usermod -p x -L a; echo $?
+usermod -p x a; usermod -L a; usermod -L a; echo $?; usermod -U a; echo $?; usermod -U a; echo $?; usermod -L b; usermod -U b; echo $?
+usermod -U -L a; echo $?; usermod -c 'x:y' a; echo $?; usermod -c x -s '' a; echo $?; usermod -c x a; echo $?; usermod -s /bin/bash -l b a; echo $?
+usermod -l 'a b' a; echo $?; usermod -l '' a; echo $?; usermod -l a a; echo $?; usermod a b; echo $?; usermod -G '' a; echo $?
+tail -n2 /etc/passwd /etc/shadow
+usermod -v 1-5 a; echo $?; usermod -w x a; echo $?; usermod -Z x a; echo $?; usermod -b -l a+b a; echo $?; usermod a; echo $?
+
+= groups, odd options #root
+groupadd -g -1 a1; echo $?; groupadd -g 1.5 a1; echo $?; groupadd -g 99999999999 a1; echo $?; groupadd -g '' a1; echo $?; groupadd -o a1; echo $?
+groupadd -f mark; echo $?; groupadd -f -g 1000 a2; echo $?; groupadd -g 1000 a3; echo $?; groupadd -U '' a4; echo $?; groupadd -U mark,mark a5; echo $?
+groupadd -K GID_MIN=5000 a6; echo $?; groupadd -K X a7; echo $?; groupadd -r a8; echo $?; groupadd -r -g 5 a9; echo $?; groupadd -p pw a10; echo $?
+groupadd -p 'a:b' a11; echo $?; groupadd -g 4294967295 a12; echo $?; groupadd -g 4294967294 a12; echo $?; groupadd a13; echo $?
+cat /etc/group /etc/gshadow
+groupmod -g abc a1; echo $?; groupmod -g 1000 a1; echo $?; groupmod -g 1000 -o a1; echo $?; groupmod -o a1; echo $?; groupmod -n '' a2; echo $?
+groupmod -n mark a2; echo $?; groupmod -n 'a b' a2; echo $?; groupmod -n a+b a2; echo $?; groupmod -n A2 a2; echo $?; groupmod -a a4; echo $?
+groupmod -U mark a4; echo $?; groupmod -aU www-data,mark a4; echo $?; groupmod -aU nosuch a4; echo $?; groupmod -U '' a4; echo $?
+groupmod -p x a4; echo $?; groupmod -g 7777 mark; echo $?; groupmod -g -5 a4; echo $?; groupmod a4; echo $?; groupmod a4 a5; echo $?; groupmod; echo $?
+cat /etc/group /etc/passwd; grep a4 /etc/gshadow
+groupdel; echo $?; groupdel a4 a5; echo $?; groupdel mark; echo $?; groupdel -f mark; echo $?; groupdel a5; echo $?; groupdel a5; echo $?
+groupdel -f nosuch; echo $?; groupdel ''; echo $?
+
+= gpasswd #root
+gpasswd -a nosuch wheel; echo $?; gpasswd -a www-data wheel; echo $?; gpasswd -a www-data wheel; echo $?; gpasswd -d www-data wheel; echo $?
+gpasswd -d www-data wheel; echo $?; gpasswd -d nosuch wheel; echo $?; gpasswd -M mark,www-data users; echo $?; gpasswd -M '' users; echo $?
+gpasswd -M mark,nosuch users; echo $?; gpasswd -A mark users; echo $?; gpasswd -A '' users; echo $?; gpasswd -A mark -M www-data users; echo $?
+gpasswd -r users; echo $?; gpasswd -R users; echo $?; gpasswd -r -R users; echo $?; gpasswd -a mark -d www-data users; echo $?; gpasswd -a mark; echo $?
+gpasswd nosuch; echo $?; gpasswd -a mark nosuch; echo $?; gpasswd; echo $?; gpasswd a b; echo $?; gpasswd -a mark ''; echo $?
+cat /etc/group /etc/gshadow
+gpasswd users
+
+
+grep users /etc/gshadow | cut -c1-9
+
+= gpasswd by an administrator
+sudo gpasswd -A mark users; gpasswd -a www-data users; echo $?; gpasswd -d www-data users; echo $?; gpasswd -M www-data users; echo $?
+gpasswd -A www-data users; echo $?; gpasswd -r users; echo $?; gpasswd -R users; echo $?; gpasswd users
+a
+a
+echo $?; sudo grep users /etc/gshadow | cut -c1-9; newgrp users
+a
+id; exit
+gpasswd -r users; newgrp users
+echo $?; id
+
+= passwd, odd options #root
+passwd -S; echo $?; passwd -S mark; passwd -S nosuch; echo $?; passwd -aS; echo $?; passwd -a; echo $?; passwd -a -S mark; echo $?
+passwd -l -u mark; echo $?; passwd -l -d mark; echo $?; passwd -S mark; passwd -u mark; echo $?; passwd -l; echo $?; passwd -S -l mark; echo $?
+passwd -r files mark; echo $?; passwd -r nis mark; echo $?; passwd -x 30 -w 5 -i 3 mark; echo $?
+passwd -S mark; passwd -x -1 -w -1 -i -1 mark; passwd -S mark; passwd -x abc mark; echo $?; passwd -x -5 mark; echo $?
+passwd -e mark; passwd -S mark; passwd -q -l mark; echo $?; passwd a b; echo $?; passwd 'a b'; echo $?; passwd ''; echo $?
+echo new | passwd -s mark; echo $?; passwd -S mark; echo | passwd -s mark; echo $?; passwd -k -S mark; echo $?; passwd -k -l mark; echo $?
+tail -n1 /etc/shadow
+passwd mark
+
+
+
+echo $?
+passwd mark
+a
+b
+echo $?
+passwd
+r
+r
+echo $?; passwd -S
+
+= chage, dates #root
+useradd a; chage -d 2027-06-01 a; chage -l a; chage -d 0 a; chage -l a; chage -d -1 a; chage -l a; chage -d '' a; echo $?
+chage -E 2027-06-01 -I 0 -M 0 -W 0 a; chage -l a; chage -M -1 -I 5 a; chage -l a; chage -d 2026-02-30 a; echo $?; chage -d 2026-2-3 a; echo $?
+chage -l a; chage -i -l a; chage -E 99999 a; chage -l a; chage -E 9999999 a; echo $?; chage -l a; chage -M 99999999999 a; echo $?
+chage -M ' 5' a; echo $?; chage -M '' a; echo $?; chage -M 5 -M 6 a; chage -l a; chage a b; echo $?; chage ''; echo $?; grep ^a /etc/shadow
+
+= sudo without a terminal
+setsid -w sudo id -un; echo $?; sudo -D "$PWD" pwd; echo mark:pw | sudo chpasswd; sudo sed -i 's/NOPASSWD: //' /etc/sudoers; setsid -w sudo id; echo $?
+echo pw | setsid -w sudo -S id -un; echo $?; echo no | setsid -w sudo -S id -un; echo $?
+
+= sudo no tty
+setsid -w sudo id -un; echo $?
+echo mark:pw | sudo chpasswd
+sudo sed -i 's/NOPASSWD: //' /etc/sudoers
+setsid -w sudo id; echo $?
+echo pw | setsid -w sudo -S id -un; echo $?
+echo no | setsid -w sudo -S id -un; echo $?
+sudo -k; echo pw | sudo -S id -un; echo $?
+echo no | sudo -S id -un; echo $?
+sudo -k; echo no | sudo -S id -un; echo $?
+printf 'no\npw\n' | sudo -S id -un; echo $?
+
+= sudo -D
+sudo -D "$PWD" pwd; echo $?; sudo -D /root pwd; echo $?; sudo -D /nosuch pwd; echo $?; sudo -D "$PWD" -u mark pwd; echo $?; sudo -D rel pwd; echo $?
+sudo -D /etc -i pwd; echo $?; sudo -D . pwd; echo $?
+sudo sed -i 's/NOPASSWD:/CWD=* NOPASSWD:/' /etc/sudoers; sudo -D "$PWD" pwd; sudo -D /root pwd; echo $?; sudo -D /nosuch pwd; echo $?; sudo -D rel pwd; echo $?
+sudo -D /etc -i pwd; echo $?; sudo -D '~' pwd; echo $?; sudo -l
+
+= passwd root empties #root
+passwd mark
+
+
+
+echo $?
+passwd mark
+a
+
+a
+
+
+echo $?
+passwd mark
+a
+b
+echo $?
+passwd -r nis mark; echo $?; passwd -r files mark
+q
+q
+passwd -r db mark; echo $?; passwd -r '' mark; echo $?
+
+= numbers #root
+useradd a; for v in +5 0x10 010 ' 7' '5 ' 5.0 1e2 --5 -0 2147483648 99999999999999999999; do chage -M "$v" a 2>&1 | head -1; echo "[$v] $(cut -d: -f5 /etc/shadow | tail -1)"; done
+for v in +5 0x10 010 ' 7' '5 ' 5.0 -3 99999999999999999999; do usermod -f "$v" a 2>&1 | head -1; echo "[$v] $(cut -d: -f7 /etc/shadow | tail -1)"; done
+for v in +5 0x10 010 ' 7' '5 ' 5.0 -3 99999999999999999999; do passwd -q -x "$v" a 2>&1 | head -1; echo "[$v] $(cut -d: -f5 /etc/shadow | tail -1)"; done
+for v in +2005 0x1000 02000 ' 2007' '2005 ' 5.0 -3 4294967296; do usermod -u "$v" a 2>&1 | head -1; echo "[$v] $(cut -d: -f3 /etc/passwd | tail -1)"; done
+for v in +2005 0x1000 02000 ' 2007' '2005 ' 5.0 -3 4294967296; do groupmod -g "$v" a 2>&1 | head -1; echo "[$v] $(cut -d: -f3 /etc/group | tail -1)"; done
+for v in +5 0x10 010 ' 7' '5 ' 2027-01-01 2027-1-1 01/01/2027 'Jan 1 2027' 'Jan  1 2027' '1 jan 2027' tomorrow 0 -1 -2 1970-01-01 1970-01-02 1969-12-31 '' never 2027-02-29 2027-02-31 2027-00-10 20270101 2027/01/01 '2027-01-01 ' 27-01-01; do chage -E "$v" a 2>&1 | head -1; echo "[$v] $(cut -d: -f8 /etc/shadow | tail -1)"; done
+
+= usermod -d and others #root
+useradd -m a; usermod -d rel a; echo $?; usermod -d '' a; echo $?; usermod -d a:b a; echo $?; usermod -d /a:b a; echo $?; usermod -d / a; echo $?
+usermod -m -d '' a; echo $?; usermod -d /home/a a; usermod -m -d rel a; echo $?; usermod -m -d /home a; echo $?; tail -1 /etc/passwd
+mkdir /srv/there; usermod -m -d /srv/there a; echo $?; tail -1 /etc/passwd; stat -c '%A %U %G %n' /home/* /srv/*; usermod -d /home/a a; usermod -m -d /srv/new/a a; echo $?
+tail -1 /etc/passwd; usermod -d /home/a a; usermod -m -d /srv/new2/ a; echo $?; tail -1 /etc/passwd; stat -c '%A %U %G %n' /home/* /srv/*
+usermod -p x:y a; echo $?; tail -1 /etc/shadow; usermod -p '' a; echo $?; tail -1 /etc/shadow; usermod -w x a; echo $?; usermod -v x a; echo $?; usermod -v 5-1 a; echo $?
+usermod -v 1-5 a; echo $?; usermod -V 1-5 a; echo $?; usermod -W 1-5 a; echo $?; usermod -S a; echo $?
+usermod -r -a -G wheel a 2>&1 | head -1; usermod -a -G wheel -r a 2>&1 | head -1; usermod -ra a 2>&1 | head -1; usermod -m -u 5 a 2>&1 | head -1; usermod -L -U a 2>&1 | head -1; usermod -p x -U a 2>&1 | head -1; usermod -o -a a 2>&1 | head -1
+echo | passwd -s mark; echo $?; echo | passwd -s; echo $?; printf '' | passwd -s mark; echo $?; printf 'a\nb\n' | passwd -s mark; echo $?; useradd --no-log-init x; echo $?
+useradd --no-log x2; echo $?
+groupadd -U nosuch g1; echo $?; groupadd -U mark,nosuch g2; echo $?; groupadd -U ,mark, g3; echo $?; groupadd g3; tail -n 3 /etc/group; groupmod -U ,mark g3; echo $?
+tail -n 1 /etc/group; groupmod -a -U mark,mark g3; echo $?; tail -n 1 /etc/group
+gpasswd -M mark,mark g3; echo $?; tail -n 1 /etc/group /etc/gshadow; gpasswd -A mark,mark g3; tail -n 1 /etc/gshadow; gpasswd -M ,mark, g3; echo $?
+tail -n 1 /etc/group; gpasswd -A ,mark, g3; echo $?; tail -n 1 /etc/gshadow; gpasswd -M a:b g3; echo $?; gpasswd -a a:b g3; echo $?
+groupadd g4; groupmod -p a:b g4; echo $?; tail -n 1 /etc/gshadow /etc/group; groupadd -p a:b g5; echo $?
+tail -n 2 /etc/gshadow /etc/group; groupadd g5; groupmod -n g6 -p a:b g4; echo $?
+groupadd g8; groupmod -n g7 -p x -g 5555 g8; groupmod -p y -g 5556 -U mark g7; useradd -d /home/n/ n; tail -n 1 /etc/passwd; ls -d /home/*
+
+= files after usermod -c x a #root
+useradd -m a; rm -f /etc/*-; usermod -c x a; echo $?; ls /etc | grep -e -
+
+= files after usermod -d /home/b a #root
+useradd -m a; rm -f /etc/*-; usermod -d /home/b a; echo $?; ls /etc | grep -e -
+
+= files after usermod -m -d /home/b a #root
+useradd -m a; rm -f /etc/*-; usermod -m -d /home/b a; echo $?; ls /etc | grep -e -
+
+= files after usermod -e 2027-01-01 a #root
+useradd -m a; rm -f /etc/*-; usermod -e 2027-01-01 a; echo $?; ls /etc | grep -e -
+
+= files after usermod -e '' a #root
+useradd -m a; rm -f /etc/*-; usermod -e '' a; echo $?; ls /etc | grep -e -
+
+= files after usermod -f 5 a #root
+useradd -m a; rm -f /etc/*-; usermod -f 5 a; echo $?; ls /etc | grep -e -
+
+= files after usermod -f -1 a #root
+useradd -m a; rm -f /etc/*-; usermod -f -1 a; echo $?; ls /etc | grep -e -
+
+= files after usermod -g users a #root
+useradd -m a; rm -f /etc/*-; usermod -g users a; echo $?; ls /etc | grep -e -
+
+= files after usermod -G wheel a #root
+useradd -m a; rm -f /etc/*-; usermod -G wheel a; echo $?; ls /etc | grep -e -
+
+= files after usermod -G '' a #root
+useradd -m a; rm -f /etc/*-; usermod -G '' a; echo $?; ls /etc | grep -e -
+
+= files after usermod -aG wheel a #root
+useradd -m a; rm -f /etc/*-; usermod -aG wheel a; echo $?; ls /etc | grep -e -
+
+= files after usermod -l b a #root
+useradd -m a; rm -f /etc/*-; usermod -l b a; echo $?; ls /etc | grep -e -
+
+= files after usermod -l a a #root
+useradd -m a; rm -f /etc/*-; usermod -l a a; echo $?; ls /etc | grep -e -
+
+= files after usermod -p x a #root
+useradd -m a; rm -f /etc/*-; usermod -p x a; echo $?; ls /etc | grep -e -
+
+= files after usermod -L a #root
+useradd -m a; rm -f /etc/*-; usermod -L a; echo $?; ls /etc | grep -e -
+
+= files after usermod -U a #root
+useradd -m a; rm -f /etc/*-; usermod -U a; echo $?; ls /etc | grep -e -
+
+= files after usermod -s /bin/sh a #root
+useradd -m a; rm -f /etc/*-; usermod -s /bin/sh a; echo $?; ls /etc | grep -e -
+
+= files after usermod -u 1500 a #root
+useradd -m a; rm -f /etc/*-; usermod -u 1500 a; echo $?; ls /etc | grep -e -
+
+= files after usermod -u 1001 a #root
+useradd -m a; rm -f /etc/*-; usermod -u 1001 a; echo $?; ls /etc | grep -e -
+
+= files after usermod -c x -G wheel a #root
+useradd -m a; rm -f /etc/*-; usermod -c x -G wheel a; echo $?; ls /etc | grep -e -
+
+= files after usermod -e 2027-01-01 -G wheel a #root
+useradd -m a; rm -f /etc/*-; usermod -e 2027-01-01 -G wheel a; echo $?; ls /etc | grep -e -
+
+= files after usermod -G a,wheel -l b a #root
+useradd -m a; rm -f /etc/*-; usermod -G a,wheel -l b a; echo $?; ls /etc | grep -e -
+
+= files after useradd b #root
+useradd -m a; rm -f /etc/*-; useradd b; echo $?; ls /etc | grep -e -
+
+= files after useradd -N b #root
+useradd -m a; rm -f /etc/*-; useradd -N b; echo $?; ls /etc | grep -e -
+
+= files after useradd -G wheel b #root
+useradd -m a; rm -f /etc/*-; useradd -G wheel b; echo $?; ls /etc | grep -e -
+
+= files after useradd -M -N -G wheel b #root
+useradd -m a; rm -f /etc/*-; useradd -M -N -G wheel b; echo $?; ls /etc | grep -e -
+
+= files after userdel a #root
+useradd -m a; rm -f /etc/*-; userdel a; echo $?; ls /etc | grep -e -
+
+= files after userdel -r a #root
+useradd -m a; rm -f /etc/*-; userdel -r a; echo $?; ls /etc | grep -e -
+
+= files after groupadd b #root
+useradd -m a; rm -f /etc/*-; groupadd b; echo $?; ls /etc | grep -e -
+
+= files after groupadd -U a b #root
+useradd -m a; rm -f /etc/*-; groupadd -U a b; echo $?; ls /etc | grep -e -
+
+= files after groupmod -g 1500 a #root
+useradd -m a; rm -f /etc/*-; groupmod -g 1500 a; echo $?; ls /etc | grep -e -
+
+= files after groupmod -g 1500 users #root
+useradd -m a; rm -f /etc/*-; groupmod -g 1500 users; echo $?; ls /etc | grep -e -
+
+= files after groupmod -n b a #root
+useradd -m a; rm -f /etc/*-; groupmod -n b a; echo $?; ls /etc | grep -e -
+
+= files after groupmod -U mark a #root
+useradd -m a; rm -f /etc/*-; groupmod -U mark a; echo $?; ls /etc | grep -e -
+
+= files after groupmod -p x a #root
+useradd -m a; rm -f /etc/*-; groupmod -p x a; echo $?; ls /etc | grep -e -
+
+= files after groupmod a #root
+useradd -m a; rm -f /etc/*-; groupmod a; echo $?; ls /etc | grep -e -
+
+= files after groupdel users #root
+useradd -m a; rm -f /etc/*-; groupdel users; echo $?; ls /etc | grep -e -
+
+= files after groupdel wheel #root
+useradd -m a; rm -f /etc/*-; groupdel wheel; echo $?; ls /etc | grep -e -
+
+= files after gpasswd -a a wheel #root
+useradd -m a; rm -f /etc/*-; gpasswd -a a wheel; echo $?; ls /etc | grep -e -
+
+= files after gpasswd -d mark wheel #root
+useradd -m a; rm -f /etc/*-; gpasswd -d mark wheel; echo $?; ls /etc | grep -e -
+
+= files after gpasswd -M a wheel #root
+useradd -m a; rm -f /etc/*-; gpasswd -M a wheel; echo $?; ls /etc | grep -e -
+
+= files after gpasswd -A a wheel #root
+useradd -m a; rm -f /etc/*-; gpasswd -A a wheel; echo $?; ls /etc | grep -e -
+
+= files after gpasswd -r wheel #root
+useradd -m a; rm -f /etc/*-; gpasswd -r wheel; echo $?; ls /etc | grep -e -
+
+= files after gpasswd -R wheel #root
+useradd -m a; rm -f /etc/*-; gpasswd -R wheel; echo $?; ls /etc | grep -e -
+
+= files after passwd -d a #root
+useradd -m a; rm -f /etc/*-; passwd -d a; echo $?; ls /etc | grep -e -
+
+= files after passwd -l a #root
+useradd -m a; rm -f /etc/*-; passwd -l a; echo $?; ls /etc | grep -e -
+
+= files after passwd -u a #root
+useradd -m a; rm -f /etc/*-; passwd -u a; echo $?; ls /etc | grep -e -
+
+= files after passwd -e a #root
+useradd -m a; rm -f /etc/*-; passwd -e a; echo $?; ls /etc | grep -e -
+
+= files after passwd -x 5 a #root
+useradd -m a; rm -f /etc/*-; passwd -x 5 a; echo $?; ls /etc | grep -e -
+
+= files after echo q | passwd -s a #root
+useradd -m a; rm -f /etc/*-; echo q | passwd -s a; echo $?; ls /etc | grep -e -
+
+= files after chage -d 0 a #root
+useradd -m a; rm -f /etc/*-; chage -d 0 a; echo $?; ls /etc | grep -e -
+
+= files after chage -M 5 a #root
+useradd -m a; rm -f /etc/*-; chage -M 5 a; echo $?; ls /etc | grep -e -
+
+= files after chage -E -1 a #root
+useradd -m a; rm -f /etc/*-; chage -E -1 a; echo $?; ls /etc | grep -e -
+
+= files after echo a:q | chpasswd #root
+useradd -m a; rm -f /etc/*-; echo a:q | chpasswd; echo $?; ls /etc | grep -e -
+
+= files after echo a:q | chpasswd -e #root
+useradd -m a; rm -f /etc/*-; echo a:q | chpasswd -e; echo $?; ls /etc | grep -e -
+
+= files after chsh -s /bin/sh a #root
+useradd -m a; rm -f /etc/*-; chsh -s /bin/sh a; echo $?; ls /etc | grep -e -
+
+= files after chfn -f A a #root
+useradd -m a; rm -f /etc/*-; chfn -f A a; echo $?; ls /etc | grep -e -
+
+= files after useradd -D -s /bin/sh #root
+useradd -m a; rm -f /etc/*-; useradd -D -s /bin/sh; echo $?; ls /etc | grep -e -
+
+= files after su a -c true #root
+useradd -m a; rm -f /etc/*-; su a -c true; echo $?; ls /etc | grep -e -
+
+= files after newgrp users -c true #root
+useradd -m a; rm -f /etc/*-; newgrp users -c true; echo $?; ls /etc | grep -e -
+
+= files after usermod -aG users,wheel mark #root
+useradd -m a; rm -f /etc/*-; usermod -aG users,wheel mark; echo $?; ls /etc | grep -e -
+
+= options useradd
+useradd -Z; echo "= $?"; useradd --nosuch; echo "= $?"; useradd --help; echo "= $?"; useradd --hel; echo "= $?"; useradd --help=1; echo "= $?"; useradd --; echo "= $?"
+useradd -h; echo "= $?"; useradd a b c; echo "= $?"; useradd ""; echo "= $?"; useradd nosuch; echo "= $?"
+
+= options usermod
+usermod -Z; echo "= $?"; usermod --nosuch; echo "= $?"; usermod --help; echo "= $?"; usermod --hel; echo "= $?"; usermod --help=1; echo "= $?"; usermod --; echo "= $?"
+usermod -h; echo "= $?"; usermod a b c; echo "= $?"; usermod ""; echo "= $?"; usermod nosuch; echo "= $?"
+
+= options userdel
+userdel -Z; echo "= $?"; userdel --nosuch; echo "= $?"; userdel --help; echo "= $?"; userdel --hel; echo "= $?"; userdel --help=1; echo "= $?"; userdel --; echo "= $?"
+userdel -h; echo "= $?"; userdel a b c; echo "= $?"; userdel ""; echo "= $?"; userdel nosuch; echo "= $?"
+
+= options groupadd
+groupadd -Z; echo "= $?"; groupadd --nosuch; echo "= $?"; groupadd --help; echo "= $?"; groupadd --hel; echo "= $?"; groupadd --help=1; echo "= $?"; groupadd --; echo "= $?"
+groupadd -h; echo "= $?"; groupadd a b c; echo "= $?"; groupadd ""; echo "= $?"; groupadd nosuch; echo "= $?"
+
+= options groupmod
+groupmod -Z; echo "= $?"; groupmod --nosuch; echo "= $?"; groupmod --help; echo "= $?"; groupmod --hel; echo "= $?"; groupmod --help=1; echo "= $?"; groupmod --; echo "= $?"
+groupmod -h; echo "= $?"; groupmod a b c; echo "= $?"; groupmod ""; echo "= $?"; groupmod nosuch; echo "= $?"
+
+= options groupdel
+groupdel -Z; echo "= $?"; groupdel --nosuch; echo "= $?"; groupdel --help; echo "= $?"; groupdel --hel; echo "= $?"; groupdel --help=1; echo "= $?"; groupdel --; echo "= $?"
+groupdel -h; echo "= $?"; groupdel a b c; echo "= $?"; groupdel ""; echo "= $?"; groupdel nosuch; echo "= $?"
+
+= options gpasswd
+gpasswd -Z; echo "= $?"; gpasswd --nosuch; echo "= $?"; gpasswd --help; echo "= $?"; gpasswd --hel; echo "= $?"; gpasswd --help=1; echo "= $?"; gpasswd --; echo "= $?"
+gpasswd -h; echo "= $?"; gpasswd a b c; echo "= $?"; gpasswd ""; echo "= $?"; gpasswd nosuch; echo "= $?"
+
+= options passwd
+passwd -Z; echo "= $?"; passwd --nosuch; echo "= $?"; passwd --help; echo "= $?"; passwd --hel; echo "= $?"; passwd --help=1; echo "= $?"
+passwd -h; echo "= $?"; passwd a b c; echo "= $?"; passwd ""; echo "= $?"; passwd nosuch; echo "= $?"
+
+= options chage
+chage -Z; echo "= $?"; chage --nosuch; echo "= $?"; chage --help; echo "= $?"; chage --hel; echo "= $?"; chage --help=1; echo "= $?"; chage --; echo "= $?"
+chage -h; echo "= $?"; chage a b c; echo "= $?"; chage ""; echo "= $?"; chage nosuch; echo "= $?"
+
+= options chpasswd
+chpasswd -Z; echo "= $?"; chpasswd --nosuch; echo "= $?"; chpasswd x </dev/null; echo "= $?"; chpasswd -c; echo "= $?"; chpasswd -h; echo "= $?"; chpasswd --help; echo "= $?"; chpasswd --hel; echo "= $?"; chpasswd --help=1; echo "= $?"
+
+= options su
+su -Z; echo "= $?"; su --nosuch; echo "= $?"; su --help; echo "= $?"; su --hel; echo "= $?"; su --help=1; echo "= $?"
+su -h; echo "= $?"; su a b c; echo "= $?"; su ""; echo "= $?"; su nosuch; echo "= $?"
+
+= options newgrp
+newgrp -Z; echo "= $?"; newgrp --nosuch; echo "= $?"; newgrp --help; echo "= $?"; newgrp --hel; echo "= $?"; newgrp --help=1; echo "= $?"
+newgrp -h; echo "= $?"; newgrp a b c; echo "= $?"; newgrp ""; echo "= $?"; newgrp nosuch; echo "= $?"
+
+= options chsh
+chsh -Z; echo "= $?"; chsh --nosuch; echo "= $?"; chsh --help; echo "= $?"; chsh --hel; echo "= $?"; chsh --help=1; echo "= $?"
+chsh -h; echo "= $?"; chsh a b c; echo "= $?"; chsh ""; echo "= $?"; chsh nosuch; echo "= $?"
+
+= options chfn
+chfn -Z; echo "= $?"; chfn --nosuch; echo "= $?"; chfn --help; echo "= $?"; chfn --hel; echo "= $?"; chfn --help=1; echo "= $?"
+chfn -h; echo "= $?"; chfn a b c; echo "= $?"; chfn ""; echo "= $?"; chfn nosuch; echo "= $?"
+
+= options id
+id -Z; echo "= $?"; id --nosuch; echo "= $?"; id --help; echo "= $?"; id --hel; echo "= $?"; id --help=1; echo "= $?"; id --; echo "= $?"
+id -h; echo "= $?"; id a b c; echo "= $?"; id ""; echo "= $?"; id nosuch; echo "= $?"
+
+= options groups
+groups -Z; echo "= $?"; groups --nosuch; echo "= $?"; groups --help; echo "= $?"; groups --hel; echo "= $?"; groups --help=1; echo "= $?"; groups --; echo "= $?"
+groups -h; echo "= $?"; groups a b c; echo "= $?"; groups ""; echo "= $?"; groups nosuch; echo "= $?"
+
+= options whoami
+whoami -Z; echo "= $?"; whoami --nosuch; echo "= $?"; whoami --help; echo "= $?"; whoami --hel; echo "= $?"; whoami --help=1; echo "= $?"; whoami --; echo "= $?"
+whoami -h; echo "= $?"; whoami a b c; echo "= $?"; whoami ""; echo "= $?"; whoami nosuch; echo "= $?"
+
+= options getent
+getent -Z; echo "= $?"; getent --nosuch; echo "= $?"; getent --help; echo "= $?"; getent --hel; echo "= $?"; getent --help=1; echo "= $?"; getent --; echo "= $?"
+getent -h; echo "= $?"; getent a b c; echo "= $?"; getent ""; echo "= $?"; getent nosuch; echo "= $?"
+
+= options nologin
+nologin -Z; echo "= $?"; nologin --nosuch; echo "= $?"; nologin --help; echo "= $?"; nologin --hel; echo "= $?"; nologin --help=1; echo "= $?"; nologin --; echo "= $?"
+nologin -h; echo "= $?"; nologin a b c; echo "= $?"; nologin ""; echo "= $?"; nologin nosuch; echo "= $?"
+
+= options visudo
+visudo -Z; echo "= $?"; visudo --nosuch; echo "= $?"; visudo --help; echo "= $?"; visudo --hel; echo "= $?"; visudo --help=1; echo "= $?"
+:
+
+= options useradd #root
+useradd -Z; echo "= $?"; useradd --nosuch; echo "= $?"; useradd --help; echo "= $?"; useradd --hel; echo "= $?"; useradd --help=1; echo "= $?"; useradd --; echo "= $?"
+useradd -h; echo "= $?"; useradd a b c; echo "= $?"; useradd ""; echo "= $?"; useradd nosuch; echo "= $?"
+
+= options usermod #root
+usermod -Z; echo "= $?"; usermod --nosuch; echo "= $?"; usermod --help; echo "= $?"; usermod --hel; echo "= $?"; usermod --help=1; echo "= $?"; usermod --; echo "= $?"
+usermod -h; echo "= $?"; usermod a b c; echo "= $?"; usermod ""; echo "= $?"; usermod nosuch; echo "= $?"
+
+= options userdel #root
+userdel -Z; echo "= $?"; userdel --nosuch; echo "= $?"; userdel --help; echo "= $?"; userdel --hel; echo "= $?"; userdel --help=1; echo "= $?"; userdel --; echo "= $?"
+userdel -h; echo "= $?"; userdel a b c; echo "= $?"; userdel ""; echo "= $?"; userdel nosuch; echo "= $?"
+
+= options groupadd #root
+groupadd -Z; echo "= $?"; groupadd --nosuch; echo "= $?"; groupadd --help; echo "= $?"; groupadd --hel; echo "= $?"; groupadd --help=1; echo "= $?"; groupadd --; echo "= $?"
+groupadd -h; echo "= $?"; groupadd a b c; echo "= $?"; groupadd ""; echo "= $?"; groupadd nosuch; echo "= $?"
+
+= options groupmod #root
+groupmod -Z; echo "= $?"; groupmod --nosuch; echo "= $?"; groupmod --help; echo "= $?"; groupmod --hel; echo "= $?"; groupmod --help=1; echo "= $?"; groupmod --; echo "= $?"
+groupmod -h; echo "= $?"; groupmod a b c; echo "= $?"; groupmod ""; echo "= $?"; groupmod nosuch; echo "= $?"
+
+= options groupdel #root
+groupdel -Z; echo "= $?"; groupdel --nosuch; echo "= $?"; groupdel --help; echo "= $?"; groupdel --hel; echo "= $?"; groupdel --help=1; echo "= $?"; groupdel --; echo "= $?"
+groupdel -h; echo "= $?"; groupdel a b c; echo "= $?"; groupdel ""; echo "= $?"; groupdel nosuch; echo "= $?"
+
+= options gpasswd #root
+gpasswd -Z; echo "= $?"; gpasswd --nosuch; echo "= $?"; gpasswd --help; echo "= $?"; gpasswd --hel; echo "= $?"; gpasswd --help=1; echo "= $?"; gpasswd --; echo "= $?"
+gpasswd -h; echo "= $?"; gpasswd a b c; echo "= $?"; gpasswd ""; echo "= $?"; gpasswd nosuch; echo "= $?"
+
+= options passwd #root
+passwd -Z; echo "= $?"; passwd --nosuch; echo "= $?"; passwd --help; echo "= $?"; passwd --hel; echo "= $?"; passwd --help=1; echo "= $?"
+passwd -h; echo "= $?"; passwd a b c; echo "= $?"; passwd ""; echo "= $?"; passwd nosuch; echo "= $?"
+
+= options chage #root
+chage -Z; echo "= $?"; chage --nosuch; echo "= $?"; chage --help; echo "= $?"; chage --hel; echo "= $?"; chage --help=1; echo "= $?"; chage --; echo "= $?"
+chage -h; echo "= $?"; chage a b c; echo "= $?"; chage ""; echo "= $?"; chage nosuch; echo "= $?"
+
+= options chpasswd #root
+chpasswd -Z; echo "= $?"; chpasswd --nosuch; echo "= $?"; chpasswd x </dev/null; echo "= $?"; chpasswd -c; echo "= $?"; chpasswd -h; echo "= $?"; chpasswd --help; echo "= $?"; chpasswd --hel; echo "= $?"; chpasswd --help=1; echo "= $?"
+
+= options su #root
+su -Z; echo "= $?"; su --nosuch; echo "= $?"; su --help; echo "= $?"; su --hel; echo "= $?"; su --help=1; echo "= $?"
+su -h; echo "= $?"; su a b c; echo "= $?"; su ""; echo "= $?"; su nosuch; echo "= $?"
+
+= options newgrp #root
+newgrp -Z; echo "= $?"; newgrp --nosuch; echo "= $?"; newgrp --help; echo "= $?"; newgrp --hel; echo "= $?"; newgrp --help=1; echo "= $?"
+newgrp -h; echo "= $?"; newgrp a b c; echo "= $?"; newgrp ""; echo "= $?"; newgrp nosuch; echo "= $?"
+
+= options chsh #root
+chsh -Z; echo "= $?"; chsh --nosuch; echo "= $?"; chsh --help; echo "= $?"; chsh --hel; echo "= $?"; chsh --help=1; echo "= $?"
+chsh -h; echo "= $?"; chsh a b c; echo "= $?"; chsh ""; echo "= $?"; chsh nosuch; echo "= $?"
+
+= options chfn #root
+chfn -Z; echo "= $?"; chfn --nosuch; echo "= $?"; chfn --help; echo "= $?"; chfn --hel; echo "= $?"; chfn --help=1; echo "= $?"
+chfn -h; echo "= $?"; chfn a b c; echo "= $?"; chfn ""; echo "= $?"; chfn nosuch; echo "= $?"
+
+= options id #root
+id -Z; echo "= $?"; id --nosuch; echo "= $?"; id --help; echo "= $?"; id --hel; echo "= $?"; id --help=1; echo "= $?"; id --; echo "= $?"
+id -h; echo "= $?"; id a b c; echo "= $?"; id ""; echo "= $?"; id nosuch; echo "= $?"
+
+= options groups #root
+groups -Z; echo "= $?"; groups --nosuch; echo "= $?"; groups --help; echo "= $?"; groups --hel; echo "= $?"; groups --help=1; echo "= $?"; groups --; echo "= $?"
+groups -h; echo "= $?"; groups a b c; echo "= $?"; groups ""; echo "= $?"; groups nosuch; echo "= $?"
+
+= options whoami #root
+whoami -Z; echo "= $?"; whoami --nosuch; echo "= $?"; whoami --help; echo "= $?"; whoami --hel; echo "= $?"; whoami --help=1; echo "= $?"; whoami --; echo "= $?"
+whoami -h; echo "= $?"; whoami a b c; echo "= $?"; whoami ""; echo "= $?"; whoami nosuch; echo "= $?"
+
+= options getent #root
+getent -Z; echo "= $?"; getent --nosuch; echo "= $?"; getent --help; echo "= $?"; getent --hel; echo "= $?"; getent --help=1; echo "= $?"; getent --; echo "= $?"
+getent -h; echo "= $?"; getent a b c; echo "= $?"; getent ""; echo "= $?"; getent nosuch; echo "= $?"
+
+= options nologin #root
+nologin -Z; echo "= $?"; nologin --nosuch; echo "= $?"; nologin --help; echo "= $?"; nologin --hel; echo "= $?"; nologin --help=1; echo "= $?"; nologin --; echo "= $?"
+nologin -h; echo "= $?"; nologin a b c; echo "= $?"; nologin ""; echo "= $?"; nologin nosuch; echo "= $?"
+
+= options visudo #root
+visudo -Z; echo "= $?"; visudo --nosuch; echo "= $?"; visudo --help; echo "= $?"; visudo --hel; echo "= $?"; visudo --help=1; echo "= $?"
+:
+
+= errors in a login shell #root
+useradd -m al; su - al
+nosuch; cd /nosuch; echo $0; cat <; [ 1 -eq x ]; ./x; /tmp; echo ${x?}
+kill 99999; bash -c nosuch; nosuch | cat; (nosuch); exit x
+exit
+su al
+nosuch; cd /nosuch; exit 1 2; echo no
+exit
+su - al -c 'nosuch; cd /x; echo $0'
+su -l -s /bin/sh al
+nosuch; echo $0; cd /x; [ 1 -eq x ]; cat <
+logout
+
+= sudo -i errors
+sudo -i
+nosuch; cd /nosuch; fg; echo $((1/0)); shift 5; exit 300
+echo $?; sudo -i nosuch; echo $?; sudo -s nosuch; echo $?; sudo -i 'cd /x'; sudo sh -c nosuch; sudo bash -lc 'nosuch; echo $0'
+bash -l
+nosuch; echo $0; logout
+bash
+nosuch; logout; echo $?; exit
+exec -l bash
+nosuch; echo $0
+
+= login shell and files
+echo 'echo rc' >> ~/.bashrc; echo 'echo profile' > ~/.profile; sudo su - mark
+exit
+su mark -c 'echo x'; bash -c 'echo y'; bash -lc 'echo z'; sudo -iu mark echo hi; echo 'echo bp; . ~/.bashrc' > ~/.bash_profile; sudo -iu mark
+exit
+echo 'echo bye' > ~/.bash_logout; sudo -iu mark
+logout
+sudo -iu mark
+exit 3
+echo $?; umask; sudo -iu mark
+umask; echo $-; alias; exit
+
+= exit with odd words
+bash
+exit 1 2
+echo $?
+exit x
+echo $?
+(exit x); echo $?
+exit -- 7
+echo $?
+bash
+exit ""
+echo $?
+exit -1
+echo $?
+exec -l bash
+echo $0; nosuch
+
+= break with odd words
+for i in 1; do break x; echo no; done; echo same line
+echo $?
+for i in 1 2; do continue 0; echo no; done; echo same line
+echo $?
+f() { exit 1 2; echo in; }; f; echo out
+echo $?
+
+= three times nothing #root
+useradd -m al
+passwd al
+
+
+
+
+
+
+echo $?
+passwd -S al
+
+= piped passwords #root
+useradd al
+echo | passwd -s al
+echo $?
+echo al: | chpasswd
+echo $?
+printf 'al:x\nmark:\nroot:y\n' | chpasswd
+echo $?
+passwd -S al; passwd -S mark; passwd -S root
+
+= passwords that are too long #root
+useradd -m al
+printf 'al:%0511d\n' 1 | chpasswd
+echo $?; passwd -S al
+printf 'al:%0512d\n' 1 | chpasswd
+echo $?
+printf '%0512d\n' 1 | passwd -s al
+echo $?
+printf 'al:%0513d\n' 1 | chpasswd
+echo $?
+printf '%0600d\n' 1 | passwd -s al
+echo $?
+
+= ^C and those that go on asking #root
+useradd -m al
+bash -c 'passwd al; echo "then $?"'
+half
+^C
+one
+^C
+pw1
+pw1
+echo $?
+sudo passwd al
+^C
+pw3
+pw3
+echo $?
+su al
+passwd
+^C
+pw3
+new1
+^C
+new1
+new1
+echo $?
+exit
+id -un
+
+= ^C and those that don't #root
+useradd -m al; echo al:pw | chpasswd
+bash -c 'gpasswd users; echo "then $?"'
+^C
+echo $?
+su al
+bash -c 'su mark; echo "then $?"'
+^C
+echo $?
+bash -c 'sudo id; echo "then $?"'
+^C
+echo $?
+bash -c 'newgrp wheel; echo "then $?"'
+echo $?
+sg users id
+exit
+bash -c 'chsh al; echo "then $?"'
+^C
+echo $?
+bash -c 'chfn al; echo "then $?"'
+^C
+echo $?
+bash -c 'chage al; echo "then $?"'
+^C
+echo $?
