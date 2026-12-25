@@ -81,7 +81,7 @@ From a screenshot:
 From a demo:
 
 - P vs NP: the tree is a search the solver made, and the light goes through it in the order it went (`dust/search.js`). Point at a branch and it says what was tried there and what came of it; a click stops the light there, and the slider in the demo walks it on
-- n-body: the galaxy turns into its bodies (`dust/gravity.js`). Take the heavy one above them and throw it in, and its path is drawn, or that of any you click. Each stage of the prototype has a shape with its own numbers
+- n-body: the galaxy turns into its bodies (`dust/gravity.js`). Take the heavy one above them and throw it in, and its path is drawn, or that of any you click. Each stage of the project has a shape with its own numbers, and the demo's buttons bring them up
 - Shannon: every letter goes down the funnel and shrinks from the 8 bits it is stored in to the bits it cost, so the funnel ends as narrow as the text you typed got. Point at a letter, there or on the page, and you see what it cost (`dust/letters.js`)
 - tiny-lm: the demo's text, with the model's three blocks over the letter it is reading, and on top the one it expects next. The dust comes from the letters each block looks at, by its real weights. A number in the table lifts the letters by what that probe says of them (the same file)
 - anti-fingerprinting: two ridges for each of your browser's answers, with breaks that come from it. An answer that everyone gives closes its two (`dust/print.js`)

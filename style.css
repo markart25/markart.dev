@@ -679,7 +679,7 @@ html:not(.desk) .glare-hud { min-height: calc(2lh + 0.6rem); white-space: normal
   .pb-table:not(.sc-table) td { border-top: 0; padding-top: 0.15rem; }
   .pb-table thead th:not(:first-child) { white-space: normal; vertical-align: bottom; }
   .pb-table :is(th, td):not(:last-child) { padding-right: 0.6rem; }
-  .probe-layers { gap: 0.35rem; } .probe-layers .demo-btn { padding-inline: 0.4rem; } /* the four on one line */
+  :is(.probe-layers, .nb-stages) { gap: 0.35rem; } .probe-layers .demo-btn { padding-inline: 0.4rem; } /* the four on one line */
 }
 .pb-table td, .demo-stats b, .demo-bar > span:last-child, .demo-field output { font-variant-numeric: tabular-nums; }
 .pb-u { color: var(--muted-soft); font-size: 0.8125rem; }

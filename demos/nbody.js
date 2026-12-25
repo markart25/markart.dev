@@ -1,9 +1,10 @@
-// demos/nbody.js — the brute-force simulation from the write-up, running live.
+// demos/nbody.js — the five stages of the write-up, running live.
 //
-// A straight port of stage 5 of the Python prototype: same constants, same
-// leapfrog (kick-drift-kick) step, same N x N force loop with softening.
-// Nothing here is recorded: the timings are measured in the visitor's
-// browser while they watch.
+// A straight port of the Python project. Stage 5 has the same constants, the same
+// leapfrog (kick-drift-kick) step and the same N x N force loop with softening,
+// and what the project's viewer adds to it. Stages 1 to 4, which have no physics
+// yet, are at the end. Nothing here is recorded: the timings are measured in the
+// visitor's browser while they watch.
 
 (() => {
   const host = document.getElementById('nbody-demo');
@@ -20,6 +21,7 @@
   const sPairs = $('pairs'), sMs = $('ms'), sFps = $('fps'), sOff = $('off');
   const btnBall = $('ball'), btnTest = $('test'), checks = $('checks'), testNote = $('test-note');
   const btnBench = $('bench'), bars = $('bars'), benchNote = $('bench-note');
+  let early = null; // the stage that is on, if it is one of the first four: see drift
 
   let n, px, py, pz, vx, vy, vz, ax, ay, az, mass, age = 0, e0 = 0, base = 1; // steps since the start, the energy there was then, and what its error is measured against
   let ball = null, who = -1, trail = [], gone = 0, cam = [0, 0, 0]; // see throwIn
@@ -188,6 +190,7 @@
   // ball, the path and the gravity lines. The galaxy stays until this has been scrolled to and is running.
   const HERE = '/research/nbody/', SCALE = 0.039, AWAY = 900, EACH = 24; // EACH: beads to a gravity line
   const big = () => window.Dust?.ok && document.documentElement.classList.contains('desk');
+  const toDust = () => { if (big() && reached) Dust.show(early?.shape || HERE); }; // the dust shows the stage that is on
   const ring = new Float64Array(680);
   let reached = false, dusted = null; // what the dust was last made from: { of: the masses, mass, path, lines, X, Y, Z }
   function dust(found) {
@@ -232,7 +235,7 @@
     }
   }
   const signal = window.Desk?.page?.signal;
-  signal?.addEventListener('abort', () => { tellOver(-1); if (dustEl) dustEl.style.cursor = ''; if (dusted) window.Dust.remake(HERE, { masses: null }); });
+  signal?.addEventListener('abort', () => { tellOver(-1); if (dustEl) dustEl.style.cursor = ''; if (window.Dust) delete Dust.lone; if (dusted) window.Dust.remake(HERE, { masses: null }); });
 
   /* ------------------------------------------------------------------
      Pointing in the dust: at a body for its mass and speed, and a click draws its path. The ball can be taken and
@@ -308,7 +311,7 @@
   hear('pointerdown', (e) => {
     pressed = [e.clientX, e.clientY];
     if (e.button || !e.isPrimary || benching) return;
-    if (e.target === canvas && !test) take(e, inPicture(e));
+    if (e.target === canvas && !test && !early) take(e, inPicture(e));
     else if (bare(e) && big() && bodyAt(e.clientX, e.clientY) === n) { dusted.letGo(); take(e, spot(n).map((c, i) => c + (ball ? 0 : cam[i])), !!ball); } // it isn't the dust that is dragged
   });
   hear('pointerup', (e) => { if (aim?.id === e.pointerId) letFly(); });
@@ -321,6 +324,7 @@
     follow(i === who ? -1 : i);
     if (!going() && !benching) draw();
   });
+  hear('click', (e) => { if (early?.many === 1) { const [x, y] = inPicture(e); putDot(x, y); } }, canvas);
   hear('mousedown', (e) => e.preventDefault(), canvas); // or it would select the text it is dragged over
   canvas.style.touchAction = 'pan-y'; // a finger can throw as well, up and down it scrolls
   canvas.style.cursor = 'crosshair';
@@ -351,6 +355,7 @@
     return found;
   }
   function draw() {
+    if (early) { drawEarly(); return; }
     if (aim) aim.to = !aim.far ? aim.from : (aim.on === canvas ? inPicture(aim.e) : onDust(aim.e.clientX, aim.e.clientY, aim.from)) || aim.to;
     const found = lines && !test ? hardest() : [];
     dust(found);
@@ -397,7 +402,7 @@
   let lines = false, due = 0, was = 0; // due: steps the clock says it is time for
   let running = false, onScreen = true, raf = 0, spent = 0, steps = 0, frames = 0, told = 0, benching = false;
   // only burn CPU while the canvas is on screen and the tab is in front
-  const going = () => running && onScreen && !document.hidden && !benching;
+  const going = () => running && onScreen && !document.hidden && !benching && (!early || early.goes);
   const wake = () => { if (going() && !raf) { told = 0; raf = requestAnimationFrame(frame); } };
   function frame(t) {
     raf = 0;
@@ -407,6 +412,7 @@
     if (due < 0.95) { raf = requestAnimationFrame(frame); return; }
     const ticks = test ? Math.max(1, Math.floor(due)) : 1; // the test catches up on a slow screen: its answer is waited for
     due -= ticks;
+    if (early) { drift(); draw(); frames++; pace(t); raf = requestAnimationFrame(frame); return; }
     if (!age && !test) { e0 = energy(); base = Math.abs(e0); }
     const t0 = performance.now();
     if (test) orbit(A_FRAME * ticks); else { step(); age++; goAlong(); }
@@ -463,11 +469,11 @@
   {
     const n = Number(window.Share?.get('bodies'));
     if (n >= Number(slider.min) && n <= Number(slider.max)) slider.value = n;
-    window.Share?.button(btnBench.parentElement, () => ({ bodies: slider.value, lines: lines ? 'on' : '', test: test ? 'on' : '' }), '#nbody-demo');
+    window.Share?.button(btnBench.parentElement, () => (early ? { stage: early.stage } : { bodies: slider.value, lines: lines ? 'on' : '', test: test ? 'on' : '' }), '#nbody-demo');
     showLines(window.Share?.get('lines') === 'on');
   }
   btnRun.addEventListener('click', () => setRunning(!running));
-  btnReset.addEventListener('click', () => reset());
+  btnReset.addEventListener('click', () => { if (early) setStage(early.stage); else reset(); });
   btnTest.addEventListener('click', () => showTest(!test));
   btnBall.addEventListener('click', drop);
   btnLines.addEventListener('click', () => { showLines(!lines); draw(); });
@@ -478,7 +484,8 @@
     benching = true;
     const focused = document.activeElement; // switching a button off takes the focus from it
     // a new start in the middle would be overwritten when the bodies are put back
-    btnBench.disabled = slider.disabled = btnReset.disabled = btnTest.disabled = btnBall.disabled = true;
+    const off = (on) => { for (const b of [btnBench, slider, btnReset, btnTest, btnBall, ...stages]) b.disabled = on; };
+    off(true);
     const keep = state();
     const sizes = [100, 200, 400, 800, 1600];
     const results = [];
@@ -505,7 +512,7 @@
     const ratio = last.t / first.t;
     benchNote.textContent = `${fmt(last.size / first.size)}× the bodies took ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× as long in this browser. n² predicts ${fmt((last.size / first.size) ** 2)}×. Each size was run for about a tenth of a second and averaged.`;
     benching = false;
-    btnBench.disabled = slider.disabled = btnReset.disabled = btnTest.disabled = btnBall.disabled = false;
+    off(false);
     if (focused === btnBench && document.activeElement === document.body) btnBench.focus({ preventScroll: true });
     wake();
   });
@@ -525,7 +532,7 @@
   new IntersectionObserver((seen) => {
     const en = seen.at(-1); // the newest: a busy page can get two at once
     onScreen = en.isIntersecting;
-    if (en.intersectionRatio > 0.4) reached = true;
+    if (en.intersectionRatio > 0.4 && !reached) { reached = true; toDust(); }
     if (!onScreen && running && !benching && test && age < test.steps) orbit(test.steps - age); // scrolled on to read the answer
     wake();
   }, { threshold: [0.05, 0.4] }).observe(canvas);
@@ -535,8 +542,89 @@
   new ResizeObserver(fit).observe(canvas);
   addEventListener('resize', fit, { signal });
 
+  /* ------------------------------------------------------------------
+     Stages 1 to 4: dots that know nothing of each other. The numbers are those of the project's own files, one for
+     each stage. Where the first two put their dot is said twice, in the world and in their window's pixels: to get
+     from the one to the other is what the first stage is about
+     ------------------------------------------------------------------ */
+  const DOT = [2, 3], MANY = 10000, WINDOW = [800, 600], PER_UNIT = WINDOW[0] / VIEW; // DOT: not in the middle, where a wrong mapping wouldn't show
+  const EARLY = [
+    { many: 1, shape: 'one-static', is: 'one dot that stays where it is', note: 'The middle of the picture is (0, 0), and up is positive. Click to put the dot somewhere else.' },
+    { many: 1, shape: 'one-moving', goes: true, is: 'one moving dot', note: 'Its velocity is (1, 0.5): every second it goes one unit to the right and half a unit up. Click to put it somewhere else.' },
+    { many: MANY, shape: 'n-static', is: '10,000 dots that stay where they are', note: 'Drawn one dot at a time, as in the project.' },
+    { many: MANY, shape: 'n-moving', goes: true, is: '10,000 moving dots', note: 'One line moves all of them, and it takes next to no time. Drawing them one at a time is most of the work.' },
+  ];
+  const stages = [...host.querySelectorAll('[data-stage]')], figures = $('early'), stageNote = $('stage-note'), gravity = host.querySelectorAll('[data-gravity]');
+  function drift() { // pos += vel * dt, with dt = 1/60 and no forces
+    const { p, v, many } = early;
+    for (let i = 0; i < p.length; i++) p[i] += v[i] / 60;
+    if (many === 1 && (Math.abs(p[0]) > VIEW / 2 + 1 || Math.abs(p[1]) > VIEW * 0.3 + 1)) putDot(...early.from); // out of the picture: again
+  }
+  function putDot(x, y) {
+    early.p.set([x, y]);
+    early.from = [x, y];
+    figure();
+    draw();
+  }
+  function drawEarly() {
+    const { p, many } = early, s = W / VIEW, X = W / 2, Y = H / 2;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    if (many === 1) { ctx.fillStyle = '#3a3a3a'; ctx.fillRect(0, Math.round(Y), W, 1); ctx.fillRect(Math.round(X), 0, 1, H); }
+    ctx.fillStyle = '#fff';
+    if (many === 1) { ctx.beginPath(); ctx.arc(X + p[0] * s, Y - p[1] * s, 4, 0, 7); ctx.fill(); return; }
+    for (let i = 0; i < p.length; i += 2) {
+      const x = X + p[i] * s, y = Y - p[i + 1] * s;
+      if (x >= 0 && y >= 0 && x < W && y < H) ctx.fillRect(x - 1, y - 1, 2, 2);
+    }
+  }
+  function took(what) { // in ms, on average: a browser's clock is too coarse to time it once
+    for (let i = 0; i < 9; i++) what(); // the first ones are slower
+    let k = 0, t = 0;
+    for (const t0 = performance.now(); t < 12 && k < 2000; k++) { what(); t = performance.now() - t0; }
+    return t / k;
+  }
+  function figure(rate) { // what there is to say in numbers about the stage that is on
+    const { p, many, goes, cost } = early, num = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(goes || v % 1 ? 1 : 0).replace('-', '−');
+    const list = many === 1
+      ? [[`${num(p[0])}, ${num(p[1])}`, 'where it is'], [`${Math.trunc(WINDOW[0] / 2 + p[0] * PER_UNIT)}, ${Math.trunc(WINDOW[1] / 2 - p[1] * PER_UNIT)}`, `that in pixels, in the project’s ${WINDOW.join(' × ')} window`]]
+      : [[fmt(many), 'dots in one array'], ...(goes ? [[ms(cost[0]), 'to move them']] : []), [ms(cost[1]), 'to draw them'], ...(goes ? [[rate || '–', 'steps per second, 60 at most']] : [])];
+    if (figures.children.length !== list.length) figures.replaceChildren(...list.map(() => { const li = document.createElement('li'); li.append(document.createElement('b'), document.createElement('span')); return li; }));
+    list.forEach((texts, i) => texts.forEach((text, k) => { const el = figures.children[i].children[k]; if (el.textContent !== String(text)) el.textContent = text; }));
+  }
+  function pace(t) { // four times a second, or for one dot whenever it has moved on by a tenth
+    if (early.many === 1) figure();
+    if (!told) { told = t; frames = 0; } else if (t - told > 250) {
+      if (early.many > 1) figure(Math.min(60, Math.round(frames * 1000 / (t - told))));
+      told = t; frames = 0;
+    }
+  }
+  function setStage(k) { // 5, or anything that is none of them, is gravity
+    if (test) showTest(false);
+    aim = null;
+    tellOver(-1);
+    const { many, ...of } = EARLY[k - 1] || {}, some = (r) => Float64Array.from({ length: many * 2 }, () => rnd(-r, r)); // x and y: the third one isn't drawn
+    early = many ? { stage: k, many, ...of, from: DOT, p: many === 1 ? Float64Array.from(DOT) : some(20), v: many === 1 ? [1, 0.5] : some(1) } : null;
+    if (early?.many > 1) { const { p } = early; early.p = p.slice(); early.cost = [took(drift), took(drawEarly)]; early.p = p; } // timed on a copy: that moved them
+    for (const b of stages) b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === (early ? k : 5)));
+    for (const el of gravity) el.hidden = !!early;
+    btnRun.parentElement.hidden = !!early && !early.goes; // nothing to stop, or to start again
+    figures.hidden = stageNote.hidden = !early;
+    canvas.style.cursor = many > 1 ? '' : 'crosshair';
+    canvas.setAttribute('aria-label', early ? `Stage ${k}: ${early.is}` : HEARD);
+    if (early) { stageNote.textContent = early.note; figures.replaceChildren(); figure(); }
+    due = told = 0;
+    draw();
+    toDust();
+    wake();
+  }
+  const HEARD = canvas.getAttribute('aria-label');
+  if (window.Dust) Dust.lone = (shape) => (early?.many === 1 && early.shape === shape ? [...early.p, ...early.from] : null); // for dust/gravity.js
+  hear('click', (e) => { const to = e.target.closest?.('[data-stage]'); if (to && !benching) setStage(Number(to.dataset.stage)); }, host.closest('article')); // the buttons, and the stages' names in the text
+
   size();
   setRunning(!reduce.matches);
   reset();
   if (window.Share?.get('test') === 'on') showTest(true);
+  if (EARLY[window.Share?.get('stage') - 1]) setStage(Number(Share.get('stage')));
 })();

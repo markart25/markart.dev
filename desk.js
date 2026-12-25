@@ -52,7 +52,7 @@
   ];
   const RESEARCH = [
     ['/research/shannon-entropy/', 'How compressible is English?', 'information theory'],
-    ['/research/nbody/', 'n-body simulation', 'physics · Rust'],
+    ['/research/nbody/', 'n-body simulation', 'physics · Python'],
     ['/research/anti-fingerprinting/', 'Anti-fingerprinting browser', 'browser privacy'],
     ['/research/tiny-lm/', 'What do tiny language models actually learn?', 'interpretability'],
     ['/research/scaling-laws/', 'Scaling laws on a laptop', 'AI · compression'],
@@ -990,7 +990,7 @@
     tennis: 'csv table rust open source pull request',
     'unixporn-dots': 'hyprland rice open source pull request',
     'How compressible is English?': 'compression shannon entropy neural network python',
-    'n-body simulation': 'nbody gravity stars galaxy',
+    'n-body simulation': 'nbody gravity stars galaxy python numpy pygame',
     'Anti-fingerprinting browser': 'firefox tracking',
     'What do tiny language models actually learn?': 'lm lms llm transformer neural network ai machine learning ml',
     'Scaling laws on a laptop': 'language model neural network',

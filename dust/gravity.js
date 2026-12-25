@@ -1,5 +1,5 @@
 // dust/gravity.js — the galaxy of /research/nbody/ and what it turns into there: the demo's own bodies
-// (demos/nbody.js). Then the five stages the prototype was built in, with the numbers of its own files, and the
+// (demos/nbody.js). Then the five stages the project was built in, with the numbers of its own files, and the
 // pairs there are between n bodies. Loaded the first time one of them is asked for, like things.js.
 //
 // The page hands its simulation in with Dust.remake, as { masses }, and moves it with Dust.bodies:
@@ -7,6 +7,7 @@
 //   path, lines   how many beads come after them for the path of the one that is followed, and how many for the
 //                 gravity lines; a big ball stands between them and the bodies if there is a path
 //   sight, letGo  are put on it here, for the page to know what is pointed at and to take over a drag
+// While the demo is at one of the first two stages, Dust.lone says where its dot is and where it set out
 
 window.Dust.more(({ build, asOne, dot, ball, box, strand, fuzz, rnd, upTo, mul, rx, ry, at, send, ahead, sight, letGo, masses }) => {
   const TAU = Math.PI * 2, K = 0.039, GONE = 30; // K: from the simulation's units to the dust's. GONE: too far away to be seen
@@ -40,7 +41,7 @@ window.Dust.more(({ build, asOne, dot, ball, box, strand, fuzz, rnd, upTo, mul, 
     return s;
   }
 
-  /* ---------- the stages of the prototype: how many bodies, whether they move, whether they pull ---------- */
+  /* ---------- the stages of the project: how many bodies, whether they move, whether they pull ---------- */
   const MANY = 10000, FEW = 300, apart = (n, k) => Float64Array.from({ length: n * 3 }, () => (Math.random() * 2 - 1) * k);
   let from = null, speed = null;
   const start = () => { from ||= apart(MANY, 20); speed ||= apart(MANY, 1); };
@@ -87,15 +88,16 @@ window.Dust.more(({ build, asOne, dot, ball, box, strand, fuzz, rnd, upTo, mul, 
     },
     'one-static': {
       make: () => build([screen, one], 0.45, true),
-      step() { at(0, 2 * K, 3 * K, 0); send(1); },
+      step() { const [x, y] = window.Dust.lone?.('one-static') || [2, 3]; at(0, x * K, y * K, 0); send(1); },
       reach: [0.9, 0.7, 0.7],
     },
     'one-moving': {
       make: () => build([screen, one, [6, () => dot(...ball(0.006, 0), 0.8, 1.2, 0.05, 5 + 10 * (1 + upTo(40)))]], 0.4, true),
       step(dt, still, t) {
-        const s = moving(dt, t) * 3 % 20 * !still + 9 * still, [x, y] = [2 + s, 3 + s * 0.5];
+        const its = window.Dust.lone?.('one-moving'), [a, b] = its?.slice(2) || [2, 3]; // where it set out
+        const s = moving(dt, t) * 3 % 20 * !still + 9 * still, [x, y] = its || [a + s, b + s * 0.5];
         at(0, x > 20 ? GONE : x * K, y * K, 0);
-        for (let i = 0; i < 40; i++) at(1 + i, i * 0.45 < s - 1 ? (2 + i * 0.45) * K : GONE, (3 + i * 0.225) * K, 0);
+        for (let i = 0; i < 40; i++) at(1 + i, i * 0.45 < x - a - 1 ? (a + i * 0.45) * K : GONE, (b + i * 0.225) * K, 0);
         send(41);
       },
       reach: [0.9, 0.7, 0.7],

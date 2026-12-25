@@ -54,7 +54,7 @@ Many pages have a live block (`<figure class="demo">`, scripts in `demos/`). The
 
 | Page | What it does |
 |---|---|
-| n-body | runs stage 5 of the simulation, times it at doubling sizes, and does the prototype's two-body test. A heavy body can be thrown in |
+| n-body | runs all five stages of the project. The last one, gravity, can be timed at doubling sizes and does the project's two-body test. A heavy body can be thrown in |
 | Shannon entropy | measures any text three ways, then compresses it with the project's own trained model |
 | tiny-lm | shows how far into its word the same model thinks each letter is |
 | scaling laws | works out which model is smallest once its weights are sent too, and the plot in the dust goes along; click a ball there to go to where that one wins |
@@ -129,7 +129,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/letters.js       # the text on the two pages about the small language model: going down the funnel, and being read
 ├── dust/print.js         # a fingerprint with the breaks your browser gives it, and a crowd of them
 ├── dust/search.js        # the tree on P vs NP, and the light that goes through it
-├── dust/gravity.js       # the galaxy on n-body, the bodies it turns into, and the stages of the prototype
+├── dust/gravity.js       # the galaxy on n-body, the bodies it turns into, and the stages of the project
 ├── dust/skills.js        # the debate and the prompt of the two skills in resources/, word by word
 ├── dust/land.png         # a small land/sea map for the globes (Natural Earth, public domain)
 ├── desk.js               # every page: opening pages, outline, bar clock, search, shortcuts,
@@ -310,7 +310,7 @@ What each commit added and removed is remembered in `tools/stats/lines-cache.jso
 | `research/tiny-lm/probe.json` | `tools/research/probe.py` |
 | `research/tiny-lm/read.json`, and the numbers in `dust/letters.js` | `tools/research/read.mjs`: that model and those probes, on the text in the demos |
 
-`tools/research/scaling.py` trained the models for the scaling-laws page. The numbers from both experiments are in `tools/research/results/`.
+`tools/research/scaling.py` trained the models for the scaling-laws page, and `tools/research/nbody.py` timed the n-body project. The numbers from all three experiments are in `tools/research/results/`.
 
 **Copies to keep in step yourself:**
 

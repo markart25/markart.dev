@@ -1,52 +1,96 @@
-Optimised n-body simulation
-===========================
+An n-body simulation in five stages
+===================================
 
   https://markart.dev/research/nbody/
 
-  Physics · Numerical methods · Python → Rust
+  Physics · Numerical methods · Python
 
-  A gravitational n-body simulator, first prototyped in Python and then
-  rewritten in Rust for speed. Each mass pulls on every other one, every
-  step; the number of interactions grows as O(n²), so the implementation
-  language matters a lot.
+  A gravitational n-body simulator in Python, with NumPy for the numbers and
+  pygame for the picture. It starts as a single dot and ends with every body
+  pulling on every other one. Each stage adds exactly one new thing, so if
+  something breaks I know what caused it.
 
 Key question
 ------------
-  > How much faster can a naive O(n²) simulation get from a systems-language
-  > rewrite alone, before changing the algorithm?
+  > How many bodies can Python keep moving in real time when every one of
+  > them pulls on all the others?
 
 What I did
 ----------
-  - Built it in stages: one stationary body → one moving body → n stationary
-    → n moving → n moving with full physics.
-  - Visualisation came first and the physics afterwards, so every stage
-    could be checked by eye.
-  - Rewrote the whole thing in Rust once Python ran out of budget — this
-    doubled as how I learned Rust.
+  1. One dot that stays still. Only the window and the way from the world to
+     the screen: the origin in the middle, y pointing up, 20 pixels to a
+     unit. The dot is at (2, 3) and not in the middle on purpose, so that a
+     wrong mapping shows.
+
+  2. One dot that moves. It gets a velocity, and there is a fixed timestep:
+     position += velocity × dt, nothing else.
+
+  3. 10,000 dots that stay still. The one position becomes a NumPy array of
+     10,000 × 3.
+
+  4. 10,000 dots that move. The line from stage 2 again, now on the whole
+     array at once.
+
+  5. Gravity. The only stage with physics in it. Every body pulls on every
+     other one, every step, and the number of interactions grows as O(n²).
+     So the 10,000 dots become 300 bodies.
+
+  Visualisation came first and the physics last, so every stage could be
+  checked by eye. Each one is a file of its own that runs without the
+  others.
 
 Run it
 ------
-  This is the last stage of the Python prototype, ported to JavaScript so it
-  runs here: the same brute-force loop, where every body is pulled by every
-  other body on every step, with the same constants (300 bodies to start, G
-  = 1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step). Drag
+  These are the five stages, ported to JavaScript so they run here, with the
+  same constants. The last one is the brute-force loop: 300 bodies to start,
+  G = 1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step. Drag
   the slider and watch what n² does to the time per step.
 
   The total energy should never change; here it does, because bodies that
   pass close are gone again before a step is over. The gravity lines come
-  from the prototype’s viewer: they join the 500 pairs that pull on each
-  other the hardest. Drag across the picture to throw in a body as heavy as
-  all the others together. On a big screen the dust beside the page turns
-  into the same bodies, in all three dimensions, and there you can throw it
-  as well.
+  from the project’s viewer: they join the 500 pairs that pull on each other
+  the hardest. Drag across the picture to throw in a body as heavy as all
+  the others together. On a big screen the dust beside the page turns into
+  the same bodies, in all three dimensions, and there you can throw it as
+  well.
 
-  [live, on the page: brute force, O(n²)]
+  [live, on the page: all five stages]
+
+The numbers
+-----------
+  Timed in December 2026 on my laptop, with the project’s own code (Python
+  3.14, NumPy 2.5). Moving 10,000 dots without gravity takes 0.01 ms, and
+  drawing them one at a time 8.3 ms. With gravity it is the other way round,
+  and one step costs this much:
+
+  Bodies  Pair forces  One step  Steps per second
+  ------  -----------  --------  ----------------
+     100       10,000  0.47 ms              2,130
+     200       40,000  2.2 ms                 460
+     400      160,000  9.5 ms                 105
+     800      640,000  36 ms                   28
+   1,600    2,560,000  154 ms                 6.5
+
+  Twice the bodies take about four times as long, as n² says. The picture
+  moves 60 times a second, which leaves 16.7 ms for a step, so the limit is
+  at about 500 bodies. The JavaScript above needs only 6 ms for 1,600 of
+  them on the same laptop: NumPy goes over arrays of n × n numbers several
+  times, and this loop adds each pull up as it goes. The script is
+  tools/research/nbody.py [1] in this site’s repo.
 
 What it taught me
 -----------------
-  Most of the speedup comes before you touch the algorithm: tight loops,
-  stack allocation, and no Python interpreter overhead per step. The next
-  big jump would be swapping O(n²) for Barnes-Hut — a fair follow-up
+  Rendering fails visibly, physics fails silently. A dot in the wrong place
+  shows at once, but gravity that is slightly wrong still looks like
+  gravity. So the last stage has a test with a known answer: a small body on
+  a circular orbit around a large one has to be back at the same point after
+  five periods. It is the two-body test in the demo above.
+
+  The next big jump would be swapping O(n²) for Barnes-Hut, a fair follow-up
   project.
+
+links
+-----
+  [1]  https://github.com/markart25/markart.dev/blob/main/tools/research/nbody.py
 
   the front page:  curl markart.dev

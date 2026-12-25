@@ -356,6 +356,22 @@
       },
     },
     {
+      name: 'nbody-stages', path: '/research/nbody/?wall=sakura&stage=4', width: 1440,
+      run: async () => {
+        await sleep(1200);
+        const host = must('#nbody-demo'), figures = () => $$('[data-early] b', host).map((b) => b.textContent), out = {};
+        host.scrollIntoView({ block: 'center' });
+        await sleep(1500);
+        out.fourth = figures()[0]; out.measured = figures().slice(1).every((f) => /\d/.test(f)); out._figures = figures().join(' | ');
+        for (const k of [1, 2, 3, 5]) {
+          must(`button[data-stage="${k}"]`, host).click();
+          await sleep(300);
+          out[k] = `${k < 5 ? figures()[0] : text('[data-pairs]', host)}${inked($('canvas', host)) > 0 ? '' : ', nothing drawn'}`.replace(/^\d\.\d, \d\.\d/, 'moving');
+        }
+        return out;
+      },
+    },
+    {
       name: 'nbody-test', path: '/research/nbody/?wall=sakura', width: 1440,
       run: async () => {
         await sleep(1200);

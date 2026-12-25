@@ -107,9 +107,9 @@ research
     Is the real limit of English compression nearer 40% or 90%?
     https://markart.dev/research/shannon-entropy/
 
-  Optimised n-body simulation
-    How much speed does an O(n²) simulation get from a language rewrite
-    alone?
+  An n-body simulation in five stages
+    How many bodies can Python keep moving in real time when every one
+    of them pulls on all the others?
     https://markart.dev/research/nbody/
 
   Anti-fingerprinting browser

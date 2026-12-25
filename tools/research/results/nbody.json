@@ -1,0 +1,14 @@
+{
+ "python": "3.14.10",
+ "numpy": "2.5.3",
+ "laptop": "HP Envy, Intel Core Ultra 7 155U",
+ "ms": {
+  "move 10000 dots": 0.0139,
+  "draw 10000 dots": 8.3079,
+  "gravity, 100 bodies": 0.4687,
+  "gravity, 200 bodies": 2.1707,
+  "gravity, 400 bodies": 9.5405,
+  "gravity, 800 bodies": 36.324,
+  "gravity, 1600 bodies": 153.9462
+ }
+}

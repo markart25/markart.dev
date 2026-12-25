@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Optimised n-body simulation · markart.dev</title>
-  <meta name="description" content="A gravitational n-body simulator prototyped in Python and rewritten in Rust to measure the raw language speedup.">
+  <title>An n-body simulation in five stages · markart.dev</title>
+  <meta name="description" content="A gravitational n-body simulator in Python, built in five stages: one dot, one moving dot, 10,000 dots, 10,000 moving dots, then gravity.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="markart.dev">
   <meta property="og:url" content="https://markart.dev/research/nbody/">
   <link rel="canonical" href="https://markart.dev/research/nbody/">
-  <meta property="og:title" content="Optimised n-body simulation · markart.dev">
-  <meta property="og:description" content="A gravitational n-body simulator prototyped in Python and rewritten in Rust to measure the raw language speedup.">
+  <meta property="og:title" content="An n-body simulation in five stages · markart.dev">
+  <meta property="og:description" content="A gravitational n-body simulator in Python, built in five stages: one dot, one moving dot, 10,000 dots, 10,000 moving dots, then gravity.">
   <meta property="og:image" content="https://markart.dev/og/research-nbody.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://markart.dev/og/research-nbody.jpg">
-  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "Optimised n-body simulation", "image": "https://markart.dev/og/research-nbody.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-24", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
+  <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "Article", "headline": "An n-body simulation in five stages", "image": "https://markart.dev/og/research-nbody.jpg", "datePublished": "2026-12-10", "dateModified": "2026-12-25", "author": { "@type": "Person", "@id": "https://markart.dev/#mark", "name": "Mark", "url": "https://markart.dev/" } }</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=59">
+  <link rel="stylesheet" href="/style.css?v=60">
   <script src="/theme.js?v=28"></script>
 </head>
 <body data-ws="research">
@@ -61,13 +61,13 @@
 
 
         <article>
-          <h1>Optimised <span class="nw">n-body</span> simulation</h1>
-          <p class="meta">Physics&nbsp;· Numerical methods&nbsp;· <a href="/?tool=python#about" title="Everything here made with Python">Python</a> → <a href="/?tool=rust#about" title="Everything here made with Rust">Rust</a></p>
+          <h1>An <span class="nw">n-body</span> simulation in five stages</h1>
+          <p class="meta">Physics&nbsp;· Numerical methods&nbsp;· <a href="/?tool=python#about" title="Everything here made with Python">Python</a></p>
 
           <p>
-            A gravitational n-body simulator, first prototyped in <span data-shape="python">Python</span> and then rewritten
-            in <span data-shape="rust">Rust</span> for speed. Each mass pulls on every other one, every step; <span data-shape="pairs">the number
-            of interactions grows as O(n²)</span>, so the implementation language matters a lot.
+            A gravitational n-body simulator in <span data-shape="python">Python</span>, with NumPy for the numbers
+            and pygame for the picture. It starts as a single dot and ends with every body pulling on every other one.
+            Each stage adds exactly one new thing, so if something breaks I know what caused it.
           </p>
 
           <div class="cta-row">
@@ -76,66 +76,111 @@
 
           <h2>Key question</h2>
           <blockquote class="research-q">
-            How much faster can a naive O(n²) simulation get from a systems-language rewrite
-            alone, before changing the algorithm?
+            How many bodies can Python keep moving in real time when every one of them pulls on
+            all the others?
           </blockquote>
 
           <h2>What I did</h2>
-          <ul>
-            <li data-shape="one-static one-moving n-static n-moving nbody">Built it in stages: <span data-shape="one-static">one stationary body</span> → <span data-shape="one-moving">one moving body</span> → <span data-shape="n-static">n stationary</span> → <span data-shape="n-moving">n moving</span> → <span data-shape="nbody">n moving with full physics</span>.</li>
-            <li>Visualisation came <em>first</em> and the physics afterwards, so every stage could be checked by eye.</li>
-            <li>Rewrote the whole thing in Rust once Python ran out of budget — this doubled as how I learned Rust.</li>
-          </ul>
+          <ol>
+            <li data-shape="one-static"><a href="#nbody-demo" data-stage="1">One dot that stays still.</a> Only the window and the way from the world to the screen: the origin in the middle, y pointing up, 20&nbsp;pixels to a unit. The dot is at (2,&nbsp;3) and not in the middle on purpose, so that a wrong mapping shows.</li>
+            <li data-shape="one-moving"><a href="#nbody-demo" data-stage="2">One dot that moves.</a> It gets a velocity, and there is a fixed timestep: position += velocity × dt, nothing else.</li>
+            <li data-shape="n-static"><a href="#nbody-demo" data-stage="3">10,000 dots that stay still.</a> The one position becomes a NumPy array of 10,000 × 3.</li>
+            <li data-shape="n-moving"><a href="#nbody-demo" data-stage="4">10,000 dots that move.</a> The line from stage&nbsp;2 again, now on the whole array at once.</li>
+            <li data-shape="nbody"><a href="#nbody-demo" data-stage="5">Gravity.</a> The only stage with physics in it. Every body pulls on every other one, every step, and <span data-shape="pairs">the number of interactions grows as O(n²)</span>. So the 10,000 dots become 300 bodies.</li>
+          </ol>
+          <p>
+            Visualisation came <em>first</em> and the physics last, so every stage could be checked by eye.
+            Each one is a file of its own that runs without the others.
+          </p>
 
           <h2>Run it</h2>
           <p>
-            This is the last stage of the Python prototype, ported to JavaScript so it
-            runs here: the same brute-force loop, where every body is pulled by every
-            other body on every step, with the same constants (300 bodies to start,
-            G&nbsp;=&nbsp;1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step).
+            These are the five stages, ported to JavaScript so they run here, with the same constants.
+            The last one is the brute-force loop: 300 bodies to start,
+            G&nbsp;=&nbsp;1, softening 0.01, a fixed timestep of 0.01 and a leapfrog step.
             Drag the slider and watch what n² does to the time per step.
           </p>
           <p>
             The total energy should never change; here it does, because bodies that pass close
             are gone again before a step is over. The gravity lines
-            come from the prototype’s viewer: they join the 500 pairs that pull on each
+            come from the project’s viewer: they join the 500 pairs that pull on each
             other the hardest. Drag across the picture to throw in a body as heavy as all the others together.
             <span class="for-dust">On a big screen the dust beside the page turns into the same bodies, in all
             three dimensions, and there you can throw it as well.</span>
           </p>
           <figure class="demo" id="nbody-demo">
-            <figcaption class="demo-head"><span><b>live</b> · brute force, O(n²)</span><span>measured in your browser, not recorded</span></figcaption>
+            <figcaption class="demo-head"><span><b>live</b> · all five stages</span><span>measured in your browser, not recorded</span></figcaption>
             <div class="demo-body">
+              <div class="demo-row nb-stages" role="group" aria-label="Stage">
+                <button class="demo-btn" type="button" data-stage="1" aria-pressed="false">one still</button>
+                <button class="demo-btn" type="button" data-stage="2" aria-pressed="false">one moving</button>
+                <button class="demo-btn" type="button" data-stage="3" aria-pressed="false">n still</button>
+                <button class="demo-btn" type="button" data-stage="4" aria-pressed="false">n moving</button>
+                <button class="demo-btn" type="button" data-stage="5" aria-pressed="true">gravity</button>
+              </div>
               <canvas aria-label="Dots moving under each other's gravity" role="img"></canvas>
               <div class="demo-row">
-                <label class="demo-field">bodies <input type="range" min="50" max="2000" step="50" value="300" data-n aria-label="Number of bodies"> <output data-n-out>300</output></label>
+                <label class="demo-field" data-gravity>bodies <input type="range" min="50" max="2000" step="50" value="300" data-n aria-label="Number of bodies"> <output data-n-out>300</output></label>
                 <button class="demo-btn" type="button" data-run style="justify-content: center; min-width: 4.6rem">pause</button>
                 <button class="demo-btn" type="button" data-reset>new start</button>
-                <button class="demo-btn" type="button" data-lines aria-pressed="false">gravity lines</button>
+                <button class="demo-btn" type="button" data-lines data-gravity aria-pressed="false">gravity lines</button>
               </div>
-              <ul class="demo-stats" aria-live="off">
+              <ul class="demo-stats" data-gravity aria-live="off">
                 <li><b data-pairs>90,000</b><span>pair forces per step (n&nbsp;×&nbsp;n)</span></li>
                 <li><b data-ms>–</b><span>to compute one step</span></li>
                 <li><b data-fps>–</b><span>steps per second, 60 at most</span></li>
                 <li><b data-off>0.00%</b><span>error in the total energy</span></li>
               </ul>
+              <ul class="demo-stats" data-early aria-live="off" hidden></ul>
               <ul class="demo-stats" data-checks hidden></ul>
+              <p class="demo-note" data-stage-note aria-live="polite" hidden></p>
               <div class="demo-row">
-                <button class="demo-btn is-primary" type="button" data-bench>time it at 100 → 1,600 bodies</button>
-                <button class="demo-btn" type="button" data-test aria-pressed="false">two-body test</button>
-                <button class="demo-btn" type="button" data-ball aria-label="heavy body: throw in one as heavy as all the others together">heavy body</button>
+                <button class="demo-btn is-primary" type="button" data-bench data-gravity>time it at 100 → 1,600 bodies</button>
+                <button class="demo-btn" type="button" data-test data-gravity aria-pressed="false">two-body test</button>
+                <button class="demo-btn" type="button" data-ball data-gravity aria-label="heavy body: throw in one as heavy as all the others together">heavy body</button>
               </div>
               <p class="demo-note" data-test-note aria-live="polite" hidden></p>
-              <div class="demo-bars" data-bars></div>
-              <p class="demo-note" data-bench-note aria-live="polite">Each row doubles the bodies. If the cost really grows as n², each one should take about four times as long as the row above.</p>
+              <div class="demo-bars" data-bars data-gravity></div>
+              <p class="demo-note" data-bench-note data-gravity aria-live="polite">Each row doubles the bodies. If the cost really grows as n², each one should take about four times as long as the row above.</p>
             </div>
           </figure>
 
+          <h2>The numbers</h2>
+          <p>
+            Timed in December 2026 on my laptop, with the project’s own code (Python&nbsp;3.14, NumPy&nbsp;2.5).
+            <span data-shape="n-moving">Moving 10,000 dots without gravity takes 0.01&nbsp;ms, and drawing them one at a time
+            8.3&nbsp;ms.</span> With gravity it is the other way round, and one step costs this much:
+          </p>
+          <div class="compare-table pb-table sc-table nb-table">
+            <table>
+              <thead><tr><th scope="col">Bodies</th><th scope="col">Pair forces</th><th scope="col">One step</th><th scope="col">Steps per second</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">100</th><td>10,000</td><td>0.47 ms</td><td class="yes">2,130</td></tr>
+                <tr><th scope="row">200</th><td>40,000</td><td>2.2 ms</td><td class="yes">460</td></tr>
+                <tr><th scope="row">400</th><td>160,000</td><td>9.5 ms</td><td class="yes">105</td></tr>
+                <tr><th scope="row">800</th><td>640,000</td><td>36 ms</td><td class="no">28</td></tr>
+                <tr><th scope="row">1,600</th><td>2,560,000</td><td>154 ms</td><td class="no">6.5</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <span data-shape="pairs">Twice the bodies take about four times as long</span>, as n² says. The picture moves
+            60&nbsp;times a second, which leaves 16.7&nbsp;ms for a step, so <strong>the limit is at about 500 bodies</strong>.
+            The JavaScript above needs only 6&nbsp;ms for 1,600 of them on the same laptop: NumPy goes over arrays of n&nbsp;×&nbsp;n
+            numbers several times, and this loop adds each pull up as it goes. The script is
+            <a href="https://github.com/markart25/markart.dev/blob/main/tools/research/nbody.py" target="_blank" rel="noopener">tools/research/nbody.py</a>
+            in this site’s repo.
+          </p>
+
           <h2>What it taught me</h2>
           <p>
-            Most of the speedup comes before you touch the algorithm: tight loops, stack
-            allocation, and no Python interpreter overhead per step. The next big jump
-            would be swapping O(n²) for Barnes-Hut — a fair follow-up project.
+            Rendering fails visibly, physics fails silently. A dot in the wrong place shows at once, but gravity that is
+            slightly wrong still looks like gravity. So the last stage has a test with a known answer: a small body on a
+            circular orbit around a large one has to be back at the same point after five periods. It is the
+            two-body test in the demo above.
+          </p>
+          <p>
+            The next big jump would be swapping O(n²) for Barnes-Hut, a fair follow-up project.
           </p>
         </article>
 
@@ -150,12 +195,12 @@
   </main>
 
   <script src="/dust/shapes.js?v=38"></script>
-  <script src="/dust/dust.js?v=51"></script>
-  <script src="/desk.js?v=50"></script>
+  <script src="/dust/dust.js?v=52"></script>
+  <script src="/desk.js?v=51"></script>
   <script src="/effects.js?v=22"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/share.js?v=6"></script>
-  <script src="/demos/nbody.js?v=13"></script>
+  <script src="/demos/nbody.js?v=14"></script>
 </body>
 </html>
