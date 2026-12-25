@@ -21,7 +21,7 @@ import { join } from 'node:path';
 
 process.env.TZ = 'Europe/London';
 globalThis.window = globalThis;
-for (const part of ['shell', 'text', 'users', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['shell', 'text', 'users', 'files', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 let core = null;
 practiceShell.parts.push((c) => { core = c; });
 

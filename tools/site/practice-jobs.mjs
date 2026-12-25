@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 globalThis.window = globalThis;
-for (const part of ['shell', 'text', 'users', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['shell', 'text', 'users', 'files', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 const only = process.argv.slice(2), all = readFileSync(new URL('practice-jobs.txt', import.meta.url), 'utf8').split(/^=.*\n/m).slice(1).map((s) => s.replace(/\n$/, '').split('\n')), names = [...readFileSync(new URL('practice-jobs.txt', import.meta.url), 'utf8').matchAll(/^= ?(.*)$/gm)].map((m) => m[1]);
 const GAP = 260, sleep = (ms) => new Promise((go) => { setTimeout(go, ms); });

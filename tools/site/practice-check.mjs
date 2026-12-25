@@ -18,12 +18,13 @@ import { join } from 'node:path';
 
 process.env.TZ = 'Europe/London';
 globalThis.window = globalThis;
-for (const part of ['shell', 'text', 'users', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['shell', 'text', 'users', 'files', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 const only = process.argv.slice(2), from = readFileSync(only[0] === '--from' ? only.splice(0, 2)[1] : new URL('practice-cases.txt', import.meta.url), 'utf8'), cases = from.trim().split(/\n\s*\n/).map((c) => c.trim().replace(/^\.$/gm, '')).filter((c) => only.every((w) => c.includes(w)));
 const now = Date.now();
 
 /* ---------- its filesystem as a tar archive ---------- */
+const raw = (s) => (/[\udc80-\udcff]/u.test(s) ? Buffer.concat([...s].map((c) => (/^[\udc80-\udcff]$/.test(c) ? Buffer.from([c.charCodeAt(0) & 255]) : Buffer.from(c)))) : Buffer.from(s)); // a byte that belongs to no character is half a surrogate pair in there
 const octal = (n, w) => `${Math.floor(n).toString(8).padStart(w - 1, '0')}\0`;
 function header(name, n, size) {
   const h = Buffer.alloc(512), put = (s, at) => h.write(s, at, 'utf8');
@@ -35,10 +36,10 @@ function header(name, n, size) {
 const { disk } = practiceShell({ now: () => now }), parts = [], big = [];
 (function pack(n, path) {
   if (/^(usr|dev|proc|sys)(\/|$)/.test(path) || n.type === 'c') return;
-  if (path) { const data = Buffer.from(n.data || ''); if (n.type === '-' && n.size > data.length) big.push([path, n.size, n.at]); parts.push(header(path + (n.type === 'd' ? '/' : ''), n, n.type === '-' ? data.length : 0)); if (n.type === '-') parts.push(data, Buffer.alloc((512 - (data.length % 512)) % 512)); }
+  if (path) { const data = raw(n.data || ''); if (n.type === '-' && n.size > data.length) big.push([path, n.size, n.at]); parts.push(header(path + (n.type === 'd' ? '/' : ''), n, n.type === '-' ? data.length : 0)); if (n.type === '-') parts.push(data, Buffer.alloc((512 - (data.length % 512)) % 512)); }
   if (n.type === 'd') n.kids.forEach((k, name) => pack(k, path ? `${path}/${name}` : name));
 })(disk, '');
-const work = mkdtempSync(join(process.env.TMPDIR || '/tmp', 'practice-'));
+const work = mkdtempSync(join(process.env.TMPDIR || '/var/tmp', 'practice-')); // on a disk: in memory a directory isn't 4096 bytes
 writeFileSync(join(work, 'disk.tar'), Buffer.concat([...parts, Buffer.alloc(1024)]));
 // tar sets a directory's time before it fills it, and growing a file changes its own
 writeFileSync(join(work, 'big'), big.map(([p, size, at]) => `fallocate -l ${size} '${p}'; touch -h -d @${at / 1000} '${p}'`).join('\n') + '\n');
@@ -69,7 +70,7 @@ if (ran.status) console.log('the sandbox:', ran.status, ran.stderr.slice(0, 2000
 const files = (d) => {
   const out = [];
   (function go(n, path) {
-    if (path === 'home' || path === 'etc' || path === 'var' || path === 'tmp' || path === 'root' || /^(home|etc|var|tmp|root)\//.test(path)) out.push(`${{ '-': 'f' }[n.type] || n.type} ${n.mode.toString(8)} ${n.uid} ${n.gid} ${path}${n.type === 'l' ? ` -> ${n.to}` : n.type === '-' ? ` ${n.gz || n.tar || n.zip ? 'packed' : n.size ?? Buffer.byteLength(n.data || '')}` : ''}`);
+    if (path === 'home' || path === 'etc' || path === 'var' || path === 'tmp' || path === 'root' || /^(home|etc|var|tmp|root)\//.test(path)) out.push(`${{ '-': 'f' }[n.type] || n.type} ${n.mode.toString(8)} ${n.uid} ${n.gid} ${path}${n.type === 'l' ? ` -> ${n.to}` : n.type === '-' ? ` ${n.size ?? raw(n.data || '').length}` : ''}`);
     if (n.type === 'd') n.kids.forEach((k, name) => go(k, path ? `${path}/${name}` : name));
   })(d, '');
   return out.sort();
@@ -80,8 +81,8 @@ let bad = 0;
 for (const [i, c] of cases.entries()) {
   let out = '', err = '';
   const sh = practiceShell({ now: () => now, plain: true, read: async () => null, width: () => 80 }), err1 = sh.streams.err;
-  sh.streams.out.write = (s) => { out += s; };
-  err1.write = (s) => { err += s; };
+  sh.streams.out.write = (s) => { out += raw(s); };
+  err1.write = (s) => { err += raw(s); };
   await sh.ready;
   sh.alias.clear();
   await sh.run('export LC_TIME=C');
@@ -94,8 +95,8 @@ for (const [i, c] of cases.entries()) {
   }
   const real = (f) => (existsSync(join(work, `${i}/${f}`)) ? readFileSync(join(work, `${i}/${f}`), 'utf8') : '');
   const quiet = (s) => s.replace(/^xargs: \S+: terminated by signal 13\n/gm, '').replace(/^bash: \[.*tcsetattr.*\n/gm, '').replace(/(mark|root)@[\w-]+:[^$#\n]*[$#] /g, '').replace(/^bash: (cannot set terminal process group.*|no job control in this shell)\n/gm, '').replace(/^exit\n/gm, '').replace(/^logout\n/gm, '');
-  const loose = /^#any order/m.test(c) ? (s) => s.split('\n').sort().join('\n') : (s) => s, fuzzy = (s) => loose(same(s).replace(/, or not one this practice shell knows/g, '').replace(/\/tmp\/practice-\w+/g, ''));
-  const kept = (list) => list.map((l) => (/\.(gz|tgz|tar|xz|zip) \S+$/.test(l) ? l.replace(/ \S+$/, ' packed') : l)).join('\n');
+  const loose = /^#any order/m.test(c) ? (s) => s.split('\n').sort().join('\n') : (s) => s, fuzzy = (s) => loose(same(s).replace(/, or not one this practice shell knows/g, '').replace(/(\/var)?\/tmp\/practice-\w+/g, ''));
+  const kept = (list) => list.map((l) => (/\.(gz|tgz|tar|xz|zip|bz2|zst|tbz|z) \S+$/.test(l) ? l.replace(/ \S+$/, ' packed') : l)).join('\n');
   const want = { out: fuzzy(real('out')), err: fuzzy(quiet(real('err'))), files: kept(real('files').trim().split('\n').sort()) }, got = { out: fuzzy(out), err: fuzzy(quiet(err)), files: kept(files(sh.disk)) };
   const wrong = ['out', 'err', 'files'].filter((k) => want[k] !== got[k]);
   if (!wrong.length) continue;

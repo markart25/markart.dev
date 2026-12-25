@@ -17,6 +17,9 @@
   const plain = (s) => /^[\x00-\x7f]*$/.test(s), piece = (s, a, b) => (plain(s) ? s.slice(a, b) : UTF.decode(utf(s).slice(a, b))); // from byte a to byte b
   const amount = (s) => { const m = /^(\d+)(?:(b)|(?:([kKMGTPEZY])(iB|B)?))?$/.exec(s); return m ? m[1] * (m[2] ? 512 : m[3] ? (m[4] === 'B' ? 1000 : 1024) ** (' KMGTPEZY'.indexOf(m[3].toUpperCase())) : 1) : NaN; }; // 10, 2K, 5MB
   const latest = (o, ...keys) => (o.all || []).filter(([k]) => keys.includes(k)).pop() || []; // the one of these options that came last: [its letter, its value]
+  function apart(io, o, names, pairs) { // options that don't go together. The one that came first is named first
+    (o.all || []).forEach(([k], i, all) => pairs.split(' ').filter((p) => p.includes(k)).forEach((p) => { const other = p.replace(k, ''); if (all.slice(0, i).some(([x]) => x === other)) stop(io, `options --${names[other]} and --${names[k]} cannot be combined`); }));
+  }
   const help = (io) => `Try '${io.name} --help' for more information.\n`, no = (io, text, code = 1) => { throw new Usage(`${io.name}: ${text}\n${help(io)}`, code); }, stop = (io, text, code = 1) => { throw new Usage(`${io.name}: ${text}\n`, code); };
   const count = (io, v, what, least = 0) => { if (!/^\+?\d+$/.test(v) || +v < least) stop(io, `${what}: ${curly(v)}`); return +v; };
   const isWide = (c) => (c >= 0x1100 && c <= 0x115f) || (c >= 0x2e80 && c <= 0xa4cf) || (c >= 0xac00 && c <= 0xd7a3) || (c >= 0xf900 && c <= 0xfaff) || (c >= 0xfe30 && c <= 0xfe6f) || (c >= 0xff00 && c <= 0xff60) || (c >= 0x1f300 && c <= 0x1f64f) || (c >= 0x1f900 && c <= 0x1f9ff) || (c >= 0x20000 && c <= 0x3fffd);
@@ -78,8 +81,8 @@
     const w = o.t === 'only' || (rest.length < 2 && some.filter(Boolean).length === 1) ? 1 : Math.max(String(rest.length ? sum : io.fds.in.size ?? 0).length, kinds.includes(-1) || (!rest.length && io.fds.in.size == null) ? 7 : 1), all = [0, 0, 0, 0, 0];
     const show = (c, f) => io.line(`${c.filter((_, i) => some[i]).map((x) => String(x).padStart(w)).join(' ')}${f ? ` ${f}` : ''}`);
     let files = 0;
-    const add = (c, f) => { files++; c.forEach((x, i) => { all[i] = i === 4 ? Math.max(all[i], x) : all[i] + x; }); if (o.t !== 'only') show(c, rest.length ? ifOdd(f) : ''); };
-    for await (const [f, text] of io.texts(rest, (f, why) => { io.err(lost(f, why)); if (why === SAY.EISDIR) add([0, 0, 0, 0, 0], f); else files++; })) {
+    const add = (c, f) => { files++; c.forEach((x, i) => { all[i] = i === 4 ? Math.max(all[i], x) : all[i] + x; }); if (o.t !== 'only') show(c, !rest.length ? '' : f.includes('\n') ? ifOdd(f) : f); };
+    for await (const [f, text] of io.texts(rest, (f, why) => { if (why === SAY.EISDIR) add([0, 0, 0, 0, 0], f); else files++; io.err(lost(f, why)); })) {
       const n = f === '-' ? null : get(f);
       add([text.split('\n').length - 1, (text.match(/[^\s]+/g) || []).length, some[2] ? [...text].length : 0, n ? sizeOf(n) || bytes(text) : io.fds.in.size ?? bytes(text), some[4] ? split(text).reduce((m, l) => Math.max(m, cells(l)), 0) : 0], f);
     }
@@ -103,48 +106,62 @@
   }
   const glob = (g) => new RegExp(`^${g.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`);
   async function grep(io, args) {
-    args.forEach((a, i) => { if (/^-\d+$/.test(a) && !/^-\w*[ABCmef]$/.test(args[i - 1] || '')) args[i] = `-C${a.slice(1)}`; });
-    const [o, rest] = io.opts('ivcnworRlLEFGPhHe:f:qsxabzZTIym:A:B:C:α:β:γ:δ:ε::', { 'ignore-case': 'i', 'invert-match': 'v', count: 'c', 'line-number': 'n', 'word-regexp': 'w', 'line-regexp': 'x', 'only-matching': 'o', recursive: 'r', 'dereference-recursive': 'R', 'files-with-matches': 'l', 'files-without-match': 'L', 'extended-regexp': 'E', 'fixed-strings': 'F', 'basic-regexp': 'G', 'perl-regexp': 'P', regexp: 'e', file: 'f', quiet: 'q', silent: 'q', 'no-messages': 's', 'max-count': 'm', 'byte-offset': 'b', 'null-data': 'z', null: 'Z', text: 'a', 'initial-tab': 'T', 'after-context': 'A', 'before-context': 'B', context: 'C', 'no-filename': 'h', 'with-filename': 'H', include: 'α', exclude: 'β', 'exclude-dir': 'γ', 'binary-files': 'δ', color: 'ε', colour: 'ε', 'line-buffered': '' });
-    const given = [];
+    const [o, rest] = io.opts('ivcnworRlLEFGPhHe:f:qsxabzZTIyUd:D:m:A:B:C:0123456789α:β:γ:δ:ε::ζ:η:θ:ικ', { 'ignore-case': 'i', 'invert-match': 'v', count: 'c', 'line-number': 'n', 'word-regexp': 'w', 'line-regexp': 'x', 'only-matching': 'o', recursive: 'r', 'dereference-recursive': 'R', 'files-with-matches': 'l', 'files-without-match': 'L', 'extended-regexp': 'E', 'fixed-strings': 'F', 'basic-regexp': 'G', 'perl-regexp': 'P', regexp: 'e', file: 'f', quiet: 'q', silent: 'q', 'no-messages': 's', 'max-count': 'm', 'byte-offset': 'b', 'null-data': 'z', null: 'Z', text: 'a', 'initial-tab': 'T', 'after-context': 'A', 'before-context': 'B', context: 'C', 'no-filename': 'h', 'with-filename': 'H', include: 'α', exclude: 'β', 'exclude-dir': 'γ', 'binary-files': 'δ', color: 'ε', colour: 'ε', 'line-buffered': '', label: 'ζ', 'exclude-from': 'η', 'group-separator': 'θ', 'no-group-separator': 'ι', 'no-ignore-case': 'κ', directories: 'd', devices: 'D', binary: 'U' });
+    const given = [], digits = (o.all || []).reduce((s, [k], i, a) => (/\d/.test(k) ? (i && /\d/.test(a[i - 1][0]) ? s : '') + k : s), ''), ways = (v, what, list) => { const hit = list.filter((w) => w.startsWith(v)); if (hit.length !== 1) throw new Usage(`grep: ${hit.length ? 'ambiguous' : 'invalid'} argument ${curly(v)} for ${curly(what)}\nValid arguments are:\n${list.map((w) => `  - ${curly(w)}\n`).join('')}Usage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n`, 1); return hit[0]; };
+    if (digits) o.C = digits; // grep -2
     for (const [k, v] of o.all || []) if (k === 'e') given.push(...v.split('\n')); else if (k === 'f') { try { given.push(...(v === '-' ? split(await io.stdin()) : split(read(v)))); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, `${v}: ${e.message}`, 2); } }
     if (o.e == null && o.f == null) { if (!rest.length) throw new Usage("Usage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n", 2); given.push(...rest.shift().split('\n')); }
-    const kind = io.name === 'egrep' ? 'E' : io.name === 'fgrep' ? 'F' : latest(o, 'E', 'F', 'G', 'P')[0] || 'G', warn = (text) => io.fds.err.write(`grep: warning: ${text}\n`), i = o.i || o.y, end = o.z ? '\0' : '\n';
+    if (new Set((o.all || []).map(([k]) => k).filter((k) => /[EFGP]/.test(k))).size > 1) stop(io, 'conflicting matchers specified', 2);
+    const kind = io.name === 'egrep' ? 'E' : io.name === 'fgrep' ? 'F' : latest(o, 'E', 'F', 'G', 'P')[0] || 'G', warn = (text) => io.fds.err.write(`grep: warning: ${text}\n`), i = latest(o, 'i', 'y', 'κ')[0] !== 'κ' && (o.i || o.y), end = o.z ? '\0' : '\n';
     if (io.name !== 'grep') io.fds.err.write(`${io.name}: warning: ${io.name} is obsolescent; using grep -${kind}\n`);
     for (const k of ['A', 'B', 'C']) if (o[k] != null && !/^\d+$/.test(o[k])) stop(io, `${o[k]}: invalid context length argument`, 2);
     if (o.m != null && !/^-?\d+$/.test(o.m)) stop(io, 'invalid max count', 2);
+    if (o.δ != null && !/^(binary|text|without-match)$/.test(o.δ)) stop(io, 'unknown binary-files type', 2);
+    const how = latest(o, 'I', 'a', 'δ', 'U'), odd = how[0] === 'I' || how[1] === 'without-match' ? 'skip' : how[0] === 'a' || how[1] === 'text' ? 'text' : '', into = o.d == null ? '' : ways(o.d, '--directories', ['read', 'recurse', 'skip']);
+    if (o.D != null && !/^(read|skip)$/.test(o.D)) stop(io, 'unknown devices method', 2);
     let res;
     try { res = given.map((w) => (kind === 'P' ? perl(o.x ? `^(?:${w})$` : o.w ? `\\b(?:${w})\\b` : w, i) : new Pattern(w, { more: kind === 'E', as: kind === 'F', i, whole: o.x ? 'line' : o.w ? 'word' : '', warn }))); } catch (e) { if (e instanceof Usage) e.message = `grep: ${e.message}`; throw e; }
     const find = (l, from) => { let best = null; for (const re of res) { const m = re.exec(l, from); if (m && (!best || m.index < best.index || (m.index === best.index && m.end > best.end))) best = m; } return best; };
     function* spots(l) { for (let at = 0; at <= l.length;) { const m = find(l, at); if (!m) return; if (m.end > m.index) yield [m.index, m.end]; at = Math.max(m.end, m.index + (m.end > m.index ? 0 : 1)); } }
-    const deep = o.r || o.R, tone1 = (o.ε === true ? '' : o.ε), coloured = /^(always|yes|force)$/.test(o.all?.find(([k]) => k === 'ε')?.[1]) || (io.tty && !/^(never|no|none)$/.test(tone1 || '')), tone = (c, s) => (coloured && s !== '' ? `\x1b[${c}m${s}\x1b[0m` : s);
+    const deep = o.r || o.R || into === 'recurse', tone1 = (o.ε === true ? '' : o.ε), coloured = /^(always|yes|force)$/.test(tone1) || (io.tty && !/^(never|no|none)$/.test(tone1 || '')), ink = { ms: '01;31', mc: '01;31', sl: '', cx: '', fn: '35', ln: '32', bn: '32', se: '36' };
+    if (coloured) { // the user's own, as in GREP_COLORS='mt=01;32'
+      const old = core.sh.vars.get('GREP_COLOR');
+      if (old) { warn(`GREP_COLOR='${old}' is deprecated; use GREP_COLORS='mt=${old}'`); ink.ms = ink.mc = old; }
+      for (const p of (core.sh.vars.get('GREP_COLORS') || '').split(':')) { const [, name, v] = /^(\w*)(?:=([\d;]*))?$/.exec(p) || []; if (name == null) break; if (/^(rv|ne)$/.test(name)) ink[name] = v == null; else if (v != null && name === 'mt') ink.ms = ink.mc = v; else if (v != null && ink[name] != null) ink[name] = v; }
+    }
+    const pen = (c) => `\x1b[${c}m${ink.ne ? '' : '\x1b[K'}`, tone = (c, s) => (coloured && c && s !== '' ? pen(c) + s + pen('') : s);
     const [only, not, notIn] = ['α', 'β', 'γ'].map((k) => (o.all || []).filter(([x]) => x === k).map(([, v]) => glob(v.replace(/\/$/, ''))));
+    for (const [k, v] of o.all || []) if (k === 'η') { try { not.push(...split(read(v)).filter((l) => l && l[0] !== '#').map(glob)); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, `${v}: ${e.message}`, 2); } }
     let ill = false, any = false;
     const complain = (f, why) => { ill = true; if (!o.s) io.err(`${f}: ${why}`); };
     const wanted = (name) => (!only.length || only.some((g) => g.test(name))) && !not.some((g) => g.test(name));
-    function* under(f, n, top) {
+    function* under(f, n, top, ways1 = []) {
+      if (n.type === 'l' && o.R) { try { n = get(f); } catch (e) { complain(f, e.message); return; } }
       if (n.type !== 'd') { if ((top || (n.type !== 'l' && n.type !== 'c')) && wanted(base(f))) yield [f, n]; return; }
-      if (!top && notIn.some((g) => g.test(base(f)))) return;
+      if (notIn.some((g) => g.test(base(f.replace(/(.)\/+$/, '$1'))))) return;
+      if (ways1.includes(n)) { io.fds.err.write(`grep: ${f}: warning: recursive directory loop\n`); return; }
       let kids; try { kids = listed(n); } catch (e) { complain(f, e.message); return; }
-      for (const [k, x] of kids) yield* under(f === '.' && !rest.length ? k : joined(f, k), x, false);
+      for (const [k, x] of kids) yield* under(f === '.' && !rest.length ? k : joined(f, k), x, false, [...ways1, n]);
     }
     function* files() {
       for (const f of rest.length ? rest : [deep ? '.' : '-']) {
         if (f === '-') { yield ['-', null]; continue; }
         let n; try { n = get(f); } catch (e) { if (!(e instanceof Fail)) throw e; complain(f, e.message); continue; }
-        if (n.type === 'd' && !deep) { complain(f, SAY.EISDIR); continue; }
+        if (n.type === 'd' && !deep) { if (into !== 'skip') { complain(f, SAY.EISDIR); yield [f, n, true]; } continue; }
+        if (n.type === 'c' && o.D === 'skip') continue;
         yield* under(f, n, true);
       }
     }
     const label = { h: false, H: true }[latest(o, 'h', 'H')[0]] ?? (rest.length > 1 || (deep && (!rest.length || core.at(rest[0])?.type === 'd'))), most = o.m == null || +o.m < 0 ? Infinity : +o.m, before = +(o.B ?? o.C ?? 0), after = +(o.A ?? o.C ?? 0), around = o.A != null || o.B != null || o.C != null, list = o.q ? '' : latest(o, 'l', 'L')[0];
     let shown = false; // whether there was a line already, for the -- between two places
-    for (const [f, n] of files()) {
-      if (n && !can(n, 4)) { complain(f, SAY.EACCES); continue; }
-      const text = n ? read(f) : await io.stdin(), lines = split(text, end), name = n ? f : '(standard input)', raw = !o.a && /[\0\x01\ufffd]/.test(o.z ? text.replace(/\0/g, '') : text);
+    for (const [f, n, dir] of files()) { // dir: a directory, so nothing to look through. -c and -L still name it
+      if (n && !dir && !can(n, 4)) { complain(f, SAY.EACCES); continue; }
+      const text = dir ? '' : n ? read(f) : await io.stdin(), lines = split(text, end), name = n ? f : o.ζ ?? '(standard input)', seen1 = o.z ? text.replace(/\0/g, '') : text, nul = odd !== 'text' && /[\0\x01\ufffd]/.test(seen1), raw = nul || (odd !== 'text' && /[\udc80-\udcff]/u.test(seen1)); // raw: not a text, so no line of it is shown
       let hits = 0, printed = -1, until = -1, offset = 0, wide = o.T ? (n?.type === '-' ? String(sizeOf(n) + (o.n ? 1 : 0)).length : 19) : 0;
-      const head = (k, sep, at) => (label ? tone('35', name) + (o.Z ? '\0' : tone('36', sep)) : '') + [o.n && k + 1, o.b && at].map((v) => (Number.isInteger(v) ? tone('32', String(v).padStart(wide)) + tone('36', sep) : '')).join('') + (o.T && lines[k] && (label || o.n || o.b) ? '\t' : '');
+      const head = (k, sep, at) => (label ? tone(ink.fn, name) + (o.Z ? '\0' : tone(ink.se, sep)) : '') + [o.n && k + 1, o.b && at].map((v, i) => (Number.isInteger(v) ? tone(i ? ink.bn : ink.ln, String(v).padStart(wide)) + tone(ink.se, sep) : '')).join('') + (o.T && lines[k] && (label || o.n || o.b) ? '\t' : '');
       const offsets = o.b ? lines.map((l) => { const at = offset; offset += bytes(l) + 1; return at; }) : [];
-      const show = (k, sep) => { let l = lines[k]; if (coloured && sep === ':' && !o.v) { let at = 0, s = ''; for (const [a, b] of spots(l)) { s += l.slice(at, a) + tone('1;31', l.slice(a, b)); at = b; } l = s + l.slice(at); } io.out(head(k, sep, offsets[k]) + l + end); printed = k; shown = true; };
-      for (const [k, l] of most ? lines.entries() : []) {
+      const show = (k, sep) => { let l = lines[k]; const chosen = sep === ':', line = chosen !== !!(o.v && ink.rv) ? ink.sl : ink.cx, hit = chosen ? ink.ms : ink.mc; if (coloured) { let at = 0, s = ''; if (chosen !== !!o.v && hit) for (const [a, b] of spots(l)) { s += (line && pen(line)) + l.slice(at, a) + tone(hit, l.slice(a, b)); at = b; } l = s + tone(line, l.slice(at)); } io.out(head(k, sep, offsets[k]) + l + end); printed = k; shown = true; };
+      for (const [k, l] of most && !(nul && odd === 'skip') ? lines.entries() : []) {
         if (k % 2000 === 1999) await breathe();
         const yes = hits < most && !!find(l, 0) !== !!o.v;
         if (!yes) { if (k <= until && !o.o) show(k, '-'); else if (hits >= most) break; continue; }
@@ -153,14 +170,14 @@
         if (o.q) return 0;
         if (list) break;
         if (o.c) continue;
-        if (raw) { io.line(`grep: ${name}: binary file matches`); break; }
-        if (around && shown && (printed < 0 || k - before > printed + 1)) io.line(tone('36', '--'));
-        if (o.o) { if (!o.v) for (const [a, b] of spots(l)) { io.out(head(k, ':', offsets[k] + bytes(l.slice(0, a))) + tone('1;31', l.slice(a, b)) + end); } printed = k; shown = true; until = k + after; continue; }
+        if (raw) { if (odd !== 'skip') io.fds.err.write(`grep: ${name}: binary file matches\n`); break; }
+        if (around && shown && (printed < 0 || k - before > printed + 1)) { if (!o.ι) io.line(tone(ink.se, o.θ ?? '--')); }
+        if (o.o) { if (!o.v) for (const [a, b] of spots(l)) { io.out(head(k, ':', offsets[k] + bytes(l.slice(0, a))) + tone(ink.ms, l.slice(a, b)) + end); } printed = k; shown = true; until = k + after; continue; }
         for (let j = Math.max(printed + 1, k - before); j < k; j++) show(j, '-');
         show(k, ':');
         until = k + after;
       }
-      if (list) { if (list === 'l' ? hits : !hits) io.out(tone('35', name) + (o.Z ? '\0' : '\n')); } else if (o.c && !o.q) io.line((label ? tone('35', name) + (o.Z ? '\0' : tone('36', ':')) : '') + hits);
+      if (list) { if (list === 'l' ? hits : !hits) io.out(tone(ink.fn, name) + (o.Z ? '\0' : '\n')); } else if (o.c && !o.q) io.line((label ? tone(ink.fn, name) + (o.Z ? '\0' : tone(ink.se, ':')) : '') + hits);
     }
     return ill ? 2 : any ? 0 : 1;
   }
@@ -217,7 +234,7 @@
     }
   }
   const twoOf = (io, rest) => { io.need(rest); if (rest.length < 2) no(io, `missing operand after ${curly(rest[0])}`); if (rest.length > 2) no(io, `extra operand ${curly(rest[2])}`); };
-  const textOf = async (io, f) => { try { return f === '-' ? await io.stdin() : read(f); } catch (e) { if (!(e instanceof Fail)) throw e; return stop(io, lost(f, e.message)); } };
+  const textOf = async (io, f) => { try { return f === '-' ? await io.stdin() : read(f); } catch (e) { if (!(e instanceof Fail)) throw e; return stop(io, e.message === SAY.EISDIR && io.name !== 'comm' ? `read error: ${e.message}` : lost(f, e.message)); } };
   async function comm(io) {
     const [o, rest] = io.opts('123zαβγ:δ', { 'zero-terminated': 'z', 'check-order': 'α', 'nocheck-order': 'β', 'output-delimiter': 'γ', total: 'δ' });
     const sure = latest(o, 'α', 'β')[0];
@@ -274,37 +291,95 @@
     if (told.some(Boolean)) { io.err('input is not in sorted order'); return 1; }
     return 0;
   }
+  const INKS = { black: 30, blink: 5, blue: 34, bold: 1, brown: 33, cyan: 36, darkgray: '1;30', gray: 37, green: 32, halfbright: 2, lightblue: '1;34', lightcyan: '1;36', lightgray: 37, lightgreen: '1;32', lightmagenta: '1;35', lightred: '1;31', magenta: 35, red: 31, reset: 0, reverse: 7, yellow: '1;33' };
   async function column(io) {
-    const [o, rest] = io.opts('tn:O:N:l:dH:R:T:LJc:o:s:xS:em', { table: 't', 'table-name': 'n', 'table-order': 'O', 'table-columns': 'N', 'table-columns-limit': 'l', 'table-noheadings': 'd', 'table-hide': 'H', 'table-right': 'R', 'table-truncate': 'T', 'keep-empty-lines': 'L', json: 'J', 'output-width': 'c', 'output-separator': 'o', 'input-separator': 's', separator: 's', fillrows: 'x', 'use-spaces': 'S' }), rows = [];
-    for await (const [, text] of io.texts(rest, (f, why) => io.err(`${f}: ${why}`))) for (const l of split(text)) if (/\S/.test(l)) rows.push(l); else if (o.L) rows.push('');
-    if (o.x && (o.t || o.J)) stop(io, `options ${(o.all || []).map(([k]) => ({ x: '--fillrows', [o.J ? 'J' : 't']: o.J ? '--json' : '--table' })[k]).filter((k, i, l) => k && l.indexOf(k) === i).join(' and ')} cannot be combined`);
-    if (!o.t && !o.J && [...'NOHRTn'].some((k) => o[k] != null)) stop(io, 'option --table required for all --table-*');
+    const [o, rest] = io.opts('tn:O:N:l:dH:R:T:LJc:o:s:xS:emC:E:W:Kr:i:p:hVα::β:γ:', { table: 't', 'table-name': 'n', 'table-order': 'O', 'table-columns': 'N', 'table-column': 'C', 'table-columns-limit': 'l', 'table-noheadings': 'd', 'table-noextreme': 'E', 'table-hide': 'H', 'table-right': 'R', 'table-truncate': 'T', 'table-wrap': 'W', 'wrap-separator': 'β', 'table-header-as-columns': 'K', 'table-header-repeat': 'e', 'table-maxout': 'm', 'table-colorscheme': 'γ', 'table-empty-lines': 'L', 'keep-empty-lines': 'L', tree: 'r', 'tree-id': 'i', 'tree-parent': 'p', json: 'J', columns: 'c', 'output-width': 'c', 'output-separator': 'o', 'input-separator': 's', separator: 's', fillrows: 'x', 'use-spaces': 'S', color: 'α', help: 'h', version: 'V' }), rows = [];
+    if (o.h) throw new Usage(core.manual('column'), 0);
+    if (o.V) return io.run(['column', '--version']);
+    const count = (v, what) => (/^\+?\d+$/.test(v) ? +v : stop(io, `invalid ${what} argument: '${v}'${/^-\d+$/.test(v) ? ': Numerical result out of range' : ''}`));
+    const wide = (o.c == null ? (io.tty ? core.width() : +core.sh.vars.get('COLUMNS') || 80) : o.c === 'unlimited' ? 0 : count(o.c, 'columns')) || Infinity, most = o.l == null ? Infinity : count(o.l, 'columns limit') || stop(io, 'columns limit must be greater than zero'), spaces = o.S == null ? null : count(o.S, 'spaces');
+    apart(io, o, { J: 'json', x: 'fillrows', t: 'table', C: 'table-column', N: 'table-columns', K: 'table-header-as-columns' }, 'Jx tx CN KN KC');
+    if (o.r != null && (o.i == null || o.p == null)) stop(io, 'options --tree-id and --tree-parent are required for tree formatting');
+    const asTable = o.t || o.J || o.K || o.r != null;
+    if (!asTable && [...'NOHRTnCEW'].some((k) => o[k] != null)) stop(io, 'option --table required for all --table-*');
+    for await (const [, text] of io.texts(rest, (f, why) => { if (why === SAY.EISDIR) stop(io, `read failed: ${why}`); io.err(`${f}: ${why}`); })) for (const l of split(text.replace(/[\udc80-\udcff]/g, (c) => `\\x${(c.charCodeAt(0) & 255).toString(16)}`))) if (/\S/.test(l)) rows.push(l.split('\0')[0]); else if (o.L) rows.push('');
     if (!rows.length) return io.code;
-    const wide = +(o.c ?? 80), long = (l) => cells(l.replace(/\t/g, '')); // a tab inside a line counts for nothing
-    if (!o.t && !o.J) { // a list, in as many columns as there's room for
-      const most = Math.max(...rows.map(long)), w = (Math.floor(most / 8) + 1) * 8, n = Math.max(1, Math.floor(wide / w)), deep = Math.ceil(rows.length / n);
-      if (most >= wide) { rows.forEach((l) => io.line(l)); return io.code; }
-      for (let r = 0; r < deep; r++) { const row = o.x ? rows.slice(r * n, r * n + n) : rows.filter((_, i) => i % deep === r); io.line(row.map((l, i) => (i === row.length - 1 ? l : l + '\t'.repeat(Math.ceil((w - long(l)) / 8)))).join('')); }
+    const long = (l) => cells(l.replace(/\t/g, '')); // a tab inside a line counts for nothing
+    if (!asTable) { // a list, in as many columns as there's room for
+      const top = Math.max(...rows.map(long)), w = spaces == null ? (Math.floor(top / 8) + 1) * 8 : top + spaces, n = Math.min(rows.length, Math.max(1, Math.floor((wide + (spaces || 0)) / w))), deep = Math.ceil(rows.length / n);
+      if (top >= wide || wide === Infinity) { rows.forEach((l) => io.line(l)); return io.code; }
+      for (let r = 0; r < deep; r++) { const row = o.x ? rows.slice(r * n, r * n + n) : rows.filter((_, i) => i % deep === r); io.line(row.map((l, i) => (i === row.length - 1 ? l : l + (spaces == null ? '\t'.repeat(Math.ceil((w - long(l)) / 8)) : ' '.repeat(w - long(l))))).join('')); }
       return io.code;
     }
-    const sep = o.s != null ? new RegExp(`[${o.s.replace(/[\\\]^-]/g, '\\$&')}]`) : null, most = o.l ? +o.l : Infinity;
-    const cutUp = (l) => { if (!sep) { const t = l.trim(); if (!t) return []; const f = t.split(/[ \t]+/); if (f.length > most) { const m = t.match(new RegExp(`^((?:\\S+[ \\t]+){${most - 1}})(.*)$`)); return [...m[1].trim().split(/[ \t]+/), m[2]]; } return f; } const f = l.split(sep); return f.length > most ? [...f.slice(0, most - 1), l.split(sep).slice(most - 1).join(o.s[0])] : f; };
-    const table = rows.map(cutUp), names = o.N?.split(',') || [], n = Math.max(names.length, 0, ...table.map((r) => r.length)), at = (list) => (list || '').split(',').filter(Boolean).flatMap((x) => { if (x === '-') return names.length ? Array.from({ length: n - names.length }, (_, i) => names.length + i) : []; const i = names.indexOf(x); return i >= 0 ? [i] : /^\d+$/.test(x) && +x && +x <= n ? [x - 1] : stop(io, `undefined column name '${x}'`); });
-    const all = Array.from({ length: n }, (_, i) => i), hidden = new Set(at(o.H)), first = at(o.O), show = [...first, ...all.filter((i) => !first.includes(i))].filter((i) => !hidden.has(i)), right = new Set(at(o.R));
+    const sep = o.s != null ? new RegExp(`[${o.s.replace(/[\\\]^-]/g, '\\$&')}]`) : null;
+    const cutUp = (l) => { if (!sep) { const t = l.replace(/^[ \t]+|[ \t]+$/g, ''); if (!t) return []; const f = t.split(/[ \t]+/); if (f.length > most) { const m = t.match(new RegExp(`^((?:\\S+[ \\t]+){${most - 1}})(.*)$`)); return [...m[1].trim().split(/[ \t]+/), m[2]].filter((x, i) => i || x); } return f; } const f = l.split(sep); return f.length > most ? [...f.slice(0, most - 1), l.split(sep).slice(most - 1).join(o.s[0])] : f; };
+    const table = rows.map(cutUp), first = o.K ? table.shift() : [], given = (o.all || []).filter(([k]) => k === 'C').map(([, v]) => Object.fromEntries(v.split(',').map((p) => { const at = p.indexOf('='); return at < 0 ? [p, true] : [p.slice(0, at), p.slice(at + 1)]; })));
+    const names = o.C != null ? given.map((c) => (typeof c.name === 'string' ? c.name : '')) : o.N?.split(',') || first, n = Math.max(names.length, 0, ...table.map((r) => r.length)), all = Array.from({ length: n }, (_, i) => i);
+    if (!table.length) return io.code;
+    const at = (list, order) => (list || '').split(',').filter(Boolean).flatMap((x) => {
+      if (x === '-') return names.length ? all.slice(names.length) : [];
+      const i = names.indexOf(x), span = !order && /^(\d+)-(\d+)$/.exec(x), last = all.filter((k) => !hidden.has(k)).pop();
+      return i >= 0 ? [i] : x === '0' && !order ? all : x === '-1' ? [last ?? n - 1] : span ? all.slice(Math.max(0, span[1] - 1), +span[2]) : /^\d+$/.test(x) && +x && +x <= n ? [x - 1] : stop(io, `undefined column name '${x}'`);
+    });
+    const hidden = new Set(), has = (k) => given.flatMap((c, i) => (c[k] ? [i] : []));
+    const right = new Set([...at(o.R), ...has('right')]), cuts = new Set([...at(o.T), ...has('trunc')]), strays = at(o.E), wraps = new Set([...at(o.W), ...has('wrap')].filter((i) => !cuts.has(i)));
+    [...has('hidden'), ...at(o.H)].forEach((i) => hidden.add(i));
+    const lead = at(o.O, true).filter((i, k, l) => l.indexOf(i) === k), show = [...lead, ...all.filter((i) => !lead.includes(i))].filter((i) => !hidden.has(i)), odd = new Set([...(o.E != null ? strays : show.slice(-1)), ...has('noextremes')]);
+    let lines = table.map((r) => ({ r, kids: [], art: '' })); // art: what a tree has in front of the name
+    const branch = o.r != null ? at(o.r)[0] : -1;
+    if (o.r != null) {
+      const [id, up] = [at(o.i)[0], at(o.p)[0]], roots = [], tree = [], MARKS = core.inC() ? ['|-', '`-', '| '] : ['├─', '└─', '│ '];
+      for (const l of lines) { const p = lines.find((x) => x !== l && x.r[id] != null && x.r[id] === l.r[up]); (p ? p.kids : roots).push(l); }
+      const grow = (list, before, deep) => list.forEach((l, k) => { const end = k === list.length - 1; l.art = deep ? before + MARKS[+end] : ''; tree.push(l); grow(l.kids, deep ? before + (end ? '  ' : MARKS[2]) : '', deep + 1); });
+      grow(roots, '', 0);
+      if (o.J) lines = roots; else lines = tree;
+    }
     if (o.J) {
-      const say = (s) => JSON.stringify(s || null);
       if (!names.length) stop(io, 'option --table-columns or --table-column required for --json');
       table.forEach((r, i) => { if (r.length > names.length) stop(io, `line ${i + 2}: for JSON the name of the column ${names.length + 1} is required`); });
-      io.line(`{\n   "${o.n || 'table'}": [`);
-      io.line(`      ${table.map((r) => `{\n${show.map((i) => `         "${(names[i] || '').toLowerCase()}": ${say(r[i])}`).join(',\n')}\n      }`).join(',')}\n   ]\n}`);
-      return io.code;
+      const value = (s, how, pad) => (how === 'boolean' ? String(!!s && !/^(0|n|no|false)$/i.test(s)) : !s ? 'null' : /^(number|float)$/.test(how) ? s : /^array/.test(how) ? `[\n${s.split('\n').map((x) => `${pad}    ${how === 'array-number' && 0 ? x : JSON.stringify(x)}`).join(',\n')}\n${pad}]` : JSON.stringify(s));
+      const say = (l, pad) => `{\n${[...show.map((i) => `${pad}   "${(names[i] || '').toLowerCase()}": ${value(l.r[i], given[i]?.json || '', `${pad}   `)}`), ...(l.kids.length ? [`${pad}   "children": [\n${pad}      ${l.kids.map((k) => say(k, `${pad}      `)).join(',')}\n${pad}   ]`] : [])].join(',\n')}\n${pad}}`;
+      io.line(`{\n   "${o.n || 'table'}": [\n      ${lines.map((l) => say(l, '      ')).join(',')}\n   ]\n}`);
+      return 0;
     }
-    const lines = names.length && !o.d ? [names, ...table] : table, room = (s) => cells(s.replace(/\t/g, '')), w = show.map((i) => Math.max(0, ...lines.map((r) => room(r[i] || '')))), gap = o.o ?? '  ';
-    for (const r of lines) {
-      const to = show.map((i, k) => { const s = r[i] || '', pad = ' '.repeat(w[k] - room(s)); return k === show.length - 1 && (!s || !right.has(i)) ? s : right.has(i) ? pad + s : s + pad; });
-      io.line(to.join(gap));
-    }
-    return io.code;
+    const gap = o.o ?? '  ', text = (l, i) => { const s = l.r[i] || ''; return i === branch ? l.art + s : s; }, headed = names.length && !o.d;
+    const cols = show.map((i) => {
+      const widths = lines.map((l) => long(text(l, i))), avg = widths.reduce((a, b) => a + b, 0) / widths.length, sway = Math.sqrt(widths.reduce((a, b) => a + (b - avg) ** 2, 0) / (widths.length - 1 || 1)), wish = parseFloat(given[i]?.width) || 0, top = Math.max(...widths);
+      const title = headed ? names[i] || '' : '', least = Math.max(1, long(title)), art = i === branch ? Math.max(...lines.map((l) => cells(l.art))) : 0;
+      return { i, avg, sway, least: top || title ? least : 0, art, w: Math.max(top || title ? least : 0, top, wish >= 1 && least < wish ? Math.floor(wish) : 0), soft: cuts.has(i) || wraps.has(i), odd: odd.has(i), wish };
+    });
+    fit(cols, wide, cells(gap), o.m);
+    const inks = (k, i) => { const c = given[i]?.[k], v = c && (INKS[c] ?? (/^\d[\d;]*$/.test(c) ? c : null)); return v != null && (o.α === 'always' || (io.tty && o.α !== 'never')) ? v : null; }, ink = (s, c) => (c == null ? s : `\x1b[${c}m${s}\x1b[0m`);
+    if (typeof o.α === 'string' && !/^(auto|always|never)$/.test(o.α)) stop(io, `unsupported color mode: ${o.α}`);
+    const print = (r, head) => {
+      let left = cols.map(({ i, w }) => { const s = head ? names[i] || '' : text(r, i); return !head && wraps.has(i) && long(s) > w ? pieces(s, w) : !head && cuts.has(i) && long(s) > w ? [pieces(s, w)[0]] : [s]; });
+      for (let row = 0; !row || left.some((l) => l.length); row++, left = left.map((l) => l.slice(1))) {
+        let out = '', blank = '';
+        cols.forEach(({ i, w }, k) => {
+          const s = left[k][0] ?? '', end = k === cols.length - 1, pad = ' '.repeat(Math.max(0, w - long(s))), c = head ? inks('headercolor', i) ?? inks('color', i) : inks('color', i);
+          out += ink(end && !o.m && (!s || !right.has(i)) ? s : right.has(i) && !row ? pad + s : s + pad, c);
+          blank += ' '.repeat(w) + (end ? '' : gap);
+          if (long(s) > w && (!end || o.m)) out += `\n${blank}`; else if (!end) out += gap;
+        });
+        io.line(out);
+      }
+    };
+    if (headed) print(null, true);
+    lines.forEach((l) => print(l));
+    return 0;
+  }
+  const pieces = (s, w) => { const list = []; let now = '', n = 0; for (const c of s) { const x = cells(c); if (now && n + x > w) { list.push(now); now = ''; n = 0; } now += c; n += x; } return [...list, now]; };
+  function fit(cols, wide, gap, full) { // how wide the columns of a table get, narrowed in the order libsmartcols does it: those with the longest strays first
+    let width = cols.reduce((n, c) => n + c.w, 0) + gap * Math.max(0, cols.length - 1);
+    const order = cols.map((c, k) => [c.avg + 3 * c.sway, k, c]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map((x) => x[2]);
+    const narrow = (c, stage, first) => {
+      if (c.w <= c.least || (c.art && c.w <= c.art)) return;
+      const over = width - wide, was = c.w, strays = c.sway >= c.avg * 0.45, usual = () => { if (c.sway >= 1) c.w = Math.max(c.w - over, Math.min(c.w, Math.max(c.least, Math.floor(c.avg + c.sway)))); };
+      if (stage === 0) { if (first && (c.soft || c.odd)) usual(); } else if (stage < 3) { if (c.odd && (stage === 2 || strays)) usual(); } else if (stage < 5) { if (c.soft && c.wish > 0 && c.wish < 1 && c.w >= Math.floor(c.wish * wide) && (stage === 4 || strays)) c.w--; } else if ((c.soft || c.odd) && (stage === 6 || strays)) c.w -= Math.min(first ? 3 : 1, over, c.w - c.least);
+      width -= was - c.w;
+    };
+    for (let stage = 0; width > wide && stage < 7;) { const was = width; order.forEach((c, k) => { if (width > wide) narrow(c, stage, !k); }); if (was === width) stage++; }
+    for (let k = 0; full && wide < Infinity && width < wide; k = (k + 1) % cols.length) { order[k].w++; width++; }
   }
 
   /* ------------------------------------------------------------------
@@ -400,7 +475,7 @@
     try { const to = open(o.o, 'w', io); to.write(text); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, `open failed: ${o.o}: ${e.message}`, 2); }
     return 0;
   }
-  const read1 = (io, f, why = 'cannot read') => { try { return read(f); } catch (e) { if (!(e instanceof Fail)) throw e; if (e.message === SAY.EISDIR) stop(io, `read failed: ${f}: ${e.message}`, 2); return stop(io, `${why}: ${f}: ${e.message}`, 2); } };
+  const read1 = (io, f, why = 'cannot read') => { try { return read(f); } catch (e) { if (!(e instanceof Fail)) throw e; if (e.message === SAY.EISDIR) stop(io, `read failed: ${lost(f, e.message)}`, 2); return stop(io, `${why}: ${lost(f, e.message)}`, 2); } };
   async function uniq(io, args) {
     args.forEach((a, i) => { if (/^-\d+$/.test(a) && !/^-\w*[fsw]$/.test(args[i - 1] || '')) args[i] = `-f${a.slice(1)}`; });
     const [o, rest] = io.opts('cdDuif:s:w:zα::β::', { count: 'c', repeated: 'd', 'all-repeated': 'α', group: 'β', 'skip-fields': 'f', 'ignore-case': 'i', 'skip-chars': 's', unique: 'u', 'zero-terminated': 'z', 'check-chars': 'w' }), num = (v, what) => { if (v == null) return null; if (!/^\d+$/.test(v)) stop(io, `${v}: invalid number of ${what}`); return +v; };
@@ -411,7 +486,7 @@
     if (o.c && every) no(io, 'printing all duplicated lines and repeat counts is meaningless');
     const key = (l) => { let k = l; for (let i = 0; i < f; i++) k = k.replace(/^[ \t]*[^ \t]*/, ''); k = [...k].slice(s, w === Infinity ? undefined : s + w).join(''); return o.i ? k.toUpperCase() : k; };
     let text;
-    try { text = !rest[0] || rest[0] === '-' ? await io.stdin() : read(rest[0]); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, e.message === SAY.EISDIR ? `error reading '${rest[0]}'` : lost(rest[0], e.message)); }
+    try { text = !rest[0] || rest[0] === '-' ? await io.stdin() : read(rest[0]); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, e.message === SAY.EISDIR ? `error reading ${q(rest[0])}: ${e.message}` : lost(rest[0], e.message)); }
     const runs = [];
     let last = null;
     for (const l of split(text, end)) { const k = key(l); if (k === last) runs[runs.length - 1].push(l); else runs.push([l]); last = k; }
@@ -666,7 +741,7 @@
     for (const x of list) if (/[wWs]/.test(x.do) && x.file && !/^\/dev\/std(out|err)$/.test(x.file) && !writing.has(x.file)) { try { const w = open(x.file, 'w', io); writing.set(x.file, { write: (s) => w.write(s), missing: false }); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, `couldn't open file ${x.file}: ${e.message}`, 4); } }
     const load = (f) => { // the lines of the next file, or null
       if (f === '-' && !o.i) return lined(typed1, end);
-      try { if (o.i) { const n = get(f); if (n.type !== '-') { io.err(`couldn't edit ${f}: not a regular file`); code = 4; return null; } } return lined(read(f), end); } catch (e) { if (!(e instanceof Fail)) throw e; if (e.message === SAY.EISDIR) io.err(`couldn't read ${f}: ${e.message}`); else io.err(`can't read ${f}: ${e.message}`); code = 2; return null; }
+      try { if (o.i) { const n = get(f); if (n.type !== '-') { io.err(`couldn't edit ${f}: not a regular file`); code = 4; return null; } } return lined(read(f), end); } catch (e) { if (!(e instanceof Fail)) throw e; if (e.message === SAY.EISDIR) stop(io, `read error on ${f}: ${e.message}`, 4); io.err(`can't read ${f}: ${e.message}`); code = 2; return null; }
     };
     const peek = () => { while (!bodies.length && files.length) { const f = files.shift(), l = load(f); if (l) bodies.push([f, l]); if (l && !l.length && !o.i && !apart) bodies.pop(); } }; // -i has to know of empty ones too
     bodies = [];
@@ -845,74 +920,129 @@
     for (let i = 0, j = 0; i < a.length || j < b.length;) { if (!did[0][i] && !did[1][j]) { i++; j++; continue; } const h = [i, i, j, j]; while (did[0][i]) i++; while (did[1][j]) j++; h[1] = i; h[3] = j; list.push(h); }
     return list;
   }
-  const untab = (l) => { let s = ''; for (const c of l) s += c === '\t' ? ' '.repeat(8 - (cells(s) % 8)) : c; return s; };
-  async function diff(io) {
-    const [o, rest] = io.opts('uqrsiEZbwBcC:U:yW:NaptTdI:α::β::γ::δεζ:', { unified: 'β', context: 'γ', brief: 'q', recursive: 'r', 'report-identical-files': 's', 'ignore-case': 'i', 'ignore-tab-expansion': 'E', 'ignore-trailing-space': 'Z', 'ignore-space-change': 'b', 'ignore-all-space': 'w', 'ignore-blank-lines': 'B', 'ignore-matching-lines': 'I', 'side-by-side': 'y', width: 'W', 'new-file': 'N', text: 'a', 'expand-tabs': 't', minimal: 'd', color: 'α', normal: '', 'left-column': 'δ', 'suppress-common-lines': 'ε', label: 'ζ' }), tryHelp = "diff: Try 'diff --help' for more information.\n";
-    if (rest.length !== 2) throw new Usage(`diff: ${rest.length < 2 ? `missing operand after ${curly(rest[0] ?? 'diff')}` : `extra operand ${curly(rest[2])}`}\n${tryHelp}`, 2);
-    const size = (v, what) => { if (!/^\d+$/.test(v)) throw new Usage(`diff: invalid ${what} length ${curly(v)}\n${tryHelp}`, 2); return +v; }, how = o.y ? 'y' : o.u || o.U != null || o.β ? 'u' : o.c || o.C != null || o.γ ? 'c' : '';
-    if ([o.y, o.u || o.U != null || o.β, o.c || o.C != null || o.γ].filter(Boolean).length > 1) throw new Usage(`diff: conflicting output style options\n${tryHelp}`, 2);
-    const near = how === 'u' ? size(o.U ?? (typeof o.β === 'string' ? o.β : '3'), 'context') : how === 'c' ? size(o.C ?? (typeof o.γ === 'string' ? o.γ : '3'), 'context') : 0, wide = o.W == null ? 130 : +o.W || stop(io, `invalid width ${curly(o.W)}\n${tryHelp.trim()}`, 2);
-    const given = io.args.filter((a) => /^-./.test(a)), coloured = o.α === 'always' || (io.tty && o.α !== 'never'), tone = (c, s) => (coloured ? `\x1b[${c}m${s}\x1b[0m` : s), ignored = (o.all || []).filter(([k]) => k === 'I').map(([, v]) => new Pattern(v, { more: false }));
-    const kind = (n) => (n.type === 'd' ? 'directory' : n.type === 'c' ? 'character special file' : (n.size ?? (n.data || '').length) ? 'regular file' : 'regular empty file');
+  const untab = (l, tab = 8) => { let s = ''; for (const c of l) s += c === '\t' ? ' '.repeat(tab - (cells(s) % tab)) : c; return s; };
+  const FACES = { hd: '1', ln: '36', de: '31', ad: '32' }; // the colours of diff: the names, the numbers, what went and what came
+  async function diff(io, args) {
+    const [o, rest] = io.opts('uqrsiEZbwBcC:U:yW:NaptTdI:efnx:X:S:L:PF:D:Hv0123456789α::β::γ::δεζ:η:θικλ:μ:ν:ξ:ο:π:ρ:σ:υ:φ:χ:ψτ', {
+      unified: 'β', context: 'γ', brief: 'q', recursive: 'r', 'report-identical-files': 's', 'ignore-case': 'i', 'ignore-tab-expansion': 'E', 'ignore-trailing-space': 'Z', 'ignore-space-change': 'b', 'ignore-all-space': 'w', 'ignore-blank-lines': 'B', 'ignore-matching-lines': 'I', 'side-by-side': 'y', width: 'W', 'new-file': 'N', text: 'a', 'expand-tabs': 't', 'initial-tab': 'T', minimal: 'd', color: 'α', normal: 'ψ', 'left-column': 'δ', 'suppress-common-lines': 'ε', label: 'L',
+      ed: 'e', 'forward-ed': 'f', rcs: 'n', exclude: 'x', 'exclude-from': 'X', 'starting-file': 'S', 'unidirectional-new-file': 'P', 'show-c-function': 'p', 'show-function-line': 'F', ifdef: 'D', tabsize: 'ζ', palette: 'η', 'no-dereference': 'θ', 'strip-trailing-cr': 'ι', 'suppress-blank-empty': 'κ', 'from-file': 'λ', 'to-file': 'μ', 'line-format': 'ν', 'old-line-format': 'ξ', 'new-line-format': 'ο', 'unchanged-line-format': 'π', 'old-group-format': 'ρ', 'new-group-format': 'σ', 'unchanged-group-format': 'υ', 'changed-group-format': 'φ', 'ignore-file-name-case': 'τ', 'no-ignore-file-name-case': '', 'speed-large-files': 'H', 'horizon-lines': 'χ', binary: '', version: 'v',
+    }), tryHelp = "diff: Try 'diff --help' for more information.\n", wrong = (text) => { throw new Usage(`diff: ${text}\n${tryHelp}`, 2); };
+    if (o.v) return io.run(['diff', '--version']);
+    if (o.λ != null && o.μ != null) stop(io, '--from-file and --to-file both specified', 2);
+    if (o.λ == null && o.μ == null && rest.length !== 2) wrong(rest.length < 2 ? `missing operand after ${curly(rest[0] ?? 'diff')}` : `extra operand ${curly(rest[2])}`);
+    const all1 = o.all || [], size = (v, what) => (/^\d+$/.test(v) ? +v : wrong(`invalid ${what} length ${curly(v)}`)), many = (k) => all1.filter(([x]) => x === k).map(([, v]) => v), forms = [...'ρσυφνξοπ'].some((k) => o[k] != null) || o.D != null;
+    const styles = [o.y && 'y', (o.u || o.U != null || o.β) && 'u', (o.c || o.C != null || o.γ) && 'c', o.e && 'e', o.f && 'f', o.n && 'n', forms && 'if', o.ψ && ' '].filter(Boolean), how = (styles[0] || '').trim();
+    if (styles.length > 1) wrong('conflicting output style options');
+    if (o.α && o.α !== true && !/^(always|never|auto)$/.test(o.α)) wrong(`invalid color ${curly(o.α)}`);
+    const digits = all1.reduce((n, [k], i) => (/\d/.test(k) ? (i && /\d/.test(all1[i - 1][0]) ? n : '') + k : n), ''), told = o.U ?? o.C ?? [o.β, o.γ].find((v) => typeof v === 'string');
+    const near = how === 'u' || how === 'c' ? (told == null ? +(digits || 3) : Math.max(size(told, 'context'), +digits)) : 0, wide = o.W == null ? 130 : +o.W || stop(io, `invalid width ${curly(o.W)}\n${tryHelp.trim()}`, 2), tab = o.ζ == null ? 8 : +o.ζ || stop(io, `invalid tabsize ${curly(o.ζ)}\n${tryHelp.trim()}`, 2);
+    const given = args.slice(); // the options as they were typed, for the line above each pair of files
+    for (let i = given.length - 1, k = rest.length - 1; i >= 0 && k >= 0; i--) if (given[i] === rest[k]) { given.splice(i, 1); k--; }
+    const faces = { ...FACES, ...Object.fromEntries((o.η || '').split(':').filter(Boolean).map((p) => p.split('='))) }, coloured = o.α === 'always' || (io.tty && o.α !== 'never'), tone = (c, s) => (coloured ? `\x1b[${faces[c]}m${s}\x1b[0m` : s), ignored = many('I').map((v) => new Pattern(v, { more: false })), headed = o.F != null ? new Pattern(o.F, { more: false }) : o.p ? new Pattern('^[[:alpha:]$_]', { more: false }) : null;
+    let skips = many('x');
+    for (const f of many('X')) { try { skips = skips.concat(split(f === '-' ? await io.stdin() : read(f)).filter(Boolean)); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, `${f}: ${e.message}`, 2); } }
+    skips = skips.map((p) => { const re = core.globRe(p); return o.τ ? new RegExp(re.source, 'iu') : re; });
+    const kind = (n) => (n.type === 'd' ? 'directory' : n.type === 'c' ? 'character special file' : n.type === 'l' ? 'symbolic link' : (n.size ?? (n.data || '').length) ? 'regular file' : 'regular empty file');
+    const written = (f) => core.spelt('c-maybe', f, ' '); // as patch reads it
     const pair = async (p, r, top) => {
-      const names = [p, r], none = { type: '-', data: '', at: 0, gone: true }, two = names.map((f) => { if (f === '-') return { type: '-' }; try { return get(f); } catch (e) { if (!(e instanceof Fail)) throw e; if (o.N && e.code === 'ENOENT') return none; io.err(lost(f, e.message)); return null; } });
-      if (!two[0] || !two[1]) return 2;
+      const names = [p, r], [p1, r1] = names.map(ifOdd), none = { type: '-', data: '', at: 0, gone: true };
+      let bad = false;
+      const two = names.map((f, i) => { if (f === '-') return { type: '-' }; try { return get(f, !o.θ); } catch (e) { if (!(e instanceof Fail)) throw e; if ((o.N || (o.P && !i)) && e.code === 'ENOENT' && (top || !core.seen(f, false))) return none; if (!i || top || !bad) io.err(lost(f, e.message)); bad = true; return null; } });
+      if (!two[0] || !two[1] || (top && two[0].gone && two[1].gone && !names.forEach((f) => io.err(lost(f, SAY.ENOENT))))) return 2;
+      if (two[0] === two[1] && two[0].type === 'd') return 0;
       const isDir = two.map((n) => n.type === 'd');
       if (isDir[0] && isDir[1]) { // what only one of them has, and what differs
-        const [a, b] = two.map((n) => new Map(listed(n)));
+        if (how === 'if') { io.err('-D option not supported with directories'); return 2; }
+        const [a, b] = two.map((n) => new Map([...listed(n)].filter(([k]) => !skips.some((re) => re.test(k)))));
         let code = 0;
         for (const k of [...new Set([...a.keys(), ...b.keys()])].sort(byName)) {
+          if (top && o.S != null && byName(k, o.S) < 0) continue;
           const [x, y] = [a.get(k), b.get(k)], [f, g] = names.map((d) => joined(d, k));
-          if ((!x || !y) && !o.N) { io.line(`Only in ${names[x ? 0 : 1]}: ${k}`); code = Math.max(code, 1); } else if (x?.type === 'd' && y?.type === 'd' && !o.r) io.line(`Common subdirectories: ${f} and ${g}`); else if (x && y && (x.type === 'd') !== (y.type === 'd')) { io.line(`File ${f} is a ${kind(x)} while file ${g} is a ${kind(y)}`); code = Math.max(code, 1); } else code = Math.max(code, await pair(f, g, false));
+          if ((!x || !y) && !o.N && !(o.P && !x)) { io.line(`Only in ${x ? p1 : r1}: ${ifOdd(k)}`); code = Math.max(code, 1); } else if (x?.type === 'd' && y?.type === 'd' && !o.r) io.line(`Common subdirectories: ${ifOdd(f)} and ${ifOdd(g)}`); else if (x && y && (x.type === 'd') !== (y.type === 'd')) { io.line(`File ${ifOdd(f)} is a ${kind(x)} while file ${ifOdd(g)} is a ${kind(y)}`); code = Math.max(code, 1); } else code = Math.max(code, await pair(f, g, false));
         }
         return code;
       }
       if (isDir[0]) return pair(joined(p, base(r)), r, top);
       if (isDir[1]) return pair(p, joined(r, base(p)), top);
+      if (two.some((n) => n.type === 'l')) { const [x, y] = two; if (x.type === y.type) { if (x.to === y.to) return 0; io.line(`Symbolic links ${curly(p)} -> ${curly(x.to)} and ${curly(r)} -> ${curly(y.to)} differ`); } else io.line(`File ${p1} is a ${kind(x)} while file ${r1} is a ${kind(y)}`); return 1; }
       const both = [];
       for (const [k, f] of names.entries()) { try { both.push(two[k].gone ? '' : f === '-' ? await io.stdin() : read(f)); } catch (e) { io.err(lost(f, e.message)); } }
       if (both.length < 2) return 2;
-      const label = (o.all || []).filter(([k]) => k === 'ζ').map(([, v]) => v), both1 = `Files ${label[0] ?? p} and ${label[1] ?? r}`, same = () => { if (o.s) io.line(`${both1} are identical`); return 0; };
+      if (o.ι) both.forEach((t, i) => { both[i] = t.replace(/\r\n/g, '\n'); });
+      const label = many('L'), both1 = `Files ${label[0] == null ? p1 : ifOdd(label[0])} and ${label[1] == null ? r1 : ifOdd(label[1])}`, same = () => { if (o.s) io.line(`${both1} are identical`); return 0; };
+      const cut = both.map((t, i) => /[ef]/.test(how) && t && !t.endsWith('\n') && names[i]).filter(Boolean); // these can't say that the last line has no end
       if (both[0] === both[1] && (how !== 'y' || o.q)) return same();
-      if (!o.a && both.some((t) => /\0/.test(t))) { io.line(both[0] === both[1] ? `Files ${p} and ${r} are identical` : `Binary files ${p} and ${r} differ`); return both[0] === both[1] ? 0 : 1; }
-      const key = (l) => { let s = l; if (o.i) s = s.toLowerCase(); if (o.w) return s.replace(/\s+/g, ''); if (o.b) s = s.replace(/\s+$/, '').replace(/\s+/g, ' '); else if (o.Z) s = s.replace(/\s+$/, ''); else if (o.E) s = untab(s); return s; };
+      if (cut.length) both.forEach((t, i) => { both[i] = t && t.replace(/\n?$/, '\n'); });
+      if (!o.a && both.some((t) => /\0/.test(t))) { io.line(both[0] === both[1] ? `Files ${p1} and ${r1} are identical` : o.q ? `${both1} differ` : `Binary files ${p1} and ${r1} differ`); return both[0] === both[1] ? 0 : 1; }
+      const key = (l) => { let s = l; if (o.i) s = s.toLowerCase(); if (o.w) return s.replace(/\s+/g, ''); if (o.b) s = s.replace(/\s+$/, '').replace(/\s+/g, ' '); else if (o.Z) s = s.replace(/\s+$/, ''); else if (o.E) s = untab(s, tab); return s; };
       const ids = new Map(), [a, b] = both.map((t) => lined(t)), nums = [a, b].map((l) => l.map((x) => { const k = key(x); if (!ids.has(k)) ids.set(k, ids.size); return ids.get(k); })), all = changes(nums[0], nums[1]);
       const dull = (h) => (o.B || ignored.length) && [...a.slice(h[0], h[1]), ...b.slice(h[2], h[3])].every((l) => (o.B && !l.replace(o.w || o.b || o.Z ? /\s/g : /\n/g, '')) || ignored.some((re) => re.test(l.replace(/\n$/, ''))));
-      if (!all.some((h) => !dull(h)) && (how !== 'y' || o.q)) return same();
+      if (!all.some((h) => !dull(h)) && (how !== 'y' || o.q) && !cut.length) return same();
       if (o.q) { io.line(`${both1} differ`); return 1; }
-      const put1 = (sign, l, c, gap = ' ') => { const s = l.replace(/\n$/, ''); io.out(`${tone1(c, (o.T && sign + gap === ' ' ? '' : sign) + (o.T ? '\t' : gap) + (o.t ? untab(s) : s))}\n${l.endsWith('\n') ? '' : '\\ No newline at end of file\n'}`); }, tone1 = (c, s) => (c ? tone(c, s) : s);
-      if (!top && how !== 'y') io.line(tone('1', `diff ${[...given, p, r].join(' ')}`));
+      const put1 = (sign, l, c, gap = ' ') => { const s = l.replace(/\n$/, ''), mark = o.κ && !s && !sign.trim() ? '' : (o.T && sign + gap === ' ' ? '' : sign) + (o.T ? '\t' : gap); io.out(`${tone1(c, mark + (o.t ? untab(s, tab) : s))}\n${l.endsWith('\n') ? '' : '\\ No newline at end of file\n'}`); }, tone1 = (c, s) => (c ? tone(c, s) : s);
+      if (!top) io.line(tone('hd', `diff ${[...given.map(ifOdd), ...names.map((f, i) => label[i] ?? written(f))].join(' ')}`));
       if (how === 'y') return sideBySide(io, a, b, all, wide, o);
+      if (how === 'if') return woven(io, a, b, all, o);
+      if (/[efn]/.test(how)) { asScript(io, a, b, all.filter((h) => !dull(h)), how); cut.forEach((f) => io.err(`${f}: No newline at end of file\n`)); return cut.length ? 2 : 1; }
       if (!how) {
         const span = (x, y) => (y - x > 1 ? `${x + 1},${y}` : String(y > x ? y : x));
-        for (const h of all) { if (dull(h)) continue; const [i, i2, j, j2] = h; io.line(tone('36', `${span(i, i2)}${i === i2 ? 'a' : j === j2 ? 'd' : 'c'}${span(j, j2)}`)); a.slice(i, i2).forEach((l) => put1('<', l, '31')); if (i !== i2 && j !== j2) io.line('---'); b.slice(j, j2).forEach((l) => put1('>', l, '32')); }
+        for (const h of all) { if (dull(h)) continue; const [i, i2, j, j2] = h; io.line(tone('ln', `${span(i, i2)}${i === i2 ? 'a' : j === j2 ? 'd' : 'c'}${span(j, j2)}`)); a.slice(i, i2).forEach((l) => put1('<', l, 'de')); if (i !== i2 && j !== j2) io.line('---'); b.slice(j, j2).forEach((l) => put1('>', l, 'ad')); }
         return 1;
       }
-      const head = (k) => label[k] ?? `${/[\s"\\]/.test(names[k]) && /["\\\t\n]/.test(names[k]) ? JSON.stringify(names[k]) : names[k]}\t${strftime('%Y-%m-%d %H:%M:%S.%N %z', names[k] === '-' ? clock() : two[k].at)}`, marks = how === 'u' ? ['---', '+++'] : ['***', '---'];
-      io.line(tone('1', `${marks[0]} ${head(0)}`));
-      io.line(tone('1', `${marks[1]} ${head(1)}`));
+      const head = (k) => label[k] ?? `${written(names[k])}\t${strftime('%Y-%m-%d %H:%M:%S.%N %z', names[k] === '-' ? clock() : two[k].at)}`, marks = how === 'u' ? ['---', '+++'] : ['***', '---'];
+      io.line(tone('hd', `${marks[0]} ${head(0)}`));
+      io.line(tone('hd', `${marks[1]} ${head(1)}`));
       const groups = [];
       for (const h of all) { const g = groups[groups.length - 1], l = g?.[g.length - 1]; if (g && h[0] - l[1] <= (dull(h) !== dull(l) || dull(h) ? near : 2 * near)) g.push(h); else groups.push([h]); }
       for (const g of groups.filter((x) => x.some((h) => !dull(h)))) {
         const l = g[g.length - 1], i0 = Math.max(0, g[0][0] - near), j0 = Math.max(0, g[0][2] - near), i9 = Math.min(a.length, l[1] + near), j9 = Math.min(b.length, l[3] + near);
+        let up = headed ? i0 - 1 : -1; // -p: the function it is in
+        while (up >= 0 && !headed.test(a[up].replace(/\n$/, ''))) up--;
+        const where = up < 0 ? '' : ` ${a[up].replace(/\n$/, '').slice(0, 40).trimEnd()}`;
         if (how === 'u') {
           const part1 = (x, y) => (y - x === 1 ? String(x + 1) : `${y > x ? x + 1 : x},${y - x}`);
-          io.line(tone('36', `@@ -${part1(i0, i9)} +${part1(j0, j9)} @@`));
+          io.line(tone('ln', `@@ -${part1(i0, i9)} +${part1(j0, j9)} @@`) + where);
           let i = i0;
-          for (const [x, x2, y, y2] of g) { for (; i < x; i++) put1(' ', a[i], '', ''); a.slice(x, x2).forEach((s) => put1('-', s, '31', '')); b.slice(y, y2).forEach((s) => put1('+', s, '32', '')); i = x2; }
+          for (const [x, x2, y, y2] of g) { for (; i < x; i++) put1(' ', a[i], '', ''); a.slice(x, x2).forEach((s) => put1('-', s, 'de', '')); b.slice(y, y2).forEach((s) => put1('+', s, 'ad', '')); i = x2; }
           for (; i < i9; i++) put1(' ', a[i], '', '');
           continue;
         }
-        const part1 = (x, y) => (y - x > 1 ? `${x + 1},${y}` : String(y > x ? y : x)), show = (lines, from, to, k, sign, c) => { let i = from; for (const h of g) { for (; i < h[k]; i++) put1(' ', lines[i], ''); for (; i < h[k + 1]; i++) put1(h[2 - k] < h[3 - k] ? '!' : sign, lines[i], h[2 - k] < h[3 - k] ? '1;35' : c); } for (; i < to; i++) put1(' ', lines[i], ''); };
-        io.line('***************');
-        io.line(tone('36', `*** ${part1(i0, i9)} ****`));
-        if (g.some((h) => h[0] < h[1])) show(a, i0, i9, 0, '-', '31');
-        io.line(tone('36', `--- ${part1(j0, j9)} ----`));
-        if (g.some((h) => h[2] < h[3])) show(b, j0, j9, 2, '+', '32');
+        const part1 = (x, y) => (y - x > 1 ? `${x + 1},${y}` : String(y > x ? y : x)), show = (lines, from, to, k, sign, c) => { let i = from; for (const h of g) { for (; i < h[k]; i++) put1(' ', lines[i], c); for (; i < h[k + 1]; i++) put1(h[2 - k] < h[3 - k] ? '!' : sign, lines[i], c); } for (; i < to; i++) put1(' ', lines[i], c); };
+        io.line(`***************${where}`);
+        io.line(tone('ln', `*** ${part1(i0, i9)} ****`));
+        if (g.some((h) => h[0] < h[1])) show(a, i0, i9, 0, '-', 'de');
+        io.line(tone('ln', `--- ${part1(j0, j9)} ----`));
+        if (g.some((h) => h[2] < h[3])) show(b, j0, j9, 2, '+', 'ad');
       }
       return 1;
     };
-    return pair(rest[0], rest[1], true);
+    if (o.λ == null && o.μ == null) return pair(rest[0], rest[1], true);
+    let code = 0;
+    for (const f of rest) code = Math.max(code, await (o.λ != null ? pair(o.λ, f, true) : pair(f, o.μ, true)));
+    return code;
+  }
+  function asScript(io, a, b, all, how) { // what an editor would have to do: -e from the end, -f from the start, -n for rcs
+    const lines = (l) => { let at = 0; l.forEach((x) => { const s = x.replace(/\n$/, ''); if (how === 'e' && s === '.') { io.out(`..\n.\ns/.//\n${at < l.length - 1 ? 'a\n' : ''}`); at = -2; } else io.line(s); at++; }); return at >= 0; };
+    for (const [i, i2, j, j2] of how === 'e' ? [...all].reverse() : all) {
+      const both = (sep) => (i2 - i > 1 ? `${i + 1}${sep}${i2}` : String(i === i2 ? i : i2)), k = i === i2 ? 'a' : j === j2 ? 'd' : 'c';
+      if (how === 'n') { if (i < i2) io.line(`d${i + 1} ${i2 - i}`); if (j < j2) { io.line(`a${i2} ${j2 - j}`); b.slice(j, j2).forEach((l) => io.out(l)); } continue; }
+      io.line(how === 'e' ? both(',') + k : k + both(' '));
+      if (j < j2 && lines(b.slice(j, j2))) io.line('.');
+    }
+  }
+  function woven(io, a, b, all, o) { // both files as one: -D, and what the formats for lines and groups say
+    const X = o.D, line = { old: o.ξ ?? o.ν ?? '%L', new: o.ο ?? o.ν ?? '%L', same: o.π ?? o.ν ?? '%L' }, num = (spec, v) => { const [, left, zero, w] = spec.match(/^(-)?(0)?(\d*)/), k = spec[spec.length - 1], s = k === 'd' ? String(v) : k === 'o' ? v.toString(8) : k === 'X' ? v.toString(16).toUpperCase() : v.toString(16); return left ? s.padEnd(+w) : s.padStart(+w, zero ? '0' : ' '); }, letter = (c) => (/^\\[0-7]+$/.test(c) ? String.fromCharCode(parseInt(c.slice(1), 8)) : c);
+    const one = (how, l, n) => line[how].replace(/%(?:(%)|(L)|(l)|c'([^']+)'|(-?\d*[doxX])n)/g, (m, pc, L, bare, c, spec) => (pc ? '%' : L ? l : bare ? l.replace(/\n$/, '') : c ? letter(c) : num(spec, n)));
+    const lines = (l, from, to, how) => l.slice(from, to).map((x, k) => one(how, x, from + k + 1)).join('');
+    const changed = o.φ ?? (X == null ? (o.ρ ?? '%<') + (o.σ ?? '%>') : `#ifndef ${X}\n%<#else /* ${X} */\n%>#endif /* ${X} */\n`), GROUP = { old: o.ρ ?? o.φ ?? (X == null ? '%<' : `#ifndef ${X}\n%<#endif /* ! ${X} */\n`), new: o.σ ?? o.φ ?? (X == null ? '%>' : `#ifdef ${X}\n%>#endif /* ${X} */\n`), changed, same: o.υ ?? '%=' };
+    const group = (how, [i, i2, j, j2]) => {
+      const at = (k) => { const [x, y] = /[a-z]/.test(k) ? [i, i2] : [j, j2]; return { e: x, f: x + 1, l: y, m: y + 1, n: y - x }[k.toLowerCase()]; }, val = (v) => (/^\d+$/.test(v) ? +v : at(v));
+      const say = (t) => t.replace(/%(?:(%)|(<)|(>)|(=)|c'([^']+)'|\(([^=]+)=([^?]+)\?([^:]*):([^)]*)\)|(-?\d*[doxX])([eflmnEFLMN]))/g, (m, pc, lt, gt, eq, c, x, y, yes, no1, spec, k) => (pc ? '%' : lt ? lines(a, i, i2, 'old') : gt ? lines(b, j, j2, 'new') : eq ? lines(a, i, i2, 'same') : c ? letter(c) : x ? say(val(x) === val(y) ? yes : no1) : num(spec, at(k))));
+      io.out(say(GROUP[how]));
+    };
+    let i = 0, j = 0;
+    for (const h of [...all, [a.length, a.length, b.length, b.length]]) { if (h[0] > i) group('same', [i, h[0], j, h[2]]); if (h[0] < h[1] || h[2] < h[3]) group(h[0] === h[1] ? 'new' : h[2] === h[3] ? 'old' : 'changed', h); i = h[1]; j = h[3]; }
+    return all.length ? 1 : 0;
   }
   function sideBySide(io, a, b, all, wide, o) {
     const t = o.t ? 1 : 8, g = t + 3, raw = (wide >> 1) + (g >> 1) + (wide & g & 1), off = raw - (raw % t), half = off <= 3 || wide <= off ? 0 : Math.min(off - 3, wide - off), second = half ? off : wide;
@@ -934,9 +1064,9 @@
     const [o, rest] = io.opts('bi:ln:s', { 'print-bytes': 'b', 'ignore-initial': 'i', verbose: 'l', bytes: 'n', quiet: 's', silent: 's' }), wrong = (text) => { throw new Usage(`cmp: ${text}\ncmp: Try 'cmp --help' for more information.\n`, 2); };
     if (!rest.length) wrong(`missing operand after ${curly('cmp')}`);
     if (rest.length > 4) wrong(`extra operand ${curly(rest[4])}`);
-    const [p, r = '-', s1, s2] = rest, skip = o.i != null ? o.i.split(':').map(amount) : [s1 ? amount(s1) : 0, s2 ? amount(s2) : 0], most = o.n == null ? Infinity : amount(o.n), two = [];
+    const [p, r = '-', s1, s2] = rest, size = (v, what) => { const n = amount(v); return n >= 0 ? n : wrong(`invalid --${what} value ${curly(v)}`); }, skip = o.i != null ? o.i.split(':').map((v) => size(v, 'ignore-initial')) : [s1, s2].map((v) => size(v || '0', 'ignore-initial')), most = o.n == null ? Infinity : size(o.n, 'bytes'), two = [];
     if (skip.length < 2) skip.push(skip[0]);
-    for (const f of [p, r]) { try { if (f !== '-' && get(f).type === 'd') stop(io, `${f}: Is a directory`, 2); two.push(toBytes(f === '-' ? await io.stdin() : read(f))); } catch (e) { if (!(e instanceof Fail)) throw e; if (!o.s || e.code !== 'ENOENT') io.err(`${f}: ${e.message}`); return 2; } }
+    for (const f of [p, r]) { try { if (f !== '-' && get(f).type === 'd') stop(io, lost(f, SAY.EISDIR), 2); two.push(toBytes(f === '-' ? await io.stdin() : read(f))); } catch (e) { if (!(e instanceof Fail)) throw e; if (!o.s || e.code !== 'ENOENT') io.err(lost(f, e.message)); return 2; } }
     const [a, b] = two.map((t, k) => t.slice(skip[k], skip[k] + most)), n = Math.min(a.length, b.length), show = (c) => { const d = c.charCodeAt(0), low = d & 127, s = low < 32 ? `^${String.fromCharCode(low + 64)}` : low === 127 ? '^?' : String.fromCharCode(low); return (d > 127 ? 'M-' : '') + s; }, oct = (c) => c.charCodeAt(0).toString(8).padStart(3);
     let any = false, nl = 1;
     const wide = String([p, r].includes('-') ? '9'.repeat(19) : Math.min(a.length, b.length)).length;
@@ -956,14 +1086,16 @@
      xargs
      ------------------------------------------------------------------ */
   async function xargs(io) {
-    const o = {}, { args } = io, VALUE = { 'max-args': 'n', replace: 'I', delimiter: 'd', 'max-lines': 'L', 'max-procs': 'P', 'max-chars': 's', 'arg-file': 'a', eof: 'E' }, FLAG = { null: '0', 'no-run-if-empty': 'r', verbose: 't', interactive: 'p', exit: 'x', 'open-tty': 'o' };
-    const wrong = (text) => { throw new Usage(`xargs: ${text}\n${help(io)}`, 1); }, set = (k, v) => { const rival = { n: ['I', 'L'], L: ['I', 'n'], I: ['n', 'L'] }[k]; for (const r of rival || []) if (o[r] != null && !(k === 'n' && r === 'I' && v === '1')) { const words = { n: '--max-args', L: '--max-lines', I: '--replace/-I/-i' }; io.fds.err.write(`xargs: warning: options ${[words[r], words[k]].sort((x, y) => ['--max-lines', '--max-args', '--replace/-I/-i'].indexOf(x) - ['--max-lines', '--max-args', '--replace/-I/-i'].indexOf(y)).join(' and ')} are mutually exclusive, ignoring previous ${words[r].replace(/\/.*/, '')} value\n`); delete o[r]; } o[k] = v; };
+    const o = {}, { args } = io, VALUE = { 'max-args': 'n', replace: 'I', delimiter: 'd', 'max-lines': 'L', 'max-procs': 'P', 'max-chars': 's', 'arg-file': 'a', eof: 'E', 'process-slot-var': 'S' }, FLAG = { null: '0', 'show-limits': 'l', 'no-run-if-empty': 'r', verbose: 't', interactive: 'p', exit: 'x', 'open-tty': 'o' };
+    const WAS = { n: '--max-args', L: '--max-lines', I: '--replace' }, NOW = { n: '--max-args/-n', L: '--max-lines/-l', I: '--replace/-I/-i' };
+    const wrong = (text) => { throw new Usage(`xargs: ${text}\n${help(io)}`, 1); }, say = (text) => io.fds.err.write(`xargs: ${text}\n`);
+    const set = (k, v, short) => { for (const r of k in WAS ? 'ILn' : '') if (r !== k && o[r] != null && !(k === 'n' && r === 'I' && v === '1')) { say(`warning: options ${WAS[r]} and ${short === 'L' ? '-L' : NOW[k]} are mutually exclusive, ignoring previous ${WAS[r]} value`); delete o[r]; } o[k] = v; };
     let i = 0;
     for (; i < args.length && args[i][0] === '-' && args[i] !== '-'; i++) {
       if (args[i] === '--') { i++; break; }
       if (args[i] === '--help') throw new Usage(manual('xargs'), 0);
       const long = /^--([^=]+)(?:=([^]*))?$/.exec(args[i]);
-      if (long) { const n = (l) => l[Object.keys(l).find((k) => k.startsWith(long[1]))], v = n(VALUE), f = n(FLAG); if (v) { const x = long[2] ?? (v === 'I' ? '{}' : v === 'L' ? '1' : v === 'E' ? null : args[++i]); if (x === undefined) wrong(`option '${args[i - 1]}' requires an argument`); set(v, x); } else if (f) o[f] = true; else wrong(`unrecognized option '${args[i]}', or not one this practice shell knows`); continue; }
+      if (long) { const n = (l) => l[Object.keys(l).find((k) => k.startsWith(long[1]))], v = n(VALUE), f = n(FLAG); if (v) { const x = long[2] ?? (v === 'I' ? '{}' : v === 'L' ? '1' : v === 'E' ? null : args[++i]); if (x === undefined) wrong(`option '${args[i - 1]}' requires an argument`); set(v, x); } else if (f) o[f] = true; else wrong(`unrecognized option '${args[i]}'`); continue; }
       for (let j = 1; j < args[i].length; j++) {
         const c = args[i][j], left = args[i].slice(j + 1);
         if (/[0rtpxo]/.test(c)) { o[c] = true; continue; }
@@ -971,13 +1103,36 @@
         if (!/[nIdLPsaE]/.test(c)) wrong(`invalid option -- '${c}'`);
         const v = left || args[++i];
         if (v == null) wrong(`option requires an argument -- '${c}'`);
-        set(c, v);
+        set(c, v, c);
         break;
       }
     }
-    for (const [k, least] of [['n', 1], ['L', 1], ['P', 0], ['s', 1]]) if (o[k] != null) { if (!/^[-+]?\d+$/.test(o[k])) wrong(`invalid number "${o[k]}" for -${k} option`); if (+o[k] < least) wrong(`value ${o[k]} for -${k} option should be >= ${least}`); }
-    const cmd = args.slice(i).length ? args.slice(i) : ['echo'], text = o.a != null ? await textOf(io, o.a) : await io.stdin(), items = [], ends = []; // ends: how many there were at the end of each line
-    if (o.d != null || o[0]) { const d = o[0] && o.d == null ? '\0' : escapes(o.d, 'printf')[0] ?? '\0'; items.push(...split(text, d)); items.forEach((_, k) => ends.push(k + 1)); } else {
+    const taken = Object.entries(core.environ()).reduce((n, [k, v]) => n + bytes(`${k}=${v}`) + 1, 0), LIMIT = 2095104 - taken; // what a command line has room for here, beside the variables
+    for (const [k, least, most] of [['n', 1], ['L', 1], ['P', 0], ['s', 1, LIMIT]]) {
+      if (o[k] == null) continue;
+      if (!/^[-+]?\d+$/.test(o[k])) wrong(`invalid number "${o[k]}" for -${k} option`);
+      const no = +o[k] < least ? `value ${o[k]} for -${k} option should be >= ${least}` : +o[k] > most ? `value ${o[k]} for -${k} option should be <= ${most}` : '';
+      if (no && k !== 's') wrong(no);
+      if (no) { say(no); o.s = +o.s < 1 ? 1 : most; }
+    }
+    if (o.S != null) { if (o.S.includes('=')) stop(io, "option --process-slot-var may not be set to a value which includes `='"); if (!o.S) stop(io, 'failed to unset environment variable : Invalid argument'); }
+    if (o.d != null && !o[0] && !(o.d.length === 1 && bytes(o.d) === 1)) {
+      const [, how, digits, more] = /^\\(?:(x|(?=[0-7]))([\da-f]*)|[abfnrtv\\])([^]*)$/i.exec(o.d) || [], bad = how != null && (how ? digits : /^[0-7]*/.exec(digits)[0]), rest = how ? more : how != null ? digits.slice(bad.length) + more : more;
+      if (o.d[0] !== '\\') stop(io, `Invalid input delimiter specification ${o.d}: the delimiter must be either a single character or an escape sequence starting with \\.`);
+      if (more == null) stop(io, `Invalid escape sequence ${o.d} in input delimiter specification.`);
+      if (rest) stop(io, `Invalid escape sequence ${o.d} in input delimiter specification; trailing characters ${rest} not recognised.`);
+      if (how != null && parseInt(bad || '0', how ? 16 : 8) > 255) stop(io, `Invalid escape sequence ${o.d} in input delimiter specification; character values must not exceed ${how ? 'ff' : '377'}.`);
+    }
+    if (o.E != null && (o[0] || o.d != null)) say('warning: the -E option has no effect if -0 or -d is used.\n');
+    const cmd = args.slice(i).length ? args.slice(i) : ['echo'];
+    if (o.l) {
+      io.fds.err.write(`Your environment variables take up ${taken} bytes\nPOSIX upper limit on argument length (this system): ${LIMIT}\nPOSIX smallest allowable upper limit on argument length (all systems): 4096\nMaximum length of command we could actually use: ${LIMIT - taken}\nSize of command buffer we are actually using: ${+o.s || 131072}\nMaximum parallelism (--max-procs must be no greater): 2147483647\n`);
+      if (io.fds.in.tty && o.a == null) io.fds.err.write(`\nExecution of xargs will continue now, and it will try to read its input and run commands; if this is not what you wanted to happen, please type the end-of-file keystroke.\n${o.r ? '' : `Warning: ${cmd[0]} will be run at least once.  If you do not want that to happen, then press the interrupt keystroke.\n`}`);
+    }
+    let text = '';
+    if (o.a != null && o.a !== '-') { try { if (get(o.a).type !== 'd') text = read(o.a); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, `Cannot open input file ${curly(o.a)}: ${e.message}`); } } else text = await io.stdin();
+    const items = [], ends = []; // ends: how many there were at the end of each line
+    if (o.d != null || o[0]) { const d = o.d == null ? '\0' : escapes(o.d, 'printf')[0] ?? '\0'; items.push(...split(text, d)); items.forEach((_, k) => ends.push(k + 1)); } else {
       let word = null, k = 0;
       const lineAt = () => { if (items.length > (ends[ends.length - 1] || 0)) ends.push(items.length); };
       if (o.I != null) for (const l of split(text)) { const s = unquote(io, l.replace(/^[ \t]+/, '')); if (s) items.push(s); } else {
@@ -994,31 +1149,34 @@
       }
       if (text.includes('\0')) { io.fds.err.write('xargs: WARNING: a NUL character occurred in the input.  It cannot be passed through in the argument list.  Did you mean to use the --null option?\n'); items.forEach((x, n) => { [items[n]] = x.split('\0'); }); }
     }
-    if (o.E != null) { const e = items.indexOf(o.E); if (e >= 0) { items.length = e; while (ends.length && ends[ends.length - 1] > e) ends.pop(); if (e && ends[ends.length - 1] !== e) ends.push(e); } }
+    if (o.E != null && !o[0] && o.d == null) { const e = items.indexOf(o.E); if (e >= 0) { items.length = e; while (ends.length && ends[ends.length - 1] > e) ends.pop(); if (e && ends[ends.length - 1] !== e) ends.push(e); } }
     let runs = [];
     const room = (+o.s || 131072) - cmd.reduce((n, a) => n + bytes(a) + 1, 0), long = o.I != null ? -1 : items.findIndex((x) => bytes(x) >= room);
     if (room < 0) stop(io, 'cannot fit single argument within argument list size limit');
     if (long >= 0) { items.length = long; items.bad = 'long'; } // what is in front of it still runs
-    if (o.I != null) runs = items.map((x) => cmd.map((a) => a.split(o.I).join(x))); else {
+    if (o.I != null) { runs = items.map((x) => cmd.map((a) => a.split(o.I).join(x))); const k = runs.findIndex((r) => r.reduce((n, a) => n + bytes(a) + 1, 0) > (+o.s || 131072)); if (k >= 0) { runs.length = k; items.bad = 'list'; } } else {
       const groups = o.L != null ? ends.reduce((g, e, k) => { if (k % o.L === 0) g.push([]); g[g.length - 1].push(...items.slice(ends[k - 1] || 0, e)); return g; }, []) : o.n != null ? items.reduce((g, x, k) => { if (k % o.n === 0) g.push([]); g[g.length - 1].push(x); return g; }, []) : [items];
-      for (const g of groups) { let now = [], size = 0; for (const x of g) { if (now.length && size + bytes(x) + 1 > room) { runs.push([...cmd, ...now]); now = []; size = 0; } now.push(x); size += bytes(x) + 1; } if (now.length || !items.length) runs.push([...cmd, ...now]); }
+      for (const g of groups) { let now = [], size = 0; for (const x of g) { if (now.length && size + bytes(x) + 1 > room) { if (o.L != null || (o.x && o.n != null)) { items.bad = 'list'; break; } runs.push([...cmd, ...now]); now = []; size = 0; } now.push(x); size += bytes(x) + 1; } if (items.bad === 'list') break; if (now.length || !items.length) runs.push([...cmd, ...now]); }
       if (!items.length) runs = o.r || items.bad ? [] : [cmd];
     }
     const me = core.inner(core.task);
     let code = 0;
     me.mute = true;
-    for (const argv of runs) {
+    const complain = () => { cried = true; say(items.bad === 'long' ? 'argument line too long' : items.bad === 'list' ? 'argument list too long' : `unmatched ${items.bad === '"' ? 'double' : 'single'} quote; by default quotes are special to xargs unless you use the -0 option`); };
+    let cried = false;
+    for (const [k, argv] of runs.entries()) {
+      if (items.bad && items.bad !== 'list' && k === runs.length - 1) complain(); // the last command has only just started then
       if (o.t || o.p) io.fds.err.write(argv.map((a) => (/^[\w@%+=:,./-]+$/.test(a) ? a : q(a))).join(' ') + (o.p ? '' : '\n'));
       if (o.p && !/^y/i.test(await io.ask('?...'))) continue;
       const no = core.refused(io, argv[0], 'failed to run command ');
       if (no) return no;
-      const c = await io.run(argv, '');
+      const c = await io.run(o.S ? ['env', `${o.S}=${+o.P ? k % o.P : 0}`, ...argv] : argv, '');
       if (me.fallenBy) { io.fds.err.write(`xargs: ${argv[0]}: terminated by signal ${core.SIGNALS.indexOf(me.fallenBy) + 1}\n`); return 125; }
       if (c === 255) { io.fds.err.write(`xargs: ${argv[0]}: exited with status 255; aborting\n`); return 124; }
       if (c) code = 123;
     }
-    if (items.bad) { io.fds.err.write(items.bad === 'long' ? 'xargs: argument line too long\n' : `xargs: unmatched ${items.bad === '"' ? 'double' : 'single'} quote; by default quotes are special to xargs unless you use the -0 option\n`); return 1; }
-    return code;
+    if (items.bad && !cried) complain();
+    return items.bad ? 1 : code;
   }
   function unquote(io, l) { // a line for -I: one argument, without its quotes
     let s = '';
@@ -1054,7 +1212,7 @@
   async function tac(io) {
     const [o, rest] = io.opts('brs:', { before: 'b', regex: 'r', separator: 's' });
     let out = '';
-    for await (const [, text] of io.texts(rest, (f, why) => io.err(why === SAY.EISDIR ? `${f}: read error: ${why}` : `failed to open ${q(f)} for reading: ${why}`))) {
+    for await (const [, text] of io.texts(rest, (f, why) => io.err(why === SAY.EISDIR ? `${ifOdd(f)}: read error: Invalid argument` : `failed to open ${q(f)} for reading: ${why}`))) {
       if (o.s == null && !o.b) { out += lined(text).reverse().join(''); continue; }
       const spots = [], sep = o.s === '' ? '\0' : o.s ?? '\n';
       if (o.r) for (const m of new Pattern(sep, { more: false, by: 'tac' }).all(text)) { if (m[0]) spots.push([m.index, m.end]); } else for (let i = text.indexOf(sep); i >= 0; i = text.indexOf(sep, i + sep.length)) spots.push([i, i + sep.length]);
@@ -1096,7 +1254,7 @@
   }
   async function rev(io) {
     const [o, rest] = io.opts('0', { zero: '0' }), end = o[0] ? '\0' : '\n';
-    for await (const [, text] of io.texts(rest, (f, why) => (why === SAY.EISDIR ? io.err(`${f}: ${why}`) : io.err(`cannot open ${f}: ${why}`)))) io.out(lined(text, end).map((l) => (l.endsWith(end) ? [...l.slice(0, -1)].reverse().join('') + end : [...l].reverse().join(''))).join(''));
+    for await (const [, text] of io.texts(rest, (f, why) => { if (why === SAY.EISDIR) stop(io, `fgetwc() failed: ${why}`); io.err(`cannot open ${f}: ${why}`); })) io.out(lined(text, end).map((l) => (l.endsWith(end) ? [...l.slice(0, -1)].reverse().join('') + end : [...l].reverse().join(''))).join(''));
   }
   async function fold(io, args) {
     args.forEach((a, i) => { if (/^-\d+$/.test(a) && args[i - 1] !== '-w') args[i] = `-w${a.slice(1)}`; });
@@ -1162,18 +1320,18 @@
     if (rest.length > 2) no(io, `extra operand ${curly(rest[2])}`);
     const [f = '-', name = 'x'] = rest, k = how[0] || 'l', end = o.t === '\\0' ? '\0' : o.t ?? '\n';
     let text;
-    try { text = f === '-' ? await io.stdin() : read(f); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, e.message === SAY.EISDIR ? `read error: ${e.message}` : `cannot open ${q(f)} for reading: ${e.message}`); }
-    const parts = [], what = { l: 'lines', b: 'bytes', C: 'bytes', n: 'chunks' }[k], value = o[k] ?? '1000';
+    try { text = f === '-' ? await io.stdin() : read(f); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, e.message === SAY.EISDIR ? lost(f, e.message) : `cannot open ${q(f)} for reading: ${e.message}`); }
+    const parts = [], what = { l: 'lines', b: 'bytes', C: 'bytes', n: 'chunks' }[k], value = o[k] ?? '1000', full = f === '-' || !text ? 0 : sizeOf(get(f)), big = full > bytes(text) ? [] : null; // big: how big a piece of a photo says it is
     if (k === 'n') {
       const m = /^(?:(l|r)\/)?(?:(\d+)\/)?(\d+)$/.exec(value);
       if (!m || !+m[3]) stop(io, `invalid number of chunks: ${curly(value)}`);
       const n = +m[3], all = lined(text, end);
-      if (m[1] === 'r') { for (let i = 0; i < n; i++) parts.push(all.filter((_, j) => j % n === i).join('')); } else { const b = toBytes(text), size = Math.floor(b.length / n); let from = 0; for (let i = 0; i < n; i++) { let to = i === n - 1 ? b.length : (i + 1) * size + Math.min(i + 1, b.length % n); if (m[1] === 'l' && to < b.length) { to = Math.max(from, to); if (to > from) { const e = b.indexOf(end, to - 1); to = e < 0 ? b.length : e + 1; } } parts.push(fromBytes(b.slice(from, to))); from = Math.max(from, to); } }
+      if (m[1] === 'r') { for (let i = 0; i < n; i++) parts.push(all.filter((_, j) => j % n === i).join('')); } else { const b = toBytes(text), size = Math.floor(b.length / n); let from = 0; for (let i = 0; i < n; i++) { let to = i === n - 1 ? b.length : (i + 1) * size + Math.min(i + 1, b.length % n); if (m[1] === 'l' && to < b.length) { to = Math.max(from, to); if (to > from) { const e = b.indexOf(end, to - 1); to = e < 0 ? b.length : e + 1; } } parts.push(fromBytes(b.slice(from, to))); from = Math.max(from, to); if (big && !m[1]) big.push(Math.floor(full / n) + (i < full % n ? 1 : 0)); } }
       if (m[2]) { io.out(parts[m[2] - 1] ?? ''); return 0; }
     } else {
       const n = amount(value);
       if (!(n > 0)) stop(io, `invalid number of ${what}: ${curly(value)}`);
-      if (k === 'l') { const all = lined(text, end); for (let i = 0; i < all.length; i += n) parts.push(all.slice(i, i + n).join('')); } else if (k === 'b') { const b = toBytes(text); for (let i = 0; i < b.length; i += n) parts.push(fromBytes(b.slice(i, i + n))); } else { let now = ''; for (const l of lined(text, end)) { let r = l; if (bytes(now) + bytes(r) > n && now) { parts.push(now); now = ''; } while (bytes(r) > n) { parts.push(piece(r, 0, n)); r = piece(r, n, bytes(r)); } now += r; } if (now) parts.push(now); }
+      if (k === 'l') { const all = lined(text, end); for (let i = 0; i < all.length; i += n) parts.push(all.slice(i, i + n).join('')); } else if (k === 'b') { const b = toBytes(text), all = big && full / n < 5000 ? full : b.length; for (let i = 0; i < all; i += n) { parts.push(fromBytes(b.slice(i, i + n))); big?.push(Math.min(n, all - i)); } } else { let now = ''; for (const l of lined(text, end)) { let r = l; if (bytes(now) + bytes(r) > n && now) { parts.push(now); now = ''; } while (bytes(r) > n) { parts.push(piece(r, 0, n)); r = piece(r, n, bytes(r)); } now += r; } if (now) parts.push(now); }
     }
     const digits = o.d || o.γ ? '0123456789' : o.x || o.δ ? '0123456789abcdef' : 'abcdefghijklmnopqrstuvwxyz', from = typeof (o.γ ?? o.δ) === 'string' ? parseInt(o.γ ?? o.δ, o.δ ? 16 : 10) : 0, fixed = +(o.a || 0), of1 = (n, w) => { let s = ''; for (let i = 0; i < w; i++) { s = digits[n % digits.length] + s; n = Math.floor(n / digits.length); } return n ? null : s; };
     const suffix = (n) => { // aa … yz, zaaa … : the last letter says that longer ones follow
@@ -1183,7 +1341,7 @@
       for (;;) { const room = d ** (w - 1) * (d - 1); if (n - first < room) return digits[d - 1].repeat((w - 2)) + of1(n - first, w); first += room; w++; }
     };
     let n = 0;
-    for (const p of parts) { if (o.e && !p) continue; const to = `${name}${suffix(n++)}${o.α || ''}`; if (o.β) io.line(o.ε ? `executing with FILE=${to}` : `creating file ${q(to)}`); if (o.ε) { const code = await io.run(['env', `FILE=${to}`, 'sh', '-c', o.ε], p); if (code) stop(io, `with FILE=${to}, exit ${code} from command: ${o.ε}`, code); continue; } try { open(to, 'w', io).write(p); } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, `${to}: ${e.message}`); } }
+    for (const p of parts) { if (o.e && !p) continue; const to = `${name}${suffix(n++)}${o.α || ''}`; if (o.β) io.line(o.ε ? `executing with FILE=${to}` : `creating file ${q(to)}`); if (o.ε) { const code = await io.run(['env', `FILE=${to}`, 'sh', '-c', o.ε], p); if (code) stop(io, `with FILE=${to}, exit ${code} from command: ${o.ε}`, code); continue; } try { open(to, 'w', io).write(p); if (big?.[n - 1] > bytes(p)) get(to).size = big[n - 1]; } catch (e) { if (!(e instanceof Fail)) throw e; stop(io, `${to}: ${e.message}`); } }
     return 0;
   }
 
@@ -1825,7 +1983,7 @@
     }
     return h.flatMap((x) => [56n, 48n, 40n, 32n, 24n, 16n, 8n, 0n].map((k) => Number((x >> k) & 255n)));
   }
-  Object.assign(core, { sha256 });
+  Object.assign(core, { sha256, byVersion, cells, amount });
   const SUMS = { md5sum: [md5, 'MD5', 32], sha1sum: [sha1, 'SHA1', 40], sha256sum: [sha256, 'SHA256', 64], sha512sum: [sha512, 'SHA512', 128] };
   async function sums(io) {
     const [o, rest] = io.opts('bctwzαβγδε', { binary: 'b', check: 'c', text: 't', warn: 'w', zero: 'z', tag: 'α', quiet: 'β', status: 'γ', strict: 'δ', 'ignore-missing': 'ε' }), [of1, tag, size] = SUMS[io.name], sum = (text) => hex(of1(Uint8Array.from(toBytes(text), (c) => c.charCodeAt(0))));
@@ -2090,7 +2248,7 @@
     if (o.v) stop(io, '-v: not in this practice shell');
     const [k0, v0] = latest(o, '1', '3', 'n'), many = k0 === 'n' ? +v0 || 0 : +(k0 || 0);
     if (o.n != null && !/^\d+$/.test(o.n)) stop(io, `invalid month argument: '${o.n}'`);
-    for (const [a, b, x, z] of [['y', 'Y', 'year', 'twelve'], ['y', 'n', 'year', 'months'], ['Y', 'n', 'twelve', 'months']]) if (o[a] != null && o[b] != null) stop(io, `options --${x} and --${z} cannot be combined`);
+    apart(io, o, { y: 'year', Y: 'twelve', n: 'months' }, 'yY yn Yn');
     let [y, m, d] = [now.getFullYear(), now.getMonth(), now.getDate()], day = d, whole1 = o.y;
     if (rest.length > 3) throw new Usage('cal: bad usage\nTry \'cal --help\' for more information.\n');
     if (rest.length) {
@@ -2222,7 +2380,12 @@
     let n = 0, start = true, blank = false;
     for await (const [f, text] of io.texts(rest, undefined, true)) {
       if (f !== '-' && text && io.fds.out.node === get(f)) { io.err(`${ifOdd(f)}: input file is output file`); continue; }
-      if (!some) { if (text || f !== '-') io.out(text); continue; }
+      if (!some) {
+        const to = io.fds.out.node, gone = f !== '-' && get(f).type === '-' ? sizeOf(get(f)) - bytes(text) : 0; // a photo says it's bigger than what is in it here
+        if (text || f !== '-') io.out(text);
+        if (gone > 0 && to?.type === '-') to.size = sizeOf(to) + gone;
+        continue;
+      }
       let out = '';
       for (const l of lined(text)) {
         const end = l.endsWith('\n'), body = end ? l.slice(0, -1) : l, none = start && !body;
@@ -2249,15 +2412,15 @@
     cal: [cal, 'display a calendar', '[OPTION]... [[[day] month] year]', '1:show only a single month (default)|3:show three months spanning the date|n:show this many months starting with the date’s month|y:show the whole year|Y:show the next twelve months|m:Monday as first day of week|s:Sunday as first day of week|j:use day-of-year for all calendars|w:show week numbers'],
     cat: [cat, 'concatenate files and print on the standard output', FILES, 'A:the same as -vET|b:number nonempty output lines, overrides -n|e:the same as -vE|E:display $ or ^M$ at end of each line|n:number all output lines|s:suppress repeated empty output lines|t:the same as -vT|T:display TAB characters as ^I|v:use ^ and M- notation, except for LFD and TAB'],
     cmp: [cmp, 'compare two files byte by byte', '[OPTION]... FILE1 [FILE2 [SKIP1 [SKIP2]]]', 'b:print differing bytes|i:skip this many bytes at the start of both|l:output byte numbers and differing byte values|n:compare at most this many bytes|s:suppress all normal output'],
-    column: [column, 'columnate lists', '[OPTION]... [FILE]...', 't:make a table of it|s:what separates the columns, instead of blanks|o:what to put between them, instead of two spaces|N:names for the columns, separated by commas|R:align text on the right in these columns|H:don’t show these columns|x:fill rows before columns|c:the width of the output in characters|J:print it as JSON (with -N)|n:the name of the table, for JSON'],
+    column: [column, 'columnate lists', '[OPTION]... [FILE]...', 't:make a table of it|s:what separates the columns, instead of blanks|o:what to put between them, instead of two spaces|N:names for the columns, separated by commas|R:align text on the right in these columns|H:don’t show these columns|x:fill rows before columns|c:the width of the output in characters|J:print it as JSON (with -N)|n:the name of the table, for JSON|O:specify order of output columns|K:use the first row as table header|d:don’t print header|C:define a column: -C name=price,right|l:maximal number of input columns|T:truncate text in these columns when necessary|W:wrap text in these columns when necessary|E:don’t count long text in these columns to the column’s width|m:fill all available space|e:repeat header for each page|L:don’t ignore empty lines|r:draw this column as a tree. -i has the line’s ID, and -p its parent’s|S:at least this many spaces between columns, and no tabs'],
     comm: [comm, 'compare two sorted files line by line', '[OPTION]... FILE1 FILE2', `1:suppress lines unique to FILE1|2:suppress lines unique to FILE2|3:suppress lines that appear in both files|${z}| --total:output a summary| --output-delimiter=STR:separate columns with STR`],
     cut: [cut, 'remove sections from each line of files', 'OPTION... [FILE]...', `b:select only these bytes|c:select only these characters|d:use this instead of TAB between the fields|f:select only these fields: 1, 2-4, -3, 5-|s:do not print lines not containing delimiters| --complement:everything but the selected| --output-delimiter=STR:what to put between them|${z}`],
-    diff: [diff, 'compare files line by line', '[OPTION]... FILES', 'u:output 3 lines of context, as in a patch. -U takes another number|c:the older kind of context|y:output in two columns|W:how wide those may be (130)|q:report only when files differ|s:report when two files are the same|r:recursively compare any subdirectories found|N:treat absent files as empty|i:ignore case differences|w:ignore all white space|b:ignore changes in the amount of white space|B:ignore changes where lines are all blank| --color:in colour'],
+    diff: [diff, 'compare files line by line', '[OPTION]... FILES', 'u:output 3 lines of context, as in a patch. -U takes another number|c:the older kind of context|y:output in two columns|W:how wide those may be (130)|q:report only when files differ|s:report when two files are the same|r:recursively compare any subdirectories found|N:treat absent files as empty|x:exclude files that match this pattern|i:ignore case differences|w:ignore all white space|b:ignore changes in the amount of white space|B:ignore changes where lines are all blank|Z:ignore white space at line end|E:ignore changes due to tab expansion|I:ignore changes where all lines match this|a:treat all files as text|e:output an ed script|n:output an RCS format diff|p:show which C function each change is in|F:show the most recent line matching this|L:use this instead of file name and timestamp|t:expand tabs to spaces in output|D:output merged file with #ifdef and this name| --suppress-common-lines:with -y, do not output common lines| --left-column:with -y, output only the left column of common lines| --strip-trailing-cr:strip trailing carriage return on input| --no-dereference:don’t follow symbolic links| --color:in colour'],
     expand: [expand, 'convert tabs to spaces', FILES, 'i:do not convert tabs after non blanks|t:have tabs this many characters apart, not 8'],
     expr: [expr, 'evaluate expressions', 'EXPRESSION', ' ARG1 + ARG2:the sum. - * / and % are there too| ARG1 = ARG2:1 or 0. <, <=, !=, >= and > are there too| match STRING REGEXP:the same as STRING : REGEXP: how much of STRING fits, from its start, or what is in \\( … \\)| length STRING:length of STRING| substr STRING POS LENGTH:a part of it, POS counted from 1| index STRING CHARS:where one of CHARS is in it, or 0'],
     factor: [factor, 'factor numbers', '[OPTION] [NUMBER]...', 'h:print repeated factors in form p^e unless e is 1'],
     fold: [fold, 'wrap each input line to fit in specified width', FILES, 'b:count bytes rather than columns|c:count characters rather than columns|s:break at spaces|w:use this many columns instead of 80'],
-    grep: [grep, 'print lines that match patterns', '[OPTION]... PATTERNS [FILE]...', 'E:PATTERNS are extended regular expressions|F:PATTERNS are strings|P:PATTERNS are Perl regular expressions|e:use this as a pattern. It can be there more than once|f:take PATTERNS from this file|i:ignore case distinctions|w:match only whole words|x:match only whole lines|v:select non-matching lines|c:print only a count of selected lines per FILE|l:print only names of FILEs with selected lines|L:print only names of FILEs with no selected lines|m:stop after this many selected lines|o:show only nonempty parts of lines that match|q:suppress all normal output|s:suppress error messages|n:print line number with output lines|b:print the byte offset with output lines|H:print file name with output lines|h:suppress the file name prefix on output|r:search directories too, and all that is in them| --include=GLOB:search only files that match GLOB| --exclude=GLOB:skip files that match GLOB| --exclude-dir=GLOB:skip directories that match GLOB|A:print this many lines after each|B:print this many lines before each|C:print this many lines around each| --color=always:the colours in a pipe too'],
+    grep: [grep, 'print lines that match patterns', '[OPTION]... PATTERNS [FILE]...', 'E:PATTERNS are extended regular expressions|F:PATTERNS are strings|P:PATTERNS are Perl regular expressions|e:use this as a pattern. It can be there more than once|f:take PATTERNS from this file|i:ignore case distinctions|w:match only whole words|x:match only whole lines|v:select non-matching lines|c:print only a count of selected lines per FILE|l:print only names of FILEs with selected lines|L:print only names of FILEs with no selected lines|m:stop after this many selected lines|o:show only nonempty parts of lines that match|q:suppress all normal output|s:suppress error messages|n:print line number with output lines|b:print the byte offset with output lines|H:print file name with output lines|h:suppress the file name prefix on output|r:search directories too, and all that is in them|R:likewise, but follow all symlinks| --include=GLOB:search only files that match GLOB| --exclude=GLOB:skip files that match GLOB| --exclude-dir=GLOB:skip directories that match GLOB| --exclude-from=FILE:skip files that match any pattern from FILE|A:print this many lines after each|B:print this many lines before each|C:print this many lines around each| --group-separator=SEP:print SEP on line between matches with context|a:process a binary file as if it were text|I:skip binary files|d:what to do with directories: read, recurse or skip|z:a data line ends in 0 byte, not newline|Z:print 0 byte after FILE name|T:make tabs line up (if needed)| --label=LABEL:use LABEL as the standard input file name prefix| --color=always:the colours in a pipe too'],
     head: [head, 'output the first part of files', FILES, `c:print the first NUM bytes. With a - in front, all but the last NUM|n:print the first NUM lines instead of the first 10. With a - in front, all but the last NUM|q:never print headers giving file names|v:always print headers giving file names|${z}`],
     hexdump: [hexdump, 'display file contents in hexadecimal, decimal, octal, or ascii', FILES, 'C:canonical hex+ASCII display|b:one-byte octal display|c:one-byte character display|d:two-byte decimal display|o:two-byte octal display|x:two-byte hexadecimal display|n:interpret only this many bytes of input|s:skip this many bytes from the beginning|v:show all the data, equal lines too'],
     join: [join, 'join lines of two files on a common field', '[OPTION]... FILE1 FILE2', `1:join on this field of file 1|2:join on this field of file 2|j:the same as -1 and -2 with it|t:use this as input and output field separator|a:also print unpairable lines from file 1 or 2|v:like -a, but suppress joined output lines|e:put this where an input field is missing|o:the fields to print: 1.2,2.3 or auto|i:ignore differences in case| --header:treat the first line in each file as field headers|${z}`],
@@ -2286,11 +2449,12 @@
     uniq: [uniq, 'report or omit repeated lines', '[OPTION]... [INPUT [OUTPUT]]', `c:prefix lines by the number of occurrences|d:only print duplicate lines, one for each group|D:print all duplicate lines|f:avoid comparing the first N fields|i:ignore differences in case when comparing|s:avoid comparing the first N characters|u:only print unique lines|w:compare no more than N characters in lines|${z}`],
     watch: [watch, 'execute a program periodically, showing output fullscreen', '[OPTION]... COMMAND', 'n:seconds to wait between updates (2)|d:highlight changes between updates|t:turn off header|g:exit when output from command changes|e:exit if command has a non-zero exit|x:pass command to exec instead of "sh -c"'],
     wc: [wc, 'print newline, word, and byte counts for each file', FILES, 'c:print the byte counts|m:print the character counts|l:print the newline counts|L:print the maximum display width|w:print the word counts| --total=WHEN:when to print a line with total counts: auto, always, only, never'],
-    xargs: [xargs, 'build and execute command lines from standard input', '[OPTION]... COMMAND [INITIAL-ARGS]...', '0:items are separated by a null, not whitespace|a:read arguments from this file, not standard input|d:items in input stream are separated by this character|I:put each line where this stands in the command, as with -I {}|L:use at most this many non-blank input lines per command line|n:use at most this many arguments per command line|p:prompt before running commands|P:run at most this many processes at a time|r:if there are no arguments, then do not run COMMAND|t:print commands before executing them'],
+    xargs: [xargs, 'build and execute command lines from standard input', '[OPTION]... COMMAND [INITIAL-ARGS]...', '0:items are separated by a null, not whitespace|a:read arguments from this file, not standard input|d:items in input stream are separated by this character|I:put each line where this stands in the command, as with -I {}|L:use at most this many non-blank input lines per command line|n:use at most this many arguments per command line|p:prompt before running commands|P:run at most this many processes at a time|r:if there are no arguments, then do not run COMMAND|t:print commands before executing them|E:ignore the rest of the input after this line|s:limit length of command line to this many characters|x:exit if that is exceeded|o:give the command the terminal as its input| --process-slot-var=VAR:set environment variable VAR in child processes| --show-limits:show limits on command-line length'],
     xxd: [xxd, 'make a hexdump or do the reverse', '[OPTION]... [INFILE [OUTFILE]]', 'b:binary digit dump. Default hex|c:format this many octets per line. Default 16|e:little-endian dump|g:number of octets per group in normal output. Default 2|i:output in C include file style|l:stop after this many octets|p:output in plain hexdump style|r:reverse operation: convert (or patch) hexdump into binary|s:start at this many bytes|u:use upper case hex letters'],
   });
   // these know every option the real ones have
-  for (const name of 'cat head tail wc cut paste comm join uniq shuf tr nl tac seq fold expand unexpand split md5sum sha1sum sha256sum sha512sum base64 base32 od factor mktemp truncate nproc tty watch cmp'.split(' ')) PROGRAMS[name].whole = true;
+  for (const name of 'cat head tail wc cut paste comm join uniq shuf tr nl tac seq fold expand unexpand split md5sum sha1sum sha256sum sha512sum base64 base32 od factor mktemp truncate nproc tty watch cmp grep diff column'.split(' ')) PROGRAMS[name].whole = true;
+  PROGRAMS.diff.lacks = 'l paginate';
   PROGRAMS.egrep = [grep, 'grep -E, by its old name', 'PATTERNS [FILE]...', '', true];
   PROGRAMS.fgrep = [grep, 'grep -F, by its old name', 'PATTERNS [FILE]...', '', true];
 });

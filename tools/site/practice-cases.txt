@@ -162,6 +162,447 @@ mkdir
 ls -l
 find a x
 
+ls -x learn-linux
+ls -C learn-linux
+ls -m Documents
+ls -Q Documents
+ls -s1 Documents
+ls -sh learn-linux
+ls -w 40 learn-linux
+ls -X
+ls -v learn-linux
+ls -I '*.txt' -B
+ls --group-directories-first
+ls -lg notes.txt
+ls -lo notes.txt
+ls -ln notes.txt
+ls -l --time-style=long-iso people.txt
+ls -l --time-style=+%Y people.txt
+ls -l --si Downloads
+ls -l --block-size=K Downloads
+ls -lk --block-size=1 Documents
+
+mkdir odd; cd odd
+touch 'a b' "it's" $'tab\there' '#one' 'x&y' -- -dash 'a"b' ünï
+ls
+ls | cat
+ls -1
+ls -b
+ls -N
+ls -Q
+ls --quoting-style=shell
+ls --quoting-style=shell-always
+ls --quoting-style=locale
+ls ./*
+rm -v 'a b' "it's" ./-dash
+rm -dash
+rm -- $'tab\there'
+LC_ALL=C ls
+LC_ALL=C rm nope
+
+ls --nope
+ls -y
+ls --time-style=x notes.txt
+ls --sort=x
+ls --color=x
+ls -w x
+export TERM=xterm
+ls --color=always -d Documents notes.txt backup.sh
+ls -F --color=always backup.sh
+
+touch -d '2020-02-03 04:05:06' old
+touch -t 202001020304.05 older
+touch -r old same
+touch -m -d '2021-05-06' old
+touch -a -d '2022-05-06' older
+stat -c '%n %x %y' old older same
+ls -lu --time-style=long-iso older
+ls -lt --time-style=long-iso old older same
+ls -ltr --time-style=long-iso old older same
+touch -d 'not a date' x
+touch -t 9999 x
+touch -r nowhere x
+touch -h -d 2019-01-01 old
+ls -l --time-style=+%F old
+touch --date='2024-02-29 +1 year' leap; ls --full-time leap
+
+mkdir -m 750 a; mkdir -m u=rwx,go= b; mkdir -m 1777 c
+stat -c '%a %A %n' a b c
+mkdir -m 9 d
+mkdir -p -m 700 x/y/z; stat -c '%a %n' x x/y x/y/z
+rmdir x
+rmdir x/y/z x/y
+rmdir -v x a
+rmdir -p b/nope
+mkdir -p p/q/r; rmdir -pv p/q/r
+mkdir -p p/q; touch p/f; rmdir -p p/q
+rmdir --ignore-fail-on-non-empty p; echo $?
+rmdir notes.txt nowhere
+
+echo new > a; echo old > b; mkdir d; echo in > d/a
+cp -b a d; ls d
+cp --backup=numbered a d; cp --backup=numbered a d; ls d
+cp -S .bak a d; ls d
+cp -u b a; cat a
+cp -i a b < /dev/null; cat b
+echo n | cp -i a b; echo $?
+echo y | cp -i a b; cat b
+cp -t d a b; ls d
+cp -T a d
+cp -T d e; ls e
+cp --parents d/a e; find e | sort
+cp -l a hard; stat -c %h a hard
+cp -s a soft; readlink soft
+cp -P soft soft2; readlink soft2
+cp -L soft real; ls -F real
+cp -v --remove-destination a real
+cp --attributes-only a empty; wc -c empty
+cp -a --nope a b
+cp -rv d d
+cp --update=none a b; cp --update=none-fail a b
+cp --preserve=mode,links a b
+cp --preserve=x a b
+cp nowhere d/
+cp a b nowhere/
+
+mkdir -p t/s; echo 1 > t/f; ln t/f t/g; ln -s f t/l; ln -s nowhere t/broken; chmod 640 t/f
+cp -r t r; stat -c '%h %a %n %N' r/f r/g r/l r/broken
+cp -a t s; stat -c '%h %a %n %N' s/f s/g s/l
+cp -rL t q
+cp -d t/l x; stat -c %N x
+cp t/broken y
+cp -rp t/s z; ls -d z
+diff -r t s && echo same
+
+echo a > a; echo b > b; mkdir d; echo c > d/a
+mv -n a d; cat d/a a
+mv -b a d; ls d; cat d/a
+mv -v d/a .
+echo n | mv -i a b; ls
+echo y | mv -i a b; ls; cat b
+mv -t d b; ls d
+mv -T d e; ls e
+mv -u e/b c; ls
+mv c c
+mv e e/x
+mv nowhere there
+mv notes.txt people.txt
+touch ro; chmod 444 ro; echo hi > w; echo n | mv -i w ro; echo; cat ro
+mv -f w ro; cat ro
+mv people.txt nowhere/
+
+mkdir -p d/e; touch d/1 d/2 d/e/3 a b c e
+rm d
+rm -d d
+echo n | rm -i a; ls a
+echo y | rm -iv a
+printf 'y\ny\nn\n' | rm -ri d; echo; ls -d d
+echo n | rm -I a b c e; ls b
+echo y | rm -I b c e nowhere
+rm -f nowhere; echo $?
+touch ro; chmod 444 ro; echo n | rm ro 2> /dev/null; ls ro
+rm -f ro; ls ro
+rm -r .
+rm ''
+rm -rf --no-such
+
+echo a > a; mkdir d; ln a b; ln -s a s; ln -sv d dl
+ln a b
+ln -sf b s; readlink s
+ln -sfn a dl; readlink dl
+rm dl; ln -s d dl; ln -s a dl; ls d
+ln -sr d/a up; readlink up
+ln -srv a d/rel; readlink d/rel
+ln -b a b; ls
+ln -s a b c nowhere
+ln d hardd
+ln nowhere x
+ln -s x
+ln -t d a; ls -F d
+ln -sT a d
+ln -P s hs; stat -c '%h %F' hs s
+ln -L s hl; stat -c '%h' a
+
+ln -s Documents/essay.pdf e; ln -s e e2; ln -s nowhere broken; ln -s loop loop
+readlink e e2
+readlink -f e2 nowhere nowhere/x
+readlink -e e2 broken; echo $?
+readlink -m nowhere/x/../y
+readlink notes.txt; echo $?
+readlink -v notes.txt
+readlink -n e; echo
+realpath e2 . Documents/../notes.txt
+realpath -e broken
+realpath -s e2
+realpath --relative-to=Documents notes.txt e2
+realpath --relative-base=/home/mark notes.txt /etc/passwd
+realpath loop
+cat loop
+ls -L broken loop; ls -L e
+basename /usr/bin/sort .rt
+basename -a a/b c/d/ /
+basename -s .txt a.txt b.txt
+basename
+basename a b c
+dirname /usr/bin/sort a a/b/ /
+dirname
+
+stat -c '%n %s %a %A %U %G %u %g %h %F' notes.txt Documents /etc/shadow
+stat -c '%N %b %B %f %t %T' notes.txt
+stat --printf='%n\t%s\n' notes.txt people.txt
+stat -c '%10s|%-10s|%05s|%#a|%5a' notes.txt
+stat -c '%q' notes.txt
+stat nowhere
+stat -c
+ln -s notes.txt l; stat -c '%N %F' l; stat -L -c '%n %F' l
+stat -t nowhere
+
+du -b notes.txt
+du -k Downloads
+du -m Downloads
+du -a learn-linux | sort -k2
+du -sc Documents Pictures
+du -sh --apparent-size Documents
+du -B M Downloads
+du --block-size=1000 Documents
+du -hd0
+du -t 1M | sort
+du -h --exclude='*.pdf' Documents
+du --inodes projects | sort -k2
+du -d x
+du -sd1
+du -as .
+du --max-depth
+du -S projects | sort -k2
+du -0s Documents | tr '\0' 'x'; echo
+
+tree -a -I '.git|*.md' projects
+tree -P '*.txt' --prune
+tree -f projects
+tree -i projects
+tree -dL 1
+tree -s learn-linux
+tree -h Downloads
+tree -p Documents
+tree -pug Documents
+tree -F projects
+tree --dirsfirst projects
+tree -r projects
+tree -J projects
+tree -X projects
+tree --noreport projects
+tree -L
+tree -L 0
+tree -L x
+tree --nope
+tree -C projects
+tree -tD --timefmt=%Y projects
+tree --filelimit 2 projects
+tree --du projects
+
+#any order
+find . -path './projects/*' -name '*.py'
+find . -type f -newermt 2020-01-01 -name '*.txt'
+find . -type f \( -name '*.py' -o -name '*.pdf' \) -print
+find projects -type f -printf '%f %s %m %d %P\n'
+find projects -name hello -prune -o -type f -print
+find . -perm 755 -type f
+find . -perm -u+x -type f
+find . -perm /111 -type f
+find . -maxdepth 1 -type f -size +1k -size -100k
+find . -regex '.*/n[^/]*'
+find . -iregex '.*READ.*'
+find . -links +2 -type d
+find . -user mark -group mark -name notes.txt
+find . -user root
+find . -inum 1
+find . -name notes.txt -ls | wc -l
+find . -name notes.txt -execdir echo {} \;
+find . -maxdepth 0 -exec echo {} and {} \;
+
+find -maxdepth 1 -name 'n*'
+find . -maxdepth
+find . -name x -maxdepth 1
+find . -size 10x
+find . -type x
+find . -mtime x
+find . -exec echo
+find . -exec
+find . -newer nowhere
+find . -user nobody9
+find . -perm x
+find . -o
+find . \( -name x
+find . -name x \)
+find . !
+find . -name notes.txt -printf '%q\n'
+find . -printf
+
+chmod -v u+x notes.txt
+chmod -c u+x notes.txt
+chmod -c a+r,g-w,o= notes.txt
+chmod -v 644 notes.txt people.txt
+chmod u=g notes.txt; chmod g+u,o+t notes.txt; stat -c %A notes.txt
+chmod -x+X notes.txt; stat -c %A notes.txt
+chmod --reference=people.txt notes.txt
+chmod -R go= projects; ls -lR projects | cut -c1-10 | sort -u
+chmod -R a+rX projects; find projects -printf '%m %p\n' | sort
+chmod g+s,+t Documents; ls -ld Documents
+chmod 755 Documents; ls -ld Documents
+chmod 0755 Documents; ls -ld Documents
+chmod 00755 Documents; ls -ld Documents
+chmod =,+w notes.txt; stat -c %a notes.txt
+chmod u notes.txt
+chmod 8 notes.txt
+chmod nowhere
+chmod -r people.txt; cat people.txt
+chmod 777 /etc /etc/passwd
+
+chown mark notes.txt
+chown mark:mark notes.txt; chown :developers notes.txt; stat -c '%U %G' notes.txt
+chown -v mark:wheel notes.txt
+chown -c mark:wheel notes.txt
+chown -c .developers notes.txt
+chgrp -v mark notes.txt
+chgrp nogroup9 notes.txt
+chown nobody9 notes.txt
+chown root:root notes.txt
+chown mark
+chown 1000:1000 notes.txt; chown +1000 notes.txt
+chown --reference=people.txt notes.txt
+chown mark nowhere
+chgrp wheel Documents -R; stat -c %G Documents/essay.pdf
+
+#root
+chown -Rv root projects | sort
+chown -R mark:mark projects
+chown --from=root mark notes.txt; stat -c %U notes.txt
+chown --from=mark root:root notes.txt; stat -c '%U %G' notes.txt
+chown 12:34 notes.txt; ls -l notes.txt
+chown daemon9 notes.txt
+chmod 4755 backup.sh; chown mark backup.sh; stat -c %a backup.sh
+
+#root
+chown 12:34 notes.txt; ls -l notes.txt; ls -ln notes.txt; stat notes.txt | sed -n 4p; stat -c '%U %G %u %g' notes.txt
+find . -maxdepth 1 -nouser; find . -maxdepth 1 -nogroup; find notes.txt -printf '%u %g %U %G\n'
+chown -v mark notes.txt; chown -v 77 notes.txt; chown -v :99 notes.txt; chown -c mark:mark notes.txt
+chown 12:34 notes.txt; tar cf a.tar notes.txt; tar tvf a.tar; tar tvf a.tar --numeric-owner; mkdir z; tar xf a.tar -C z; ls -l z
+tree -ug notes.txt people.txt; tree -ug z
+chown nobody:nobody notes.txt; ls -l notes.txt; chgrp users notes.txt; ls -l notes.txt
+chown mark: notes.txt; ls -l notes.txt; chown www-data. notes.txt; ls -l notes.txt
+find . -maxdepth 1 -user www-data -ls | wc -l; find . -maxdepth 1 -group www-data
+chown -v +55 notes.txt; chown -v +56:+57 notes.txt; chown -v :998 notes.txt; chown -v :wheel notes.txt; chgrp -v 5 notes.txt; chown -v 8:9 nowhere
+
+cp notes.txt n; gzip -v n
+gzip -l n.gz
+gzip -dc n.gz | cmp - notes.txt && echo same
+gunzip -c n.gz | wc -l
+zcat n.gz | head -2
+gzip -t n.gz; echo $?
+gzip n.gz
+gzip -d notes.txt
+gunzip n.gz; ls n*
+gzip -k n; gzip -k n < /dev/null; ls n*
+gzip -f n; ls n*
+echo junk > j.gz; gunzip j.gz
+gzip -d < n.gz | wc -c
+gzip -r nowhere
+gzip -S .z people.txt; ls people*; gunzip -S .z people.txt.z; ls people*
+zgrep -c a n.gz; zcat nowhere
+echo hi | gzip | gzip -dc
+gzip -9 -c notes.txt | zcat | wc -c
+
+cp notes.txt n; bzip2 -k n; ls n*; bzcat n.bz2 | cmp - n && echo same
+bzip2 n; bunzip2 n.bz2; rm n
+bzip2 notes.txt; ls n*; bunzip2 notes.txt.bz2; ls n*
+xz -k notes.txt; xzcat notes.txt.xz | cmp - notes.txt && echo same
+xz notes.txt; unxz -f notes.txt.xz; ls n*
+xz nowhere; bzip2 nowhere
+zstd -q notes.txt; ls n*; zstdcat notes.txt.zst | cmp - notes.txt && echo same
+unzstd -qf notes.txt.zst; rm notes.txt.zst
+echo hi | xz | xz -d; echo hi | bzip2 | bunzip2; echo hi | zstd -q | zstd -dq
+echo junk > j.xz; xz -d j.xz; bunzip2 < j.xz
+
+mkdir -p p/src; echo 1 > p/a; ln -s a p/l
+tar cvf p.tar p | sort
+tar tvf p.tar | wc -l
+tar rf p.tar notes.txt; tar tf p.tar | tail -1
+tar -xf p.tar -O p/a
+tar xf p.tar p/a --strip-components=1; cat a
+mkdir out; tar xf p.tar -C out; ls -R out
+tar xvf p.tar -C out p/a nowhere
+tar df p.tar; echo $?
+echo more >> p/a; tar df p.tar; echo $?
+tar --delete -f p.tar notes.txt; tar tf p.tar | wc -l
+echo 2 > p/src/b; tar cf q.tar --exclude='*.b' --exclude=src p; tar tf q.tar | sort
+tar cf - p | tar tf - | sort
+tar xf p.tar --transform 's/^p/z/'; ls z
+tar cf e.tar; tar xf nowhere; tar tf notes.txt; tar; tar cx
+tar cf p.tar.xz -a p; file p.tar.xz | cut -c1-30; tar tf p.tar.xz | wc -l
+tar -cjf p.tbz p; tar tjf p.tbz | wc -l; tar --zstd -cf p.tar.zst p; tar tf p.tar.zst | wc -l
+tar xzf p.tar
+
+mkdir z; echo one > z/1; echo two > z/2
+tar czf z.tgz z --remove-files; ls -d z
+tar xzf z.tgz --one-top-level=new; ls new/z
+tar tzf z.tgz --wildcards '*2'
+tar xzf z.tgz --wildcards '*2'; ls z
+printf 'notes.txt\npeople.txt\n' > list; tar -T list -cf t.tar; tar tf t.tar
+tar cf up.tar ../mark/notes.txt; tar tf up.tar
+tar cPf abs.tar /home/mark/notes.txt; tar tPf abs.tar; tar tf abs.tar
+tar xf t.tar notes.txt -v; tar xf t.tar nope; echo $?
+tar --create --file=long.tar --verbose notes.txt; tar --list --file long.tar
+tar cf t.tar notes.txt -C /etc hosts; tar tf t.tar
+tar xvf t.tar --exclude=hosts -C z; ls z
+tar -c notes.txt | wc -c; tar --nope
+
+file -b notes.txt; file -i notes.txt; file --mime-type Documents/essay.pdf
+printf '\x89PNG\r\n\x1a\n' > p.png; file p.png
+printf 'PK\x03\x04' > z; file z
+echo '#!/bin/sh' > s; echo '#!/usr/bin/env python3' > py; file s py
+printf 'a\r\nb\r\n' > crlf; file crlf; printf 'caf\xe9\n' > latin; file latin; echo é > utf; file utf
+echo '{"a": 1}' > j.json; file j.json; echo '<!DOCTYPE html><html>' > h; file h
+: > empty; file empty; file -L nowhere; ln -s empty l; file l; file -L l
+file -0 notes.txt | tr '\0' '@'; file -F ' ->' notes.txt; file -N notes.txt Documents
+echo notes.txt | file -f -; printf 'x' > one; file one
+file Pictures/* Downloads/*
+
+date -d @0; date -u -d @1000000000; date -d 2026-02-30; date -d '2024-01-31 +1 month' +%F
+date -d '2026-12-24 15:30' '+%A %-d %B %Y, %H:%M'; date -d '2026-12-24 15:30' -Iseconds; date -d '2026-12-24' -R
+TZ=America/New_York date -d '2026-07-01 12:00 UTC'; TZ=Asia/Tokyo date -d @1700000000 +%c
+date -d 'next friday' +%A; date -d 'last monday' +%a; date -d 'tomorrow' +%T; date -d '1 week ago' +%T | wc -l
+date -d '2026-12-24' +%j; date -d '2026-12-24' +%U-%V-%u-%w-%G; date -d '2026-01-01' '+%s %e|%_d|%-m|%^a|%C|%y'
+date --date=x; date +%F +%T; date -I=x; date --rfc-3339=seconds -d @0; date -d @1.5 +%s.%N
+date -r Documents/essay.pdf +%Y; date -r nowhere; date -q
+TZ=UTC0 date --debug -d '2026-12-24 12:00 +2 days'
+
+echo hi | tee a b; cat a b; echo more | tee -a a > /dev/null; cat a
+echo x | tee nowhere/f; echo $?; echo x | tee; echo x | tee Documents; seq 9 | tee list | wc -l; wc -l list
+echo x | tee -- -n; cat ./-n; tee --nope < /dev/null
+which ls nosuch; echo $?; which -a ls; which /bin/ls ./backup.sh backup.sh
+type cd; type cat; type -a cat; type -P cat; type -p cat; type -t cat if cd; type -P cd; echo $?
+type nosuch; type -q x; command -v cat cd; command -V cd; command -x
+f() { :; }; type f; type -t f; type -p f; type -f f
+hash -r; cat /dev/null; hash; type cat; hash -r; hash; hash nosuch
+false | true; echo ${PIPESTATUS[@]}; tar cf - nowhere 2> /dev/null | wc -c > /dev/null; echo "${PIPESTATUS[0]}"
+true | (exit 3) | false; s=("${PIPESTATUS[@]}"); echo ${s[1]} ${#s[@]}
+
+printf 'name,qty\nnut,3\nbolt,12\n' > t.csv
+column -t -s, t.csv; column -t -s, -o ' | ' t.csv; column -t -s, -N a,b -R b t.csv; column -J -s, -N name,qty -n parts t.csv
+column -t -s, -K t.csv; column -t -s, -H 2 t.csv; column -c 40 t.csv; seq 20 | column -c 40; seq 20 | column -x -c 40
+column nowhere; column --nope; column -t -s, -O 2,1 t.csv
+printf '1 2 3\n4 5\n' | xargs -n 2 echo; printf 'a b\nc\n' | xargs -I{} echo '<{}>'; printf 'a\0b c\0' | xargs -0 -n1 echo
+echo 1 2 3 | xargs -t echo; echo 1 2 | xargs -n1 -P2 echo | sort; xargs nosuch < /dev/null; echo | xargs -r echo; echo a | xargs false; echo $?
+printf 'a\nb\nc\n' > 1; printf 'a\nB\nc\nd\n' > 2; diff 1 2; diff -q 1 2; diff -y -W 20 1 2; diff -i 1 2; diff -e 1 2; diff --normal 1 1; echo $?
+diff 1 nowhere; diff projects Documents; diff -s 1 1; diff -u --label a --label b 1 2; diff -c --label a --label b 1 2; diff
+mkdir x y; echo 1 > 'x/a b'; echo 2 > 'y/a b'; ln -s no x/l; ln -s no y/l; diff -r x y; diff -rq x y; diff -r x x
+
+grep -c a Documents notes.txt; grep -L zz Documents notes.txt; grep -s a nowhere Documents; echo $?
+grep -rl hello projects | sort; grep -rn --include='*.py' print projects; grep -rc --exclude-dir=hello . projects; echo $?
+grep -A1 -n London people.txt; grep -m1 -b London people.txt; grep -on 'Lon' people.txt; grep -vc London people.txt
+grep --color=always London people.txt; grep -T London people.txt; printf 'a\0b\n' | grep a; printf 'a\0b\n' | grep -a a | tr '\0' x
+sort Documents; cat Documents; wc Documents notes.txt; cut -c1 Documents; sed p Documents; uniq Documents; tac Documents; rev Documents; cmp notes.txt Documents
+
 cat notes.txt
 cat -n notes.txt
 cat notes.txt people.txt

@@ -22,7 +22,7 @@ let heard = null; // what goes to the log here: a list for the shell that is bei
 const ears = (core) => { const { logged } = core, mine = heard; core.logged = (who, pid, text, how = {}) => { mine?.push(`${how.pri ?? 6} ${who}: ${text}`); return logged(who, pid, text, how); }; };
 await import('../../demos/practice-shell.js');
 practiceShell.parts = [ears];
-for (const part of ['text', 'users', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
+for (const part of ['text', 'users', 'files', 'pager', 'network', 'packages']) await import(`../../demos/practice-${part}.js`);
 
 const only = process.argv.slice(2), from = readFileSync(only[0] === '--from' ? only.splice(0, 2)[1] : new URL('practice-users.txt', import.meta.url), 'utf8');
 const sessions = from.split(/^= ?/m).slice(1).map((s) => { const [name, ...steps] = s.replace(/\n+$/, '').split('\n'); return { name, steps }; }).filter((s) => !only.length || only.some((w) => `${s.name}\n${s.steps.join('\n')}`.includes(w)));
@@ -107,7 +107,7 @@ async function real({ name, steps }) {
 /* ---------- this side ---------- */
 async function here({ name, steps }) {
   let out = '', busy = false, waiting = null, have = '';
-  const mine = heard = [], tty = (s) => { out += s.replace(/\x1b\[[\d;]*m/g, ''); }, ahead = [];
+  const mine = heard = [], tty = (s) => { out += s.replace(/\x1b\[[\d;]*[mK]/g, ''); }, ahead = [];
   const sh = practiceShell({ tty, read: ({ hidden, until }) => new Promise((go) => { waiting = Object.assign(go, { hidden }); until.then(() => { if (waiting === go) { waiting = null; if (hidden) tty('\n'); } }); }), width: () => 900, exit: () => tty('') });
   heard = null;
   await sh.ready;

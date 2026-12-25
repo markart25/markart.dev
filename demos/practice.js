@@ -32,7 +32,7 @@
      test: whether it's done, going by the commands that ran and by the files
      note: what there is to say about it then
      show: the lines that do it, for "Show me", or { mste: a file, keys: what to press in it }, or { line, keys: what to press while it runs } */
-  const plain = (s) => s.replace(/\x1b\[[\d;]*m/g, ''), lines = (s) => plain(s).split('\n').map((l) => l.trim()).filter(Boolean);
+  const plain = (s) => s.replace(/\x1b\[[\d;]*[mK]/g, ''), lines = (s) => plain(s).split('\n').map((l) => l.trim()).filter(Boolean);
   const at = (path) => state.sh?.look(path), inside = (path, type) => [...(at(path)?.kids || [])].filter(([, n]) => n.type === type).map(([name]) => name);
   const ran = (names, test = () => true) => state.sh.log.find((e) => [names].flat().includes(e.argv[0]) && !e.code && test(e, plain(e.out)));
   const gave = (test) => state.sh.log.find((e) => test(lines(e.out), e)); // whatever it was that printed it, and also if it had something to complain about
@@ -88,7 +88,7 @@
     3.1: { test: () => at(`${SANDBOX}/a/b/c`)?.type === 'd' && ran('mkdir', (e) => /a\/b\/c\/?$/.test(e.argv[e.argv.length - 1])), note: '-p makes the directories on the way too.', show: () => [at(SANDBOX) ? 'cd' : 'mkdir ~/sandbox', 'cd ~/sandbox', 'mkdir -p a/b/c'] },
     3.2: { test: () => { const a = inside(`${SANDBOX}/a`, '-'), b = inside(`${SANDBOX}/b`, '-'), same = b.filter((n) => a.includes(n)).length; return a.length > 2 && b.length > 2 && same > 1 && same < b.length && ran('cp') && ran('mv'); }, note: 'Renaming is moving something to another name.', show: () => [...sandbox(), 'cd ~/sandbox', 'touch a/1.txt a/2.txt a/3.txt', 'mkdir -p b', 'cp a/*.txt b', 'mv b/1.txt b/one.txt', 'ls a b'] },
     3.3: { test: () => inside(HOME, 'l').some((n) => /^(\/home\/mark\/|\.\/)?sandbox\/?$/.test(at(`${HOME}/${n}`).to)) && ran('ls', (e, o) => /-> \S*sandbox/.test(o)), note: 'cd into it and you are in ~/sandbox.', show: () => [...sandbox(), 'cd', `ln -s ~/sandbox ${at(`${HOME}/box`) ? 'box2' : 'box'}`, 'ls -l'] },
-    3.4: { test: () => some((n, path) => /\/sandbox\.tar\.gz$/.test(path) && n.tar) && ran('tar', (e, o) => e.argv.slice(1).some((a, i) => /^(--list|-?[a-z]*t[a-z]*)$/.test(a) && (!i || a[0] === '-')) && /sandbox\//.test(o)), note: 't lists what is in it. An x there would take it out.', show: () => [...sandbox(), 'cd', 'tar czf sandbox.tar.gz sandbox', 'tar tzf sandbox.tar.gz'] },
+    3.4: { test: () => some((n, path) => /\/sandbox\.tar\.gz$/.test(path) && /^\x1f/.test(n.data)) && ran('tar', (e, o) => e.argv.slice(1).some((a, i) => /^(--list|-?[a-z]*t[a-z]*)$/.test(a) && (!i || a[0] === '-')) && /sandbox\//.test(o)), note: 't lists what is in it. An x there would take it out.', show: () => [...sandbox(), 'cd', 'tar czf sandbox.tar.gz sandbox', 'tar tzf sandbox.tar.gz'] },
     3.5: { test: () => state.done.has('3.1') && at(`${SANDBOX}/a`) && !at(`${SANDBOX}/a/b/c`) && after((e) => /^(rm|rmdir)$/.test(e.argv[0]) && !e.code && /\bc\/?$/.test(e.argv[e.argv.length - 1]), (e) => /^(ls|find|tree)$/.test(e.argv[0])), note: 'rm has no bin to get it back from.', show: () => [...sandbox(), 'cd ~/sandbox/a', 'ls -R b', 'rm -r b/c', 'ls -R b'] },
     4.1: { test: () => ran('id', (e, o) => /groups=/.test(o)), note: 'mark, wheel and developers. The primary one is the gid: mark.', show: () => ['id'] },
     4.2: { test: () => ran('chmod', (e) => /^0?600$/.test(e.argv[1])) && some((n) => n.type === '-' && n.mine && n.mode === 0o600) && ran('ls', (e, o) => o.split('\n').some((l) => /^-rw------- /.test(l) && !l.endsWith('.viminfo'))), note: 'Only you can read it or write to it now.', show: () => ['touch secret.txt', 'chmod 600 secret.txt', 'ls -l secret.txt'] },
@@ -226,7 +226,7 @@
   });
 
   /* ---------- the screen ---------- */
-  const INK = { '1;34': 'dir', '1;36': 'link', '1;32': 'run', '1;31': 'hit', '1;35': 'pic', '1;33': 'dev', '30;42': 'open', '30;46': 'at', '30;47': 'rev', 1: 'bold', 7: 'rev', 31: 'hit', 32: 'run', 33: 'dev', 34: 'blue', 35: 'name', 36: 'link', 30: 'dim', 90: 'dim', 91: 'hit', 92: 'run', 93: 'dev', 94: 'blue', 95: 'name', 96: 'link', 4: 'under', '5;7': 'cursor' };
+  const INK = { '1;34': 'dir', '1;36': 'link', '1;32': 'run', '1;31': 'hit', '1;35': 'pic', '1;33': 'dev', '30;42': 'open', '30;46': 'at', '30;47': 'rev', 1: 'bold', 7: 'rev', 31: 'hit', 32: 'run', 33: 'dev', 34: 'blue', 35: 'name', 36: 'link', 30: 'dim', 90: 'dim', 91: 'hit', 92: 'run', 93: 'dev', 94: 'blue', 95: 'name', 96: 'link', 4: 'under', '5;7': 'cursor', '40;31;1': 'hit', '40;33;1': 'dev', '37;41': 'rev', '30;43': 'rev', '34;42': 'open', '37;44': 'rev' };
   function looks(codes) { // the classes for them. What isn't in the list is put together from what is
     if (INK[codes]) return `pr-${INK[codes]}`;
     const l = codes.split(';').map(Number), rest = l.filter((n) => n !== 4 && n !== 7), all = rest.join(';');

@@ -25,7 +25,7 @@ grep|3.12-2|899|236|c|A string search utility|glibc pcre2|www.gnu.org/software/g
 gawk|5.4.2-1|4364|1543|c|GNU version of awk|glibc mpfr|www.gnu.org/software/gawk|GPL-3.0-or-later|awk
 sed|4.10-2|728|216|c|GNU stream editor|glibc acl|www.gnu.org/software/sed|GPL-3.0-or-later|sed
 tar|1.35-5|2868|765|c|Utility used to store, backup, and transport files|glibc acl|www.gnu.org/software/tar|GPL-3.0-or-later|tar
-gzip|1.15-1|171|94|c|GNU compression utility|glibc coreutils sed|www.gnu.org/software/gzip|GPL-3.0-or-later|gzip gunzip zcat
+gzip|1.15-1|171|94|c|GNU compression utility|glibc coreutils sed|www.gnu.org/software/gzip|GPL-3.0-or-later|gzip gunzip zcat zcmp zdiff zegrep zfgrep zgrep zless zmore
 diffutils|3.12-2|1539|342|c|Utility programs used for creating patch files|glibc bash|www.gnu.org/software/diffutils|GPL-3.0-or-later|cmp diff
 file|5.48-1|10783|453|c|File type identification utility|glibc bzip2 libseccomp xz zlib zstd|www.darwinsys.com/file|BSD-2-Clause-Darwin|file share/misc/magic.mgc
 util-linux|2.42.4-1|20439|6523|c|Miscellaneous system utilities for Linux|coreutils file glibc libgcc ncurses pam readline zlib|github.com/util-linux/util-linux|BSD-2-Clause|cal chfn chsh column hexdump kill more newgrp nologin renice rev setsid su whereis
@@ -40,9 +40,9 @@ zlib|1:1.4-1|229|85|c|Compression library implementing the deflate compression m
 openssl|4.1.1-1|12923|5786|c|The Open Source toolkit for cryptography and Transport Layer Security|glibc zlib zstd|www.openssl.org|Apache-2.0|openssl libcrypto.so.4 libssl.so.4
 pcre2|10.50-1|8542|1837|c|A library that implements Perl 5-style regular expressions. 2nd version|bzip2 glibc readline zlib|github.com/PCRE2Project/pcre2|BSD-2-Clause|libpcre2-8.so.0.16.1
 acl|2.4.0-1|345|147|c|Access control list utilities, libraries and headers|glibc|savannah.nongnu.org/projects/acl|LGPL-2.1-or-later|libacl.so.1.2.2400
-xz|5.8.5-1|3079|943|c|Library and command line tools for XZ and LZMA compressed files|glibc|tukaani.org/xz|GPL-2.0-or-later|liblzma.so.5.8.5
-zstd|1.6.0-1|1426|459|c|Zstandard - Fast real-time compression algorithm|glibc libgcc libstdc++ zlib xz|facebook.github.io/zstd|BSD-3-Clause|libzstd.so.1.6.0
-bzip2|1.0.8-6|145|58|c|A high-quality data compression program|glibc|sourceware.org/bzip2|BSD|libbz2.so.1.0.8
+xz|5.8.5-1|3079|943|c|Library and command line tools for XZ and LZMA compressed files|glibc|tukaani.org/xz|GPL-2.0-or-later|liblzma.so.5.8.5 xz unxz xzcat
+zstd|1.6.0-1|1426|459|c|Zstandard - Fast real-time compression algorithm|glibc libgcc libstdc++ zlib xz|facebook.github.io/zstd|BSD-3-Clause|libzstd.so.1.6.0 zstd unzstd zstdcat
+bzip2|1.0.8-6|145|58|c|A high-quality data compression program|glibc|sourceware.org/bzip2|BSD|libbz2.so.1.0.8 bzip2 bunzip2 bzcat
 shadow|4.20.5.arch1-1|3680|1202|c|Password and account management tool suite with support for shadow files and PAM|acl glibc pam|github.com/shadow-maint/shadow|0BSD|chage chpasswd gpasswd groupadd groupdel groupmod passwd useradd userdel usermod /etc/default/useradd /etc/login.defs
 pam|1.7.4-1|3044|615|c|PAM (Pluggable Authentication Modules) library|glibc|http://linux-pam.org|GPL-2.0-only|libpam.so.0.85.1
 libcap|2.78-1|2127|834|c|POSIX 1003.1e capabilities|glibc pam|sites.google.com/site/fullycapable|BSD-3-Clause|libcap.so.2.78
@@ -65,7 +65,7 @@ less|1:710-1|338|169|c|A terminal based program for viewing text files|glibc ncu
 +nano|9.4-1|2963|646|c|Pico editor clone with enhancements|ncurses file glibc|www.nano-editor.org|GPL-3.0-or-later|nano /etc/nanorc
 +tree|2.3.2-1|94|44|e|A directory listing program displaying a depth indented list of files|glibc|gitlab.com/OldManProgrammer/unix-tree|GPL-2.0-or-later|tree
 +zip|3.0-14|567|174|e|Compressor/archiver for creating and modifying zipfiles|bzip2|http://www.info-zip.org/Zip.html|Info-ZIP|zip
-+unzip|6.0-23|308|141|e|For extracting and viewing files in .zip archives|bzip2 bash|http://infozip.sourceforge.net/UnZip.html|custom|unzip
++unzip|6.0-23|308|141|e|For extracting and viewing files in .zip archives|bzip2 bash|http://infozip.sourceforge.net/UnZip.html|custom|unzip zipinfo
 +sudo|1.9.17.p2-7|8039|1900|c|Give certain users the ability to run some commands as root|glibc openssl pam zlib|www.sudo.ws/sudo|custom|sudo sudoedit visudo /etc/sudoers
 +cronie|1.8.0-1|237|95|e|Daemon that runs specified programs at scheduled times and related tools|pam bash|github.com/cronie-crond/cronie|BSD|sbin/crond lib/systemd/system/crond.service
 iproute2|7.3.0-1|3186|1218|c|IP Routing Utilities|glibc libcap|git.kernel.org/pub/scm/network/iproute2/iproute2.git|GPL-2.0-or-later|ip ss
@@ -167,14 +167,14 @@ shellcheck|0.12.0-9|27228|3604|e|Shell script analysis tool||www.shellcheck.net|
     const p = LIST.get(name), out = new Map();
     let rest = p.size;
     const add = (path, make, size) => { rest -= size || 0; out.set(path, make); };
-    const gz = (text, was, size) => Object.defineProperty(node('-', { data: '\x1f\ufffd\b\0', size }, root), 'gz', { enumerable: true, configurable: true, writable: false, value: { ...file(text), was } });
-    const page = (cmd, path = `/usr/share/man/man1/${cmd}.1.gz`) => add(path, () => gz(PAGES[path] || (PROGRAMS[cmd] ? manual(cmd, true) : `${cmd.toUpperCase()}(1)\n\nNAME\n       ${cmd} - ${p.about}\n`), `${cmd}.1`, 700 + cmd.length * 37), 700);
+    const gz = inside.pressed;
+    const page = (cmd, path = `/usr/share/man/man1/${cmd}.1.gz`) => add(path, () => gz(PAGES[path] || (PROGRAMS[cmd] ? manual(cmd, true) : `${cmd.toUpperCase()}(1)\n\nNAME\n       ${cmd} - ${p.about}\n`), `${cmd}.1`), 700);
     for (const f of p.files) {
       const lib = /^[^/]*\.so\.[\d.]+$/.test(f), path = f[0] === '/' ? f : lib ? `/usr/lib/${f}` : f.includes('/') ? `/usr/${f}` : `/usr/bin/${f}`, cmd = base(f);
       if (lib) { const main = f.match(/^.*?\.so\.\d+/)[0]; add(path, () => node('-', { data: ELF, size: Math.max(14208, Math.round(rest * 0.7)) }, { ...root, mode: 0o755 })); if (main !== f) add(`/usr/lib/${main}`, () => link(f, root)); }
       else if (f === 'sudoedit') { add(path, () => link('sudo', root)); page(cmd); } // sudo -e by another name
       else if (/^\/usr\/s?bin\//.test(path)) { add(path, () => program(PROGRAMS[cmd] ? cmd : 'none', cmd === base(p.files[0]) ? Math.max(14336, rest) : 14336 + cmd.length * 811)); if (!f.includes('/')) page(cmd); }
-      else if (PAGES[path]) add(path, () => gz(PAGES[path], base(path).slice(0, -3), Math.round(PAGES[path].length * 0.6)));
+      else if (PAGES[path]) add(path, () => gz(PAGES[path], base(path).slice(0, -3)));
       else if (f.endsWith('.desktop')) add(path, () => file(`[Desktop Entry]\nType=Application\nName=${name}\nComment=${p.about}\nExec=${base(p.files[0])}\n`, root), 180);
       else if (/\.(png|svg|mgc)$|vmlinuz/.test(f)) add(path, () => node('-', { data: '\ufffd\0\x01', size: Math.max(2400, Math.round(rest * 0.2)) }, root));
       else add(path, () => file(f.startsWith('/etc/') ? CONF[path] || `# ${path}\n` : `# ${name} ${p.version}\n`, root), 100);
