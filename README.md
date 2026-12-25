@@ -306,6 +306,7 @@ What each commit added and removed is remembered in `tools/stats/lines-cache.jso
 |---|---|
 | `glare/glare.wasm` | `tools/glare/build.sh`, from the glare repo next to this one (or `GLARE=/path/to/glare`). Needs `sudo pacman -S rust-wasm` |
 | `demos/casts/*.json` | `tools/record/`: records a real terminal session |
+| the plain letters of the greeting (`--greeting` in `home.css`) | `tools/site/greeting.py`, from the site's own font, where the dust will write them |
 | `model.bin`, `model.json` in `research/shannon-entropy/` | `tools/research/export.py`, from the Shannon project's model |
 | `research/tiny-lm/probe.json` | `tools/research/probe.py` |
 | `research/tiny-lm/read.json`, and the numbers in `dust/letters.js` | `tools/research/read.mjs`: that model and those probes, on the text in the demos |

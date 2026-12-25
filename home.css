@@ -7,14 +7,33 @@
 :where(main.home) :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 :where(main.home) :is(p, dl, dd) { margin: 0; }
 .big, .hello-title, .pv-title { font-size: clamp(2.125rem, 3.5vw, 3.375rem); line-height: 1.02; letter-spacing: -0.045em; }
+.hello-title { margin-bottom: 1.8rem; }
 .t { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 7px; color: var(--c, var(--accent)); font-size: 0.96875rem; letter-spacing: -0.012em; line-height: 1.35; }
 .t-more { color: var(--muted-soft); font-size: 0.84375rem; font-weight: 400; letter-spacing: 0; text-decoration: none; }
 a.t-more:hover { color: var(--accent); }
 /* buttons that look like words */
 .tool, .seg button, .mf-note button, .dp-more button, .dp-x, button.term-link, button.prow { border: 0; background: none; cursor: pointer; }
 @media (pointer: coarse) { a:is(.t-more, .fetch-link) { position: relative; } a:is(.t-more, .fetch-link)::after { content: ""; position: absolute; inset: -12px -6px -6px; } } /* easier to hit than they look */
-/* the dust writes these two itself */
-.js:not(.no-dust, .no-words) .hello-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The dust writes this one itself. Until it has, the same letters stand there plain, and then they turn into it. Their outlines
+   are made by tools/site/greeting.py; the box is the room the dust gets (homeRoom in home.js), and the scale is how much nearer
+   to you than its middle they stand (3.2 / 3.08 in dust.js, from the middle of the window) */
+@media screen {
+  .js:is(.desk, :not(.no-dust)) .hello-title {
+    --greeting: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-903 -435 1806 870'%3E%3Cpath d='M-903 284v-428h115l11 47q17-24 38-36 21-11 41-15 20-3 34-3 36 0 66 13 30 13 49 47 17-24 39-37 21-13 43-18 22-5 43-5 51 0 82 21 31 21 46 58 14 38 14 88v268h-128v-240q0-12-2-25-1-14-7-26-5-12-15-19-11-8-29-8-19 0-32 7-12 8-19 21-7 12-10 28-3 15-3 31v231h-129v-241q0-11-1-24-2-13-7-25-6-13-17-20-11-8-31-8-28 0-41 15-14 16-17 37-4 21-4 39v227zm798 6q-30 0-57-8-26-8-47-24-21-16-33-40-13-25-13-57 0-47 20-74 19-27 52-40 32-14 74-18 43-4 88-4h41q0-20-8-35-8-15-23-24-16-9-39-9-15 0-29 5-14 4-23 11-10 8-12 19h-129q5-37 23-64 18-28 45-45 28-17 61-26 34-8 70-8 63 0 104 23 41 24 62 70 20 45 20 112v230h-117l-1-55q-20 30-46 43-27 13-49 16-23 2-34 2zm33-99q24 0 45-11 21-11 35-29 13-17 13-37v-7h-87q-11 0-22 2-11 2-20 7-9 4-14 12-5 8-5 21 0 13 7 23 8 9 20 14 13 5 28 5zm258 93v-428h114l9 46q16-24 36-35 20-12 41-15 21-4 40-4 12 0 22 1 10 0 14 1v124h-27q-34 0-62 10-27 11-42 35-16 24-16 68v197zm287 0v-574h128v304h50l97-158h144l-134 204 145 224h-149l-100-155h-53v155zM-901-244v-181h40v60q6-7 14-10 7-4 14-5 8-1 13-1 19 0 30 8 10 9 15 23 5 15 5 32v74h-41v-70q0-5-1-10-1-6-4-10-3-5-7-8-5-2-12-2-7 0-12 2-5 3-8 8-3 4-4 10-2 6-2 12v68zm144 0v-135h41v135zm20-146q-11 0-18-7-7-7-7-17 0-11 8-18 7-7 17-7 11 0 18 6 7 7 7 18 0 11-7 18-7 7-18 7zm35 170q4-2 9-6 5-3 10-8 4-5 5-8-8-1-14-7-7-6-7-16 1-12 8-18 8-6 17-6 13 0 20 9 6 9 6 23 0 13-6 25-6 11-16 19-10 8-20 11zm130-24v-135h41v135zm20-146q-11 0-18-7-6-7-6-17 0-11 7-18 7-7 18-7 10 0 17 6 7 7 7 18 0 11-6 18-7 7-19 7zm40 22q4-2 9-6 5-3 9-8 5-4 6-8-8 0-14-6-6-6-6-16 0-11 7-17 7-6 17-6 12 0 18 9 6 9 6 22 0 13-6 24-6 11-15 18-9 8-20 11zm67 124v-135h36l3 15q6-8 13-11 6-4 12-5 7-1 11-1 12 0 21 4 9 4 15 15 6-8 13-12 6-4 13-6 7-1 14-1 16 0 26 6 10 7 14 19 5 12 5 27v85h-41v-76q0-3 0-8-1-4-2-8-2-3-5-6-4-2-9-2-6 0-10 2-4 2-6 6-3 4-4 9 0 5 0 10v73h-41v-76q0-3-1-8 0-4-2-8-2-3-5-6-4-2-10-2-9 0-13 5-4 4-5 11-2 7-2 12v72z'/%3E%3C/svg%3E");
+    -webkit-mask: var(--greeting) var(--stand, center) / contain no-repeat; mask: var(--greeting) var(--stand, center) / contain no-repeat;
+    background: linear-gradient(90deg, var(--c0) -4%, var(--c1) 23%, var(--c2) 50%, var(--c3) 77%, var(--c4) 105%); color: transparent; forced-color-adjust: none; pointer-events: none;
+  }
+  .desk .ws-home .hello-title {
+    --stand: left; flex: 1; min-height: 0; margin: calc(var(--bar-h) + 6px - var(--top)) 0 12px 2px;
+    width: calc((100vw / var(--z, 1) - 2 * var(--m) - var(--rw, min(31vw, 26.875rem)) - 26px) * 0.903); max-width: calc(140vh / var(--z, 1));
+    transform-origin: 0 calc(50vh / var(--z, 1) - var(--bar-h) - 6px); transform: scale(1.039) translateY(calc(2.5vh / var(--z, 1)));
+  }
+  .js:not(.desk, .no-dust) .hello-title {
+    position: absolute; max-width: none; margin: 0; top: calc(var(--bar-h) + 8px); left: calc(4.85% + 12.6px); right: calc(4.85% + 12.6px); height: calc(44vh - var(--bar-h) - 8px); height: calc(44svh - var(--bar-h) - 8px);
+    transform-origin: 50% calc(50vh - var(--bar-h) - 8px); transform: scale(1.039) translateY(2.5vh);
+  }
+  .js.dusted:not(.no-dust, .no-words) .hello-title { opacity: 0; transition: opacity 0.6s; }
+}
 
 /* =====================================================================
    Big screens: sides
@@ -27,7 +46,7 @@ a.t-more:hover { color: var(--accent); }
 /* Chromium can lose the inherited `visible` on whatever home.js is animating when a section
    comes back, and then those words stay gone: so it is said to them directly */
 .desk:not(.reading) .ws.is-active :is(.side > .in, .pv.is-shown) > * { visibility: visible; }
-.desk .side { position: fixed; z-index: 3; top: 78px; bottom: 92px; display: flex; flex-direction: column; justify-content: center; pointer-events: none; transition: opacity 0.25s; }
+.desk .side { --top: 78px; position: fixed; z-index: 3; top: var(--top); bottom: 92px; display: flex; flex-direction: column; justify-content: center; pointer-events: none; transition: opacity 0.25s; }
 .desk .side > .in { max-height: calc(100% + 12px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 6px; margin: -6px; } /* room for a focus ring */
 .desk .ws.is-active .side > .in { pointer-events: auto; }
 .desk .side > .in::-webkit-scrollbar { display: none; }
@@ -59,7 +78,7 @@ html:not(.desk) .side { padding: 0 18px 1.8rem; background: var(--bg); transitio
 html:not(.desk) .side:first-of-type { padding-top: 1.6rem; background: linear-gradient(transparent, var(--bg) 3rem); }
 html:not(.desk) .side:last-of-type { padding-bottom: 3rem; background: linear-gradient(var(--bg) calc(100% - 3rem), transparent); }
 html:not(.desk) .side:only-of-type { background: linear-gradient(transparent, var(--bg) 3rem calc(100% - 3rem), transparent); }
-html:not(.desk) .in { max-width: 40rem; margin: 0 auto; }
+html:not(.desk) :is(.in, .hello-title) { max-width: 40rem; margin-inline: auto; }
 html:not(.desk) .in > * + * { margin-top: 1.8rem; }
 html:not(.desk) .about-body > p { margin-top: 1rem; }
 html:not(.desk).reading :where(main).home { display: none; }
@@ -510,7 +529,7 @@ html:has(.on-shape) #dust:not(:active) { cursor: pointer; }
    Short and narrow windows
    ===================================================================== */
 @media (max-height: 50em) {
-  .desk .side:not(.side-b) { top: 62px; bottom: calc(56px + 1.25rem); }
+  .desk .side:not(.side-b) { --top: 62px; bottom: calc(56px + 1.25rem); }
   .desk .side > .in > * + * { margin-top: 15px; }
   .desk .ws-activity :is(.side-l, .side-r) { bottom: calc(var(--graph-h, 200px) - 8px); }
   .desk .cl-plot { min-height: 84px; }

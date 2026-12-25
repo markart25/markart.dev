@@ -995,8 +995,7 @@ html.desk .doc-toc { width: min(17rem, calc(100vw / var(--z, 1) - var(--page-w) 
   html.desk .ws .side > .in > * { visibility: visible; }
   :is(.vc-bar, .hc-bar, .contrib-cell, .contrib-legend .cell, .demo-bar i, .fb-track, .stt-bars, .stt-lt, .m-bar, .gn-bar, .sc-bar, .ent-heat, .wg-sw, .md-palette) { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* a chart is its colours */
   .side { padding: 0 0 1rem !important; background: none !important; }
-  .hello-title, #projects-heading { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
-  #projects-heading { font-size: 2.125rem; }
+  #projects-heading { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; font-size: 2.125rem; }
   .btn-primary, .btn-ghost, .demo-btn, .win-btn { background: none !important; color: #111 !important; box-shadow: inset 0 0 0 1px #999; }
   .practice :is(.demo-head, .pr-pick, .pr-term, .pr-keys, .pr-note, .pr-hint, .demo-row) { display: none !important; } /* on paper: all the exercises */
   article .pr-list { display: block !important; margin: 0 0 1em; padding-left: 1.4rem; list-style: decimal; } .pr-list li { display: list-item !important; }

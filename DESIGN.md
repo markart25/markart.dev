@@ -13,6 +13,7 @@ How the parts work and how to add a page is in [README.md](README.md). This file
 - **Words are never set on top of a bright shape.** `Dust.room()` gives the dust the free part of the window to stand in, and it fades behind anything in `Dust.dim()`.
 - **A shape sways a little, and turns when dragged.** The next one stands as it was drawn. Give it a `turn` of its own (`TURN` in `dust/dust.js` for those in `dust/shapes.js`) only if the default sway doesn't suit it.
 - **Words are written in, not turned.** Drag through the greeting (or "say hi", or `/start/`) and it's a finger in the dust on a window: the dots go out of its way and lie along the line, and a few seconds after the last one they drift back (`write` in `dust/dust.js`). A click blows a few away. On a phone the finger sets out sideways; up and down it scrolls.
+- **The greeting is there from the first moment.** The dust needs its scripts, the wallpaper and a few hundred milliseconds. Until then the same letters stand in the same place, plain and in the same colours (`.hello-title` in `home.css`), and then their dots come loose from them. Without the dust they stay.
 - **The site has to be complete without the dust.** Then `<html>` has the class `no-dust`, and the wallpaper itself is shown, faded into the ground colour.
 
 ### The dust answers the page

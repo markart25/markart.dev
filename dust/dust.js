@@ -106,7 +106,7 @@
     return max(vec3(0.), 1. - (1. - c * (own < 0. ? 1. : ink)) * k);
   }
   void main() {
-    vec3 here = begun > .5 ? aPlace : (fract(seed.yzx * 57.) * 2. - 1.) * vec3(3., 2., 1.7); // before the first frame they are anywhere
+    vec3 here = begun > 0. ? aPlace : (fract(seed.yzx * 57.) * 2. - 1.) * vec3(3., 2., 1.7); // before the first frame they are anywhere
     vec3 q = toPlace.xyz;
     int code = int(toPlace.w + .5), group = code % 10;
     if (group == 1) q = part1 * q;
@@ -142,6 +142,7 @@
       if (n > .04) { gust.xy = normalize(d + (seed.xw - .5) * .02) * n * puff.z * (.3 + 1.6 * seed.y); aside += gust.xy; vAside = vec3(aside, .99); gust = vec3(gust.xy * 9., n * seed.z * 1.4); }
     }
     q.xy += aside;
+    if (begun < 0. && toLook.y > 2.) here = q; // but where the heading stands in plain letters (home.css) it is they that turn into dust
     if (back < 1.) q += curl(q * 2. + seed.xyz * 3.) * .16 * back * (1. - back);
 
     // a spring to where it belongs. Just after a change (age) it is weak and the air is rough
@@ -540,7 +541,7 @@
     if (!there) { again(); upload(false); }
     relight(); // it may have been pointed at while the shape was on its way
     settle(first);
-    if (first) { startedAt = performance.now(); if (trial) age = 9; }
+    if (first) { startedAt = performance.now(); if (trial) age = 9; else if (to === 'hello') age = 0.5; } // a gentler start: the plain letters come loose, and are not blown away
   }
   // made from something new, between frames like any other. A page that closes puts its own back: that waits until it is shown again
   async function remake(name, what) {
@@ -1266,7 +1267,7 @@
 
     // every dot a step further, from one buffer into the other
     write(dt, now);
-    move({ ...inks, begun, dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, weight, loose, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push], line, pen, puff, mend: now - wrote < (still ? 4500 : 2500) ? 0 : still ? 1e3 : 0.7 });
+    move({ ...inks, begun: begun || (scene === 'hello' && !painted ? -1 : 0), dt, T, age, size: big, jump, view, part1, part2, part3, offset: at, wind, weight, loose, calm: still || trial ? 1 : 0, pointer: [...(mouse || [9, 9]), push], line, pen, puff, mend: now - wrote < (still ? 4500 : 2500) ? 0 : still ? 1e3 : 0.7 });
     jump = puff[2] = 0;
     begun = 1;
     gl.bindVertexArray(arrays[read]);
