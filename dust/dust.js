@@ -843,7 +843,10 @@
     if (shows) mark(el);
   });
   let hush = 0; // a tap on the strip sends it away, and its click would press what was under it
-  addEventListener('click', (e) => { if (e.detail && performance.now() - hush < 400) { hush = 0; e.preventDefault(); e.stopPropagation(); goBack(0); } }, true);
+  addEventListener('click', (e) => {
+    if (finger && e.detail && e.pointerType === undefined) Object.defineProperty(e, 'pointerType', { value: 'touch' }); // in Safari a click doesn't say what it came from
+    if (e.detail && performance.now() - hush < 400) { hush = 0; e.preventDefault(); e.stopPropagation(); goBack(0); }
+  }, true);
   // Further down a page on a phone the shape has scrolled away: then a strip of it comes to the line you tapped,
   // under the bar or, for a line near the top, along the bottom. The next tap or a scroll sends it back.
   // near() does the same for a button that gave the dust something to show

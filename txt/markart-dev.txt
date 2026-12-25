@@ -58,11 +58,11 @@ The dust
     for every word of its prompt.
 
   Lines that turn into shapes (sections 1 to 3 · here)
-    Point at what I’m studying, reading or playing, at a tool, a flag or a
-    line of the fastfetch, and the dust turns into it. The GCSE year goes
-    through its subjects one by one, and the uptime is drawn as how far the
-    earth has gone round the sun in that time. The stack at the top of this
-    page and the steps of the pipeline do it too.
+    Point at what I’m studying, reading or playing, a tool, a flag or a line
+    of the fastfetch, and the dust turns into it. The GCSE year goes through
+    its subjects one by one, and the uptime is drawn as how far the earth
+    has gone round the sun in that time. The stack at the top of this page
+    and the steps of the pipeline do it too.
 
   Shapes the demos draw (research · learn-linux)
     The tree on P vs NP [14] is a search the solver has made: point at a

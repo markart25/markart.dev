@@ -97,7 +97,7 @@ body {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
 }
 html.desk, html.desk body { height: 100%; overflow: hidden; }
-#dust { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; height: 100lvh; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 0.4s; }
+#dust { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; height: 100lvh; touch-action: pan-y; cursor: grab; -webkit-tap-highlight-color: transparent; opacity: 0; transition: opacity 0.4s; }
 .dusted #dust { opacity: 1; } /* until something is drawn it would be a black window */
 #dust:active { cursor: grabbing; }
 #dust.words:active { cursor: pointer; } /* a finger, that writes in it */
@@ -116,6 +116,16 @@ html.desk #dust { z-index: 0; height: 100%; touch-action: none; }
 .leaves #dust { opacity: 0; transition-duration: 0.15s; }
 /* on phones the dust lies under the page, so the page hands sideways swipes on to it; not once you have zoomed in, when they move the view */
 html:not(.desk, .zoomed) :is(body, .ws) { touch-action: pan-y pinch-zoom; }
+/* Safari on a phone or a tablet, which alone knows -webkit-touch-callout, clicks only on what can be pressed, can have the focus or shows a hand, and never on
+   <body>. So there the dust shows one, like every line it answers to, and a tap beside the page goes through to it. No tap lights up a whole page */
+@supports (-webkit-touch-callout: none) {
+  #dust, :is([data-shape], [data-dust], [data-keys], [data-wal], [data-ended], [data-times] tr):not(html, body, main) { cursor: pointer !important; }
+  #dust { touch-action: auto; }
+  html:not(.desk) :is(body, main) { pointer-events: none; }
+  :where(html:not(.desk) :is(body, main)) > * { pointer-events: auto; }
+  :is(main, .ws, .win-scroll) > * { -webkit-tap-highlight-color: var(--accent-soft); }
+  main, .ws, .win-scroll { -webkit-tap-highlight-color: transparent; }
+}
 /* no WebGL: the wallpaper as a picture, faded so words can stand on it. Big screens fade it most at the sides, where the words are, and beside a page they don't */
 .no-dust { --thin: color-mix(in oklab, var(--bg) 84%, transparent); --thick: color-mix(in oklab, var(--bg) 96%, transparent); --fade: color-mix(in oklab, var(--bg) 88%, transparent) 0 100%; }
 .no-dust[data-theme="light"] { --thin: color-mix(in oklab, var(--bg) 88%, transparent); --fade: var(--thick) 0 100%; }
@@ -278,8 +288,7 @@ html:not(.desk) :is(article h2, .anchor, .demo, .sol) { scroll-margin-top: calc(
 /* a link to the section, shown when you point at the heading (desk.js) */
 .h-link { float: left; width: 0.85em; margin-left: -0.85em; color: inherit; text-decoration: none; opacity: 0; transition: opacity 0.15s; }
 .h-link::before { content: "#"; font-weight: 400; }
-article h2:hover > .h-link { opacity: 0.6; }
-.h-link:hover { opacity: 1 !important; }
+@media (hover: hover) { article h2:hover > .h-link { opacity: 0.6; } .h-link:hover { opacity: 1 !important; } } /* on an iPad the first tap on a heading would only bring this */
 @media (max-width: 51.25em) { .h-link { display: none; } }
 article p { margin: 0 0 1.05rem; }
 article ul, article ol { margin: 0 0 1.2rem; padding-left: 1.25rem; }
