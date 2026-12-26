@@ -115,7 +115,9 @@ The night shift
      news.markart.dev [3].
 
      The model gets a numbered list of titles and snippets and answers with
-     the numbers. The script puts the links in, so it can’t make one up.
+     the numbers. The script puts the links in, so it can’t make one up. It
+     also takes no more than three stories from one feed and 14 in all,
+     whatever the model picks.
 
   Qwen 4 and the image model don’t fit into 30 GB together. So before a job
   asks Qwen 4 anything, it has ComfyUI let go of its memory:
@@ -136,17 +138,19 @@ news.markart.dev
   [picture: news.markart.dev, a dark page headed tech.brief, Saturday 26
   December 2026. A box with the three biggest stories of the day in a line
   each, then the first story of the AI section with its summary and a link
-  to its source, Hacker News.]
+  to its source, TechCrunch AI.]
 
   The page of 26 December 2026.
 
   Open news.markart.dev [3]
 
+  Each story names the site it is on, and one that came through Hacker News
+  links to the discussion there too. The line at the bottom says which model
+  wrote it, and the script asks Ollama for that each time.
+
   The script writes a plain HTML page and pushes it to a GitHub repo [4]. On
   the home server one small container pulls that repo every five minutes and
-  nginx serves it, through the same tunnel as the chat. The line at the
-  bottom says which model wrote it, and the script asks Ollama for that each
-  time.
+  nginx serves it, through the same tunnel as the chat.
 
 Notes that sync everywhere
 --------------------------

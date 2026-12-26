@@ -204,7 +204,7 @@ ollama create qwen4 -f Modelfile</code></pre>
                 <div>
                   <h3>tech-news</h3>
                   <p>Reads ten AI and tech feeds, picks the biggest stories of the day and sums them up in its own words. They go into my notes and onto <a href="https://news.markart.dev" target="_blank" rel="noopener">news.markart.dev</a>.</p>
-                  <p>The model gets a numbered list of titles and snippets and answers with the numbers. The script puts the links in, so it can’t make one up.</p>
+                  <p>The model gets a numbered list of titles and snippets and answers with the numbers. The script puts the links in, so it can’t make one up. It also takes no more than three stories from one feed and 14 in all, whatever the model picks.</p>
                 </div>
               </li>
             </ol>
@@ -227,16 +227,19 @@ ollama create qwen4 -f Modelfile</code></pre>
           <section class="anchor" id="news">
             <h2>news.markart.dev</h2>
             <figure class="screenshot" data-dust="tech-news">
-              <a href="https://news.markart.dev" target="_blank" rel="noopener" aria-label="Open news.markart.dev"><img src="/projects/local-ai.webp" srcset="/projects/thumbs/local-ai.webp 1400w, /projects/local-ai.webp 2400w" sizes="(min-width: 56.25em) 42rem, 100vw" alt="news.markart.dev, a dark page headed tech.brief, Saturday 26 December 2026. A box with the three biggest stories of the day in a line each, then the first story of the AI section with its summary and a link to its source, Hacker News." width="2400" height="1500"></a>
+              <a href="https://news.markart.dev" target="_blank" rel="noopener" aria-label="Open news.markart.dev"><img src="/projects/local-ai.webp" srcset="/projects/thumbs/local-ai.webp 1400w, /projects/local-ai.webp 2400w" sizes="(min-width: 56.25em) 42rem, 100vw" alt="news.markart.dev, a dark page headed tech.brief, Saturday 26 December 2026. A box with the three biggest stories of the day in a line each, then the first story of the AI section with its summary and a link to its source, TechCrunch AI." width="2400" height="1500"></a>
               <figcaption>The page of 26 December 2026.</figcaption>
             </figure>
             <p><a class="btn-primary" href="https://news.markart.dev" target="_blank" rel="noopener" data-dust="tech-news">Open news.markart.dev</a></p>
+            <p data-dust="tech-news">
+              Each story names the site it is on, and one that came through Hacker News links to the discussion there too.
+              The line at the bottom says which model wrote it, and the script asks Ollama for that each time.
+            </p>
             <p>
               The script writes a plain HTML page and pushes it to
               <a href="https://github.com/markart25/news" data-shape="github">a GitHub repo</a>. On the home server one
               small container pulls that repo every five minutes and <span data-shape="nginx">nginx</span> serves it, through
-              the same tunnel as the chat. The line at the bottom says which model wrote it, and the script asks Ollama for
-              that each time.
+              the same tunnel as the chat.
             </p>
           </section>
 
