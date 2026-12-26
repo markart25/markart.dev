@@ -523,6 +523,7 @@ window.DustShapes = (() => {
     print: ['/research/anti-fingerprinting/', 'crowd'],
     letters: ['/research/shannon-entropy/', '/research/tiny-lm/'],
     server: ['/homeserver/'],
+    local: ['/local-ai/'],
     uses: ['/uses/', 'bspwm', 'waybar', 'polybar', 'launcher', 'notification', 'picom', 'pywal16', 'package', 'cloud'],
     precise: ['/glare/', '/tennis/', 'sigs'],
     skills: ['/resources/agent-debate/', '/resources/prompt-expander/'],

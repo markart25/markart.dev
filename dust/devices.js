@@ -1,6 +1,6 @@
 // dust/devices.js — the machines on /devices/. The main laptop is on the desk, open, and the others are on their
 // shelves. Point at one and it comes to the desk, while the main laptop shuts and makes room; leave it and it goes back.
-// What a line names besides a machine (data-dust="main-laptop arch") shows on its screen, or over the server's shut lid.
+// What a line names besides a machine (data-dust="main-laptop arch") shows on its screen, or over the two that have none.
 //
 // All of it is clumps of dots that ride on bodies (see things.js). A clump belongs to a part, and a part says for every
 // frame where it is and how it is turned. Nothing can be seen through a machine: the clumps behind one wait below the window.
@@ -14,8 +14,8 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
   /* ------------------------------------------------------------------
      What they look like
      ------------------------------------------------------------------ */
-  const [ENVY, LID, AIR, AIRLID, TOWER, FAN1, FAN2, OMEN, DISK, PLATTER, ARM, SIGN, BOARD, WALL, DESK, AIRSPOT, TOWERSPOT, OMENSPOT] = Array(18).keys();
-  const OF = [0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3], TURNS = [FAN1, FAN2, PLATTER, ARM]; // which machine a part is of, and the parts that never stand still
+  const [ENVY, LID, AIR, AIRLID, TOWER, FAN1, FAN2, OMEN, DISK, PLATTER, ARM, SIGN, PRO, PROLID, STUDIO, NOTE, BOARD, WALL, DESK, AIRSPOT, TOWERSPOT, OMENSPOT, PROSPOT, STUDIOSPOT] = Array(24).keys();
+  const OF = [0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 5, 5], TURNS = [FAN1, FAN2, PLATTER, ARM]; // which machine a part is of, and the parts that never stand still
   const P = [], L = [], H = [], sets = [], faces = []; // of every clump: its part, where it is on it, and half the way to its neighbour
   // spots: [x, y, z, and that half way]; per: how many dots each gets; soft: how far they lie round it; ink: how strong it is on paper, if that isn't the usual
   function put(name, p, spots, per, colour, bright, size = 0.05, soft = [0.0025, 0.0025, 0.0025], ink = 0) {
@@ -49,9 +49,9 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
   // a laptop. Its base lies on 0, 0, 0 and goes down; the hinge is at the back. The lid is a part of its own, from the hinge up
   const ROWS = [Array(15).fill(1), [...Array(13).fill(1), 2], [1.5, ...Array(12).fill(1), 1.5], [1.75, ...Array(11).fill(1), 2.25], [2.25, ...Array(10).fill(1), 2.75], [1, 1, 1, 1.25, 5.5, 1.25, 1, 1, 1, 1]];
   function laptop(name, base, lid, { deep, tall, front, back, r, colour, keys, rich = 1 }) {
-    const rim = round(1.1, deep, r), unit = keys / 15, high = 0.05, caps = [];
-    put(name, base, rim.map(flat(0)), 16 * rich, colour, 1.25, 0.1);
-    put(name, base, rim.map(([x, z, a, c]) => [x, -mix(back, front, z / deep + 0.5), z, a, 0, c]), 9 * rich, colour - 0.1, 0.8);
+    const rim = round(1.1, deep, r, 0.03), unit = keys / 15, high = 0.05, caps = [];
+    put(name, base, rim.map(flat(0)), 24 * rich, colour, 1.25, 0.1);
+    put(name, base, rim.map(([x, z, a, c]) => [x, -mix(back, front, z / deep + 0.5), z, a, 0, c]), 13 * rich, colour - 0.1, 0.8);
     put(name, base, field(1.07, deep - 0.03, 0.05).map(flat(0)), 9 * rich, colour - 0.15, 0.4, 0, [0.025, 0.001, 0.025], 0.4);
     ROWS.forEach((row, j) => {
       let x = -keys / 2;
@@ -60,14 +60,15 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
     });
     put(name, base, caps, 15 * rich, colour + 0.2, 0.9, 0.03, [0, 0.001, 0.0185], 0.75);
     put(name, base, round(0.36, 0.22, 0.015).map(([x, z, a, c]) => [x, 0.002, z + deep / 2 - 0.145, a, 0, c]), 9 * rich, colour, 0.8);
-    put(name, lid, round(1.1, tall, r).map(upright(0, tall / 2)), 18 * rich, colour, 1.35, 0.12);
-    put(name, lid, round(1.1, tall, r).map(upright(-0.022, tall / 2)), 7 * rich, colour - 0.1, 0.7);
+    put(name, lid, round(1.1, tall, r, 0.03).map(upright(0, tall / 2)), 27 * rich, colour, 1.35, 0.12);
+    put(name, lid, round(1.1, tall, r, 0.03).map(upright(-0.022, tall / 2)), 10 * rich, colour - 0.1, 0.7);
     put(name, lid, field(1.08, tall - 0.02, 0.09).map(upright(-0.004, tall / 2)), 7 * rich, colour - 0.2, 0.3, 0, [0.045, 0.045, 0.002], 0.3); // the glass
     face(base, [0, 0, 0], [0.55, 0, 0], [0, 0, -deep / 2]);
     face(lid, [0, tall / 2, 0], [0.55, 0, 0], [0, tall / 2, 0]);
   }
   laptop('main-laptop', ENVY, LID, { deep: 0.74, tall: 0.75, front: 0.03, back: 0.045, r: 0.035, colour: 0.75, keys: 0.96, rich: 1.25 });
   laptop('macbook-air', AIR, AIRLID, { deep: 0.7, tall: 0.69, front: 0.01, back: 0.055, r: 0.055, colour: 0.35, keys: 0.94 });
+  laptop('macbook-pro', PRO, PROLID, { deep: 0.78, tall: 0.77, front: 0.045, back: 0.045, r: 0.06, colour: 0.6, keys: 0.98 });
 
   // What is on a screen: clumps that go somewhere else for every picture. Which one goes where says `on`: a screen, w wide
   // and h high, with its middle y up on its part
@@ -77,20 +78,25 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
     return { from, many, on, shows: '' };
   };
   const SCREEN = { p: LID, w: 1.04, h: 0.65, y: 0.385 }, GLASS = { p: AIRLID, w: 0.95, h: 0.535, y: 0.365 }, OVER = { p: SIGN, w: 0.6, h: 0.6, y: 0 };
+  const RETINA = { p: PROLID, w: 1.02, h: 0.66, y: 0.39 }, ABOVE = { p: NOTE, w: 0.5, h: 0.5, y: 0 }, BACK = { p: PROLID, w: 0.26, h: 0.26, y: 0.385, z: -0.027 };
   const HUES = 8, PIPES = 4, CELLS = [40, 23]; // the wallpaper's colours, as pywal16 has them; pipes.sh; and lavat's cells, across and down
   const inks = pool('main-laptop', SCREEN, 1550, 13, 0.95, 1.25);
   const hues = list(HUES, (i) => pool('main-laptop', SCREEN, 90, 11, 0.03 + i / (HUES - 1) * 0.94, 1.25, 0.004));
   const pipes = list(PIPES, (i) => pool('main-laptop', SCREEN, 170, 12, [0.35, 0.98, 0.6, 0.85][i], 1.3));
   const lava = pool('main-laptop', SCREEN, CELLS[0] * CELLS[1], 8, 0.85, 1.1, 0.0055);
   const ALLOF = [inks, lava, ...pipes, ...hues]; // all there is on the main laptop's screen
-  const glass = pool('macbook-air', GLASS, 1500, 9, 0.95, 1.1), over = pool('home-server', OVER, 1300, 9, 0.95, 1.2);
-  face(SIGN, [0, 0, 0], [0.3, 0, 0], [0, 0.3, 0]); // it hides nothing, but needs room
+  const glass = pool('macbook-air', GLASS, 1500, 9, 0.95, 1.1), crest = pool('macbook-pro', BACK, 200, 9, 1, 1.5);
+  // The MacBook Pro's screen, and what shows over the two that have none. Only one of them is ever in front, so they share
+  // these: there can be no more than 16,384 clumps in all (dust.js). Each has dots of its own on them, by its own name
+  const shared = pool('macbook-pro', RETINA, 1400, 9, 0.95, 1.15), SHARED = sets[sets.length - 1];
+  SHARED.names = ['macbook-pro', 'home-server', 'mac-studio'];
+  face(SIGN, [0, 0, 0], [0.3, 0, 0], [0, 0.3, 0]); face(NOTE, [0, 0, 0], [0.25, 0, 0], [0, 0.25, 0]); // they hide nothing, but need room
 
   // the tower, standing on 0, 0, 0
   {
     const w = 0.44, h = 1.04, d = 0.66, name = 'gaming-pc', x = w / 2, z = d / 2;
     const edges = [-1, 1].flatMap((s) => [[[-x, 0, s * z], [x, 0, s * z]], [[-x, h, s * z], [x, h, s * z]], [[-x, 0, s * z], [-x, h, s * z]], [[x, 0, s * z], [x, h, s * z]], [[s * x, 0, z], [s * x, 0, -z]], [[s * x, h, z], [s * x, h, -z]]]);
-    put(name, TOWER, edges.flatMap(([a, b]) => line(a, b)), 18, 0.5, 1.3, 0.1);
+    put(name, TOWER, edges.flatMap(([a, b]) => line(a, b, 0.03)), 27, 0.5, 1.3, 0.1);
     put(name, TOWER, field(w, h, 0.045).map(upright(z, h / 2)), 11, 0.45, 0.5, 0.03, [0.022, 0.022, 0.001], 0.45);
     for (const s of [1, -1]) put(name, TOWER, field(d, h, 0.055).map(([a, b]) => [s * x, b + h / 2, a]), 11, 0.4, 0.4, 0.02, [0.001, 0.027, 0.027], 0.4);
     put(name, TOWER, field(w, d, 0.045).map(flat(h)), 11, 0.55, 0.65, 0.04, [0.023, 0.001, 0.023], 0.5);
@@ -104,8 +110,8 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
   // the server: a laptop with its lid shut, and beside it the disk in its box. Both lie on 0, 0, 0
   const LAMP = put('home-server', OMEN, [[0.42, 0.024, 0.394]], 90, 1, 1.8, 0.25, [0.012, 0.007, 0.004]); // it is on
   {
-    const rim = round(1.1, 0.78, 0.04);
-    for (const [y, per, bright] of [[0, 8, 0.8], [0.046, 9, 0.9], [0.056, 9, 0.9], [0.08, 15, 1.3]]) put('home-server', OMEN, rim.map(flat(y)), per, 0.65, bright, 0.08);
+    const rim = round(1.1, 0.78, 0.04, 0.03);
+    for (const [y, per, bright] of [[0, 12, 0.8], [0.046, 13, 0.9], [0.056, 13, 0.9], [0.08, 22, 1.3]]) put('home-server', OMEN, rim.map(flat(y)), per, 0.65, bright, 0.08);
     put('home-server', OMEN, field(1.07, 0.75, 0.05).map(flat(0.08)), 12, 0.62, 0.55, 0.03, [0.025, 0.001, 0.025], 0.45);
     crate(OMEN, 1.1, 0.08, 0.78);
     const w = 0.3, h = 0.1, d = 0.48, box = round(w, d, 0.03);
@@ -117,10 +123,21 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
     put('disk', ARM, [...line([-0.014, 0.012, 0], [-0.003, 0.012, -0.19]), ...line([0.014, 0.012, 0], [0.003, 0.012, -0.19]), ...ring(0.02, 0.016, (a, b, c, e) => [a, 0.012, b, c, 0, e])], 15, 0.6, 1.3, 0.05);
     crate(DISK, w, h, d);
   }
+  // the Mac Studio: 19.7 cm wide and deep and 9.5 cm high, next to laptops of 31 cm. It has round corners, so three boxes hide what is behind it
+  {
+    const w = 0.7, h = 0.34, name = 'mac-studio', rim = round(w, w, 0.125, 0.03);
+    for (const [y, per, bright] of [[0, 15, 0.95], [0.012, 9, 0.6], [h - 0.008, 13, 0.9], [h, 25, 1.35]]) put(name, STUDIO, rim.map(flat(y)), per, 0.7, bright, 0.09);
+    put(name, STUDIO, round(w, w, 0.125, 0.045).flatMap(([x, z, a, c]) => list(5, (i) => [x, (i + 0.5) / 5 * h, z, a, 0, c])), 11, 0.6, 0.5, 0.02, [0.004, 0.031, 0.004], 0.4);
+    put(name, STUDIO, field(w - 0.03, w - 0.03, 0.045).filter(([x, z]) => Math.hypot(Math.max(0, Math.abs(x) - 0.225), Math.max(0, Math.abs(z) - 0.225)) < 0.105).map(flat(h)), 9, 0.65, 0.45, 0.02, [0.022, 0.001, 0.022], 0.4);
+    const slot = (x, half, thick) => ring(1, 0.5, (a, b) => [x + Math.sign(a) * Math.min(1, Math.abs(a) * 1.25) * half, 0.13 + b * thick, w / 2 + 0.004]);
+    put(name, STUDIO, [...slot(-0.235, 0.024, 0.009), ...slot(-0.15, 0.024, 0.009), ...slot(-0.02, 0.062, 0.005)], 26, 1, 1.6, 0.05, [0.0045, 0.0015, 0.001]); // two USB-C ports and the slot for a card
+    put(name, STUDIO, [[0.255, 0.055, w / 2 + 0.004]], 70, 1, 2, 0.22, [0.007, 0.007, 0.002]); // it is on
+    crate(STUDIO, w, h, 0.45); crate(STUDIO, 0.45, h, w); crate(STUDIO, 0.626, h, 0.626);
+  }
   // where they stand
-  const board = (p, w, d) => { put('', p, [...round(w, d, 0.02, 0.03).map(flat(0)), ...round(w, d, 0.02, 0.03).map(flat(-0.03))], 11, 0.3, 0.85); put('', p, field(w, d, 0.07).map(flat(0)), 8, 0.25, 0.35, 0, [0.035, 0.001, 0.035], 0.3); face(p, [0, 0, 0], [w / 2, 0, 0], [0, 0, -d / 2]); };
-  board(BOARD, 2.2, 0.66); board(WALL, 1.36, 0.64);
-  put('', WALL, [-0.45, 0.45].flatMap((x) => [...line([x, -0.03, 0.2], [x, -0.24, -0.3]), ...line([x, -0.03, -0.3], [x, -0.24, -0.3])]), 12, 0.3, 0.9); // what holds it up
+  const board = (p, w, d) => { put('', p, [...round(w, d, 0.02, 0.05).map(flat(0)), ...round(w, d, 0.02, 0.05).map(flat(-0.03))], 18, 0.3, 0.85); put('', p, field(w, d, 0.1).map(flat(0)), 16, 0.25, 0.35, 0, [0.05, 0.001, 0.05], 0.3); face(p, [0, 0, 0], [w / 2, 0, 0], [0, 0, -d / 2]); };
+  board(BOARD, 2.42, 0.66); board(WALL, 2.42, 0.64);
+  put('', WALL, [-0.95, 0.95].flatMap((x) => [...line([x, -0.03, 0.2], [x, -0.24, -0.3]), ...line([x, -0.03, -0.3], [x, -0.24, -0.3])]), 12, 0.3, 0.9); // what holds it up
   put('', DESK, list(420, (i) => { const a = i * 2.39996, r = Math.sqrt((i + 0.5) / 420); return [Math.cos(a) * r * 1.2, 0, Math.sin(a) * r * 0.78]; }), 9, 0.1, 0.32, 0, [0.04, 0.001, 0.04], 0.3);
   // Where one stands on its shelf it leaves its outline in the dust. And dots nobody sees, with its name, a little way round
   // where it stood: what you point at there is still the machine that left, or it would come and go under your hand.
@@ -135,12 +152,15 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
   spot('gaming-pc', TOWERSPOT, 0.44, 0.66, 0, 1.09, [...grid([-0.29, 0, 0.24], UP, (x, y) => [x, y * 1.1, 0.35]), ...grid([0, -0.4], UP, (z, y) => [0.28, y * 1.1, z]), [0, 1.04, 0]]);
   spot('home-server', OMENSPOT, 1.1, 0.78, 0, 0.09, grid([-0.44, -0.22, 0, 0.22, 0.44], [-0.2, 0.05, 0.25], (x, z) => [x, 0.08, z])); spot('disk', OMENSPOT, 0.3, 0.48, -0.76, 0.11, [[-0.76, 0.1, -0.1], [-0.76, 0.1, 0.1]]);
 
+  spot('macbook-pro', PROSPOT, 1.1, 0.78, 0, 0.06, grid([-0.44, -0.22, 0, 0.22, 0.44], [-0.2, 0.05, 0.25], (x, z) => [x, 0.05, z]));
+  spot('mac-studio', STUDIOSPOT, 0.7, 0.7, 0, 0.36, [...grid([-0.25, 0, 0.25], [0.1, 0.25], (x, y) => [x, y, 0.36]), ...grid([-0.25, 0, 0.25], [-0.2, 0.1], (x, z) => [x, 0.35, z])]);
+
   const N = P.length, [lx, ly, lz] = [0, 1, 2].map((k) => Float32Array.from(P, (_, i) => L[i * 3 + k])), gone = new Uint8Array(N);
 
   /* ------------------------------------------------------------------
      Pictures for the screens
      ------------------------------------------------------------------ */
-  const show = ({ from, on }, j, x, y) => { const i = from + j; lx[i] = (x - 0.5) * on.w; ly[i] = (0.5 - y) * on.h + on.y; lz[i] = 0.004; gone[i] = 0; }; // x and y from 0 to 1, from the top left
+  const show = ({ from, on }, j, x, y) => { const i = from + j; lx[i] = (x - 0.5) * on.w; ly[i] = (0.5 - y) * on.h + on.y; lz[i] = on.z || 0.004; gone[i] = 0; }; // x and y from 0 to 1, from the top left
   const off = ({ from, many }) => gone.fill(1, from, from + many);
   // all pixels of a square in the order of a Hilbert curve. Clumps spread evenly along it lie evenly in the picture as
   // well, and in the next picture each is somewhere near: it changes without everything flying about
@@ -276,11 +296,40 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
       for (let i = 0; i < 12; i++) if (i > 3) { const a = i / 12 * TAU; g.beginPath(); g.arc(x + Math.sin(a) * r * 0.84, y - Math.cos(a) * r * 0.84, 1.8, 0, 7); g.fill(); }
     },
   };
+  const PRODRAW = {
+    macos(g, w, h) { // its menu bar, two windows and the dock
+      PRODRAW.apple(g, w, h, 12, 9, 0.5); for (const [x, a] of [[24, 20], [49, 13], [67, 15], [87, 13]]) pill(g, x, 7.5, a, 3, 1.5); pill(g, w - 52, 7.5, 13, 3, 1.5); say(g, UK.format(Date.now()), w - 32, 9.5, 10);
+      g.fillRect(3, 18, w - 6, 1.1);
+      frame(g, 16, 30, 134, 92, 6); for (let i = 0; i < 3; i++) disc(g, 25 + i * 8, 38, 2.2, 0, 1);
+      say(g, '~ >', 25, 53, 13); pill(g, 53, 51.5, 34, 3.2, 1.6); text(g, 25, 64, 108, 6, 9, 210);
+      frame(g, 162, 40, 80, 72, 6); for (let i = 0; i < 3; i++) disc(g, 171 + i * 8, 48, 2.2, 0, 1); text(g, 171, 60, 58, 5, 9.5, 230);
+      frame(g, 55, 136, 146, 22, 7); for (let i = 0; i < 8; i++) { rrect(g, 61 + i * 17, 140.5, 13, 13, 4); if (i % 3 === 1) g.stroke(); else g.fill(); }
+    },
+    apple: logo('apple'),
+    spaces(g, w, h) { // Ctrl and a number: one desktop after the other
+      [1, 2, 3].forEach((n, i) => { const x = 8 + i * 83, on = n === 2; g.lineWidth = on ? 3.4 : 1.4; frame(g, x, 30, 74, 48, 5); if (on) g.fillRect(x + 7, 37, 60, 34); g.lineWidth = 1.6; frame(g, x + 24, 96, 26, 26, 5); g.save(); if (on) { g.globalCompositeOperation = 'source-over'; rrect(g, x + 24, 96, 26, 26, 5); g.fill(); g.globalCompositeOperation = 'destination-out'; } say(g, String(n), x + 31.5, 110, 20); g.restore(); });
+      frame(g, 91, 132, 74, 24, 5); say(g, 'ctrl', 106, 145, 18);
+    },
+    kitty: Object.assign((g, w, h) => { // the same terminal as on the main laptop, with fish in it
+      frame(g, 3, 8, w - 6, h - 12);
+      PRODRAW.apple(g, w, h, 54, 58, 3); for (let i = 0; i < 8; i++) { pill(g, 106, 28 + i * 9, 26, 2.6, 1.3); pill(g, 140, 28 + i * 9, 34 + chance(i + 320) * 58, 2.6, 1.3); }
+      say(g, '~ >', 22, 129, 21); g.fillRect(66, 118, 10, 20);
+    }, { file: 'apple' }),
+    fish: DRAW.fish,
+    brew(g, w, h) { frame(g, 3, 8, w - 6, h - 12); say(g, '~ > brew', 20, 38, 33); say(g, 'install', 95, 74, 33); text(g, 20, 104, 190, 5, 11, 260, 3); },
+    forklift(g, w, h) { // two folders side by side, and something on its way from one to the other
+      frame(g, 3, 8, w - 6, h - 12, 6); g.fillRect(4, 28, w - 8, 1.2); g.fillRect(w / 2 - 0.7, 28, 1.4, h - 34); for (let i = 0; i < 3; i++) disc(g, 13 + i * 9, 18, 2.4, 0, 1);
+      for (const [x, n, rows] of [[14, 340, 7], [w / 2 + 12, 360, 5]]) for (let i = 0; i < rows; i++) { const y = 43 + i * 16; if (i < 3) { pill(g, x, y - 5, 6, 3, 1); pill(g, x, y - 3.4, 13, 8.4, 1.6); } else frame(g, x + 1.5, y - 5, 9, 10, 1); pill(g, x + 21, y - 1.4, 32 + chance(i + n) * 48, 2.8, 1.4); }
+      g.lineWidth = 3.2; g.beginPath(); g.moveTo(w / 2 - 22, 139); g.lineTo(w / 2 + 30, 139); g.moveTo(w / 2 + 19, 130); g.lineTo(w / 2 + 30, 139); g.lineTo(w / 2 + 19, 148); g.stroke();
+    },
+    theme(g, w, h) { say(g, 'kitty.conf', w * 0.05, h * 0.16, 24); for (let i = 0; i < 16; i++) { const x = w * (0.05 + (i % 8) * 0.1145), y = h * (0.33 + (i >> 3) * 0.24); rrect(g, x, y, w * 0.0985, h * 0.19, 3); if (chance(i + 400) < 0.55) g.fill(); else g.stroke(); } },
+  };
+  const NOTES = { ...Object.fromEntries(['apple', 'ollama', 'python'].map((n) => [n, logo(n, 0.98)])) }; // over the Mac Studio
   const SIGNS = {
     ...Object.fromEntries(['debian', 'docker', 'portainer', 'nextcloud', 'vaultwarden', 'nginxproxymanager', 'cloudflare'].map((n) => [n, logo(n, 0.98)])),
     mail(g, w, h) { g.lineWidth = 7; frame(g, w * 0.08, h * 0.22, w * 0.84, h * 0.56, 12); g.beginPath(); g.moveTo(w * 0.1, h * 0.26); g.lineTo(w * 0.5, h * 0.56); g.lineTo(w * 0.9, h * 0.26); g.stroke(); },
   };
-  const FILES = [...new Set([DRAW, AIRDRAW, SIGNS].flatMap((all) => Object.values(all).map((d) => d.file)).filter(Boolean))];
+  const FILES = [...new Set([DRAW, AIRDRAW, PRODRAW, NOTES, SIGNS].flatMap((all) => Object.values(all).map((d) => d.file)).filter(Boolean))];
   let fetched = false;
   const pick = (all, names, usual) => names.find((n) => all[n] && (!all[n].file || outlines[all[n].file])) || usual;
 
@@ -320,40 +369,42 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
   /* ------------------------------------------------------------------
      Where they stand, and who is in front
      ------------------------------------------------------------------ */
-  const WHOSE = { 'main-laptop': 0, 'macbook-air': 1, 'gaming-pc': 2, 'home-server': 3, disk: 3 };
-  let home = [], best = [], lasts = [1, 1, 1, 1], boards = [], eye = [0, 0, 9], aside = 0, fitted = null; // home, best: on its shelf and on the desk. Each is x, y, z, how big, turned round, tipped forwards, how far the lid is open
+  const WHOSE = { 'main-laptop': 0, 'macbook-air': 1, 'gaming-pc': 2, 'home-server': 3, disk: 3, 'macbook-pro': 4, 'mac-studio': 5 };
+  let home = [], best = [], lasts = [1, 1, 1, 1, 1, 1], boards = [], eye = [0, 0, 9], aside = 0, fitted = null; // home, best: on its shelf and on the desk. Each is x, y, z, how big, turned round, tipped forwards, how far the lid is open
   const TIP = 0.24, MID = -0.3, BY = 0.2;
   // over: the shelves are over the desk, with `more` room than they need, or else behind it. hang: how far the upper one leans forward
   function stand(over, more, hang) {
-    const either = (a, b) => (over ? a : b), low = either(0.04 + 0.12 * more, -0.5), high = either(0.95 + 0.3 * more, 0.62), y = either(-1.24, -0.6), back = either(-0.35, -0.78), s = either(1.68, 1.32);
-    home = [[0, y, -0.86, 1.25, 0.06, 0, 0], [either(-0.62, -0.86), low + 0.07, back + 0.03, either(0.78, 0.66), 0.3, 0, AJAR], [either(0.72, 0.88), low + 0.03, back - 0.01, 0.92, -0.06, 0, 0], [either(-0.36, -0.3), high + 0.03, -0.36, 0.78, 0, hang, 0]];
-    best = [[0, y, 0.34, s, 0, 0, 1], [0, y, 0.34, s, 0.05, 0, 1], [0.04, y - 0.05, 0.2, either(1.4, 1.12), 0.1, 0, 0], [0.22, y + 0.12, 0.3, either(1.3, 1.08), 0.06, 0.5, 0]];
-    boards = [low, high, y - 0.08, either(-0.45, -0.42), hang, back];
+    const either = (a, b) => (over ? a : b), low = either(0.04 + 0.12 * more, -0.5), high = either(1.12 + 0.24 * more, 0.62), y = either(-1.24, -0.6), back = either(-0.35, -0.78), s = either(1.68, 1.32);
+    home = [[0, y, -0.86, 1.25, 0.06, 0, 0], [either(-0.74, -0.94), low + 0.07, back + 0.03, either(0.76, 0.66), 0.3, 0, AJAR], [either(0.88, 0.98), low + 0.03, back - 0.01, 0.9, -0.06, 0, 0], [either(-0.44, -0.52), high + 0.03, -0.36, either(0.74, 0.6), 0, hang, 0],
+      [either(0.62, 0.22), high + 0.04, -0.36, either(0.8, 0.62), 0, hang, 0], [either(0.2, 0.88), either(low, high) + 0.02, either(back + 0.02, -0.36), either(0.74, 0.6), either(-0.05, 0), either(0, hang), 0]];
+    best = [[0, y, 0.34, s, 0, 0, 1], [0, y, 0.34, s, 0.05, 0, 1], [0.04, y - 0.05, 0.2, either(1.4, 1.12), 0.1, 0, 0], [0.22, y + 0.12, 0.3, either(1.3, 1.08), 0.06, 0.5, 0], [0, y, 0.34, either(1.64, 1.28), 0.05, 0, 1], [0.02, y - 0.05, 0.3, either(1.5, 1.2), 0.3, 0, 0]];
+    boards = [low, high, y - 0.08, 0, hang, back];
   }
   const M = ([x, y, z, s, a, tip]) => [...mul(rx(tip), ry(a)).map((v) => v * s), x + aside, y, z]; // a part: its three axes, and where its 0, 0, 0 is
   const on = (a, m, [x, y, z]) => [...mul(a.slice(0, 9), m), ...[0, 1, 2].map((i) => a[i] * x + a[3 + i] * y + a[6 + i] * z + a[9 + i])]; // one on another
   // way: how far each is on its way to the desk. c, s and d, e: how far the fans and the disk have turned; seek: the disk's arm
   const parts = (way, [c, s, d, e, seek] = [1, 0, 1, 0, 0.4]) => {
     const poses = home.map((a, i) => a.map((v, j) => mix(v, best[i][j], way[i]))), fan = [c, s, 0, -s, c, 0, 0, 0, 1];
-    const [envy, air, tower, omen] = poses.map(M), open = (p) => LEAN(p[6]), box = on(omen, STILL, [-0.76, 0, 0]), [low, high, desk, x, hang, back] = boards;
+    const [envy, air, tower, omen, pro, studio] = poses.map(M), open = (p) => LEAN(p[6]), box = on(omen, STILL, [-0.76, 0, 0]), [low, high, desk, x, hang, back] = boards;
     return [
       envy, on(envy, open(poses[0]), [0, 0.004, -0.365]), air, on(air, open(poses[1]), [0, 0.004, -0.345]),
       tower, on(tower, fan, [0, 0.74, 0.335]), on(tower, mul(fan, rz(0.3)), [0, 0.3, 0.335]),
       omen, box, on(box, [d, 0, -e, 0, 1, 0, e, 0, d], [0, 0.1, -0.055]), on(box, ry(seek), [0.105, 0.1, 0.175]), on(omen, rx(-poses[3][5]), [0, 0.6, -0.3]),
-      M([0, low, back, 1, 0, 0]), M([x, high, -0.36, 1, 0, hang]), M([0, desk, 0, 1, 0, 0]), M(home[1]), M(home[2]), M(home[3]),
+      pro, on(pro, open(poses[4]), [0, 0.004, -0.385]), studio, on(studio, ry(-poses[5][4]), [0, 0.68, -0.1]),
+      M([0, low, back, 1, 0, 0]), M([x, high, -0.36, 1, 0, hang]), M([0, desk, 0, 1, 0, 0]), M(home[1]), M(home[2]), M(home[3]), M(home[4]), M(home[5]),
     ].flat();
   };
 
   // for each face, the five planes round what it hides from the eye, as four numbers each: outside of one is outside of all
   const planes = new Float64Array(faces.length * 20), fronts = [];
-  const NONE = [0, 0, 0, 0], ALL = [1, 1, 1, 1];
+  const NONE = [0, 0, 0, 0, 0, 0], ALL = [1, 1, 1, 1, 1, 1];
   const placed = (m, { p, c, u, v }) => [[c, 1], [u, 0], [v, 0]].map(([[x, y, z], o]) => [0, 1, 2].map((k) => m[p * 12 + k] * x + m[p * 12 + 3 + k] * y + m[p * 12 + 6 + k] * z + o * m[p * 12 + 9 + k]));
   const corners = (m, only = faces) => only.map((f) => { const [c, u, v] = placed(m, f); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => c.map((x, k) => x + u[k] * p + v[k] * q)); });
   function look(m, from) {
     fronts.length = 0;
     faces.forEach((f, i) => {
       const [c, u, v] = placed(m, f), e = c.map((x, k) => x - from[k]), n = cross(u, v), faces = along(n, e) < 0;
-      if (f.p === SIGN || (f.box && !faces)) return; // on the far side of its box
+      if (f.p === SIGN || f.p === NOTE || (f.box && !faces)) return; // on the far side of its box
       const a = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => e.map((x, k) => x + u[k] * p + v[k] * q)), sides = a.map((p, k) => cross(p, a[(k + 1) % 4])), s = Math.sign(along(sides[0], e));
       sides.forEach((q, k) => { const l = s / Math.hypot(...q); planes.set([q[0] * l, q[1] * l, q[2] * l, along(q, from) * l], i * 20 + k * 4); });
       const l = (faces ? -1 : 1) / Math.hypot(...n);
@@ -374,19 +425,19 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
 
   let front = 0, since = 0, last = -9, spin = 0, spun = 0, whirl = 0, whirled = 0, tick = 0, flew = [];
   const fresh = new Set(), anew = (...pools) => { for (const { from } of pools) fresh.add(from); }; // the pictures with something new in them
-  const go = [1, 0, 0, 0], at = [1, 0, 0, 0], pace = [0, 0, 0, 0]; // how far each is on its way to the desk: where its dots are told to go, where they are, and how fast they go
+  const go = [1, 0, 0, 0, 0, 0], at = [1, 0, 0, 0, 0, 0], pace = [0, 0, 0, 0, 0, 0]; // how far each is on its way to the desk: where its dots are told to go, where they are, and how fast they go
 
   return {
     '/devices/': {
       make() {
         if (!best.length) stand(true, 0, 0);
         const stage = parts(ALL); // the dots of a clump lie as they have to when it is in front
-        const air = 0.1, count = (f) => sets.reduce((sum, set) => sum + f(set), 0), ghosts = DOTS > 1e5 ? 41 : 0, share = count((q) => q.many * q.per) / (DOTS * (1 - air) - count((q) => (q.ghost ? q.many * ghosts : 0)));
-        return build(sets.map(({ name, from, many, per, colour, bright, size, soft, ink, ghost, n = 0 }) => [many * (ghost ? ghosts * share : per), () => {
+        const air = 0.1, count = (f) => sets.reduce((sum, set) => sum + f(set), 0), ghosts = DOTS > 1e5 ? 41 : 0, share = count((q) => q.many * q.per * (q.names?.length || 1)) / (DOTS * (1 - air) - count((q) => (q.ghost ? q.many * ghosts : 0)));
+        return build(sets.flatMap(({ name, names = [name], from, many, per, colour, bright, size, soft, ink, ghost, n = 0 }) => names.map((name) => [many * (ghost ? ghosts * share : per), () => {
           const i = from + (ghost ? Math.floor(n++ / 41) % many : upTo(many)), j = i * 3, m = P[i] * 12, r = () => rnd() * 2 - 1, u = r(), a = H[j] * u + r() * soft[0], b = H[j + 1] * u + r() * soft[1], c = H[j + 2] * u + r() * soft[2];
           part(name);
           dot(stage[m] * a + stage[m + 3] * b + stage[m + 6] * c, stage[m + 1] * a + stage[m + 4] * b + stage[m + 7] * c, stage[m + 2] * a + stage[m + 5] * b + stage[m + 8] * c, colour, bright, size, 5 + 10 * i, -1 - ink);
-        }]), air);
+        }])), air);
       },
       step(dt, still, t) {
         const names = lit() || [], who = names.map((n) => WHOSE[n]).find((n) => n !== undefined), first = still || t - last > 0.3;
@@ -409,7 +460,7 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
         const m = parts(go, ahead(turned, t, still || first)), now = parts(at, turned(t));
 
         // the screens
-        const want = front === 0 && at[0] > 0.93 ? pick(DRAW, names, 'desk') : 'off', sees = pick(AIRDRAW, front === 1 ? names : [], 'plasma'), sign = front === 3 && at[3] > 0.8 ? pick(SIGNS, names, 'off') : 'off';
+        const want = front === 0 && at[0] > 0.93 ? pick(DRAW, names, 'desk') : 'off', sees = pick(AIRDRAW, front === 1 ? names : [], 'plasma'), [board, all, usual] = front === 4 && at[4] > 0.9 ? [RETINA, PRODRAW, 'macos'] : front === 3 && at[3] > 0.8 ? [OVER, SIGNS, 'off'] : front === 5 && at[5] > 0.8 ? [ABOVE, NOTES, 'off'] : [shared.on, {}, 'off'], shows = pick(all, names, usual);
         if (want !== inks.shows) {
           inks.shows = want; anew(...ALLOF);
           for (const p of ALLOF) off(p);
@@ -418,7 +469,11 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
         if (want === 'desk') live(t, still);
         if (still) { clearTimeout(later); later = setTimeout(() => window.Dust.settle(), 60200 - Date.now() % 6e4); } // nothing moves, but the clock is right
         if (sees !== glass.shows) { glass.shows = sees; anew(glass); paint(glass, AIRDRAW[sees]); }
-        if (sign !== over.shows) { over.shows = sign; anew(over); if (sign === 'off') off(over); else paint(over, SIGNS[sign]); }
+        if (shows !== shared.shows || board !== shared.on) {
+          Object.assign(shared, { shows, on: board }); Object.assign(SHARED, { p: board.p, mid: [0, board.y, 0] }); anew(shared);
+          if (shows === 'off') off(shared); else paint(shared, all[shows]);
+        }
+        if (!crest.shows && outlines.apple) { crest.shows = 'apple'; anew(crest); paint(crest, (g, w, h) => { g.translate(w, 0); g.scale(-1, 1); PRODRAW.apple(g, w, h, w / 2, h / 2, h / 25); }); } // on the back of the lid, so you see it while it is shut
 
         // and every clump to its place, or out of sight. What sets out is hidden by itself alone, and stays as it is until it
         // is there: a piece that came back on the way would be ahead of the others. Only the main laptop, which doesn't go

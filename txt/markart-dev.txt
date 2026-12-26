@@ -135,7 +135,7 @@ The dust
 
 How the dust works
 ------------------
-  Each of the 161 shapes is drawn by a small function, in one of the files
+  Each of the 162 shapes is drawn by a small function, in one of the files
   in dust/. There are no 3D models: the function says where a dot goes, what
   colour it is and how bright, and it is called until the dots run out.
   dust/dust.js does the moving, on the graphics card, with plain WebGL 2 and
@@ -202,8 +202,8 @@ Stack
   0        build steps
   0        npm deps
   2        stylesheets
-  50       shared JS files
-  ~167 KB  home page JS, gzipped
+  51       shared JS files
+  ~168 KB  home page JS, gzipped
   2        self-hosted font families
 
   style.css is shared by every page; home.css is the home page. Each JS file

@@ -37,7 +37,12 @@
   </url>
   <url>
     <loc>https://markart.dev/homeserver/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://markart.dev/local-ai/</loc>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -62,12 +67,12 @@
   </url>
   <url>
     <loc>https://markart.dev/markart-dev/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://markart.dev/markfolio/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -87,12 +92,12 @@
   </url>
   <url>
     <loc>https://markart.dev/devices/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://markart.dev/uses/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <priority>0.6</priority>
   </url>
   <url>

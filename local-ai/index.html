@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>local ai: a Mac Studio that runs AI models at home · markart.dev</title>
+  <meta name="description" content="A Mac Studio at home that runs AI models for my family, and spends the night tidying my notes, reviewing my code and writing a news page.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="markart.dev">
+  <meta property="og:url" content="https://markart.dev/local-ai/">
+  <link rel="canonical" href="https://markart.dev/local-ai/">
+  <meta property="og:title" content="local ai: a Mac Studio that runs AI models at home">
+  <meta property="og:description" content="A Mac Studio at home that runs AI models for my family, and spends the night tidying my notes, reviewing my code and writing a news page.">
+  <meta property="og:image" content="https://markart.dev/og/local-ai.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://markart.dev/og/local-ai.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=64">
+  <script src="/theme.js?v=29"></script>
+  <style>
+    /* only this page: the three jobs of the night */
+    .la-night { margin: 1.4rem 0 1.6rem; padding: 0; list-style: none; }
+    .la-night > li { display: grid; grid-template-columns: 5.4rem 1fr; column-gap: 1rem; margin: 0; padding: 0.9rem 0 1rem; border-top: 2px solid var(--c); }
+    .la-night > li:nth-child(1) { --c: var(--c1); }
+    .la-night > li:nth-child(2) { --c: var(--c2); }
+    .la-night > li:nth-child(3) { --c: var(--c3); }
+    .la-night time { color: var(--c); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .la-night h3 { margin: 0; line-height: 1.6; }
+    .la-night p { margin: 0.2rem 0 0; }
+    .la-night p + p { margin-top: 0.6rem; color: var(--muted); font-size: 0.9375rem; }
+    @media (max-width: 35em) { .la-night > li { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-ws="projects">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <a class="bar-logo" href="/" data-ws="home" aria-label="markart.dev home"><svg class="m-logo" viewBox="3 3 26 27" aria-hidden="true"><path d="M3 3h7v24h-7zM20 3h7v12h-7zM27 4h1v26h-1zM10 5h2v14h-2zM28 5h1v25h-1zM12 8h1v15h-1zM19 8h1v11h-1zM18 9h1v10h-1zM13 10h1v17h-1zM17 10h1v17h-1zM14 14h3v10h-3zM20 15h1v7h-1zM22 15h5v12h-5zM21 16h1v6h-1zM11 19h1v3h-1zM18 20h2v7h-2zM14 24h2v3h-2zM16 25h1v2h-1zM3 27h3v2h-3zM8 27h2v3h-2zM23 27h3v3h-3zM6 28h2v2h-2zM26 28h1v2h-1zM4 29h2v1h-2z"/><path d="M4 3h5v11h-5zM21 3h6v11h-6zM3 4h1v22h-1zM20 4h1v10h-1zM9 5h1v9h-1zM10 6h1v1h-1zM27 6h1v1h-1zM10 8h1v11h-1zM11 9h1v10h-1zM19 9h1v10h-1zM12 10h1v3h-1zM13 11h1v1h-1zM17 11h2v8h-2zM4 14h4v13h-4zM12 14h2v5h-2zM23 14h4v13h-4zM14 15h3v9h-3zM9 16h1v1h-1zM20 16h1v2h-1zM22 16h1v2h-1zM13 19h1v5h-1zM17 19h1v5h-1zM21 19h1v2h-1zM12 20h1v2h-1zM19 21h1v1h-1zM18 24h1v3h-1zM14 25h2v2h-2zM16 26h1v1h-1zM4 27h1v2h-1zM5 28h2v1h-2zM8 28h1v1h-1zM24 28h3v1h-3zM28 28h1v1h-1z"/><path d="M4 4h5v10h-5zM21 4h6v10h-6zM9 9h3v5h-3zM19 9h2v5h-2zM18 11h1v7h-1zM4 14h3v12h-3zM11 14h1v4h-1zM19 14h1v4h-1zM23 14h4v12h-4zM12 15h6v3h-6zM10 16h1v1h-1zM13 18h5v1h-5zM14 19h3v4h-3zM13 20h1v3h-1zM14 23h1v1h-1zM4 26h1v1h-1zM24 26h1v1h-1z"/></svg><span>mark</span></a>
+    <nav class="bar-nav" aria-label="Sections">
+        <a href="/#about" data-ws="about">about</a>
+        <a href="/#projects" data-ws="projects">projects</a>
+        <a href="/#research" data-ws="research">research</a>
+        <a href="/#activity" data-ws="activity">activity</a>
+        <a href="/#elsewhere" data-ws="elsewhere">elsewhere</a>
+        <a href="/#contact" data-ws="contact">contact</a>
+    </nav>
+    <div class="bar-right">
+      <button class="bar-mod" type="button" data-launch aria-label="Search the site" title="Search (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="bl-label">search</span></button>
+      <button class="bar-mod" id="wallpaper-credit" type="button" title="Pick a wallpaper"><i class="wc-dots" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span class="wc-name">wallpaper</span></button>
+      <button class="bar-mod" type="button" data-theme-toggle aria-label="Light or dark" title="Light / dark (d)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <span class="bar-mod bar-clock"><span class="status-dot" aria-hidden="true"></span><span id="profile-time">--:--</span></span>
+    </div>
+  </header>
+
+  <main class="win win-doc" id="main">
+    <div class="win-head">
+      <span class="wh-path"><span class="wh-dir">~/projects/</span>local-ai/README.md</span>
+      <span class="wh-right">
+        <a class="win-btn" href="/#projects" data-close><svg class="wb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>~/projects</a>
+        <a class="win-btn win-close" href="/#projects" data-close aria-label="Close page" title="Close (q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+      </span>
+    </div>
+    <span class="win-progress" aria-hidden="true"></span>
+    <div class="win-scroll" tabindex="-1">
+      <div class="doc">
+
+        <article>
+          <h1>local ai</h1>
+          <p class="meta">Python · Ollama · macOS · Self-hosted</p>
+
+          <p>
+            A <a href="/devices/#mac-studio" data-dust="mac">Mac Studio</a> that runs AI models for the whole
+            house. It has no screen. By day it answers <span data-dust="chat">our chats</span> and
+            <span data-dust="images">draws pictures</span>, through a page on
+            <a href="/homeserver/" data-dust="open-webui">my home server</a>. At night it
+            <span data-dust="vault-ai">tidies my notes</span>, <span data-dust="code-review">reviews my code</span> and
+            <span data-dust="tech-news">writes a page of tech news</span>. There are no API keys and no usage limits,
+            and no AI company gets to see what we ask.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn-primary" href="https://news.markart.dev" target="_blank" rel="noopener" data-dust="tech-news">Read today’s news</a>
+            <a class="btn-ghost" href="#night">The night shift ↓</a>
+            <a class="btn-ghost" href="#learned">What I learned ↓</a>
+          </div>
+
+          <ul class="pill-row" aria-label="Stack">
+            <li><a href="/?tool=python#about" title="Everything here made with Python">Python</a></li>
+            <li data-shape="ollama">Ollama</li>
+            <li>llama.cpp</li>
+            <li>ComfyUI</li>
+            <li data-shape="apple">macOS + launchd</li>
+            <li data-shape="docker">Docker</li>
+            <li data-shape="portainer">Portainer</li>
+            <li>Open WebUI</li>
+            <li data-shape="cloudflare">Cloudflare Tunnel</li>
+            <li><a href="/?tool=git#about" title="Everything here made with Git">Git</a></li>
+            <li data-shape="obsidian">Obsidian</li>
+          </ul>
+
+          <ul class="stat-tiles" aria-label="In numbers">
+            <li data-dust="mac"><span class="st-num">36 GB</span><span class="st-lbl">memory, shared by CPU and GPU</span></li>
+            <li data-dust="mac"><span class="st-num">460 GB/s</span><span class="st-lbl">memory bandwidth</span></li>
+            <li data-dust="chat"><span class="st-num">~77</span><span class="st-lbl">tokens a second with Qwen 4</span></li>
+            <li data-dust="images"><span class="st-num">~13 s</span><span class="st-lbl">for a 1024 × 1024 picture</span></li>
+            <li data-dust="vault-ai code-review tech-news"><span class="st-num">3</span><span class="st-lbl">jobs a night</span></li>
+          </ul>
+
+          <section class="anchor" id="models">
+            <h2>The models</h2>
+            <p data-dust="mac">
+              The Mac has an M5 Max with an 18-core CPU and a 32-core GPU. <span data-shape="ollama">Ollama</span> runs on it
+              as a LaunchAgent and serves the whole network. Flash attention is on, and I raised the limit on how much
+              memory the GPU may use to 30&nbsp;GB, so that big models fit.
+            </p>
+            <ul>
+              <li data-dust="vault-ai code-review tech-news"><strong>Qwen 4</strong> (35B-A3B, in Unsloth’s UD-IQ4_XS) does the night shift, at about 77 tokens a second.</li>
+              <li data-dust="chat"><strong>Qwen3 4B</strong> is the small, quick one: about 128 tokens a second.</li>
+              <li data-dust="chat"><strong>Qwen 3.8 27B</strong> and <strong>Gemma 4 26B-A4B</strong> are there to chat with too.</li>
+              <li data-dust="images"><strong>Z-Image Turbo</strong> (6B, Apache 2.0) draws the pictures, in ComfyUI.</li>
+            </ul>
+            <p>
+              Qwen 4 took some work. It is published as a GGUF in two parts, and Ollama can’t pull those. So I
+              downloaded it with the Hugging Face CLI, merged the parts with a tool from llama.cpp and built it with a
+              Modelfile:
+            </p>
+<pre><code>hf download unsloth/Qwen4-35B-A3B-GGUF \
+  --include "UD-IQ4_XS/*" --local-dir .
+llama-gguf-split --merge \
+  UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf qwen4.gguf
+echo "FROM ./qwen4.gguf" &gt; Modelfile
+ollama create qwen4 -f Modelfile</code></pre>
+          </section>
+
+          <section class="anchor" id="chat">
+            <h2>Chat, from anywhere</h2>
+            <p>
+              The page we chat on is Open WebUI. It runs in <span data-shape="docker">Docker</span> on
+              <a href="/homeserver/" data-dust="open-webui">the home server</a>, and asks the Mac’s Ollama over the
+              local network. Everyone in the family has an account.
+            </p>
+            <div class="stack-diagram" role="list" aria-label="The way a question takes">
+              <div class="sd-layer" role="listitem" data-dust="chat"><span class="sd-label">phone or laptop</span><span class="sd-note">anywhere, over HTTPS</span></div>
+              <div class="sd-arrow" aria-hidden="true">↓</div>
+              <div class="sd-layer" role="listitem" data-shape="cloudflare"><span class="sd-label">Cloudflare Tunnel</span><span class="sd-note">opened from inside, so no port has to be</span></div>
+              <div class="sd-arrow" aria-hidden="true">↓</div>
+              <div class="sd-layer" role="listitem" data-shape="/homeserver/" data-dust="open-webui"><span class="sd-label">Open WebUI</span><span class="sd-note">on the HP Omen, deployed with Portainer</span></div>
+              <div class="sd-arrow" aria-hidden="true">↓</div>
+              <div class="sd-layer" role="listitem" data-dust="mac"><span class="sd-label">Ollama and ComfyUI</span><span class="sd-note">on the Mac Studio, over the local network</span></div>
+            </div>
+            <p data-dust="images">
+              ComfyUI runs on the Mac without its window and is wired into Open WebUI, so you can ask for a picture in
+              the middle of a chat. Z-Image Turbo needs eight steps for one, which takes about 13 seconds once the model
+              is loaded.
+            </p>
+          </section>
+
+          <section class="anchor" id="night">
+            <h2>The night shift</h2>
+            <p>
+              Three Python scripts keep the Mac working while I sleep. They need nothing outside the standard library,
+              <code>launchd</code> starts them, and all three ask Qwen 4.
+            </p>
+            <ol class="la-night">
+              <li data-dust="vault-ai">
+                <time datetime="03:00">03:00</time>
+                <div>
+                  <h3>vault-ai</h3>
+                  <p>Goes through every note I changed that day and puts it in order. It fixes spelling and facts, checks maths line by line, writes it in LaTeX, and links the note to related ones. A folded “AI edits” box at the end lists what it did.</p>
+                  <p>Each run is one git commit, so I can undo all of it. If an answer comes back less than half as long as the note, it is thrown away, and a note with <code class="nw">ai: false</code> at the top is left alone.</p>
+                </div>
+              </li>
+              <li data-dust="code-review">
+                <time datetime="04:00">04:00</time>
+                <div>
+                  <h3>code-review</h3>
+                  <p>Finds the repos I pushed to in the last 24 hours and reads the diffs, looking for bugs, security holes, edge cases and missing tests. I get a note with the file and line of everything it found.</p>
+                  <p>Nothing is posted on the repos, and for this no private code goes to an AI company.</p>
+                </div>
+              </li>
+              <li data-dust="tech-news">
+                <time datetime="06:30">06:30</time>
+                <div>
+                  <h3>tech-news</h3>
+                  <p>Reads ten AI and tech feeds, picks the biggest stories of the day and sums them up in its own words. They go into my notes and onto <a href="https://news.markart.dev" target="_blank" rel="noopener">news.markart.dev</a>.</p>
+                  <p>The model gets a numbered list of titles and snippets and answers with the numbers. The script puts the links in, so it can’t make one up.</p>
+                </div>
+              </li>
+            </ol>
+            <p>
+              Qwen 4 and the image model don’t fit into 30&nbsp;GB together. So before a job
+              asks Qwen 4 anything, it has ComfyUI let go of its memory:
+            </p>
+<pre class="src"><code>def free_comfyui():
+    """Unload ComfyUI's image model so Ollama has the memory. It reloads on next use."""
+    req = urllib.request.Request(f"{COMFYUI}/free",
+                                 json.dumps({"unload_models": True, "free_memory": True}).encode(),
+                                 {"Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=10).close()
+        log("freed ComfyUI memory")
+    except Exception:
+        pass</code></pre>
+          </section>
+
+          <section class="anchor" id="news">
+            <h2>news.markart.dev</h2>
+            <figure class="screenshot" data-dust="tech-news">
+              <img src="/projects/local-ai.webp" srcset="/projects/thumbs/local-ai.webp 1400w, /projects/local-ai.webp 2400w" sizes="(min-width: 56.25em) 42rem, 100vw" alt="news.markart.dev, a dark page headed tech.brief, Saturday 26 December 2026. A box with the three biggest stories of the day in a line each, then the first story of the AI section with its summary and a link to its source, Hacker News." width="2400" height="1500">
+              <figcaption>The page of 26 December 2026.</figcaption>
+            </figure>
+            <p>
+              The script writes a plain HTML page and pushes it to
+              <a href="https://github.com/markart25/news" data-shape="github">a GitHub repo</a>. On the home server one
+              small container pulls that repo every five minutes and <span data-shape="nginx">nginx</span> serves it, through
+              the same tunnel as the chat. The line at the bottom says which model wrote it, and the script asks Ollama for
+              that each time.
+            </p>
+          </section>
+
+          <section class="anchor" id="notes">
+            <h2>Notes that sync everywhere</h2>
+            <p>
+              The notes are a new <span data-shape="obsidian">Obsidian</span> vault in a private GitHub repo. The Obsidian Git
+              plugin commits, pulls and pushes every five minutes, so they are the same on every machine. There
+              are folders for GCSEs, A levels and coding (<span data-shape="python">Python</span>,
+              <span data-shape="rust">Rust</span> and <span data-shape="cplusplus">C++</span>), and what the night shift writes
+              turns up beside them in the morning.
+            </p>
+          </section>
+
+          <section class="anchor" id="learned">
+            <h2>What I learned</h2>
+            <ul>
+              <li data-dust="mac"><strong>Memory bandwidth decides the speed.</strong> For every token the chip has to read all the weights it uses, so the most you can get is bandwidth ÷ gigabytes read. That is also why Qwen 4 is quick for its size: it is a mixture of experts, and only uses about 3 of its 35 billion parameters for a token.</li>
+              <li data-dust="mac"><strong>Memory size decides what fits.</strong> The image model alone takes about 12&nbsp;GB, which is why the jobs clear it out first.</li>
+              <li data-dust="images"><strong>Ollama dropped image generation,</strong> so the pictures come from ComfyUI.</li>
+              <li><strong><code>Bootstrap failed: 5</code> from launchd can mean almost anything.</strong> Writing the plists as plain XML, and running <code>launchctl enable</code> before <code>bootstrap</code>, fixed it for me.</li>
+              <li data-dust="code-review"><strong>Local models can be sure of themselves and wrong.</strong> The code reviewer once called valid CSS a bug. So everything an AI wrote is labelled, and I treat it as a suggestion.</li>
+            </ul>
+          </section>
+        </article>
+
+        <footer class="doc-foot">
+          <span>&copy; <span id="footer-year">2026</span> Mark</span>
+          <a href="/">markart.dev</a>
+          <a href="https://github.com/markart25/markart.dev" target="_blank" rel="noopener">source</a>
+          <span>press <kbd>q</kbd> to close &middot; <kbd>/</kbd> to search</span>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="/dust/shapes.js?v=39"></script>
+  <script src="/dust/dust.js?v=56"></script>
+  <script src="/desk.js?v=55"></script>
+  <script src="/copy.js?v=9"></script>
+  <script src="/effects.js?v=22"></script>
+  <script src="/prev-next.js?v=20"></script>
+  <script src="/reading.js?v=6"></script>
+</body>
+</html>

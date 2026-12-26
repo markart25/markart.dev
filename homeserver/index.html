@@ -123,7 +123,7 @@
             A small home lab sitting on a shelf in my flat: an <a href="/devices/#home-server">old HP Omen laptop</a>
             from around 2020, running <span data-shape="linux">Linux</span> + <span data-shape="docker">Docker</span>, a reverse proxy, and a
             handful of services I don’t want to pay a cloud bill for. This very site
-            is served from it. <span data-shape="cloudflare">Cloudflare</span> only handles the DNS: my router
+            is served from it. For nearly all of it <span data-shape="cloudflare">Cloudflare</span> only handles the DNS: my router
             forwards ports 80 and 443 straight to <span data-shape="nginxproxymanager">Nginx Proxy Manager</span> on the box.
           </p>
 
@@ -139,6 +139,7 @@
             <li data-shape="docker">Docker Compose</li>
             <li data-shape="nginx">nginx</li>
             <li data-shape="cloudflare">Cloudflare DNS</li>
+            <li data-shape="cloudflare">Cloudflare Tunnel</li>
             <li><a href="/?tool=linux#about" title="Everything here made with Linux">Linux</a></li>
             <li data-shape="githubactions">GitHub Actions</li>
             <li data-shape="github">GHCR</li>
@@ -196,7 +197,7 @@
                 <span class="sd-label">Nextcloud</span>
                 <span class="sd-note">files, calendar, contacts</span>
               </div>
-              <div class="sd-layer" data-dust="dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail">
+              <div class="sd-layer" data-dust="dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev cloudflare-ddns mail">
                 <span class="sd-label">other containers</span>
                 <span class="sd-note">bots, utilities, side projects</span>
               </div>
@@ -221,6 +222,11 @@
             through it.</span> <span data-dust="router">Web traffic comes in on ports 80 and 443, the router forwards
             both</span> to <span data-dust="nginx-proxy-manager">Nginx Proxy Manager, and that decides which container gets to
             answer based on the hostname.</span>
+          </p>
+          <p data-dust="open-webui news.markart.dev">
+            Two services come in another way: the AI chat and the news page use a
+            <span data-shape="cloudflare">Cloudflare Tunnel</span>. It is opened from inside, out to Cloudflare, and
+            requests come back through it, so they need no open port. Those two do pass through Cloudflare.
           </p>
 
           <h2>What runs on it</h2>
@@ -255,6 +261,16 @@
               <span class="hs-service-badge" aria-hidden="true">D</span>
               <div class="hs-service-name"><a href="/dice-bot/">dice-bot</a></div>
               <p class="hs-service-desc">A <span data-shape="discord">Discord</span> dice-rolling bot, idling in the background 24/7 and burning almost no CPU.</p>
+            </li>
+            <li class="hs-service" data-dust="open-webui" data-shape="/local-ai/">
+              <span class="hs-service-badge" aria-hidden="true">O</span>
+              <div class="hs-service-name">Open WebUI</div>
+              <p class="hs-service-desc">Where my family chats with AI. The models run on the Mac Studio, and <a href="/local-ai/">local ai</a> is about all of that.</p>
+            </li>
+            <li class="hs-service" data-dust="news.markart.dev">
+              <span class="hs-service-badge" aria-hidden="true">N</span>
+              <div class="hs-service-name"><a href="https://news.markart.dev" target="_blank" rel="noopener">news.markart.dev</a> <span class="hs-tag public">public</span></div>
+              <p class="hs-service-desc">Tech news, picked and summed up by a model on the Mac. One container pulls the page from git every five minutes, another serves it.</p>
             </li>
             <li class="hs-service" data-dust="nginx-proxy-manager" data-shape="nginxproxymanager">
               <span class="hs-service-badge" aria-hidden="true">P</span>
@@ -326,7 +342,7 @@
 
           <h2>Numbers</h2>
           <ul class="stat-tiles" aria-label="Server stats">
-            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail"><span class="st-num">8</span><span class="st-lbl">services running</span></li>
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev cloudflare-ddns mail"><span class="st-num">10</span><span class="st-lbl">services running</span></li>
             <li data-dust="laptop"><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
             <li data-dust="laptop"><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
             <li data-dust="laptop"><span class="st-num">99.6%</span><span class="st-lbl">uptime, last 90 days</span></li>
@@ -382,12 +398,13 @@
             <li data-dust="nginx-proxy-manager">
               <p class="hs-lesson-title">Terminate TLS somewhere you control.</p>
               <p class="hs-lesson-body">
-                Cloudflare only does DNS here, so TLS ends at Nginx Proxy Manager on my
-                own box. If it breaks I want the errors to be mine to fix, not a cert
-                chain mystery.
+                For everything behind the proxy Cloudflare only does DNS, so TLS ends at Nginx
+                Proxy Manager on my own box. If it breaks I want the errors to be mine to fix, not a cert
+                chain mystery. The chat and the news page are the exception, as they come through
+                the tunnel.
               </p>
             </li>
-            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail">
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev cloudflare-ddns mail">
               <p class="hs-lesson-title">Compose files live in git.</p>
               <p class="hs-lesson-body">
                 Early on I was editing stacks in a web UI and losing my changes
@@ -396,7 +413,7 @@
                 box is enough to recover a cold start.
               </p>
             </li>
-            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk cloudflare-ddns mail">
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev cloudflare-ddns mail">
               <p class="hs-lesson-title">Alerts beat dashboards.</p>
               <p class="hs-lesson-body">
                 A pretty Grafana dashboard tells you nothing when you’re not
@@ -430,9 +447,9 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=38"></script>
-  <script src="/dust/dust.js?v=55"></script>
-  <script src="/desk.js?v=54"></script>
+  <script src="/dust/shapes.js?v=39"></script>
+  <script src="/dust/dust.js?v=56"></script>
+  <script src="/desk.js?v=55"></script>
   <script src="/effects.js?v=22"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>

@@ -1,0 +1,174 @@
+local ai
+========
+
+  https://markart.dev/local-ai/
+
+  Python · Ollama · macOS · Self-hosted
+
+  A Mac Studio [1] that runs AI models for the whole house. It has no
+  screen. By day it answers our chats and draws pictures, through a page on
+  my home server [2]. At night it tidies my notes, reviews my code and
+  writes a page of tech news. There are no API keys and no usage limits, and
+  no AI company gets to see what we ask.
+
+  Read today’s news [3]
+
+  Python · Ollama · llama.cpp · ComfyUI · macOS + launchd · Docker ·
+  Portainer · Open WebUI · Cloudflare Tunnel · Git · Obsidian
+
+  36 GB     memory, shared by CPU and GPU
+  460 GB/s  memory bandwidth
+  ~77       tokens a second with Qwen 4
+  ~13 s     for a 1024 × 1024 picture
+  3         jobs a night
+
+The models
+----------
+  The Mac has an M5 Max with an 18-core CPU and a 32-core GPU. Ollama runs
+  on it as a LaunchAgent and serves the whole network. Flash attention is
+  on, and I raised the limit on how much memory the GPU may use to 30 GB, so
+  that big models fit.
+
+  - Qwen 4 (35B-A3B, in Unsloth’s UD-IQ4_XS) does the night shift, at about
+    77 tokens a second.
+  - Qwen3 4B is the small, quick one: about 128 tokens a second.
+  - Qwen 3.8 27B and Gemma 4 26B-A4B are there to chat with too.
+  - Z-Image Turbo (6B, Apache 2.0) draws the pictures, in ComfyUI.
+
+  Qwen 4 took some work. It is published as a GGUF in two parts, and Ollama
+  can’t pull those. So I downloaded it with the Hugging Face CLI, merged the
+  parts with a tool from llama.cpp and built it with a Modelfile:
+
+    hf download unsloth/Qwen4-35B-A3B-GGUF \
+      --include "UD-IQ4_XS/*" --local-dir .
+    llama-gguf-split --merge \
+      UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf qwen4.gguf
+    echo "FROM ./qwen4.gguf" > Modelfile
+    ollama create qwen4 -f Modelfile
+
+Chat, from anywhere
+-------------------
+  The page we chat on is Open WebUI. It runs in Docker on the home
+  server [2], and asks the Mac’s Ollama over the local network. Everyone in
+  the family has an account.
+
+  phone or laptop     anywhere, over HTTPS
+  ↓
+  Cloudflare Tunnel   opened from inside, so no port has to be
+  ↓
+  Open WebUI          on the HP Omen, deployed with Portainer
+  ↓
+  Ollama and ComfyUI  on the Mac Studio, over the local network
+
+  ComfyUI runs on the Mac without its window and is wired into Open WebUI,
+  so you can ask for a picture in the middle of a chat. Z-Image Turbo needs
+  eight steps for one, which takes about 13 seconds once the model is
+  loaded.
+
+The night shift
+---------------
+  Three Python scripts keep the Mac working while I sleep. They need nothing
+  outside the standard library, launchd starts them, and all three ask Qwen
+  4.
+
+  1. 03:00
+     vault-ai
+     ~~~~~~~~
+
+     Goes through every note I changed that day and puts it in order. It
+     fixes spelling and facts, checks maths line by line, writes it in
+     LaTeX, and links the note to related ones. A folded “AI edits” box at
+     the end lists what it did.
+
+     Each run is one git commit, so I can undo all of it. If an answer comes
+     back less than half as long as the note, it is thrown away, and a note
+     with ai: false at the top is left alone.
+
+  2. 04:00
+     code-review
+     ~~~~~~~~~~~
+
+     Finds the repos I pushed to in the last 24 hours and reads the diffs,
+     looking for bugs, security holes, edge cases and missing tests. I get a
+     note with the file and line of everything it found.
+
+     Nothing is posted on the repos, and for this no private code goes to an
+     AI company.
+
+  3. 06:30
+     tech-news
+     ~~~~~~~~~
+
+     Reads ten AI and tech feeds, picks the biggest stories of the day and
+     sums them up in its own words. They go into my notes and onto
+     news.markart.dev [3].
+
+     The model gets a numbered list of titles and snippets and answers with
+     the numbers. The script puts the links in, so it can’t make one up.
+
+  Qwen 4 and the image model don’t fit into 30 GB together. So before a job
+  asks Qwen 4 anything, it has ComfyUI let go of its memory:
+
+    def free_comfyui():
+        """Unload ComfyUI's image model so Ollama has the memory. It reloads on next use."""
+        req = urllib.request.Request(f"{COMFYUI}/free",
+                                     json.dumps({"unload_models": True, "free_memory": True}).encode(),
+                                     {"Content-Type": "application/json"})
+        try:
+            urllib.request.urlopen(req, timeout=10).close()
+            log("freed ComfyUI memory")
+        except Exception:
+            pass
+
+news.markart.dev
+----------------
+  [picture: news.markart.dev, a dark page headed tech.brief, Saturday 26
+  December 2026. A box with the three biggest stories of the day in a line
+  each, then the first story of the AI section with its summary and a link
+  to its source, Hacker News.]
+
+  The page of 26 December 2026.
+
+  The script writes a plain HTML page and pushes it to a GitHub repo [4]. On
+  the home server one small container pulls that repo every five minutes and
+  nginx serves it, through the same tunnel as the chat. The line at the
+  bottom says which model wrote it, and the script asks Ollama for that each
+  time.
+
+Notes that sync everywhere
+--------------------------
+  The notes are a new Obsidian vault in a private GitHub repo. The Obsidian
+  Git plugin commits, pulls and pushes every five minutes, so they are the
+  same on every machine. There are folders for GCSEs, A levels and coding
+  (Python, Rust and C++), and what the night shift writes turns up beside
+  them in the morning.
+
+What I learned
+--------------
+  - Memory bandwidth decides the speed. For every token the chip has to read
+    all the weights it uses, so the most you can get is bandwidth ÷
+    gigabytes read. That is also why Qwen 4 is quick for its size: it is a
+    mixture of experts, and only uses about 3 of its 35 billion parameters
+    for a token.
+
+  - Memory size decides what fits. The image model alone takes about 12 GB,
+    which is why the jobs clear it out first.
+
+  - Ollama dropped image generation, so the pictures come from ComfyUI.
+
+  - Bootstrap failed: 5 from launchd can mean almost anything. Writing the
+    plists as plain XML, and running launchctl enable before bootstrap,
+    fixed it for me.
+
+  - Local models can be sure of themselves and wrong. The code reviewer once
+    called valid CSS a bug. So everything an AI wrote is labelled, and I
+    treat it as a suggestion.
+
+links
+-----
+  [1]  https://markart.dev/devices/#mac-studio
+  [2]  https://markart.dev/homeserver/
+  [3]  https://news.markart.dev
+  [4]  https://github.com/markart25/news
+
+  the front page:  curl markart.dev

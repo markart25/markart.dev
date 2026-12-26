@@ -17,10 +17,13 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
     { name: 'dice-bot', shows: ['', 'discord', 'D'] },
     { name: 'password-manager', shows: ['', 'vaultwarden', 'V'] },
     { name: 'artyukhov.co.uk', shows: ['artyukhov.co.uk', '', 'A'] },
+    { name: 'open-webui', shows: ['', '', 'O'] },
+    { name: 'news.markart.dev', shows: ['news.markart.dev', '', 'N'] },
     { name: 'cloudflare-ddns' },
     { name: 'mail' }, // the page doesn't say which way that comes in, so it only lights up
   ];
-  const GO = 7, TURNS = [1, 2, 5, 4, 3, 6]; // how many of them have requests, and whose turn it is while nothing is pointed at
+  const N = RUNS.length, GO = N - 1, TURNS = [1, 2, 6, 5, 4, 7, 3, 8]; // how many of them have requests, and whose turn it is while nothing is pointed at
+  const TOP = 114, ROW = 50; // the first name on the screen, and from one to the next, of 616 pixels
 
   /* ---------- where everything is, and the ways between ---------- */
   const W = 1.46, H = 0.9; // the screen in the lid
@@ -37,7 +40,7 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
     laid = now;
     const k = Math.max(0, Math.min(1, (high - 1.3) / 0.9));
     const win = mix([wide ? -0.74 : -0.55, high - 0.28, -0.05], [-0.36, high - 0.28, 0], k), cloud = mix([wide ? 0.06 : 0.14, high - 0.2, -0.05], [0.56, high - 0.2, -0.05], k), box = mix([wide ? 0.82 : 0.68, 0.84, -0.1], [0.3, 1.07, 0], k);
-    const lap = [wide ? -0.3 : 0, 0, 0], row = (i, x = -0.644) => add(up([x, 0.284 - i * 0.092, 0.03]), lap); // the dot in front of a name
+    const lap = [wide ? -0.3 : 0, 0, 0], row = (i, x = -0.644) => add(up([x, 0.284 - i * 0.0731, 0.03]), lap); // the dot in front of a name
     const disk = wide ? [0.93, -0.3, 0.1] : [0.56, -0.78, 0.4], base = wide ? [0.48, -0.375, 0.1] : [0.42, -0.4, 0.53], plug = add(disk, wide ? onDisk([-0.33, 0, 0]) : onDisk([0, 0.03, -0.25]));
     const door = add(win, [0.42, 0.02, 0]), sky = add(cloud, [-0.21, -0.04, 0]), foot = add(win, [0.12, -0.28, 0]), top = add(box, [-0.12, 0.065, 0]), out = add(box, [-0.2, -0.065, 0]), wan = add(box, [0.1, 0.065, 0]), low = add(cloud, [0, -0.14, 0]), BOW = [-0.12, 0.13, 0.04];
     spots = [win, cloud, box, disk, lap];
@@ -47,19 +50,22 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
     }));
     // each request's way as a list of places, one for every 1/60 s; when it is at its service; and when it stops, and where
     ways = RUNS.slice(0, GO).map(({ name }, i) => {
-      const way = [], stops = [], web = !/dice|ddns/.test(name), beside = row(i, -0.76); // those two don't go by the proxy
+      const way = [], stops = [], tunnel = /webui|news/.test(name), web = !tunnel && !/dice|ddns/.test(name), beside = row(i, -0.76); // those four don't go by the proxy, and two of them come through Cloudflare's tunnel
       let here, goal = 0;
       const go = (to, bow = ZERO) => { const n = here ? Math.ceil(far(here, to) / 1.8 / TICK) : 1; for (let j = 1; j <= n; j++) way.push(add(mix(here || to, to, j / n), arch(j / n, bow))); here = to; };
       const stop = (n = 8) => { stops.push([way.length, here]); for (let j = 0; j < n; j++) way.push(here); };
       const there = () => { go(out); if (web) { go(row(0), BOW); stop(); if (i) { go(row(i)); stop(); } } else { go(beside, BOW); go(row(i)); stop(); } goal ||= way.length; };
       const home = () => { go(web ? row(0) : beside); go(out, BOW); };
       if (name === 'cloudflare-ddns') { go(row(i)); home(); go(wan); go(low); goal = way.length; stop(12); go(wan); there(); } // this one starts here, and what it is after is the DNS
-      else {
+      else if (tunnel) { // it goes to Cloudflare itself, and down the line that was opened from here
+        go(add(win, [-0.1, 0.23, 0.03])); go(door); go(sky); stop(); go(low); go(wan); stop(3);
+        there(); home(); go(wan); go(low); go(sky); go(door); go(win); stop();
+      } else {
         go(add(win, [-0.1, 0.23, 0.03]));
         if (web) { go(door); go(sky); stop(); go(door); }
         go(foot); go(top); stop(3);
         there();
-        if (web && i) { go(row(8)); go(base); go(plug); go(add(disk, onDisk([-0.09, 0.06, 0]))); stop(12); go(plug); go(base); go(row(8)); go(row(i)); }
+        if (web && i) { go(row(N)); go(base); go(plug); go(add(disk, onDisk([-0.09, 0.06, 0]))); stop(12); go(plug); go(base); go(row(N)); go(row(i)); }
         home(); go(top); go(foot); go(win); stop();
       }
       return { way, stops, goal };
@@ -73,15 +79,15 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
     make(room) {
       let bodies = 0;
       const next = (n = 1) => { const from = bodies; bodies += n; return (i = 0) => 5 + 10 * (from + i); };
-      const browser = next(), cloud = next(), router = next(), disk = next(), lap = next(), site = next(8), bead = next(BEADS), ring = next(RING), led = next(4), comet = next(GO * CLUMPS); // in the order step() places them
+      const browser = next(), cloud = next(), router = next(), disk = next(), lap = next(), site = next(N), bead = next(BEADS), ring = next(RING), led = next(4), comet = next(GO * CLUMPS); // in the order step() places them
       const alone = room === undefined, on = alone ? 0 : lap(); // a small copy of it (mini in shapes.js) is the laptop alone
       const scr = ink(W, H, (g) => {
         mono(g, 'docker ps', 96, 46, 50, 1, 1.3, 700);
-        RUNS.forEach(({ name }, i) => { const y = 114 + i * 63; mono(g, name.replace(/-(?=proxy|manager)/g, ' '), 96, y, 57, 0.5, 0.95, 700); disc(g, 59, y, 15, 0.85, 1.4); });
+        RUNS.forEach(({ name }, i) => { const y = TOP + i * ROW; mono(g, name.replace(/-(?=proxy|manager|webui)/g, ' '), 96, y, 47, 0.5, 0.95, 700); disc(g, 59, y, 13, 0.85, 1.4); });
       });
       const key = () => { const r = upTo(5), c = upTo(14); return [-0.62 + c * 0.0955 + between(-0.034, 0.034), -0.335, -0.27 + r * 0.1 + between(-0.034, 0.034)]; };
       const laptop = [
-        [34, () => { const q = scr(), n = Math.floor((0.5 - q[1] / H) * 616 / 63 - 1.31); if (n >= 0) part(RUNS[Math.min(7, n)].name); dot(...up([q[0], q[1], 0.012]), q[2], q[3] * 1.25, 0.12, on); }],
+        [34, () => { const q = scr(), n = Math.floor(((0.5 - q[1] / H) * 616 - TOP) / ROW + 0.5); if (n >= 0) part(RUNS[Math.min(N - 1, n)].name); dot(...up([q[0], q[1], 0.012]), q[2], q[3] * 1.25, 0.12, on); }],
         [12, () => { part('laptop'); dot(...up(box(1.56, 1, 0.03, 0.85)), 0.6, 0.9, 0.1, on); }],
         [13, () => { part('laptop'); dot(...add(box(1.56, 0.06, 0.96, 0.7), [0, -0.375, 0.05]), 0.35, 0.75, 0, on); }],
         [12, () => { part('laptop'); dot(...key(), 0.7, 0.9, 0.08, on); }],
@@ -91,7 +97,7 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
       const sheet = (w, h, draw) => { let pick; return () => (pick ||= ink(w, h, (g, wide, high) => { g.scale(0.5, 0.5); draw(g, high * 2); }, 500))(); }; // 1000 wide to draw on, and not before it is needed
       const sites = RUNS.map(({ shows }) => shows && sheet(0.8, 0.56, (g, h) => {
         const [address, logo, letter] = shows;
-        if (address) mono(g, address, 214, 62, 84, 0.75, 1.9, 700);
+        if (address) mono(g, address, 214, 62, Math.min(84, 1270 / address.length), 0.75, 1.9, 700);
         g.fillStyle = tint(0.95, 1.5);
         if (outlines[logo]) { g.translate(500 - 204, h * 0.6 - 204); g.scale(17, 17); g.fill(new Path2D(outlines[logo])); }
         else { g.font = '800 440px Onest'; g.textAlign = 'center'; g.fillText(letter, 500, h * 0.62); }
@@ -164,7 +170,7 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
       let n = 0;
       const put = (p) => at(n++, ...p);
       spots.forEach(put);
-      for (let i = 0; i < 8; i++) put(i === run.page ? win : GONE);
+      for (let i = 0; i < N; i++) put(i === run.page ? win : GONE);
       beads.forEach(put);
       // the dots come after it by 0.2 s, and so does all that it sets off
       const late = q - 12, stop = !still && stops.find(([k]) => late > k && late < k + 34), wide = stop && 0.02 + 0.09 * (1 - (1 - (late - stop[0]) / 34) ** 2);

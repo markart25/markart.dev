@@ -20,6 +20,20 @@ HP Envy — main laptop
   Theming                         pywal16, amber/dark aesthetic
   Dotfiles                        markdots [2]
 
+MacBook Pro — school laptop
+---------------------------
+  Chip      Apple M6
+  RAM       32 GB, unified
+  Storage   1 TB
+  OS        macOS, and it’s staying that way. I wanted something stable with
+            a proper Unix shell
+  WM        the built-in one, with Ctrl + number to switch desktops
+  Terminal  kitty with fish
+  Packages  Homebrew
+  Files     ForkLift, because Finder isn’t Dolphin
+  Theming   hand-written amber/dark kitty theme to match the Arch laptop, no
+            pywal
+
 MacBook Air A1465
 -----------------
   OS                    Gentoo Linux (systemd), replacing an earlier OpenBSD
@@ -45,17 +59,30 @@ HP Omen — home server
   Storage   256 GB disk, plus a 4 TB hard drive in an external enclosure
   OS        Debian
   Services  Docker managed with Portainer — Nextcloud, Vaultwarden, Nginx
-            Proxy Manager, Cloudflare DDNS, a mail server, the dice bot [3]
-            and markart.dev [4]
+            Proxy Manager, Cloudflare DDNS, a mail server, Open WebUI [3],
+            news.markart.dev [4], the dice bot [5] and markart.dev [6]
 
-  more on the home server page → [5]
+  more on the home server page → [7]
+
+Mac Studio — local AI
+---------------------
+  Chip  Apple M5 Max, 18-core CPU and 32-core GPU
+  RAM   36 GB, unified, at 460 GB/s
+  OS    macOS, without a screen
+  Runs  Ollama and ComfyUI for the whole house, and three Python jobs every
+        night
+
+  more on the local ai page → [8]
 
 links
 -----
   [1]  https://markart.dev/uses/
   [2]  https://markart.dev/markdots/
-  [3]  https://markart.dev/dice-bot/
-  [4]  https://markart.dev/markart-dev/
-  [5]  https://markart.dev/homeserver/
+  [3]  https://markart.dev/local-ai/#chat
+  [4]  https://markart.dev/local-ai/#news
+  [5]  https://markart.dev/dice-bot/
+  [6]  https://markart.dev/markart-dev/
+  [7]  https://markart.dev/homeserver/
+  [8]  https://markart.dev/local-ai/
 
   the front page:  curl markart.dev

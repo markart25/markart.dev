@@ -108,6 +108,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides
 ├── dust/signals.js       # the handheld GPS under its satellites, and the ad blocker's board
 ├── dust/server.js        # the home server, and a request on its way through it
+├── dust/local.js         # the Mac Studio of /local-ai/, and what the models on it write
 ├── dust/precise.js       # what has to be exactly on time: glare's eye, the tennis ball, and a number being rounded
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
 ├── dust/now.js           # the hourglass on /now/, and its sand
@@ -186,7 +187,7 @@ After any of these, raise the [version numbers](#version-numbers) of the scripts
 7. If it has a public repo, put its name on the page too, `<article data-repo="<repo>">`, for the commit log and the size over time. Add a line to the timeline in the about section.
 8. Add it to `sitemap.xml` and make its [link preview](#link-previews).
 
-The counts on the home page ("14 built", "6 write-ups") are worked out from the markup: the rows, their buttons ("you can try here") and `#stack-map` ("with Python"). The ring of all projects takes a new one in by itself.
+The counts on the home page ("15 built", "6 write-ups") are worked out from the markup: the rows, their buttons ("you can try here") and `#stack-map` ("with Python"). The ring of all projects takes a new one in by itself.
 
 ### A research write-up
 

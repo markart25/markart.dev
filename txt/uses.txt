@@ -13,7 +13,7 @@ OS & window managers
   - Arch Linux: main OS on the HP Envy [2]
   - Hyprland: primary compositor, config in Lua
   - bspwm + sxhkd: secondary X11 setup, all plain-text config
-  - vxwm: dwm fork, also runs on the MacBook
+  - vxwm: dwm fork, also runs on the MacBook Air
   - Gentoo + KDE Plasma: on the MacBook Air [3]
   - Debian + Docker: home lab server [4]
 
@@ -51,7 +51,7 @@ Home lab
 --------
   - Portainer: managing Docker stacks
   - Nginx Proxy Manager: reverse proxy and TLS
-  - Cloudflare: DNS + DDNS
+  - Cloudflare: DNS + DDNS, and a tunnel for two services
   - Vaultwarden: passwords
   - Nextcloud / OpenCloud: self-hosted storage
 

@@ -8,13 +8,13 @@ home server
   A small home lab sitting on a shelf in my flat: an old HP Omen laptop [1]
   from around 2020, running Linux + Docker, a reverse proxy, and a handful
   of services I don’t want to pay a cloud bill for. This very site is served
-  from it. Cloudflare only handles the DNS: my router forwards ports 80 and
-  443 straight to Nginx Proxy Manager on the box.
+  from it. For nearly all of it Cloudflare only handles the DNS: my router
+  forwards ports 80 and 443 straight to Nginx Proxy Manager on the box.
 
   markart.dev source [2]
 
-  Docker · Docker Compose · nginx · Cloudflare DNS · Linux · GitHub
-  Actions · GHCR
+  Docker · Docker Compose · nginx · Cloudflare DNS · Cloudflare Tunnel ·
+  Linux · GitHub Actions · GHCR
 
 The request path
 ----------------
@@ -38,30 +38,46 @@ The request path
   both to Nginx Proxy Manager, and that decides which container gets to
   answer based on the hostname.
 
+  Two services come in another way: the AI chat and the news page use a
+  Cloudflare Tunnel. It is opened from inside, out to Cloudflare, and
+  requests come back through it, so they need no open port. Those two do
+  pass through Cloudflare.
+
 What runs on it
 ---------------
   Each service lives in its own Compose file so it can be updated, rolled
   back, or thrown away without touching the others. labscreen [3] shows how
   they’re all doing on a small screen.
 
-  markart.dev [4] (public)  This site. A tiny nginx container serving static
-                            HTML, rebuilt on every push to main and once
-                            every night.
-  artyukhov.co.uk (public)  A second domain I own, also served from this
-                            box — handy as a scratch space for subdomains.
-  Nextcloud                 Self-hosted file sync, calendar and contacts.
-                            Replaced my previous cloud storage subscription.
-  Password manager          A self-hosted password vault, reached through
-                            the reverse proxy on a private subdomain.
-  dice-bot [5]              A Discord dice-rolling bot, idling in the
-                            background 24/7 and burning almost no CPU.
-  Nginx Proxy Manager       The front door. Terminates TLS and routes by
-                            hostname to the right container, with a UI for
-                            managing the proxy hosts.
-  cloudflare-ddns           Tiny container that pokes Cloudflare whenever my
-                            home IP changes so the A records stay honest.
-  Mail                      A self-hosted mail stack so I’m not relying on a
-                            third party for inbound.
+  markart.dev [4] (public)       This site. A tiny nginx container serving
+                                 static HTML, rebuilt on every push to main
+                                 and once every night.
+  artyukhov.co.uk (public)       A second domain I own, also served from
+                                 this box — handy as a scratch space for
+                                 subdomains.
+  Nextcloud                      Self-hosted file sync, calendar and
+                                 contacts. Replaced my previous cloud
+                                 storage subscription.
+  Password manager               A self-hosted password vault, reached
+                                 through the reverse proxy on a private
+                                 subdomain.
+  dice-bot [5]                   A Discord dice-rolling bot, idling in the
+                                 background 24/7 and burning almost no CPU.
+  Open WebUI                     Where my family chats with AI. The models
+                                 run on the Mac Studio, and local ai [6] is
+                                 about all of that.
+  news.markart.dev [7] (public)  Tech news, picked and summed up by a model
+                                 on the Mac. One container pulls the page
+                                 from git every five minutes, another serves
+                                 it.
+  Nginx Proxy Manager            The front door. Terminates TLS and routes
+                                 by hostname to the right container, with a
+                                 UI for managing the proxy hosts.
+  cloudflare-ddns                Tiny container that pokes Cloudflare
+                                 whenever my home IP changes so the A
+                                 records stay honest.
+  Mail                           A self-hosted mail stack so I’m not relying
+                                 on a third party for inbound.
 
 The deployment flow
 -------------------
@@ -90,7 +106,7 @@ The deployment flow
 
 Numbers
 -------
-  8      services running
+  10     services running
   ~15 W  idle draw
   < £3   per month in electricity
   99.6%  uptime, last 90 days
@@ -131,9 +147,10 @@ Hard-earned lessons
     an image only gets that tag after it passes a smoke test.
 
   Terminate TLS somewhere you control.
-    Cloudflare only does DNS here, so TLS ends at Nginx Proxy Manager on my
-    own box. If it breaks I want the errors to be mine to fix, not a cert
-    chain mystery.
+    For everything behind the proxy Cloudflare only does DNS, so TLS ends at
+    Nginx Proxy Manager on my own box. If it breaks I want the errors to be
+    mine to fix, not a cert chain mystery. The chat and the news page are
+    the exception, as they come through the tunnel.
 
   Compose files live in git.
     Early on I was editing stacks in a web UI and losing my changes every
@@ -160,5 +177,7 @@ links
   [3]  https://markart.dev/labscreen/
   [4]  https://markart.dev/markart-dev/
   [5]  https://markart.dev/dice-bot/
+  [6]  https://markart.dev/local-ai/
+  [7]  https://news.markart.dev
 
   the front page:  curl markart.dev
