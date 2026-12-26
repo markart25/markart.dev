@@ -354,7 +354,7 @@
   form.addEventListener('submit', (e) => { e.preventDefault(); go(); });
   showHint();
   // coming Back to this page: the old search is done with
-  addEventListener('pageshow', (e) => { if (e.persisted) { q.value = ''; rest(null); window.Dust?.visit(); showHint(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { q.value = ''; rest(null); window.Dust?.visit(); showHint(); ready(); } });
 
   /* ---------- keys ---------- */
   // Ahead of desk.js: here / is this page's own search box (Ctrl+K still opens
@@ -379,6 +379,14 @@
     }
     if (/^[1-9]$/.test(e.key) && !view.hidden && links[e.key - 1]) { e.preventDefault(); location.href = links[e.key - 1].url.href; }
   }, true);
-  // straight to the box, except on phones, where that would pop the keyboard up
-  if (!finger) q.focus({ preventScroll: true });
+  // Straight to the box, except on phones, where that would pop the keyboard up. Also when you come back to this tab, unless
+  // you are writing somewhere, reading a sheet, or were going through the links with the keys. A browser that leaves the
+  // cursor in its address bar can't be talked out of it from here: that is a setting (the page says which)
+  const ready = () => {
+    const on = document.activeElement;
+    if (finger || document.hidden || on?.matches('input, textarea, select, :focus-visible') || document.querySelector('.overlay.visible, dialog[open]')) return;
+    q.focus({ preventScroll: true });
+  };
+  ready();
+  document.addEventListener('visibilitychange', ready);
 })();
