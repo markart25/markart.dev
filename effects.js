@@ -37,7 +37,7 @@ function initCopyToClipboard(root) {
 /* ---------- Image lightbox for screenshots ---------- */
 let box = null, last = null, back = null, all = []; // the viewer is made once, for the first page that needs it. all: the open page's pictures
 function initLightbox(root) {
-  const imgs = [...root.querySelectorAll('article figure img')];
+  const imgs = [...root.querySelectorAll('article figure img:not(a *)')];
 
   const close = () => {
     box.classList.remove('visible');

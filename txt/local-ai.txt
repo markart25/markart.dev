@@ -11,7 +11,7 @@ local ai
   writes a page of tech news. There are no API keys and no usage limits, and
   no AI company gets to see what we ask.
 
-  Read today’s news [3]
+  Open news.markart.dev [3]
 
   Python · Ollama · llama.cpp · ComfyUI · macOS + launchd · Docker ·
   Portainer · Open WebUI · Cloudflare Tunnel · Git · Obsidian
@@ -21,6 +21,18 @@ local ai
   ~77       tokens a second with Qwen 4
   ~13 s     for a 1024 × 1024 picture
   3         jobs a night
+
+Two machines
+------------
+  The models are only half of it. The Mac Studio does the thinking: Ollama,
+  ComfyUI and the three night jobs. What you open in a browser runs on my
+  home server [2], an old HP Omen laptop:
+
+  - Open WebUI, the page we chat on, in Docker
+  - news.markart.dev [3], the page the news job writes
+  - cloudflared, which keeps the tunnel open that you reach both through
+
+  Read about the home server [2]
 
 The models
 ----------
@@ -48,9 +60,8 @@ The models
 
 Chat, from anywhere
 -------------------
-  The page we chat on is Open WebUI. It runs in Docker on the home
-  server [2], and asks the Mac’s Ollama over the local network. Everyone in
-  the family has an account.
+  Open WebUI on the home server [2] asks the Mac’s Ollama over the local
+  network. Everyone in the family has an account.
 
   phone or laptop     anywhere, over HTTPS
   ↓
@@ -128,6 +139,8 @@ news.markart.dev
   to its source, Hacker News.]
 
   The page of 26 December 2026.
+
+  Open news.markart.dev [3]
 
   The script writes a plain HTML page and pushes it to a GitHub repo [4]. On
   the home server one small container pulls that repo every five minutes and

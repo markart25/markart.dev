@@ -86,7 +86,7 @@
           </p>
 
           <div class="cta-row">
-            <a class="btn-primary" href="https://news.markart.dev" target="_blank" rel="noopener" data-dust="tech-news">Read today’s news</a>
+            <a class="btn-primary" href="https://news.markart.dev" target="_blank" rel="noopener" data-dust="tech-news">Open news.markart.dev</a>
             <a class="btn-ghost" href="#night">The night shift ↓</a>
             <a class="btn-ghost" href="#learned">What I learned ↓</a>
           </div>
@@ -112,6 +112,21 @@
             <li data-dust="images"><span class="st-num">~13 s</span><span class="st-lbl">for a 1024 × 1024 picture</span></li>
             <li data-dust="vault-ai code-review tech-news"><span class="st-num">3</span><span class="st-lbl">jobs a night</span></li>
           </ul>
+
+          <section class="anchor" id="two-machines">
+            <h2>Two machines</h2>
+            <p>
+              The models are only half of it. <span data-dust="mac">The Mac Studio does the thinking: Ollama, ComfyUI and the
+              three night jobs.</span> What you open in a browser runs on <a href="/homeserver/">my home server</a>, an old
+              HP Omen laptop:
+            </p>
+            <ul>
+              <li data-shape="/homeserver/" data-dust="open-webui"><strong>Open WebUI</strong>, the page we chat on, in Docker</li>
+              <li data-shape="/homeserver/" data-dust="news.markart.dev"><a href="https://news.markart.dev" target="_blank" rel="noopener">news.markart.dev</a>, the page the news job writes</li>
+              <li data-shape="/homeserver/" data-dust="cloudflare"><strong>cloudflared</strong>, which keeps the tunnel open that you reach both through</li>
+            </ul>
+            <p><a class="btn-ghost" href="/homeserver/">Read about the home server</a></p>
+          </section>
 
           <section class="anchor" id="models">
             <h2>The models</h2>
@@ -142,9 +157,8 @@ ollama create qwen4 -f Modelfile</code></pre>
           <section class="anchor" id="chat">
             <h2>Chat, from anywhere</h2>
             <p>
-              The page we chat on is Open WebUI. It runs in <span data-shape="docker">Docker</span> on
-              <a href="/homeserver/" data-dust="open-webui">the home server</a>, and asks the Mac’s Ollama over the
-              local network. Everyone in the family has an account.
+              Open WebUI on <a href="/homeserver/" data-dust="open-webui">the home server</a> asks the Mac’s Ollama over
+              the local network. Everyone in the family has an account.
             </p>
             <div class="stack-diagram" role="list" aria-label="The way a question takes">
               <div class="sd-layer" role="listitem" data-dust="chat"><span class="sd-label">phone or laptop</span><span class="sd-note">anywhere, over HTTPS</span></div>
@@ -213,9 +227,10 @@ ollama create qwen4 -f Modelfile</code></pre>
           <section class="anchor" id="news">
             <h2>news.markart.dev</h2>
             <figure class="screenshot" data-dust="tech-news">
-              <img src="/projects/local-ai.webp" srcset="/projects/thumbs/local-ai.webp 1400w, /projects/local-ai.webp 2400w" sizes="(min-width: 56.25em) 42rem, 100vw" alt="news.markart.dev, a dark page headed tech.brief, Saturday 26 December 2026. A box with the three biggest stories of the day in a line each, then the first story of the AI section with its summary and a link to its source, Hacker News." width="2400" height="1500">
+              <a href="https://news.markart.dev" target="_blank" rel="noopener" aria-label="Open news.markart.dev"><img src="/projects/local-ai.webp" srcset="/projects/thumbs/local-ai.webp 1400w, /projects/local-ai.webp 2400w" sizes="(min-width: 56.25em) 42rem, 100vw" alt="news.markart.dev, a dark page headed tech.brief, Saturday 26 December 2026. A box with the three biggest stories of the day in a line each, then the first story of the AI section with its summary and a link to its source, Hacker News." width="2400" height="1500"></a>
               <figcaption>The page of 26 December 2026.</figcaption>
             </figure>
+            <p><a class="btn-primary" href="https://news.markart.dev" target="_blank" rel="noopener" data-dust="tech-news">Open news.markart.dev</a></p>
             <p>
               The script writes a plain HTML page and pushes it to
               <a href="https://github.com/markart25/news" data-shape="github">a GitHub repo</a>. On the home server one
@@ -262,7 +277,7 @@ ollama create qwen4 -f Modelfile</code></pre>
   <script src="/dust/dust.js?v=56"></script>
   <script src="/desk.js?v=55"></script>
   <script src="/copy.js?v=9"></script>
-  <script src="/effects.js?v=22"></script>
+  <script src="/effects.js?v=23"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
 </body>

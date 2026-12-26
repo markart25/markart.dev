@@ -265,7 +265,7 @@
             <li class="hs-service" data-dust="open-webui" data-shape="/local-ai/">
               <span class="hs-service-badge" aria-hidden="true">O</span>
               <div class="hs-service-name">Open WebUI</div>
-              <p class="hs-service-desc">Where my family chats with AI. The models run on the Mac Studio, and <a href="/local-ai/">local ai</a> is about all of that.</p>
+              <p class="hs-service-desc">Where my family chats with AI. It asks <a href="/local-ai/">the models on the Mac Studio</a> for every answer.</p>
             </li>
             <li class="hs-service" data-dust="news.markart.dev">
               <span class="hs-service-badge" aria-hidden="true">N</span>
@@ -288,6 +288,16 @@
               <p class="hs-service-desc">A self-hosted mail stack so I’m not relying on a third party for inbound.</p>
             </li>
           </ul>
+
+          <h2 id="ai">AI on the home server</h2>
+          <p>
+            The server is also one half of <a href="/local-ai/">my local AI setup</a>.
+            <span data-dust="open-webui">Open WebUI, the page my family chats on,</span> runs here, and so do
+            <span data-dust="news.markart.dev">news.markart.dev</span> and <span data-dust="cloudflare">cloudflared, which keeps
+            the tunnel to both of them open</span>. The models themselves don’t. The big ones would never fit into its 12&nbsp;GB of
+            memory, so they are on a <a href="/devices/#mac-studio">Mac Studio</a>, and Open WebUI asks that over the local network.
+          </p>
+          <p><a class="btn-ghost" href="/local-ai/">Read about local ai</a></p>
 
           <h2>The deployment flow</h2>
           <p>
@@ -450,7 +460,7 @@
   <script src="/dust/shapes.js?v=39"></script>
   <script src="/dust/dust.js?v=56"></script>
   <script src="/desk.js?v=55"></script>
-  <script src="/effects.js?v=22"></script>
+  <script src="/effects.js?v=23"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>
   <script src="/demos/server.js?v=8"></script>
