@@ -26,7 +26,7 @@
   <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=64">
-  <link rel="stylesheet" href="/start/start.css?v=10">
+  <link rel="stylesheet" href="/start/start.css?v=11">
   <script src="/theme.js?v=29"></script>
 </head>
 <body data-ws="elsewhere" data-no-visit data-alone>
@@ -54,7 +54,7 @@
   <main class="st-page" id="main">
     <section class="st-now" aria-label="Time and search">
       <h1 class="visually-hidden">Start page</h1>
-      <p class="st-clock"><time class="st-time" id="st-time" data-shape="local-clock">--:--</time><span class="st-date" id="st-date" data-shape="month"></span></p>
+      <p class="st-clock"><time class="st-time" id="st-time" data-shape="local-clock">--:--</time><span class="st-day"><span class="st-date" id="st-date" data-shape="month"></span> <a class="st-news" id="st-news" href="https://news.markart.dev/" rel="noreferrer" data-shape="/local-ai/" data-dust="tech-news">read today’s news</a></span></p>
       <form class="st-search" id="st-search" role="search">
         <div class="st-field">
           <div class="st-ghost" id="st-ghost" aria-hidden="true"><span></span><span></span></div>
@@ -82,6 +82,10 @@
           Searches are remembered in this browser only. Start typing one and
           <kbd>Tab</kbd> fills in the rest, the ones you use most first;
           <kbd>Shift</kbd>+<kbd>Delete</kbd> forgets the one it’s suggesting.
+        </p>
+        <p>
+          Typing <code>news</code> opens today’s news, written every morning by the
+          <a href="/local-ai/">AI I run at home</a>.
         </p>
       </details>
       <p class="st-past" id="st-past" hidden>
@@ -130,7 +134,7 @@ router = 192.168.1.1"></textarea>
     <li><kbd>?</kbd><span>this sheet</span></li>
   </template>
   <!-- first: the time, the links and the search box don't wait for the dust -->
-  <script src="/start/start.js?v=13"></script>
+  <script src="/start/start.js?v=14"></script>
   <script src="/dust/shapes.js?v=39"></script>
   <script src="/dust/dust.js?v=56"></script>
   <script src="/desk.js?v=55"></script>

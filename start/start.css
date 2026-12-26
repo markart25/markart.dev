@@ -3,13 +3,14 @@
 .desk .st-page { position: fixed; z-index: 20; top: var(--bar-h); right: 0; bottom: 0; width: calc(min(48vw, 700px) + var(--side)); padding: 1rem calc(var(--m) + 1vw) 2rem 1rem; overflow-y: auto; scrollbar-width: none; }
 html:not(.desk) .st-page { padding: 34vh var(--col) 3rem; padding-top: 34svh; background: linear-gradient(transparent 26svh, var(--bg) 40svh); min-height: 100svh; align-content: start; }
 html:not(.desk):is(.no-dust, :not(.js)) .st-page { padding-top: 5.5rem; background: none; }
-html:not(.js) :is(.st-clock, .st-search, .st-help, #st-edit-btn) { display: none; }
+html:not(.js) :is(.st-time, .st-date, .st-search, .st-help, #st-edit-btn) { display: none; }
 .st-page p { margin: 0; }
 :is(.st-time, .st-date) { width: max-content; max-width: 100%; } /* the dust answers to the words, not to the room beside them */
 
 .st-now { display: grid; gap: 1.2rem; }
 .st-time { display: block; font-size: clamp(5rem, 11vw, 10rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.9; }
-.st-date { display: block; margin-top: 0.6rem; color: var(--accent); font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-weight: 600; letter-spacing: -0.03em; }
+.st-day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.1rem; margin-top: 0.6rem; }
+.st-date { color: var(--accent); font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-weight: 600; letter-spacing: -0.03em; }
 
 .st-search { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; margin: 0; }
 .st-search input, .st-search select, .st-edit textarea { min-width: 0; border: 0; border-radius: 9px; background-color: var(--bg-elev); color: var(--text); }
@@ -52,7 +53,7 @@ html:not(.js) :is(.st-clock, .st-search, .st-help, #st-edit-btn) { display: none
 
 @media (max-width: 35em) { .st-search { grid-template-columns: 1fr; } .st-search select { padding-block: 0.7rem; } .st-link { grid-template-columns: 1fr auto; } .st-link kbd { display: none; } .st-host { max-width: 9rem; } }
 @media (max-width: 19.9375em) { .st-links a.win-btn:not(.win-close) { display: none; } .st-time { font-size: 25vw; } .st-hint { white-space: normal; } } /* large text on a phone: the × goes to the same place, and has to be on the screen */
-@media (pointer: coarse) { .st-help summary { padding-block: 0.7rem; margin-block: -0.7rem; } .st-link kbd { visibility: hidden; } .st-ghost { font-size: 1rem; } } /* what is typed is 16px there too (style.css) */
+@media (pointer: coarse) { :is(.st-help summary, .st-news) { padding-block: 0.7rem; margin-block: -0.7rem; } .st-link kbd { visibility: hidden; } .st-ghost { font-size: 1rem; } } /* what is typed is 16px there too (style.css) */
 @media (max-height: 50em) { /* a laptop: the editor has to fit under the clock */
   .desk .st-page { gap: 1.2rem; }
   .desk .st-now { gap: 0.9rem; }

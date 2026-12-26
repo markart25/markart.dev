@@ -60,9 +60,11 @@
   // the shape of a link in the dust: a page of this site is itself, and what has a logo is that, by its name or a part of its
   // address (wiki.archlinux.org). Anything else is this page's own shape, with its name in the greeting's place, see below
   const PLAIN = '/start/', CALLED = { archlinux: 'arch', archwiki: 'arch', cpp: 'cplusplus', cppreference: 'cplusplus', bash: 'gnubash', 'rust-lang': 'rust', crates: 'rust', kernel: 'linux', 'git-scm': 'git', hypr: 'hyprland', typescriptlang: 'typescript', fedoraproject: 'fedora', aoc: 'adventofcode' };
+  const NEWS = new URL($('st-news').href), isNews = (url) => url.host === NEWS.host; // the page my AI writes: a sheet over the Mac on /local-ai/
   function shapeOf(url, name = '') {
     const { fileOf, has } = window.DustShapes || {}, at = (url.typed || url.hostname).split('.');
     if (!has) return PLAIN;
+    if (isNews(url)) return '/local-ai/';
     if (url.origin === location.origin || /^(www\.)?(markart\.dev|artyukhov\.co\.uk)$/.test(url.hostname)) return url.pathname === '/' ? 'hello' : has(url.pathname) ? url.pathname : PLAIN;
     const parts = [name.toLowerCase().replace(/\+/g, 'plus').replace(/[\s.-]/g, ''), ...(at.length < 2 ? at : /\.github\.io$/.test(url.hostname) ? [] : at.slice(0, -1).reverse())];
     return parts.map((p) => (Object.hasOwn(CALLED, p) ? CALLED[p] : p)).find((p) => fileOf(p) === 'marks') || PLAIN;
@@ -184,7 +186,7 @@
   if (ENGINES[saved]) engine.value = saved;
 
   const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-  // what Enter would do: one of your links by name, an address, or a search.
+  // what Enter would do: one of your links by name, today's news, an address, or a search.
   // A question mark in front always searches.
   function target() {
     const s = q.value.trim();
@@ -196,6 +198,7 @@
     if (mine) return { href: mine.url.href, link: mine, says: `open ${mine.name} (${hostOf(mine.url)})` };
     const nth = /^[1-9]$/.test(s) && links[s - 1]; // its number, typed in here instead of beside the box
     if (nth) return { href: nth.url.href, nth, link: nth, says: `open ${nth.name} · put ? in front to search instead` };
+    if (/^(the |today['’]?s )?news( today)?$/i.test(s)) return { href: NEWS.href, link: { url: NEWS }, says: 'read today’s news · put ? in front to search instead' };
     const url = toUrl(s);
     return url ? { href: url.href, link: { url }, says: `go to ${hostOf(url)} · put ? in front to search instead` } : search(s);
   }
@@ -218,7 +221,7 @@
   }
   function answer(t) {
     const v = q.value.trim(), shape = t?.link ? shapeOf(t.link.url, t.link.name) : PLAIN;
-    const to = sum ? { shape: PLAIN, words: [`${neat(v)} =`, neat(sum.text)], copies: sum.text } : shape !== PLAIN ? { shape, words: null } : t?.link?.name ? { shape, words: ['', t.link.name] } : NONE;
+    const to = sum ? { shape: PLAIN, words: [`${neat(v)} =`, neat(sum.text)], copies: sum.text } : shape !== PLAIN ? { shape, words: null, lights: isNews(t.link.url) ? ['tech-news'] : null } : t?.link?.name ? { shape, words: ['', t.link.name] } : NONE;
     clearTimeout(later);
     if (String([to.shape, to.words]) === String([typed.shape, typed.words]) || (to === NONE && v && v === typed.copies)) return; // Tab has put the answer in the box: it stays
     later = setTimeout(() => {
@@ -228,6 +231,7 @@
       if (to !== NONE) link = null; // what you type comes before what the pointer lies on, but the greeting doesn't
       write();
       if (!back) Dust.show(to.shape);
+      Dust.hold(to.lights || null);
       if (over) point();
     }, !v ? 160 : t?.nth ? 500 : to !== NONE ? 180 : 800); // a digit is a link's number, but more often the first of a sum
   }
@@ -235,7 +239,11 @@
   // a link says what its shape is the first time it is needed, and dust.js does the rest. Only the words are changed here
   const linkAt = (e) => {
     const a = e.target.closest?.('.st-link');
-    if (a) a.dataset.shape ??= shapeOf(links[[...view.querySelectorAll('.st-link')].indexOf(a)].url, a.firstChild.textContent);
+    if (a && !a.dataset.shape) {
+      const { url } = links[[...view.querySelectorAll('.st-link')].indexOf(a)];
+      a.dataset.shape = shapeOf(url, a.firstChild.textContent);
+      if (isNews(url)) a.dataset.dust = 'tech-news';
+    }
     return a;
   };
   let resting = 0, way = { x: 0, y: 0, t: 0, v: 0 }; // way: how fast the pointer goes. What it only crosses isn't meant, as in dust.js
@@ -267,7 +275,7 @@
   };
   function point(e) {
     const on = !!e && !e.buttons && onIt(e);
-    if (on !== over) Dust.hold(on && typed.words ? ['word'] : null);
+    if (on !== over) Dust.hold(on && typed.words ? ['word'] : typed.lights || null);
     over = on;
     document.getElementById('dust')?.classList.toggle('answers', over);
     window.Desk?.tip(over ? (typed.copies ? 'copy' : target()?.says.replace(/ [(·].*/, '')) : '', e);

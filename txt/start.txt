@@ -6,6 +6,8 @@ Start page
   A start page for your browser: the time, a search box and your own links,
   kept in your browser.
 
+  read today’s news [1]
+
   make this your start page
 
   Set https://markart.dev/start/ as the homepage in your browser’s settings.
@@ -21,5 +23,13 @@ Start page
   Searches are remembered in this browser only. Start typing one and Tab
   fills in the rest, the ones you use most first; Shift+Delete forgets the
   one it’s suggesting.
+
+  Typing news opens today’s news, written every morning by the AI I run at
+  home [2].
+
+links
+-----
+  [1]  https://news.markart.dev/
+  [2]  https://markart.dev/local-ai/
 
   the front page:  curl markart.dev
