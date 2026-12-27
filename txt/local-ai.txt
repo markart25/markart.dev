@@ -7,20 +7,22 @@ local ai
 
   A Mac Studio [1] that runs AI models for the whole house. It has no
   screen. By day it answers our chats and draws pictures, through a page on
-  my home server [2]. At night it tidies my notes, reviews my code and
-  writes a page of tech news. There are no API keys and no usage limits, and
-  no AI company gets to see what we ask.
+  my home server [2]. At night it tidies my notes, files what my teachers
+  hand out, reviews my code and writes a page of tech news. There are no API
+  keys and no usage limits, and no AI company gets to see what we ask.
 
   Open news.markart.dev [3]
 
-  Python · Ollama · llama.cpp · ComfyUI · macOS + launchd · Docker ·
-  Portainer · Open WebUI · Cloudflare Tunnel · Git · Obsidian
+  Python · uv · Ollama · llama.cpp · ComfyUI · MarkItDown · PyMuPDF ·
+  pdfplumber · macOS + launchd · Docker · Portainer · Open WebUI ·
+  Cloudflare Tunnel · Git · Obsidian
 
   36 GB     memory, shared by CPU and GPU
   460 GB/s  memory bandwidth
   ~77       tokens a second with Qwen 4
   ~13 s     for a 1024 × 1024 picture
   3         jobs a night
+  1,034     exam points a note can link to
 
 Two machines
 ------------
@@ -44,7 +46,9 @@ The models
   - Qwen 4 (35B-A3B, in Unsloth’s UD-IQ4_XS) does the night shift, at about
     77 tokens a second.
   - Qwen3 4B is the small, quick one: about 128 tokens a second.
-  - Qwen 3.8 27B and Gemma 4 26B-A4B are there to chat with too.
+  - Qwen 3.8 27B, Inkling 2 Mini (26B), Gemma 4 26B-A4B and Ministral 3 14B
+    are there to chat with too.
+  - Qwen3-VL 8B reads pictures: the scans and photos in my inbox.
   - Z-Image Turbo (6B, Apache 2.0) draws the pictures, in ComfyUI.
 
   Qwen 4 took some work. It is published as a GGUF in two parts, and Ollama
@@ -78,18 +82,22 @@ Chat, from anywhere
 
 The night shift
 ---------------
-  Three Python scripts keep the Mac working while I sleep. They need nothing
-  outside the standard library, launchd starts them, and all three ask Qwen
-  4.
+  Three Python scripts keep the Mac working while I sleep. launchd starts
+  them, and all three ask Qwen 4. They need nothing outside the standard
+  library, apart from the inbox: uv runs that part, with MarkItDown and
+  PyMuPDF.
 
   1. 03:00
      vault-ai
      ~~~~~~~~
 
-     Goes through every note I changed that day and puts it in order. It
-     fixes spelling and facts, checks maths line by line, writes it in
-     LaTeX, and links the note to related ones. A folded “AI edits” box at
-     the end lists what it did.
+     Takes in the inbox first. Then it goes through every note I changed
+     that day and puts it in order. It fixes spelling and facts, checks
+     maths line by line, writes it in LaTeX, and links the note to related
+     ones. A folded “AI edits” box at the end lists what it did.
+
+     After that it files the note in the right folder, checks it against my
+     exam specs and rebuilds the coverage notes.
 
      Each run is one git commit, so I can undo all of it. If an answer comes
      back less than half as long as the note, it is thrown away, and a note
@@ -157,8 +165,59 @@ Notes that sync everywhere
   The notes are a new Obsidian vault in a private GitHub repo. The Obsidian
   Git plugin commits, pulls and pushes every five minutes, so they are the
   same on every machine. There are folders for GCSEs, A levels and coding
-  (Python, Rust and C++), and what the night shift writes turns up beside
-  them in the morning.
+  (Python, Rust and C++).
+
+  I write a note anywhere, usually at the top of the vault, and overnight
+  the Mac files it into the right folder. What the night shift writes turns
+  up beside my notes in the morning.
+
+My exam specs, in the vault
+---------------------------
+  A specification is the exam board’s list of everything an exam can ask. I
+  turned eight of them from Pearson’s PDFs into notes: maths, physics,
+  chemistry, biology, French, computer science, geography and English
+  literature. That makes 1,034 spec points, and each one has an ID of its
+  own, so any note can link straight to it.
+
+  The PDFs fought back. Their pages have several columns, so I had to put
+  the text together again from where each word stands on the page, with
+  pdfplumber. Equations and ions came out garbled, and I fixed those by
+  hand.
+
+  Every night each subject note gets a folded “Spec” box: the points it
+  covers, up to three gaps on the same topic, and anything that goes beyond
+  the spec. Every subject also has a coverage note, which is rebuilt each
+  night. It says how many of the points my notes cover, ticks those off and
+  links to the notes that cover them.
+
+The inbox
+---------
+  Whatever I drop into the folder Inbox/ is part of the vault by the
+  morning: handouts, slides, Word files, past papers, marked tests and
+  photos of worksheets. Five things happen to it:
+
+  1. It is read. MarkItDown turns PowerPoint, Word and PDFs with text in
+     them into Markdown. Scans and photos have no text, so Qwen3-VL looks at
+     those. It reads handwriting, writes maths in LaTeX, describes diagrams
+     and keeps a teacher’s ticks and marks.
+
+  2. It is kept. The full text goes into Raw/ with the original file next to
+     it, and nothing ever edits it.
+
+  3. It becomes a study note. A handout gives me a summary, three exam-style
+     questions with mark-scheme answers, and the spec points it covers. In a
+     past paper every question is matched to the spec, and the paper is
+     linked to its mark scheme. For a marked test I get my score and the
+     spec points I dropped marks on.
+
+  4. It is linked to my own notes, without rewriting them. A note on the
+     same spec points gets a folded “Suggested from …” box with what the
+     handout has and my note doesn’t.
+
+  5. It goes into the coverage note. A point in my own notes gets a tick,
+     and one that is only in a handout or a paper so far gets a different
+     mark. The note also shows the questions on each point, and lists my
+     weak spots by marks lost.
 
 What I learned
 --------------
@@ -180,6 +239,18 @@ What I learned
   - Local models can be sure of themselves and wrong. The code reviewer once
     called valid CSS a bug. So everything an AI wrote is labelled, and I
     treat it as a suggestion.
+
+  - Coverage has to be honest. The first version counted the links to my
+    gaps as covered points. Now only my own notes earn a tick. Having the
+    sheet isn’t the same as knowing it.
+
+  - Scans have no text in them. A photocopied PDF is just pictures, so every
+    page without text goes to the vision model, one at a time. All files are
+    read before anything else happens, so each model only has to load once.
+
+  - Git isn’t a file store. GitHub recommends keeping a repo under 1 GB. So
+    the inbox skips anything near the limit of 100 MB for a file, and never
+    adds the same file twice.
 
 links
 -----

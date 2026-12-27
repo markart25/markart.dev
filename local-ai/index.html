@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>local ai: a Mac Studio that runs AI models at home · markart.dev</title>
-  <meta name="description" content="A Mac Studio at home that runs AI models for my family, and spends the night tidying my notes, reviewing my code and writing a news page.">
+  <meta name="description" content="A Mac Studio at home that runs AI models for my family, and spends the night sorting my notes and handouts, reviewing my code and writing a news page.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="markart.dev">
   <meta property="og:url" content="https://markart.dev/local-ai/">
   <link rel="canonical" href="https://markart.dev/local-ai/">
   <meta property="og:title" content="local ai: a Mac Studio that runs AI models at home">
-  <meta property="og:description" content="A Mac Studio at home that runs AI models for my family, and spends the night tidying my notes, reviewing my code and writing a news page.">
+  <meta property="og:description" content="A Mac Studio at home that runs AI models for my family, and spends the night sorting my notes and handouts, reviewing my code and writing a news page.">
   <meta property="og:image" content="https://markart.dev/og/local-ai.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -33,7 +33,9 @@
     .la-night time { color: var(--c); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.3; font-variant-numeric: tabular-nums; }
     .la-night h3 { margin: 0; line-height: 1.6; }
     .la-night p { margin: 0.2rem 0 0; }
-    .la-night p + p { margin-top: 0.6rem; color: var(--muted); font-size: 0.9375rem; }
+    .la-night p + p { margin-top: 0.6rem; }
+    .la-night p:last-child { color: var(--muted); font-size: 0.9375rem; }
+    .la-steps > li + li { margin-top: 0.7rem; }
     @media (max-width: 35em) { .la-night > li { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -80,9 +82,9 @@
             house. It has no screen. By day it answers <span data-dust="chat">our chats</span> and
             <span data-dust="images">draws pictures</span>, through a page on
             <a href="/homeserver/" data-dust="open-webui">my home server</a>. At night it
-            <span data-dust="vault-ai">tidies my notes</span>, <span data-dust="code-review">reviews my code</span> and
-            <span data-dust="tech-news">writes a page of tech news</span>. There are no API keys and no usage limits,
-            and no AI company gets to see what we ask.
+            <span data-dust="vault-ai">tidies my notes</span>, <span data-shape="inbox">files what my teachers hand out</span>,
+            <span data-dust="code-review">reviews my code</span> and <span data-dust="tech-news">writes a page of tech
+            news</span>. There are no API keys and no usage limits, and no AI company gets to see what we ask.
           </p>
 
           <div class="cta-row">
@@ -93,9 +95,13 @@
 
           <ul class="pill-row" aria-label="Stack">
             <li><a href="/?tool=python#about" title="Everything here made with Python">Python</a></li>
+            <li>uv</li>
             <li data-shape="ollama">Ollama</li>
             <li>llama.cpp</li>
             <li>ComfyUI</li>
+            <li>MarkItDown</li>
+            <li>PyMuPDF</li>
+            <li>pdfplumber</li>
             <li data-shape="apple">macOS + launchd</li>
             <li data-shape="docker">Docker</li>
             <li data-shape="portainer">Portainer</li>
@@ -111,6 +117,7 @@
             <li data-dust="chat"><span class="st-num">~77</span><span class="st-lbl">tokens a second with Qwen 4</span></li>
             <li data-dust="images"><span class="st-num">~13 s</span><span class="st-lbl">for a 1024 × 1024 picture</span></li>
             <li data-dust="vault-ai code-review tech-news"><span class="st-num">3</span><span class="st-lbl">jobs a night</span></li>
+            <li data-shape="specs"><span class="st-num">1,034</span><span class="st-lbl">exam points a note can link to</span></li>
           </ul>
 
           <section class="anchor" id="two-machines">
@@ -138,7 +145,8 @@
             <ul>
               <li data-dust="vault-ai code-review tech-news"><strong>Qwen 4</strong> (35B-A3B, in Unsloth’s UD-IQ4_XS) does the night shift, at about 77 tokens a second.</li>
               <li data-dust="chat"><strong>Qwen3 4B</strong> is the small, quick one: about 128 tokens a second.</li>
-              <li data-dust="chat"><strong>Qwen 3.8 27B</strong> and <strong>Gemma 4 26B-A4B</strong> are there to chat with too.</li>
+              <li data-dust="chat"><strong>Qwen 3.8 27B</strong>, <strong>Inkling 2 Mini</strong> (26B), <strong>Gemma 4 26B-A4B</strong> and <strong>Ministral 3 14B</strong> are there to chat with too.</li>
+              <li data-shape="inbox" data-dust="read"><strong>Qwen3-VL 8B</strong> reads pictures: the scans and photos in <a href="#inbox">my inbox</a>.</li>
               <li data-dust="images"><strong>Z-Image Turbo</strong> (6B, Apache 2.0) draws the pictures, in ComfyUI.</li>
             </ul>
             <p>
@@ -179,15 +187,17 @@ ollama create qwen4 -f Modelfile</code></pre>
           <section class="anchor" id="night">
             <h2>The night shift</h2>
             <p>
-              Three Python scripts keep the Mac working while I sleep. They need nothing outside the standard library,
-              <code>launchd</code> starts them, and all three ask Qwen 4.
+              Three Python scripts keep the Mac working while I sleep. <code>launchd</code> starts them, and all three ask
+              Qwen 4. They need nothing outside the standard library, apart from <a href="#inbox">the inbox</a>:
+              <code>uv</code> runs that part, with MarkItDown and PyMuPDF.
             </p>
             <ol class="la-night">
               <li data-dust="vault-ai">
                 <time datetime="03:00">03:00</time>
                 <div>
                   <h3>vault-ai</h3>
-                  <p>Goes through every note I changed that day and puts it in order. It fixes spelling and facts, checks maths line by line, writes it in LaTeX, and links the note to related ones. A folded “AI edits” box at the end lists what it did.</p>
+                  <p>Takes in <a href="#inbox">the inbox</a> first. Then it goes through every note I changed that day and puts it in order. It fixes spelling and facts, checks maths line by line, writes it in LaTeX, and links the note to related ones. A folded “AI edits” box at the end lists what it did.</p>
+                  <p>After that it files the note in the right folder, checks it against <a href="#specs">my exam specs</a> and rebuilds the coverage notes.</p>
                   <p>Each run is one git commit, so I can undo all of it. If an answer comes back less than half as long as the note, it is thrown away, and a note with <code class="nw">ai: false</code> at the top is left alone.</p>
                 </div>
               </li>
@@ -249,9 +259,48 @@ ollama create qwen4 -f Modelfile</code></pre>
               The notes are a new <span data-shape="obsidian">Obsidian</span> vault in a private GitHub repo. The Obsidian Git
               plugin commits, pulls and pushes every five minutes, so they are the same on every machine. There
               are folders for GCSEs, A levels and coding (<span data-shape="python">Python</span>,
-              <span data-shape="rust">Rust</span> and <span data-shape="cplusplus">C++</span>), and what the night shift writes
-              turns up beside them in the morning.
+              <span data-shape="rust">Rust</span> and <span data-shape="cplusplus">C++</span>).
             </p>
+            <p data-dust="vault-ai">
+              I write a note anywhere, usually at the top of the vault, and overnight the Mac files it into the right
+              folder. What the night shift writes turns up beside my notes in the morning.
+            </p>
+          </section>
+
+          <section class="anchor" id="specs">
+            <h2>My exam specs, in the vault</h2>
+            <p data-shape="specs">
+              A specification is the exam board’s list of everything an exam can ask. I turned eight of them from
+              Pearson’s PDFs into notes: <span data-dust="maths">maths</span>, <span data-dust="physics">physics</span>,
+              <span data-dust="chemistry">chemistry</span>, <span data-dust="biology">biology</span>,
+              <span data-dust="french">French</span>, <span data-dust="computer-science">computer science</span>,
+              <span data-dust="geography">geography</span> and <span data-dust="literature">English literature</span>.
+              That makes 1,034 spec points, and each one has an ID of its own, so any note can link straight to it.
+            </p>
+            <p>
+              The PDFs fought back. Their pages have several columns, so I had to put the text together again from where
+              each word stands on the page, with pdfplumber. Equations and ions came out garbled, and I fixed those by hand.
+            </p>
+            <p data-shape="specs">
+              Every night each subject note gets a folded “Spec” box: the points it covers, up to three gaps on the same
+              topic, and anything that goes beyond the spec. Every subject also has a coverage note, which is rebuilt each
+              night. It says how many of the points my notes cover, ticks those off and links to the notes that cover them.
+            </p>
+          </section>
+
+          <section class="anchor" id="inbox">
+            <h2>The inbox</h2>
+            <p data-shape="inbox">
+              Whatever I drop into the folder <code>Inbox/</code> is part of the vault by the morning: handouts, slides, Word
+              files, past papers, marked tests and photos of worksheets. Five things happen to it:
+            </p>
+            <ol class="la-steps">
+              <li data-shape="inbox" data-dust="read"><strong>It is read.</strong> MarkItDown turns PowerPoint, Word and PDFs with text in them into Markdown. Scans and photos have no text, so Qwen3-VL looks at those. It reads handwriting, writes maths in LaTeX, describes diagrams and keeps a teacher’s ticks and marks.</li>
+              <li data-shape="inbox" data-dust="kept"><strong>It is kept.</strong> The full text goes into <code>Raw/</code> with the original file next to it, and nothing ever edits it.</li>
+              <li data-shape="inbox" data-dust="study"><strong>It becomes a study note.</strong> A handout gives me a summary, three exam-style questions with mark-scheme answers, and the spec points it covers. In a past paper every question is matched to the spec, and the paper is linked to its mark scheme. For a marked test I get my score and the spec points I dropped marks on.</li>
+              <li data-shape="inbox" data-dust="linked"><strong>It is linked to my own notes,</strong> without rewriting them. A note on the same spec points gets a folded “Suggested from …” box with what the handout has and my note doesn’t.</li>
+              <li data-shape="inbox" data-dust="counted"><strong>It goes into the coverage note.</strong> A point in my own notes gets a tick, and one that is only in a handout or a paper so far gets a different mark. The note also shows the questions on each point, and lists my weak spots by marks lost.</li>
+            </ol>
           </section>
 
           <section class="anchor" id="learned">
@@ -262,6 +311,9 @@ ollama create qwen4 -f Modelfile</code></pre>
               <li data-dust="images"><strong>Ollama dropped image generation,</strong> so the pictures come from ComfyUI.</li>
               <li><strong><code>Bootstrap failed: 5</code> from launchd can mean almost anything.</strong> Writing the plists as plain XML, and running <code>launchctl enable</code> before <code>bootstrap</code>, fixed it for me.</li>
               <li data-dust="code-review"><strong>Local models can be sure of themselves and wrong.</strong> The code reviewer once called valid CSS a bug. So everything an AI wrote is labelled, and I treat it as a suggestion.</li>
+              <li data-shape="inbox" data-dust="counted"><strong>Coverage has to be honest.</strong> The first version counted the links to my gaps as covered points. Now only my own notes earn a tick. Having the sheet isn’t the same as knowing it.</li>
+              <li data-shape="inbox" data-dust="read"><strong>Scans have no text in them.</strong> A photocopied PDF is just pictures, so every page without text goes to the vision model, one at a time. All files are read before anything else happens, so each model only has to load once.</li>
+              <li data-shape="github"><strong>Git isn’t a file store.</strong> GitHub recommends keeping a repo under 1&nbsp;GB. So the inbox skips anything near the limit of 100&nbsp;MB for a file, and never adds the same file twice.</li>
             </ul>
           </section>
         </article>
@@ -276,9 +328,9 @@ ollama create qwen4 -f Modelfile</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=39"></script>
-  <script src="/dust/dust.js?v=56"></script>
-  <script src="/desk.js?v=55"></script>
+  <script src="/dust/shapes.js?v=40"></script>
+  <script src="/dust/dust.js?v=57"></script>
+  <script src="/desk.js?v=56"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=23"></script>
   <script src="/prev-next.js?v=20"></script>

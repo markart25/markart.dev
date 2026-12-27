@@ -991,7 +991,7 @@
     markdots: 'dots hyprland linux arch rice waybar kitty wofi pywal config',
     'dice-bot': 'python',
     'home server': 'homelab self-hosting docker portainer nginx nextcloud vaultwarden cloudflare tunnel open webui linux',
-    'local ai': 'llm chatgpt qwen gemma ollama llama.cpp comfyui open webui image generation python launchd macos obsidian homelab self-hosting tech news brief',
+    'local ai': 'llm chatgpt qwen gemma inkling mistral ministral ollama llama.cpp comfyui open webui image generation python launchd macos obsidian vault exam spec specification syllabus revision past papers handouts inbox ocr scans handwriting markitdown pymupdf pdfplumber uv homelab self-hosting tech news brief',
     labscreen: 'homelab python portainer 3d printer raspberry pi rpi',
     'blackjack-rust': 'card game casino',
     glare: 'webassembly wasm',

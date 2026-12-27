@@ -108,7 +108,7 @@ Some things only the real server does, because they are in `nginx.conf`: the pla
 ├── dust/dice.js          # what dice-bot throws: a coin, two dice, a die with any number of sides
 ├── dust/signals.js       # the handheld GPS under its satellites, and the ad blocker's board
 ├── dust/server.js        # the home server, and a request on its way through it
-├── dust/local.js         # the Mac Studio of /local-ai/, and what the models on it write
+├── dust/local.js         # the Mac Studio of /local-ai/ and what the models on it write, the inbox, and every point of the exam specs
 ├── dust/precise.js       # what has to be exactly on time: glare's eye, the tennis ball, and a number being rounded
 ├── dust/globe.js         # the globe of the about section: turning it by hand, the time where you point
 ├── dust/now.js           # the hourglass on /now/, and its sand
