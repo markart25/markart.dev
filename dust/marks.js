@@ -96,6 +96,7 @@ window.Dust.more(({ build, dot, ink, tint, between, fuzz, sway, ahead, outline, 
     nginxproxymanager: logo('nginxproxymanager', { deep: 0.07 }),
     cloudflare: logo('cloudflare', { wide: 1.95, parts: [[[0], 0.9], [[1], 0.4]] }),
     githubactions: logo('githubactions', { deep: 0.07 }),
+    ntfy: logo('ntfy'), duckduckgo: logo('duckduckgo'),
     openbsd: logo('openbsd', { deep: 0.06, parts: [[[0], 0.35, 0.3], [null, 0.7, 1.3]] }),
     // what the projects are made with
     pytorch: logo('pytorch'), micropython: logo('micropython', { wide: 1.5 }), javascript: logo('javascript', { wide: 1.5 }),

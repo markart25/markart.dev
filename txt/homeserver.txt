@@ -38,10 +38,10 @@ The request path
   both to Nginx Proxy Manager, and that decides which container gets to
   answer based on the hostname.
 
-  Two services come in another way: the AI chat and the news page use a
-  Cloudflare Tunnel. It is opened from inside, out to Cloudflare, and
-  requests come back through it, so they need no open port. Those two do
-  pass through Cloudflare.
+  Three services come in another way: the AI chat, the news page and its
+  notifications use a Cloudflare Tunnel. It is opened from inside, out to
+  Cloudflare, and requests come back through it, so they need no open port.
+  Those three do pass through Cloudflare.
 
 What runs on it
 ---------------
@@ -70,6 +70,9 @@ What runs on it
                                  on the Mac. One container pulls the page
                                  from git every five minutes, another serves
                                  it.
+  ntfy [8] (public)              Sends a notification to your phone when the
+                                 day’s news is up. Anyone can subscribe, but
+                                 only the Mac can post.
   Nginx Proxy Manager            The front door. Terminates TLS and routes
                                  by hostname to the right container, with a
                                  UI for managing the proxy hosts.
@@ -82,10 +85,11 @@ What runs on it
 AI on the home server
 ---------------------
   The server is also one half of my local AI setup [6]. Open WebUI, the page
-  my family chats on, runs here, and so do news.markart.dev and cloudflared,
-  which keeps the tunnel to both of them open. The models themselves don’t.
-  The big ones would never fit into its 12 GB of memory, so they are on a
-  Mac Studio [8], and Open WebUI asks that over the local network.
+  my family chats on, runs here, and so do news.markart.dev, ntfy for its
+  notifications and cloudflared, which keeps the tunnel to all three open.
+  The models themselves don’t. The big ones would never fit into its 12 GB
+  of memory, so they are on a Mac Studio [9], and Open WebUI asks that over
+  the local network.
 
   Read about local ai [6]
 
@@ -116,7 +120,7 @@ The deployment flow
 
 Numbers
 -------
-  10     services running
+  11     services running
   ~15 W  idle draw
   < £3   per month in electricity
   99.6%  uptime, last 90 days
@@ -159,8 +163,8 @@ Hard-earned lessons
   Terminate TLS somewhere you control.
     For everything behind the proxy Cloudflare only does DNS, so TLS ends at
     Nginx Proxy Manager on my own box. If it breaks I want the errors to be
-    mine to fix, not a cert chain mystery. The chat and the news page are
-    the exception, as they come through the tunnel.
+    mine to fix, not a cert chain mystery. The chat, the news page and ntfy
+    are the exception, as they come through the tunnel.
 
   Compose files live in git.
     Early on I was editing stacks in a web UI and losing my changes every
@@ -180,6 +184,9 @@ Where to look
 
   View markart.dev on GitHub [2]
 
+  The Compose files for the news page and ntfy are public too, in the
+  tech-news repo [10].
+
 links
 -----
   [1]  https://markart.dev/devices/#home-server
@@ -189,6 +196,8 @@ links
   [5]  https://markart.dev/dice-bot/
   [6]  https://markart.dev/local-ai/
   [7]  https://news.markart.dev
-  [8]  https://markart.dev/devices/#mac-studio
+  [8]  https://news.markart.dev/follow.html
+  [9]  https://markart.dev/devices/#mac-studio
+  [10] https://github.com/markart25/tech-news/tree/main/deploy
 
   the front page:  curl markart.dev

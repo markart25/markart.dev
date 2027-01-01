@@ -29,10 +29,16 @@ window.Dust.more(({ build, dot, ball, circle, shown, between, fuzz, upTo, part, 
         row(r, plus ? 1.6 : sign === '-' ? 0.75 : 0.95); pill(g, 250 + (r % 3) * 30, y, long, 40);
       });
     } },
-    { name: 'tech-news', w: 0.6, h: 0.66, colour: 0.75, when: '06:30', draw(g, row) { // the page as it is: its name, the three lines on top in their box, then the stories
-      say(g, 'tech.brief', 80, 120, 142, 1, 1.8); row(1); pill(g, 80, 225, 840, 12);
-      [560, 640, 470].forEach((long, i) => { row(2 + i, 1.4); if (!i) g.fillRect(80, 300, 24, 250); pill(g, 145, 330 + i * 95, 40, 40); pill(g, 215, 330 + i * 95, long); });
-      [[5, 660, 520], [6, 700, 690], [7, 860, 400]].forEach(([r, y, long], i) => { row(r, 1.5); pill(g, 80, 660 + i * 145, [600, 720, 500][i], 50); row(r, 0.8); pill(g, 80, 727 + i * 145, long + 240, 26); });
+    { name: 'tech-news', w: 0.6, h: 0.66, colour: 0.75, when: '06:30', draw(g, row) { // an issue as it is: the date in high, narrow letters, the day in short, and a story with its tags. What a part is called is in a column of its own
+      row(0, 0.8); pill(g, 80, 80, 260, 26);
+      const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+      g.save(); g.fillStyle = tint(1, 1.8); g.font = '800 250px Onest'; const thin = Math.min(0.6, 840 / g.measureText(date).width); g.scale(thin, 1); g.fillText(date, 80 / thin, 225); g.restore();
+      row(1, 1.3); g.fillRect(80, 365, 840, 15);
+      row(2, 0.7); pill(g, 80, 455, 150, 28);
+      [560, 480, 530].forEach((long, i) => { row(2 + i, 1.4); g.fillRect(310, 425 + i * 80, 14, 62); pill(g, 360, 456 + i * 80, long, 38); });
+      row(5, 0.8); g.fillRect(80, 690, 840, 6); row(5, 0.7); pill(g, 80, 768, 90, 28); row(5, 1.6); pill(g, 310, 768, 540, 54);
+      row(6, 0.9); pill(g, 310, 848, 610, 28); pill(g, 310, 906, 430, 28);
+      row(7, 1.2); g.lineWidth = 9; [[310, 150], [480, 210], [710, 130]].forEach(([x, long]) => { rrect(g, x, 965, long, 62, 31); g.stroke(); });
     } },
     { name: 'chat', w: 0.72, h: 0.5, colour: 0.95, draw(g, row) {
       row(0, 1.5); rrect(g, 470, 70, 450, 150, 60); g.fill(); g.globalCompositeOperation = 'destination-out'; pill(g, 540, 145, 310, 40); g.globalCompositeOperation = 'source-over';

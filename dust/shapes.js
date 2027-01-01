@@ -497,7 +497,7 @@ window.DustShapes = (() => {
     devices: ['/devices/'],
     logo: ['logo'],
     globe: ['about'],
-    marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim', 'python', 'cplusplus', 'gnubash', 'git', 'linux', 'espressif', 'raspberrypi', 'github', 'discord', 'apple', 'debian', 'vim', 'firefox', 'fedora', 'ubuntu', 'docker', 'nextcloud', 'vaultwarden', 'kde', 'obsidian', 'portainer', 'nginx', 'nginxproxymanager', 'cloudflare', 'githubactions', 'openbsd', 'pytorch', 'micropython', 'javascript', 'opencv', 'ollama', 'ratatui', 'webassembly', 'typescript', 'css', 'html5', 'arduino', 'astro', 'react', 'claude', 'claudecode', 'adventofcode', 'codeforces'],
+    marks: ['rust', 'arch', 'gentoo', 'hyprland', 'neovim', 'python', 'cplusplus', 'gnubash', 'git', 'linux', 'espressif', 'raspberrypi', 'github', 'discord', 'apple', 'debian', 'vim', 'firefox', 'fedora', 'ubuntu', 'docker', 'nextcloud', 'vaultwarden', 'kde', 'obsidian', 'portainer', 'nginx', 'nginxproxymanager', 'cloudflare', 'githubactions', 'ntfy', 'duckduckgo', 'openbsd', 'pytorch', 'micropython', 'javascript', 'opencv', 'ollama', 'ratatui', 'webassembly', 'typescript', 'css', 'html5', 'arduino', 'astro', 'react', 'claude', 'claudecode', 'adventofcode', 'codeforces'],
     school: ['contours', 'tower', 'quill'],
     beads: ['/markart-dev/'],
     contact: ['letter', 'envelope'],

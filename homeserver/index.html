@@ -197,7 +197,7 @@
                 <span class="sd-label">Nextcloud</span>
                 <span class="sd-note">files, calendar, contacts</span>
               </div>
-              <div class="sd-layer" data-dust="dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev cloudflare-ddns mail">
+              <div class="sd-layer" data-dust="dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev ntfy cloudflare-ddns mail">
                 <span class="sd-label">other containers</span>
                 <span class="sd-note">bots, utilities, side projects</span>
               </div>
@@ -223,10 +223,10 @@
             both</span> to <span data-dust="nginx-proxy-manager">Nginx Proxy Manager, and that decides which container gets to
             answer based on the hostname.</span>
           </p>
-          <p data-dust="open-webui news.markart.dev">
-            Two services come in another way: the AI chat and the news page use a
+          <p data-dust="open-webui news.markart.dev ntfy">
+            Three services come in another way: the AI chat, the news page and its notifications use a
             <span data-shape="cloudflare">Cloudflare Tunnel</span>. It is opened from inside, out to Cloudflare, and
-            requests come back through it, so they need no open port. Those two do pass through Cloudflare.
+            requests come back through it, so they need no open port. Those three do pass through Cloudflare.
           </p>
 
           <h2>What runs on it</h2>
@@ -272,6 +272,11 @@
               <div class="hs-service-name"><a href="https://news.markart.dev" target="_blank" rel="noopener">news.markart.dev</a> <span class="hs-tag public">public</span></div>
               <p class="hs-service-desc">Tech news, picked and summed up by a model on the Mac. One container pulls the page from git every five minutes, another serves it.</p>
             </li>
+            <li class="hs-service" data-dust="ntfy" data-shape="ntfy">
+              <span class="hs-service-badge" aria-hidden="true">N</span>
+              <div class="hs-service-name"><a href="https://news.markart.dev/follow.html" target="_blank" rel="noopener">ntfy</a> <span class="hs-tag public">public</span></div>
+              <p class="hs-service-desc">Sends a notification to your phone when the day’s news is up. Anyone can subscribe, but only the Mac can post.</p>
+            </li>
             <li class="hs-service" data-dust="nginx-proxy-manager" data-shape="nginxproxymanager">
               <span class="hs-service-badge" aria-hidden="true">P</span>
               <div class="hs-service-name">Nginx Proxy Manager</div>
@@ -293,8 +298,8 @@
           <p>
             The server is also one half of <a href="/local-ai/">my local AI setup</a>.
             <span data-dust="open-webui">Open WebUI, the page my family chats on,</span> runs here, and so do
-            <span data-dust="news.markart.dev">news.markart.dev</span> and <span data-dust="cloudflare">cloudflared, which keeps
-            the tunnel to both of them open</span>. The models themselves don’t. The big ones would never fit into its 12&nbsp;GB of
+            <span data-dust="news.markart.dev">news.markart.dev</span>, <span data-dust="ntfy">ntfy for its notifications</span>
+            and <span data-dust="cloudflare">cloudflared, which keeps the tunnel to all three open</span>. The models themselves don’t. The big ones would never fit into its 12&nbsp;GB of
             memory, so they are on a <a href="/devices/#mac-studio">Mac Studio</a>, and Open WebUI asks that over the local network.
           </p>
           <p><a class="btn-ghost" href="/local-ai/">Read about local ai</a></p>
@@ -352,7 +357,7 @@
 
           <h2>Numbers</h2>
           <ul class="stat-tiles" aria-label="Server stats">
-            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev cloudflare-ddns mail"><span class="st-num">10</span><span class="st-lbl">services running</span></li>
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev ntfy cloudflare-ddns mail"><span class="st-num">11</span><span class="st-lbl">services running</span></li>
             <li data-dust="laptop"><span class="st-num">~15 W</span><span class="st-lbl">idle draw</span></li>
             <li data-dust="laptop"><span class="st-num">&lt; £3</span><span class="st-lbl">per month in electricity</span></li>
             <li data-dust="laptop"><span class="st-num">99.6%</span><span class="st-lbl">uptime, last 90 days</span></li>
@@ -410,11 +415,11 @@
               <p class="hs-lesson-body">
                 For everything behind the proxy Cloudflare only does DNS, so TLS ends at Nginx
                 Proxy Manager on my own box. If it breaks I want the errors to be mine to fix, not a cert
-                chain mystery. The chat and the news page are the exception, as they come through
-                the tunnel.
+                chain mystery. The chat, the news page and ntfy are the exception, as they come
+                through the tunnel.
               </p>
             </li>
-            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev cloudflare-ddns mail">
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev ntfy cloudflare-ddns mail">
               <p class="hs-lesson-title">Compose files live in git.</p>
               <p class="hs-lesson-body">
                 Early on I was editing stacks in a web UI and losing my changes
@@ -423,7 +428,7 @@
                 box is enough to recover a cold start.
               </p>
             </li>
-            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev cloudflare-ddns mail">
+            <li data-dust="nginx-proxy-manager markart.dev nextcloud dice-bot password-manager artyukhov.co.uk open-webui news.markart.dev ntfy cloudflare-ddns mail">
               <p class="hs-lesson-title">Alerts beat dashboards.</p>
               <p class="hs-lesson-body">
                 A pretty Grafana dashboard tells you nothing when you’re not
@@ -445,6 +450,10 @@
               View markart.dev on GitHub
             </a>
           </p>
+          <p data-dust="news.markart.dev ntfy">
+            The Compose files for the news page and ntfy are public too, in the
+            <a href="https://github.com/markart25/tech-news/tree/main/deploy" data-shape="github">tech-news repo</a>.
+          </p>
         </article>
 
         <footer class="doc-foot">
@@ -457,9 +466,9 @@
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=40"></script>
-  <script src="/dust/dust.js?v=57"></script>
-  <script src="/desk.js?v=56"></script>
+  <script src="/dust/shapes.js?v=41"></script>
+  <script src="/dust/dust.js?v=58"></script>
+  <script src="/desk.js?v=57"></script>
   <script src="/effects.js?v=23"></script>
   <script src="/prev-next.js?v=20"></script>
   <script src="/reading.js?v=6"></script>

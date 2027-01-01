@@ -19,14 +19,15 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
     { name: 'artyukhov.co.uk', shows: ['artyukhov.co.uk', '', 'A'] },
     { name: 'open-webui', shows: ['', '', 'O'] },
     { name: 'news.markart.dev', shows: ['news.markart.dev', '', 'N'] },
+    { name: 'ntfy', shows: ['', 'ntfy', 'N'] },
     { name: 'cloudflare-ddns' },
     { name: 'mail' }, // the page doesn't say which way that comes in, so it only lights up
   ];
-  const N = RUNS.length, GO = N - 1, TURNS = [1, 2, 6, 5, 4, 7, 3, 8]; // how many of them have requests, and whose turn it is while nothing is pointed at
-  const TOP = 114, ROW = 50; // the first name on the screen, and from one to the next, of 616 pixels
+  const N = RUNS.length, GO = N - 1, TURNS = [1, 2, 6, 5, 4, 7, 3, 9, 8]; // how many of them have requests, and whose turn it is while nothing is pointed at
+  const TOP = 110, ROW = 45.5; // the first name on the screen, and from one to the next, of 616 pixels
 
   /* ---------- where everything is, and the ways between ---------- */
-  const W = 1.46, H = 0.9; // the screen in the lid
+  const W = 1.46, H = 0.9, line = (i) => (0.5 - (TOP + i * ROW) / 616) * H; // the screen in the lid, and how high up a name is on it
   const up = ([x, y, z]) => add(tilt([x, y + 0.46, z], -0.2), [0, -0.36, -0.42]);
   const TIP = 0.62, onDisk = (p) => tilt(p, TIP); // the disk leans towards you, or you couldn't look into it
   const LINKS = [12, 18, 26, 14, 12], BEADS = LINKS.reduce((a, b) => a + b), CLUMPS = 20, RING = 24, TICK = 1 / 60; // beads in each line; clumps in a request, and in the ring where it arrives
@@ -40,7 +41,7 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
     laid = now;
     const k = Math.max(0, Math.min(1, (high - 1.3) / 0.9));
     const win = mix([wide ? -0.74 : -0.55, high - 0.28, -0.05], [-0.36, high - 0.28, 0], k), cloud = mix([wide ? 0.06 : 0.14, high - 0.2, -0.05], [0.56, high - 0.2, -0.05], k), box = mix([wide ? 0.82 : 0.68, 0.84, -0.1], [0.3, 1.07, 0], k);
-    const lap = [wide ? -0.3 : 0, 0, 0], row = (i, x = -0.644) => add(up([x, 0.284 - i * 0.0731, 0.03]), lap); // the dot in front of a name
+    const lap = [wide ? -0.3 : 0, 0, 0], row = (i, x = -0.644) => add(up([x, line(i), 0.03]), lap); // the dot in front of a name
     const disk = wide ? [0.93, -0.3, 0.1] : [0.56, -0.78, 0.4], base = wide ? [0.48, -0.375, 0.1] : [0.42, -0.4, 0.53], plug = add(disk, wide ? onDisk([-0.33, 0, 0]) : onDisk([0, 0.03, -0.25]));
     const door = add(win, [0.42, 0.02, 0]), sky = add(cloud, [-0.21, -0.04, 0]), foot = add(win, [0.12, -0.28, 0]), top = add(box, [-0.12, 0.065, 0]), out = add(box, [-0.2, -0.065, 0]), wan = add(box, [0.1, 0.065, 0]), low = add(cloud, [0, -0.14, 0]), BOW = [-0.12, 0.13, 0.04];
     spots = [win, cloud, box, disk, lap];
@@ -50,7 +51,7 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
     }));
     // each request's way as a list of places, one for every 1/60 s; when it is at its service; and when it stops, and where
     ways = RUNS.slice(0, GO).map(({ name }, i) => {
-      const way = [], stops = [], tunnel = /webui|news/.test(name), web = !tunnel && !/dice|ddns/.test(name), beside = row(i, -0.76); // those four don't go by the proxy, and two of them come through Cloudflare's tunnel
+      const way = [], stops = [], tunnel = /webui|news|ntfy/.test(name), web = !tunnel && !/dice|ddns/.test(name), beside = row(i, -0.76); // those five don't go by the proxy, and three of them come through Cloudflare's tunnel
       let here, goal = 0;
       const go = (to, bow = ZERO) => { const n = here ? Math.ceil(far(here, to) / 1.8 / TICK) : 1; for (let j = 1; j <= n; j++) way.push(add(mix(here || to, to, j / n), arch(j / n, bow))); here = to; };
       const stop = (n = 8) => { stops.push([way.length, here]); for (let j = 0; j < n; j++) way.push(here); };
@@ -82,8 +83,8 @@ window.Dust.more(({ build, dot, ball, circle, box, shown, add, tilt, tint, ink, 
       const browser = next(), cloud = next(), router = next(), disk = next(), lap = next(), site = next(N), bead = next(BEADS), ring = next(RING), led = next(4), comet = next(GO * CLUMPS); // in the order step() places them
       const alone = room === undefined, on = alone ? 0 : lap(); // a small copy of it (mini in shapes.js) is the laptop alone
       const scr = ink(W, H, (g) => {
-        mono(g, 'docker ps', 96, 46, 50, 1, 1.3, 700);
-        RUNS.forEach(({ name }, i) => { const y = TOP + i * ROW; mono(g, name.replace(/-(?=proxy|manager|webui)/g, ' '), 96, y, 47, 0.5, 0.95, 700); disc(g, 59, y, 13, 0.85, 1.4); });
+        mono(g, 'docker ps', 96, 45, 50, 1, 1.3, 700);
+        RUNS.forEach(({ name }, i) => { const y = TOP + i * ROW; mono(g, name.replace(/-(?=proxy|manager|webui)/g, ' '), 96, y, 44, 0.5, 0.95, 700); disc(g, 59, y, 12, 0.85, 1.4); });
       });
       const key = () => { const r = upTo(5), c = upTo(14); return [-0.62 + c * 0.0955 + between(-0.034, 0.034), -0.335, -0.27 + r * 0.1 + between(-0.034, 0.034)]; };
       const laptop = [

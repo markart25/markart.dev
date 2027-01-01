@@ -135,7 +135,7 @@ The dust
 
 How the dust works
 ------------------
-  Each of the 164 shapes is drawn by a small function, in one of the files
+  Each of the 166 shapes is drawn by a small function, in one of the files
   in dust/. There are no 3D models: the function says where a dot goes, what
   colour it is and how bright, and it is called until the dots run out.
   dust/dust.js does the moving, on the graphics card, with plain WebGL 2 and

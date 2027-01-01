@@ -60,7 +60,7 @@ HP Omen — home server
   OS        Debian
   Services  Docker managed with Portainer — Nextcloud, Vaultwarden, Nginx
             Proxy Manager, Cloudflare DDNS, a mail server, Open WebUI [3],
-            news.markart.dev [4], the dice bot [5] and markart.dev [6]
+            news.markart.dev [4], ntfy, the dice bot [5] and markart.dev [6]
 
   more on the home server page → [7]
 

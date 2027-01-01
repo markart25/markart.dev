@@ -326,7 +326,7 @@ window.Dust.more(({ N: DOTS, build, dot, rrect, disc, mono, upTo, part, rnd, mul
   };
   const NOTES = { ...Object.fromEntries(['apple', 'ollama', 'python'].map((n) => [n, logo(n, 0.98)])) }; // over the Mac Studio
   const SIGNS = {
-    ...Object.fromEntries(['debian', 'docker', 'portainer', 'nextcloud', 'vaultwarden', 'nginxproxymanager', 'cloudflare'].map((n) => [n, logo(n, 0.98)])),
+    ...Object.fromEntries(['debian', 'docker', 'portainer', 'nextcloud', 'vaultwarden', 'nginxproxymanager', 'cloudflare', 'ntfy'].map((n) => [n, logo(n, 0.98)])),
     mail(g, w, h) { g.lineWidth = 7; frame(g, w * 0.08, h * 0.22, w * 0.84, h * 0.56, 12); g.beginPath(); g.moveTo(w * 0.1, h * 0.26); g.lineTo(w * 0.5, h * 0.56); g.lineTo(w * 0.9, h * 0.26); g.stroke(); },
   };
   const FILES = [...new Set([DRAW, AIRDRAW, PRODRAW, NOTES, SIGNS].flatMap((all) => Object.values(all).map((d) => d.file)).filter(Boolean))];

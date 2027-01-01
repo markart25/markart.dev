@@ -36,6 +36,7 @@
     .la-night p + p { margin-top: 0.6rem; }
     .la-night p:last-child { color: var(--muted); font-size: 0.9375rem; }
     .la-steps > li + li { margin-top: 0.7rem; }
+    .screenshot img { box-shadow: 0 0 0 1px var(--border); } /* the news page is as light as this one can be */
     @media (max-width: 35em) { .la-night > li { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -107,6 +108,7 @@
             <li data-shape="portainer">Portainer</li>
             <li>Open WebUI</li>
             <li data-shape="cloudflare">Cloudflare Tunnel</li>
+            <li data-shape="ntfy">ntfy</li>
             <li><a href="/?tool=git#about" title="Everything here made with Git">Git</a></li>
             <li data-shape="obsidian">Obsidian</li>
           </ul>
@@ -130,7 +132,8 @@
             <ul>
               <li data-shape="/homeserver/" data-dust="open-webui"><strong>Open WebUI</strong>, the page we chat on, in Docker</li>
               <li data-shape="/homeserver/" data-dust="news.markart.dev"><a href="https://news.markart.dev" target="_blank" rel="noopener">news.markart.dev</a>, the page the news job writes</li>
-              <li data-shape="/homeserver/" data-dust="cloudflare"><strong>cloudflared</strong>, which keeps the tunnel open that you reach both through</li>
+              <li data-shape="/homeserver/" data-dust="ntfy"><strong>ntfy</strong>, which sends a notification when the news is up</li>
+              <li data-shape="/homeserver/" data-dust="cloudflare"><strong>cloudflared</strong>, which keeps the tunnel open that you reach all three through</li>
             </ul>
             <p><a class="btn-ghost" href="/homeserver/">Read about the home server</a></p>
           </section>
@@ -145,10 +148,15 @@
             <ul>
               <li data-dust="vault-ai code-review tech-news"><strong>Qwen 4</strong> (35B-A3B, in Unsloth’s UD-IQ4_XS) does the night shift, at about 77 tokens a second.</li>
               <li data-dust="chat"><strong>Qwen3 4B</strong> is the small, quick one: about 128 tokens a second.</li>
-              <li data-dust="chat"><strong>Qwen 3.8 27B</strong>, <strong>Inkling 2 Mini</strong> (26B), <strong>Gemma 4 26B-A4B</strong> and <strong>Ministral 3 14B</strong> are there to chat with too.</li>
+              <li data-dust="chat"><strong>Muse Glimmer 1.5</strong> (30B, from Meta, in Unsloth’s UD-Q5_K_XL), <strong>Qwen 3.8 27B</strong>, <strong>Inkling 2 Mini</strong> (26B), <strong>Gemma 4 26B-A4B</strong> and <strong>Ministral 3 14B</strong> are there to chat with too.</li>
               <li data-shape="inbox" data-dust="read"><strong>Qwen3-VL 8B</strong> reads pictures: the scans and photos in <a href="#inbox">my inbox</a>.</li>
               <li data-dust="images"><strong>Z-Image Turbo</strong> (6B, Apache 2.0) draws the pictures, in ComfyUI.</li>
             </ul>
+            <p data-dust="mac">
+              Picking a quantisation is a budget. The model and its context have to fit under those 30&nbsp;GB together, so
+              a 30B model gets a 5-bit build, which is about 22&nbsp;GB. In 8-bit it would be about 30&nbsp;GB, with no room
+              left for the context.
+            </p>
             <p>
               Qwen 4 took some work. It is published as a GGUF in two parts, and Ollama can’t pull those. So I
               downloaded it with the Hugging Face CLI, merged the parts with a tool from llama.cpp and built it with a
@@ -166,7 +174,8 @@ ollama create qwen4 -f Modelfile</code></pre>
             <h2>Chat, from anywhere</h2>
             <p>
               Open WebUI on <a href="/homeserver/" data-dust="open-webui">the home server</a> asks the Mac’s Ollama over
-              the local network. Everyone in the family has an account.
+              the local network. Everyone in the family has an account, and each model has its own name and icon, so it’s
+              obvious which one to pick.
             </p>
             <div class="stack-diagram" role="list" aria-label="The way a question takes">
               <div class="sd-layer" role="listitem" data-dust="chat"><span class="sd-label">phone or laptop</span><span class="sd-note">anywhere, over HTTPS</span></div>
@@ -181,6 +190,10 @@ ollama create qwen4 -f Modelfile</code></pre>
               ComfyUI runs on the Mac without its window and is wired into Open WebUI, so you can ask for a picture in
               the middle of a chat. Z-Image Turbo needs eight steps for one, which takes about 13 seconds once the model
               is loaded.
+            </p>
+            <p data-dust="chat">
+              Web search is on too. Open WebUI asks <span data-shape="duckduckgo">DuckDuckGo</span>, so a model can look up
+              anything newer than what it was trained on, and it shows its sources.
             </p>
           </section>
 
@@ -213,7 +226,7 @@ ollama create qwen4 -f Modelfile</code></pre>
                 <time datetime="06:30">06:30</time>
                 <div>
                   <h3>tech-news</h3>
-                  <p>Reads ten AI and tech feeds, picks the biggest stories of the day and sums them up in its own words. They go into my notes and onto <a href="https://news.markart.dev" target="_blank" rel="noopener">news.markart.dev</a>.</p>
+                  <p>Reads ten AI and tech feeds, picks the 8 to 14 biggest stories of the day, sums them up in its own words and tags them by topic. They go into my notes and onto <a href="https://news.markart.dev" target="_blank" rel="noopener">news.markart.dev</a>. Then it sends a phone notification.</p>
                   <p>The model gets a numbered list of titles and snippets and answers with the numbers. The script puts the links in, so it can’t make one up. It also takes no more than three stories from one feed and 14 in all, whatever the model picks.</p>
                 </div>
               </li>
@@ -237,19 +250,51 @@ ollama create qwen4 -f Modelfile</code></pre>
           <section class="anchor" id="news">
             <h2>news.markart.dev</h2>
             <figure class="screenshot" data-dust="tech-news">
-              <a href="https://news.markart.dev" target="_blank" rel="noopener" aria-label="Open news.markart.dev"><img src="/projects/local-ai.webp" srcset="/projects/thumbs/local-ai.webp 1400w, /projects/local-ai.webp 2400w" sizes="(min-width: 56.25em) 42rem, 100vw" alt="news.markart.dev, a dark page headed tech.brief, Saturday 26 December 2026. A box with the three biggest stories of the day in a line each, then the first story of the AI section with its summary and a link to its source, TechCrunch AI." width="2400" height="1500"></a>
-              <figcaption>The page of 26 December 2026.</figcaption>
+              <a href="https://news.markart.dev" target="_blank" rel="noopener" aria-label="Open news.markart.dev"><img src="/projects/local-ai.webp" srcset="/projects/thumbs/local-ai.webp 1400w, /projects/local-ai.webp 2400w" sizes="(min-width: 56.25em) 42rem, 100vw" alt="news.markart.dev, a pale blue-grey page with navy text. At the top is Issue 7, Friday, and under it the date in very large, narrow letters: 1 January 2027. Then the day in short in three lines, and the first story of the AI section. The names of the sections are in a column on the left." width="2400" height="1500"></a>
+              <figcaption>The issue of 1 January 2027.</figcaption>
             </figure>
-            <p><a class="btn-primary" href="https://news.markart.dev" target="_blank" rel="noopener" data-dust="tech-news">Open news.markart.dev</a></p>
+            <div class="cta-row">
+              <a class="btn-primary" href="https://news.markart.dev" target="_blank" rel="noopener" data-dust="tech-news">Open news.markart.dev</a>
+              <a class="btn-ghost" href="https://news.markart.dev/follow.html" target="_blank" rel="noopener" data-shape="ntfy">Follow it</a>
+              <a class="btn-ghost" href="https://github.com/markart25/tech-news" target="_blank" rel="noopener" data-shape="github">tech-news source</a>
+            </div>
+            <p data-dust="tech-news">
+              A short brief on AI and tech, new every morning. Each day is an issue with a number, and its date is in big
+              letters at the top. The names of the sections stay beside the stories while you scroll, and there is a light and
+              a dark version.
+            </p>
+            <ul>
+              <li data-dust="tech-news"><strong>Topics.</strong> Every story gets one to three tags, like Linux, Ollama or Nvidia. The model is shown the tags it has used before, so it uses them again, and each one has a page with every story on it.</li>
+              <li data-dust="tech-news"><strong>An archive.</strong> Every day and every week is listed, and you can search all the headlines, summaries and tags as you type.</li>
+              <li data-dust="tech-news"><strong>The week.</strong> On Sundays the model picks the six to ten biggest stories of the week and writes a short intro.</li>
+              <li data-dust="tech-news"><strong>Keys.</strong> <kbd>j</kbd> and <kbd>k</kbd> go from story to story, <kbd>←</kbd> and <kbd>→</kbd> from day to day, <kbd>o</kbd> opens the source and <kbd>/</kbd> searches.</li>
+            </ul>
             <p data-dust="tech-news">
               Each story names the site it is on, and one that came through Hacker News links to the discussion there too.
               The line at the bottom says which model wrote it, and the script asks Ollama for that each time.
             </p>
+            <h3>How it gets there</h3>
             <p>
-              The script writes a plain HTML page and pushes it to
-              <a href="https://github.com/markart25/news" data-shape="github">a GitHub repo</a>. On the home server one
-              small container pulls that repo every five minutes and <span data-shape="nginx">nginx</span> serves it, through
-              the same tunnel as the chat.
+              Each brief is saved as JSON, and the whole site is built from those files again every morning. So when I change
+              the design, every old issue changes with it.
+            </p>
+            <p>
+              The code and the finished pages are in <a href="https://github.com/markart25/tech-news" data-shape="github">one
+              repo</a>, and it is open source. The Mac pulls it before every run, so to change the script I only have to push
+              from my laptop. In the morning the Mac pushes the new pages. On the home server one small container pulls
+              the repo every five minutes and <span data-shape="nginx">nginx</span> serves the pages, through the same tunnel
+              as the chat.
+            </p>
+            <h3>On your phone</h3>
+            <p>
+              You can <a href="https://news.markart.dev/follow.html" target="_blank" rel="noopener" data-shape="ntfy">follow it</a>
+              with an RSS reader, or get a notification, every morning or only on Sundays. Those come from my own
+              <span data-shape="ntfy">ntfy</span> server, which also runs <a href="/homeserver/" data-dust="ntfy">on the home
+              server</a>. Anyone can subscribe, and only the Mac can post: the server says no to everything by default,
+              readers may only read those two topics, and the token for posting never leaves the Mac.
+            </p>
+            <p data-dust="tech-news">
+              Before it sends one, the Mac checks that the new page is really up, so the link works when you tap it.
             </p>
           </section>
 
@@ -314,6 +359,9 @@ ollama create qwen4 -f Modelfile</code></pre>
               <li data-shape="inbox" data-dust="counted"><strong>Coverage has to be honest.</strong> The first version counted the links to my gaps as covered points. Now only my own notes earn a tick. Having the sheet isn’t the same as knowing it.</li>
               <li data-shape="inbox" data-dust="read"><strong>Scans have no text in them.</strong> A photocopied PDF is just pictures, so every page without text goes to the vision model, one at a time. All files are read before anything else happens, so each model only has to load once.</li>
               <li data-shape="github"><strong>Git isn’t a file store.</strong> GitHub recommends keeping a repo under 1&nbsp;GB. So the inbox skips anything near the limit of 100&nbsp;MB for a file, and never adds the same file twice.</li>
+              <li data-shape="cloudflare"><strong>Cloudflare blocks Python by default.</strong> The notifications failed with error 1010 until the script sent a normal User-Agent instead of <code>Python-urllib</code>. <code>curl</code> worked, which is what gave it away.</li>
+              <li data-shape="cloudflare"><strong>A new address on the tunnel needs a few minutes.</strong> Until Cloudflare has issued the certificate, the browser shows a scary SSL error. And the address the tunnel passes requests on to has to start with <code>http://</code>, because Cloudflare does the HTTPS.</li>
+              <li data-dust="chat"><strong>A chat in Open WebUI keeps the tools it started with.</strong> Turning web search on in the middle of one did nothing, but a new chat had it straight away.</li>
             </ul>
           </section>
         </article>
@@ -328,9 +376,9 @@ ollama create qwen4 -f Modelfile</code></pre>
     </div>
   </main>
 
-  <script src="/dust/shapes.js?v=40"></script>
-  <script src="/dust/dust.js?v=57"></script>
-  <script src="/desk.js?v=56"></script>
+  <script src="/dust/shapes.js?v=41"></script>
+  <script src="/dust/dust.js?v=58"></script>
+  <script src="/desk.js?v=57"></script>
   <script src="/copy.js?v=9"></script>
   <script src="/effects.js?v=23"></script>
   <script src="/prev-next.js?v=20"></script>
